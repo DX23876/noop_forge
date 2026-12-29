@@ -1125593,6 +1125593,64 @@
         }
       }
     },
+    "The WHOOP 5.0 and MG measure blood oxygen while you sleep. The readings appear here once a night has been synced." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WHOOP 5.0 und MG messen den Blutsauerstoff, während du schläfst. Die Messwerte erscheinen hier, sobald eine Nacht synchronisiert ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El WHOOP 5.0 y el MG miden el oxígeno en sangre mientras duermes. Las mediciones aparecen aquí cuando se haya sincronizado una noche."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les WHOOP 5.0 et MG mesurent l'oxygène sanguin pendant ton sommeil. Les mesures apparaissent ici dès qu'une nuit est synchronisée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WHOOP 5.0 e MG misurano l'ossigeno nel sangue mentre dormi. Le misurazioni appaiono qui quando una notte è stata sincronizzata."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WHOOP 5.0 i MG mierzą natlenienie krwi podczas snu. Odczyty pojawią się tutaj po zsynchronizowaniu nocy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O WHOOP 5.0 e o MG medem o oxigénio no sangue enquanto dormes. As medições aparecem aqui quando uma noite for sincronizada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WHOOP 5.0 и MG измеряют кислород в крови во время сна. Измерения появятся здесь, когда ночь будет синхронизирована."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WHOOP 5.0 和 MG 会在你睡觉时测量血氧。一晚的数据同步后，读数会显示在这里。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WHOOP 5.0 和 MG 會在你睡覺時測量血氧。一晚的資料同步後，讀數會顯示在這裡。"
+          }
+        }
+      }
+    },
     "This and all following days" : {
       "localizations" : {
         "de" : {

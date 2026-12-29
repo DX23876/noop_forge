@@ -20,7 +20,8 @@ object CoreQuickLog {
         val steps: List<CoreJournal.Step>, val medication: Boolean, val active: Boolean, val loggedAt: Long?,
         val logged: Boolean, val tally: String?, val scale: Int?,
     )
-    data class Board(val day: String, val validUntil: Long, val items: List<Item>)
+    /** [morning]: "How did you sleep?" for last night, until it is answered or [morningUntil]. */
+    data class Board(val day: String, val validUntil: Long, val items: List<Item>, val morning: Item? = null, val morningUntil: Long? = null)
     /** [change] is what an undo takes back, handed to the core as it came. */
     data class Receipt(val logged: Boolean, val day: String, val at: Long, val change: JSONObject)
 
@@ -37,12 +38,12 @@ object CoreQuickLog {
         val args = CoreJournal.base(context)
         if (com.noop.ui.NoopPrefs.hydrationTracking(context)) args.put("waterUnits", com.noop.ui.UnitPrefs.system(context).raw)
         val o = call("journal.quickBoard", args) ?: return null
-        return Board(o.optString("day"), o.optLong("validUntil"), o.optJSONArray("items").objects().map { i ->
-            Item(i.optString("id"), i.optString("name"), i.optString("outsideName"), i.text("detail"), i.optString("symbol"), i.number("amount"), i.text("unit"),
+        fun item(i: JSONObject) = Item(i.optString("id"), i.optString("name"), i.optString("outsideName"), i.text("detail"), i.optString("symbol"), i.number("amount"), i.text("unit"),
                 i.optJSONArray("steps").objects().map { CoreJournal.Step(it.optInt("value"), it.optString("emoji"), it.optString("word")) },
                 i.optBoolean("medication"), i.optBoolean("active"), i.number("loggedAt")?.toLong(), i.optBoolean("logged"),
                 i.text("tally"), i.number("scale")?.toInt())
-        })
+        return Board(o.optString("day"), o.optLong("validUntil"), o.optJSONArray("items").objects().map(::item),
+                     o.optJSONObject("morning")?.let(::item), o.number("morningUntil")?.toLong())
     }
 
     /**

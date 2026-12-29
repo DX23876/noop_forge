@@ -57,6 +57,8 @@ import com.noop.analytics.HrvAnalyzer
 import com.noop.data.OuraRespScale
 import com.noop.protocol.DeviceFamily
 import com.noop.protocol.timelineSkinTemperature
+import com.noop.core.CoreCharts
+import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -172,7 +174,7 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         isWhoop = !OuraRespScale.isRingRateStream(deviceId) && DeviceFamily.forRegistryDevice(d?.model, d?.brand) != null
         if (metric !in offeredTimelineMetrics(isWhoop)) metric = TimelineMetric.Hr
         val now = System.currentTimeMillis() / 1000
-        everSpo2 = !whoop5 || runCatching { vm.repo.spo2Samples(deviceId, 0, now, 1) }.getOrDefault(emptyList()).isNotEmpty()
+        everSpo2 = !whoop5 || withContext(Dispatchers.IO) { CoreCharts.strapOxygen(deviceId, 0, 0) }?.ever == true || runCatching { vm.repo.spo2Samples(deviceId, 0, now, 1) }.getOrDefault(emptyList()).isNotEmpty()
     }
     // The visible window the gestures drive; null → the whole day.
     var window by remember { mutableStateOf<LongRange?>(null) }
@@ -399,7 +401,7 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                                     TimelineMetric.Respiration -> isWhoop
                                     else -> false
                                 }
-                                EmptyTimelineState(metric, ownedOnly, metricUnsupported)
+                                EmptyTimelineState(metric, ownedOnly, metricUnsupported, isWhoop5)
                             }
                             else -> TimelineChart(
                                 points = displayPoints,
@@ -484,7 +486,7 @@ internal fun spo2TimelineValue(red: Int, ir: Int): Double? =
     if (ir > 0 || red !in 50..110) null else red.toDouble()
 
 @Composable
-private fun EmptyTimelineState(metric: TimelineMetric, ownedOnly: Boolean, metricUnsupported: Boolean) {
+private fun EmptyTimelineState(metric: TimelineMetric, ownedOnly: Boolean, metricUnsupported: Boolean, isWhoop5: Boolean) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -498,7 +500,8 @@ private fun EmptyTimelineState(metric: TimelineMetric, ownedOnly: Boolean, metri
         // [metricUnsupported] already folds in the family + never-produced + ownedOnly gate.
         val reason = when {
             metricUnsupported && metric == TimelineMetric.Spo2 ->
-                stringResource(R.string.timeline_spo2_not_on_whoop5)
+                if (isWhoop5) StudioText.t("The WHOOP 5.0 and MG measure blood oxygen while you sleep. The readings appear here once a night has been synced.")
+                else stringResource(R.string.timeline_spo2_not_on_whoop5)
             metricUnsupported && metric == TimelineMetric.Respiration ->
                 stringResource(R.string.timeline_resp_not_on_whoop5)
             ownedOnly -> stringResource(R.string.timeline_nothing_offloaded)
@@ -564,9 +567,13 @@ internal suspend fun readTimeline(
                 .let { HrvAnalyzer.rollingRmssd(it, windowSec = hrvWindow, stepSec = maxOf(1, hrvWindow / 8)) }
                 .map { (ts, v) -> TimelinePoint(ts, v) }
         }
-        TimelineMetric.Spo2 ->
-            runCatching { repo.spo2Samples(deviceId, from, to, 200_000) }.getOrDefault(emptyList())
+        TimelineMetric.Spo2 -> {
+            // A 5.0 or MG sends percentages of its own; what a 4.0 keeps in their place is not proven to be oxygen.
+            val d = runCatching { vm.pairedDevices() }.getOrDefault(emptyList()).firstOrNull { it.id == deviceId }
+            val own = if (DeviceFamily.isWhoop5Registry(d?.model, d?.brand)) withContext(Dispatchers.IO) { CoreCharts.strapOxygen(deviceId, from, to) } else null
+            own?.points?.takeIf { it.isNotEmpty() } ?: runCatching { repo.spo2Samples(deviceId, from, to, 200_000) }.getOrDefault(emptyList())
                 .mapNotNull { row -> spo2TimelineValue(row.red, row.ir)?.let { TimelinePoint(row.ts, it) } }
+        }
         TimelineMetric.SkinTemp -> {
             // #938: family-aware raw→°C — 5/MG centidegrees (raw/100, #156), WHOOP 4.0 decidegrees from @76.
             // The registry-model-label → family mapping lives in DeviceFamily.forRegistryDevice (#171).
@@ -655,16 +662,17 @@ private fun unitSuffix(metric: TimelineMetric, tempUnit: TemperatureUnit): Strin
     TimelineMetric.SkinTemp -> UnitFormatter.temperatureUnit(tempUnit)   // #101: °C / °F per preference
     TimelineMetric.Hrv -> " ms"
     TimelineMetric.Movement -> " s"   // seconds of movement per ~30 s window (ring's 0x47 activity)
+    TimelineMetric.Spo2 -> "%"
     TimelineMetric.Respiration -> " br/min"   // only breathing rates reach this track (OuraRespScale)
     else -> ""
 }
 
 private fun formatValue(metric: TimelineMetric, v: Double): String = when (metric) {
-    TimelineMetric.Hr, TimelineMetric.Respiration, TimelineMetric.Hrv, TimelineMetric.Movement -> v.toInt().toString()
+    TimelineMetric.Hr, TimelineMetric.Respiration, TimelineMetric.Hrv, TimelineMetric.Movement, TimelineMetric.Spo2 -> v.toInt().toString()
     // `v` already arrives in the displayed unit — callers read from `displayPoints`, which converts skin
     // temp to °F upfront so the chart's axis (plotted from the same points) agrees with this readout (#101).
     TimelineMetric.SkinTemp -> String.format(Locale.US, "%.1f", v)
-    TimelineMetric.Spo2, TimelineMetric.Motion -> String.format(Locale.US, "%.2f", v)
+    TimelineMetric.Motion -> String.format(Locale.US, "%.2f", v)
     // #175: name the band's own state at the nearest code so the readout reads "asleep", not "2.0". A
     // bucket-averaged fractional value (when zoomed out) rounds to the nearest code — honest for a readout
     // label; the track itself plots the numeric code. Names the BAND's reported state, never a derived stage.

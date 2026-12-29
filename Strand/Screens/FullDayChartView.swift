@@ -455,7 +455,9 @@ struct FullDayChartView: View {
     /// FullDayChartScreen.EmptyTimelineState.
     private var emptyReason: String {
         if ownedOnly, metricUnsupported, metric == .spo2 {
-            return String(localized: "This strap doesn’t send SpO₂ over Bluetooth. Import a WHOOP export or Health Connect to see it.")
+            return repo.activeStrapIsWhoop5()
+                ? String(localized: "The WHOOP 5.0 and MG measure blood oxygen while you sleep. The readings appear here once a night has been synced.")
+                : String(localized: "This strap doesn’t send SpO₂ over Bluetooth. Import a WHOOP export or Health Connect to see it.")
         }
         if ownedOnly, metricUnsupported, metric == .respiration {
             return String(localized: "This strap sends no raw respiration stream. Your estimated respiratory rate appears on the Health screen.")
@@ -603,17 +605,18 @@ struct FullDayChartView: View {
         case .motion: return " g"
         // Seconds of movement per ~30 s window (the ring's OWN 0x47 activity), so tag it "s".
         case .ouraMovement: return " s"
-        case .spo2, .bandSleepState: return ""
+        case .spo2: return "%"
+        case .bandSleepState: return ""
         }
     }
 
     private func format(_ v: Double) -> String {
         switch metric {
-        case .hr, .respiration, .hrv, .ouraMovement: return String(Int(v.rounded()))
+        case .hr, .respiration, .hrv, .ouraMovement, .spo2: return String(Int(v.rounded()))
         // `v` already arrives in the displayed unit — callers read from `displayPoints`, which converts
         // skin temp to °F upfront so the chart's own axis (plotted from the same points) agrees. (#101)
         case .skinTemp: return UnitFormatter.localizedMark(String(format: "%.1f", v))
-        case .spo2, .motion: return UnitFormatter.localizedMark(String(format: "%.2f", v))
+        case .motion: return UnitFormatter.localizedMark(String(format: "%.2f", v))
         // #175: name the band's own state at the nearest code so the readout reads "asleep", not "2.0".
         case .bandSleepState: return Self.bandStateLabel(v)
         }

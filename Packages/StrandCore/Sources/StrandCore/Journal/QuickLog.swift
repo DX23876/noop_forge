@@ -16,6 +16,10 @@ public enum QuickLog {
     public static let water = "water"
     public static let coffee = "caffeine"
     public static let mood = "mood"
+    /// How the night felt. The widget asks it in the mood's place until it is answered or noon has come.
+    public static let sleep = LivelyMoments.sleepScale
+    /// The morning question ends here. Assumption: an answer given after noon is more about the day than the night.
+    static let morningEndHour = 12
 
     /// A tile redraws a moment after a tap. A second tap in that moment is the same nervous double tap, not a second
     /// coffee. Assumption: two seconds is longer than a double tap and shorter than anyone needs for a second entry.
@@ -65,6 +69,16 @@ public enum QuickLog {
         /// The journal day turns here (unix seconds): what is marked as logged stops being so.
         public let validUntil: Int
         public let items: [Item]
+        /// "How did you sleep?" for the night that just ended, with its five faces. Nil once it is answered (in the
+        /// widget, on Today or in the journal) and after noon.
+        public let morning: Item?
+        /// When the question ends by itself (unix seconds), nil without one.
+        public let morningUntil: Int?
+
+        public init(day: String, validUntil: Int, items: [Item], morning: Item? = nil, morningUntil: Int? = nil) {
+            self.day = day; self.validUntil = validUntil; self.items = items
+            self.morning = morning; self.morningUntil = morningUntil
+        }
     }
 
     public struct Receipt: Codable, Equatable, Sendable {
@@ -103,9 +117,24 @@ public enum QuickLog {
             .filter { $0.source == JournalEvent.Source.manual }
         var total: Double?
         if water != nil { total = await HydrationRead.history(store: reader.store, days: 1, now: now).last?.value }
+        let question = await morning(entries: entries, store: reader.store, day: day, now: now)
         return Board(day: day, validUntil: turn(after: now),
                      items: items(entries: entries.filter { !covered.contains($0.id) }, outside: outsideNames(entries, languageTag: languageTag), recent: recent, day: day, languageTag: languageTag,
-                                  water: water, waterTotalML: total))
+                                  water: water, waterTotalML: total),
+                     morning: question?.item, morningUntil: question?.until)
+    }
+
+    /// The question about last night, while it is morning and nobody has answered it. It is kept under the evening the
+    /// night began, where the morning talk and the journal keep it too (`SleepRating`).
+    static func morning(entries: [JournalBook.Entry], store: WhoopStore, day: String, now: Date,
+                        calendar: Calendar = .current) async -> (item: Item, until: Int)? {
+        guard let noon = calendar.date(bySettingHour: morningEndHour, minute: 0, second: 0, of: now), now < noon,
+              calendar.component(.hour, from: now) >= LogicalDay.rolloverHour,
+              let entry = entries.first(where: { $0.id == sleep && !$0.archived }), !entry.steps.isEmpty,
+              await SleepRating.stored(store: store, wakeDay: day) == nil else { return nil }
+        return (Item(id: sleep, name: entry.name, outsideName: entry.name, detail: nil, symbol: entry.symbol, amount: nil,
+                     unit: nil, steps: entry.steps, medication: false, active: entry.active, loggedAt: nil, logged: false,
+                     tally: nil, scale: nil), Int(noon.timeIntervalSince1970))
     }
 
     /// The items from what was read. Pure, so the rules are tested without a store.
@@ -185,7 +214,8 @@ public enum QuickLog {
     /// list of drinks beside them under the same token.
     public static func log(store: WhoopStore, id: String, token: String, amount: Double? = nil, unit: String? = nil,
                            scale: Int? = nil, at: Date = Date()) async throws -> Receipt {
-        let day = LogicalDay.key(at)
+        // The felt sleep belongs to the evening the night began, everything else to the day of the tap.
+        let day = id == sleep ? SleepRating.evening(wakeDay: LogicalDay.key(at)) : LogicalDay.key(at)
         let ts = Int(at.timeIntervalSince1970)
         func receipt(_ logged: Bool, _ change: JournalBook.WriteChange = .init(added: [], replaced: [])) -> Receipt {
             Receipt(logged: logged, day: day, at: ts, change: change)
@@ -217,6 +247,9 @@ public enum QuickLog {
         let gone = before.filter { $0.id != eventId && (scale != nil || !$0.answer) }
         try await store.deleteJournalEvents(ids: gone.map(\.id))
         try await JournalBook.mirrorMood(store: store, day: day, id: id, scale: scale)
+        if id == sleep, let scale {
+            await ConversationLedger.Book(store: store).answered("morningTalk.\(day)", answer: String(LivelyMoments.answer(forScale: scale)))
+        }
         return receipt(true, JournalBook.WriteChange(added: [eventId], replaced: gone, addedEvents: [event]))
     }
 }

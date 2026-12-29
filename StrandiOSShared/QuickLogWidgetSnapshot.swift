@@ -39,8 +39,19 @@ public struct QuickLogWidgetSnapshot: Codable, Equatable {
     public var tiles: [Tile]
     /// The journal day turns here; what is marked as logged stops being so.
     public var validUntil: Date
+    /// "How did you sleep?", shown in the mood's place until it is answered or `morningUntil`.
+    public var morning: Tile?
+    public var morningUntil: Date?
 
-    public init(tiles: [Tile], validUntil: Date) { self.tiles = tiles; self.validUntil = validUntil }
+    public init(tiles: [Tile], validUntil: Date, morning: Tile? = nil, morningUntil: Date? = nil) {
+        self.tiles = tiles; self.validUntil = validUntil; self.morning = morning; self.morningUntil = morningUntil
+    }
+
+    /// The morning question at `date`, nil when there is none.
+    public func question(at date: Date) -> Tile? {
+        guard let morningUntil, date < morningUntil else { return nil }
+        return morning
+    }
 
     public static let storageKey = "noop.widget.quicklog"
     public static let widgetKind = "NOOPLogWidget"

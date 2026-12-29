@@ -64,6 +64,35 @@ final class QuickLogTests: XCTestCase {
         XCTAssertEqual(moods.map(\.scale), [2])
     }
 
+    func testTheMorningAsksAboutTheNightUntilItIsAnswered() async throws {
+        let store = try await WhoopStore.inMemory()
+        let asked = await QuickLog.board(reader: reader(store), languageTag: "en", water: nil, now: morning)
+        XCTAssertEqual(asked.morning?.steps.map(\.value), [1, 2, 3, 4, 5])
+        XCTAssertEqual(asked.morningUntil, Int(morning.timeIntervalSince1970) + 228 * 60, "until noon")
+        XCTAssertFalse(asked.items.contains { $0.id == QuickLog.sleep }, "it is no entry to choose")
+
+        let receipt = try await QuickLog.log(store: store, id: QuickLog.sleep, token: "A", scale: 4, at: morning)
+        XCTAssertEqual(receipt.day, "2026-12-06", "kept under the evening the night began")
+        let stored = await SleepRating.stored(store: store, wakeDay: day)
+        XCTAssertEqual(stored, 3, "the morning talk and the journal read the same answer")
+        let answered = await QuickLog.board(reader: reader(store), languageTag: "en", water: nil, now: morning)
+        XCTAssertNil(answered.morning)
+        let undone = try await JournalBook.undo(receipt.change, store: store)
+        XCTAssertTrue(undone)
+        let again = await QuickLog.board(reader: reader(store), languageTag: "en", water: nil, now: morning)
+        XCTAssertNotNil(again.morning)
+    }
+
+    func testTheMorningQuestionIsSilentBeforeFourAndFromNoon() async throws {
+        let store = try await WhoopStore.inMemory()
+        let start = Calendar.current.startOfDay(for: morning)
+        for (hour, asks) in [(3, false), (4, true), (11, true), (12, false), (20, false)] {
+            let now = Calendar.current.date(bySettingHour: hour, minute: 0, second: 0, of: start)!
+            let board = await QuickLog.board(reader: reader(store), languageTag: "de", water: nil, now: now)
+            XCTAssertEqual(board.morning != nil, asks, "\(hour):00")
+        }
+    }
+
     /// A widget and Shortcuts are read by others: no medicine is named there, and each is still told apart.
     func testNoMedicineIsNamedOutsideTheApp() async throws {
         let store = try await WhoopStore.inMemory()

@@ -259,6 +259,12 @@ extension CoreCall {
             // lists show "Push day" where the row's sport reads "Strength Training" (as Apple's lists).
             let now = Int(Date().timeIntervalSince1970)
             return CoreRead.json(await reader.sessionTitles(from: int("from", now - 91 * 86_400), to: int("to", now)))
+        case "timeline.oxygen":
+            // The blood oxygen readings of a 5.0 or MG for the day's timeline (`StrapOxygen`), and whether there ever were any.
+            struct Oxygen: Encodable { let points: [StrapOxygen.Point]; let ever: Bool }
+            guard let points = try? await StrapOxygen.points(store: reader.store, deviceId: string("deviceId"), from: int("from", 0), to: int("to", 0)),
+                  let ever = try? await StrapOxygen.ever(store: reader.store, deviceId: string("deviceId")) else { return #"{"error":"read"}"# }
+            return CoreRead.json(Oxygen(points: points, ever: ever))
         case "timeline.admit":
             // The new design's Today notices through the one admission rule Apple uses (`TimelineFeed.admit`): a
             // topic speaks at most once a week unless it got clearly worse. The log stays opaque to the host.

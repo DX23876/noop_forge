@@ -2779,6 +2779,7 @@ final class Repository: ObservableObject {
         let now = Int(Date().timeIntervalSince1970)
         switch metric {
         case .spo2:
+            if (try? await StrapOxygen.ever(store: store, deviceId: deviceId)) == true { return true }
             return !(((try? await store.spo2Samples(deviceId: deviceId, from: 0, to: now, limit: 1)) ?? []).isEmpty)
         case .respiration:
             // Only breathing-rate rows count (`OuraRespScale`): a WHOOP's stored `@80` words are not respiration.
@@ -2820,6 +2821,10 @@ final class Repository: ObservableObject {
         case .spo2:
             // Single-channel (Oura) → the reading itself; a WHOOP 4.0's rows are left out. See
             // `spo2TimelineValue(red:ir:)` for why, and for the range gate.
+            // A 5.0 or MG sends percentages of its own (`StrapOxygen`); what a 4.0 keeps in their place is not proven to be oxygen.
+            if family != .whoop4, let own = try? await StrapOxygen.points(store: store, deviceId: source, from: from, to: to), !own.isEmpty {
+                return own.map { Self.timelinePoint($0.ts, Double($0.percent)) }
+            }
             let s = (try? await store.spo2Samples(deviceId: source, from: from, to: to, limit: Int.max)) ?? []
             // The up-to-200k-row conversion runs OFF the main actor; only the Sendable `s` rows cross in.
             return await Task.detached(priority: .utility) {

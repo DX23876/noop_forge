@@ -45,6 +45,21 @@ object CoreCharts {
         return gaps(SwiftCore.call("chart.gaps", JSONObject().put("key", key).put("times", JSONArray(times)).toString()))
     }
 
+    /** The blood oxygen readings of a 5.0 or MG in a window, and whether the strap [ever] sent one (core `StrapOxygen`). */
+    data class Oxygen(val points: List<com.noop.ui.TimelinePoint>, val ever: Boolean)
+
+    /** Blocking: never on the main thread. Null when the core cannot be read. */
+    fun strapOxygen(deviceId: String, from: Long, to: Long): Oxygen? {
+        if (!SwiftCore.available) return null
+        val json = SwiftCore.call("timeline.oxygen", JSONObject().put("deviceId", deviceId).put("from", from).put("to", to).toString())
+        return runCatching {
+            val o = JSONObject(json ?: return null)
+            val points = o.getJSONArray("points")
+            Oxygen((0 until points.length()).map { i -> points.getJSONObject(i).let { com.noop.ui.TimelinePoint(it.getLong("ts"), it.getDouble("percent")) } },
+                   o.getBoolean("ever"))
+        }.getOrNull()
+    }
+
     /** [gaps] with why nothing was measured, from the store. Blocking: never on the main thread. */
     fun gapsWithReasons(kind: Kind, times: List<Long>, from: Long, to: Long, spacing: Long? = null): List<Gap> {
         if (!SwiftCore.available) return emptyList()

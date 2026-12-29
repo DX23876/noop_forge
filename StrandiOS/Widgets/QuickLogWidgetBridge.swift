@@ -22,7 +22,8 @@ enum QuickLogWidgetBridge {
     static func refresh(repo: Repository) async { await publish(repo: repo, spent: nil) }
 
     private static func tap(id: String, token: String, scale: Int?) async {
-        guard let repo = repository, let tile = QuickLogWidgetSnapshot.load()?.tiles.first(where: { $0.id == id }) else { return }
+        guard let repo = repository, let shown = QuickLogWidgetSnapshot.load(),
+              let tile = shown.tiles.first(where: { $0.id == id }) ?? shown.morning.flatMap({ $0.id == id ? $0 : nil }) else { return }
         // Another face right after the first corrects the mood; it replaces, so it needs no pause.
         guard QuickLog.counts(token: token, current: tile.token,
                               loggedAt: scale == nil ? tile.loggedAt.map { Int($0.timeIntervalSince1970) } : nil) else {
@@ -68,18 +69,22 @@ enum QuickLogWidgetBridge {
     /// `spent` is the token just stored; its tile gets a new one.
     private static func publish(repo: Repository, spent: String?) async {
         guard let board = await board(repo: repo) else { return }
-        let tokens = Dictionary((QuickLogWidgetSnapshot.load()?.tiles ?? []).map { ($0.id, $0.token) }, uniquingKeysWith: { a, _ in a })
+        let before = QuickLogWidgetSnapshot.load()
+        let tokens = Dictionary(((before?.tiles ?? []) + [before?.morning].compactMap { $0 }).map { ($0.id, $0.token) }, uniquingKeysWith: { a, _ in a })
         let lastDrink = repo.hydrationEntries(day: board.day).map(\.loggedAt).max()
-        let tiles = board.items.map { item -> QuickLogWidgetSnapshot.Tile in
+        func tile(_ item: QuickLog.Item, name: String? = nil) -> QuickLogWidgetSnapshot.Tile {
             let known = tokens[item.id]
-            return .init(id: item.id, name: item.outsideName, detail: item.detail, symbol: item.symbol, amount: item.amount,
+            return .init(id: item.id, name: name ?? item.outsideName, detail: item.detail, symbol: item.symbol, amount: item.amount,
                          unit: item.unit, faces: item.steps.map { .init(value: $0.value, emoji: $0.emoji, word: $0.word) },
                          loggedAt: item.id == QuickLog.water ? lastDrink
                             : item.loggedAt.map { Date(timeIntervalSince1970: TimeInterval($0)) },
                          logged: item.logged, tally: item.tally, scale: item.scale,
                          token: known == nil || known == spent ? UUID().uuidString : known ?? UUID().uuidString)
         }
-        let snapshot = QuickLogWidgetSnapshot(tiles: tiles, validUntil: Date(timeIntervalSince1970: TimeInterval(board.validUntil)))
+        let snapshot = QuickLogWidgetSnapshot(tiles: board.items.map { tile($0) },
+                                              validUntil: Date(timeIntervalSince1970: TimeInterval(board.validUntil)),
+                                              morning: board.morning.map { tile($0, name: String(localized: "How did you sleep?")) },
+                                              morningUntil: board.morningUntil.map { Date(timeIntervalSince1970: TimeInterval($0)) })
         if snapshot.save() { WidgetCenter.shared.reloadTimelines(ofKind: QuickLogWidgetSnapshot.widgetKind) }
     }
 }

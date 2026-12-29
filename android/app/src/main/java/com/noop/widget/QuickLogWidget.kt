@@ -85,7 +85,10 @@ object QuickLogWidgets {
     data class Tile(val id: String, val name: String, val detail: String?, val amount: Double?, val unit: String?,
                     val medication: Boolean, val faces: List<Face>, val loggedAt: Long?, val logged: Boolean,
                     val tally: String?, val scale: Int?, val token: String)
-    data class Payload(val validUntil: Long, val tiles: List<Tile>) {
+    /** [morning] asks how the night was in the mood's place, until it is answered or [morningUntil]. */
+    data class Payload(val validUntil: Long, val tiles: List<Tile>, val morning: Tile? = null, val morningUntil: Long = 0) {
+        fun question(nowSec: Long): Tile? = morning?.takeIf { nowSec < morningUntil }
+        fun any(id: String): Tile? = tiles.firstOrNull { it.id == id } ?: morning?.takeIf { it.id == id }
         /** A tile as it reads now: after the day turned, nothing is logged yet. */
         fun tile(id: String, nowSec: Long): Tile? = tiles.firstOrNull { it.id == id }?.let {
             if (nowSec < validUntil) it else it.copy(loggedAt = null, logged = false, tally = null, scale = null)
@@ -112,14 +115,16 @@ object QuickLogWidgets {
         val o = JSONObject(prefs(context).getString(KEY, null) ?: return null)
         fun str(j: JSONObject, k: String) = if (j.isNull(k)) null else j.optString(k)
         val tiles = o.getJSONArray("tiles")
-        Payload(o.getLong("validUntil"), (0 until tiles.length()).map { tiles.getJSONObject(it) }.map { t ->
+        fun tile(t: JSONObject): Tile {
             val faces = t.getJSONArray("faces")
-            Tile(t.getString("id"), t.getString("name"), str(t, "detail"), if (t.isNull("amount")) null else t.getDouble("amount"),
+            return Tile(t.getString("id"), t.getString("name"), str(t, "detail"), if (t.isNull("amount")) null else t.getDouble("amount"),
                  str(t, "unit"), t.optBoolean("medication"),
                  (0 until faces.length()).map { faces.getJSONObject(it) }.map { Face(it.getInt("value"), it.getString("emoji"), it.getString("word")) },
                  if (t.isNull("loggedAt")) null else t.getLong("loggedAt"), t.optBoolean("logged"), str(t, "tally"),
                  if (t.isNull("scale")) null else t.getInt("scale"), t.getString("token"))
-        })
+        }
+        Payload(o.getLong("validUntil"), (0 until tiles.length()).map { tile(tiles.getJSONObject(it)) },
+                o.optJSONObject("morning")?.let(::tile), o.optLong("morningUntil"))
     }.getOrNull()
 
     /**
@@ -131,19 +136,20 @@ object QuickLogWidgets {
         val board = CoreQuickLog.board(context) ?: return false
         val before = stored(context)
         val now = System.currentTimeMillis() / 1000L
-        val tiles = board.items.map { i ->
-            val old = before?.tiles?.firstOrNull { it.id == i.id }
+        fun tile(i: CoreQuickLog.Item): JSONObject {
+            val old = before?.any(i.id)
             val mine = old != null && old.token == spent
             val water = i.id == CoreQuickLog.WATER
             val time = if (!water) i.loggedAt else if (mine) at else old?.loggedAt?.takeIf { i.logged && now < (before?.validUntil ?: 0) }
-            JSONObject().put("id", i.id).put("name", i.outsideName).put("detail", i.detail ?: JSONObject.NULL)
+            return JSONObject().put("id", i.id).put("name", i.outsideName).put("detail", i.detail ?: JSONObject.NULL)
                 .put("amount", i.amount ?: JSONObject.NULL).put("unit", i.unit ?: JSONObject.NULL).put("medication", i.medication)
                 .put("faces", JSONArray(i.steps.map { JSONObject().put("value", it.value).put("emoji", it.emoji).put("word", it.word) }))
                 .put("loggedAt", time ?: JSONObject.NULL).put("logged", i.logged).put("tally", i.tally ?: JSONObject.NULL)
                 .put("scale", i.scale ?: JSONObject.NULL)
                 .put("token", if (old == null || mine) UUID.randomUUID().toString() else old.token)
         }
-        val text = JSONObject().put("validUntil", board.validUntil).put("tiles", JSONArray(tiles)).toString()
+        val text = JSONObject().put("validUntil", board.validUntil).put("tiles", JSONArray(board.items.map(::tile)))
+            .put("morning", board.morning?.let(::tile) ?: JSONObject.NULL).put("morningUntil", board.morningUntil ?: 0L).toString()
         if (prefs(context).getString(KEY, null) == text) return false
         prefs(context).edit().putString(KEY, text).commit()
         return true
@@ -173,7 +179,7 @@ object QuickLogWidgets {
     /** One tap: stored in the store that owns the entry, then the tile is drawn with its tick and time. */
     suspend fun tap(context: Context, id: String, token: String, scale: Int?) {
         val app = context.applicationContext
-        val tile = stored(app)?.tiles?.firstOrNull { it.id == id } ?: return
+        val tile = stored(app)?.any(id) ?: return
         com.noop.core.CoreRead.open(app)
         // Another face right after the first corrects the mood; it replaces, so it needs no pause.
         val receipt = CoreQuickLog.log(app, id, token, tile.amount, tile.unit, scale, current = tile.token,
@@ -213,12 +219,14 @@ class QuickLogWidget : GlanceAppWidget() {
             currentState<Preferences>()[QuickLogWidgets.STAMP]  // read so a redraw's new stamp recomposes this
             val payload = QuickLogWidgets.stored(context)
             val now = System.currentTimeMillis() / 1000L
-            Content(QuickLogWidgets.chosen(context, widgetId).mapNotNull { payload?.tile(it, now) }, dark)
+            val question = payload?.question(now)
+            Content(QuickLogWidgets.chosen(context, widgetId).mapNotNull { payload?.tile(it, now) }
+                        .map { if (it.faces.isEmpty()) it else question ?: it }, question != null, dark)
         }
     }
 
     @Composable
-    private fun Content(tiles: List<QuickLogWidgets.Tile>, dark: Boolean) {
+    private fun Content(tiles: List<QuickLogWidgets.Tile>, asksAboutTheNight: Boolean, dark: Boolean) {
         val context = LocalContext.current
         val open = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         Column(GlanceModifier.fillMaxSize().background(WidgetTheme.palette(dark).canvas).cornerRadius(WidgetTheme.palette(dark).panelRadius)
@@ -242,14 +250,18 @@ class QuickLogWidget : GlanceAppWidget() {
                 }
             }
             if (mood != null) {
-                if (rows.isNotEmpty()) Spacer(GlanceModifier.height(8.dp))
+                val name = if (asksAboutTheNight) AppLanguagePrefs.wrap(context).getString(R.string.forge_morning_how_slept) else mood.name
+                if (rows.isNotEmpty()) Spacer(GlanceModifier.height(if (asksAboutTheNight) 4.dp else 8.dp))
+                // In the morning the faces stand for the night, so the question is written above them.
+                if (asksAboutTheNight) Text(name, maxLines = 1, modifier = GlanceModifier.padding(horizontal = 4.dp),
+                                            style = TextStyle(color = secondary(dark), fontSize = 11.sp, fontWeight = FontWeight.Medium))
                 Row(GlanceModifier.fillMaxWidth().height(48.dp).background(tileColour(dark)).cornerRadius(WidgetTheme.palette(dark).cardRadius),
                     verticalAlignment = Alignment.CenterVertically) {
                     mood.faces.forEach { face ->
                         val on = mood.scale == face.value
                         Box(GlanceModifier.defaultWeight().fillMaxHeight().cornerRadius(WidgetTheme.palette(dark).cardRadius)
                                 .background(if (on) accent(dark).copy(alpha = 0.28f) else Color.Transparent)
-                                .semantics { contentDescription = listOf(mood.name, face.word).joinToString(": ") }
+                                .semantics { contentDescription = listOf(name, face.word).joinToString(": ") }
                                 .clickable(actionSendBroadcast(QuickLogTapReceiver.intent(context, mood, face.value))),
                             contentAlignment = Alignment.Center) {
                             Text(face.emoji, style = TextStyle(fontSize = 22.sp))

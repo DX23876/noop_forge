@@ -49,7 +49,14 @@ struct LogWidgetEntry: TimelineEntry {
     let date: Date
     let snapshot: QuickLogWidgetSnapshot?
     let ids: [String]
-    var tiles: [QuickLogWidgetSnapshot.Tile] { ids.compactMap { snapshot?.tile($0, at: date) } }
+    /// In the morning the mood's row asks how the night was; answered or after noon, it is the mood again.
+    var tiles: [QuickLogWidgetSnapshot.Tile] {
+        ids.compactMap { id in
+            guard let tile = snapshot?.tile(id, at: date) else { return nil }
+            return tile.faces.isEmpty ? tile : snapshot?.question(at: date) ?? tile
+        }
+    }
+    var asksAboutTheNight: Bool { snapshot?.question(at: date) != nil }
 }
 
 struct LogWidgetProvider: AppIntentTimelineProvider {
@@ -67,7 +74,10 @@ struct LogWidgetProvider: AppIntentTimelineProvider {
         if let turn = snapshot?.validUntil, turn > now {
             entries.append(LogWidgetEntry(date: turn, snapshot: snapshot, ids: configuration.ids))
         }
-        return Timeline(entries: entries, policy: .never)
+        if let noon = snapshot?.morningUntil, noon > now {
+            entries.append(LogWidgetEntry(date: noon, snapshot: snapshot, ids: configuration.ids))
+        }
+        return Timeline(entries: entries.sorted { $0.date < $1.date }, policy: .never)
     }
 }
 
@@ -121,7 +131,7 @@ struct LogWidgetView: View {
                 ForEach(rows(plain, one: mood != nil), id: \.first?.id) { row in
                     HStack(spacing: 8) { ForEach(row) { LogTileButton(tile: $0) } }
                 }
-                if let mood { LogMoodRow(tile: mood) }
+                if let mood { LogMoodRow(tile: mood, question: entry.asksAboutTheNight ? mood.name : nil) }
             }
         }
     }
@@ -174,13 +184,27 @@ private struct LogTileButton: View {
 /// The mood is five taps to choose from: one face, one entry for today; another face replaces it.
 private struct LogMoodRow: View {
     let tile: QuickLogWidgetSnapshot.Tile
+    /// Written above the faces when they do not stand for the mood.
+    var question: String?
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let question {
+                Text(verbatim: question).font(.caption2.weight(.semibold)).foregroundStyle(StrandPalette.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.8).padding(.horizontal, 8).padding(.top, 6)
+            }
+            faces
+        }
+        .padding(.horizontal, 4)
+        .background(RoundedRectangle(cornerRadius: WidgetTheme.cardRadius, style: .continuous).fill(StrandPalette.surfaceRaised))
+    }
+
+    private var faces: some View {
         HStack(spacing: 4) {
             ForEach(tile.faces, id: \.value) { face in
                 Button(intent: LogEntryIntent(entryId: tile.id, token: tile.token, scale: face.value)) {
                     Text(verbatim: face.emoji).font(.title2)
-                        .frame(maxWidth: .infinity, minHeight: 40)
+                        .frame(maxWidth: .infinity, minHeight: question == nil ? 40 : 34)
                         .background(Capsule().fill(tile.scale == face.value ? StrandPalette.accent.opacity(0.28) : Color.clear))
                         .opacity(tile.scale == nil || tile.scale == face.value ? 1 : 0.5)
                         .invalidatableContent()
@@ -190,7 +214,5 @@ private struct LogMoodRow: View {
                 .accessibilityAddTraits(tile.scale == face.value ? .isSelected : [])
             }
         }
-        .padding(.horizontal, 4)
-        .background(RoundedRectangle(cornerRadius: WidgetTheme.cardRadius, style: .continuous).fill(StrandPalette.surfaceRaised))
     }
 }
