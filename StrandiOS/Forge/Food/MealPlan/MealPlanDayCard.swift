@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import StrandDesign
 
 /// How the day stands: what is eaten and planned against the goal, the day's own sentence and the one step that helps now.
 /// Every state of `MealPlanBook.State` has its own way on.

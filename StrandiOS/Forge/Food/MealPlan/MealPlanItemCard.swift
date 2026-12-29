@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import StrandDesign
 
 /// One planned meal: what it is, when, and the tap that logs it. The dish itself opens with a tap on its picture and name.
 struct MealPlanItemCard: View {
