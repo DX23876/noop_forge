@@ -115,7 +115,8 @@ public enum EnergyBatteryCheck {
         if days.count >= minDays {
             // The paired difference per day against twice its standard error, near enough to a t test from 14 days up.
             let gains = days.map { $0.rival - $0.battery }, mean = errors.1 - errors.0
-            let error = (gains.reduce(0) { $0 + ($1 - mean) * ($1 - mean) } / (n - 1) / n).squareRoot()
+            let spread: Double = gains.reduce(0) { $0 + ($1 - mean) * ($1 - mean) }
+            let error = (spread / (n - 1) / n).squareRoot()
             verdict = abs(mean) <= max(1e-9, 2.2 * error) ? .same : mean > 0 ? .better : .worse
         }
         return Comparison(rival: rival, batteryError: errors.0, rivalError: errors.1, days: days.count, verdict: verdict)
@@ -137,9 +138,23 @@ public enum EnergyBatteryCheck {
     static func fit(_ x: [[Double]], _ y: [Double]) -> [Double]? {
         guard let k = x.first?.count, x.count > k else { return nil }
         // Centred, so holding back the weights never holds back the level.
-        let n = Double(x.count), mx = (0..<k).map { c in x.reduce(0) { $0 + $1[c] } / n }, my = y.reduce(0, +) / n
-        var a = (1..<k).map { r in (1..<k).map { c in x.reduce(0) { $0 + ($1[r] - mx[r]) * ($1[c] - mx[c]) } + (r == c ? 1e-6 * n : 0) } }
-        var b = (1..<k).map { r in zip(x, y).reduce(0) { $0 + ($1.0[r] - mx[r]) * ($1.1 - my) } }
+        // Written as loops: the older compiler that builds the release gives up on these sums as one expression.
+        let n = Double(x.count), my: Double = y.reduce(0, +) / n
+        let mx: [Double] = (0..<k).map { c in
+            var sum = 0.0
+            for row in x { sum += row[c] }
+            return sum / n
+        }
+        var a = [[Double]](repeating: [Double](repeating: 0, count: k - 1), count: k - 1)
+        var b = [Double](repeating: 0, count: k - 1)
+        for r in 1..<k {
+            for c in 1..<k {
+                var sum = 0.0
+                for row in x { sum += (row[r] - mx[r]) * (row[c] - mx[c]) }
+                a[r - 1][c - 1] = r == c ? sum + 1e-6 * n : sum
+            }
+            for (row, value) in zip(x, y) { b[r - 1] += (row[r] - mx[r]) * (value - my) }
+        }
         for p in 0..<(k - 1) {
             let best = (p..<(k - 1)).max { abs(a[$0][p]) < abs(a[$1][p]) }!
             a.swapAt(p, best); b.swapAt(p, best)
@@ -151,7 +166,13 @@ public enum EnergyBatteryCheck {
             }
         }
         var w = [Double](repeating: 0, count: k - 1)
-        for p in stride(from: k - 2, through: 0, by: -1) { w[p] = (b[p] - ((p + 1)..<max(p + 1, k - 1)).reduce(0) { $0 + a[p][$1] * w[$1] }) / a[p][p] }
-        return [my - zip(w, mx.dropFirst()).reduce(0) { $0 + $1.0 * $1.1 }] + w
+        for p in stride(from: k - 2, through: 0, by: -1) {
+            var known = 0.0
+            for c in (p + 1)..<max(p + 1, k - 1) { known += a[p][c] * w[c] }
+            w[p] = (b[p] - known) / a[p][p]
+        }
+        var shift = 0.0
+        for (weight, mean) in zip(w, mx.dropFirst()) { shift += weight * mean }
+        return [my - shift] + w
     }
 }

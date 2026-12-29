@@ -133,6 +133,14 @@ changes app code, a package or `project.yml` without a passing run for exactly t
   because its `meta` job recreates `testing-latest` before the legs attach anything: a leg that fails
   leaves that release empty. Avoid the known gap of the older compiler: no type named like a SwiftUI
   property wrapper (`State`, `Binding`, `Environment`, ...) nested inside a view.
+  **The other known gap is arithmetic in one expression.** Two release runs in a row stopped on it (13.2.0 in three
+  test files, 13.3.0 on 2026-12-29 in `EnergyBatteryCheck`): "the compiler is unable to type-check this expression in
+  reasonable time". The local compiler takes the same line in milliseconds, so neither `Tools/local-tests.sh` nor its
+  type-check timings show it, and Core Linux uses the new compiler too. So write sums over data as loops with a typed
+  `var sum = 0.0`, give every result of a `reduce` a type and never nest a `reduce` or `map` with arithmetic on `$0` and
+  `$1` in another one, in sources and in tests. **Before the owner is asked for a release**, say that the packages have not
+  been compiled by the runners' compiler since the last release and offer to dispatch `swift-packages.yml` on the pushed
+  main (the owner's yes). Never call a release ready on the local run alone.
   **And when no runner can be had, say so rather than claiming either colour.** On 2026-11-18 every
   macOS leg of three separate runs — two testing builds and the `app-build.yml` dispatched for exactly
   this rule — was dropped about fifteen minutes in with "The job was not acquired by Runner of type
