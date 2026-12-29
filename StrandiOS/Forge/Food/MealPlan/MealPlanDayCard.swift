@@ -5,6 +5,7 @@ import StrandCore
 /// How the day stands: what is eaten and planned against the goal, the day's own sentence and the one step that helps now.
 /// Every state of `MealPlanBook.State` has its own way on.
 struct MealPlanDayCard: View {
+    @FollowsSettings("clockFormatPreference") private var followed
     let model: MealPlanModel
     let day: MealPlanBook.Day
     let setGoal: () -> Void

@@ -8,6 +8,7 @@ import WhoopStore
 /// Something to plan for later today or another day: what, when, how often and whether to be reminded. The same sheet
 /// changes a plan; one that repeats is changed from the day on it was opened on.
 struct ForgeDayPlanSheet: View {
+    @FollowsSettings("training.weekStartsOn") private var followed
     /// What the sheet opens with: a time for a new plan, or a plan on one of its days.
     enum Target: Identifiable {
         case new(Date)

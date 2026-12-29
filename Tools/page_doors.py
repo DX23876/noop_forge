@@ -197,7 +197,7 @@ ANDROID_PAGES = {
     "StartPage": "ui/forge/studio/ForgeStudioStart.kt", "PlanPage": "ui/forge/studio/ForgeStudioPlan.kt",
     "CycleSub": "ui/forge/ForgeCycle.kt", "LoggerSheet": "ui/forge/ForgeTraining.kt",
     "ForgeTab": "ui/forge/ForgeShell.kt", "CoachSettingsSection": "ui/CoachSettingsScreen.kt",
-    "TestCentreSection": "ui/TestCentreScreen.kt",
+    "TestCentreSection": "ui/TestCentreScreen.kt", "MealPlanSheet": "ui/forge/ForgeMealPlan.kt",
 }
 _KT_DECL = re.compile(r"^(?:@\w+(?:\([^\n]*\))?\s+)*(?:(?:private|internal|public|override|suspend|inline|data|sealed|abstract|open|enum|const|annotation)\s+)*"
                       r"(?:fun|class|object|interface|val|var)\s+(?:<[^>\n]*>\s*)?(?:[\w<>?, *]+\.)?(\w+)", re.M)

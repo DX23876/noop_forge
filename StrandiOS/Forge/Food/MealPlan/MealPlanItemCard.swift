@@ -4,6 +4,7 @@ import StrandCore
 
 /// One planned meal: what it is, when, and the tap that logs it. The dish itself opens with a tap on its picture and name.
 struct MealPlanItemCard: View {
+    @FollowsSettings("clockFormatPreference") private var followed
     let model: MealPlanModel
     let item: MealPlanBook.Item
     let openDish: () -> Void
