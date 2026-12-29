@@ -10,6 +10,8 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
+from place_pictures import lowered
+
 SC, OX = 1024 / 600, 130
 W, H = round(775 * SC), round(1536 * SC)
 HALF = (W // 2, H // 2)
@@ -32,7 +34,7 @@ def blob(cx, cy, rx, ry):
 
 def save(path, water, vx, vy, sway):
     turn = np.arctan2(vy, vx) / (2 * np.pi) + .5
-    v = np.stack([np.clip(water, 0, 1), turn, np.clip(sway, 0, 1)], 2)
+    v = lowered(np.stack([np.clip(water, 0, 1), turn, np.clip(sway, 0, 1)], 2))
     Image.fromarray((v * 255 + .5).astype("uint8")).resize(HALF, Image.BOX).save(path, optimize=True)
 
 

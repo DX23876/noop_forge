@@ -311,7 +311,9 @@ half4 main(float2 px) {
         val canvas = Forge.colors.canvas
         val scrim = Modifier.fillMaxSize().drawWithContent {
             drawContent()
-            drawRect(Brush.verticalGradient(listOf(canvas.copy(alpha = scene.number("scrim")), canvas.copy(alpha = 0f)), endY = size.height * 0.45f))
+            // Full down to the last of the page's free figures, then gone before the land begins to matter.
+            val veil = scene.number("scrim")
+            drawRect(Brush.verticalGradient(0f to canvas.copy(alpha = veil), 0.44f to canvas.copy(alpha = veil * 0.85f), 0.62f to canvas.copy(alpha = 0f)))
         }
         if (paused != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Moving(scene.id, light, paused, scrim)

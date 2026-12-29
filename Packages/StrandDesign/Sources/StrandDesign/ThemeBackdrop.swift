@@ -129,7 +129,7 @@ public enum ThemeLandscapeScene {
 
 /// One view photographed in six lights (`Scenery/<id>`), mixed by the time of day; water runs and leaves sway
 /// where its marks say so. The pictures lie in the phone app, which
-/// hands the painter over at launch; the canvas over the top of the sky keeps the page's title readable.
+/// hands the painter over at launch; the canvas over the sky keeps the page's title and figures readable.
 public enum ThemePhotoScene {
     @MainActor public static var painter: (@MainActor @Sendable (_ id: String, _ moving: Bool) -> AnyView)?
 
@@ -144,8 +144,10 @@ public enum ThemePhotoScene {
         guard let painter else { return AnyView(EmptyView()) }
         let canvas = ThemeStore.current.colors.canvas.color
         return AnyView(painter(scene.id, moving).overlay {
-            LinearGradient(colors: [canvas.opacity(scene.number("scrim")), canvas.opacity(0)], startPoint: .top,
-                           endPoint: UnitPoint(x: 0.5, y: 0.45))
+            // Full down to the last of the page's free figures, then gone before the land begins to matter.
+            let veil = scene.number("scrim")
+            LinearGradient(stops: [.init(color: canvas.opacity(veil), location: 0), .init(color: canvas.opacity(veil * 0.85), location: 0.44),
+                                   .init(color: canvas.opacity(0), location: 0.62)], startPoint: .top, endPoint: .bottom)
         })
     }
 }

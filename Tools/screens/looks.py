@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-THEMES = ("colorful", "lumen", "forge-heat", "anvil")
+THEMES = ("colorful", "lumen", "forge-heat", "anvil", "tarn", "alpine", "oldtown")
 TEXT_SIZES = ("normal", "largest")
 UNITS = ("metric", "imperial")
 STRAP_KINDS = ("well", "noPulse", "outOfRange", "apart", "bluetoothOff", "catchingUp", "justBack")

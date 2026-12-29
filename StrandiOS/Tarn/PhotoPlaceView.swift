@@ -18,7 +18,7 @@ struct PhotoPlaceView: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 60)) { time in
-            let light = PhotoPlaceLight.at(page.date ?? time.date)
+            let light = PhotoPlaceLight.at(Self.demoDate ?? page.date ?? time.date)
             GeometryReader { geo in
                 TimelineView(.animation(minimumInterval: 1 / 30, paused: !moving || !shown)) { frame in
                     ZStack {
@@ -38,6 +38,17 @@ struct PhotoPlaceView: View {
         // A page that is covered or left keeps its picture and stops drawing.
         .onDisappear { shown = false }
     }
+
+    /// `--demo-place-hour 13` shows the place at that hour of today, for a photo round.
+    private static let demoDate: Date? = {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        guard let i = args.firstIndex(of: "--demo-place-hour"), args.indices.contains(i + 1), let hour = Double(args[i + 1]) else { return nil }
+        return Calendar.current.startOfDay(for: Date()).addingTimeInterval(hour * 3600)
+        #else
+        return nil
+        #endif
+    }()
 
     private var folder: URL { Bundle.main.bundleURL.appendingPathComponent(place) }
 
