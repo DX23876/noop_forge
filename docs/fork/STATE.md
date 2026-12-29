@@ -12,7 +12,8 @@ version and build 339 are in. A night's search for faults: a damaged workbook, a
 spoken set with twenty digits after a point closed the app; all three repaired, and random damaged input now runs through the
 importers, the text readers and the strap decoders in every package run (`Broken*Tests`). About 340 wrong translations corrected,
 with `Tools/test_i18n_wrong_language.py` against the common kinds. three.js, pythermalcomfort and Tesseract are credited. Waiting on
-the owner: the push, the release and whether pull request 199 goes in first. Seen on the Android emulator with large text:
+the owner: the release. Pull request 199 is merged (2026-12-29, the owner's yes, also to the push): read against Android, never tried
+on a real MG. Seen on the Android emulator with large text:
 the night from the day page, an adjusted theme and its reset; the times of the day and timeline columns were cut there and now grow
 with the text. "What to expect" said a 5.0/MG had no scores yet and is corrected. A start profile for Android was measured and
 dropped: even a fully compiled app started no faster (18 cold starts each, API 35). Not looked at: ECG from the iPhone's day page.
