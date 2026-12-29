@@ -7,6 +7,13 @@ Last updated: 2026-12-29 (**13.3.0 is on main (6031c5ce9), build 339, not releas
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
+**Newest, 2026-12-29, night, branch `feature/next-release` (local, not pushed), after 13.3.0.** It holds the figure's new pictures and
+messages, the lake theme, and from tonight: **planning in the day** (v145 `dayPlan`/`dayPlanTick`, `DayPlan` in the core, a sheet with
+time, repeat and reminder on both phones), the **meal plan with its shopping list** on both phones, a setup that goes on where it was
+closed, and small Android repairs. Checked so far: the Tools gates and the translations. **Not checked yet: neither app has been
+compiled on this state, no page was looked at, `Tools/local-tests.sh` has not run.** v146 is kept for the body scan. The owner chose
+the slimmer figure, level B, with new shorts (work outside the repository, `backlog/exercise-animations/kit-slim-b`).
+
 **2026-12-29, evening, branch `feature/figure-life` (from e3836b49b, local, not pushed).** When messages speak: the figure sends nobody
 to a hard session after one or in the evening, the bedtime reminder comes although the sleep debt card was read, the sleep debt
 notification comes before an early sleeper's wind-down, and the morning's messages last five hours from getting up. Checked: the touched
