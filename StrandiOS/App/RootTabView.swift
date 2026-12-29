@@ -386,7 +386,7 @@ struct RootTabView: View {
     var body: some View { answeringRequests(showingPages(showingSheets(shell))) }
 
     /// The tabs and what lies over every one of them.
-    private var shell: some View {
+    @ViewBuilder private var shell: some View {
         // The platform tab bar drives navigation. NOOP drew its own floating bar for one reason — a
         // native TabView can't host a centre item that overflows the bar, and the signature gold FAB
         // sat there. That FAB has since moved to the top-right of each screen's header, which left a
