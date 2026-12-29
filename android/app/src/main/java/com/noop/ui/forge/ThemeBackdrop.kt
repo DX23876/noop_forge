@@ -336,17 +336,18 @@ half4 main(float2 px) {
         val marks = remember(place) {
             context.assets.open("$place/motion.png").use { requireNotNull(BitmapFactory.decodeStream(it)) }
         }
-        val shader = remember { RuntimeShader(MOTION) }
-        val brush = remember(shader) { ShaderBrush(shader) }
-        remember(light, marks) {
+        val shader = remember(light, marks) {
             fun input(b: Bitmap) = BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { filterMode = BitmapShader.FILTER_MODE_LINEAR }
-            shader.setInputShader("from", input(light.from))
-            shader.setInputShader("to", input(light.to))
-            shader.setInputShader("marks", input(marks))
-            shader.setFloatUniform("whole", light.from.width.toFloat(), light.from.height.toFloat())
-            shader.setFloatUniform("marked", marks.width.toFloat(), marks.height.toFloat())
-            shader.setFloatUniform("passed", light.mix)
+            RuntimeShader(MOTION).apply {
+                setInputShader("from", input(light.from))
+                setInputShader("to", input(light.to))
+                setInputShader("marks", input(marks))
+                setFloatUniform("whole", light.from.width.toFloat(), light.from.height.toFloat())
+                setFloatUniform("marked", marks.width.toFloat(), marks.height.toFloat())
+                setFloatUniform("passed", light.mix)
+            }
         }
+        val brush = remember(shader) { ShaderBrush(shader) }
         var nanos by remember { mutableLongStateOf(0L) }
         LaunchedEffect(paused) {
             if (paused) return@LaunchedEffect
