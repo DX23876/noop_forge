@@ -39,6 +39,8 @@ struct ForgeDayPlanSheet: View {
     @State private var remind: Int? = 0
     @State private var problem: String?
     @State private var saving = false
+    /// The stored plan is read; before that a save would write a single day over a series.
+    @State private var isRead = false
     @State private var asksRemove = false
     @State private var silent = false
     @FocusState private var typing: Bool
@@ -88,7 +90,7 @@ struct ForgeDayPlanSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }.disabled(saving || trimmed.isEmpty || (repeats == .days && weekdays.isEmpty))
+                    Button("Save") { save() }.disabled(saving || !isRead || trimmed.isEmpty || (repeats == .days && weekdays.isEmpty))
                 }
             }
             .confirmationDialog(Text("Delete"), isPresented: $asksRemove) {
@@ -134,16 +136,21 @@ struct ForgeDayPlanSheet: View {
         case .new(let date):
             at = date
             typing = true
+            isRead = true
         case .plan(let p):
             title = p.title
             at = Date(timeIntervalSince1970: TimeInterval(p.at))
             duration = p.durationMin
             remind = nil
-            guard let row = try? await repo.storeHandle()?.dayPlan(id: p.planId) else { return }
+            guard let row = try? await repo.storeHandle()?.dayPlan(id: p.planId) else {
+                problem = String(localized: "This could not be read.")
+                return
+            }
             remind = row.remindBefore
             weekdays = Set(row.weekdays)
             repeats = row.weekdays.isEmpty ? .once : row.weekdays.count == 7 ? .daily : .days
             if let last = row.endDay.flatMap(StoreReader.localDay(fromKey:)) { hasEnd = true; end = last }
+            isRead = true
         }
     }
 

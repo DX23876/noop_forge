@@ -327,7 +327,7 @@ internal fun ForgeDayTrail(viewModel: AppViewModel, day: String, row: CoreRead.D
     }, onTick = { e ->
         scope.launch {
             if (!CoreDayPlan.done(context, e.refs[0], e.refs[1], e.done != true).ok) return@launch
-            DayPlanReminder.refreshSoon(context)
+            DayPlanReminder.refreshSoon(context, changed = true)
             ForgeHaptic.SUCCESS.play(view)
             changes += 1
         }

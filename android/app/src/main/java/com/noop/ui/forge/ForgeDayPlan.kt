@@ -91,7 +91,7 @@ internal fun ForgeDayPlanSheet(target: DayPlanTarget, onChanged: () -> Unit, onT
         val p = plan ?: return
         scope.launch {
             if (!CoreDayPlan.remove(context, p.planId, p.day, onlyThisDay).ok) { problem = StudioText.t("Not deleted. Your entry is still there."); return@launch }
-            DayPlanReminder.refreshSoon(context)
+            DayPlanReminder.refreshSoon(context, changed = true)
             onChanged()
             onDismiss()
         }
@@ -104,7 +104,7 @@ internal fun ForgeDayPlanSheet(target: DayPlanTarget, onChanged: () -> Unit, onT
             .putOpt("id", plan?.planId).putOpt("from", plan?.day)
         if (!CoreDayPlan.save(context, entry).ok) StudioText.t("Not saved. Try again.")
         else {
-            DayPlanReminder.refreshSoon(context)
+            DayPlanReminder.refreshSoon(context, changed = true)
             onChanged()
             if (remind != null && needsNotificationPermission(context)) permission.launch(Manifest.permission.POST_NOTIFICATIONS)
             null

@@ -34,18 +34,21 @@ object DayPlanReminder {
     private const val REQUEST = 4_330
 
     /** Off the main thread: the core opens its store and answers there. */
-    fun refreshSoon(context: Context, done: () -> Unit = {}) {
+    fun refreshSoon(context: Context, changed: Boolean = false, done: () -> Unit = {}) {
         val app = context.applicationContext
-        thread(name = "day-plan-reminder", isDaemon = true) { try { runCatching { refresh(app) } } finally { done() } }
+        thread(name = "day-plan-reminder", isDaemon = true) { try { runCatching { refresh(app, changed) } } finally { done() } }
     }
 
-    /** Says what has come due and arms the next one. Blocking. */
+    /**
+     * Says what has come due and arms the next one. [changed]: the wearer has just entered or changed a plan, and a reminder
+     * whose time is already over then is not said at once, as on iOS. Blocking.
+     */
     @Synchronized
-    fun refresh(context: Context) {
+    fun refresh(context: Context, changed: Boolean = false) {
         val prefs = NoopPrefs.of(context)
         val now = System.currentTimeMillis() / 1000
         // The first time there is nothing to catch up on.
-        val said = prefs.getLong(SAID, now)
+        val said = if (changed) now else prefs.getLong(SAID, now)
         // Unreadable is not "nothing planned": what is armed stays armed.
         val list = CoreDayPlan.reminders(context, said) ?: return
         val (due, ahead) = split(list, now)
