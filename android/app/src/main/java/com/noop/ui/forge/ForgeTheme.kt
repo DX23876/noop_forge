@@ -563,6 +563,8 @@ class ForgeColorProfile private constructor(val raw: String, private val pinned:
         val ForgeHeat = ForgeColorProfile("forge-heat")
         val Anvil = ForgeColorProfile("anvil")
         val Tarn = ForgeColorProfile("tarn")
+        val Alpine = ForgeColorProfile("alpine")
+        val OldTown = ForgeColorProfile("oldtown")
 
         /** Every theme the picker offers, in its order ([ThemeRegistry.all]). */
         val entries: List<ForgeColorProfile> get() = ThemeRegistry.all.map { ForgeColorProfile(it.id) }

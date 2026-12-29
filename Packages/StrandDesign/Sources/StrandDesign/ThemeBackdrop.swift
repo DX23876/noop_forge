@@ -98,7 +98,7 @@ struct ThemeSceneRenderer: Sendable {
     let live: @MainActor @Sendable (_ scene: ThemeSceneData, _ paused: Bool) -> AnyView
     let still: @MainActor @Sendable (_ scene: ThemeSceneData) -> AnyView
 
-    static let all: [ThemeSceneRenderer] = [ThemeGlowScene.renderer, ThemeLandscapeScene.renderer]
+    static let all: [ThemeSceneRenderer] = [ThemeGlowScene.renderer, ThemeLandscapeScene.renderer, ThemePhotoScene.renderer]
 
     static func named(_ name: String) -> ThemeSceneRenderer? { all.first { $0.name == name } }
 }
@@ -125,6 +125,29 @@ public enum ThemeLandscapeScene {
         isSupported: { true },
         live: { scene, paused in painter?.live(scene.id, paused) ?? AnyView(EmptyView()) },
         still: { scene in painter?.still(scene.id) ?? AnyView(EmptyView()) })
+}
+
+/// One view photographed in six lights (`Scenery/<id>`), mixed by the time of day; water runs and leaves sway
+/// where its marks say so. The pictures lie in the phone app, which
+/// hands the painter over at launch; the canvas over the top of the sky keeps the page's title readable.
+public enum ThemePhotoScene {
+    @MainActor public static var painter: (@MainActor @Sendable (_ id: String, _ moving: Bool) -> AnyView)?
+
+    static let renderer = ThemeSceneRenderer(
+        name: "photo",
+        needs: ["scrim"],
+        isSupported: { true },
+        live: { scene, paused in picture(scene, moving: !paused) },
+        still: { scene in picture(scene, moving: false) })
+
+    @MainActor private static func picture(_ scene: ThemeSceneData, moving: Bool) -> AnyView {
+        guard let painter else { return AnyView(EmptyView()) }
+        let canvas = ThemeStore.current.colors.canvas.color
+        return AnyView(painter(scene.id, moving).overlay {
+            LinearGradient(colors: [canvas.opacity(scene.number("scrim")), canvas.opacity(0)], startPoint: .top,
+                           endPoint: UnitPoint(x: 0.5, y: 0.45))
+        })
+    }
 }
 
 /// What a scene shows right now.

@@ -5,6 +5,8 @@ import XCTest
 /// How a theme draws the building blocks (`ThemeRoles`, `ThemeBackdrop`): a theme without the groups draws exactly what
 /// the code drew before them, a theme with them reaches the shared readers, and the shipped design reads none.
 final class ThemeRolesTests: XCTestCase {
+    private static let places: Set<String> = ["tarn", "alpine", "oldtown"]
+
     private var savedSelection = ""
     private var savedSkin = NoopVisualStyle.ChromeSkin.standard
 
@@ -48,10 +50,10 @@ final class ThemeRolesTests: XCTestCase {
             // Forge is the one shipped theme with stage colours of its own.
             XCTAssertEqual(theme.sleepStages != nil, bundled.id == "forge-heat")
             XCTAssertNil(theme.rating)
-            // Tarn alone stands on a place and brings its own header.
-            XCTAssertEqual(theme.header != nil, bundled.id == "tarn")
+            // Three themes stand on a place and bring their own header.
+            XCTAssertEqual(theme.header != nil, Self.places.contains(bundled.id))
             XCTAssertNil(theme.night)
-            XCTAssertEqual(theme.background != nil, bundled.id == "tarn")
+            XCTAssertEqual(theme.background != nil, Self.places.contains(bundled.id))
 
             ThemeStore.select(bundled.id)
             XCTAssertEqual(ChartLook.line, StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
@@ -68,7 +70,7 @@ final class ThemeRolesTests: XCTestCase {
             XCTAssertEqual(ThemeHeader.active.surface, .plain)
             XCTAssertEqual(ThemeHeader.active.figure(.largeTitle), .largeTitle)
             XCTAssertEqual(ThemeNight.activeTop, .standard)
-            XCTAssertEqual(ThemeBackdropKind.active, bundled.id == "tarn" ? .scene("tarn") : .none)
+            XCTAssertEqual(ThemeBackdropKind.active, Self.places.contains(bundled.id) ? .scene(bundled.id) : .none)
         }
     }
 
@@ -262,6 +264,6 @@ final class ThemeRolesTests: XCTestCase {
         XCTAssertEqual(ThemeHeaderScores.resolve("hologram", proposed: .bars), .bars)
         for kind in ThemeHeaderScores.allCases { XCTAssertEqual(ThemeHeaderScores.resolve(kind.rawValue, proposed: .bars), kind) }
         XCTAssertEqual(ThemeHeaderScores.allCases.map(\.rawValue), ["rings", "large", "bars", "sentence", "figures"])
-        for theme in ThemeCatalog.all { XCTAssertEqual((theme.header ?? .standard).scores, theme.id == "tarn" ? .figures : .rings, theme.id) }
+        for theme in ThemeCatalog.all { XCTAssertEqual((theme.header ?? .standard).scores, Self.places.contains(theme.id) ? .figures : .rings, theme.id) }
     }
 }

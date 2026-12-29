@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "alpine",
+  "renderer": "photo",
+  "light": {
+    "color": {
+      "light": "#FFD9A0",
+      "dark": "#C9DBF5"
+    },
+    "side": "left"
+  },
+  "place": {
+    "colors": {},
+    "numbers": {
+      "scrim": 0.42
+    }
+  }
+}

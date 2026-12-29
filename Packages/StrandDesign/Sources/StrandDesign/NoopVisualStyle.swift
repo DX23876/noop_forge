@@ -93,6 +93,8 @@ public enum NoopVisualStyle {
         public static let forgeHeat = ForgeColorProfile(unchecked: "forge-heat")
         public static let anvil = ForgeColorProfile(unchecked: "anvil")
         public static let tarn = ForgeColorProfile(unchecked: "tarn")
+        public static let alpine = ForgeColorProfile(unchecked: "alpine")
+        public static let oldTown = ForgeColorProfile(unchecked: "oldtown")
 
         /// Every theme the picker offers, in its order (`ThemeStore.all`).
         public static var allCases: [ForgeColorProfile] { ThemeStore.all.map { ForgeColorProfile(unchecked: $0.id) } }

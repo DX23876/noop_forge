@@ -14,6 +14,8 @@ import java.io.File
  * the same on both phones.
  */
 class ThemeRolesTest {
+    private val places = setOf("tarn", "alpine", "oldtown")
+
     private val full = ThemeCatalog.colorful.copy(
         id = "full", name = "Full",
         charts = ThemeCharts(line = ThemeLineInk.NEUTRAL, lineWidth = 3f, endPoint = false, gridWidth = 0f, rangeOpacity = 0.2f,
@@ -64,8 +66,8 @@ class ThemeRolesTest {
         for (t in ThemeCatalog.all) {
             assertNull(t.id, t.charts); assertEquals(t.id, t.id == "forge-heat", t.sleepStages != null); assertNull(t.id, t.rating)
             assertNull(t.id, t.night)
-            // Tarn alone stands on a place and brings its own header.
-            assertEquals(t.id, t.id == "tarn", t.header != null); assertEquals(t.id, t.id == "tarn", t.background != null)
+            // Three themes stand on a place and bring their own header.
+            assertEquals(t.id, t.id in places, t.header != null); assertEquals(t.id, t.id in places, t.background != null)
         }
     }
 
@@ -182,7 +184,7 @@ class ThemeRolesTest {
         for (kind in ThemeHeaderScores.entries) assertEquals(kind, ThemeHeaderScores.resolve(kind.raw, ThemeHeaderScores.BARS))
         assertEquals(listOf("rings", "large", "bars", "sentence", "figures"), ThemeHeaderScores.entries.map { it.raw })
         for (theme in ThemeCatalog.all) {
-            assertEquals(theme.id, if (theme.id == "tarn") ThemeHeaderScores.FIGURES else ThemeHeaderScores.RINGS, (theme.header ?: ThemeHeader()).scores)
+            assertEquals(theme.id, if (theme.id in places) ThemeHeaderScores.FIGURES else ThemeHeaderScores.RINGS, (theme.header ?: ThemeHeader()).scores)
         }
     }
 }

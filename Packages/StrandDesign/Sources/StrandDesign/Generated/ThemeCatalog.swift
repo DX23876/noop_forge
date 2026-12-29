@@ -6,7 +6,7 @@ import Foundation
 public enum ThemeCatalog {
     /// The theme an unknown or missing stored id resolves to.
     public static let fallbackId = "colorful"
-    public static let all: [Theme] = [colorful, lumen, forgeHeat, anvil, tarn]
+    public static let all: [Theme] = [colorful, lumen, forgeHeat, anvil, tarn, alpine, oldtown]
 
     /// The fonts the code drew before themes existed. A role equal to its default keeps each call site's
     /// own weight; a changed role sets family and weight for every use of it.
@@ -455,6 +455,173 @@ public enum ThemeCatalog {
         pulse: ThemePulse(calm: .init(light: "#7FA8D8", dark: "#7FA8D8"), hot: .init(light: "#F2B46A", dark: "#F2B46A"), peak: .init(light: "#FFE4C4", dark: "#FFE4C4")),
         trail: ThemeTrail(style: .line, width: 10, glow: 0.4, asleep: .init(light: "#7E93B8", dark: "#7E93B8")),
         background: "scene:tarn")
+
+    public static let alpine = Theme(
+        id: "alpine", name: "Alpine", scheme: .dark,
+        colors: ThemeColors(
+                canvas: .init(light: "#0B1512", dark: "#0B1512"),
+                surface: .init(light: "#0F1D19C7", dark: "#0F1D19C7"),
+                surfaceTop: .init(light: "#152822C7", dark: "#152822C7"),
+                surfaceBottom: .init(light: "#0A1512D1", dark: "#0A1512D1"),
+                inset: .init(light: "#1B3029", dark: "#1B3029"),
+                border: .init(light: "#9FC3B04D", dark: "#9FC3B04D"),
+                borderHighlight: .init(light: "#BFDCCD", dark: "#BFDCCD"),
+                divider: .init(light: "#A8C9B92E", dark: "#A8C9B92E"),
+                accent: .init(light: "#FFA27A", dark: "#FFA27A"),
+                onAccent: .init(light: "#24100A", dark: "#24100A"),
+                primaryText: .init(light: "#F4F7FB", dark: "#F4F7FB"),
+                secondaryText: .init(light: "#F4F7FBCC", dark: "#F4F7FBCC"),
+                tertiaryText: .init(light: "#F4F7FBA8", dark: "#F4F7FBA8"),
+                charge: .init(light: "#9BD98A", dark: "#9BD98A"),
+                effort: .init(light: "#FFA27A", dark: "#FFA27A"),
+                rest: .init(light: "#A9C3EA", dark: "#A9C3EA"),
+                chargeInk: .init(light: "#B9E8AC", dark: "#B9E8AC"),
+                effortInk: .init(light: "#FFC2A6", dark: "#FFC2A6"),
+                restInk: .init(light: "#C3D2F2", dark: "#C3D2F2")),
+        fonts: ThemeFontSet(
+                figure: .init(family: "Onest", weight: .light),
+                title: .init(family: "Onest", weight: .semibold),
+                section: .init(family: "Onest", weight: .medium),
+                headline: .init(family: "Onest", weight: .semibold),
+                body: .init(family: "Onest", weight: .regular),
+                label: .init(family: "Onest", weight: .medium),
+                caption: .init(family: "Onest", weight: .medium),
+                editorial: .init(family: "Onest", weight: .regular)),
+        radii: ThemeRadii(card: 28, inner: 16, control: 16, button: 20, panel: 28, xs: 4, s: 6, m: 8, l: 16, tile: 26, sheet: 30, xl: 22, feature: 28, xxl: 30),
+        spacing: ThemeSpacing(gutter: 20, cardPadding: 16, cardGap: 12, gutterToday: 20, gutterDetail: 20, cardGapTab: 12, cardGapDetail: 12),
+        card: ThemeCardStyle(borderWidth: 0.5, borderOpacity: 0.22, shadow: false, topHighlight: false, glass: .init(top: 0.05, bottom: 0)),
+        ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 1.05),
+        washes: ThemeWashes(
+            today: .init(light: "#14281F", dark: "#14281F"),
+            training: .init(light: "#14281F", dark: "#14281F"),
+            sleep: .init(light: "#14281F", dark: "#14281F"),
+            health: .init(light: "#14281F", dark: "#14281F"),
+            nutrition: .init(light: "#14281F", dark: "#14281F"),
+            energy: .init(light: "#14281F", dark: "#14281F")),
+        chrome: ThemeChrome(
+            cardHighlight: .init(light: "#CFE8DB", dark: "#CFE8DB"),
+            tabBarBorder: .init(light: "#9FC3B0", dark: "#9FC3B0"),
+            tileGloss: .init(light: "#FFFFFF00", dark: "#FFFFFF00"),
+            ringHighlight: .init(light: "#FFFFFF40", dark: "#FFFFFF40"),
+            onAccentFixed: .init(light: "#24100A", dark: "#24100A")),
+        palette: ThemePalette(
+            chargeLine: .init(light: "#9BD98A", dark: "#9BD98A"),
+            effortLine: .init(light: "#FFA27A", dark: "#FFA27A"),
+            restLine: .init(light: "#A9C3EA", dark: "#A9C3EA"),
+            ringEffort: .init(light: "#FFA27A", dark: "#FFA27A"),
+            ringRest: .init(light: "#8FA6D9", dark: "#8FA6D9"),
+            chargeDepleted: .init(light: "#B5554C", dark: "#B5554C"),
+            chargeLow: .init(light: "#D88470", dark: "#D88470"),
+            chargeModerate: .init(light: "#F0A560", dark: "#F0A560"),
+            chargePrimed: .init(light: "#FFC878", dark: "#FFC878"),
+            chargePeak: .init(light: "#FFE9C2", dark: "#FFE9C2"),
+            metricCyan: .init(light: "#A9C6D6", dark: "#A9C6D6"),
+            metricPurple: .init(light: "#B0BAD0", dark: "#B0BAD0"),
+            metricAmber: .init(light: "#FFC05E", dark: "#FFC05E"),
+            metricRose: .init(light: "#FF8268", dark: "#FF8268"),
+            areas: ThemeAreas(
+                weight: ThemeAreaColor(accent: .init(light: "#D8C2AE", dark: "#D8C2AE"), ink: .init(light: "#E3D2C2", dark: "#E3D2C2"), on: .init(light: "#1C0A00", dark: "#1C0A00")),
+                training: ThemeAreaColor(accent: .init(light: "#FFA27A", dark: "#FFA27A"), ink: .init(light: "#FFC2A6", dark: "#FFC2A6"), on: .init(light: "#24100A", dark: "#24100A")),
+                nutrition: ThemeAreaColor(accent: .init(light: "#FFC05E", dark: "#FFC05E"), ink: .init(light: "#FFD08A", dark: "#FFD08A"), on: .init(light: "#1C0A00", dark: "#1C0A00")),
+                stress: ThemeAreaColor(accent: .init(light: "#B3BFCE", dark: "#B3BFCE"), ink: .init(light: "#CBD4DF", dark: "#CBD4DF"), on: .init(light: "#1C0A00", dark: "#1C0A00")),
+                energy: ThemeAreaColor(accent: .init(light: "#FF9A4D", dark: "#FF9A4D"), ink: .init(light: "#FFB780", dark: "#FFB780"), on: .init(light: "#1C0A00", dark: "#1C0A00")),
+                insights: ThemeAreaColor(accent: .init(light: "#FFC878", dark: "#FFC878"), ink: .init(light: "#FFD9A0", dark: "#FFD9A0"), on: .init(light: "#1C0A00", dark: "#1C0A00")),
+                cycle: ThemeAreaColor(accent: .init(light: "#FF93A0", dark: "#FF93A0"), ink: .init(light: "#FFB0B9", dark: "#FFB0B9"), on: .init(light: "#1C0A00", dark: "#1C0A00")),
+                health: ThemeAreaColor(accent: .init(light: "#FFA27A", dark: "#FFA27A"), ink: .init(light: "#FFC2A6", dark: "#FFC2A6"), on: .init(light: "#24100A", dark: "#24100A"))),
+            status: ThemeStatusColors(warning: .init(light: "#FFC05E", dark: "#FFC05E"), alert: .init(light: "#FF8268", dark: "#FF8268")),
+            chartRange: .init(light: "#A87850", dark: "#A87850")),
+        controls: ThemeControls(buttons: .filledPill, icons: .plain, lines: .page, cards: .open),
+        sectionLabel: ThemeSectionLabel(uppercase: false, tracking: 0, style: .title3, role: .section, tone: .primary),
+        pageGlow: ThemePageGlow(color: .init(light: "#3E6E5A", dark: "#3E6E5A"), height: 0.45, opacity: 0.3, tabs: ThemePageGlowTabs()),
+        tabBar: ThemeTabBar(fillOpacity: 0.94, strokeOpacity: 0.16, contentFade: 56, tint: .accent),
+        header: ThemeHeader(surface: .plain, figureWeight: nil, figureWidth: .standard, scores: .figures),
+        pulse: ThemePulse(calm: .init(light: "#7FA8D8", dark: "#7FA8D8"), hot: .init(light: "#FFA27A", dark: "#FFA27A"), peak: .init(light: "#FFE4C4", dark: "#FFE4C4")),
+        trail: ThemeTrail(style: .line, width: 10, glow: 0.4, asleep: .init(light: "#7E93B8", dark: "#7E93B8")),
+        background: "scene:alpine")
+
+    public static let oldtown = Theme(
+        id: "oldtown", name: "Old Town", scheme: .dark,
+        colors: ThemeColors(
+                canvas: .init(light: "#0D1020", dark: "#0D1020"),
+                surface: .init(light: "#13172EC7", dark: "#13172EC7"),
+                surfaceTop: .init(light: "#1A1F3CC7", dark: "#1A1F3CC7"),
+                surfaceBottom: .init(light: "#0C0F20D1", dark: "#0C0F20D1"),
+                inset: .init(light: "#21274A", dark: "#21274A"),
+                border: .init(light: "#A6ABDD4D", dark: "#A6ABDD4D"),
+                borderHighlight: .init(light: "#C5C9F0", dark: "#C5C9F0"),
+                divider: .init(light: "#AFB4E02E", dark: "#AFB4E02E"),
+                accent: .init(light: "#FFC766", dark: "#FFC766"),
+                onAccent: .init(light: "#20140A", dark: "#20140A"),
+                primaryText: .init(light: "#F4F7FB", dark: "#F4F7FB"),
+                secondaryText: .init(light: "#F4F7FBCC", dark: "#F4F7FBCC"),
+                tertiaryText: .init(light: "#F4F7FBA8", dark: "#F4F7FBA8"),
+                charge: .init(light: "#7FD3C0", dark: "#7FD3C0"),
+                effort: .init(light: "#F59A76", dark: "#F59A76"),
+                rest: .init(light: "#AEB4F0", dark: "#AEB4F0"),
+                chargeInk: .init(light: "#A3E2D4", dark: "#A3E2D4"),
+                effortInk: .init(light: "#FFBBA0", dark: "#FFBBA0"),
+                restInk: .init(light: "#C9CDF6", dark: "#C9CDF6")),
+        fonts: ThemeFontSet(
+                figure: .init(family: "Manrope", weight: .light),
+                title: .init(family: "Instrument Serif", weight: .regular),
+                section: .init(family: "Manrope", weight: .medium),
+                headline: .init(family: "Manrope", weight: .semibold),
+                body: .init(family: "Manrope", weight: .regular),
+                label: .init(family: "Manrope", weight: .medium),
+                caption: .init(family: "Manrope", weight: .medium),
+                editorial: .init(family: "Instrument Serif", weight: .regular)),
+        radii: ThemeRadii(card: 14, inner: 9, control: 9, button: 12, panel: 14, xs: 4, s: 6, m: 8, l: 12, tile: 14, sheet: 22, xl: 16, feature: 16, xxl: 18),
+        spacing: ThemeSpacing(gutter: 20, cardPadding: 16, cardGap: 12, gutterToday: 20, gutterDetail: 20, cardGapTab: 12, cardGapDetail: 12),
+        card: ThemeCardStyle(borderWidth: 0.75, borderOpacity: 0.36, shadow: false, topHighlight: false, glass: .init(top: 0.05, bottom: 0)),
+        ring: ThemeRingStyle(trackOpacity: nil, cap: .round, thickness: 0.8),
+        washes: ThemeWashes(
+            today: .init(light: "#171B38", dark: "#171B38"),
+            training: .init(light: "#171B38", dark: "#171B38"),
+            sleep: .init(light: "#171B38", dark: "#171B38"),
+            health: .init(light: "#171B38", dark: "#171B38"),
+            nutrition: .init(light: "#171B38", dark: "#171B38"),
+            energy: .init(light: "#171B38", dark: "#171B38")),
+        chrome: ThemeChrome(
+            cardHighlight: .init(light: "#D6D8F7", dark: "#D6D8F7"),
+            tabBarBorder: .init(light: "#A6ABDD", dark: "#A6ABDD"),
+            tileGloss: .init(light: "#FFFFFF00", dark: "#FFFFFF00"),
+            ringHighlight: .init(light: "#FFFFFF40", dark: "#FFFFFF40"),
+            onAccentFixed: .init(light: "#20140A", dark: "#20140A")),
+        palette: ThemePalette(
+            chargeLine: .init(light: "#7FD3C0", dark: "#7FD3C0"),
+            effortLine: .init(light: "#F59A76", dark: "#F59A76"),
+            restLine: .init(light: "#AEB4F0", dark: "#AEB4F0"),
+            ringEffort: .init(light: "#F59A76", dark: "#F59A76"),
+            ringRest: .init(light: "#8FA6D9", dark: "#8FA6D9"),
+            chargeDepleted: .init(light: "#B5554C", dark: "#B5554C"),
+            chargeLow: .init(light: "#D88470", dark: "#D88470"),
+            chargeModerate: .init(light: "#F0A560", dark: "#F0A560"),
+            chargePrimed: .init(light: "#FFC878", dark: "#FFC878"),
+            chargePeak: .init(light: "#FFE9C2", dark: "#FFE9C2"),
+            metricCyan: .init(light: "#A9C6D6", dark: "#A9C6D6"),
+            metricPurple: .init(light: "#B0BAD0", dark: "#B0BAD0"),
+            metricAmber: .init(light: "#FFC05E", dark: "#FFC05E"),
+            metricRose: .init(light: "#FF8268", dark: "#FF8268"),
+            areas: ThemeAreas(
+                weight: ThemeAreaColor(accent: .init(light: "#D8C2AE", dark: "#D8C2AE"), ink: .init(light: "#E3D2C2", dark: "#E3D2C2"), on: .init(light: "#1C0A00", dark: "#1C0A00")),
+                training: ThemeAreaColor(accent: .init(light: "#FFC766", dark: "#FFC766"), ink: .init(light: "#FFD996", dark: "#FFD996"), on: .init(light: "#20140A", dark: "#20140A")),
+                nutrition: ThemeAreaColor(accent: .init(light: "#FFC05E", dark: "#FFC05E"), ink: .init(light: "#FFD08A", dark: "#FFD08A"), on: .init(light: "#1C0A00", dark: "#1C0A00")),
+                stress: ThemeAreaColor(accent: .init(light: "#B3BFCE", dark: "#B3BFCE"), ink: .init(light: "#CBD4DF", dark: "#CBD4DF"), on: .init(light: "#1C0A00", dark: "#1C0A00")),
+                energy: ThemeAreaColor(accent: .init(light: "#FF9A4D", dark: "#FF9A4D"), ink: .init(light: "#FFB780", dark: "#FFB780"), on: .init(light: "#1C0A00", dark: "#1C0A00")),
+                insights: ThemeAreaColor(accent: .init(light: "#FFC878", dark: "#FFC878"), ink: .init(light: "#FFD9A0", dark: "#FFD9A0"), on: .init(light: "#1C0A00", dark: "#1C0A00")),
+                cycle: ThemeAreaColor(accent: .init(light: "#FF93A0", dark: "#FF93A0"), ink: .init(light: "#FFB0B9", dark: "#FFB0B9"), on: .init(light: "#1C0A00", dark: "#1C0A00")),
+                health: ThemeAreaColor(accent: .init(light: "#FFC766", dark: "#FFC766"), ink: .init(light: "#FFD996", dark: "#FFD996"), on: .init(light: "#20140A", dark: "#20140A"))),
+            status: ThemeStatusColors(warning: .init(light: "#FFC05E", dark: "#FFC05E"), alert: .init(light: "#FF8268", dark: "#FF8268")),
+            chartRange: .init(light: "#A87850", dark: "#A87850")),
+        controls: ThemeControls(buttons: .filledPill, icons: .plain, lines: .page, cards: .open),
+        sectionLabel: ThemeSectionLabel(uppercase: false, tracking: 0, style: .title3, role: .section, tone: .primary),
+        pageGlow: ThemePageGlow(color: .init(light: "#3A3F86", dark: "#3A3F86"), height: 0.45, opacity: 0.3, tabs: ThemePageGlowTabs()),
+        tabBar: ThemeTabBar(fillOpacity: 0.94, strokeOpacity: 0.16, contentFade: 56, tint: .accent),
+        scriptFallbacks: ["cyrillic": "Onest"],
+        header: ThemeHeader(surface: .plain, figureWeight: nil, figureWidth: .standard, scores: .figures),
+        pulse: ThemePulse(calm: .init(light: "#7FA8D8", dark: "#7FA8D8"), hot: .init(light: "#FFC766", dark: "#FFC766"), peak: .init(light: "#FFE4C4", dark: "#FFE4C4")),
+        trail: ThemeTrail(style: .line, width: 10, glow: 0.4, asleep: .init(light: "#7E93B8", dark: "#7E93B8")),
+        background: "scene:oldtown")
 }
 
 /// The ranges an imported theme's numbers are clamped to.
@@ -600,9 +767,9 @@ public enum ThemeDefaults {
     public static let rating = ThemeRating(veryLow: .init(light: "#C2410C", dark: "#FF8A5C"), low: .init(light: "#A16207", dark: "#F2B84B"), middle: .init(light: "#5F6B7E", dark: "#A7B0BE"), high: .init(light: "#0E7490", dark: "#4FC3D9"), veryHigh: .init(light: "#1D4ED8", dark: "#7FA8FF"))
     public static let background = "none"
     /// Every background a theme can name; the scenes are the ones the app ships.
-    public static let backgrounds: [String] = ["none", "gradient", "scene:tarn", "scene:test"]
+    public static let backgrounds: [String] = ["none", "gradient", "scene:alpine", "scene:oldtown", "scene:tarn", "scene:test"]
     /// Every scene renderer and the values of a place it reads (`SCENE_RENDERERS`).
-    public static let sceneRenderers: [String: [String]] = ["landscape": [], "glow": ["breathSeconds", "ground", "lightX", "lightY", "reach", "reachBreath", "sky", "stillBlur", "strength", "strengthBreath"]]
+    public static let sceneRenderers: [String: [String]] = ["landscape": [], "photo": ["scrim"], "glow": ["breathSeconds", "ground", "lightX", "lightY", "reach", "reachBreath", "sky", "stillBlur", "strength", "strengthBreath"]]
 
     /// The scripts a language code needs beyond the basic Latin letters (`LANGUAGE_SCRIPTS`); any other code
     /// needs Latin only.

@@ -350,6 +350,7 @@ android.sourceSets.getByName("main").assets.srcDir(exercise3DAssets)
 val scenery = layout.buildDirectory.dir("generated/scenery")
 val copyScenery = tasks.register<Sync>("copyScenery") {
     from(rootProject.file("../Scenery/tarn")) { into("tarn"); include("stills/**", "place.json") }
+    for (place in listOf("alpine", "oldtown")) from(rootProject.file("../Scenery/$place")) { into(place) }
     into(scenery)
 }
 android.sourceSets.getByName("main").assets.srcDir(scenery)

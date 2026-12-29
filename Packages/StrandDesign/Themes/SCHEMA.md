@@ -91,8 +91,8 @@ pages that will read them are not moved yet.
 ## Background
 
 `background` is one name of `BACKGROUNDS` in the generator: `none` (default), `gradient` (the accent, faint, from the
-top) or `scene:<id>` for a scene the app ships (`BACKGROUND_SCENES`; so far `scene:test`, a plain two-tone sky that
-proves the slot). A file can never bring code, a picture or an address. A bundled theme with an unknown name is
+top) or `scene:<id>` for a scene the app ships (`BACKGROUND_SCENES`; `scene:tarn` painted by a shader, `scene:alpine` and `scene:oldtown` from
+photographs in six lights, and `scene:test`, a plain two-tone sky that proves the slot). A file can never bring code, a picture or an address. A bundled theme with an unknown name is
 refused; an import draws `none` and is told so (`unknownBackground`), and keeps the name for an app that knows it.
 
 A scene is a renderer plus the data of a place. The renderer is code both phones have under one name

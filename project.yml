@@ -309,6 +309,17 @@ targets:
       - path: Scenery/tarn
         type: folder
         buildPhase: resources
+      # The photographed places: one view each in six lights.
+      - path: Scenery/alpine
+        type: folder
+        buildPhase: resources
+      - path: Scenery/oldtown
+        type: folder
+        buildPhase: resources
+      - path: Scenery/lib/photo-ios.metallib
+        buildPhase: resources
+      - path: Scenery/lib/photo-sim.metallib
+        buildPhase: resources
       - path: Scenery/lib/tarn-ios.metallib
         buildPhase: resources
       - path: Scenery/lib/tarn-sim.metallib
