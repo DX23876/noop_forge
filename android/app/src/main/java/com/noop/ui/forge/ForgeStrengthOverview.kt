@@ -241,9 +241,9 @@ private fun Volume(tonnes: List<Double>, change: Int?, ends: List<Long>) {
         change?.let { pct ->
             Spacer(Modifier.height(ForgeMetrics.space2))
             Text(when {
-                abs(pct) < 3 -> StudioText.t("The last four weeks were about the same as the four before.")
-                pct > 0 -> StudioText.t("The last four weeks were %lld %% higher than the four before.", pct)
-                else -> StudioText.t("The last four weeks were %lld %% lower than the four before.", -pct)
+                abs(pct) < 3 -> StudioText.t("You moved about as much weight over the last four weeks as over the four before.")
+                pct > 0 -> StudioText.t("You moved %lld %% more weight over the last four weeks than over the four before.", pct)
+                else -> StudioText.t("You moved %lld %% less weight over the last four weeks than over the four before.", -pct)
             }, style = Forge.type.caption, color = colors.textSecondary)
         }
     }

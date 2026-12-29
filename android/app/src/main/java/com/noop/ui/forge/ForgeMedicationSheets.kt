@@ -151,7 +151,7 @@ internal fun MedicationTakeOver(words: JSONObject, onDismiss: () -> Unit, onTake
 /** A day that may lie ahead, opening its picker. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PrivateDay(label: String, day: LocalDate, onChange: (LocalDate) -> Unit) {
+internal fun PrivateDay(label: String, day: LocalDate, onChange: (LocalDate) -> Unit) {
     val context = LocalContext.current
     var picks by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -21,6 +21,9 @@ final class ForgeDayTrailModel: ObservableObject {
         var drinks: [String: (entry: HydrationEntry, day: String)] = [:]
         var weights: [String: WeightEntry] = [:]
         var workouts: [String: WorkoutRow] = [:]
+        /// The wearer's own plans by the id of their entry, and what is planned after today.
+        var plans: [String: DayPlan.Occurrence] = [:]
+        var comingUp: [DayPlan.Occurrence] = []
     }
 
     struct WeekDay: Identifiable, Equatable {
@@ -81,6 +84,9 @@ final class ForgeDayTrailModel: ObservableObject {
         input.moments = await MarkedMomentsModel.shared.lines(from: Date(timeIntervalSince1970: TimeInterval(from)),
                                                               to: min(clock, Date(timeIntervalSince1970: TimeInterval(to))), repo: repo)
             .map { .init(ts: $0.ts, note: $0.note, pulse: $0.pulse) }
+        let plans = (try? await DayPlan.occurrences(from: days[0], to: days[2], store: store, timeZone: .current)) ?? []
+        input.plans = plans
+        let comingUp = now < to ? (try? await DayPlan.upcoming(after: day, store: store, timeZone: .current)) ?? [] : []
         if now < to {
             input.bedtime = ForgeToday.plannedBedtime(now: clock).map(seconds)
             input.planned = CoachPlanStore.shared.proposals.filter { $0.day == day && $0.status.isCommitment && $0.status != .completed }.compactMap { plan in
@@ -96,7 +102,8 @@ final class ForgeDayTrailModel: ObservableObject {
                     samples: samples, entries: entries,
                     foods: Dictionary(foods.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }), drinks: drinks,
                     weights: Dictionary(weights.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }),
-                    workouts: Dictionary(rows.map { (Self.id($0), $0) }, uniquingKeysWith: { a, _ in a }))
+                    workouts: Dictionary(rows.map { (Self.id($0), $0) }, uniquingKeysWith: { a, _ in a }),
+                    plans: Dictionary(plans.map { ("plan-\($0.id)", $0) }, uniquingKeysWith: { a, _ in a }), comingUp: comingUp)
     }
 
     /// Seven days up to today, or the seven before those and so on: a Monday shows a week that has been, not one to come.
@@ -141,7 +148,7 @@ final class ForgeDayTrailModel: ObservableObject {
         case .meal, .drinks, .moment, .fast: return true
         case .caffeine: return !entry.refs.isEmpty
         case .weight: return entry.refs.first.flatMap { read.weights[$0] }?.isEditable == true
-        case .night, .nap, .workout, .ecg, .bedtime, .planned: return false
+        case .night, .nap, .workout, .ecg, .bedtime, .planned, .plan: return false
         }
     }
 
@@ -185,8 +192,17 @@ final class ForgeDayTrailModel: ObservableObject {
             guard let id = entry.refs.first else { return false }
             return await FastingTimer.delete(store: store, id: id)
         case .moment: return await MarkedMoments.delete(store: store, ts: entry.start)
-        case .night, .nap, .workout, .ecg, .bedtime, .planned: return false
+        case .night, .nap, .workout, .ecg, .bedtime, .planned, .plan: return false
         }
+    }
+
+    /// Ticks a plan off or opens it again. True when written.
+    func tick(_ entry: DayPage.Entry, repo: Repository) async -> Bool {
+        guard let plan = read?.plans[entry.id], let store = await repo.storeHandle(),
+              (try? await DayPlan.setDone(!plan.done, planId: plan.planId, day: plan.day, store: store, now: Int(Date().timeIntervalSince1970))) != nil
+        else { return false }
+        await DayPlanReminder.refresh(store: store)
+        return true
     }
 
     static func canMove(_ entry: DayPage.Entry, in read: Read) -> Bool {

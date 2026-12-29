@@ -11,7 +11,10 @@ struct ForgeDayTrailView: View {
     let hidden: Set<String>
     let onEntry: (DayPage.Entry) -> Void
     let onFree: (Date) -> Void
-    let onPlan: () -> Void
+    /// A stretch to come was tapped at this time.
+    let onPlan: (Date) -> Void
+    /// The circle of a plan.
+    let onTick: (DayPage.Entry) -> Void
 
     @ScaledMetric(relativeTo: .caption) private var timeWidth: CGFloat = 46
     private static let lineWidth: CGFloat = 52
@@ -80,11 +83,27 @@ struct ForgeDayTrailView: View {
             Color.clear.frame(width: Self.lineWidth, height: 1)
             Button { onEntry(entry) } label: { ForgeDayEntryCard(entry: entry, quiet: row.quiet, height: lasting(row, entry) == nil ? nil : row.minHeight - 8) }
                 .buttonStyle(.plain)
+                .overlay(alignment: .topLeading) {
+                    // Its own button over the card: the circle ticks off, the rest of the card opens the plan.
+                    if entry.done != nil {
+                        Button { onTick(entry) } label: { Color.clear.frame(width: 46, height: 46).contentShape(Rectangle()) }.buttonStyle(.plain)
+                    }
+                }
         }
         .padding(.vertical, row.quiet ? 2 : 4)
         .frame(minHeight: row.minHeight, alignment: .top)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: spoken(entry)))
         .accessibilityAddTraits(.isButton)
+        .accessibilityAction { onEntry(entry) }
+        .accessibilityActions {
+            if let done = entry.done { Button(done ? "Mark as open" : "Mark as done") { onTick(entry) } }
+        }
+    }
+
+    private func spoken(_ entry: DayPage.Entry) -> String {
+        [middleText(entry.start), entry.title, entry.value, entry.detail,
+         entry.done.map { $0 ? String(localized: "Ticked off") : String(localized: "Planned") }].compactMap { $0 }.joined(separator: ", ")
     }
 
     /// The end of an entry whose card is as tall as it lasted: long enough to show, and nothing else began meanwhile.
@@ -115,7 +134,7 @@ struct ForgeDayTrailView: View {
         return HStack(spacing: 0) {
             Color.clear.frame(width: timeWidth + Self.lineWidth, height: 1)
             if hint {
-                Label { row.ahead ? Text("Plan training") : Text("Add entry") } icon: { Image(systemName: "plus") }
+                Label { row.ahead ? Text("Plan something") : Text("Add entry") } icon: { Image(systemName: "plus") }
                     .font(ForgeFont.text(.footnote, .medium)).foregroundStyle(ForgeColor.secondaryOnPicture)
                     .legibleOnPhoto()
             }
@@ -131,7 +150,7 @@ struct ForgeDayTrailView: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(row.ahead ? Text("Plan training") : Text("Log something at \(middleText(middle))"))
+        .accessibilityLabel(row.ahead ? Text("Plan something") : Text("Log something at \(middleText(middle))"))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { tap(row, at: middle) }
     }
@@ -141,7 +160,7 @@ struct ForgeDayTrailView: View {
     }
 
     private func tap(_ row: DayTrail.Row, at ts: Int) {
-        if row.ahead { onPlan() } else { onFree(Date(timeIntervalSince1970: TimeInterval(min(ts, read.now)))) }
+        if row.ahead { onPlan(Date(timeIntervalSince1970: TimeInterval(ts))) } else { onFree(Date(timeIntervalSince1970: TimeInterval(min(ts, read.now)))) }
     }
 }
 
@@ -193,7 +212,7 @@ struct ForgeDayEntryCard: View {
         if let sport = entry.sport {
             WorkoutTypeIcon(workoutType: sport, size: 15, weight: .semibold, color: AppleInspiredColors.role(forSport: sport).color)
         } else {
-            Image(systemName: Self.symbol(entry.kind)).font(.system(.subheadline, weight: .semibold)).foregroundStyle(tint)
+            Image(systemName: entry.done == false ? "circle" : Self.symbol(entry.kind)).font(.system(.subheadline, weight: .semibold)).foregroundStyle(tint)
                 .accessibilityHidden(true)
         }
     }
@@ -210,6 +229,7 @@ struct ForgeDayEntryCard: View {
         case .ecg: return "waveform.path.ecg"
         case .fast: return "timer"
         case .moment: return "bookmark.fill"
+        case .plan: return "checkmark.circle.fill"
         }
     }
 
@@ -219,7 +239,7 @@ struct ForgeDayEntryCard: View {
         case .workout, .planned: return ForgeColor.effort
         case .meal, .fast: return ForgeColor.food
         case .drinks: return StrandPalette.metricCyan
-        case .caffeine, .weight, .ecg, .moment: return ForgeColor.accent
+        case .caffeine, .weight, .ecg, .moment, .plan: return ForgeColor.accent
         }
     }
 }

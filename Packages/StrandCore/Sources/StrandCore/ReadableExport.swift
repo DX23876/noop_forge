@@ -252,6 +252,17 @@ public enum ReadableExport {
                  What you answered for each planned dose, by day and planned time (minutes after midnight). A dose you did \
                  not answer has no row.
                  """),
+        FileSpec("day_plans.csv", table: "dayPlan",
+                 sql: "SELECT * FROM dayPlan ORDER BY createdTs, id",
+                 about: """
+                 What you planned yourself. minute is minutes after midnight, weekdays 1 for Sunday to 7 for Saturday and \
+                 empty for a plan that comes once. remindBefore is how many minutes earlier the reminder comes.
+                 """),
+        FileSpec("day_plan_days.csv", table: "dayPlanTick",
+                 sql: "SELECT * FROM dayPlanTick ORDER BY day, planId",
+                 about: """
+                 The days you ticked a plan off (done) or took it out of one day of a series (removed).
+                 """),
         FileSpec("meal_plan.csv", table: "mealPlanItem",
                  sql: "SELECT id, day, slot, source, sourceId, name, servings, plannedTs, entryIds <> '' AS eaten FROM mealPlanItem ORDER BY day, plannedTs, id",
                  about: """

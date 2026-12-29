@@ -2929,6 +2929,12 @@ extension WhoopStore {
         migrator.registerMigration("v144-rebuild-day-scan") { db in
             try WhoopStore.createRebuildDayScanTable(db)
         }
+
+        // v145: what the wearer plans for a day themselves, once or on weekdays, and what became of it on a day (2026-12-29).
+        // Wearer input, two new tables that start empty. Analysis migration required: no.
+        migrator.registerMigration("v145-day-plan") { db in
+            try DayPlanSchema.create(db)
+        }
         return migrator
     }
 }

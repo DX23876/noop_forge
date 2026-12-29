@@ -107,8 +107,10 @@ struct ForgeTodayDayPage: View {
     @State private var scrolledPast = false
     @State private var logging: LogMoment?
     @State private var opened: DayPage.Entry?
+    @State private var planning: ForgeDayPlanSheet.Target?
     /// Counts what was changed here, so the page reads again.
     @State private var changes = 0
+    @State private var ticks = 0
 
     private struct LogMoment: Identifiable {
         let at: Date
@@ -136,8 +138,11 @@ struct ForgeTodayDayPage: View {
                     .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).maxY < 0 } action: { scrolledPast = $0 }
                 if !trail.week.isEmpty { ForgeDayWeek(days: trail.week, selected: day) { day = $0 } }
                 if let line = trail.read, line.day == day {
-                    ForgeDayTrailView(read: line, hidden: trail.hidden, onEntry: { opened = $0 }, onFree: { logging = LogMoment(at: $0) },
-                                      onPlan: { open?(ForgeRoute.weekPlan) })
+                    ForgeDayTrailView(read: line, hidden: trail.hidden, onEntry: { entry in
+                                          if let plan = line.plans[entry.id] { planning = .plan(plan) } else { opened = entry }
+                                      }, onFree: { logging = LogMoment(at: $0) }, onPlan: { planning = .new($0) },
+                                      onTick: { entry in Task { if await trail.tick(entry, repo: repo) { changes += 1; ticks += 1 } } })
+                    if !line.comingUp.isEmpty { ForgeDayComingUp(plans: line.comingUp) { planning = .plan($0) } }
                 } else {
                     LoadingBar(width: 240, height: 12)
                 }
@@ -179,7 +184,11 @@ struct ForgeTodayDayPage: View {
                                    onOpen: route(entry, in: line).map { route in { open?(route) } })
             }
         }
+        .sheet(item: $planning) { target in
+            ForgeDayPlanSheet(target: target, onChanged: { changes += 1 }, onTraining: { open?(ForgeRoute.weekPlan) })
+        }
         .strandHaptic(.selection, trigger: day)
+        .strandHaptic(.success, trigger: ticks)
     }
 
     /// Every calendar day, not only the scored ones: a day without a night still has steps and workouts.
@@ -214,7 +223,7 @@ struct ForgeTodayDayPage: View {
         case .drinks: return TabRoute.hydration
         case .weight: return TabRoute.weight
         case .ecg: return MoreDestination.ecg
-        case .caffeine, .fast, .moment, .bedtime: return nil
+        case .caffeine, .fast, .moment, .bedtime, .plan: return nil
         }
     }
 

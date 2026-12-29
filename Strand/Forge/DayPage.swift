@@ -14,6 +14,8 @@ import WhoopStore
 enum DayPage {
     enum Kind: String, Codable {
         case night, nap, workout, meal, drinks, caffeine, weight, ecg, fast, moment, bedtime, planned
+        /// Something the wearer planned themselves (`DayPlan`), to tick off.
+        case plan
         /// Small things that stand as one line, so a glass of water does not weigh as much as a run.
         var quiet: Bool { self == .drinks || self == .caffeine || self == .weight }
     }
@@ -33,6 +35,8 @@ enum DayPage {
         var ahead = false
         /// The sport of a session, for its symbol.
         var sport: String?
+        /// Ticked off, or still open; nil for what cannot be ticked off.
+        var done: Bool?
     }
 
     struct Drink: Equatable { var id: String, at: Int, ml: Double }
@@ -57,6 +61,8 @@ enum DayPage {
         var fasts: [Fast] = []
         var moments: [Moment] = []
         var planned: [Planned] = []
+        /// The wearer's own plans around this day.
+        var plans: [DayPlan.Occurrence] = []
         var bedtime: Int?
     }
 
@@ -122,6 +128,13 @@ enum DayPage {
             out.append(Entry(id: "planned-\(p.id)", kind: .planned, start: p.at, end: p.minutes.map { p.at + $0 * 60 },
                              title: WorkoutSource.localizedDisplaySport(p.sport), detail: String(localized: "Planned"),
                              value: p.minutes.map { DurationText.words($0) }, refs: [p.id], ahead: true, sport: p.sport))
+        }
+        // An open plan stays an outline until it is ticked off. On a day that is over only what was done is left: nothing
+        // there says what was not.
+        for p in input.plans where p.done || now < to {
+            out.append(Entry(id: "plan-\(p.id)", kind: .plan, start: p.at, end: p.durationMin.map { p.at + $0 * 60 }, title: p.title,
+                             detail: p.repeats ? String(localized: "Repeats") : nil, value: p.durationMin.map { DurationText.words(Double($0)) },
+                             refs: [p.planId, p.day], ahead: !p.done || p.at > now, done: p.done))
         }
         if let bed = input.bedtime, bed > now {
             out.append(Entry(id: "bedtime", kind: .bedtime, start: bed, title: String(localized: "Bedtime"), detail: String(localized: "Planned"), ahead: true))

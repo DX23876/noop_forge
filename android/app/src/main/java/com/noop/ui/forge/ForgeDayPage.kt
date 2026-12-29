@@ -22,16 +22,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.LocalCafe
 import androidx.compose.material.icons.rounded.MonitorHeart
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.Place
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.WaterDrop
@@ -45,6 +49,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,6 +67,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -70,6 +76,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,6 +86,7 @@ import com.noop.R
 import com.noop.analytics.HydrationStore
 import com.noop.core.CoreBody
 import com.noop.core.CoreDayPage
+import com.noop.core.CoreDayPlan
 import com.noop.core.CoreEcg
 import com.noop.core.CoreFasting
 import com.noop.core.CoreFood
@@ -91,6 +99,7 @@ import com.noop.core.CoreWorkoutRows
 import com.noop.core.StudioText
 import com.noop.data.WorkoutRow
 import com.noop.ingest.FoodHealthConnect
+import com.noop.notif.DayPlanReminder
 import com.noop.ui.AppViewModel
 import com.noop.ui.EffortScale
 import com.noop.ui.MomentsStore
@@ -105,9 +114,6 @@ import com.noop.ui.legibleOnWash
 import com.noop.ui.loadCaffeineIntakes
 import com.noop.ui.logicalDayNow
 import com.noop.ui.removeCaffeineIntake
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
@@ -119,6 +125,10 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /*
  * The day along its line (iOS `ForgeTodayDayPage`): the wearer's pulse from top to bottom, what happened beside it, what
@@ -130,7 +140,9 @@ import kotlin.math.roundToInt
 
 /** What the page read for one day, with the stored rows its entries name. */
 private class DayTrailRead(val day: String, val page: CoreDayPage.Page, val drinks: Map<String, Pair<HydrationStore.Drink, String>>,
-                           val weights: Map<String, CoreBody.Reading>, val workouts: Map<String, WorkoutRow>, val foods: Map<String, CoreFood.Entry>)
+                           val weights: Map<String, CoreBody.Reading>, val workouts: Map<String, WorkoutRow>, val foods: Map<String, CoreFood.Entry>,
+                           /** What is planned after today; empty on a past day. */
+                           val comingUp: List<CoreDayPlan.Occurrence> = emptyList())
 
 /** The colour levels' anchors as they stood on [day]: the zones and the last resting pulse up to it. */
 private fun pulseAnchors(context: Context, day: String): Pair<List<Double>, Double?> =
@@ -180,7 +192,8 @@ private suspend fun readDayTrail(context: Context, viewModel: AppViewModel, day:
         .put("ecgs", rows(CoreEcg.readings(endingFrom = from).orEmpty()) { JSONObject().put("id", it.id).put("at", it.startTs + it.seconds).putOpt("hr", it.averageHr) })
         .put("moments", rows(CoreMoments.lines(context, from, minOf(now, to))) { JSONObject().put("ts", it.ts).putOpt("note", it.note).putOpt("pulse", it.pulse) })
     val page = CoreDayPage.page(args) ?: return null
-    return DayTrailRead(day, page, drinks, weights, workouts.associateBy { "${it.startTs}|${it.sport}" }, foods)
+    return DayTrailRead(day, page, drinks, weights, workouts.associateBy { "${it.startTs}|${it.sport}" }, foods,
+                        if (now < page.to) CoreDayPlan.upcoming(context, day).orEmpty() else emptyList())
 }
 
 // MARK: The page
@@ -295,6 +308,9 @@ internal fun ForgeDayTrail(viewModel: AppViewModel, day: String, row: CoreRead.D
     }
     var gone by remember(day) { mutableStateOf(emptySet<String>()) }
     var logging by remember { mutableStateOf<Long?>(null) }
+    var planning by remember { mutableStateOf<DayPlanTarget?>(null) }
+    val scope = rememberCoroutineScope()
+    val view = LocalView.current
     var opened by remember { mutableStateOf<CoreDayPage.Entry?>(null) }
     var moment by remember { mutableStateOf<CoreMoments.Line?>(null) }
     var sleep by remember(day) { mutableStateOf<CoreRead.Metric?>(null) }
@@ -304,10 +320,20 @@ internal fun ForgeDayTrail(viewModel: AppViewModel, day: String, row: CoreRead.D
     val hidden = gone + moments.map { "moment-$it" }
 
     ForgeDayRows(read.page, hidden, onEntry = { e ->
-        if (e.kind == "moment") moment = CoreMoments.Line(e.start, e.detail, e.value?.filter(Char::isDigit)?.toIntOrNull()) else opened = e
+        if (e.kind == "plan") planning = DayPlanTarget.Plan(e.refs[0], e.refs[1], repeats = e.detail != null)
+        else if (e.kind == "moment") moment = CoreMoments.Line(e.start, e.detail, e.value?.filter(Char::isDigit)?.toIntOrNull()) else opened = e
     }, onFree = { row, share ->
-        if (row.ahead) onOpen(MoreDest.WeekPlan) else logging = minOf(CoreDayPage.moment(row, share), read.page.now)
+        if (row.ahead) planning = DayPlanTarget.New(CoreDayPage.moment(row, share)) else logging = minOf(CoreDayPage.moment(row, share), read.page.now)
+    }, onTick = { e ->
+        scope.launch {
+            if (!CoreDayPlan.done(context, e.refs[0], e.refs[1], e.done != true).ok) return@launch
+            DayPlanReminder.refreshSoon(context)
+            ForgeHaptic.SUCCESS.play(view)
+            changes += 1
+        }
     })
+    if (read.comingUp.isNotEmpty()) ForgeDayComingUp(read.comingUp) { planning = DayPlanTarget.Plan(it.planId, it.day, it.repeats) }
+    planning?.let { target -> ForgeDayPlanSheet(target, onChanged = { changes += 1 }, onTraining = { onOpen(MoreDest.WeekPlan) }, onDismiss = { planning = null }) }
 
     logging?.let { at -> ForgeDayLogSheet(viewModel, at) { logging = null; changes += 1 } }
     ForgeScorePages(sleep, row, row?.charge, viewModel, day.takeIf { !isToday }, null) { sleep = null }
@@ -338,7 +364,8 @@ internal fun ForgeDayTrail(viewModel: AppViewModel, day: String, row: CoreRead.D
 }
 
 @Composable
-private fun ForgeDayRows(page: CoreDayPage.Page, hidden: Set<String>, onEntry: (CoreDayPage.Entry) -> Unit, onFree: (CoreDayPage.Row, Float) -> Unit) {
+private fun ForgeDayRows(page: CoreDayPage.Page, hidden: Set<String>, onEntry: (CoreDayPage.Entry) -> Unit, onFree: (CoreDayPage.Row, Float) -> Unit,
+                         onTick: (CoreDayPage.Entry) -> Unit) {
     val context = LocalContext.current
     val timeWidth: Dp = if (com.noop.ui.ClockPrefs.uses24Hour(context)) 46.dp.withText() else 64.dp.withText()
     val byId = remember(page) { page.entries.associateBy { it.id } }
@@ -367,14 +394,14 @@ private fun ForgeDayRows(page: CoreDayPage.Page, hidden: Set<String>, onEntry: (
                     Text(StudioText.t("Now"), style = Forge.type.footnote.copy(fontWeight = FontWeight.Bold), color = Forge.sceneInk.text)
                 }
                 "free" -> {
-                    val label = if (row.ahead) StudioText.t("Plan training") else StudioText.t("Log something at %@", at((row.from + row.to) / 2))
+                    val label = if (row.ahead) StudioText.t("Plan something") else StudioText.t("Log something at %@", at((row.from + row.to) / 2))
                     Row(place.height(row.minHeight.dp).pointerInput(row) { detectTapGestures { tap -> onFree(row, tap.y / size.height) } }
                             .semantics(mergeDescendants = true) { contentDescription = label; role = Role.Button; onClick { onFree(row, 0.5f); true } },
                         verticalAlignment = Alignment.CenterVertically) {
                         Spacer(Modifier.width(timeWidth + LINE_WIDTH))
                         if (row.id in hints) {
                             Icon(Icons.Rounded.Add, contentDescription = null, tint = Forge.sceneInk.secondary, modifier = Modifier.size(16.dp))
-                            val words = if (row.ahead) StudioText.t("Plan training") else StudioText.t("Add entry")
+                            val words = if (row.ahead) StudioText.t("Plan something") else StudioText.t("Add entry")
                             Text(words, Modifier.padding(start = 6.dp).clearAndSetSemantics {},
                                  style = Forge.type.footnote, color = Forge.sceneInk.secondary)
                         }
@@ -394,7 +421,7 @@ private fun ForgeDayRows(page: CoreDayPage.Page, hidden: Set<String>, onEntry: (
                                 end?.let { Text(at(it), style = Forge.type.captionNumber, color = Forge.sceneInk.secondary, maxLines = 1) }
                             }
                             Spacer(Modifier.width(LINE_WIDTH))
-                            ForgeDayEntryCard(entry, Modifier.weight(1f).then(if (end != null) Modifier.heightIn(min = tall) else Modifier), row.quiet) { onEntry(entry) }
+                            ForgeDayEntryCard(entry, Modifier.weight(1f).then(if (end != null) Modifier.heightIn(min = tall) else Modifier), row.quiet, onTick = { onTick(entry) }) { onEntry(entry) }
                         }
                     }
                 }
@@ -405,7 +432,7 @@ private fun ForgeDayRows(page: CoreDayPage.Page, hidden: Set<String>, onEntry: (
 
 /** One entry beside the line. Planned is an outline, happened a card. */
 @Composable
-private fun ForgeDayEntryCard(entry: CoreDayPage.Entry, modifier: Modifier, quiet: Boolean, onClick: () -> Unit) {
+private fun ForgeDayEntryCard(entry: CoreDayPage.Entry, modifier: Modifier, quiet: Boolean, onTick: () -> Unit, onClick: () -> Unit) {
     val shape = RoundedCornerShape(ForgeMetrics.innerRadius)
     val (icon, tint) = look(entry)
     val outline = Forge.colors.textTertiary
@@ -416,10 +443,15 @@ private fun ForgeDayEntryCard(entry: CoreDayPage.Entry, modifier: Modifier, quie
             drawRoundRect(outline, cornerRadius = CornerRadius(corner.toPx()),
                           style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx()))))
         } else if (quiet) modifier.clip(shape) else modifier.clip(shape).background(forgeCardSurface()))
+            .semantics { entry.done?.let { stateDescription = if (it) StudioText.t("Ticked off") else StudioText.t("Planned") } }
             .clickable(role = Role.Button, onClick = onClick).heightIn(min = if (quiet) 40.dp else 48.dp)
             .padding(horizontal = 12.dp, vertical = if (quiet) 8.dp else 12.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+        val done = entry.done
+        if (done == null) Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+        // The circle ticks off, the rest of the card opens the plan. Its target is wider than it looks.
+        else Icon(icon, if (done) StudioText.t("Mark as open") else StudioText.t("Mark as done"), tint = tint,
+                  modifier = Modifier.size(20.dp).wrapContentSize(unbounded = true).size(44.dp).clip(CircleShape).clickable(role = Role.Checkbox, onClick = onTick).padding(12.dp))
         // Beside a name in large type a value leaves no room for a whole word: it stands under it.
         val under = LocalDensity.current.fontScale >= LARGE_TEXT
         val value: @Composable () -> Unit = { entry.value?.let { Text(it, style = Forge.type.bodyNumber, color = ink.first, maxLines = 1) } }
@@ -440,6 +472,7 @@ private fun look(entry: CoreDayPage.Entry): Pair<ImageVector, Color> {
         "night", "nap", "bedtime" -> Icons.Rounded.Bedtime to colors.rest
         "meal" -> Icons.Rounded.Restaurant to colors.food
         "fast" -> Icons.Rounded.Timer to colors.food
+        "plan" -> (if (entry.done == true) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked) to colors.accent
         "drinks" -> Icons.Rounded.WaterDrop to Palette.metricCyan
         "caffeine" -> Icons.Rounded.LocalCafe to colors.accent
         "weight" -> Icons.Rounded.MonitorWeight to colors.accent

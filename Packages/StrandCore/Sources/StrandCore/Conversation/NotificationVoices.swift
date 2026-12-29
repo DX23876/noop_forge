@@ -306,6 +306,8 @@ public enum NotificationExemption: String, CaseIterable, Sendable {
     case fastingTimer
     /// The reminder of the medication plan, at the times the wearer entered.
     case medicationReminder
+    /// The reminder of something the wearer planned for a day, at the time they chose.
+    case dayPlanReminder
 }
 
 extension ConversationLedger.Book {

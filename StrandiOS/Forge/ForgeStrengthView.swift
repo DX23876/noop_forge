@@ -163,9 +163,9 @@ struct ForgeStrengthView: View {
     /// The last four weeks against the four before them, in words. Nil without both halves.
     static func fourWeekChange(_ tonnes: [Double]) -> String? {
         guard let pct = StrengthWeeklyVolume.fourWeekChange(tonnes) else { return nil }
-        if abs(pct) < 3 { return String(localized: "The last four weeks were about the same as the four before.") }
-        return pct > 0 ? String(localized: "The last four weeks were \(pct) % higher than the four before.")
-                       : String(localized: "The last four weeks were \(-pct) % lower than the four before.")
+        if abs(pct) < 3 { return String(localized: "You moved about as much weight over the last four weeks as over the four before.") }
+        return pct > 0 ? String(localized: "You moved \(pct) % more weight over the last four weeks than over the four before.")
+                       : String(localized: "You moved \(-pct) % less weight over the last four weeks than over the four before.")
     }
 
     // MARK: Recent

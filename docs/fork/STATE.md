@@ -85,7 +85,7 @@ history. Details: `backlog/plans/UEBERGABE.md` in the main folder.
 
 **State on 2026-12-27, 19:00 (local, nothing pushed). This paragraph replaces what stands below where they differ.**
 Both rounds are one state, `feature/big-round-b`; there is no separate end of the first round. The meal plan and the recipes are paused
-(table v136 only), the body scan is not written (its migration is v145). Migrations v134 to v144 count on without a gap. Outside pull
+(table v136 only), the body scan is not written (its migration is v146). Migrations v134 to v144 count on without a gap. Outside pull
 requests 176, 191 and 194 are merged with their authors' commits. One bump of the analysis recipe for the release (AI-43, traces of
 alcohol in food are no drink); Android now runs the rebuild too, once, with the app in front.
 Tests on this state or a few commits before it: WhoopStore 1,291, StrandAnalytics 4,121, StrandImport 543, NoopCoreJNI 1,315,
@@ -146,7 +146,7 @@ stay on the local branch `feature/big-sleep-net`, unmerged.
 
 The core of round two (sober counter v134, medications v135, medals v137, meal plan, endurance, spoken and typed entry, lab
 reports) is written on cloud branches. Three read-only reviews on 2026-12-26 found 21 defects that must be fixed before it is
-merged; the core's side is finished (4c53fc34, package tests on Linux without failures) and is being merged on `feature/big-round-b`. Migrations v134 to v144 are taken (v144: the days a running rebuild keeps), v145 is the body scan's; ask before taking one.
+merged; the core's side is finished (4c53fc34, package tests on Linux without failures) and is being merged on `feature/big-round-b`. Migrations v134 to v144 are taken (v144: the days a running rebuild keeps), v145 is the day plan's (2026-12-29), v146 the body scan's; ask before taking one.
 
 - 2026-12-26, evening: merged after the notes above: the page fixes of the read-only review (c90c8238a: what a tap asks for comes to the front, food shows
   at once, warnings never fold away), the permission texts in every language (da5cc3df4), readable accent and amber for Anvil's light look (1befb45b0,

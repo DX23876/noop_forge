@@ -13,11 +13,13 @@ object CoreDayPage {
 
     data class Entry(
         val id: String,
-        /** night, nap, workout, meal, drinks, caffeine, weight, ecg, fast, moment, bedtime or planned. */
+        /** night, nap, workout, meal, drinks, caffeine, weight, ecg, fast, moment, bedtime, planned or plan. */
         val kind: String,
         val start: Long, val end: Long?, val title: String, val detail: String?, val value: String?, val refs: List<String>,
         /** Planned, not happened. */
         val ahead: Boolean, val sport: String?,
+        /** Ticked off or still open; null for what cannot be ticked off. */
+        val done: Boolean? = null,
     )
 
     /** One stretch of the page: an entry's ([entry]), an empty one, or now. */
@@ -71,7 +73,7 @@ object CoreDayPage {
              o.getJSONArray("entries").each { e ->
                  val refs = e.optJSONArray("refs") ?: JSONArray()
                  Entry(e.getString("id"), e.getString("kind"), e.getLong("start"), e.long("end"), e.getString("title"), e.text("detail"), e.text("value"),
-                       (0 until refs.length()).map(refs::getString), e.optBoolean("ahead"), e.text("sport"))
+                       (0 until refs.length()).map(refs::getString), e.optBoolean("ahead"), e.text("sport"), if (e.isNull("done")) null else e.optBoolean("done"))
              },
              around.keys().asSequence().associateWith { key -> around.getJSONObject(key).let { Around(it.int("before"), it.int("during"), it.int("after")) } })
     }.getOrNull()

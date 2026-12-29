@@ -44,4 +44,19 @@ final class DayPageTests: XCTestCase {
         XCTAssertEqual(out.map(\.kind), [.night, .weight, .caffeine, .workout])
         XCTAssertEqual(out[2].refs, [], "an imported coffee cannot be changed here")
     }
+
+    func testOwnPlansStayOnTheLineWhenTheirTimeHasPassedAndSayWhetherTheyAreDone() {
+        func plan(_ id: String, _ minutes: Int, done: Bool, repeats: Bool = false) -> DayPlan.Occurrence {
+            DayPlan.Occurrence(planId: id, title: id, day: "2026-12-29", minute: 0, at: at(minutes), durationMin: 30, done: done, repeats: repeats, remindAt: nil)
+        }
+        var input = DayPage.Input()
+        input.plans = [plan("missed", 300, done: false), plan("done", 400, done: true), plan("next", 900, done: false, repeats: true)]
+        let today = entries(input)
+        XCTAssertEqual(today.map(\.id), ["plan-missed|2026-12-29", "plan-done|2026-12-29", "plan-next|2026-12-29"])
+        XCTAssertEqual(today.map(\.done), [false, true, false])
+        XCTAssertEqual(today.map(\.refs), [["missed", "2026-12-29"], ["done", "2026-12-29"], ["next", "2026-12-29"]])
+        XCTAssertEqual(today.map { $0.detail != nil }, [false, false, true], "Android reads from it whether the plan repeats")
+        // Once the day is over only what was done is part of it.
+        XCTAssertEqual(entries(input, now: 1_500).map(\.id), ["plan-done|2026-12-29"])
+    }
 }

@@ -271,6 +271,7 @@ struct StrandiOSApp: App {
         }
         JournalReminder.refresh()
         Task { @MainActor in await MedicationReminder.refresh() }
+        Task { @MainActor in await DayPlanReminder.refresh() }
         // The pull gesture's sources, set once here for the same reason `AppModel.healthWriteBack` is a
         // closure: HealthKit, Hevy's store and the strap live in types the view layer should not reach
         // into. Who may be asked, how often and what the line says stays the shared core's.
@@ -445,6 +446,7 @@ struct StrandiOSApp: App {
                 .onReceive(NotificationCenter.default.publisher(for: .NSSystemTimeZoneDidChange)) { _ in
                     Task { await SleepWindowProvider.refresh(repo: model.repo) }
                     Task { await MedicationReminder.refresh() }
+                    Task { await DayPlanReminder.refresh() }
                 }
                 // A weigh-in recorded anywhere in the app mirrors into Health under its own day.
                 // One observer rather than a call at each write
@@ -699,6 +701,7 @@ struct StrandiOSApp: App {
                 Task { await StudioReminderScheduler.replan(repo: model.repo) }
                 // Only the next medication reminders are planned ahead: fill them up.
                 Task { await MedicationReminder.refresh() }
+                Task { await DayPlanReminder.refresh() }
                 // The coach memory works its backlog at the daily-use pace while the app is open (IndexingPace), and
                 // with "always ready" loads its model now; the nightly task on the charger does the bulk.
                 Task { await model.coach.semanticMemoryAppBecameActive() }

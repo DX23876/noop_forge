@@ -81,6 +81,7 @@ enum CoreDayPage {
             .filter { $0.loggedAt >= from && $0.loggedAt < to }
         input.fasts = await FastingTimer.ended(store: reader.store, now: now, days: max(2, (now - from) / 86_400 + 2)).compactMap(FastingTimer.line)
             .map { .init(id: $0.id, end: $0.endTs, text: $0.durationText) }
+        input.plans = (try? await DayPlan.occurrences(from: StoreReader.localDayKey(before), to: StoreReader.localDayKey(nextDate), store: reader.store, timeZone: .current)) ?? []
         if now < to {
             input.planned = CoachPlanStore.shared.proposals.filter { $0.day == day && $0.status.isCommitment && $0.status != .completed }.compactMap { plan in
                 plan.time.map { .init(id: plan.id.uuidString, at: Int($0.timeIntervalSince1970), sport: plan.sport, minutes: plan.durationMin) }

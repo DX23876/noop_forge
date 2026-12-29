@@ -18,7 +18,8 @@ import kotlinx.coroutines.launch
  *  - after the time zone or the clock changed. The phone alarm and the strap's alarm are both one moment, so after a
  *    flight they would go off at the old zone's time while the page names the new one.
  *
- * The medication reminder's own alarm ([com.noop.notif.MedicationReminder.DUE]) comes in here too, and is planned again on the same occasions.
+ * The medication reminder's own alarm ([com.noop.notif.MedicationReminder.DUE]) comes in here too, as does that of the wearer's
+ * own plans ([com.noop.notif.DayPlanReminder.DUE]); both are planned again on the same occasions.
  *
  * Each is computed from the wake times the wearer set, by the same functions that arm it otherwise. A strap that is not
  * connected gets its time with the next connection, as after any other change.
@@ -30,6 +31,11 @@ class SmartAlarmBootReceiver : BroadcastReceiver() {
         if (action == com.noop.notif.MedicationReminder.DUE) {
             val due = goAsync()
             com.noop.notif.MedicationReminder.refreshSoon(context) { due.finish() }
+            return
+        }
+        if (action == com.noop.notif.DayPlanReminder.DUE) {
+            val due = goAsync()
+            com.noop.notif.DayPlanReminder.refreshSoon(context) { due.finish() }
             return
         }
         val restarted = action in RESTARTS
@@ -50,7 +56,7 @@ class SmartAlarmBootReceiver : BroadcastReceiver() {
         }
         if (restarted) {
             val planned = goAsync()
-            com.noop.notif.MedicationReminder.refreshSoon(context) { planned.finish() }
+            com.noop.notif.MedicationReminder.refreshSoon(context) { com.noop.notif.DayPlanReminder.refreshSoon(context) { planned.finish() } }
             return
         }
         val ble = (context.applicationContext as? NoopApplication)?.bleIfBuilt?.takeIf { it.state.value.bonded }
@@ -62,7 +68,7 @@ class SmartAlarmBootReceiver : BroadcastReceiver() {
                 if (ble != null) runCatching { reconcileStrapAlarmFromSettings(context.applicationContext, ble) }
                 runCatching { TonightWidget.refreshSoon(context.applicationContext) }
             } finally {
-                com.noop.notif.MedicationReminder.refreshSoon(context) { pending.finish() }
+                com.noop.notif.MedicationReminder.refreshSoon(context) { com.noop.notif.DayPlanReminder.refreshSoon(context) { pending.finish() } }
             }
         }
     }
