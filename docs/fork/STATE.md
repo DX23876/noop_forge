@@ -18,7 +18,9 @@ the night from the day page, an adjusted theme and its reset; the times of the d
 with the text. "What to expect" said a 5.0/MG had no scores yet and is corrected. A start profile for Android was measured and
 dropped: even a fully compiled app started no faster (18 cold starts each, API 35). Not looked at: ECG from the iPhone's day page.
 The owner's iPhone runs build 339 from 07999e9bc. That push needed a
-`Main-CI: overridden` trailer with the owner's yes, since main's tip was the Roadmap bot's; the check passes over such commits now.
+`Main-CI: overridden` trailer with the owner's yes, since main's tip was the Roadmap bot's; the check passes over such commits now. Core Linux went red on
+that push: FoundationXML ends the app at a byte that is no text, so a damaged GPX or TCX closed Android's app. `XMLText` makes the
+file valid first; seen crashing and repaired on the Android emulator (20,000 damaged files). Not pushed yet; the release waits for it.
 
 **2026-12-28, night, older (local, nothing pushed).** Review of `cb0ce6902..HEAD` (the 20 commits
 since the last one): two faults fixed. A single value taken out of a group of an adjusted theme came back as null at the next

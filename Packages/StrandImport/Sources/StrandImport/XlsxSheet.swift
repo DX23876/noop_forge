@@ -163,7 +163,7 @@ enum XlsxSheet {
         /// `r:id` of every `<sheet>`, in document order — which is tab order.
         static func sheetRelationshipIds(_ data: Data) -> [String] {
             let d = WorkbookOrder()
-            let p = XMLParser(data: data)
+            let p = XMLText.parser(data)
             p.delegate = d
             p.parse()
             return d.ids
@@ -173,7 +173,7 @@ enum XlsxSheet {
         static func targets(in rels: Data) -> [String: String] {
             let d = WorkbookOrder()
             d.collectingRels = true
-            let p = XMLParser(data: rels)
+            let p = XMLText.parser(rels)
             p.delegate = d
             p.parse()
             return d.targets
@@ -202,7 +202,7 @@ enum XlsxSheet {
 
         static func parse(_ data: Data) -> [String] {
             let d = SharedStrings()
-            let p = XMLParser(data: data)
+            let p = XMLText.parser(data)
             p.delegate = d
             p.parse()
             return d.strings
@@ -247,7 +247,7 @@ enum XlsxSheet {
             let d = SheetParser()
             d.shared = shared
             d.cellBudget = cellBudget
-            let p = XMLParser(data: data)
+            let p = XMLText.parser(data)
             p.delegate = d
             p.parse()
             return d.exceeded ? nil : (d.grid, d.cells)

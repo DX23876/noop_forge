@@ -23,7 +23,7 @@ enum TcxParser {
 
     static func parse(data: Data) -> ActivityFileImportResult {
         let delegate = TcxDelegate()
-        let parser = XMLParser(data: BOM.stripUTF8(data))
+        let parser = XMLText.parser(data)
         parser.delegate = delegate
         parser.shouldResolveExternalEntities = false
         parser.externalEntityResolvingPolicy = .never

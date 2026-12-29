@@ -33,7 +33,7 @@ enum GpxParser {
 
     private static func read(_ data: Data) -> GpxDelegate {
         let delegate = GpxDelegate()
-        let parser = XMLParser(data: BOM.stripUTF8(data))
+        let parser = XMLText.parser(data)
         parser.delegate = delegate
         // SECURITY: never resolve external entities or external DTDs — blocks XXE and the
         // "billion laughs" entity-expansion DoS. We only ever read local element text.
