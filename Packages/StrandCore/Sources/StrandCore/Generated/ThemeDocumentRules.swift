@@ -181,7 +181,7 @@ enum ThemeDocumentRules {
     static let stageMarks: [String] = ["plain", "height", "pattern"]
     static let stageMarkDefault = "plain"
     static let ratingSteps: [String] = ["veryLow", "low", "middle", "high", "veryHigh"]
-    static let backgrounds: [String] = ["none", "gradient", "scene:tarn", "scene:test"]
+    static let backgrounds: [String] = ["none", "gradient", "scene:alpine", "scene:oldtown", "scene:tarn", "scene:test"]
     static let backgroundDefault = "none"
     static let tabBarDefaults: [(String, ThemeJSON)] = [("fillOpacity", .null), ("strokeOpacity", .null), ("contentFade", .number(0)), ("tint", .string("accent"))]
     static let typographyDefaults: [(String, ThemeJSON)] = [("headerTitleScale", .number(1)), ("unitScale", .null), ("unitWeight", .null), ("unitTone", .null), ("figureWeightStep", .number(1)), ("figureScale", .number(1))]

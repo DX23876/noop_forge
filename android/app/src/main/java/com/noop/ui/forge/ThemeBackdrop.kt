@@ -1,8 +1,13 @@
 package com.noop.ui.forge
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.BitmapShader
+import android.graphics.RuntimeShader
+import android.graphics.Shader
 import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -21,11 +26,15 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -37,6 +46,7 @@ import com.noop.core.SwiftCore
 import com.noop.ui.PowerSaveMonitor
 import com.noop.ui.rememberPoseStill
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import kotlin.math.PI
@@ -127,7 +137,7 @@ internal class ThemeSceneRenderer(
     val live: @Composable (scene: ThemeSceneData, paused: Boolean) -> Unit, val still: @Composable (scene: ThemeSceneData) -> Unit,
 ) {
     companion object {
-        val all: List<ThemeSceneRenderer> by lazy { listOf(ThemeGlowScene.renderer, ThemeLandscapeScene.renderer) }
+        val all: List<ThemeSceneRenderer> by lazy { listOf(ThemeGlowScene.renderer, ThemeLandscapeScene.renderer, ThemePhotoScene.renderer) }
 
         fun named(name: String): ThemeSceneRenderer? = all.firstOrNull { it.name == name }
     }
@@ -213,6 +223,143 @@ internal object ThemeLandscapeScene {
         picture?.let {
             Image(it, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
                   alignment = Alignment.TopCenter)
+        }
+    }
+}
+
+/**
+ * One view photographed in six lights (iOS `ThemePhotoScene`): the light that is passing underneath, the one that is
+ * coming through over it, as the core tells once a minute. The canvas over the top of the sky keeps the page's title
+ * readable. Android 8 cannot read the pictures and keeps the theme's canvas.
+ */
+internal object ThemePhotoScene {
+    private class Light(val from: Bitmap, val to: Bitmap, val mix: Float)
+
+    val renderer = ThemeSceneRenderer(
+        name = "photo", needs = listOf("scrim"),
+        live = { scene, paused -> Picture(scene, paused) },
+        still = { scene -> Picture(scene, paused = null) },
+    )
+
+    /**
+     * The motion of `Scenery/photo.metal` in Android's shader language; change both together. The two lights are read
+     * here directly, so [mix] of them is part of it.
+     */
+    private const val MOTION = """
+uniform shader from; uniform shader to; uniform shader marks;
+uniform float2 size; uniform float2 whole; uniform float2 marked; uniform float time; uniform float passed;
+half4 place(float2 at) {
+  float s = max(size.x / whole.x, size.y / whole.y);
+  float2 p = clamp(float2((at.x - size.x * 0.5) / s + whole.x * 0.5, at.y / s), float2(0.5), whole - 0.5);
+  return mix(from.eval(p), to.eval(p), half(passed));
+}
+half4 main(float2 px) {
+  float2 at = px;
+  float s = max(size.x / whole.x, size.y / whole.y);
+  float2 uv = float2((at.x - size.x * 0.5) / (whole.x * s) + 0.5, at.y / (whole.y * s));
+  float3 m = float3(marks.eval(clamp(uv, float2(0.0), float2(1.0)) * marked).rgb);
+  if (m.r + m.b < 0.004) { return place(at); }
+  // Leaves and grass: a slow gust that wanders to the right, and a quick flutter in it.
+  float gust = 0.5 + 0.5 * sin(at.x * 0.013 + at.y * 0.005 - time * 1.25);
+  float sway = m.b * ((0.4 + gust) * (1.6 * sin(time * 1.9 - at.y * 0.021 + at.x * 0.017) + 0.5 * sin(time * 3.9 + at.x * 0.19 - at.y * 0.11)));
+  half4 still = place(at - float2(sway, 0.0));
+  if (m.r < 0.004) { return still; }
+  // Water: two copies take turns drifting with the current, so that neither is ever drawn far; all of it trembles.
+  float near = clamp((uv.y - 0.5) * 2.0, 0.0, 1.0);
+  float turn = (m.g - 0.5) * 6.2831853;
+  float2 way = float2(cos(turn), sin(turn)) * (2.0 + 7.0 * near);
+  // Nearer and farther water take their turns at other moments, or all of it would grow soft and sharp together. To the
+  // side the moment hardly changes, for that would bend the waves.
+  float lag = 0.5 + 0.42 * sin(at.y * 0.037 + at.x * 0.004) + 0.12 * sin(at.y * 0.013 - at.x * 0.009);
+  float a = fract(time / 1.8 + lag); float b = fract(time / 1.8 + lag + 0.5);
+  float shake = (0.2 + 1.1 * near) * (0.6 * sin(at.y * (1.5 - 1.1 * near) - time * 2.1) + 0.5 * sin(at.y * 0.35 + at.x * 0.02 - time * 1.4));
+  half4 one = place(at + float2(shake, 0.0) - way * (a - 0.5) * 1.8);
+  half4 two = place(at + float2(shake, 0.0) - way * (b - 0.5) * 1.8);
+  return mix(still, mix(two, one, half(smoothstep(0.2, 0.8, 1.0 - abs(2.0 * a - 1.0)))), half(m.r));
+}
+"""
+
+    /** The two lights of this moment and, once a minute, of the next; null until they are read or where they cannot be. */
+    @Composable
+    private fun light(place: String): Light? {
+        val context = LocalContext.current
+        val at = LocalThemeSceneAt.current
+        val light by produceState<Light?>(null, place, at) {
+            var held = emptyMap<String, Bitmap>()
+            while (true) {
+                withContext(Dispatchers.Default) {
+                    runCatching {
+                        val now = JSONObject(SwiftCore.call("tarn.photo", at?.let { "{\"at\":$it}" } ?: "{}"))
+                        val names = listOf(now.getString("from"), now.getString("to"))
+                        held = names.distinct().associateWith { name ->
+                            held[name] ?: context.assets.open("$place/$name.heic").use { requireNotNull(BitmapFactory.decodeStream(it)) }
+                        }
+                        Light(held.getValue(names[0]), held.getValue(names[1]), now.getDouble("mix").toFloat())
+                    }.getOrNull()
+                }?.let { value = it }
+                if (at != null) break
+                delay(60_000)
+            }
+        }
+        return light
+    }
+
+    /** [paused] holds the moving picture; null draws the plain one, for a phone that keeps the place still. */
+    @Composable
+    private fun Picture(scene: ThemeSceneData, paused: Boolean?) {
+        val light = light(scene.id) ?: return
+        val canvas = Forge.colors.canvas
+        val scrim = Modifier.fillMaxSize().drawWithContent {
+            drawContent()
+            drawRect(Brush.verticalGradient(listOf(canvas.copy(alpha = scene.number("scrim")), canvas.copy(alpha = 0f)), endY = size.height * 0.45f))
+        }
+        if (paused != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Moving(scene.id, light, paused, scrim)
+            return
+        }
+        Box(scrim) {
+            Layer(light.from, 1f)
+            if (light.mix > 0f) Layer(light.to, light.mix)
+        }
+    }
+
+    @Composable
+    private fun Layer(picture: Bitmap, share: Float) {
+        Image(remember(picture) { picture.asImageBitmap() }, contentDescription = null, modifier = Modifier.fillMaxSize(),
+              contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, alpha = share)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    @Composable
+    private fun Moving(place: String, light: Light, paused: Boolean, modifier: Modifier) {
+        val context = LocalContext.current
+        val marks = remember(place) {
+            context.assets.open("$place/motion.png").use { requireNotNull(BitmapFactory.decodeStream(it)) }
+        }
+        val shader = remember(light, marks) {
+            fun input(b: Bitmap) = BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { filterMode = BitmapShader.FILTER_MODE_LINEAR }
+            RuntimeShader(MOTION).apply {
+                setInputShader("from", input(light.from))
+                setInputShader("to", input(light.to))
+                setInputShader("marks", input(marks))
+                setFloatUniform("whole", light.from.width.toFloat(), light.from.height.toFloat())
+                setFloatUniform("marked", marks.width.toFloat(), marks.height.toFloat())
+                setFloatUniform("passed", light.mix)
+            }
+        }
+        val brush = remember(shader) { ShaderBrush(shader) }
+        var nanos by remember { mutableLongStateOf(0L) }
+        LaunchedEffect(paused) {
+            if (paused) return@LaunchedEffect
+            var last = withFrameNanos { it }
+            // Thirty pictures a second are enough for water.
+            while (true) withFrameNanos { now -> if (now - last >= 32_000_000) { nanos += minOf(now - last, 100_000_000); last = now } }
+        }
+        Canvas(modifier) {
+            shader.setFloatUniform("size", size.width / density, size.height / density)
+            shader.setFloatUniform("time", (nanos / 1e9 % 3600).toFloat())
+            // The sums are in points, as on the iPhone.
+            scale(density, density, Offset.Zero) { drawRect(brush, size = Size(size.width / density, size.height / density)) }
         }
     }
 }

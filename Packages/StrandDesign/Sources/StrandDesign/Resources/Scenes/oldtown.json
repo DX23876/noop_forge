@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "oldtown",
+  "renderer": "photo",
+  "light": {
+    "color": {
+      "light": "#FFD9A0",
+      "dark": "#FFC766"
+    },
+    "side": "right"
+  },
+  "place": {
+    "colors": {},
+    "numbers": {
+      "scrim": 0.46
+    }
+  }
+}

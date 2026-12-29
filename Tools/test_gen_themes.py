@@ -30,7 +30,7 @@ class ThemeFilesTest(unittest.TestCase):
         self.by_id = {t["id"]: t for t in self.themes}
 
     def test_the_bundled_themes_load_in_picker_order(self):
-        self.assertEqual([t["id"] for t in self.themes], ["colorful", "lumen", "forge-heat", "anvil", "tarn"])
+        self.assertEqual([t["id"] for t in self.themes], ["colorful", "lumen", "forge-heat", "anvil", "tarn", "alpine", "oldtown"])
 
     def test_every_theme_clears_the_contrast_floors(self):
         for t in self.themes:
@@ -91,7 +91,7 @@ class ThemeFilesTest(unittest.TestCase):
         for tid, t in self.by_id.items():
             if tid not in OLDER:
                 self.assertIsNotNone(t["pageGlow"], tid)
-                self.assertEqual(t["tabBar"]["tint"], "accent" if t["id"] in ("lumen", "forge-heat", "tarn") else "areas")
+                self.assertEqual(t["tabBar"]["tint"], "accent" if t["id"] in ("lumen", "forge-heat", "tarn", "alpine", "oldtown") else "areas")
             elif tid == "colorful":
                 self.assertIsNone(t["pageGlow"], tid)
                 self.assertEqual(t["tabBar"], {**g.DEFAULT_TAB_BAR, "tint": "areas"})
@@ -170,7 +170,7 @@ class ThemeFilesTest(unittest.TestCase):
         self.assertIn('scriptFallbacks: ["cyrillic": "Onest"]', swift)
         self.assertIn('scriptFallbacks = mapOf("cyrillic" to FAMILY_ONEST)', kotlin)
         self.assertIn('const val FAMILY_ONEST = "Onest"', kotlin)
-        self.assertEqual(swift.count("scriptFallbacks:"), 3, "Lumen, Anvil and Tarn")
+        self.assertEqual(swift.count("scriptFallbacks:"), 4, "Lumen, Anvil, Tarn and Old Town")
 
     def test_a_script_fallback_must_be_bundled_and_cover_the_script(self):
         t = copy.deepcopy(self.by_id["lumen"])

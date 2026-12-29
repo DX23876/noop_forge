@@ -262,6 +262,9 @@ DEFAULT_RATING = {
 SCENE_RENDERERS = {
     # A baked landscape (Scenery/<id>): its numbers live beside its maps, so the scene file carries none.
     "landscape": {"colors": (), "numbers": {}},
+    # One view photographed in six lights (Scenery/<id>/<light>.heic), mixed by the time of day. `scrim` is how much of the
+    # canvas lies over the top of the sky, so that the page's title reads against clouds.
+    "photo": {"colors": (), "numbers": {"scrim": (0, 0.8)}},
     "glow": {
         "colors": ("sky", "ground"),
         "numbers": {"lightX": (0, 1), "lightY": (0, 1), "reach": (0.1, 3), "reachBreath": (0, 1), "strength": (0, 1),
