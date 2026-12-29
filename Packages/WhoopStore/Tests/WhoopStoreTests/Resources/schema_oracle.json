@@ -145,7 +145,8 @@
   "v141-food-choice",
   "v142-supplements",
   "v143-food-plan",
-  "v144-rebuild-day-scan"
+  "v144-rebuild-day-scan",
+  "v145-day-plan"
  ],
  "divergenceReasons": {
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
@@ -9103,6 +9104,113 @@
     "day"
    ],
    "indices": []
+  },
+  "dayPlan": {
+   "platform": "ios_only",
+   "reason": "What the wearer plans for a day (GRDB v145, 2026-12-29); Android reads and writes it through the shared core, Room has no twin.",
+   "columns": [
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "title",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "startDay",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "endDay",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "minute",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "durationMin",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "weekdays",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": "''"
+    },
+    {
+     "name": "remindBefore",
+     "affinity": "INTEGER",
+     "notNull": false,
+     "default": null
+    },
+    {
+     "name": "createdTs",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "id"
+   ],
+   "indices": []
+  },
+  "dayPlanTick": {
+   "platform": "ios_only",
+   "reason": "What the wearer plans for a day (GRDB v145, 2026-12-29); Android reads and writes it through the shared core, Room has no twin.",
+   "columns": [
+    {
+     "name": "planId",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "day",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "state",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "ts",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "planId",
+    "day"
+   ],
+   "indices": [
+    {
+     "name": "idx_dayPlanTick_day",
+     "unique": false,
+     "columns": [
+      "day"
+     ]
+    }
+   ]
   }
  }
 }
