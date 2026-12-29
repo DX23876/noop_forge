@@ -69,7 +69,7 @@ A single name under "Stored in", such as `heatAnswer`, is a kind of record in th
 - `lab.`: `ratings`
 - `liveLine.`: `pick`
 - `loops.`: `choices`, `find`
-- `mealPlan.`: `alternatives`, `eat`, `exclusions`, `make`, `read`, `remove`, `servings`, `setExclusions`, `shopping`, `swap`, `tick`
+- `mealPlan.`: `alternatives`, `card`, `eat`, `exclusions`, `make`, `read`, `remove`, `servings`, `setExclusions`, `shopping`, `swap`, `tick`
 - `medals.`: `read`, `seen`
 - `medications.`: `answer`, `days`, `delete`, `journal`, `reminders`, `save`, `state`, `takeOver`
 - `offers.`: `answer`, `read`

@@ -57,6 +57,11 @@ object ForgeDemoStart {
     const val EXTRA_FIGURE = "demo_figure"
     @Volatile
     var figure: String? = null
+
+    /** The state the meal plan and the shopping list show (iOS `--demo-mealplan short`, core `MealPlanDemo.Kind`). */
+    const val EXTRA_MEAL_PLAN = "demo_mealplan"
+    @Volatile
+    var mealPlan: String? = null
         private set
     private const val TAG = "ForgeDemoStart"
 
@@ -79,6 +84,7 @@ object ForgeDemoStart {
         setupPage = intent?.getStringExtra(EXTRA_SETUP)?.toIntOrNull()
         figure = intent?.getStringExtra(EXTRA_FIGURE)
         locked = intent?.getBooleanExtra(EXTRA_LOCKED, false) == true
+        mealPlan = intent?.getStringExtra(EXTRA_MEAL_PLAN)
         // A stack photographed twice must start whole: what was wiped away last time is remembered under this key.
         if (messagesKind != null) com.noop.ui.NoopPrefs.of(context).edit().remove(com.noop.core.CoreTodayMessages.STATE_KEY).apply()
         if (intent?.getBooleanExtra(EXTRA_FRESH, false) != true) return

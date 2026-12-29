@@ -18,7 +18,7 @@ enum CoreMealPlan {
         var steps: [String]
     }
     struct ItemWire: Encodable {
-        var id: String, slot: String, plannedTs: Int, eaten: Bool, entryIds: [String]
+        var id: String, slot: String, plannedTs: Int, timeText: String, eaten: Bool, entryIds: [String]
         /// Nil when the pot, the meal or the food behind it is gone; `name` still says what it was.
         var dish: DishWire?
         var name: String
@@ -38,30 +38,40 @@ enum CoreMealPlan {
         var untilTs: Int?
         var items: [ItemWire]
         var unknownText: String?
+        /// The plan is made for more than the wearer's own goal.
+        var liftedText: String?
+        /// Meals to pick by hand (`mealPlan.make` with `slots`), and whether planning again can change anything.
+        var pickable: [FoodLog.MealKind]; var replans: Bool
     }
-    struct PlanWire: Encodable { var title: String; var days: [DayWire]; var estimateText: String; var allergyText: String; var citation: String? }
+    struct PlanWire: Encodable {
+        var title: String; var days: [DayWire]
+        /// After `mealPlan.make`: the same dishes came out as before.
+        var sameText: String?
+        var estimateText: String; var allergyText: String; var citation: String?
+    }
+    /// The card on the food page: what is planned and not eaten, and whether there is room to plan.
+    struct CardWire: Encodable {
+        struct Planned: Encodable { var id: String; var slot: String; var name: String }
+        var shown: Bool; var roomToPlan: Bool; var planned: [Planned]
+    }
     struct ExclusionsWire: Encodable {
         /// A typed word no food goes by: it leaves nothing out, and the page says so.
         struct Unmatched: Encodable { var word: String; var text: String }
         struct Choice: Encodable { var id: MealExclusions.Diet; var text: String; var on: Bool }
         var diets: [Choice]; var foods: [String]; var unmatched: [Unmatched]; var allergyText: String
+        /// What the way of eating of the diet plan leaves out by itself.
+        var planText: String?
     }
     struct NeedWire: Encodable { var id: String; var name: String; var grams: Double; var amount: String; var motif: FoodGroupMotif?; var ticked: Bool }
     struct ListWire: Encodable { var title: String; var items: [NeedWire]; var noteText: String }
 
     static func dish(_ d: MealPlanner.Dish, _ servings: Double, imperial: Bool) -> DishWire {
         let t = MealPlanner.Totals.of(d, servings), recipe = d.source == .recipe ? MealRecipes.recipe(d.sourceId) : nil
-        let ingredients = d.items.map { i -> IngredientWire in
-            let food = i.foodId.flatMap(MealRecipes.food(id:)), grams = i.grams * servings
-            // Only a recipe of the app names its foods as a cook does; the wearer's dishes keep the names they gave.
-            return IngredientWire(name: recipe == nil ? i.name : food.map { CorePhrase.text($0.name) } ?? i.name, grams: grams,
-                                  amount: CorePhrase.text(MealAmount.phrase(grams, unit: recipe == nil ? .grams : food?.unit ?? .grams, imperial: imperial)))
-        }
-        var kcal: [FoodGroupMotif: Double] = [:]
-        for i in d.items { if let m = FoodGroupMotif.forFoodId(i.foodId) { kcal[m, default: 0] += (i.per100g["energy_kcal"] ?? 0) * i.grams } }
+        let ingredients = MealPlanShow.ingredients(d, servings: servings, imperial: imperial, name: { CorePhrase.text($0) })
+            .map { IngredientWire(name: $0.name, grams: $0.grams, amount: CorePhrase.text($0.amount)) }
         return DishWire(source: d.source, sourceId: d.sourceId, name: d.name, sourceText: CorePhrase.text(MealPlanText.source(d.source)), servings: servings,
                         servingsText: CorePhrase.text(MealPlanText.servings(servings)), kcal: t.kcal, proteinG: t.proteinG, carbsG: t.carbsG, fatG: t.fatG,
-                        motif: FoodGroupMotif.allCases.filter { kcal[$0] != nil }.max { kcal[$0]! < kcal[$1]! },
+                        motif: MealPlanShow.motif(d),
                         minutes: recipe?.minutes, minutesText: recipe.map { CorePhrase.text(MealPlanText.minutes($0.minutes)) },
                         ingredients: ingredients, steps: recipe?.steps.map(CorePhrase.text) ?? [])
     }
@@ -78,30 +88,50 @@ enum CoreMealPlan {
             guard let day = g["day"] as? String, WallClock.weekday(day) != nil else { return nil }
             return .init(day: day, kcal: (g["kcal"] as? NSNumber)?.doubleValue, proteinG: (g["proteinG"] as? NSNumber)?.doubleValue)
         }
-        func wire(_ days: [MealPlanBook.Day]) -> String {
+        // `demo`: a debug start asks for one state of the page (`MealPlanDemo`).
+        let demo = string("demo").flatMap(MealPlanDemo.Kind.init(rawValue:))
+        func wire(_ days: [MealPlanBook.Day], sameText: String? = nil) -> String {
+            // The clock the wearer chose, for the sentence and for each meal.
             let clockText = DateFormatter()
-            clockText.timeZone = clock.timeZone; clockText.dateFormat = "HH:mm"
+            clockText.locale = Locale(identifier: "en_US_POSIX")
+            clockText.timeZone = clock.timeZone; clockText.dateFormat = AppClock.uses24Hour ? "HH:mm" : "h:mm a"
+            func time(_ ts: Int) -> String { clockText.string(from: Date(timeIntervalSince1970: TimeInterval(ts))) }
             return CoreRead.json(PlanWire(title: name(MealPlanText.title), days: days.map { d in
-                DayWire(day: d.day, state: d.state, stateText: name(MealPlanText.state(d, until: d.untilTs.map { clockText.string(from: Date(timeIntervalSince1970: TimeInterval($0))) })),
+                DayWire(day: d.day, state: d.state, stateText: name(MealPlanText.state(d, until: d.untilTs.map(time))),
                         goalKcal: d.goal?.kcal, goalProteinG: d.goal?.proteinG, eaten: .init(d.eaten), planned: .init(d.planned),
                         missingKcal: d.missingKcal, missingProteinG: d.missingProteinG, untilTs: d.untilTs,
                         items: d.items.map { i in
-                            ItemWire(id: i.id, slot: i.row.slot, plannedTs: i.row.plannedTs, eaten: i.eaten, entryIds: i.row.entryIds,
+                            ItemWire(id: i.id, slot: i.row.slot, plannedTs: i.row.plannedTs, timeText: time(i.row.plannedTs), eaten: i.eaten, entryIds: i.row.entryIds,
                                      dish: i.dish.map { dish($0, i.row.servings, imperial: imperial) }, name: i.dish?.name ?? i.row.name,
                                      goneText: i.dish == nil && !i.eaten ? name(MealPlanText.refusal(.gone)) : nil,
                                      conflict: i.conflict, conflictText: i.conflict.flatMap(MealPlanText.conflict).map(name))
-                        }, unknownText: MealPlanText.unknown(d.unknownDishes).map(name))
-            }, estimateText: name(MealPlanText.estimate), allergyText: name(MealPlanText.allergy), citation: FoodCatalog.bundledMeta()?.citation))
+                        }, unknownText: MealPlanText.unknown(d.unknownDishes).map(name), liftedText: MealPlanText.lifted(d).map(name),
+                        pickable: MealPlanShow.pickable(d.state), replans: MealPlanShow.replans(d))
+            }, sameText: sameText, estimateText: name(MealPlanText.estimate), allergyText: name(MealPlanText.allergy), citation: FoodCatalog.bundledMeta()?.citation))
         }
-        func read() async throws -> String { wire(try await MealPlanBook.read(goals, plan: plan, store: store, catalog: catalog, now: now, calendar: calendar, name: name)) }
+        func read() async throws -> String {
+            let days = try await MealPlanBook.read(goals, plan: plan, store: store, catalog: catalog, now: now, calendar: calendar, name: name)
+            return wire(demo.map { MealPlanDemo.days(days, as: $0, now: now) } ?? days)
+        }
         do {
             switch op {
             case "mealPlan.read":
+                if let demo {
+                    if demo == .failed { return #"{"error":"read"}"# }
+                    await MealPlanDemo.prepare(demo, store: store, catalog: catalog, now: now, calendar: calendar, name: name)
+                }
                 return try await read()
             case "mealPlan.make":
                 // `slots`: the meals the wearer picked, whatever the clock says. Answers like `mealPlan.read`.
-                return wire(try await MealPlanBook.make(goals, plan: plan, store: store, catalog: catalog, now: now, calendar: calendar,
-                                                        slots: (args["slots"] as? [String])?.compactMap(FoodLog.MealKind.init(rawValue:)), name: name))
+                let before = try await MealPlanBook.read(goals, plan: plan, store: store, catalog: catalog, now: now, calendar: calendar, name: name)
+                let made = try await MealPlanBook.make(goals, plan: plan, store: store, catalog: catalog, now: now, calendar: calendar,
+                                                       slots: (args["slots"] as? [String])?.compactMap(FoodLog.MealKind.init(rawValue:)), name: name)
+                let same = made.contains { m in before.contains { $0.day == m.day && MealPlanShow.replans($0) && MealPlanShow.same($0, m) } }
+                return wire(made, sameText: same ? name(MealPlanText.same) : nil)
+            case "mealPlan.card":
+                // {day, goalKcal, eatenKcal}, as the food page shows them.
+                let c = await MealPlanShow.card(day: string("day") ?? MealPlanner.day(now, calendar), goalKcal: number("goalKcal"), eatenKcal: number("eatenKcal") ?? 0, store: store)
+                return CoreRead.json(CardWire(shown: c.shown, roomToPlan: c.roomToPlan, planned: c.planned.map { .init(id: $0.id, slot: $0.slot, name: $0.name) }))
             case "mealPlan.alternatives":
                 guard let id = string("id"), let goal = goals.first else { return #"{"error":"args"}"# }
                 let meals = try await MealPlanBook.alternatives(id: id, goal: goal, plan: plan, store: store, catalog: catalog, now: now, calendar: calendar, name: name)
@@ -139,10 +169,14 @@ enum CoreMealPlan {
                 let e = try await MealPlanBook.exclusions(store: store)
                 return CoreRead.json(ExclusionsWire(diets: MealExclusions.Diet.allCases.map { .init(id: $0, text: name(MealPlanText.diet($0)), on: e.diets.contains($0)) },
                                                     foods: e.foods, unmatched: await MealPlanBook.unmatchedWords(e, catalog: catalog, name: name).map { .init(word: $0, text: name(MealPlanText.unmatched($0))) },
-                                                    allergyText: name(MealPlanText.allergy)))
+                                                    allergyText: name(MealPlanText.allergy), planText: MealPlanText.fromPlan(plan?.addon).map(name)))
             case "mealPlan.shopping", "mealPlan.tick":
                 // {from, through}, today without them; `mealPlan.tick` also takes {id, on}.
                 let today = MealPlanner.day(now, calendar), from = string("from") ?? today, through = string("through") ?? from
+                if let demo {
+                    if demo == .failed { return #"{"error":"read"}"# }
+                    if op == "mealPlan.shopping" { await MealPlanDemo.prepare(demo, store: store, catalog: catalog, now: now, calendar: calendar, name: name) }
+                }
                 func list() async throws -> [MealPlanBook.Need] {
                     try await MealPlanBook.shopping(from: from, through: through, plan: plan, store: store, catalog: catalog, now: now, calendar: calendar, name: name)
                 }

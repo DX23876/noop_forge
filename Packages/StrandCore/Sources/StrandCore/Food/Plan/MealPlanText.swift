@@ -14,7 +14,7 @@ public enum MealPlanText {
         switch d.state {
         case .fits: return CatalogPhrase("mealPlan.fits", "With these meals the day meets your goal.")
         case .short: return missing(d) ?? CatalogPhrase("mealPlan.short", "This is the closest plan. It does not quite meet your goal.")
-        case .over: return CatalogPhrase("mealPlan.over", "With these meals the day is above your goal. Smaller portions or a new plan would bring it back.")
+        case .over: return CatalogPhrase("mealPlan.over", "With these meals the day comes out above your goal. You can keep them, change a portion or plan again.")
         case .empty: return CatalogPhrase("mealPlan.empty", "Nothing is planned yet.")
         case .done: return CatalogPhrase("mealPlan.done", "You have eaten what your goal asks for today.")
         case .fasting:
@@ -28,6 +28,15 @@ public enum MealPlanText {
         case .noFoodTable: return CatalogPhrase("mealPlan.noFoodTable", "The food table could not be read. Try again later.")
         }
     }
+
+    /// Under a day whose goal the plan lifted: no plan is made for less.
+    public static func lifted(_ d: MealPlanBook.Day) -> CatalogPhrase? {
+        guard d.lifted, let goal = d.goal else { return nil }
+        return CatalogPhrase("mealPlan.lifted", "Your own goal is lower. No plan is made for less than %lld kcal a day.", [.int(Int(goal.kcal.rounded()))])
+    }
+
+    /// Said after planning again when the same dishes came out.
+    public static let same = CatalogPhrase("mealPlan.same", "This is still the closest plan. Another dish or a dish of your own can change it.")
 
     /// What a day is short of, in tens of calories and whole grams.
     static func missing(_ d: MealPlanBook.Day) -> CatalogPhrase? {
@@ -67,6 +76,16 @@ public enum MealPlanText {
         case .nuts: return CatalogPhrase("mealPlan.diet.nuts", "No nuts")
         case .pork: return CatalogPhrase("mealPlan.diet.pork", "No pork")
         case .fish: return CatalogPhrase("mealPlan.diet.fish", "No fish")
+        }
+    }
+
+    /// The way of eating of the diet plan leaves out by itself what it does not eat.
+    public static func fromPlan(_ a: DietAddon?) -> CatalogPhrase? {
+        switch a {
+        case .vegetarian: return CatalogPhrase("mealPlan.fromPlan.vegetarian", "Your diet plan is vegetarian. That counts here too.")
+        case .vegan: return CatalogPhrase("mealPlan.fromPlan.vegan", "Your diet plan is vegan. That counts here too.")
+        case .pescatarian: return CatalogPhrase("mealPlan.fromPlan.pescatarian", "Your diet plan has fish but no meat. That counts here too.")
+        case nil: return nil
         }
     }
 

@@ -89,6 +89,8 @@ struct ForgeFoodView: View {
     @State private var planningMeal: FoodPlanSheets.PlannedMeal?
     /// The planned food whose amount is being changed.
     @State private var changingPlan: FoodPlanItem?
+    /// What is planned for the rest of today and whether there is room to plan (`MealPlanShow.card`).
+    @State private var mealCard: MealPlanShow.Card?
 
     var body: some View {
         ScrollView {
@@ -129,6 +131,11 @@ struct ForgeFoodView: View {
             }
             .padding(.horizontal, ForgeSpacing.gutter)
             .padding(.bottom, 32)
+            // On the whole column: the card is not there to ask while it has nothing to say, and a row of the lazy column can be
+            // off screen. Again when the goal or what was eaten moved, and when the page comes back from the plan.
+            .task(id: MealCardKey(day: model.day, goal: model.calories?.kcal, eaten: model.eatenKcal, food: repo.dataRevisions.food)) {
+                await readMealCard()
+            }
             .animation(.smooth, value: model.summary?.entries.map(\.id))
             .animation(.smooth, value: model.habit)
             // Short enough to fade out before the compact plate, which must stay readable on the light canvas.
@@ -255,6 +262,7 @@ struct ForgeFoodView: View {
                               editMeal: { mealEditor = .edit($0) }, removeMeal: removeSavedMeal)
         }
         if fastingInUse { fastingSection }
+        if mealsPlanned { restOfTodaySection }
         FoodSectionHeader(title: String(localized: "Meals"))
             .padding(.top, 16)
         if let habit = model.habit {
@@ -299,6 +307,16 @@ struct ForgeFoodView: View {
     /// A fast that runs or ended today or yesterday: the timer is in use and stands beside the meals.
     private var fastingInUse: Bool { model.isToday && (fasting.running != nil || !fasting.visibleEnded.isEmpty) }
 
+    /// Something is planned for the rest of today: the plan is in use and stands on the page itself.
+    private var mealsPlanned: Bool { model.isToday && mealCard?.planned.isEmpty == false }
+
+    /// The wearer's own dishes that still fit, and the way to the meal plan.
+    @ViewBuilder private var restOfTodaySection: some View {
+        FoodSectionHeader(title: String(localized: "The rest of today"))
+            .padding(.top, 16)
+        FoodRestOfTodayCard(ideas: model.ideas, plan: model.isToday ? mealCard : nil) { await model.log($0, repo: repo) }
+    }
+
     /// The fasting timer (Forge wave 2): a plain clock, started and ended here or from Log.
     @ViewBuilder private var fastingSection: some View {
         FoodSectionHeader(title: String(localized: "Fasting"))
@@ -320,7 +338,8 @@ struct ForgeFoodView: View {
     /// Ideas, the idle fasting timer and the way to a first supplement, behind one row (owner, 2026-12-27). What is in
     /// use stands on the page itself, and the row keeps how it was left.
     @ViewBuilder private var moreSection: some View {
-        if !model.isAhead && (!model.ideas.isEmpty || (model.isToday && !fastingInUse) || model.supplements.isEmpty) {
+        let restInMore = !mealsPlanned && (!model.ideas.isEmpty || mealCard?.shown == true)
+        if !model.isAhead && (restInMore || (model.isToday && !fastingInUse) || model.supplements.isEmpty) {
             Button { withAnimation(.smooth) { moreOpen.toggle() } } label: {
                 HStack(spacing: 8) {
                     Text("More").font(ForgeFont.section).foregroundStyle(ForgeColor.text)
@@ -338,11 +357,7 @@ struct ForgeFoodView: View {
             .accessibilityValue(moreOpen ? Text("Expanded") : Text("Collapsed"))
             .padding(.top, 16)
             if moreOpen {
-                if !model.ideas.isEmpty {
-                    FoodSectionHeader(title: String(localized: "Ideas for today"))
-                        .padding(.top, 16)
-                    FoodIdeasCard(ideas: model.ideas) { await model.log($0, repo: repo) }
-                }
+                if restInMore { restOfTodaySection }
                 if model.isToday && !fastingInUse { fastingSection }
                 if model.supplements.isEmpty { supplementsSection }
             }
@@ -451,6 +466,13 @@ struct ForgeFoodView: View {
     private func swipeDay(_ value: DragGesture.Value) {
         guard abs(value.translation.width) > abs(value.translation.height) else { return }
         model.shiftDay(by: value.translation.width < 0 ? 1 : -1)
+    }
+
+    private struct MealCardKey: Equatable { let day: String; let goal: Double?; let eaten: Double; let food: Int }
+
+    private func readMealCard() async {
+        guard PageReady.mealPlan, model.isToday, model.summary != nil, let store = await repo.storeHandle() else { mealCard = nil; return }
+        mealCard = await MealPlanShow.card(day: model.day, goalKcal: model.calories?.kcal, eatenKcal: model.eatenKcal, store: store)
     }
 
     private func openAdd() { showAdd = true }

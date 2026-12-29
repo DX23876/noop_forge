@@ -97,6 +97,7 @@ import com.noop.R
 import com.noop.core.CoreDietPlan
 import com.noop.core.CoreEnergyPlan
 import com.noop.core.CoreFood
+import com.noop.core.CoreMealPlan
 import com.noop.core.CoreRead
 import com.noop.core.StudioText
 import com.noop.ingest.FoodCartFollowUp
@@ -242,6 +243,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
     var keptMeals by remember { mutableStateOf<List<com.noop.core.CoreFoodNotes.Meal>>(emptyList()) }
     var ideas by remember { mutableStateOf<List<com.noop.core.CoreFoodNotes.Idea>>(emptyList()) }
     var loggingIdea by remember { mutableStateOf(false) }
+    // What is planned for the rest of today and whether there is room to plan (core `mealPlan.card`).
+    val planPage = pageReady("mealPlan")
+    var mealCard by remember { mutableStateOf<org.json.JSONObject?>(null) }
     var favouriteFoods by remember { mutableStateOf<List<CoreFood.Item>>(emptyList()) }
     var favouriteMotifs by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var lastGrams by remember { mutableStateOf<Map<String, Double?>>(emptyMap()) }
@@ -402,6 +406,11 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             com.noop.core.CoreFoodNotes.ideas(day.toString(), g.kcal - (s.totals["energy_kcal"] ?: 0.0),
                                               g.proteinG?.let { it - (s.totals["protein_g"] ?: 0.0) })
         }
+    }
+    // Again when the page comes back from the plan, which moves nothing in the food log.
+    LaunchedEffect(day, summary, goals, planPage, more.stack.isEmpty()) {
+        mealCard = if (!planPage || summary == null || day != logicalDayNow()) null
+                   else CoreMealPlan.card(context, day.toString(), goal, summary?.totals?.get("energy_kcal") ?: 0.0).json
     }
     // A light tick when the day changes, not when the page opens.
     var shownOnce by remember { mutableStateOf(false) }
@@ -704,6 +713,29 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             }
         }
         // The fasting timer (Forge wave 2, as iOS): a plain clock, started and ended here or from Log.
+        // The rest of today, as iOS `restOfTodaySection`: the wearer's own dishes that still fit, and the way to the meal plan.
+        // Once something is planned it stands on the page itself.
+        val restCard = mealCard?.takeIf { planPage && day == logicalDayNow() && it.optBoolean("shown") }
+        val mealsPlanned = (restCard?.optJSONArray("planned")?.length() ?: 0) > 0
+        val restOfTodaySection: @Composable () -> Unit = {
+            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                FoodSectionHeader(StudioText.t("The rest of today"))
+                FoodRestOfTodayCard(ideas, restCard, onOpenPlan = { more.push(MoreRoute.Dest(MoreDest.MealPlan)) }) { idea ->
+                    // The page reads again after each one, so a quick second press would log it twice.
+                    if (!loggingIdea) scope.launch {
+                        loggingIdea = true
+                        val at = Instant.now().epochSecond
+                        withContext(Dispatchers.IO) {
+                            FoodHealthConnect.wrote(context, if (idea.kind == "pot")
+                                com.noop.core.CoreFoodBlock.logPortion(idea.sourceId, idea.servings, at, null)
+                            else com.noop.core.CoreFoodNotes.log(idea.sourceId, at))
+                        }
+                        ForgeHaptic.SUCCESS.play(view)
+                        loggingIdea = false
+                    }
+                }
+            }
+        }
         val fastingSection: @Composable () -> Unit = {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                 FoodSectionHeader(stringResource(R.string.w23_fasting))
@@ -851,6 +883,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                     }
                 }
                 if (fastingInUse) item(key = "day.fasting") { fastingSection() }
+                if (mealsPlanned) item(key = "day.rest") { restOfTodaySection() }
                 item(key = "day.mealsHeader") {
                     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                         FoodSectionHeader(stringResource(R.string.food_meals))
@@ -895,32 +928,15 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                 // stands on the page itself.
                 val idleFasting = day == logicalDayNow() && !fastingInUse
                 val firstSupplement = supplements.rows.isEmpty()
-                if (!ahead && (ideas.isNotEmpty() || idleFasting || firstSupplement)) {
+                val restInMore = !mealsPlanned && (ideas.isNotEmpty() || restCard != null)
+                if (!ahead && (restInMore || idleFasting || firstSupplement)) {
                     item(key = "day.more") {
                         FoodMoreRow(moreOpen) {
                             moreOpen = !moreOpen
                             com.noop.ui.NoopPrefs.of(context).edit().putBoolean(FOOD_DAY_MORE, moreOpen).apply()
                         }
                     }
-                    if (moreOpen && ideas.isNotEmpty()) item(key = "day.ideas") {
-                        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                            FoodSectionHeader(stringResource(R.string.food_ideas_title))
-                            FoodIdeasCard(ideas) { idea ->
-                                // The page reads again after each one, so a quick second press would log it twice.
-                                if (!loggingIdea) scope.launch {
-                                    loggingIdea = true
-                                    val at = Instant.now().epochSecond
-                                    withContext(Dispatchers.IO) {
-                                        FoodHealthConnect.wrote(context, if (idea.kind == "pot")
-                                            com.noop.core.CoreFoodBlock.logPortion(idea.sourceId, idea.servings, at, null)
-                                        else com.noop.core.CoreFoodNotes.log(idea.sourceId, at))
-                                    }
-                                    ForgeHaptic.SUCCESS.play(view)
-                                    loggingIdea = false
-                                }
-                            }
-                        }
-                    }
+                    if (moreOpen && restInMore) item(key = "day.rest") { restOfTodaySection() }
                     if (moreOpen && idleFasting) item(key = "day.fastingIdle") { fastingSection() }
                     if (moreOpen && firstSupplement) item(key = "day.supplementsFirst") { supplementsSection() }
                 }

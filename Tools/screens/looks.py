@@ -51,9 +51,14 @@ SETUP_STEPS = ("welcome", "what", "device", "bluetooth", "scan", "bonded", "prof
 MESSAGE_COUNTS = ("0", "1", "2", "5", "warning")
 
 
+# What the meal plan and the shopping list show (iOS `--demo-mealplan`, Android `demo_mealplan`; core `MealPlanDemo.Kind`).
+MEAL_PLANS = ("plan", "ticked", "eaten", "gone", "conflict", "lifted", "failed", "fits", "short", "over", "empty", "done", "fasting",
+              "fastingDay", "dayOver", "mealsEaten", "nothingSuits", "noGoal", "noFoodTable")
+
+
 def states() -> list[str]:
     return (list(_FIXED_STATES) + [f"strap-{k}" for k in STRAP_KINDS] + [f"setup-{n}" for n in range(1, len(SETUP_STEPS) + 1)]
-            + [f"messages-{k}" for k in MESSAGE_COUNTS])
+            + [f"messages-{k}" for k in MESSAGE_COUNTS] + [f"meals-{k}" for k in MEAL_PLANS])
 
 
 @dataclass(frozen=True)
@@ -86,6 +91,10 @@ class Look:
         return self.state.split("-", 1)[1] if self.state and self.state.startswith("messages-") else None
 
     @property
+    def meals(self) -> str | None:
+        return self.state.split("-", 1)[1] if self.state and self.state.startswith("meals-") else None
+
+    @property
     def strap_kind(self) -> str | None:
         return self.state.split("-", 1)[1] if self.state and self.state.startswith("strap-") else None
 
@@ -113,6 +122,8 @@ class Look:
             return list(args) + ["--demo-strap", self.strap_kind]
         if self.setup_page:
             return list(args) + ["--onboarding-step", SETUP_STEPS[self.setup_page - 1]]
+        if self.meals:
+            return list(args) + ["--demo-mealplan", self.meals]
         if self.messages is not None:
             raise LookError(f"state {self.state!r} has no iPhone demo start (the iPhone shows the stack with 'coach'); capture it by hand")
         extra = _FIXED_STATES[self.state][0]
@@ -144,6 +155,8 @@ class Look:
             return ["--es", "demo_setup", str(self.setup_page)]
         if self.messages is not None:
             return ["--es", "demo_messages", self.messages]
+        if self.meals:
+            return ["--es", "demo_mealplan", self.meals]
         extra = _FIXED_STATES[self.state][1]
         if extra is None:
             raise LookError(f"state {self.state!r} has no Android demo start (ForgeDemoStart); capture it by hand")

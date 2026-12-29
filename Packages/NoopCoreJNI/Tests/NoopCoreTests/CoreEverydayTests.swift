@@ -71,10 +71,13 @@ final class CoreEverydayTests: XCTestCase {
         func items(_ out: [String: Any]) throws -> [[String: Any]] { try XCTUnwrap(try day(out)["items"] as? [[String: Any]]) }
         let empty = try await run("read")
         XCTAssertEqual(try day(empty)["state"] as? String, "empty")
+        let room = try await run("card", ["day": "2026-06-17", "goalKcal": 2_100, "eatenKcal": 0])
+        XCTAssertEqual(room["shown"] as? Bool, true); XCTAssertEqual((room["planned"] as? [Any])?.count, 0)
         let left = try await run("setExclusions", ["diets": ["vegetarian"], "foods": ["mushrooms", "xyzzy"]])
         XCTAssertEqual((left["unmatched"] as? [[String: Any]])?.map { $0["word"] as? String }, ["xyzzy"])
         let made = try await run("make")
         XCTAssertEqual(try day(made)["state"] as? String, "fits"); XCTAssertNotNil(made["citation"])
+        XCTAssertEqual(try day(made)["replans"] as? Bool, false); XCTAssertEqual((try day(made)["pickable"] as? [String])?.count, 0); XCTAssertNil(made["sameText"])
         let meals = try items(made), first = try XCTUnwrap(meals.first?["id"] as? String), dish = try XCTUnwrap(meals.first?["dish"] as? [String: Any])
         XCTAssertEqual(meals.count, 4); XCTAssertFalse((dish["steps"] as? [String] ?? []).isEmpty)
         XCTAssertTrue((dish["ingredients"] as? [[String: Any]] ?? []).allSatisfy { $0["amount"] is String })
@@ -96,6 +99,7 @@ final class CoreEverydayTests: XCTestCase {
         XCTAssertEqual(bad["error"] as? String, "args")
         let removed = try await run("remove", ["id": try XCTUnwrap(meals.last?["id"] as? String)])
         XCTAssertEqual(try items(removed).count, 3); XCTAssertEqual(try day(removed)["state"] as? String, "short")
+        XCTAssertEqual(try day(removed)["replans"] as? Bool, true)
     }
 
     func testTheAgeSlidersStartAtThePagesNumber() async throws {

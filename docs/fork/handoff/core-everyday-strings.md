@@ -46,7 +46,7 @@ The other languages of the app are open. "Charge", "AgeLess" and "Forgecore" sta
 | `mealPlan.allergy` | If you have an allergy, read the packages. Traces and changed products are not known here. | Wenn du eine Allergie hast, lies die Packungen. Spuren und geänderte Produkte sind hier nicht bekannt. |  |
 | `mealPlan.fits` | With these meals the day meets your goal. | Mit diesen Mahlzeiten erreicht der Tag dein Ziel. |  |
 | `mealPlan.short` | This is the closest plan. It does not quite meet your goal. | Das ist der nächstbeste Plan. Er erreicht dein Ziel nicht ganz. |  |
-| `mealPlan.over` | With these meals the day is above your goal. Smaller portions or a new plan would bring it back. | Mit diesen Mahlzeiten liegt der Tag über deinem Ziel. Kleinere Portionen oder ein neuer Plan würden ihn zurückholen. |  |
+| `mealPlan.over` | With these meals the day comes out above your goal. You can keep them, change a portion or plan again. | Mit diesen Mahlzeiten liegt der Tag über deinem Ziel. Du kannst sie behalten, eine Portion ändern oder neu planen. |  |
 | `mealPlan.empty` | Nothing is planned yet. | Noch nichts geplant. |  |
 | `mealPlan.done` | You have eaten what your goal asks for today. | Du hast gegessen, was dein Ziel für heute vorsieht. |  |
 | `mealPlan.fastingUntil` | You are fasting until %@. No meal is planned before that. | Du fastest bis %@. Vorher wird keine Mahlzeit geplant. |  |
@@ -65,6 +65,11 @@ The other languages of the app are open. "Charge", "AgeLess" and "Forgecore" sta
 | `mealPlan.missingProtein` | This is the closest plan. About %lld g of protein are still missing. | Das ist der nächstbeste Plan. Es fehlen noch etwa %lld g Eiweiß. |  |
 | `mealPlan.unknownOne` | One of your own dishes is left out because it is not known what is in it. | Eines deiner eigenen Gerichte wird weggelassen, weil nicht bekannt ist, was darin ist. |  |
 | `mealPlan.unknown` | %lld of your own dishes are left out because it is not known what is in them. | %lld deiner eigenen Gerichte werden weggelassen, weil nicht bekannt ist, was darin ist. |  |
+| `mealPlan.lifted` | Your own goal is lower. No plan is made for less than %lld kcal a day. | Dein eigenes Ziel liegt niedriger. Für weniger als %lld kcal am Tag wird kein Plan gemacht. |  |
+| `mealPlan.same` | This is still the closest plan. Another dish or a dish of your own can change it. | Das ist weiterhin der nächstbeste Plan. Ein anderes oder ein eigenes Gericht kann ihn ändern. |  |
+| `mealPlan.fromPlan.vegetarian` | Your diet plan is vegetarian. That counts here too. | Dein Ernährungsplan ist vegetarisch. Das gilt auch hier. |  |
+| `mealPlan.fromPlan.vegan` | Your diet plan is vegan. That counts here too. | Dein Ernährungsplan ist vegan. Das gilt auch hier. |  |
+| `mealPlan.fromPlan.pescatarian` | Your diet plan has fish but no meat. That counts here too. | Dein Ernährungsplan enthält Fisch, aber kein Fleisch. Das gilt auch hier. |  |
 | `mealPlan.diet.vegetarian` | Vegetarian | Vegetarisch | in catalogue |
 | `mealPlan.diet.vegan` | Vegan | Vegan | in catalogue |
 | `mealPlan.diet.gluten` | No gluten | Ohne Gluten |  |
