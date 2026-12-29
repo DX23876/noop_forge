@@ -268,12 +268,14 @@ half4 main(float2 px) {
   float near = clamp((uv.y - 0.5) * 2.0, 0.0, 1.0);
   float turn = (m.g - 0.5) * 6.2831853;
   float2 way = float2(cos(turn), sin(turn)) * (2.0 + 7.0 * near);
-  float lag = 0.3 * (0.5 + 0.25 * sin(at.x * 0.031 + at.y * 0.012) + 0.25 * sin(at.y * 0.043 - at.x * 0.017));
+  // Nearer and farther water take their turns at other moments, or all of it would grow soft and sharp together. To the
+  // side the moment hardly changes, for that would bend the waves.
+  float lag = 0.5 + 0.42 * sin(at.y * 0.037 + at.x * 0.004) + 0.12 * sin(at.y * 0.013 - at.x * 0.009);
   float a = fract(time / 1.8 + lag); float b = fract(time / 1.8 + lag + 0.5);
   float shake = (0.2 + 1.1 * near) * (0.6 * sin(at.y * (1.5 - 1.1 * near) - time * 2.1) + 0.5 * sin(at.y * 0.35 + at.x * 0.02 - time * 1.4));
   half4 one = place(at + float2(shake, 0.0) - way * (a - 0.5) * 1.8);
   half4 two = place(at + float2(shake, 0.0) - way * (b - 0.5) * 1.8);
-  return mix(still, mix(two, one, half(1.0 - abs(2.0 * a - 1.0))), half(m.r));
+  return mix(still, mix(two, one, half(smoothstep(0.2, 0.8, 1.0 - abs(2.0 * a - 1.0)))), half(m.r));
 }
 """
 
