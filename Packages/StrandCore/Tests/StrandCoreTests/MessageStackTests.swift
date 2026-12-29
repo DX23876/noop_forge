@@ -24,6 +24,18 @@ final class MessageStackTests: XCTestCase {
         MessageStack.resolve(c, state: state, clock: clock, day: "2026-12-27", pictures: pictures, holding: holding, quiet: quiet)
     }
 
+    func testTheFigureSaysWhatIsPersonalAndNothingElse() {
+        for k in MessageKinds.figure { XCTAssertTrue(MessageKinds.isKnown(k), k) }
+        for k in ["advice.steady", "advice.done", "morningTalk", "workoutMoment", "sleepCatchUp", "backOnFeet", Figure.kind] {
+            XCTAssertTrue(MessageKinds.figureSays(k, warning: false), k)
+            XCTAssertFalse(MessageKinds.figureSays(k, warning: true), k)
+        }
+        for k in [MessageKinds.safety, "illness", "battery-low", "hint.strapSync", "hint.whatsNew", "help-tip", "morning-letter", "coach-question",
+                  "weightMilestone", "hint.weighIn", "goal-achieved", "cyclePhase", "day-streak", "stepsBelowUsual", "planDeviation", "inactivity"] {
+            XCTAssertFalse(MessageKinds.figureSays(k, warning: false), k)
+        }
+    }
+
     func testWarningsFirstThenTheNewestThenTheArrivalOrder() {
         // The first opening of the morning: everything comes in one go.
         let morning: [MessageStack.Candidate] = [

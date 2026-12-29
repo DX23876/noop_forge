@@ -84,7 +84,9 @@ final class CoreSharingTests: XCTestCase {
         _ = try await call("figure.choose", ["person": "marv"])
         let yes = try await call("figure.read", ["poseOnly": true])
         XCTAssertNotNil(yes["pose"], "\(yes)"); XCTAssertNil(yes["text"]); XCTAssertEqual(yes["person"] as? String, "marv")
-        XCTAssertTrue((yes["still"] as? String)?.hasPrefix("figure_marv") == true); XCTAssertNotNil(yes["gesture"])
+        XCTAssertTrue((yes["still"] as? String)?.hasPrefix("figure_marv") == true); XCTAssertNotNil(yes["enter"])
+        // Clips show the usual clothes, so an outfit names none.
+        XCTAssertEqual(yes["gesture"] == nil, (yes["enter"] as? [String])?.isEmpty == true)
         let choice = try await call("figure.choice")
         XCTAssertEqual(choice["chosen"] as? String, "marv"); XCTAssertEqual((choice["people"] as? [[String: Any]])?.compactMap { $0["name"] as? String }, ["Svea", "Grist", "Marv"])
         let nobody = try await call("figure.choose", ["person": "tain"])

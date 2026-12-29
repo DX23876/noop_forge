@@ -72,8 +72,8 @@ import org.json.JSONObject
 
 /*
  * Fork (DX23876): the figure on Today, as iOS's `Forge/Figure`. Who was chosen, how they stand, and whether they are there. It speaks
- * the advice of the day, or, on a day without a message, a sentence of its own; never both, and a day it was sent away stays without
- * it. Every rule about what it says is the core's (`Figure`). Analysis migration required: no.
+ * the advice of the day, or, on a day without a message, a sentence of its own; never both, and once one of its messages was put
+ * away it says nothing of its own that day. Every rule about what it says is the core's (`Figure`, `MessageKinds.figureSays`). Analysis migration required: no.
  */
 internal object TodayFigure {
     enum class Place { Away, Coming, Standing, Leaving }
@@ -106,13 +106,13 @@ internal object TodayFigure {
 
     /** The day it walked in: later that day it simply stands there. */
     private const val CAME = "figure.cameDay"
-    /** The day it was sent away with its card. */
+    /** The day a message it spoke was put away. */
     private const val LEFT = "figure.leftDay"
     private fun today() = java.time.LocalDate.now().toString()
-    private fun leftToday(context: Context) = (left ?: NoopPrefs.of(context).getString(LEFT, null)) == today()
+    private fun heardToday(context: Context) = (left ?: NoopPrefs.of(context).getString(LEFT, null)) == today()
 
-    /** Somebody was chosen and not sent away today. */
-    fun comes(context: Context): Boolean = shown != null && !leftToday(context)
+    /** Somebody was chosen, and how they stand is known. */
+    fun comes(): Boolean = shown != null
 
     /** Reduced motion and the battery saver show the still picture and nothing else. */
     fun moves(context: Context, reduce: Boolean): Boolean =
@@ -122,7 +122,7 @@ internal object TodayFigure {
     suspend fun read(context: Context, poseOnly: Boolean) {
         demo(context)
         // Not readable is not "nobody": what stood there stays.
-        val a = CoreFigure.read(context, poseOnly || leftToday(context)).json ?: return
+        val a = CoreFigure.read(context, poseOnly || heardToday(context)).json ?: return
         val person = a.str("person")
         if (person == null) {
             shown = null
@@ -136,7 +136,9 @@ internal object TodayFigure {
             clipsOf = person
         }
         // Without a pose the core could not tell whether to keep quiet: then nobody stands there.
-        val still = a.str("still") ?: return
+        // A photo's outfit (`demo_figure` "marv:night").
+        val outfit = ForgeDemoStart.figure?.substringAfter(":", "")?.ifEmpty { null }
+        val still = outfit?.let { "figure_${person}_$it" } ?: a.str("still") ?: return
         shown = Shown(person, still, a.str("gesture").orEmpty(), a.optJSONArray("enter").words(), a.optJSONArray("leave").words(), a.str("text"), a.str("entryId"))
     }
 
@@ -152,7 +154,7 @@ internal object TodayFigure {
 
     /** Walks in the first time of a day, later that day it stands there. */
     fun come(context: Context, reduce: Boolean) {
-        if (!comes(context) || (place != Place.Away && place != Place.Leaving)) return
+        if (!comes() || (place != Place.Away && place != Place.Leaving)) return
         val prefs = NoopPrefs.of(context)
         val first = prefs.getString(CAME, null) != today()
         prefs.edit().putString(CAME, today()).apply()
@@ -160,9 +162,10 @@ internal object TodayFigure {
         place = if (first && moves(context, reduce) && place == Place.Away) Place.Coming else Place.Standing
     }
 
-    /** [forToday]: its card was put away or opened, so it does not come back on this day. */
-    fun leave(context: Context, forToday: Boolean) {
-        if (forToday) keepLeft(context, today())
+    /** A card it spoke was put away or opened: it comes again with the next message and has no sentence of its own today. */
+    fun heard(context: Context) = keepLeft(context, today())
+
+    fun leave() {
         if (place == Place.Standing || place == Place.Coming) place = Place.Leaving
     }
 
@@ -197,7 +200,7 @@ internal object TodayFigure {
         if (demoDone) return
         demoDone = true
         NoopPrefs.of(context).edit().remove(CAME).remove(LEFT).apply()
-        if (word == "offer") CoreFigure.reopen(context) else CoreFigure.choose(context, word)
+        if (word == "offer") CoreFigure.reopen(context) else CoreFigure.choose(context, word.substringBefore(":"))
     }
 
     private fun JSONArray?.words(): List<String> = this?.let { a -> List(a.length()) { a.getString(it) } }.orEmpty()
@@ -207,7 +210,21 @@ internal object TodayFigure {
     fun picture(name: String): Int = when (name) {
         "figure_svea" -> R.drawable.figure_svea
         "figure_svea_action" -> R.drawable.figure_svea_action
+        "figure_svea_morning" -> R.drawable.figure_svea_morning
+        "figure_svea_training" -> R.drawable.figure_svea_training
+        "figure_svea_after" -> R.drawable.figure_svea_after
+        "figure_svea_rest" -> R.drawable.figure_svea_rest
+        "figure_svea_night" -> R.drawable.figure_svea_night
+        "figure_grist_morning" -> R.drawable.figure_grist_morning
+        "figure_grist_training" -> R.drawable.figure_grist_training
+        "figure_grist_after" -> R.drawable.figure_grist_after
         "figure_grist_rest" -> R.drawable.figure_grist_rest
+        "figure_grist_night" -> R.drawable.figure_grist_night
+        "figure_marv_morning" -> R.drawable.figure_marv_morning
+        "figure_marv_training" -> R.drawable.figure_marv_training
+        "figure_marv_after" -> R.drawable.figure_marv_after
+        "figure_marv_rest" -> R.drawable.figure_marv_rest
+        "figure_marv_night" -> R.drawable.figure_marv_night
         "figure_marv" -> R.drawable.figure_marv
         "figure_marv_action" -> R.drawable.figure_marv_action
         else -> R.drawable.figure_grist
@@ -219,14 +236,10 @@ internal fun TodayFigure.Shown.card(): CoreTodayMessages.Card? {
     val sentence = text ?: return null
     return CoreTodayMessages.Card(id = entryId ?: return null, kind = CoreFigure.KIND, title = sentence, body = "", speaker = "none", warning = false,
                                   picture = null, page = null, action = null, actionTitle = null, time = name, more = null, position = "", opens = false,
-                                  inbox = null, full = true, topic = null, raw = "{}")
+                                  inbox = null, full = true, topic = null, spoken = true, raw = "{}")
 }
 
 internal val CoreTodayMessages.Card.isFigure: Boolean get() = kind == CoreFigure.KIND
-
-/** The figure speaks this card when it stands there: its own sentence and the advice of the day. A warning is the app's. */
-internal val CoreTodayMessages.Card.isSpoken: Boolean
-    get() = isFigure || (kind.startsWith("advice.") && kind != "advice.done" && kind != "advice.safety" && !warning)
 
 /** The figure's middle from the right edge of the page's content, and what the card beside it leaves free. */
 private val MIDDLE = 28.dp

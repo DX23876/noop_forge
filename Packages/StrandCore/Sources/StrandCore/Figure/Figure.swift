@@ -31,13 +31,18 @@ public enum Figure {
         }
     }
 
+    /// What it wears and holds at a moment of the day. Without one it stands there as it always does, in the picture of its pose. An outfit
+    /// is a still picture: the clips show the usual clothes, so who wears one appears and goes without a walk.
+    public enum Outfit: String, Codable, CaseIterable, Sendable { case morning, training, after, rest, night }
+
     /// Who stands there. The names are names and are never translated; the raw value is stored, so never change one.
     public enum Person: String, Codable, CaseIterable, Sendable {
         case svea, grist, marv
         public var name: String { rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
 
         /// The still picture for a pose, as both apps carry it.
-        public func still(_ pose: Pose) -> String {
+        public func still(_ pose: Pose, _ outfit: Outfit? = nil) -> String {
+            if let outfit { return "figure_\(rawValue)_\(outfit.rawValue)" }
             switch (self, pose) {
             case (.grist, .resting): return "figure_grist_rest"
             case (.svea, .ready), (.svea, .proud), (.svea, .waving), (.marv, .ready), (.marv, .proud), (.marv, .waving): return "figure_\(rawValue)_action"
@@ -46,9 +51,9 @@ public enum Figure {
         }
 
         /// The clips of the way in, one after another: the walk, the halt, then what belongs to the pose. After them stands the still.
-        public func entering(_ pose: Pose) -> [String] { ["walkL", "halt", pose.gesture] }
+        public func entering(_ pose: Pose, _ outfit: Outfit? = nil) -> [String] { outfit == nil ? ["walkL", "halt", pose.gesture] : [] }
         /// The clips of the way out. Nobody gets up from a seat for it: who sits goes without a walk.
-        public func leaving(_ pose: Pose) -> [String] { still(pose).hasSuffix("_rest") ? [] : ["start", "walkR"] }
+        public func leaving(_ pose: Pose, _ outfit: Outfit? = nil) -> [String] { outfit != nil || still(pose).hasSuffix("_rest") ? [] : ["start", "walkR"] }
     }
 
     /// What it may talk about, the most important first.
@@ -88,6 +93,10 @@ public enum Figure {
         public var trained = false
         /// The last hours before bed and the first half of the night (`lateHours`): what belongs to a day ahead is not said.
         public var late = false
+        /// The first hours after getting up (`morningHours`).
+        public var morning = false
+        /// A session ended in the last hours (`afterHours`).
+        public var justTrained = false
         /// Nothing hard comes any more today.
         var over: Bool { trained || late }
         public init() {}
@@ -112,6 +121,8 @@ public enum Figure {
     static let mostPerWeek = 4
     /// From this many hours before the usual bedtime on the day is over, as for the day's advice on the message card.
     static let lateHours = 3
+    /// How long it wears its morning and its after-training things.
+    static let morningHours = 2, afterHours = 3
     static let longNightMinutes = 45, shortNightMinutes = -60
 
     // MARK: The rule
@@ -128,6 +139,19 @@ public enum Figure {
         case .push where !f.easing && !f.over: return .ready
         default: return .calm
         }
+    }
+
+    /// What it wears now, nil for its usual clothes. An illness or a pause comes first, so nobody ill sees it warm up; the good news of
+    /// a medal and a welcome keep their own picture.
+    public static func outfit(_ f: Facts) -> Outfit? {
+        if f.quiet { return f.late ? .night : .rest }
+        if f.back || f.newMedal { return nil }
+        if f.justTrained { return .after }
+        if f.late { return .night }
+        if f.morning { return .morning }
+        if f.stance == .rest && !f.planned { return .rest }
+        if !f.over, f.planned || (!f.easing && (f.raceIn == 0 || f.stance == .push)) { return .training }
+        return nil
     }
 
     /// What is true today, in order.
@@ -264,6 +288,7 @@ public enum Figure {
 
     public struct Shown: Equatable, Sendable {
         public var pose: Pose
+        public var outfit: Outfit?
         public var sentence: CatalogPhrase?
         /// For the ledger: tapped or put away.
         public var entryId: String?
@@ -307,10 +332,13 @@ public enum Figure {
         }
         f.planned = try await !store.plannedDays(from: today, to: today).isEmpty
         f.trained = advice.trained
-        f.late = isLate(await SleepWindowRead.current(reader: reader, now: now, calendar: calendar), now: now, calendar: calendar)
+        let usual = await SleepWindowRead.current(reader: reader, now: now, calendar: calendar)
+        f.late = isLate(usual, now: now, calendar: calendar)
+        f.morning = isMorning(wakeMinute: await SleepWindowRead.wakeMinute(reader: reader, usual: usual, now: now, calendar: calendar), now: now, calendar: calendar)
         f.newMedal = try await store.medals().contains { $0.seenTs == nil }
         let moments = await LivelyMoments.read(reader: reader, now: Date(timeIntervalSince1970: TimeInterval(now)), calendar: calendar, dismissedDetectedSpans: dismissedDetectedSpans)
         f.workout = moments.workout?.highlight
+        f.justTrained = moments.lastWorkoutEnd.map { now - $0 < afterHours * 3_600 } ?? false
         f.nightDelta = moments.morning?.usualDelta
         return f
     }
@@ -318,10 +346,18 @@ public enum Figure {
     /// Whether the day is over for the wearer: `lateHours` before the usual bedtime until the middle of the usual night, so
     /// somebody who gets up early has the day before them.
     static func isLate(_ w: SleepWindow, now: Int, calendar: Calendar) -> Bool {
-        let c = calendar.dateComponents([.hour, .minute], from: Date(timeIntervalSince1970: TimeInterval(now)))
-        let minute = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        let minute = minuteOfDay(now, calendar)
         let night = ((w.wakeMinute - w.bedtimeMinute) % 1_440 + 1_440) % 1_440
         return SleepWindow.window(contains: minute, start: w.bedtimeMinute - lateHours * 60, end: w.bedtimeMinute + night / 2)
+    }
+
+    static func isMorning(wakeMinute: Int, now: Int, calendar: Calendar) -> Bool {
+        (0..<morningHours * 60).contains(minuteOfDay(now, calendar) - wakeMinute)
+    }
+
+    private static func minuteOfDay(_ now: Int, _ calendar: Calendar) -> Int {
+        let c = calendar.dateComponents([.hour, .minute], from: Date(timeIntervalSince1970: TimeInterval(now)))
+        return (c.hour ?? 0) * 60 + (c.minute ?? 0)
     }
 
     /// The figure as it stands now; nil without the wearer's yes. The sentence of a day stays the same until the day ends or it is put away.
@@ -329,23 +365,23 @@ public enum Figure {
     ///   sentence of the day is still free.
     public static func now(_ facts: Facts, store: WhoopStore, today: String, now: Int, poseOnly: Bool = false) async throws -> Shown? {
         guard try await answer(store) == .yes else { return nil }
-        let pose = pose(facts)
-        if poseOnly || facts.quiet { return Shown(pose: pose) }
+        let pose = pose(facts), outfit = outfit(facts)
+        if poseOnly || facts.quiet { return Shown(pose: pose, outfit: outfit) }
         let entries = try await store.conversationEntries(fromDay: ConversationLedger.day(today, minus: ConversationLedger.windowDays))
         let past = entries.compactMap(said)
         let pick: Sentence
         if let mine = past.first(where: { $0.day == today }) {
             // Said already and still true: the same words again are no second sentence. One that is no longer true is not shown any more.
-            guard let t = mine.topic, let p = phrases(t, facts).first(where: { $0.id == "figure." + mine.sentence }), topics(facts).contains(t) else { return Shown(pose: pose) }
+            guard let t = mine.topic, let p = phrases(t, facts).first(where: { $0.id == "figure." + mine.sentence }), topics(facts).contains(t) else { return Shown(pose: pose, outfit: outfit) }
             pick = Sentence(topic: t, phrase: p)
         } else {
-            guard let s = sentence(facts, said: past, taken: taken(entries.filter { $0.day == today }), today: today) else { return Shown(pose: pose) }
+            guard let s = sentence(facts, said: past, taken: taken(entries.filter { $0.day == today }), today: today) else { return Shown(pose: pose, outfit: outfit) }
             pick = s
         }
         let id = entryId(today, pick)
         let ask = ConversationLedger.Candidate(id: id, kind: kind, topic: kind, moment: .day, channel: .card, priority: .info, sort: .glance)
-        guard await ConversationLedger.Book(store: store).ask(ask, today: today, now: now).speaks else { return Shown(pose: pose) }
-        return Shown(pose: pose, sentence: pick.phrase, entryId: id)
+        guard await ConversationLedger.Book(store: store).ask(ask, today: today, now: now).speaks else { return Shown(pose: pose, outfit: outfit) }
+        return Shown(pose: pose, outfit: outfit, sentence: pick.phrase, entryId: id)
     }
 
     /// The cards that tell the same facts.

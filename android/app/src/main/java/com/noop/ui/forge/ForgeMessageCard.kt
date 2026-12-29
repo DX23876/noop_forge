@@ -440,19 +440,20 @@ internal fun ForgeMessageStack(centre: ForgeMessageCentre, rings: ForgeMessageRi
     val context = LocalContext.current
     val reduce = rememberReduceMotion()
     // The figure speaks the front card. Beside the largest letters there is no room for anybody.
-    val wanted = figure && LocalDensity.current.fontScale < 1.5f && centre.cards.firstOrNull()?.isSpoken == true && TodayFigure.comes(context)
+    val wanted = figure && LocalDensity.current.fontScale < 1.5f && centre.cards.firstOrNull()?.spoken == true && TodayFigure.comes()
     // Comes when the card it speaks is there and no finger is on the page, goes when that card is gone.
     LaunchedEffect(wanted) {
-        if (!wanted) return@LaunchedEffect TodayFigure.leave(context, forToday = false)
+        if (!wanted) return@LaunchedEffect TodayFigure.leave()
         while (centre.isTouched) delay(300)
         TodayFigure.come(context, reduce)
     }
     val beside = TodayFigure.place != TodayFigure.Place.Away
-    // The card it spoke is gone, so the figure goes too and stays away for the day.
+    // The card it spoke is gone, so the figure goes too, unless the next one is also its own.
     val dismissed = { card: Card ->
-        if (card.isSpoken) {
+        if (card.spoken) {
             if (card.isFigure) onAway()
-            if (beside) TodayFigure.leave(context, forToday = true)
+            TodayFigure.heard(context)
+            if (beside && centre.cards.firstOrNull { it.id != card.id }?.spoken != true) TodayFigure.leave()
         }
     }
     val room by androidx.compose.animation.core.animateDpAsState(if (beside) FIGURE_ROOM else 0.dp, tween(if (reduce) 0 else 250), label = "figure")
@@ -596,7 +597,7 @@ private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: c
                 else {
                     val actions = menuActions(centre, card, words, context, { acted(card) }, { opened(card) }, { wipe(card, -1) }, onSkipTour)
                     val undo = words.undo.takeIf { centre.undoing != null }
-                    MessageFace(card, rings.ring(card.speaker), coach, beside, card.isSpoken && TodayFigure.place != TodayFigure.Place.Leaving, words, undo, depth,
+                    MessageFace(card, rings.ring(card.speaker), coach, beside, card.spoken && TodayFigure.place != TodayFigure.Place.Leaving, words, undo, depth,
                         face.pointerInput(Unit) {
                             sideways(allowed = { x -> left + x > EDGE.toPx() && left + x < screen - EDGE.toPx() && !leaving },
                                      moved = { x -> centre.hold(ForgeMessageCentre.Hold.SWIPE, true); scope.launch { drag.snapTo(x) } },

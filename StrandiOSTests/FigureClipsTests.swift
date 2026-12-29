@@ -36,6 +36,7 @@ final class FigureClipsTests: XCTestCase {
     func testEveryPoseHasItsPicture() {
         for person in Figure.Person.allCases {
             for pose in Figure.Pose.allCases { XCTAssertNotNil(UIImage(named: person.still(pose)), "\(person.name), \(pose.rawValue)") }
+            for outfit in Figure.Outfit.allCases { XCTAssertNotNil(UIImage(named: person.still(.calm, outfit)), "\(person.name), \(outfit.rawValue)") }
         }
     }
 }

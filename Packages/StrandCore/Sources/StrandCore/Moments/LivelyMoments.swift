@@ -197,6 +197,8 @@ public enum LivelyMoments {
     public struct Facts: Equatable, Sendable {
         public let morning: Morning?
         public let workout: Workout?
+        /// When the latest session of at least `minimumWorkoutMinutes` ended, whether there was something special about it or not.
+        public var lastWorkoutEnd: Int?
     }
 
     /// Both moments as they stand now, read from the store.
@@ -248,7 +250,8 @@ public enum LivelyMoments {
             feels[latest.start] = value
         }
         let workout = workout(sessions: workoutSessions, feel: { feels[$0] }, now: now, calendar: calendar)
-        return Facts(morning: morning, workout: workout)
+        let lastEnd = workoutSessions.filter { $0.end <= nowTs && Double($0.end - $0.start) >= minimumWorkoutMinutes * 60 }.map(\.end).max()
+        return Facts(morning: morning, workout: workout, lastWorkoutEnd: lastEnd)
     }
 
     /// The wearer's sleep answer for one night: the felt sleep scale on its evening (`day`), else the older morning

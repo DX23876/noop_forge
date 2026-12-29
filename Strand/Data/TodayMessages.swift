@@ -111,6 +111,8 @@ enum TodayMessages {
         /// Every message it stands for (`MessageStack.Card.stands`).
         var stands: [String]
         var topic: String?
+        /// The figure says it where one was chosen (`MessageKinds.figureSays`).
+        var spoken: Bool
     }
 
     struct Result: Equatable, Sendable {
@@ -354,7 +356,7 @@ enum TodayMessages {
                         position: String(localized: "Message \(i + 1) of \(count)"), letter: message?.kind.isLetter ?? false,
                         opens: page != nil || message != nil,
                         inbox: leads ? nil : message?.id, full: c.warning || (page == nil && message == nil), stands: c.stands,
-                        topic: item.topic)
+                        topic: item.topic, spoken: MessageKinds.figureSays(c.kind, warning: c.warning))
         }
         return Result(cards: cards, inbox: inbox, state: resolved.state)
     }

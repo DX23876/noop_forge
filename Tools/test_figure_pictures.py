@@ -11,7 +11,7 @@ CORE = ROOT / "Packages/StrandCore/Tests/StrandCoreTests/FigureTests.swift"
 class FigurePictures(unittest.TestCase):
     def test_both_apps_carry_every_still(self):
         names = set(re.findall(r'"(figure_[a-z_]+)"', CORE.read_text()))
-        self.assertEqual(len(names), 6)
+        self.assertEqual(len(names), 20)
         for name in names:
             self.assertTrue((ROOT / f"StrandiOS/Resources/Assets.xcassets/{name}.imageset/{name}.heic").exists(), f"iPhone: {name}")
             self.assertTrue((ROOT / f"android/app/src/main/res/drawable-nodpi/{name}.webp").exists(), f"Android: {name}")

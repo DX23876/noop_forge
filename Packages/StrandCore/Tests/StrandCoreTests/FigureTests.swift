@@ -88,8 +88,12 @@ final class FigureTests: XCTestCase {
 
     /// Both apps carry these pictures under these names (`Tools/test_figure_pictures.py`).
     func testEveryPoseHasAPicture() {
-        let names = Set(Figure.Person.allCases.flatMap { p in Figure.Pose.allCases.map { p.still($0) } })
-        XCTAssertEqual(names, ["figure_svea", "figure_svea_action", "figure_grist", "figure_grist_rest", "figure_marv", "figure_marv_action"])
+        let looks = [Figure.Outfit?.none] + Figure.Outfit.allCases
+        let names = Set(Figure.Person.allCases.flatMap { p in Figure.Pose.allCases.flatMap { pose in looks.map { p.still(pose, $0) } } })
+        XCTAssertEqual(names, ["figure_svea", "figure_svea_action", "figure_grist", "figure_marv", "figure_marv_action",
+                               "figure_svea_morning", "figure_svea_training", "figure_svea_after", "figure_svea_rest", "figure_svea_night",
+                               "figure_grist_morning", "figure_grist_training", "figure_grist_after", "figure_grist_rest", "figure_grist_night",
+                               "figure_marv_morning", "figure_marv_training", "figure_marv_after", "figure_marv_rest", "figure_marv_night"])
     }
 
     func testItIsOfferedAfterSevenNightsAndOnlyOnce() async throws {
@@ -161,6 +165,36 @@ final class FigureTests: XCTestCase {
         XCTAssertEqual(Figure.topics(facts { $0.stance = .rest; $0.trained = true }), [])
         let evening = facts { $0.nightDelta = -90; $0.late = true }
         XCTAssertEqual(Figure.phrases(.shortNight, evening).map(\.id), ["figure.shortNight.2"], "no afternoon in the evening")
+    }
+
+    func testItDressesForTheMoment() {
+        XCTAssertNil(Figure.outfit(.init()), "its usual clothes")
+        XCTAssertEqual(Figure.outfit(facts { $0.morning = true; $0.planned = true }), .morning)
+        XCTAssertEqual(Figure.outfit(facts { $0.planned = true; $0.stance = .rest }), .training, "a planned session stands")
+        XCTAssertEqual(Figure.outfit(facts { $0.stance = .push }), .training)
+        XCTAssertNil(Figure.outfit(facts { $0.stance = .push; $0.easing = true }), "nobody is sent out hard on the way back")
+        XCTAssertNil(Figure.outfit(facts { $0.planned = true; $0.trained = true }), "done for today, the towel is put away")
+        XCTAssertEqual(Figure.outfit(facts { $0.trained = true; $0.justTrained = true; $0.morning = true }), .after)
+        XCTAssertEqual(Figure.outfit(facts { $0.late = true; $0.justTrained = true }), .after)
+        XCTAssertEqual(Figure.outfit(facts { $0.late = true; $0.planned = true }), .night)
+        XCTAssertEqual(Figure.outfit(facts { $0.stance = .rest }), .rest)
+        XCTAssertEqual(Figure.outfit(facts { $0.quiet = true; $0.planned = true; $0.morning = true; $0.justTrained = true }), .rest, "with somebody ill it rests")
+        XCTAssertEqual(Figure.outfit(facts { $0.quiet = true; $0.late = true }), .night)
+        XCTAssertNil(Figure.outfit(facts { $0.newMedal = true; $0.morning = true }))
+    }
+
+    /// The clips show the usual clothes.
+    func testAnOutfitHasNoWalk() {
+        for p in Figure.Person.allCases { for o in Figure.Outfit.allCases {
+            XCTAssertEqual(p.entering(.calm, o), []); XCTAssertEqual(p.leaving(.calm, o), [])
+        } }
+    }
+
+    func testTheMorningIsTwoHoursFromGettingUp() {
+        var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!
+        func morning(_ wake: Int, _ now: Int) -> Bool { Figure.isMorning(wakeMinute: wake, now: now * 60, calendar: c) }
+        XCTAssertFalse(morning(420, 419)); XCTAssertTrue(morning(420, 420)); XCTAssertTrue(morning(420, 539)); XCTAssertFalse(morning(420, 540))
+        XCTAssertTrue(morning(960, 1_000), "after a night shift")
     }
 
     func testTheEveningFollowsTheWearersBedtime() {

@@ -233,9 +233,13 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     val empty = all && waited && centre.cards.all { it.isFigure }
     val figure = pageReady("figure")
     LaunchedEffect(figure, day, empty, revision, guidance != null, TodayFigure.choices) {
-        if (figure) runCatching { TodayFigure.read(context, poseOnly = !empty) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+        // Again while Today stays open: what it wears follows the hour (`Figure.outfit`).
+        while (figure) {
+            runCatching { TodayFigure.read(context, poseOnly = !empty) }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+            delay(600_000)
+        }
     }
-    val own = if (figure && empty && TodayFigure.comes(context)) TodayFigure.shown?.card() else null
+    val own = if (figure && empty && TodayFigure.comes()) TodayFigure.shown?.card() else null
     LaunchedEffect(own) { centre.speak(own) }
 
     ForgeMessageStack(centre, rings, identity, figure, onOpen = ::open, onAct = ::act, onSkipTour = {

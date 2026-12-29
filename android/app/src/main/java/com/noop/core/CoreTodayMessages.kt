@@ -30,6 +30,8 @@ object CoreTodayMessages {
         /** Every word is shown, however long: a warning, and what a tap does not open anywhere. */
         val full: Boolean,
         val topic: String?,
+        /** The figure says it where one was chosen (`MessageKinds.figureSays`). */
+        val spoken: Boolean,
         val raw: String,
     )
 
@@ -77,7 +79,7 @@ object CoreTodayMessages {
         fun opt(k: String) = if (o.isNull(k)) null else o.optString(k).ifEmpty { null }
         return Card(o.getString("id"), o.getString("kind"), o.optString("title"), o.optString("body"), o.optString("speaker"),
                     o.optBoolean("warning"), opt("picture"), opt("page"), opt("action"), opt("actionTitle"), o.optString("time"),
-                    opt("more"), o.optString("position"), o.optBoolean("opens"), opt("inbox"), o.optBoolean("full"), opt("topic"),
+                    opt("more"), o.optString("position"), o.optBoolean("opens"), opt("inbox"), o.optBoolean("full"), opt("topic"), o.optBoolean("spoken"),
                     o.toString())
     }
 

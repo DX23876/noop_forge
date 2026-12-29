@@ -200,13 +200,10 @@ final class ForgeMessageCentre: ObservableObject {
 extension TodayMessages.Card {
     /// What the figure says by itself.
     var isFigure: Bool { kind == Figure.kind }
-    /// The figure speaks this card when it stands there: its own sentence and the advice of the day. A warning is the app's.
-    /// Android asks the same (`isSpoken`).
-    var isSpoken: Bool { isFigure || (kind.hasPrefix("advice.") && kind != "advice.done" && kind != MessageKinds.safety && !warning) }
 
     static func figure(_ sentence: String, by name: String, id: String) -> TodayMessages.Card {
         .init(id: id, kind: Figure.kind, title: sentence, body: "", speaker: "none", warning: false, picture: nil, page: nil, action: nil,
-              actionTitle: nil, time: name, more: nil, position: "", letter: false, opens: false, inbox: nil, full: true, stands: [], topic: nil)
+              actionTitle: nil, time: name, more: nil, position: "", letter: false, opens: false, inbox: nil, full: true, stands: [], topic: nil, spoken: true)
     }
 }
 
@@ -299,7 +296,13 @@ struct ForgeTodayMessages: View {
             // Asked only where nothing else is said.
             if figure.asks, empty, centre.undoing == nil { FigureOfferCard().padding(.top, 4).transition(.opacity) }
         }
-            .task(id: figureKey) { await figure.read(repo, poseOnly: !empty) }
+            .task(id: figureKey) {
+                // Again while Today stays open: what it wears follows the hour (`Figure.outfit`).
+                while !Task.isCancelled {
+                    await figure.read(repo, poseOnly: !empty)
+                    try? await Task.sleep(for: .seconds(600))
+                }
+            }
             .onChange(of: ownWords, initial: true) { _, now in centre.speak(now) }
             .onChange(of: items, initial: true) { _, now in hand(now) }
             .onChange(of: ready) { _, _ in hand(items) }
@@ -450,14 +453,14 @@ private struct ForgeMessageStackView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The front card is one the figure speaks. Beside the largest letters there is no room for anybody.
-    private var speaks: Bool { !typeSize.isAccessibilitySize && centre.cards.first?.isSpoken == true }
+    private var speaks: Bool { !typeSize.isAccessibilitySize && centre.cards.first?.spoken == true }
     private var beside: Bool { figure.place != .away }
     private var wanted: Bool { speaks && figure.comes }
 
     /// Comes when the card it speaks is there and no finger is on the page, goes when that card is gone.
     private func call(_ wanted: Bool) async {
         guard wanted else {
-            if !leaving { figure.leave(forToday: false) }
+            if !leaving { figure.leave() }
             return
         }
         while centre.isTouched {
@@ -585,11 +588,12 @@ private struct ForgeMessageStackView: View {
         withAnimation(motion) { centre.read(card, undo: false) }
     }
 
-    /// The card it spoke is gone, so the figure goes too and stays away for the day.
+    /// The card it spoke is gone, so the figure goes too, unless the next one is also its own.
     private func dismissed(_ card: TodayMessages.Card) {
-        guard card.isSpoken else { return }
+        guard card.spoken else { return }
         if card.isFigure { away() }
-        if beside { figure.leave(forToday: true) }
+        figure.heard()
+        if beside, centre.cards.first(where: { $0.id != card.id })?.spoken != true { figure.leave() }
     }
 
     private func moved(_ x: CGFloat) {

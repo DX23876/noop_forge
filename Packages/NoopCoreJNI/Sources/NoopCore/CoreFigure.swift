@@ -12,7 +12,7 @@ enum CoreFigure {
         /// "yes", "no" or null while nobody was asked. Only with a yes there is a figure.
         var answer: String?
         var person: String?
-        /// The picture for the pose, and the clip that belongs to it.
+        /// The picture for the pose or the outfit, and the clip that belongs to the pose; an outfit has none.
         var still: String?, gesture: String?
         /// The clips of the way in and out, where a figure has them (`Figure.Person.entering`, `leaving`).
         var enter: [String]?, leave: [String]?
@@ -54,8 +54,8 @@ enum CoreFigure {
                                                    now: clock.now, calendar: clock.calendar, dismissedDetectedSpans: args["dismissedWorkouts"] as? [String] ?? [])
                 let shown = try await Figure.now(facts, store: store, today: today, now: clock.now,
                                                  poseOnly: args["poseOnly"] as? Bool ?? false)
-                return CoreRead.json(Wire(answer: "yes", person: person.rawValue, still: shown.map { person.still($0.pose) }, gesture: shown?.pose.gesture,
-                                          enter: shown.map { person.entering($0.pose) }, leave: shown.map { person.leaving($0.pose) },
+                return CoreRead.json(Wire(answer: "yes", person: person.rawValue, still: shown.map { person.still($0.pose, $0.outfit) }, gesture: shown.flatMap { $0.outfit == nil ? $0.pose.gesture : nil },
+                                          enter: shown.map { person.entering($0.pose, $0.outfit) }, leave: shown.map { person.leaving($0.pose, $0.outfit) },
                                           pose: shown?.pose.rawValue, text: shown?.sentence.map(CorePhrase.text), entryId: shown?.entryId))
             default: return #"{"error":"unknownOp"}"#
             }

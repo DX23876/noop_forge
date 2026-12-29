@@ -82,6 +82,19 @@ public enum MessageKinds {
     static let trains: Set<String> = ["advice", "session", "steps", "move"]
     public static let safety = "advice.safety"
 
+    /// What the figure on Today says when somebody chose one (`Figure`): the advice, the night, bedtime, a session done and a welcome back.
+    /// The strap, the app and the coach speak for themselves. It says nothing about weight, food, the cycle or a streak, and never what
+    /// somebody did not do, so a goal and a missed session are the app's too.
+    static let figure: Set<String> = [
+        "recoveryRead", "trainingSuggestion", "trainingAdvice", "restDayNeeded", "state.welcomeBack", "backOnFeet",
+        "morningTalk", "sleep-debt", "sleepCatchUp", "bedtimeTarget", "workoutMoment", "personal-best", "stepGoalReached",
+    ]
+
+    /// Whether the figure says this message. A warning is always the app's.
+    public static func figureSays(_ kind: String, warning: Bool) -> Bool {
+        !warning && (kind == Figure.kind || figure.contains(kind) || (kind.hasPrefix("advice.") && kind != safety))
+    }
+
     /// The traits of a kind; one nobody listed speaks for itself, for a day, without a picture.
     public static func traits(_ kind: String) -> Traits { table[kind] ?? Traits(.none, .days(1)) }
 

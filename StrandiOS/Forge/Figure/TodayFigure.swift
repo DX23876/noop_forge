@@ -6,8 +6,8 @@ import StrandDesign
 import WhoopStore
 
 /// The figure on Today: who was chosen, how they stand, and whether they are there. It speaks the advice of the day, or,
-/// on a day without a message, a sentence of its own; never both, and a day it was sent away stays without it. Every rule
-/// about what it says is the core's (`Figure`).
+/// on a day without a message, a sentence of its own; never both, and once one of its messages was put away it says nothing of
+/// its own that day. Every rule about what it says is the core's (`Figure`, `MessageKinds.figureSays`).
 ///
 /// Analysis migration required: no.
 @MainActor
@@ -28,7 +28,7 @@ final class TodayFigure: ObservableObject {
 
     /// The day it walked in: later that day it simply stands there.
     private static let cameKey = "figure.cameDay"
-    /// The day it was sent away with its card.
+    /// The day a message it spoke was put away.
     private static let leftKey = "figure.leftDay"
     private var today: String { Repository.localDayKey(Date()) }
 
@@ -43,9 +43,9 @@ final class TodayFigure: ObservableObject {
     /// Reduce Motion and Low Power Mode show the still picture and nothing else.
     var moves: Bool { !UIAccessibility.isReduceMotionEnabled && !ProcessInfo.processInfo.isLowPowerModeEnabled && clips != nil }
 
-    private var leftToday: Bool { UserDefaults.standard.string(forKey: Self.leftKey) == today }
-    /// Somebody was chosen and not sent away today.
-    var comes: Bool { person != nil && shown != nil && !leftToday }
+    private var heardToday: Bool { UserDefaults.standard.string(forKey: Self.leftKey) == today }
+    /// Somebody was chosen, and how they stand is known.
+    var comes: Bool { person != nil && shown != nil }
 
     // MARK: Reading
 
@@ -72,8 +72,12 @@ final class TodayFigure: ObservableObject {
         // What cannot be read (a pause, a plan) may be a reason to keep quiet: then nobody stands there.
         guard let facts = try? await Figure.facts(reader: repo.storeReader(store), advice: advice, now: now, calendar: calendar,
                                                   dismissedDetectedSpans: repo.dismissedDetectedWorkoutSpans),
-              let read = try? await Figure.now(facts, store: store, today: today, now: now, poseOnly: poseOnly || leftToday) else { return }
-        if shown != read { shown = read }
+              let read = try? await Figure.now(facts, store: store, today: today, now: now, poseOnly: poseOnly || heardToday) else { return }
+        var next = read
+        #if DEBUG
+        if let word = Self.demoWord?.split(separator: ":").last, let outfit = Figure.Outfit(rawValue: String(word)) { next.outfit = outfit }
+        #endif
+        if shown != next { shown = next }
     }
 
     private func offers(_ repo: Repository, _ store: WhoopStore) async -> Bool {
@@ -111,9 +115,10 @@ final class TodayFigure: ObservableObject {
         place = first && moves && place == .away ? .coming : .standing
     }
 
-    /// `forToday`: its card was put away or opened, so it does not come back on this day.
-    func leave(forToday: Bool) {
-        if forToday { UserDefaults.standard.set(today, forKey: Self.leftKey) }
+    /// A card it spoke was put away or opened: it comes again with the next message and has no sentence of its own today.
+    func heard() { UserDefaults.standard.set(today, forKey: Self.leftKey) }
+
+    func leave() {
         guard place == .standing || place == .coming else { return }
         place = .leaving
     }
@@ -128,7 +133,7 @@ final class TodayFigure: ObservableObject {
 
     /// A tap plays the gesture of its pose once more. Who sits stays seated.
     func tapped() {
-        guard place == .standing, moves, let shown, let person, !person.leaving(shown.pose).isEmpty else { return }
+        guard place == .standing, moves, let shown, let person, !person.leaving(shown.pose, shown.outfit).isEmpty else { return }
         taps += 1
     }
 
@@ -145,7 +150,7 @@ final class TodayFigure: ObservableObject {
     // MARK: Test builds
 
     #if DEBUG
-    /// `--demo-figure svea|grist|marv` chooses one in the demo's own store, `offer` shows the question.
+    /// `--demo-figure svea|grist|marv` chooses one in the demo's own store, `offer` shows the question, `marv:night` puts an outfit on.
     private static let demoWord: String? = {
         let args = CommandLine.arguments
         guard args.contains("--demo-seed"), let i = args.firstIndex(of: "--demo-figure"), i + 1 < args.count else { return nil }
@@ -158,7 +163,7 @@ final class TodayFigure: ObservableObject {
         demoDone = true
         UserDefaults.standard.removeObject(forKey: Self.cameKey)
         UserDefaults.standard.removeObject(forKey: Self.leftKey)
-        if let who = Figure.Person(rawValue: word) { try? await Figure.choose(who, store: store) }
+        if let who = Figure.Person(rawValue: String(word.prefix { $0 != ":" })) { try? await Figure.choose(who, store: store) }
     }
     #endif
 }
@@ -171,8 +176,8 @@ struct TodayFigureView: View {
     private static let width: CGFloat = 60
 
     var body: some View {
-        if figure.place != .away, let person = figure.person, let pose = figure.shown?.pose {
-            FigureStage(person: person, pose: pose, act: figure.act, moves: figure.moves, onDone: figure.done)
+        if figure.place != .away, let person = figure.person, let shown = figure.shown {
+            FigureStage(person: person, pose: shown.pose, outfit: shown.outfit, act: figure.act, moves: figure.moves, onDone: figure.done)
                 .frame(width: Self.width, height: FigureStage.height)
                 .contentShape(Rectangle())
                 .onTapGesture { figure.tapped() }

@@ -18,6 +18,7 @@ struct FigureStage: UIViewRepresentable {
 
     let person: Figure.Person
     let pose: Figure.Pose
+    let outfit: Figure.Outfit?
     let act: FigureAct
     /// False with Reduce Motion or in Low Power Mode, and for a figure without clips: it only appears and goes.
     let moves: Bool
@@ -29,7 +30,7 @@ struct FigureStage: UIViewRepresentable {
 
     func updateUIView(_ view: FigureStageView, context: Context) {
         view.onDone = onDone
-        view.show(person, pose, act, moves: moves)
+        view.show(person, pose, outfit, act, moves: moves)
     }
 }
 
@@ -61,7 +62,7 @@ final class FigureStageView: UIView {
 
     private let still = UIImageView()
     private var person: Figure.Person?
-    private var pose: Figure.Pose?
+    private var picture: String?
     private var act: FigureAct?
     private var clips: FigureClips?
     private var now: Running?
@@ -98,23 +99,28 @@ final class FigureStageView: UIView {
         if window == nil { finish(animated: false) }
     }
 
-    func show(_ person: Figure.Person, _ pose: Figure.Pose, _ act: FigureAct, moves: Bool) {
+    func show(_ person: Figure.Person, _ pose: Figure.Pose, _ outfit: Figure.Outfit?, _ act: FigureAct, moves: Bool) {
         if person != self.person {
             self.person = person
             clips = FigureClips.load(person)
         }
-        if pose != self.pose || still.image == nil {
-            self.pose = pose
-            still.image = UIImage(named: person.still(pose))
+        let picture = person.still(pose, outfit)
+        if picture != self.picture || still.image == nil {
+            self.picture = picture
+            still.image = UIImage(named: picture)
             layStill()
         }
         guard act != self.act else { return }
         self.act = act
         switch act.what {
         case .stand: if now == nil { fade(to: 1, animated: true) }
-        case .enter: run(person.entering(pose), arrives: true, moves: moves, needs: ["walkL", "halt"])
-        case .gesture: run([pose.gesture], arrives: false, moves: moves, needs: [pose.gesture])
-        case .leave: run(person.leaving(pose), arrives: false, moves: moves, needs: person.leaving(pose))
+        case .enter:
+            let way = person.entering(pose, outfit)
+            run(way, arrives: true, moves: moves, needs: Array(way.prefix(2)))
+        case .gesture: run([pose.gesture], arrives: false, moves: moves && outfit == nil, needs: [pose.gesture])
+        case .leave:
+            let way = person.leaving(pose, outfit)
+            run(way, arrives: false, moves: moves, needs: way)
         }
     }
 
