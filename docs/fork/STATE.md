@@ -22,7 +22,8 @@ The owner's iPhone runs build 339 from 07999e9bc. That push needed a
 that push: FoundationXML ends the app at a byte that is no text, so a damaged GPX or TCX closed Android's app. `XMLText` makes the
 file valid first; seen crashing and repaired on the Android emulator (20,000 damaged files). Pushed as e3836b49b, all
 five checks green. The release run 52564478216 (2026-12-29) stopped before publishing anything: the runners' older compiler gave
-up on two sums in `EnergyBatteryCheck`, now written as loops. After the push of that fix the release is started again.
+up on two sums in `EnergyBatteryCheck`, now written as loops, and on one line of
+`WayMapTests`; similar test lines were rewritten too. Pushed after the targeted tests without a new full local run (the owner's yes). After the push of that fix the release is started again.
 
 **2026-12-28, night, older (local, nothing pushed).** Review of `cb0ce6902..HEAD` (the 20 commits
 since the last one): two faults fixed. A single value taken out of a group of an adjusted theme came back as null at the next

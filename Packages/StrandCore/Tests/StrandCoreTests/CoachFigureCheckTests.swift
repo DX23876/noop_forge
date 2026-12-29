@@ -95,7 +95,9 @@ final class CoachFigureCheckTests: XCTestCase {
     }
 
     static func total(_ rates: [String: Rate]) -> (falseReplies: Int, ok: Int, found: Int, marks: Int) {
-        rates.values.reduce((0, 0, 0, 0)) { ($0.0 + $1.falseReplies, $0.1 + $1.ok, $0.2 + $1.found, $0.3 + $1.marks) }
+        var all = (falseReplies: 0, ok: 0, found: 0, marks: 0)
+        for r in rates.values { all.falseReplies += r.falseReplies; all.ok += r.ok; all.found += r.found; all.marks += r.marks }
+        return all
     }
 
     // MARK: The three sets of replies

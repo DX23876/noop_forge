@@ -39,7 +39,10 @@ final class EnergyBatteryCheckTests: XCTestCase {
             XCTAssertLessThan(r.comparisons[0].batteryError, 4)
         }
         // The person feels the time of day and nothing else.
-        let clock = try report(answers { 50 + 25 * cos(2 * .pi * Double($0.minuteOfDay - 780) / 1_440) })
+        let clock = try report(answers {
+            let turn: Double = 2.0 * Double.pi * Double($0.minuteOfDay - 780) / 1_440.0
+            return 50.0 + 25.0 * cos(turn)
+        })
         XCTAssertEqual(verdict(clock, .clock), .worse); XCTAssertFalse(clock.beatsAll)
         // Charge in a straight line.
         XCTAssertEqual(verdict(try report(answers { $0.charge - 2 * $0.hoursAwake }), .chargeLine), .worse)
@@ -71,7 +74,8 @@ final class EnergyBatteryCheckTests: XCTestCase {
     }
 
     func testTheFitIsExactWithoutNoise() throws {
-        let x = (0..<20).map { [1, Double($0), Double($0 * $0 % 7)] }, y = x.map { 3 - 2 * $0[1] + 0.5 * $0[2] }
+        let x: [[Double]] = (0..<20).map { (i: Int) -> [Double] in [1.0, Double(i), Double(i * i % 7)] }
+        let y: [Double] = x.map { (row: [Double]) -> Double in 3.0 - 2.0 * row[1] + 0.5 * row[2] }
         let w = try XCTUnwrap(C.fit(x, y))
         for (a, b) in zip(w, [3, -2, 0.5]) { XCTAssertEqual(a, b, accuracy: 1e-4) }
     }

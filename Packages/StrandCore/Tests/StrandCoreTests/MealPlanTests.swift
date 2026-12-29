@@ -27,7 +27,12 @@ final class MealPlanTests: XCTestCase {
             XCTAssertEqual(sum("energy_kcal"), Double(r.kcal), accuracy: 0.51, r.id)
             XCTAssertEqual(sum("protein_g"), Double(r.proteinG), accuracy: 0.51, r.id)
             // The table's energy and its nutrients say the same, so no row is misread (acids explain the rest, and some rows have no fibre).
-            let atwater = 4 * sum("protein_g") + 4 * sum("carbs_g") + 9 * sum("fat_g") + 2 * r.ingredients.reduce(0) { $0 + (Self.table[$1.food.foodId]?["fiber_g"] ?? 0) * $1.grams / 100 }
+            var fibre = 0.0
+            for i in r.ingredients { fibre += (Self.table[i.food.foodId]?["fiber_g"] ?? 0) * i.grams / 100 }
+            var atwater: Double = 4 * sum("protein_g")
+            atwater += 4 * sum("carbs_g")
+            atwater += 9 * sum("fat_g")
+            atwater += 2 * fibre
             XCTAssertEqual(atwater / sum("energy_kcal"), 1, accuracy: 0.1, r.id)
             XCTAssertGreaterThan(r.ingredients.count, 1, r.id)
             XCTAssertFalse(r.steps.isEmpty)

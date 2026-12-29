@@ -11,7 +11,10 @@ final class EnergyBatteryTests: XCTestCase {
         (0..<7).map { back in
             let end = wake - back * 86_400, h = back == 0 ? last ?? hours : hours
             return B.Sleep(start: end - Int(h * 3_600), end: end, asleepMinutes: h * 60)
-        } + naps.map { B.Sleep(start: wake + Int($0.0 * 3_600), end: wake + Int($0.0 * 3_600 + $0.1 * 60), asleepMinutes: $0.1) }
+        } + naps.map { (after: Double, minutes: Double) -> B.Sleep in
+            let start: Double = after * 3_600
+            return B.Sleep(start: wake + Int(start), end: wake + Int(start + minutes * 60), asleepMinutes: minutes)
+        }
     }
     /// Pulse a minute; `parts` are (from hour, to hour, bpm), nil bpm for a strap that is off.
     private func day(_ hours: Double, charge: Double? = 60, sleeps s: [B.Sleep]? = nil, base: Double = 80, parts: [(Double, Double, Double?)] = [],
@@ -342,7 +345,7 @@ final class EnergyBatteryTests: XCTestCase {
         // of its points. On this scale that is a swing of 12.5 to either side.
         let r = try ok(day(16))
         func with(_ hour: Double) -> Double {
-            let c = { (h: Double) in 12.5 * cos(2 * .pi * (7 + h - 16.8) / 24) }
+            let c = { (h: Double) -> Double in 12.5 * cos(2.0 * Double.pi * (7.0 + h - 16.8) / 24.0) }
             return r.curve.first { $0.ts == self.wake + Int(hour * 3_600) }!.value + c(hour) - c(0)
         }
         let line = [0.0, 3, 6, 9, 12, 16].map { h in "\(Int(7 + h)):00 \(Int(r.curve.first { $0.ts == self.wake + Int(h * 3_600) }!.value.rounded())) / \(Int(with(h).rounded()))" }

@@ -17,7 +17,10 @@ final class CoreLoopsTests: XCTestCase {
         }
         func object(_ op: String, _ args: [String: Any] = [:]) async throws -> [String: Any] { let o = try await call(op, args); return try XCTUnwrap(o as? [String: Any]) }
 
-        let points = (0..<(side * side)).map { WayPoint(50 + Double($0 / side) * 150 / 111_195, 8 + Double($0 % side) * 150 / 71_474) }
+        let points = (0..<(side * side)).map { (i: Int) -> WayPoint in
+            let lat: Double = 50.0 + Double(i / side) * 150.0 / 111_195.0, lon: Double = 8.0 + Double(i % side) * 150.0 / 71_474.0
+            return WayPoint(lat, lon)
+        }
         func street(_ a: Int, _ b: Int) -> WayRegion.Edge { .init(a: a, b: b, kind: .residential, surface: .paved, access: .foot, meters: 150) }
         let edges = points.indices.flatMap { n in (n % side + 1 < side ? [street(n, n + 1)] : []) + (n + side < points.count ? [street(n, n + side)] : []) }
         let data = WayRegionFile.encode(WayRegion(points: points, heights: points.map { _ in 0 }, edges: edges), id: "town", date: "2026-12-16")
