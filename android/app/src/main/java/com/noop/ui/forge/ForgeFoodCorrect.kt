@@ -336,7 +336,7 @@ private fun NutrientField(key: String, values: MutableMap<String, Double>) {
         NumberInput(values[key], Modifier.widthIn(min = 64.dp, max = 110.dp)) { v ->
             if (v == null) values.remove(key) else values[key] = v
         }
-        Text(nutrientUnit(key), style = Forge.type.caption, color = Forge.colors.textSecondary, modifier = Modifier.width(30.dp))
+        Text(nutrientUnit(key), style = Forge.type.caption, color = Forge.colors.textSecondary, modifier = Modifier.width(30.dp.withText()))
     }
 }
 

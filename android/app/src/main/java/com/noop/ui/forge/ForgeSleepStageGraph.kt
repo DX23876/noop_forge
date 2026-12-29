@@ -624,10 +624,10 @@ internal fun ForgeStageHypnogram(summary: SleepSummary, shares: List<Int>?, stre
                     horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Box(Modifier.size(12.dp).clip(RoundedCornerShape(3.dp)).background(color))
                     Text(stageLabel(stage), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                         color = colors.text, maxLines = 1, modifier = Modifier.width(64.dp))
+                         color = colors.text, maxLines = 1, modifier = Modifier.width(64.dp.withText()))
                     Text(stringResource(R.string.forge_percent, pct),
                          style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
-                         color = color.legibleText(), maxLines = 1, modifier = Modifier.width(44.dp))
+                         color = color.legibleText(), maxLines = 1, modifier = Modifier.width(44.dp.withText()))
                     com.noop.ui.PipBar(value = if (total > 0) minutes * 100f / total else 0f, segments = 20, tint = color,
                                        height = 8.dp, modifier = Modifier.weight(1f))
                     Text(durationWords(minutes), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),

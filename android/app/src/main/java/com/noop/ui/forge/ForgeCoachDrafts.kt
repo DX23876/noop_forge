@@ -92,7 +92,7 @@ private fun ExerciseCard(e: CoreCoachDrafts.Exercise, numbered: Boolean) {
             }
             e.sets.forEachIndexed { i, set ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (numbered) Text((i + 1).toString(), style = Forge.type.caption, color = Forge.colors.textTertiary, modifier = Modifier.width(16.dp))
+                    if (numbered) Text((i + 1).toString(), style = Forge.type.caption, color = Forge.colors.textTertiary, modifier = Modifier.width(16.dp.withText()))
                     Text(set, style = Forge.type.subhead, color = Forge.colors.textSecondary)
                 }
             }

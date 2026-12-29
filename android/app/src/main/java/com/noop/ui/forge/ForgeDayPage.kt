@@ -340,7 +340,7 @@ internal fun ForgeDayTrail(viewModel: AppViewModel, day: String, row: CoreRead.D
 @Composable
 private fun ForgeDayRows(page: CoreDayPage.Page, hidden: Set<String>, onEntry: (CoreDayPage.Entry) -> Unit, onFree: (CoreDayPage.Row, Float) -> Unit) {
     val context = LocalContext.current
-    val timeWidth: Dp = if (com.noop.ui.ClockPrefs.uses24Hour(context)) 46.dp else 64.dp
+    val timeWidth: Dp = if (com.noop.ui.ClockPrefs.uses24Hour(context)) 46.dp.withText() else 64.dp.withText()
     val byId = remember(page) { page.entries.associateBy { it.id } }
     val places = remember(page) { mutableStateMapOf<String, Pair<Float, Float>>() }
     val ink = DayTrailLine.rememberInk()

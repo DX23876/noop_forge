@@ -160,7 +160,7 @@ internal fun RouteSplitsCard(splits: CoreTrainingSession.Splits) {
             if (i > 0) HorizontalDivider(color = Forge.colors.divider)
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) {},
                 verticalAlignment = Alignment.CenterVertically) {
-                Text(r.index.toString(), Modifier.width(28.dp), style = Forge.type.subhead, color = Forge.colors.textSecondary)
+                Text(r.index.toString(), Modifier.width(28.dp.withText()), style = Forge.type.subhead, color = Forge.colors.textSecondary)
                 Column(Modifier.weight(1f)) {
                     Text(r.distance, style = Forge.type.body, color = Forge.colors.text)
                     listOfNotNull(r.note, r.climb).joinToString(" · ").takeIf { it.isNotEmpty() }?.let {

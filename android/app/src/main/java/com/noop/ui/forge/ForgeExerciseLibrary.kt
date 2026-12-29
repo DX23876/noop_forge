@@ -766,7 +766,7 @@ private fun ExerciseInstructions(steps: List<String>) {
                                       color = Forge.colors.textSecondary)
             steps.forEachIndexed { index, text ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                    Text((index + 1).toString(), style = Forge.type.headline, color = Forge.colors.textTertiary, modifier = Modifier.width(20.dp))
+                    Text((index + 1).toString(), style = Forge.type.headline, color = Forge.colors.textTertiary, modifier = Modifier.width(20.dp.withText()))
                     Text(text, style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
                 }
             }

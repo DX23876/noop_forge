@@ -324,7 +324,7 @@ private fun rememberCalmDay(viewModel: AppViewModel): Boolean {
 
 /** The column the times stand in, wider where the clock has twelve hours. */
 @Composable
-private fun railTimeWidth(): Dp = if (com.noop.ui.ClockPrefs.uses24Hour(LocalContext.current)) 44.dp else 62.dp
+private fun railTimeWidth(): Dp = if (com.noop.ui.ClockPrefs.uses24Hour(LocalContext.current)) 44.dp.withText() else 62.dp.withText()
 
 private val RAIL_LINE = 20.dp
 
