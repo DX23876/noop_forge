@@ -303,13 +303,23 @@ private struct SyntheticFont {
         let tags: [UInt32] = tnum ? [0x6C69_6761, 0x746E_756D] : [0x6C69_6761]
         var list = Self.u16(UInt16(tags.count))
         for tag in tags { list += Self.u32(tag) + Self.u16(0) }
-        return Self.u16(1) + Self.u16(0) + Self.u16(0) + Self.u16(10) + Self.u16(0) + list
+        var out: [UInt8] = []
+        for value: UInt16 in [1, 0, 0, 10, 0] { out += Self.u16(value) }
+        return out + list
     }
 
     private var fvar: [UInt8]? {
         guard let wght else { return nil }
-        return Self.u16(1) + Self.u16(0) + Self.u16(16) + Self.u16(2) + Self.u16(1) + Self.u16(20) + Self.u16(0) + Self.u16(8)
-            + Self.u32(0x7767_6874) + Self.fixed(wght.0) + Self.fixed(400) + Self.fixed(wght.1) + Self.u16(0) + Self.u16(256)
+        // Step by step: the older compiler that builds the release gives up on the long sum.
+        var out: [UInt8] = []
+        for value: UInt16 in [1, 0, 16, 2, 1, 20, 0, 8] { out += Self.u16(value) }
+        out += Self.u32(0x7767_6874)
+        out += Self.fixed(wght.0)
+        out += Self.fixed(400)
+        out += Self.fixed(wght.1)
+        out += Self.u16(0)
+        out += Self.u16(256)
+        return out
     }
 
     var bytes: [UInt8] {

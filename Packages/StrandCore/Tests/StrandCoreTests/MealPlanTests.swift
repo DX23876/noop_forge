@@ -125,10 +125,17 @@ final class MealPlanTests: XCTestCase {
         XCTAssertEqual(wrong.sorted(), [])
         for c in MealContent.allCases { XCTAssertGreaterThan(free[c] ?? 0, 1_500, "\(c): plain foods must not be left out for nothing") }
         if let out = ProcessInfo.processInfo.environment["MEAL_CONTENTS_OUT"] {
-            let text = table.sorted { $0.key < $1.key }.map { id, names in
-                id + "\t" + MealContent.allCases.map { c in "\(c)=" + (MealContents.holds(c, foodId: id, names: names).map { $0 ? "1" : "0" } ?? "?") }.joined(separator: " ") + "\t" + names.joined(separator: " | ")
-            }.joined(separator: "\n")
-            try text.write(toFile: out, atomically: true, encoding: .utf8)
+            var lines: [String] = []
+            for (id, names) in table.sorted(by: { $0.key < $1.key }) {
+                var flags: [String] = []
+                for c in MealContent.allCases {
+                    let held: Bool? = MealContents.holds(c, foodId: id, names: names)
+                    let mark: String = held == nil ? "?" : held == true ? "1" : "0"
+                    flags.append("\(c)=\(mark)")
+                }
+                lines.append([id, flags.joined(separator: " "), names.joined(separator: " | ")].joined(separator: "\t"))
+            }
+            try lines.joined(separator: "\n").write(toFile: out, atomically: true, encoding: String.Encoding.utf8)
         }
     }
 

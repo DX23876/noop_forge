@@ -82,7 +82,10 @@ final class CoreRunningTests: XCTestCase {
         let token = try XCTUnwrap(open["token"] as? String, "\(open)")
         XCTAssertEqual((open["reading"] as? [String: Any])?["state"] as? String, "toStart")
         func fixes(_ range: ClosedRange<Int>, east: Double = 0) -> [[String: Any]] {
-            range.map { ["lat": 48 + Double($0) * 3 / 111_195, "lon": 11 + east / 74_400, "ts": Double(1_000 + $0), "accuracyM": 5] }
+            range.map { (i: Int) -> [String: Double] in
+                let lat: Double = 48.0 + Double(i) * 3.0 / 111_195.0, lon: Double = 11.0 + east / 74_400.0
+                return ["lat": lat, "lon": lon, "ts": Double(1_000 + i), "accuracyM": 5]
+            }
         }
         let on = try await call("studio.running.follow.fix", ["token": token, "fixes": fixes(0...60)], r)
         XCTAssertEqual((on["events"] as? [[String: Any]])?.first?["key"] as? String, "follow.say.started")
