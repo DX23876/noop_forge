@@ -24,6 +24,9 @@ class Exercise3DTests(unittest.TestCase):
     def setUpClass(cls):
         cls.index = json.loads((FOLDER / "index.json").read_text())
         cls.bones = json.loads((FOLDER / "bones.json").read_text())
+        exercises = json.loads(CATALOG.read_text())["exercises"]
+        cls.without_main = {cls.index[e["mediaId"]] for e in exercises
+                            if e.get("mediaId") in cls.index and not e.get("primaryMuscleId")}
         cls.moves = {p.stem: read_move(p) for p in (FOLDER / "moves").glob("*.gz")}
 
     def test_every_figure_belongs_to_an_exercise_of_the_catalogue(self):
@@ -33,6 +36,12 @@ class Exercise3DTests(unittest.TestCase):
 
     def test_index_and_movements_name_each_other(self):
         self.assertEqual(set(self.index.values()), set(self.moves))
+
+    def test_the_whole_catalogue_has_figures_or_only_the_trial(self):
+        """The library hides its "with a figure" filter from 1,000 figures on, so from there none may be missing."""
+        known = {e["mediaId"] for e in json.loads(CATALOG.read_text())["exercises"] if e.get("mediaId")}
+        if len(self.index) >= 1000:
+            self.assertEqual(known - set(self.index), set())
 
     def test_movements_are_whole(self):
         width = len(self.bones["bones"]) * 7
@@ -45,7 +54,8 @@ class Exercise3DTests(unittest.TestCase):
                 # A plain text here instead of a list leaves the picture black.
                 for group in ("main", "assist", "stretch"):
                     self.assertIsInstance(head.get(group) or [], list)
-                self.assertTrue(head.get("main") or head.get("stretch"))
+                # Running or a burpee has no single main muscle; its movement still has to light up something.
+                self.assertTrue(head.get("main") or head.get("stretch") or (name in self.without_main and head.get("assist")))
 
     def test_rotations_are_rotations(self):
         for name, (head, numbers) in self.moves.items():
