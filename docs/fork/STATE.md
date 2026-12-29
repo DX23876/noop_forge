@@ -12,9 +12,8 @@ to a hard session after one or in the evening, the bedtime reminder comes althou
 notification comes before an early sleeper's wind-down, and the morning's messages last five hours from getting up. Checked: the touched
 package tests, the Tools tests, the Android demo build with its message tests and the iPhone simulator build; not
 `Tools/local-tests.sh`. The figure wears fifteen outfits (`Figure.outfit`) and says every personal message
-(`MessageKinds.figureSays`), seen on the iPhone simulator in light and dark. **Not seen on Android**: the emulator was overloaded,
-also without the app; the last commit (a routine counts as planned) was not built for Android. No figure has its clips in the app
-yet, so none walks.
+(`MessageKinds.figureSays`), seen on the iPhone simulator and the Android emulator in light and dark, with a card swiped away on
+both. No figure has its clips in the app yet, so none walks.
 
 **Newest, 2026-12-29, morning (pushed 10:23 as 6031c5ce9), branch `feature/day-trail`: 13.3.0 is prepared.** Notes, What's New card,
 version and build 339 are in. A night's search for faults: a damaged workbook, a lab scan with a word at no real position and a
