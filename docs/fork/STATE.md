@@ -10,8 +10,11 @@ Last updated: 2026-12-29 (**13.3.0 is on main (6031c5ce9), build 339, not releas
 **2026-12-29, evening, branch `feature/figure-life` (from e3836b49b, local, not pushed).** When messages speak: the figure sends nobody
 to a hard session after one or in the evening, the bedtime reminder comes although the sleep debt card was read, the sleep debt
 notification comes before an early sleeper's wind-down, and the morning's messages last five hours from getting up. Checked: the touched
-package tests, the Tools tests, the Android Kotlin build and the iPhone simulator build; not `Tools/local-tests.sh`, not looked at on a
-phone. Outfit drafts for Svea, Marv and Grist wait for the owner. No figure has its clips in the app yet, so none walks.
+package tests, the Tools tests, the Android demo build with its message tests and the iPhone simulator build; not
+`Tools/local-tests.sh`. The figure wears fifteen outfits (`Figure.outfit`) and says every personal message
+(`MessageKinds.figureSays`), seen on the iPhone simulator in light and dark. **Not seen on Android**: the emulator was overloaded,
+also without the app; the last commit (a routine counts as planned) was not built for Android. No figure has its clips in the app
+yet, so none walks.
 
 **Newest, 2026-12-29, morning (pushed 10:23 as 6031c5ce9), branch `feature/day-trail`: 13.3.0 is prepared.** Notes, What's New card,
 version and build 339 are in. A night's search for faults: a damaged workbook, a lab scan with a word at no real position and a
