@@ -90,6 +90,9 @@ public enum MessageKinds {
         "morningTalk", "sleep-debt", "sleepCatchUp", "bedtimeTarget", "workoutMoment", "personal-best", "stepGoalReached",
     ]
 
+    /// Every kind of message it says.
+    static var figureKinds: [String] { table.keys.filter { figureSays($0, warning: false) } }
+
     /// Whether the figure says this message. A warning is always the app's.
     public static func figureSays(_ kind: String, warning: Bool) -> Bool {
         !warning && (kind == Figure.kind || figure.contains(kind) || (kind.hasPrefix("advice.") && kind != safety))

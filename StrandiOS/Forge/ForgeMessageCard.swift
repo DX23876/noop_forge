@@ -524,7 +524,7 @@ private struct ForgeMessageStackView: View {
             .rotationEffect(.degrees(turn), anchor: UnitPoint(x: 0.5, y: 1.6))
             .opacity(fade)
             .zIndex(Double(-index))
-            .modifier(CardAnswers(card: card, opened: { opened(card) }, spoken: centre.spoken(card),
+            .modifier(CardAnswers(card: card, opened: { opened(card) }, spoken: [centre.spoken(card), remark(card) ?? ""].filter { !$0.isEmpty }.joined(separator: ". "),
                                   menuOpened: { centre.touch(ahead: 15) }, menu: { menu(card) }))
             // Only the front card answers; the ones behind only stand there. Said here and not by leaving the answers
             // out: a card without them would be another view, and moving back it would fade over itself.
@@ -533,10 +533,13 @@ private struct ForgeMessageStackView: View {
             .transition(ForgeWordsInTurn.transition)
     }
 
+    /// What the figure beside it adds in its own words.
+    private func remark(_ card: TodayMessages.Card) -> String? { beside ? figure.remark(card) : nil }
+
     private func face(_ card: TodayMessages.Card, first: Bool, depth: CGFloat) -> some View {
         let behind: CGFloat = max(0, 1 - depth * 2)
         // The figure or a picture, and the figure or a ring: one speaker.
-        return ForgeMessageFace(card: card, front: first, ring: beside ? nil : rings.ring(card.speaker), beside: beside, speaker: beside && speaks && figure.place != .leaving && first, warningWord: centre.words.warning,
+        return ForgeMessageFace(card: card, remark: remark(card), front: first, ring: beside ? nil : rings.ring(card.speaker), beside: beside, speaker: beside && speaks && figure.place != .leaving && first, warningWord: centre.words.warning,
                                 undo: first && centre.undoing != nil ? centre.words.undo : nil,
                                 tip: first ? max(0, 1 - progress * 2) : behind, shown: first ? 1 : behind, depth: depth,
                                 onUndo: { withAnimation(motion) { centre.undo() } }, onAct: { act(card); acted(card) })
@@ -682,6 +685,8 @@ private enum ForgeWordsInTurn {
 /// One message as it is drawn: the words, the foot, the speaker's tip or face, the picture, the surface.
 private struct ForgeMessageFace: View {
     let card: TodayMessages.Card
+    /// A few words of the figure beside it, under the message.
+    let remark: String?
     /// The card in front. As it changes, its words go before those of the next one come.
     let front: Bool
     let ring: ForgeMessageRings.Ring?
@@ -725,6 +730,11 @@ private struct ForgeMessageFace: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, picture == nil ? 4 : 3)
                     .padding(.trailing, picture == nil ? 0 : 92)
+            }
+            if let remark {
+                Text(verbatim: remark).font(ForgeFont.text(.subheadline, .medium)).foregroundStyle(ForgeColor.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
             }
             Spacer(minLength: large ? 12 : 8)
             foot

@@ -35,8 +35,8 @@ final class FigureClipsTests: XCTestCase {
     /// Every pose of every figure has its still in the app, or there would be an empty place on Today.
     func testEveryPoseHasItsPicture() {
         for person in Figure.Person.allCases {
-            for pose in Figure.Pose.allCases { XCTAssertNotNil(UIImage(named: person.still(pose)), "\(person.name), \(pose.rawValue)") }
-            for outfit in Figure.Outfit.allCases { XCTAssertNotNil(UIImage(named: person.still(.calm, outfit)), "\(person.name), \(outfit.rawValue)") }
+            for name in Figure.Pose.allCases.flatMap({ person.stills($0) }) { XCTAssertNotNil(UIImage(named: name), name) }
+            for name in Figure.Outfit.allCases.flatMap({ person.stills(.calm, $0) }) { XCTAssertNotNil(UIImage(named: name), name) }
         }
     }
 }

@@ -40,14 +40,22 @@ public enum Figure {
         case svea, grist, marv
         public var name: String { rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
 
-        /// The still picture for a pose, as both apps carry it.
-        public func still(_ pose: Pose, _ outfit: Outfit? = nil) -> String {
-            if let outfit { return "figure_\(rawValue)_\(outfit.rawValue)" }
+        /// The still pictures for a pose or an outfit, as both apps carry them: one after another from day to day, and by a tap.
+        public func stills(_ pose: Pose, _ outfit: Outfit? = nil) -> [String] {
+            let me = "figure_\(rawValue)"
+            if let outfit { return ["\(me)_\(outfit.rawValue)", "\(me)_\(outfit.rawValue)2"] }
             switch (self, pose) {
-            case (.grist, .resting): return "figure_grist_rest"
-            case (.svea, .ready), (.svea, .proud), (.svea, .waving), (.marv, .ready), (.marv, .proud), (.marv, .waving): return "figure_\(rawValue)_action"
-            default: return "figure_\(rawValue)"
+            case (.grist, .resting): return ["figure_grist_rest"]
+            case (.svea, .ready), (.marv, .ready): return ["\(me)_action"]
+            case (_, .proud), (_, .waving), (_, .sleepy): return ["\(me)_\(pose.rawValue)"]
+            case (_, .calm): return [me, "\(me)_calm", "\(me)_calm2"]
+            default: return [me]
             }
+        }
+        /// - Parameter turn: `Figure.turn(on:)`, and one more for every tap.
+        public func still(_ pose: Pose, _ outfit: Outfit? = nil, turn: Int = 0) -> String {
+            let all = stills(pose, outfit)
+            return all[turn % all.count]
         }
 
         /// The clips of the way in, one after another: the walk, the halt, then what belongs to the pose. After them stands the still.
@@ -175,14 +183,15 @@ public enum Figure {
 
     /// Today's sentence, or none, which is a normal answer.
     /// - Parameter taken: topics another card already speaks about today.
-    public static func sentence(_ f: Facts, said: [Said], taken: Set<Topic> = [], today: String) -> Sentence? {
+    /// - Parameter who: whose words come before the shared ones.
+    public static func sentence(_ f: Facts, said: [Said], taken: Set<Topic> = [], today: String, by who: Person? = nil) -> Sentence? {
         func ago(_ s: Said) -> Int { StudioDay.days(from: s.day, to: today) ?? 0 }
         let past = said.filter { ago($0) > 0 }
         guard !said.contains(where: { $0.day == today }), Set(past.filter { ago($0) < 7 }.map(\.day)).count < mostPerWeek else { return nil }
         for t in topics(f) where !taken.contains(t) && !past.contains(where: { $0.topic == t && ago($0) < t.restDays }) {
             let used = Set(past.filter { ago($0) < repeatDays }.map(\.sentence))
             // The one not heard for the longest time; among new ones the order of the list.
-            let free = phrases(t, f).map { Sentence(topic: t, phrase: $0) }.filter { !used.contains($0.id) }
+            let free = phrases(t, f, by: who).map { Sentence(topic: t, phrase: $0) }.filter { !used.contains($0.id) }
             func last(_ s: Sentence) -> String { past.filter { $0.sentence == s.id }.map(\.day).max() ?? "" }
             if let best = free.enumerated().min(by: { (last($0.element), $0.offset) < (last($1.element), $1.offset) })?.element { return best }
         }
@@ -209,6 +218,8 @@ public enum Figure {
         case .daysInRow: return nil
         }
     }
+
+    static func phrases(_ t: Topic, _ f: Facts, by who: Person?) -> [CatalogPhrase] { (who?.phrases(t, f) ?? []) + phrases(t, f) }
 
     static func phrases(_ t: Topic, _ f: Facts) -> [CatalogPhrase] {
         switch t {
@@ -292,6 +303,8 @@ public enum Figure {
         public var sentence: CatalogPhrase?
         /// For the ledger: tapped or put away.
         public var entryId: String?
+        /// The app celebrates nothing or the wearer is on a break: no remark under a message either.
+        public var quiet = false
     }
 
     static func entryId(_ day: String, _ s: Sentence) -> String { "\(kind).\(day).\(s.id)" }
@@ -368,17 +381,17 @@ public enum Figure {
     ///   sentence of the day is still free.
     public static func now(_ facts: Facts, store: WhoopStore, today: String, now: Int, poseOnly: Bool = false) async throws -> Shown? {
         guard try await answer(store) == .yes else { return nil }
-        let pose = pose(facts), outfit = outfit(facts)
-        if poseOnly || facts.quiet { return Shown(pose: pose, outfit: outfit) }
+        let pose = pose(facts), outfit = outfit(facts), who = try await person(store)
+        if poseOnly || facts.quiet { return Shown(pose: pose, outfit: outfit, quiet: facts.quiet) }
         let entries = try await store.conversationEntries(fromDay: ConversationLedger.day(today, minus: ConversationLedger.windowDays))
         let past = entries.compactMap(said)
         let pick: Sentence
         if let mine = past.first(where: { $0.day == today }) {
             // Said already and still true: the same words again are no second sentence. One that is no longer true is not shown any more.
-            guard let t = mine.topic, let p = phrases(t, facts).first(where: { $0.id == "figure." + mine.sentence }), topics(facts).contains(t) else { return Shown(pose: pose, outfit: outfit) }
+            guard let t = mine.topic, let p = phrases(t, facts, by: who).first(where: { $0.id == "figure." + mine.sentence }), topics(facts).contains(t) else { return Shown(pose: pose, outfit: outfit) }
             pick = Sentence(topic: t, phrase: p)
         } else {
-            guard let s = sentence(facts, said: past, taken: taken(entries.filter { $0.day == today }), today: today) else { return Shown(pose: pose, outfit: outfit) }
+            guard let s = sentence(facts, said: past, taken: taken(entries.filter { $0.day == today }), today: today, by: who) else { return Shown(pose: pose, outfit: outfit) }
             pick = s
         }
         let id = entryId(today, pick)

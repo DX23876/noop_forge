@@ -363,8 +363,8 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
 }
 
 /** What a screen reader says of a card. */
-private fun Card.spoken(warningWord: String): String =
-    listOf(position, if (warning) warningWord else "", title, body, time).filter { it.isNotEmpty() }.joinToString(". ")
+private fun Card.spoken(warningWord: String, remark: String? = null): String =
+    listOf(position, if (warning) warningWord else "", title, body, time, remark.orEmpty()).filter { it.isNotEmpty() }.joinToString(". ")
 
 internal fun Context.screenReaderOn(): Boolean =
     (getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)?.isTouchExplorationEnabled == true
@@ -608,7 +608,7 @@ private fun Stack(centre: ForgeMessageCentre, rings: ForgeMessageRings, coach: c
                         }
                             .combinedClickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null, onLongClick = { menu = true }) { if (card.opens) opened(card) }
                             .clearAndSetSemantics {
-                                contentDescription = card.spoken(words.warning)
+                                contentDescription = card.spoken(words.warning, if (beside) TodayFigure.remark(card) else null)
                                 if (card.opens) {
                                     role = Role.Button
                                     onClick(words.open) { opened(card); true }
@@ -715,6 +715,10 @@ private fun MessageFace(card: Card, itsRing: ForgeMessageRings.Ring?, coach: com
                 Text(card.body, style = Forge.type.body.copy(lineHeight = 21.sp), color = colors.textSecondary,
                      maxLines = if (large || card.full) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis,
                      modifier = Modifier.padding(top = if (picture == null) 4.dp else 3.dp, end = if (picture == null) 0.dp else 92.dp))
+            }
+            // What the figure beside it adds in its own words.
+            if (beside) TodayFigure.remark(card)?.let {
+                Text(it, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = colors.text, modifier = Modifier.padding(top = 8.dp))
             }
             Spacer(Modifier.weight(1f).heightIn(min = if (large) 12.dp else 8.dp))
             Foot(card, coach?.name.takeIf { card.speaker == "coach" && !hasFace }, large, undo, if (picture == null) 32.dp else 18.dp, onUndo, onAct)

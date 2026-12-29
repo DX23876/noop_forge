@@ -63,6 +63,78 @@ German text shown, so nothing is to add. No text uses a dash as punctuation. The
 | `figure.ready.1` | Today there is room for something hard. | Heute ist Platz für etwas Hartes. |  |
 | `figure.ready.2` | Your body looks rested. If you want to push, today is a good day. | Dein Körper wirkt erholt. Wenn du Gas geben willst, ist heute ein guter Tag. |  |
 | `figure.ready.3` | A good day for the session you like best. | Ein guter Tag für deine Lieblingseinheit. |  |
+| `figure.remark.read.svea1` | I looked it up for you. | Ich habe für dich nachgesehen. | in catalogue |
+| `figure.remark.read.svea2` | Hot off the press. | Ganz frisch für dich. | in catalogue |
+| `figure.remark.go.svea1` | I am in. Are you? | Ich bin dabei. Du auch? | in catalogue |
+| `figure.remark.go.svea2` | I will bring the good mood. | Ich bringe die gute Laune mit. | in catalogue |
+| `figure.remark.easy.svea1` | Slow counts too. | Langsam zählt auch. | in catalogue |
+| `figure.remark.easy.svea2` | Take it easy. I will do the same. | Mach es dir gemütlich. Ich auch. | in catalogue |
+| `figure.remark.done.svea1` | High five! | Schlag ein! | in catalogue |
+| `figure.remark.done.svea2` | I am a little proud. | Ich bin ein bisschen stolz. | in catalogue |
+| `figure.remark.steps.svea1` | Your shoes say thank you. | Deine Schuhe sagen danke. | in catalogue |
+| `figure.remark.steps.svea2` | Look at those feet go! | Schau, wie die Füße laufen! | in catalogue |
+| `figure.remark.bed.svea1` | Shh. The sheep are waiting. | Psst. Die Schäfchen warten. | in catalogue |
+| `figure.remark.bed.svea2` | I am already in my pajamas. | Ich habe schon den Schlafanzug an. | in catalogue |
+| `figure.remark.back.svea1` | So good to see you! | So schön, dich zu sehen! | in catalogue |
+| `figure.remark.read.marv1` | Just so you know. | Nur damit du es weißt. | in catalogue |
+| `figure.remark.read.marv2` | Quick look. | Kurzer Blick. | in catalogue |
+| `figure.remark.go.marv1` | I will be here. | Ich bin da. | in catalogue |
+| `figure.remark.go.marv2` | One thing at a time. | Eins nach dem anderen. | in catalogue |
+| `figure.remark.easy.marv1` | Easy does it. | Immer mit der Ruhe. | in catalogue |
+| `figure.remark.easy.marv2` | No rush. | Kein Stress. | in catalogue |
+| `figure.remark.done.marv1` | Solid. | Stark. | in catalogue |
+| `figure.remark.done.marv2` | Respect. | Respekt. | in catalogue |
+| `figure.remark.steps.marv1` | Those add up. | Das summiert sich. | in catalogue |
+| `figure.remark.steps.marv2` | Step by step. | Schritt für Schritt. | in catalogue |
+| `figure.remark.bed.marv1` | One more page, then sleep. | Noch eine Seite, dann schlafen. | in catalogue |
+| `figure.remark.bed.marv2` | Lamp off soon. | Gleich geht die Lampe aus. | in catalogue |
+| `figure.remark.back.marv1` | There you are. | Da bist du ja. | in catalogue |
+| `figure.remark.read.grist1` | Daily report. | Tagesmeldung. | in catalogue |
+| `figure.remark.read.grist2` | Read and understood? | Gelesen und verstanden? | in catalogue |
+| `figure.remark.go.grist1` | Laces tied? Good. | Schnürsenkel zu? Gut. | in catalogue |
+| `figure.remark.go.grist2` | I have the stopwatch ready. | Ich halte die Stoppuhr bereit. | in catalogue |
+| `figure.remark.easy.grist1` | At ease. | Rührt euch. | in catalogue |
+| `figure.remark.easy.grist2` | Rest is part of the service. | Ausruhen gehört zum Dienst. | in catalogue |
+| `figure.remark.done.grist1` | I have nothing to criticize. Unusual. | Ich habe nichts zu beanstanden. Ungewöhnlich. | in catalogue |
+| `figure.remark.done.grist2` | Noted. With approval. | Vermerkt. Mit Anerkennung. | in catalogue |
+| `figure.remark.steps.grist1` | Feet, dismissed. | Füße, wegtreten. | in catalogue |
+| `figure.remark.steps.grist2` | Orderly marching. | Ordentlich marschiert. | in catalogue |
+| `figure.remark.bed.grist1` | Lights out. | Licht aus. | in catalogue |
+| `figure.remark.bed.grist2` | The hot-water bottle is ready. | Die Wärmflasche ist bereit. | in catalogue |
+| `figure.remark.back.grist1` | Present again. Very good. | Wieder angetreten. Sehr gut. | in catalogue |
+| `figure.race.1.svea1` | Tomorrow is the day. I am excited for two. | Morgen ist es so weit. Ich bin für zwei aufgeregt. | in catalogue |
+| `figure.race.0.svea1` | Race day! Smile at the start, it helps. | Renntag! Lächle am Start, das hilft. | in catalogue |
+| `figure.race.1.marv1` | Your race is tomorrow. Tonight, just rest. | Morgen ist dein Rennen. Heute Abend nur ausruhen. | in catalogue |
+| `figure.race.0.marv1` | Race day. Nice and calm, then go. | Renntag. Schön ruhig, dann los. | in catalogue |
+| `figure.race.1.grist1` | Race tomorrow. Shoes ready, then sleep. | Morgen Rennen. Schuhe bereitstellen, dann schlafen. | in catalogue |
+| `figure.race.0.grist1` | Race day. Chin up, shoulders down. | Renntag. Kinn hoch, Schultern runter. | in catalogue |
+| `figure.welcomeBack.svea1` | You are back! I kept your spot warm. | Du bist wieder da! Ich habe deinen Platz warm gehalten. | in catalogue |
+| `figure.medal.svea1` | New medal! I may have cheered out loud. | Neue Medaille! Vielleicht habe ich laut gejubelt. | in catalogue |
+| `figure.shortNight.svea1` | Short night, hm? We will take it easy today. | Kurze Nacht, hm? Heute machen wir langsam. | in catalogue |
+| `figure.shortNight.svea2` | Tonight we both go to bed on time. Deal? | Heute Abend gehen wir beide pünktlich ins Bett. Abgemacht? | in catalogue |
+| `figure.longNight.svea1` | Look at you, all rested. I am a little jealous. | Du hast richtig lange geschlafen. Ich bin ein bisschen neidisch. | in catalogue |
+| `figure.restDay.svea1` | Sofa day! I brought the blanket. | Sofatag! Ich habe die Decke dabei. | in catalogue |
+| `figure.restDay.svea2` | Rest day. My book and I approve. | Ruhetag. Mein Buch und ich sind dafür. | in catalogue |
+| `figure.ready.svea1` | You look ready. I already tied my hair. | Du wirkst bereit. Mein Zopf sitzt schon. | in catalogue |
+| `figure.ready.svea2` | Today feels good. Are we doing this? | Heute fühlt sich gut an. Packen wir es an? | in catalogue |
+| `figure.welcomeBack.marv1` | Hey. Good to see you. | Hey. Schön, dich zu sehen. | in catalogue |
+| `figure.medal.marv1` | New medal. Respect. | Neue Medaille. Respekt. | in catalogue |
+| `figure.shortNight.marv1` | Short night. Slow start. All good. | Kurze Nacht. Langsamer Start. Alles gut. | in catalogue |
+| `figure.shortNight.marv2` | Early to bed tonight. Trust me. | Heute früh ins Bett. Vertrau mir. | in catalogue |
+| `figure.longNight.marv1` | Long sleep. Good call. | Lange geschlafen. Gute Entscheidung. | in catalogue |
+| `figure.restDay.marv1` | Rest day. I saved you a spot. | Ruhetag. Ich habe dir einen Platz freigehalten. | in catalogue |
+| `figure.restDay.marv2` | Doing nothing is also a skill. | Nichtstun ist auch eine Kunst. | in catalogue |
+| `figure.ready.marv1` | You are ready. I can tell. | Du bist bereit. Das sehe ich. | in catalogue |
+| `figure.ready.marv2` | Good day to go a little harder. | Guter Tag, um etwas mehr zu geben. | in catalogue |
+| `figure.welcomeBack.grist1` | Back at your post. Good. | Zurück auf dem Posten. Gut. | in catalogue |
+| `figure.medal.grist1` | A new medal. I have something in my eye. | Eine neue Medaille. Ich habe da etwas im Auge. | in catalogue |
+| `figure.shortNight.grist1` | Short night noted. Reduced duty today. | Kurze Nacht vermerkt. Heute leichter Dienst. | in catalogue |
+| `figure.shortNight.grist2` | Lights out early tonight. That is an order. | Heute früher Licht aus. Das ist ein Befehl. | in catalogue |
+| `figure.longNight.grist1` | A full night of sleep. Exemplary. | Lange geschlafen. Vorbildlich. | in catalogue |
+| `figure.restDay.grist1` | Rest day. Sit down. That is an order. | Ruhetag. Hinsetzen. Das ist ein Befehl. | in catalogue |
+| `figure.restDay.grist2` | Today the sofa is your post. | Heute ist das Sofa dein Posten. | in catalogue |
+| `figure.ready.grist1` | You are fit for duty. Make use of it. | Du bist einsatzbereit. Nutze es. | in catalogue |
+| `figure.ready.grist2` | Rested, upright, ready. Carry on. | Ausgeruht, aufrecht, bereit. Weitermachen. | in catalogue |
 | `figure.ask.title` | Would you like some company? | Möchtest du etwas Gesellschaft? |  |
 | `figure.ask.text` | A small figure on Today that says one sentence now and then. It is often silent. You can send it away at any time. | Eine kleine Figur auf Heute, die ab und zu einen Satz sagt. Oft schweigt sie. Du kannst sie jederzeit wegschicken. |  |
 | `figure.ask.yes` | Yes, please | Ja, gern | in catalogue |

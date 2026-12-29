@@ -19,6 +19,8 @@ struct FigureStage: UIViewRepresentable {
     let person: Figure.Person
     let pose: Figure.Pose
     let outfit: Figure.Outfit?
+    /// The picture it stands in (`Figure.Person.still`).
+    let still: String
     let act: FigureAct
     /// False with Reduce Motion or in Low Power Mode, and for a figure without clips: it only appears and goes.
     let moves: Bool
@@ -30,7 +32,7 @@ struct FigureStage: UIViewRepresentable {
 
     func updateUIView(_ view: FigureStageView, context: Context) {
         view.onDone = onDone
-        view.show(person, pose, outfit, act, moves: moves)
+        view.show(person, pose, outfit, still, act, moves: moves)
     }
 }
 
@@ -99,14 +101,20 @@ final class FigureStageView: UIView {
         if window == nil { finish(animated: false) }
     }
 
-    func show(_ person: Figure.Person, _ pose: Figure.Pose, _ outfit: Figure.Outfit?, _ act: FigureAct, moves: Bool) {
+    func show(_ person: Figure.Person, _ pose: Figure.Pose, _ outfit: Figure.Outfit?, _ picture: String, _ act: FigureAct, moves: Bool) {
         if person != self.person {
             self.person = person
             clips = FigureClips.load(person)
         }
-        let picture = person.still(pose, outfit)
         if picture != self.picture || still.image == nil {
             self.picture = picture
+            // One gesture fades into the next.
+            if still.image != nil, still.alpha > 0, window != nil {
+                let fade = CATransition()
+                fade.type = .fade
+                fade.duration = 0.25
+                still.layer.add(fade, forKey: "picture")
+            }
             still.image = UIImage(named: picture)
             layStill()
         }

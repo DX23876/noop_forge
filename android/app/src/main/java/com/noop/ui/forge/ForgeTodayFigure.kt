@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -79,7 +80,7 @@ internal object TodayFigure {
     enum class Place { Away, Coming, Standing, Leaving }
 
     /** How it stands today, as the core said it. */
-    data class Shown(val person: String, val still: String, val gesture: String, val enter: List<String>, val leave: List<String>,
+    data class Shown(val person: String, val stills: List<String>, val remarks: Map<String, String>, val gesture: String, val enter: List<String>, val leave: List<String>,
                      val text: String?, val entryId: String?) {
         /** The names are names and are never translated. */
         val name: String get() = person.replaceFirstChar { it.uppercase() }
@@ -96,6 +97,9 @@ internal object TodayFigure {
     /** Taps on it: each plays its gesture once. */
     var taps by mutableIntStateOf(0)
         private set
+    /** Taps on a still picture: each shows the next one of its pose or outfit. */
+    var looks by mutableIntStateOf(0)
+        private set
     /** Counted up by a choice, so Today reads again. */
     var choices by mutableIntStateOf(0)
         private set
@@ -110,6 +114,9 @@ internal object TodayFigure {
     private const val LEFT = "figure.leftDay"
     private fun today() = java.time.LocalDate.now().toString()
     private fun heardToday(context: Context) = (left ?: NoopPrefs.of(context).getString(LEFT, null)) == today()
+
+    /** A few words of its own under a message it says. */
+    fun remark(card: CoreTodayMessages.Card): String? = shown?.remarks?.get(card.kind)?.takeIf { card.spoken }
 
     /** Somebody was chosen, and how they stand is known. */
     fun comes(): Boolean = shown != null
@@ -136,10 +143,11 @@ internal object TodayFigure {
             clipsOf = person
         }
         // Without a pose the core could not tell whether to keep quiet: then nobody stands there.
-        // A photo's outfit (`demo_figure` "marv:night").
-        val outfit = ForgeDemoStart.figure?.substringAfter(":", "")?.ifEmpty { null }
-        val still = outfit?.let { "figure_${person}_$it" } ?: a.str("still") ?: return
-        shown = Shown(person, still, a.str("gesture").orEmpty(), a.optJSONArray("enter").words(), a.optJSONArray("leave").words(), a.str("text"), a.str("entryId"))
+        // A photo's picture (`demo_figure` "marv:night2").
+        val look = ForgeDemoStart.figure?.substringAfter(":", "")?.ifEmpty { null }
+        val stills = look?.let { listOf("figure_${person}_$it") } ?: a.optJSONArray("stills").words().ifEmpty { return }
+        val remarks = a.optJSONObject("remarks")?.let { r -> r.keys().asSequence().associateWith { r.getString(it) } }.orEmpty()
+        shown = Shown(person, stills, remarks, a.str("gesture").orEmpty(), a.optJSONArray("enter").words(), a.optJSONArray("leave").words(), a.str("text"), a.str("entryId"))
     }
 
     /** [person] null is nobody. False when it could not be kept. */
@@ -159,6 +167,7 @@ internal object TodayFigure {
         val first = prefs.getString(CAME, null) != today()
         prefs.edit().putString(CAME, today()).apply()
         taps = 0
+        looks = 0
         place = if (first && moves(context, reduce) && place == Place.Away) Place.Coming else Place.Standing
     }
 
@@ -175,9 +184,10 @@ internal object TodayFigure {
         if (of == Place.Leaving) place = Place.Away
     }
 
-    /** A tap plays the gesture of its pose once more. Who sits stays seated. */
+    /** A tap plays the gesture of its pose once more; who sits, wears an outfit or has no clips shows the next picture. */
     fun tapped(context: Context, reduce: Boolean) {
-        if (place == Place.Standing && moves(context, reduce) && shown?.leave?.isNotEmpty() == true) taps++
+        if (place != Place.Standing) return
+        if (moves(context, reduce) && shown?.leave?.isNotEmpty() == true) taps++ else looks++
     }
 
     /** Its own sentence was put away: the conversation ledger keeps that. */
@@ -225,6 +235,36 @@ internal object TodayFigure {
         "figure_marv_after" -> R.drawable.figure_marv_after
         "figure_marv_rest" -> R.drawable.figure_marv_rest
         "figure_marv_night" -> R.drawable.figure_marv_night
+        "figure_svea_calm" -> R.drawable.figure_svea_calm
+        "figure_svea_calm2" -> R.drawable.figure_svea_calm2
+        "figure_svea_proud" -> R.drawable.figure_svea_proud
+        "figure_svea_waving" -> R.drawable.figure_svea_waving
+        "figure_svea_sleepy" -> R.drawable.figure_svea_sleepy
+        "figure_svea_morning2" -> R.drawable.figure_svea_morning2
+        "figure_svea_training2" -> R.drawable.figure_svea_training2
+        "figure_svea_after2" -> R.drawable.figure_svea_after2
+        "figure_svea_rest2" -> R.drawable.figure_svea_rest2
+        "figure_svea_night2" -> R.drawable.figure_svea_night2
+        "figure_grist_calm" -> R.drawable.figure_grist_calm
+        "figure_grist_calm2" -> R.drawable.figure_grist_calm2
+        "figure_grist_proud" -> R.drawable.figure_grist_proud
+        "figure_grist_waving" -> R.drawable.figure_grist_waving
+        "figure_grist_sleepy" -> R.drawable.figure_grist_sleepy
+        "figure_grist_morning2" -> R.drawable.figure_grist_morning2
+        "figure_grist_training2" -> R.drawable.figure_grist_training2
+        "figure_grist_after2" -> R.drawable.figure_grist_after2
+        "figure_grist_rest2" -> R.drawable.figure_grist_rest2
+        "figure_grist_night2" -> R.drawable.figure_grist_night2
+        "figure_marv_calm" -> R.drawable.figure_marv_calm
+        "figure_marv_calm2" -> R.drawable.figure_marv_calm2
+        "figure_marv_proud" -> R.drawable.figure_marv_proud
+        "figure_marv_waving" -> R.drawable.figure_marv_waving
+        "figure_marv_sleepy" -> R.drawable.figure_marv_sleepy
+        "figure_marv_morning2" -> R.drawable.figure_marv_morning2
+        "figure_marv_training2" -> R.drawable.figure_marv_training2
+        "figure_marv_after2" -> R.drawable.figure_marv_after2
+        "figure_marv_rest2" -> R.drawable.figure_marv_rest2
+        "figure_marv_night2" -> R.drawable.figure_marv_night2
         "figure_marv" -> R.drawable.figure_marv
         "figure_marv_action" -> R.drawable.figure_marv_action
         else -> R.drawable.figure_grist
@@ -246,6 +286,8 @@ private val MIDDLE = 28.dp
 internal val FIGURE_ROOM = 76.dp
 internal val FIGURE_HEIGHT = 164.dp
 private val PLACE = 60.dp
+/** Wide enough for every picture, so nothing is cut while one fades into the next. */
+private val STAGE = 160.dp
 
 /**
  * The figure at the right of Today's message, its soles on the lower edge of the box it stands in. It walks out over the page's edge
@@ -288,10 +330,16 @@ internal fun TodayFigureView(modifier: Modifier, reduceMotion: Boolean) {
     val now by rememberUpdatedState(place)
     Box(modifier.offset(x = PLACE / 2 - MIDDLE).size(PLACE, FIGURE_HEIGHT).clearAndSetSemantics {}
             .pointerInput(Unit) { detectTapGestures { TodayFigure.tapped(context, reduce) } }, contentAlignment = Alignment.BottomCenter) {
-        val still = painterResource(TodayFigure.picture(shown.still))
-        // The pictures are three pixels a point for a figure 164 points high, whatever the phone's own density.
-        Image(still, contentDescription = null, contentScale = ContentScale.FillBounds,
-              modifier = Modifier.requiredSize((still.intrinsicSize.width / 3).dp, (still.intrinsicSize.height / 3).dp).graphicsLayer { alpha = seen.value })
+        // One gesture fades into the next.
+        androidx.compose.animation.Crossfade(shown.stills[TodayFigure.looks % shown.stills.size], Modifier.requiredSize(STAGE, FIGURE_HEIGHT).graphicsLayer { alpha = seen.value },
+                                             tween(250), label = "picture") { name ->
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                val still = painterResource(TodayFigure.picture(name))
+                // The pictures are three pixels a point for a figure 164 points high, whatever the phone's own density.
+                Image(still, contentDescription = null, contentScale = ContentScale.FillBounds,
+                      modifier = Modifier.requiredSize((still.intrinsicSize.width / 3).dp, (still.intrinsicSize.height / 3).dp))
+            }
+        }
         run?.let { r ->
             androidx.compose.runtime.key(r) {
                 FigurePlayer(r, onFirst = { scope.launch { seen.snapTo(0f) } }) {

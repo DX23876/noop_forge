@@ -24,6 +24,8 @@ final class TodayFigure: ObservableObject {
     @Published private(set) var shown: Figure.Shown?
     @Published private(set) var place = Place.away
     @Published private(set) var taps = 0
+    /// Taps on a still picture: each shows the next one of its pose or outfit.
+    @Published private(set) var looks = 0
     private var clips: FigureClips?
 
     /// The day it walked in: later that day it simply stands there.
@@ -31,6 +33,21 @@ final class TodayFigure: ObservableObject {
     /// The day a message it spoke was put away.
     private static let leftKey = "figure.leftDay"
     private var today: String { Repository.localDayKey(Date()) }
+
+    /// The picture it stands in now.
+    var still: String? {
+        guard let person, let shown else { return nil }
+        #if DEBUG
+        if let word = Self.demoLook { return "figure_\(person.rawValue)_\(word)" }
+        #endif
+        return person.still(shown.pose, shown.outfit, turn: Figure.turn(on: today) + looks)
+    }
+
+    /// A few words of its own under a message it says.
+    func remark(_ card: TodayMessages.Card) -> String? {
+        guard card.spoken, !card.isFigure, let person, let shown, !shown.quiet else { return nil }
+        return Figure.remark(card.kind, by: person, on: today)?.words
+    }
 
     var act: FigureAct {
         switch place {
@@ -73,11 +90,7 @@ final class TodayFigure: ObservableObject {
         guard let facts = try? await Figure.facts(reader: repo.storeReader(store), advice: advice, now: now, calendar: calendar,
                                                   dismissedDetectedSpans: repo.dismissedDetectedWorkoutSpans),
               let read = try? await Figure.now(facts, store: store, today: today, now: now, poseOnly: poseOnly || heardToday) else { return }
-        var next = read
-        #if DEBUG
-        if let word = Self.demoWord?.split(separator: ":").last, let outfit = Figure.Outfit(rawValue: String(word)) { next.outfit = outfit }
-        #endif
-        if shown != next { shown = next }
+        if shown != read { shown = read }
     }
 
     private func offers(_ repo: Repository, _ store: WhoopStore) async -> Bool {
@@ -112,6 +125,7 @@ final class TodayFigure: ObservableObject {
         let first = UserDefaults.standard.string(forKey: Self.cameKey) != today
         UserDefaults.standard.set(today, forKey: Self.cameKey)
         taps = 0
+        looks = 0
         place = first && moves && place == .away ? .coming : .standing
     }
 
@@ -131,10 +145,10 @@ final class TodayFigure: ObservableObject {
         }
     }
 
-    /// A tap plays the gesture of its pose once more. Who sits stays seated.
+    /// A tap plays the gesture of its pose once more; who sits, wears an outfit or has no clips shows the next picture.
     func tapped() {
-        guard place == .standing, moves, let shown, let person, !person.leaving(shown.pose, shown.outfit).isEmpty else { return }
-        taps += 1
+        guard place == .standing, let shown, let person else { return }
+        if moves, !person.leaving(shown.pose, shown.outfit).isEmpty { taps += 1 } else { looks += 1 }
     }
 
     /// Its own sentence was put away: the conversation ledger keeps that.
@@ -150,12 +164,13 @@ final class TodayFigure: ObservableObject {
     // MARK: Test builds
 
     #if DEBUG
-    /// `--demo-figure svea|grist|marv` chooses one in the demo's own store, `offer` shows the question, `marv:night` puts an outfit on.
+    /// `--demo-figure svea|grist|marv` chooses one in the demo's own store, `offer` shows the question, `marv:night2` shows one of the pictures.
     private static let demoWord: String? = {
         let args = CommandLine.arguments
         guard args.contains("--demo-seed"), let i = args.firstIndex(of: "--demo-figure"), i + 1 < args.count else { return nil }
         return args[i + 1]
     }()
+    private static let demoLook = demoWord.flatMap { w in w.firstIndex(of: ":").map { String(w[w.index(after: $0)...]) } }
     private var demoDone = false
 
     private func demo(_ store: WhoopStore) async {
@@ -176,8 +191,8 @@ struct TodayFigureView: View {
     private static let width: CGFloat = 60
 
     var body: some View {
-        if figure.place != .away, let person = figure.person, let shown = figure.shown {
-            FigureStage(person: person, pose: shown.pose, outfit: shown.outfit, act: figure.act, moves: figure.moves, onDone: figure.done)
+        if figure.place != .away, let person = figure.person, let shown = figure.shown, let still = figure.still {
+            FigureStage(person: person, pose: shown.pose, outfit: shown.outfit, still: still, act: figure.act, moves: figure.moves, onDone: figure.done)
                 .frame(width: Self.width, height: FigureStage.height)
                 .contentShape(Rectangle())
                 .onTapGesture { figure.tapped() }

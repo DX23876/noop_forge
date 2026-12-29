@@ -46,9 +46,14 @@ final class FigureTests: XCTestCase {
         var all = Figure.raceWords.values.map(\.english)
         for t in Figure.Topic.allCases { all += Figure.phrases(t, facts { $0.raceIn = 1; $0.workout = .longest(previous: 4) }).map(\.english) }
         all += [LivelyMoments.Highlight.farthest(previous: 3, km: 5), .hardest(previous: 5), .calmer(bpm: 4, similar: 3)].compactMap { Figure.words($0)?.english }
-        XCTAssertGreaterThan(all.count, 20)
+        for p in Figure.Person.allCases {
+            for g in Figure.Remark.allCases { all += p.remarks(g).map(\.english) }
+            for t in Figure.Topic.allCases { for race in [0, 1] { for f in [facts { $0.raceIn = race }] { all += p.phrases(t, f).map(\.english) } } }
+        }
+        XCTAssertGreaterThan(all.count, 90)
         for s in all { for w in ["weight", "food", "eat", "calorie", "sober", "alcohol", "medic", "pill", "cycle", "period", "should", "must", "forgot", "missed", "streak", "—", "–", " - "] {
-            XCTAssertFalse(s.lowercased().replacingOccurrences(of: "heart", with: "").contains(w), "\(w): \(s)")
+            let plain = ["heart", "dismissed", "shoulders"].reduce(s.lowercased()) { $0.replacingOccurrences(of: $1, with: "") }
+            XCTAssertFalse(plain.contains(w), "\(w): \(s)")
         } }
     }
 
@@ -61,7 +66,7 @@ final class FigureTests: XCTestCase {
         XCTAssertEqual(pose, .init(pose: .proud))
         let none = try await store.conversationEntries(fromDay: day); XCTAssertTrue(none.isEmpty)
         let first = try await Figure.now(f, store: store, today: day, now: now)
-        XCTAssertEqual(first?.sentence?.id, "figure.medal.1")
+        XCTAssertEqual(first?.sentence?.id, "figure.medal.svea1", "the first of the three, whose own words come first")
         let again = try await Figure.now(f, store: store, today: day, now: now + 9_000); XCTAssertEqual(again, first)
         // Seen meanwhile: the words are no longer true, and no second sentence takes their place.
         let later = try await Figure.now(facts { $0.nightDelta = 90 }, store: store, today: day, now: now + 9_500); XCTAssertEqual(later, .init(pose: .calm))
@@ -71,7 +76,7 @@ final class FigureTests: XCTestCase {
         await ConversationLedger.Book(store: store).setLevel(.quiet)
         let quiet = try await Figure.now(f, store: store, today: next, now: now + 4 * 86_400); XCTAssertEqual(quiet, .init(pose: .proud), "the dial holds it")
         await ConversationLedger.Book(store: store).setLevel(.companion)
-        let second = try await Figure.now(f, store: store, today: next, now: now + 4 * 86_400); XCTAssertEqual(second?.sentence?.id, "figure.medal.2")
+        let second = try await Figure.now(f, store: store, today: next, now: now + 4 * 86_400); XCTAssertEqual(second?.sentence?.id, "figure.medal.1")
         try await Figure.setAnswer(.no, store: store)
         let gone = try await Figure.now(f, store: store, today: next, now: now + 4 * 86_400); XCTAssertNil(gone)
     }
@@ -89,11 +94,57 @@ final class FigureTests: XCTestCase {
     /// Both apps carry these pictures under these names (`Tools/test_figure_pictures.py`).
     func testEveryPoseHasAPicture() {
         let looks = [Figure.Outfit?.none] + Figure.Outfit.allCases
-        let names = Set(Figure.Person.allCases.flatMap { p in Figure.Pose.allCases.flatMap { pose in looks.map { p.still(pose, $0) } } })
-        XCTAssertEqual(names, ["figure_svea", "figure_svea_action", "figure_grist", "figure_marv", "figure_marv_action",
-                               "figure_svea_morning", "figure_svea_training", "figure_svea_after", "figure_svea_rest", "figure_svea_night",
-                               "figure_grist_morning", "figure_grist_training", "figure_grist_after", "figure_grist_rest", "figure_grist_night",
-                               "figure_marv_morning", "figure_marv_training", "figure_marv_after", "figure_marv_rest", "figure_marv_night"])
+        let names = Set(Figure.Person.allCases.flatMap { p in Figure.Pose.allCases.flatMap { pose in looks.flatMap { p.stills(pose, $0) } } })
+        XCTAssertEqual(names, [
+            "figure_svea", "figure_svea_action", "figure_svea_calm", "figure_svea_calm2", "figure_svea_proud", "figure_svea_waving", "figure_svea_sleepy", "figure_svea_morning", "figure_svea_morning2", "figure_svea_training", "figure_svea_training2", "figure_svea_after", "figure_svea_after2", "figure_svea_rest", "figure_svea_rest2", "figure_svea_night", "figure_svea_night2",
+            "figure_grist", "figure_grist_calm", "figure_grist_calm2", "figure_grist_proud", "figure_grist_waving", "figure_grist_sleepy", "figure_grist_morning", "figure_grist_morning2", "figure_grist_training", "figure_grist_training2", "figure_grist_after", "figure_grist_after2", "figure_grist_rest", "figure_grist_rest2", "figure_grist_night", "figure_grist_night2",
+            "figure_marv", "figure_marv_action", "figure_marv_calm", "figure_marv_calm2", "figure_marv_proud", "figure_marv_waving", "figure_marv_sleepy", "figure_marv_morning", "figure_marv_morning2", "figure_marv_training", "figure_marv_training2", "figure_marv_after", "figure_marv_after2", "figure_marv_rest", "figure_marv_rest2", "figure_marv_night", "figure_marv_night2"])
+    }
+
+    func testItLooksDifferentTomorrowAndTheSameAllDay() {
+        let a = Figure.turn(on: day), b = Figure.turn(on: StudioDay.add(day, 1))
+        XCTAssertEqual(b, a + 1); XCTAssertEqual(Figure.turn(on: "2025-12-30"), 2)
+        for p in Figure.Person.allCases {
+            for o in Figure.Outfit.allCases { XCTAssertNotEqual(p.still(.calm, o, turn: a), p.still(.calm, o, turn: b)) }
+            XCTAssertEqual(Set((0..<3).map { p.still(.calm, turn: a + $0) }).count, 3, "taps go through all of them")
+        }
+    }
+
+    func testEachTalksInItsOwnWay() async throws {
+        let rest = facts { $0.stance = .rest }
+        XCTAssertEqual(Figure.sentence(rest, said: [], today: day, by: .grist)?.id, "restDay.grist1")
+        XCTAssertEqual(Figure.sentence(rest, said: [], today: day, by: .svea)?.phrase.english, "Sofa day! I brought the blanket.")
+        // Its own two were said: the shared ones follow. Another one chosen meanwhile starts with its own.
+        let said = [Figure.Said(day: StudioDay.add(day, -20), sentence: "restDay.grist1"), .init(day: StudioDay.add(day, -10), sentence: "restDay.grist2")]
+        XCTAssertEqual(Figure.sentence(rest, said: said, today: day, by: .grist)?.id, "restDay.1")
+        XCTAssertEqual(Figure.sentence(rest, said: said, today: day, by: .marv)?.id, "restDay.marv1")
+        XCTAssertNil(Figure.sentence(rest, said: [.init(day: StudioDay.add(day, -2), sentence: "restDay.grist1")], today: day, by: .grist), "the topic rests as before")
+        for p in Figure.Person.allCases {
+            let evening = Figure.phrases(.shortNight, facts { $0.nightDelta = -90; $0.late = true }, by: p)
+            XCTAssertEqual(evening.map(\.id), ["figure.shortNight.\(p.rawValue)2", "figure.shortNight.2"], "only what looks ahead")
+            XCTAssertEqual(Figure.phrases(.race, facts { $0.raceIn = 7 }, by: p).map(\.id), ["figure.race.7"])
+            XCTAssertEqual(Figure.phrases(.race, facts { $0.raceIn = 1 }, by: p).map(\.id), ["figure.race.1.\(p.rawValue)1", "figure.race.1"])
+        }
+        // The store keeps its sentence for the day.
+        let store = try await WhoopStore.inMemory(), now = 1_786_948_200
+        try await Figure.choose(.marv, store: store)
+        let first = try await Figure.now(rest, store: store, today: day, now: now)
+        XCTAssertEqual(first?.sentence?.english, "Rest day. I saved you a spot.")
+        let again = try await Figure.now(rest, store: store, today: day, now: now + 9_000); XCTAssertEqual(again, first)
+        let ill = try await Figure.now(facts { $0.quiet = true }, store: store, today: day, now: now); XCTAssertEqual(ill?.quiet, true)
+    }
+
+    func testARemarkOnlyUnderWhatItSaysAndNeverUnderBadNews() {
+        for k in ["battery-low", "illness", "advice.safety", "advice.illness", "state.unwell", "advice.noNight", "stepGoal", "week-recap", "weightMilestone"] {
+            XCTAssertNil(Figure.remark(k, by: .svea, on: day), k)
+        }
+        for p in Figure.Person.allCases {
+            let all = Figure.remarks(by: p, on: day)
+            XCTAssertTrue(all.keys.allSatisfy { MessageKinds.figureSays($0, warning: false) }); XCTAssertNotNil(all["workoutMoment"])
+            XCTAssertNotEqual(all["advice.planned"], Figure.remark("advice.planned", by: p, on: StudioDay.add(day, 1)))
+            for g in Figure.Remark.allCases { XCTAssertFalse(p.remarks(g).isEmpty); XCTAssertTrue(p.remarks(g).allSatisfy { $0.english.count <= 40 }, "\(p) \(g)") }
+        }
+        XCTAssertEqual(Set(Figure.Person.allCases.map { Figure.remark("bedtimeTarget", by: $0, on: day)?.english }).count, 3)
     }
 
     func testItIsOfferedAfterSevenNightsAndOnlyOnce() async throws {

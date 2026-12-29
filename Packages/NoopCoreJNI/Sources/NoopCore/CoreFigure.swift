@@ -14,6 +14,10 @@ enum CoreFigure {
         var person: String?
         /// The picture for the pose or the outfit, and the clip that belongs to the pose; an outfit has none.
         var still: String?, gesture: String?
+        /// The pictures a tap goes through, today's first.
+        var stills: [String]?
+        /// A few words of its own under a message it says, by the kind of the message (`Figure.remark`).
+        var remarks: [String: String]?
         /// The clips of the way in and out, where a figure has them (`Figure.Person.entering`, `leaving`).
         var enter: [String]?, leave: [String]?
         var pose: String?
@@ -54,7 +58,10 @@ enum CoreFigure {
                                                    now: clock.now, calendar: clock.calendar, dismissedDetectedSpans: args["dismissedWorkouts"] as? [String] ?? [])
                 let shown = try await Figure.now(facts, store: store, today: today, now: clock.now,
                                                  poseOnly: args["poseOnly"] as? Bool ?? false)
-                return CoreRead.json(Wire(answer: "yes", person: person.rawValue, still: shown.map { person.still($0.pose, $0.outfit) }, gesture: shown.flatMap { $0.outfit == nil ? $0.pose.gesture : nil },
+                let turn = Figure.turn(on: today)
+                let stills = shown.map { s in person.stills(s.pose, s.outfit).indices.map { person.still(s.pose, s.outfit, turn: turn + $0) } }
+                return CoreRead.json(Wire(answer: "yes", person: person.rawValue, still: stills?.first, gesture: shown.flatMap { $0.outfit == nil ? $0.pose.gesture : nil },
+                                          stills: stills, remarks: shown.flatMap { $0.quiet ? nil : Figure.remarks(by: person, on: today).mapValues(CorePhrase.text) },
                                           enter: shown.map { person.entering($0.pose, $0.outfit) }, leave: shown.map { person.leaving($0.pose, $0.outfit) },
                                           pose: shown?.pose.rawValue, text: shown?.sentence.map(CorePhrase.text), entryId: shown?.entryId))
             default: return #"{"error":"unknownOp"}"#
