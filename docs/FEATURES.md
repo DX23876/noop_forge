@@ -70,6 +70,7 @@ NOOP builds on community interoperability and protocol work, with thanks to:
 | Sleep tab, editing nights, naps, alarms | yes | yes (classic) | no | yes |
 | Strap wake alarm | yes | yes | no | yes |
 | Phone smart alarm with wake window | no | no | no | yes |
+| Phone rings at the strap alarm's time | yes (iOS 26 and later) | no | no | phone smart alarm |
 | Training: logging, routines, plans, library | yes | yes | strength workout only | yes (some gaps, see Android) |
 | GPS workouts, voice feedback, auto-pause | yes | yes | no | yes (fewer pages) |
 | Barometer elevation, laps, run plans, pacer | yes | partial (stored elevation) | no | no |
@@ -77,21 +78,27 @@ NOOP builds on community interoperability and protocol work, with thanks to:
 | Nutrition tab, food database, barcode, diet plan | yes | no | no | yes |
 | Body page, weight tracker, progress photos | yes | partial | no | yes (photo picker) |
 | Energy and three burn estimates | yes | yes | no | yes |
-| Health records (lab book) | yes | yes | no | yes (no PDF or photo reading) |
+| Health records (lab book) | yes | yes | no | yes |
 | Stress, Breathe, Intervals | yes | yes | Breathe and Intervals | yes |
 | ECG with WHOOP MG (Experimental) | yes | yes | no | yes |
 | Cycle awareness (optional) | yes | yes | no | yes |
 | Fitness Age, Vitality, Trends, What works, Journal | yes | yes | no | yes |
 | AgeLess and Daily rhythm (Settings › Lab) | yes | yes | no | yes |
 | Goals (daily, weekly, monthly, long-term) | yes | yes | complication | yes |
-| AI coach | yes (5 providers) | yes (5 providers) | no | yes (4 providers, see Coach) |
-| Coach on-device semantic memory | yes | partial | no | no |
+| AI coach | yes | yes | no | yes |
+| Coach memory by meaning, on the device | yes | partial | no | yes |
 | Home Screen widgets | yes | no | n/a | yes |
 | Lock Screen widgets, Live Activities, Dynamic Island | yes | no | no | no (ongoing notification) |
 | Siri, Shortcuts, Home Screen quick actions | yes | partial (3 intents) | no | no |
 | Apple Health connection | yes | file import only | n/a | no |
 | Health Connect connection | no | no | n/a | yes |
 | Strong, FitNotes, OpenGym import | yes | yes | no | no |
+| Training Studio, Race, triathlon and duathlon plans | yes | no | no | yes |
+| Your ways, follow a route, run and walk plans | yes | no | no | yes |
+| Day page, themes of your own, log in one line | yes | no | no | yes |
+| Fasting timer, supplements | yes | no | no | yes |
+| Medication and sober counter *(optional)* | yes | no | no | yes |
+| Control Center controls or Quick Settings tiles | Control Center | no | n/a | Quick Settings |
 | Self-hosted push (Experimental) | no | no | no | yes |
 | Wrist alerts for other apps, calls and timers | no | not live yet | no | yes |
 | Demo data for users | no | no | no | yes (Demo flavor) |
@@ -117,6 +124,10 @@ button sits beside it when the coach is switched on.
 **Add entry (Log).** One sheet logs a workout, weight, status, journal answers, drink, food, sleep, blood
 pressure, mood, health records, medication, a breathing session or live heart rate. With the coach on it
 also accepts writing, speaking or a photo.
+
+**One line for everything.** Type "coffee at 7", "weighed 81.4 this morning" or "30 minutes easy bike yesterday
+evening" and Forge shows what it understood. Each entry waits for your yes. It works in nine languages and without
+the coach. (iPhone, Android)
 
 **Activity status.** Tell the app you are ill, injured or on a break, for today, three days, this week, a
 custom date or until changed. A line at the top of Today says the status holds and that training suggestions
@@ -145,6 +156,11 @@ weigh-ins, drinks, food, journal answers, saved ECGs, coach notes (morning brief
 review, after-workout, evening), notices and an end-of-day summary. A calm day says so. Notices (for example
 "the night may not be fully synced") speak at most once in a few days unless the situation gets clearly worse.
 (iPhone, Android; the Mac's classic Today has no rail)
+
+**Day page.** "Show all" in the timeline draws the whole day along your pulse, with sleep, workouts, food, drinks,
+weight and marked moments where they happened. Tap an hour to log something there, move an entry, or delete it and
+take that back. Past days open the same way, with the week above; planned training and bedtime show as outlines.
+(iPhone, Android)
 
 **Tiles.** Today is a board of tiles. Remove with the minus, drag to reorder, switch small, medium or wide
 where a card allows, and add from a gallery. VoiceOver can move and resize tiles by action. Three layout
@@ -184,8 +200,8 @@ sky, a custom background photo kept on the device, and how see-through cards and
   (four configurable metric slots and an Arrange dashboard editor) and Overview Dashboard. It also has the
   classic Customize Today sheet (section order and visibility), Key Metrics, Your Cards, a journal reminder
   strip and hosted cards (Sleep marks, Consistency, Sleep-debt ledger).
-- **Android** adds a day header with a date picker and horizontal swipe to browse earlier days. The iPhone
-  Forge Today shows today only.
+- **Android** adds a day header with a date picker and horizontal swipe to browse earlier days. On the
+  iPhone past days open from the day page and the score pages.
 
 ## Training
 
@@ -250,6 +266,17 @@ ticks, a long buzz at the end. It also works as a visual timer without a strap. 
 
 Cadence warnings are not offered.
 
+### Routes, sensors and pacing
+
+- **Your ways.** One map of everywhere you recorded, your own routes for today's session, best times on a stretch, and
+  private places that no shared picture shows. Nothing goes online for this. (iPhone, Android)
+- **During a run:** follow a route, count laps on a track, run to a beat, see your reserve in intervals. (iPhone, Android)
+- **Sensors:** power meters, cadence, speed and foot pods over Bluetooth, with a sensor test.
+- **Smart trainer** *(new, not yet tried with a real trainer)*: holds a power after you press Start.
+- **Speed at the same pulse,** month by month, and how used to heat you are. (iPhone, Android)
+
+The page for finding new loops stays hidden: it needs map data that is not published yet.
+
 ### Strength logging
 
 A native in-gym logger: each exercise with last time's numbers beside each set, number-pad entry, a set tick
@@ -275,13 +302,15 @@ that copies last session's values, time, volume, sets done, and live heart rate 
   session load.
 - **In-session options:** move, swap, remove, skip remaining sets, history, notes, add exercise or a whole
   routine.
+- **Say your set:** "80 kilos, eight reps" fills the set you are on; if something has two readings, Forge asks.
+- **Guided, Normal or Full** sets how much the running workout shows. Guided is one set and one button.
 - **Summary:** volume, warm-up count, muscles trained, new records and "Update your routine".
 - **Keep this session as a routine** turns what you did into a routine.
 - **Training settings** *(Settings › Training)*: weight unit (kg or lb, display only), weight step, available
   equipment, sets for a new exercise, exercise media size, keep screen on, rest weekdays, week start.
 
 Android has the logger, rest timer, plate calculator, warm-ups, set effort, progression and left-right sets.
-Timed sets and creating supersets mid-session were not found there.
+Supersets, circuits and held exercises are there too.
 
 ### Routines, plans and programs
 
@@ -298,6 +327,21 @@ Timed sets and creating supersets mid-session were not found there.
   about balance and load.
 - **Share and export a plan** as a file or PDF, and import it back (iPhone, Mac).
 - **Spreadsheet import** of a program from a template (.xlsx or CSV) (iPhone, Mac).
+
+### Training Studio and races
+
+*(iPhone, Android; Training tab › Training Studio and Race)*
+
+- **One plan for everything.** The planner sets strength, running and cycling together, with a free day each week, no
+  heavy legs after a hard session and short tapers before small races.
+- **Train first, plan later.** Three questions make one workout you can start at once; four gentle weeks can follow.
+- **Race.** Finishing time from the course and its climbs, how to pace it, what to eat and drink, shoes, a sweat test
+  and what is still missing in your training. A course comes from a GPX file. Weather for the race is *(optional)*.
+- **Triathlon and duathlon.** Four triathlon distances and two duathlons; the week divides its minutes between the
+  sports and tapers for the day.
+- **Move a session** and see first what follows from it. **Pause the plan** with a reason and come back gently.
+- **Run and walk plans,** and one session for a day without a plan.
+- **A test week for strength** without attempts at your maximum.
 
 ### Exercise library
 
@@ -414,6 +458,15 @@ nutrients** *(optional)*: the coach finds the most similar database food and mar
 **Write meals to Apple Health or Health Connect** *(optional)*. Each meal goes with its nutrients; NOOP does
 not read its own meals back. Health Connect nutrition is also imported on Android.
 
+**Fasting timer.** A plain clock beside the meals: pick a length or none, Start and End. It says how long, with no
+streaks and no claims about what a fast does. The iPhone adds a Live Activity. (iPhone, Android)
+
+**Supplements** are logged beside the food and count in the nutrients. **Foods by nutrient,** planning meals ahead and
+a PDF report are on the same page. (iPhone, Android)
+
+**Pots, lists and ideas.** Log a pot once and eat it in portions, paste a list of what you ate, and see which of your
+own pots and kept meals still fit into today's goal.
+
 **Nutrition widget** and Today tile show calories left with protein, carbs and fat.
 
 ### Diet plan
@@ -489,6 +542,9 @@ from your nightly temperature.
 Before iOS 26 the iPhone app cannot sound a dependable loud alarm. It says so on the Alarms page and
 sends a notification at wake time, as it does while the phone's own alarm is off. Alarms: Sleep tab rows, More, or the Mac sidebar.
 
+**Jet lag plan.** When the phone's time zone moves by two hours or more, or for a trip you enter ahead, Forge offers
+bedtimes, daylight and the last coffee day by day. It reads the phone's clock, never your location. (iPhone, Android)
+
 **Coach and goals on Sleep.** A button sends a prepared question about last night to the coach *(needs the
 coach)*; a goals card shows sleep goals.
 
@@ -531,8 +587,13 @@ fitness with typical people of other ages (a fitness comparison, not a biologica
 **Health records.** A private notebook for blood tests, blood pressure, body numbers, imaging and notes, with
 a trend per marker. The app never judges a value as normal, high or low. Add readings by hand, import a
 markers CSV, or read a lab report from a PDF or photo (text is read on the device and shown for review;
-nothing is uploaded; not on Android). A marker can be compared with resting heart rate, HRV, sleep, Charge
+nothing is uploaded). A marker can be compared with resting heart rate, HRV, sleep, Charge
 or weight over the 7, 14 or 30 days before each reading.
+
+**Medication** *(optional, off by default; You › Extras)*. Your list, today's doses and a reminder. No medicine is named in a
+notification and the list never goes to the coach. **Sober counter** *(optional, off by default; You › Extras)*. Days,
+urges and what followed. Both can be locked with the phone's code, face or fingerprint, as can the cycle and the
+health records. (iPhone, Android)
 
 ### Stress and mind
 
@@ -615,7 +676,8 @@ from my training** compares how sessions felt per phase *(optional)*. It is awar
 
 - **AgeLess** *(Settings › Lab, beta)*. A health age from nine measures over six months with an aging speed, a
   six-month projection and the steps that would help most. Needs 30 nights; replaces Body Age; a lever can
-  become a goal. Not a medical age.
+  become a goal. Sliders show what other habits would do and what it takes to reach an age you wish for. Not a
+  medical age.
 - **Daily rhythm** *(Settings › Lab, beta)*. A rhythm age from how your day's movement over a week compares
   with a large study. Needs a WHOOP 5.0 or MG worn day and night for three days.
 
@@ -721,9 +783,9 @@ An optional assistant that talks about your own data. It is **off by default**; 
 Coach and connect a provider with your own key. Nothing leaves the device until you ask a question, and a
 "Before you talk to your coach" sheet explains what is sent.
 
-**Providers.** OpenAI, Anthropic, Google Gemini and OpenRouter, plus Custom (any OpenAI-compatible server,
-local or self-hosted). iPhone and Mac offer all five. **Android has four: OpenAI, Anthropic, Gemini and
-Custom; it has no OpenRouter and no model search.** A model can be picked or typed; Disconnect keeps the key
+**Providers.** OpenAI, Anthropic, Google Gemini and OpenRouter with your own key, your own ChatGPT plan by signing in on
+OpenAI's page, plus Custom (any OpenAI-compatible server, local or self-hosted). iPhone, Mac and Android offer all six.
+A model can be picked or typed; Disconnect keeps the key
 and Forget deletes it. Custom sends the pre-assembled context rather than offering tools. The app counts
 tokens on the device and shows approximate cost.
 
@@ -743,9 +805,9 @@ sensitive journal always needs its own choice. Food is on with the coach by defa
 
 **Memory.** Durable facts by category (Goal, Injury, Preference, Physiology, Schedule, Other) with importance,
 source, expiry and a health marker; edit, add, forget one or forget all. A memory receipt under a reply shows
-what was saved, with undo. On iPhone an embedding model bundled in the app finds related saved text without
-uploading it. **Android has no on-device memory model**, so it uses keyword retrieval; the Mac is
-expected to fall back the same way.
+what was saved, with undo. On iPhone and Android a model
+on the device finds related saved text by meaning in every app language. It is a separate download; without it the
+coach searches by keywords, which is also what the Mac is expected to do.
 
 **Identity and style.** Name and picture (two ready-made coaches, a symbol or your photo, which stays on the
 device), a tone (Warm, Grounded, Neutral), a persona (Guardian, Friend, Commander), reply length, emoji,
@@ -868,7 +930,7 @@ ongoing foreground notification instead.
 | Mac intents | Buzz Strap, Mark a Moment and Back Up NOOP Data, while NOOP is running. |
 | Android quick actions | A "+" menu in the app for log, breathe, live HR and workout. |
 
-There are no Control Center controls.
+**Control Center (iPhone) and Quick Settings (Android):** Sync strap and Live heart rate.
 
 ## Apple Watch
 
@@ -915,16 +977,14 @@ stores in the same database format. What differs:
 Health Connect import and write-back; self-hosted push *(Experimental)*; keep-alive options and bond
 experiments; nap detection *(optional)*; daily report notifications (Morning recap, Post-workout summary,
 Optimal strain reached); backup time picker; a Name field and weight from Health Connect in Profile; the
-"Classic screens" row; Android Test Centre probes; past days on Today; a "NOOP Forge Demo" flavor.
+"Classic screens" row; Android Test Centre probes; a "NOOP Forge Demo" flavor.
 
 **Missing on Android compared with the iPhone:** Live Activities and Dynamic Island, Siri and Shortcuts,
 Apple Health, Apple Watch and Wear OS apps, Strong, FitNotes and OpenGym import and plan share files,
-live elevation, run plans, the pacer, laps and the best-split banner, the battery detail page, semantic coach
-memory, OpenRouter in the coach, lab report PDF and photo reading, Coast and Meadow scenery, Motion effect,
-swipe between tabs, coloured icons, wear and presence automations and the sync reminder.
+live elevation, the free run plan with phases, the pacer, laps and the best-split banner, the battery detail page,
+Coast and Meadow scenery, Motion effect, swipe between tabs, coloured icons, wear and presence automations and the sync reminder.
 
-Some items could not be confirmed on Android and may exist under other names: past-strength logging, timed
-sets, mid-session supersets, plan sharing and PDF export, and start packs.
+Some items could not be confirmed on Android and may exist under other names: past-strength logging, plan sharing and PDF export, and start packs.
 
 ## Data in and out
 
@@ -943,7 +1003,7 @@ Where: Settings › Data and backup › Data Sources (and Apple Health, Training
 | Hevy API sync, Hevy CSV, Liftosaur JSON | Lifting history | all |
 | Strong and FitNotes CSV, OpenGym plan, training plan file | Training history and plans | iPhone, Mac |
 | Program spreadsheet (.xlsx, CSV) | Routines | iPhone, Mac |
-| Health records (markers CSV, lab report PDF or photo) | Lab values with a review screen | iPhone, Mac (CSV also Android) |
+| Health records (markers CSV, lab report PDF or photo) | Lab values with a review screen | all |
 | Oura history (cloud, Experimental) | One-time backfill with your own credentials; only in builds compiled for it | not in released builds |
 
 Imported WHOOP journal history joins your journal questions. **Remove imported data** deletes Apple Health
