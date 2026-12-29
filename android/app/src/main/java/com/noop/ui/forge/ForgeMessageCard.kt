@@ -193,6 +193,7 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
     private val prefs get() = NoopPrefs.of(context)
     private var found: JSONObject? = null
     private var bedtimeMinute: Int? = null
+    private var wakeMinute: Int? = null
     private var touched = 0L
     private var turn = 0
     private var waiting: Job? = null
@@ -200,9 +201,10 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
 
     fun touch() { touched = System.currentTimeMillis() }
 
-    fun take(found: JSONObject, bedtimeMinute: Int?) {
+    fun take(found: JSONObject, bedtimeMinute: Int?, wakeMinute: Int?) {
         this.found = found
         this.bedtimeMinute = bedtimeMinute
+        this.wakeMinute = wakeMinute
         settle()
     }
 
@@ -262,7 +264,7 @@ internal class ForgeMessageCentre private constructor(private val context: Conte
         var out: CoreTodayMessages.Settled? = null
         UpdateStore.from(context).exchangeInbox { inbox ->
             val state = prefs.getString(CoreTodayMessages.STATE_KEY, null)
-            val r = CoreTodayMessages.settle(found, inbox, state, holding, bedtimeMinute, java.util.Locale.getDefault().country,
+            val r = CoreTodayMessages.settle(found, inbox, state, holding, bedtimeMinute, wakeMinute, java.util.Locale.getDefault().country,
                                              ProfileStore.from(context).enteredSex, ForgeMessagePictures.find(context).keys, quiet, reading)
             out = r
             if (r != null && r.state != state) prefs.edit().putString(CoreTodayMessages.STATE_KEY, r.state).apply()

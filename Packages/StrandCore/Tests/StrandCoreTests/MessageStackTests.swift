@@ -279,4 +279,41 @@ final class MessageStackTests: XCTestCase {
         let groups = Set(MessagePictures.all.map(\.group))
         XCTAssertTrue(MessageKinds.table.values.compactMap(\.picture).allSatisfy(groups.contains))
     }
+
+    // MARK: The times of 2026-12-29
+
+    /// "Sleep debt has grown", put away at five, leaves the reminder an hour before bed alone.
+    func testTheBedtimeReminderComesThoughTheDebtWasRead() {
+        let debt = MessageStack.Candidate(id: "debt", kind: "sleep-debt", at: at(27, 7))
+        for kind in ["sleepCatchUp", "bedtimeTarget"] {
+            let bed = MessageStack.Candidate(id: "bed", kind: kind)
+            var r = run([debt, bed], .init(), clock(27, 17, 5))
+            XCTAssertEqual(r.cards.map(\.id), ["debt"])
+            r.state.markRead(r.cards[0].stands, now: at(27, 17, 5))
+            XCTAssertTrue(run([debt, bed], r.state, clock(27, 21)).cards.isEmpty)
+            r = run([debt, bed], r.state, clock(27, 22, 1))
+            XCTAssertEqual(r.cards.map(\.id), ["bed"], kind)
+            // Read once the hour has begun, nothing about the bed follows in other words.
+            r.state.markRead(r.cards[0].stands, now: at(27, 22, 5))
+            XCTAssertTrue(run([debt, bed, .init(id: "other", kind: "bedtimeTarget")], r.state, clock(27, 22, 10)).cards.isEmpty)
+        }
+        // Not read, both are one card.
+        XCTAssertEqual(run([debt, .init(id: "bed", kind: "sleepCatchUp")], .init(), clock(27, 22, 1)).cards.count, 1)
+    }
+
+    /// The morning ends five hours after getting up and never before noon.
+    func testTheMorningFollowsTheWearer() {
+        func shown(wake: Int, came: Int, _ hour: Int, _ minute: Int = 0) -> Bool {
+            let c = MessageStack.Clock(now: at(27, hour, minute), calendar: calendar, bedtimeMinute: 23 * 60, wakeMinute: wake)
+            return ["morningTalk", "morning-letter", "backOnFeet"].allSatisfy {
+                run([.init(id: $0, kind: $0, at: at(27, came))], .init(), c).cards.count == 1
+            }
+        }
+        XCTAssertTrue(shown(wake: 7 * 60, came: 7, 11, 59))
+        XCTAssertFalse(shown(wake: 7 * 60, came: 7, 12, 1))
+        XCTAssertTrue(shown(wake: 5 * 60, came: 5, 11, 59), "an early riser keeps the whole morning")
+        XCTAssertTrue(shown(wake: 11 * 60, came: 11, 15, 59))
+        XCTAssertFalse(shown(wake: 11 * 60, came: 11, 16, 1))
+        XCTAssertTrue(shown(wake: 16 * 60, came: 16, 20, 59), "after a night shift")
+    }
 }

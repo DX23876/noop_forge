@@ -26,6 +26,7 @@ import com.noop.core.CoreIllness
 import com.noop.core.CoreJetLag
 import com.noop.core.CoreRead
 import com.noop.core.CoreShadow
+import com.noop.core.CoreRhythm
 import com.noop.core.CoreTodayMessages
 import com.noop.core.SwiftCore
 import com.noop.notif.NotificationOpen
@@ -175,15 +176,20 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     val wake = rememberTomorrowWake(viewModel)
     val needRevision by WindDownStore.needRevision.collectAsState()
     val bedtime = remember(wake, needRevision) { wake.minusMinutes(WindDownStore.from(context).sleepNeedMinutes.toLong()).let { it.hour * 60 + it.minute } }
-    LaunchedEffect(found, bedtime, all) {
-        if (!all) return@LaunchedEffect
+    // When the wearer got up today: the morning's messages count from here. Read again with the night (the page's own Recovery).
+    // Below 0 until it was read once: a morning counted from the usual hour would put a late riser's messages away for good.
+    val woke by produceState<Int?>(-1, day, resumed, nightMeasured) {
+        value = withContext(Dispatchers.IO) { runCatching { CoreRhythm.sleepWindow(context) }.getOrNull()?.wokeToday }
+    }
+    LaunchedEffect(found, bedtime, woke, all) {
+        if (!all || (woke ?: 0) < 0) return@LaunchedEffect
         // Whoever is in the app without having ended the setup under this version knew it before: only they hear what moved.
         withContext(Dispatchers.IO) { CoreFinishSetup.begin(usedBefore = true) }
-        centre.take(JSONObject(found), bedtime)
+        centre.take(JSONObject(found), bedtime, woke)
     }
     // A message came into the list, or was read there.
     val listed = UpdateStore.from(app).messages.toList()
-    LaunchedEffect(listed) { if (all) centre.settle() }
+    LaunchedEffect(listed) { if (all && (woke ?: 0) >= 0) centre.settle() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumed++; centre.reopened() }
     // A message's time runs out, or begins, while the page stands open.
     LaunchedEffect(Unit) { while (true) { delay(60_000); centre.settle() } }

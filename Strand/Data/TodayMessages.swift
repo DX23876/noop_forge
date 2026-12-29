@@ -284,7 +284,7 @@ enum TodayMessages {
     /// moment, so a new message may come to the front, and only a warning with `reading` (`MessageStack.resolve`). Before the
     /// parts of today are read (`readFor`) there is no card, and nothing is posted or counted as said.
     static func settle(_ found: [Item], inbox old: AppMessageInbox, state: MessageStack.State, now: Date = Date(),
-                       bedtimeMinute: Int? = nil, pictures: MessagePictures.Context, holding: String? = nil, quiet: Bool = false,
+                       bedtimeMinute: Int? = nil, wakeMinute: Int? = nil, pictures: MessagePictures.Context, holding: String? = nil, quiet: Bool = false,
                        reading: Bool = false, readFor: ReadFor? = nil, facts: AppMessageFacts = .init(),
                        calendar: Calendar = .current) -> Result {
         let ts = Int(now.timeIntervalSince1970)
@@ -322,7 +322,8 @@ enum TodayMessages {
             if !said, m.id.hasPrefix(nightPending) { inbox.messages.removeAll { $0.id == m.id } }
             else { inbox.setOver(m.id, !said) }
         }
-        let clock = MessageStack.Clock(now: ts, calendar: calendar, bedtimeMinute: bedtimeMinute ?? 23 * 60)
+        let clock = MessageStack.Clock(now: ts, calendar: calendar, bedtimeMinute: bedtimeMinute ?? 23 * 60,
+                                       wakeMinute: wakeMinute ?? 7 * 60)
         let resolved = MessageStack.resolve(candidates, state: state, clock: clock, day: day, pictures: pictures,
                                             holding: holding, quiet: quiet, reading: reading)
 

@@ -32,6 +32,7 @@ final class ForgeMessageCentre: ObservableObject {
     /// What the strap and the body say, asked again each time the cards are laid.
     private var facts: () -> AppMessageFacts = { .init() }
     private var bedtimeMinute: Int?
+    private var wakeMinute: Int?
     private var touched = Date.distantPast
     private var waiting: Task<Void, Never>?
     private var undoTimer: Task<Void, Never>?
@@ -57,11 +58,13 @@ final class ForgeMessageCentre: ObservableObject {
         if !held, !cards.isEmpty { settle() }
     }
 
-    func take(_ items: [TodayMessages.Item], readFor: TodayMessages.ReadFor, facts: @escaping () -> AppMessageFacts, bedtimeMinute: Int?) {
+    func take(_ items: [TodayMessages.Item], readFor: TodayMessages.ReadFor, facts: @escaping () -> AppMessageFacts, bedtimeMinute: Int?,
+              wakeMinute: Int?) {
         self.items = items
         self.readFor = readFor
         self.facts = facts
         self.bedtimeMinute = bedtimeMinute
+        self.wakeMinute = wakeMinute
         settle()
     }
 
@@ -118,7 +121,7 @@ final class ForgeMessageCentre: ObservableObject {
         let facts = facts()
         UpdateStore.shared.ask(facts)
         let r = TodayMessages.settle(items, inbox: UpdateStore.shared.messageInbox, state: state, now: now,
-                                     bedtimeMinute: bedtimeMinute, pictures: context, holding: holding, quiet: quiet,
+                                     bedtimeMinute: bedtimeMinute, wakeMinute: wakeMinute, pictures: context, holding: holding, quiet: quiet,
                                      reading: reading, readFor: readFor, facts: facts)
         if r.state != state {
             state = r.state
@@ -246,6 +249,8 @@ struct ForgeTodayMessages: View {
     @FollowsSettings("moved.2026-12.seen", "moved.2026-12.usedBefore", FirstWeekLine.startDayKey) private var followed
     let found: [TodayMessages.Item]
     let bedtimeMinute: Int?
+    /// When the wearer got up today: the morning's messages count from here.
+    let wakeMinute: Int?
     /// The page has read its day; before that nothing is said.
     let ready: Bool
     /// The days the page, the advice and Momentum were read for: what belongs to an earlier one is not said today.
@@ -354,7 +359,8 @@ struct ForgeTodayMessages: View {
     }
 
     private func hand(_ items: [TodayMessages.Item]) {
-        if ready { centre.take(items, readFor: read, facts: { [model] in model.messageFacts }, bedtimeMinute: bedtimeMinute) }
+        if ready { centre.take(items, readFor: read, facts: { [model] in model.messageFacts }, bedtimeMinute: bedtimeMinute,
+                              wakeMinute: wakeMinute) }
     }
 
     private var items: [TodayMessages.Item] {

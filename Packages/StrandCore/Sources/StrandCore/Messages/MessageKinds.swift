@@ -18,6 +18,8 @@ public enum MessageKinds {
         case days(Int)
         /// From when it came until this hour of its day.
         case until(Int)
+        /// From when it came until this many hours after the wearer got up, and never before noon.
+        case morning(hours: Int)
         /// Between two hours of the day.
         case between(Int, Int)
         /// From this hour until the bedtime.
@@ -67,6 +69,10 @@ public enum MessageKinds {
 
     /// The matters said once a day: when one of their messages was read, no other wording of it follows that day.
     static let oncePerDay: Set<String> = ["advice", "bed", "session"]
+
+    /// Of those, the ones whose message at its own hour is still said: "sleep debt has grown", read at five, does not take
+    /// the reminder an hour before bed away. What is read once that hour has begun answers both.
+    static let oncePerHour: Set<String> = ["bed"]
 
     /// The matters whose messages each say something of their own: one card for all of them, but reading it reads only
     /// the one that stood there. The others leave for the inbox, unread.
@@ -132,12 +138,12 @@ public enum MessageKinds {
         for k in ["state.strapSilent", "state.recalibrating", "state.noRings", "calibrating"] {
             t[k] = Traits(.strap, .always, matter: k == "state.strapSilent" ? "strapSync" : "calibrating", page: "devices")
         }
-        t["backOnFeet"] = Traits(.charge, .until(12), picture: "comeback", page: "momentum", rank: 1)
+        t["backOnFeet"] = Traits(.charge, .morning(hours: 5), picture: "comeback", page: "momentum", rank: 1)
         // Sleep.
         t["sleep-debt"] = Traits(.rest, .evening(from: 17), picture: "bed", matter: "bed", page: "sleep")
         t["sleepCatchUp"] = Traits(.rest, .aroundBedtime(before: 1, after: 1), picture: "bed", matter: "bed", page: "sleep")
         t["bedtimeTarget"] = t["sleepCatchUp"]
-        t["morningTalk"] = Traits(.rest, .until(12), picture: "morningtalk", page: "momentum", rank: 1)
+        t["morningTalk"] = Traits(.rest, .morning(hours: 5), picture: "morningtalk", page: "momentum", rank: 1)
         t["smart-alarm"] = Traits(.rest, .inboxOnly)
         t["hint.firstWeek"] = Traits(.rest, .always, page: "whatIsComing")
         t["hint.jetLag"] = Traits(.rest, .always, picture: "trip", page: "jetLag")
@@ -163,7 +169,7 @@ public enum MessageKinds {
         t["learnedNew"] = Traits(.none, .days(1), picture: "learned", page: "momentum")
         // The coach.
         t["week-recap"] = Traits(.coach, .until(20), picture: "week", rank: 2)
-        t["morning-letter"] = Traits(.coach, .until(12), picture: "morningletter", rank: 2)
+        t["morning-letter"] = Traits(.coach, .morning(hours: 5), picture: "morningletter", rank: 2)
         t["evening-letter"] = Traits(.coach, .aroundBedtime(before: 3, after: 1), picture: "eveningletter", rank: 2)
         t["year-letter"] = Traits(.coach, .days(14), picture: "yearletter", rank: 2)
         for k in ["coach-question", "coach-pattern", "coach-plan", "coach-suggestion", "experiment-result"] {

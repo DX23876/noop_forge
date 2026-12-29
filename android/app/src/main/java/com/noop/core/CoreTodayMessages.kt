@@ -52,13 +52,14 @@ object CoreTodayMessages {
      * null otherwise, and [pictures] the names of the pictures the app carries. While the parts of today are not read
      * yet (`readFor`) there are no cards and nothing changes.
      */
-    fun settle(found: JSONObject, inbox: String?, state: String?, holding: String?, bedtimeMinute: Int?, region: String?,
+    fun settle(found: JSONObject, inbox: String?, state: String?, holding: String?, bedtimeMinute: Int?, wakeMinute: Int?, region: String?,
                sex: String?, pictures: Collection<String>, quiet: Boolean = false, reading: Boolean = false): Settled? {
         val args = JSONObject().put("now", System.currentTimeMillis() / 1000.0).put("inbox", inbox ?: "")
             .put("state", state ?: "").put("found", found).put("pictures", JSONArray(pictures))
             .put("quiet", quiet).put("reading", reading)
         holding?.let { args.put("holding", it) }
         bedtimeMinute?.let { args.put("bedtimeMinute", it) }
+        wakeMinute?.let { args.put("wakeMinute", it) }
         region?.takeIf { it.isNotEmpty() }?.let { args.put("region", it) }
         sex?.let { args.put("sex", it) }
         return call("messages.today", args)?.let(::settled)

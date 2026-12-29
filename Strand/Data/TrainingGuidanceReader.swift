@@ -115,7 +115,7 @@ enum TrainingGuidanceReader {
         /// What the small figure on Today needs to know. Both phones hand it on as it is.
         var forFigure: Figure.Advice {
             Figure.Advice(stance: advice.stance, reason: advice.reason, noCelebrations: safety.noCelebrations, stop: safety.stop, away: comeback.away,
-                          lightWeek: comeback.lightWeek)
+                          lightWeek: comeback.lightWeek, trained: advice.state == .done)
         }
     }
 

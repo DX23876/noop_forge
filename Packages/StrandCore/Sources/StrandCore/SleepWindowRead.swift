@@ -68,6 +68,21 @@ public enum SleepWindowRead {
     }
 }
 
+extension SleepWindowRead {
+    /// When the wearer got up today, minutes after midnight: the end of the latest sleep of three hours or more that ended
+    /// today, else the usual wake time. What belongs to the morning counts from here (`MessageKinds.Window.morning`).
+    public static func wakeMinute(reader: StoreReader, usual: SleepWindow, now: Int = Int(Date().timeIntervalSince1970),
+                                  calendar: Calendar = .current) async -> Int {
+        let ends = await reader.allSleepSessions(from: now - 2 * 86_400, to: now)
+            .filter { $0.endTs - $0.effectiveStartTs >= 3 * 3_600 && $0.endTs <= now }.map(\.endTs)
+        guard let last = ends.max() else { return usual.wakeMinute }
+        let end = Date(timeIntervalSince1970: TimeInterval(last))
+        guard calendar.isDate(end, inSameDayAs: Date(timeIntervalSince1970: TimeInterval(now))) else { return usual.wakeMinute }
+        let c = calendar.dateComponents([.hour, .minute], from: end)
+        return (c.hour ?? 0) * 60 + (c.minute ?? 0)
+    }
+}
+
 /// The wake the strap's data confirms for the quiet hours' "end when awake" (`QuietHours.confirmedWake`, PR #124): the
 /// main nights (split sleep grouped, naps left out) and the five-minute pulse buckets after the latest one, read from
 /// the store. One read for both phones (Apple: `SleepWindowProvider.refresh`, Android: the core op

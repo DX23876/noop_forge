@@ -3134,7 +3134,7 @@ final class AppModel: ObservableObject {
         guard let words = AppMessageText.words(m.kind, numbers: m.numbers) else { return }
         let defaults = UserDefaults.standard
         let today = StoreReader.localDayKey(now)
-        let evening = Calendar.current.startOfDay(for: now).addingTimeInterval(TimeInterval(SleepDebtRule.eveningMinute * 60))
+        let evening = Calendar.current.startOfDay(for: now).addingTimeInterval(TimeInterval(SleepDebtRule.eveningMinute(for: SleepWindowProvider.current) * 60))
         AppMessageNotifier.raise(m.kind, words: words, numbers: m.numbers, id: m.id, now: now,
                                  mayNotify: SleepDebtRule.mayNotify(today: today,
                                                                     lastNotifiedDay: defaults.string(forKey: SleepDebtRule.lastPushKey)),

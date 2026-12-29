@@ -35,6 +35,12 @@ public enum SleepDebtRule {
     public static let pushGapDays = 7
     /// The notification waits for the evening (minute of the day).
     public static let eveningMinute = 20 * 60
+    /// That minute for the wearer's own evening: half an hour before the wind-down when that has begun by then, or the
+    /// notification would be held for the next morning, when going to bed earlier is no help any more.
+    public static func eveningMinute(for window: SleepWindow) -> Int {
+        guard window.isRestTime(minute: eveningMinute) else { return eveningMinute }
+        return SleepWindow.wrap(window.bedtimeMinute - SleepWindow.windDownMinutes - 30)
+    }
     /// Where both phones keep the day of the last notification.
     public static let lastPushKey = "messages.sleepDebtLastPush"
 

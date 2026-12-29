@@ -84,6 +84,12 @@ public enum Figure {
         public var stance: AdviceStance?
         /// The followed plan has training today.
         public var planned = false
+        /// A session is done today: nothing sends anybody to the next one.
+        public var trained = false
+        /// The last hours before bed and the first half of the night (`lateHours`): what belongs to a day ahead is not said.
+        public var late = false
+        /// Nothing hard comes any more today.
+        var over: Bool { trained || late }
         public init() {}
     }
 
@@ -104,6 +110,8 @@ public enum Figure {
     static let repeatDays = 42
     /// In seven days it speaks on this many at most. A figure that always has something to say is soon not heard.
     static let mostPerWeek = 4
+    /// From this many hours before the usual bedtime on the day is over, as for the day's advice on the message card.
+    static let lateHours = 3
     static let longNightMinutes = 45, shortNightMinutes = -60
 
     // MARK: The rule
@@ -113,11 +121,11 @@ public enum Figure {
         if f.quiet { return .resting }
         if f.back { return .waving }
         if f.newMedal || f.workout.flatMap(words) != nil { return .proud }
-        if let r = f.raceIn, r <= 1, !f.easing { return .ready }
+        if let r = f.raceIn, r == 1 || (r == 0 && !f.over), !f.easing { return .ready }
         if let n = f.nightDelta, n <= shortNightMinutes { return .sleepy }
         switch f.stance {
         case .rest: return .resting
-        case .push where !f.easing: return .ready
+        case .push where !f.easing && !f.over: return .ready
         default: return .calm
         }
     }
@@ -128,15 +136,15 @@ public enum Figure {
         return Topic.allCases.filter { t in
             switch t {
             case .welcomeBack: return f.back
-            case .race: return !f.easing && f.raceIn.map { raceWords[$0] != nil } ?? false
+            case .race: return !f.easing && !(f.raceIn == 0 && f.over) && f.raceIn.map { raceWords[$0] != nil } ?? false
             case .medal: return f.newMedal
             case .workout: return f.workout.flatMap(words) != nil
             // Beside the advice to push, "a short night" would be a second opinion.
             case .shortNight: return (f.nightDelta ?? 0) <= shortNightMinutes && f.stance != .push
             case .longNight: return (f.nightDelta ?? 0) >= longNightMinutes && f.stance != .rest
             // Only when the plan agrees: a figure never talks anybody out of a planned session.
-            case .restDay: return f.stance == .rest && !f.planned
-            case .ready: return f.stance == .push && !f.easing
+            case .restDay: return f.stance == .rest && !f.planned && !f.trained
+            case .ready: return f.stance == .push && !f.easing && !f.over
             }
         }
     }
@@ -192,6 +200,8 @@ public enum Figure {
             CatalogPhrase("figure.medal.2", "A new medal came in. Have a look."),
             CatalogPhrase("figure.medal.3", "Your collection has grown by one medal."),
         ]
+        // In the evening only the one that looks ahead is still true.
+        case .shortNight where f.late: return [CatalogPhrase("figure.shortNight.2", "Short nights happen. Tonight is a new one.")]
         case .shortNight: return [
             CatalogPhrase("figure.shortNight.1", "That was a short night. Today may go more slowly."),
             CatalogPhrase("figure.shortNight.2", "Short nights happen. Tonight is a new one."),
@@ -271,8 +281,12 @@ public enum Figure {
         public var stance: AdviceStance?, reason: AdviceReason?
         /// `safety.noCelebrations`, `safety.stop`, `comeback.away`, `comeback.lightWeek`.
         public var noCelebrations: Bool, stop: Bool, away: Bool, lightWeek: Bool
-        public init(stance: AdviceStance?, reason: AdviceReason?, noCelebrations: Bool, stop: Bool, away: Bool, lightWeek: Bool) {
+        /// A session is done today (`AdviceState.done`).
+        public var trained: Bool
+        public init(stance: AdviceStance?, reason: AdviceReason?, noCelebrations: Bool, stop: Bool, away: Bool, lightWeek: Bool,
+                    trained: Bool = false) {
             self.stance = stance; self.reason = reason; self.noCelebrations = noCelebrations; self.stop = stop; self.away = away; self.lightWeek = lightWeek
+            self.trained = trained
         }
         /// An illness or an injury the wearer named, a raised illness signal, a warning sign, a break.
         var quiet: Bool { noCelebrations || stop || away || reason == .illness }
@@ -292,11 +306,22 @@ public enum Figure {
             f.raceIn = goal.dueDay.flatMap { StudioDay.days(from: today, to: $0) }
         }
         f.planned = try await !store.plannedDays(from: today, to: today).isEmpty
+        f.trained = advice.trained
+        f.late = isLate(await SleepWindowRead.current(reader: reader, now: now, calendar: calendar), now: now, calendar: calendar)
         f.newMedal = try await store.medals().contains { $0.seenTs == nil }
         let moments = await LivelyMoments.read(reader: reader, now: Date(timeIntervalSince1970: TimeInterval(now)), calendar: calendar, dismissedDetectedSpans: dismissedDetectedSpans)
         f.workout = moments.workout?.highlight
         f.nightDelta = moments.morning?.usualDelta
         return f
+    }
+
+    /// Whether the day is over for the wearer: `lateHours` before the usual bedtime until the middle of the usual night, so
+    /// somebody who gets up early has the day before them.
+    static func isLate(_ w: SleepWindow, now: Int, calendar: Calendar) -> Bool {
+        let c = calendar.dateComponents([.hour, .minute], from: Date(timeIntervalSince1970: TimeInterval(now)))
+        let minute = (c.hour ?? 0) * 60 + (c.minute ?? 0)
+        let night = ((w.wakeMinute - w.bedtimeMinute) % 1_440 + 1_440) % 1_440
+        return SleepWindow.window(contains: minute, start: w.bedtimeMinute - lateHours * 60, end: w.bedtimeMinute + night / 2)
     }
 
     /// The figure as it stands now; nil without the wearer's yes. The sentence of a day stays the same until the day ends or it is put away.

@@ -120,11 +120,14 @@ public enum MessageStack {
         public var calendar: Calendar
         /// Minutes after midnight; an hour before 12 is the night after the day.
         public var bedtimeMinute: Int
+        /// When the wearer got up, minutes after midnight (`SleepWindowRead.wakeMinute`).
+        public var wakeMinute: Int
 
-        public init(now: Int, calendar: Calendar = .current, bedtimeMinute: Int = 23 * 60) {
+        public init(now: Int, calendar: Calendar = .current, bedtimeMinute: Int = 23 * 60, wakeMinute: Int = 7 * 60) {
             self.now = now
             self.calendar = calendar
             self.bedtimeMinute = bedtimeMinute
+            self.wakeMinute = wakeMinute
         }
 
         /// The local midnight the day of `t` starts at; before four at night it is still the day before.
@@ -152,6 +155,7 @@ public enum MessageStack {
         case .hours(let h): return (at, at + h * 3_600)
         case .days(let d): return (at, at + d * 86_400)
         case .until(let hour): return (at, clock.at(hour * 60, dayOf: at))
+        case .morning(let h): return (at, clock.at(max(12 * 60, clock.wakeMinute + h * 60), dayOf: at))
         case .between(let a, let b): return (max(at, clock.at(a * 60, dayOf: at)), clock.at(b * 60, dayOf: at))
         case .evening(let from): return (max(at, clock.at(from * 60, dayOf: at)), clock.bedtime(dayOf: at))
         case .aroundBedtime(let before, let after):
@@ -160,6 +164,11 @@ public enum MessageStack {
         case .untilBeforeBedtime(let h): return (at, clock.bedtime(dayOf: at) - h * 3_600)
         case .inboxOnly: return (at, at)
         }
+    }
+
+    /// The hour a window opens on the day of `at`, whenever the message itself came; the start of the day for one that has none.
+    static func opens(_ window: MessageKinds.Window, at: Int, clock: Clock) -> Int {
+        span(window, at: Int(clock.dayStart(at).timeIntervalSince1970) + 4 * 3_600, clock: clock).from
     }
 
     /// The cards to show now, front first.
@@ -197,7 +206,9 @@ public enum MessageStack {
             if entry == nil { entry = Entry(since: span.from, severity: c.severity, matter: traits.matter) }
             guard var e = entry else { continue }
             if e.done == nil, traits.warning == 0, let matter = traits.matter, MessageKinds.oncePerDay.contains(matter),
-               state.entries.values.contains(where: { $0.matter == matter && $0.done.map { clock.dayStart($0) == clock.dayStart(now) } ?? false }) {
+               state.entries.values.contains(where: { $0.matter == matter && $0.done.map {
+                   clock.dayStart($0) == clock.dayStart(now) && (!MessageKinds.oncePerHour.contains(matter) || $0 >= opens(traits.window, at: came, clock: clock))
+               } ?? false }) {
                 e.done = now
             }
             if e.done != nil || (c.read && e.back != true) {

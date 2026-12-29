@@ -26,7 +26,8 @@ object CoreRhythm {
     private const val QUIET_START = "notif.quietStartMinutes"
     private const val QUIET_END = "notif.quietEndMinutes"
 
-    data class Window(val bedtime: Int, val wake: Int, val source: String, val morning: Int)
+    /** [wokeToday]: when the wearer got up today, the usual time while no night ended today. */
+    data class Window(val bedtime: Int, val wake: Int, val source: String, val morning: Int, val wokeToday: Int)
     data class Quiet(val enabled: Boolean, val start: Int, val end: Int, val quiet: Boolean?, val followsSleep: Boolean)
     /**
      * [settles]: the core's `Decision.settles`, whether a once-a-day notifier may mark the message done (sent, or
@@ -101,7 +102,8 @@ object CoreRhythm {
     fun sleepWindow(context: Context): Window? {
         CoreRead.open(context)
         val o = call("sleep.window", notificationArgs(context)) ?: return null
-        return Window(o.optInt("bedtime"), o.optInt("wake"), o.optString("source"), o.optInt("morning"))
+        return Window(o.optInt("bedtime"), o.optInt("wake"), o.optString("source"), o.optInt("morning"),
+                      o.optInt("wokeToday", o.optInt("wake")))
     }
 
     /** The quiet hours in force, and whether [minute] (of the local day) falls in them. */

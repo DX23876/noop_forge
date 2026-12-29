@@ -149,4 +149,28 @@ final class FigureTests: XCTestCase {
         XCTAssertEqual(Figure.Person.svea.leaving(.resting), ["start", "walkR"])
         XCTAssertEqual(Figure.Person.grist.leaving(.calm), ["start", "walkR"])
     }
+
+    /// After a session and in the evening nobody is sent to a hard one, and a race that was run is not wished well.
+    func testItKnowsWhenTheDayIsOver() {
+        for over in [facts { $0.trained = true }, facts { $0.late = true }] {
+            var f = over; f.stance = .push
+            XCTAssertEqual(Figure.topics(f), []); XCTAssertEqual(Figure.pose(f), .calm)
+            f.raceIn = 0; XCTAssertEqual(Figure.topics(f), []); XCTAssertEqual(Figure.pose(f), .calm)
+            f.raceIn = 1; XCTAssertEqual(Figure.topics(f), [.race], "tomorrow is still ahead")
+        }
+        XCTAssertEqual(Figure.topics(facts { $0.stance = .rest; $0.trained = true }), [])
+        let evening = facts { $0.nightDelta = -90; $0.late = true }
+        XCTAssertEqual(Figure.phrases(.shortNight, evening).map(\.id), ["figure.shortNight.2"], "no afternoon in the evening")
+    }
+
+    func testTheEveningFollowsTheWearersBedtime() {
+        var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "UTC")!
+        func late(_ bed: Int, _ wake: Int, _ hour: Int, _ minute: Int = 0) -> Bool {
+            Figure.isLate(SleepWindow(bedtimeMinute: bed * 60, wakeMinute: wake * 60, source: .measured), now: (hour * 60 + minute) * 60, calendar: c)
+        }
+        XCTAssertFalse(late(23, 7, 19, 59)); XCTAssertTrue(late(23, 7, 20)); XCTAssertTrue(late(23, 7, 1))
+        XCTAssertFalse(late(23, 7, 5), "up early, the day is ahead")
+        XCTAssertTrue(late(1, 9, 22)); XCTAssertFalse(late(1, 9, 21))
+        XCTAssertTrue(late(8, 16, 6), "after a night shift"); XCTAssertFalse(late(8, 16, 17))
+    }
 }

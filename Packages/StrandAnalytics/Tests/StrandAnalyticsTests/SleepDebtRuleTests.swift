@@ -42,4 +42,20 @@ final class SleepDebtRuleTests: XCTestCase {
         XCTAssertFalse(SleepDebtRule.mayNotify(today: "2026-12-08", lastNotifiedDay: "2026-12-02"))
         XCTAssertTrue(SleepDebtRule.mayNotify(today: "2026-12-08", lastNotifiedDay: "2026-12-01"))
     }
+
+    /// Eight in the evening, or before the wind-down of somebody who goes to bed early: held there it would come next morning.
+    func testTheNotificationComesBeforeTheWindDown() {
+        func minute(_ bed: Int, _ wake: Int) -> Int {
+            SleepDebtRule.eveningMinute(for: SleepWindow(bedtimeMinute: bed, wakeMinute: wake, source: .measured))
+        }
+        XCTAssertEqual(minute(23 * 60, 7 * 60), 20 * 60)
+        XCTAssertEqual(minute(22 * 60 + 1, 6 * 60), 20 * 60)
+        XCTAssertEqual(minute(22 * 60, 6 * 60), 19 * 60 + 30)
+        XCTAssertEqual(minute(21 * 60, 5 * 60), 18 * 60 + 30)
+        XCTAssertEqual(minute(60, 9 * 60), 20 * 60)
+        for bed in stride(from: 0, to: 1_440, by: 15) {
+            let w = SleepWindow(bedtimeMinute: bed, wakeMinute: bed + 480, source: .measured)
+            XCTAssertFalse(w.isRestTime(minute: SleepDebtRule.eveningMinute(for: w)), "\(bed)")
+        }
+    }
 }

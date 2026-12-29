@@ -17,7 +17,10 @@ enum CoreRhythm {
 
     struct WindowWire: Encodable {
         let bedtime: Int, wake: Int, source: String, morning: Int
-        init(_ w: SleepWindow) {
+        /// When the wearer got up today, the usual time while no night ended today.
+        let wokeToday: Int
+        init(_ w: SleepWindow, today: Int) {
+            wokeToday = today
             bedtime = w.bedtimeMinute; wake = w.wakeMinute; source = w.source.rawValue; morning = w.morningMinute
         }
     }
@@ -46,7 +49,9 @@ enum CoreRhythm {
                 zone: localCalendar(args).timeZone, now: now()) else { return nil }
             return CoreRead.json(["changed": changed])
         case "sleep.window":
-            return CoreRead.json(WindowWire(await window()))
+            let w = await window()
+            return CoreRead.json(WindowWire(w, today: await SleepWindowRead.wakeMinute(reader: reader, usual: w, now: now(),
+                                                                                       calendar: localCalendar(args))))
         case "messages.nightCheck":
             // Whether last night is missing (`MissingNightRead`, messages page plan B1), as the message to raise:
             // its kind, episode id and figures; `kind` null when nothing is missing.
@@ -67,7 +72,8 @@ enum CoreRhythm {
             }
             let at = Date(timeIntervalSince1970: TimeInterval(now()))
             let day = StoreReader.localDayKey(at)
-            let evening = Int(Calendar.current.startOfDay(for: at).timeIntervalSince1970) + SleepDebtRule.eveningMinute * 60
+            let evening = Int(Calendar.current.startOfDay(for: at).timeIntervalSince1970) 
+                + SleepDebtRule.eveningMinute(for: await window()) * 60
             guard let finding = await SleepDebtRead.check(reader: reader, now: at) else {
                 return CoreRead.json(Wire(kind: nil, id: nil, numbers: [:], mayNotify: false, notBefore: evening, day: day))
             }

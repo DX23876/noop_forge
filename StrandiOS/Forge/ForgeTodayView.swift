@@ -173,6 +173,7 @@ struct ForgeTodayView: View {
         var hasNotice = false
         /// The planned bedtime in minutes after midnight, for the messages of the evening.
         var bedtimeMinute: Int?
+        var wakeMinute: Int?
         /// The rings hold figures to draw: read in this visit, or the last known ones from the cache while the first
         /// read runs (Forge round 2026-12-17, item 5). `loaded` still says the whole page was read.
         var ringsReady = false
@@ -291,7 +292,8 @@ struct ForgeTodayView: View {
                             // advice of the day, questions, letters, tips. Nothing of it stands anywhere else on Today.
                             // The wearer's status stands under the title (`ForgeStatusChip`); a detected activity
                             // waiting for an answer follows with its own room.
-                            ForgeTodayMessages(found: messages, bedtimeMinute: snapshot.bedtimeMinute, ready: snapshot.loaded,
+                            ForgeTodayMessages(found: messages, bedtimeMinute: snapshot.bedtimeMinute,
+                                               wakeMinute: snapshot.wakeMinute, ready: snapshot.loaded,
                                                readFor: .init(page: snapshot.loadedFor, advice: repo.trainingGuidance?.today,
                                                               momentum: momentumStore.day),
                                                rings: messageRings, open: openMessage, act: actOnMessage,
@@ -1976,6 +1978,10 @@ struct ForgeTodayView: View {
         let bedtime = ForgeToday.plannedBedtime(now: now)
         next.bedtimeMinute = bedtime.map {
             Calendar.current.component(.hour, from: $0) * 60 + Calendar.current.component(.minute, from: $0)
+        }
+        if let store = await repo.storeHandle() {
+            next.wakeMinute = await SleepWindowRead.wakeMinute(reader: repo.storeReader(store), usual: SleepWindowProvider.current,
+                                                               now: Int(now.timeIntervalSince1970))
         }
         let tomorrowKey = Calendar.current.date(byAdding: .day, value: 1, to: now).map(Repository.localDayKey)
         let planned = planStore.proposals.first { $0.day == tomorrowKey && $0.status.isCommitment }

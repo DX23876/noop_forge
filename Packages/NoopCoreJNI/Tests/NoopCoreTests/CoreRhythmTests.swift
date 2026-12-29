@@ -36,6 +36,7 @@ final class CoreRhythmTests: XCTestCase {
         let w = try await run("sleep.window", ["alarmWakeMinute": 390, "sleepNeedMinutes": 480], reader: reader)
         XCTAssertEqual(w["source"] as? String, "alarm")
         XCTAssertEqual(w["bedtime"] as? Int, 22 * 60 + 30)
+        XCTAssertEqual(w["wokeToday"] as? Int, 390, "no night yet: the usual time")
         let food = try await run("food.reminderTimes", ["alarmWakeMinute": 390, "sleepNeedMinutes": 480], reader: reader)
         XCTAssertEqual(food["morning"] as? Int, 7 * 60)
         XCTAssertEqual(food["eveningAllowed"] as? Bool, true)

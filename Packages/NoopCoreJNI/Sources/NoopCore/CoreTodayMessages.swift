@@ -112,7 +112,8 @@ enum CoreTodayMessages {
                 weather: (args["weather"] as? String).flatMap(MessagePictures.Weather.init(rawValue:)),
                 available: Set(args["pictures"] as? [String] ?? []))
             let r = TodayMessages.settle(items(found, now: now), inbox: inbox, state: state, now: now,
-                                         bedtimeMinute: (args["bedtimeMinute"] as? NSNumber)?.intValue, pictures: context,
+                                         bedtimeMinute: (args["bedtimeMinute"] as? NSNumber)?.intValue,
+                                         wakeMinute: (args["wakeMinute"] as? NSNumber)?.intValue, pictures: context,
                                          holding: args["holding"] as? String, quiet: args["quiet"] as? Bool ?? false,
                                          reading: args["reading"] as? Bool ?? false, readFor: found.readFor,
                                          facts: found.facts ?? .init())
