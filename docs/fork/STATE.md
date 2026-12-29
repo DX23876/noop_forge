@@ -17,6 +17,11 @@ all of NoopCoreJNI before the last two features. **Not checked yet: neither app 
 compiled on this state, no page was looked at, `Tools/local-tests.sh` has not run.** v146 is kept for the body scan. The owner chose
 the slimmer figure, level B, with new shorts (work outside the repository, `backlog/exercise-animations/kit-slim-b`).
 
+**2026-12-30, same branch.** Two more themes that stand on a place, Alpine and Old Town, each one view photographed in six lights
+(`Scenery/<id>`, `PhotoPlaceLight` in the core, renderer `photo`, painter `Scenery/photo.metal` and its twin in `ThemeBackdrop.kt`).
+Checked: the Tools suite, a render of the moving water on the Mac, and Android compiled before this merge. Not checked: neither app
+has been built with the two themes, nobody has seen them behind a page, battery use is unmeasured.
+
 **2026-12-29, evening, branch `feature/figure-life` (from e3836b49b, local, not pushed).** When messages speak: the figure sends nobody
 to a hard session after one or in the evening, the bedtime reminder comes although the sleep debt card was read, the sleep debt
 notification comes before an early sleeper's wind-down, and the morning's messages last five hours from getting up. Checked: the touched
