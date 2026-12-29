@@ -48,7 +48,7 @@ struct ShownWay: Identifiable, Equatable {
         line = own.line
         facts = [Fact(label: String(localized: "Distance"), value: RaceUnits.distance(own.distanceM)), Self.climb(own.climbM),
                  Fact(label: String(localized: "Shape"), value: Self.shape(isLoop: own.isLoop)),
-                 Fact(label: String(localized: "Taken"), value: WayText.uses(own.times).words),
+                 Fact(label: String(localized: "Times taken"), value: WayText.uses(own.times).words),
                  Fact(label: String(localized: "Last time"), value: StudioDateText.dayOfMonth(own.lastDay))]
         taken = WayText.uses(own.times).words
         workout = Workout(sessionId: own.sessionId)
@@ -68,7 +68,7 @@ struct ShownWay: Identifiable, Equatable {
         line = s.line
         facts = [Fact(label: String(localized: "Distance"), value: RaceUnits.distance(s.distanceM)), Self.climb(s.climbM), Self.time(s.fromSeconds, s.toSeconds),
                  Fact(label: String(localized: "Shape"), value: Self.shape(isLoop: s.isLoop)),
-                 Fact(label: String(localized: "Taken"), value: WayText.uses(s.times).words),
+                 Fact(label: String(localized: "Times taken"), value: WayText.uses(s.times).words),
                  Fact(label: String(localized: "Last time"), value: StudioDateText.dayOfMonth(s.lastDay))].compactMap { $0 }
         notes = [RouteSuggestionText.why(s, way).words]
         workout = Workout(sessionId: s.sessionId)

@@ -284,7 +284,7 @@
     <string name="coach_page_training_2">我接下来该练什么？</string>
     <string name="coach_paste_key">粘贴你的 %1$s API 密钥</string>
     <string name="coach_privacy_local">Coach 仅与您设置的服务器 URL 对话。将其指向本地模型（Ollama、LM Studio、llama.cpp），以将所有内容保留在您自己的计算机上。数据共享是您在连接后在“隐私和数据”下做出的单独的、默认关闭的选择。</string>
-    <string name="coach_regenerate">再生</string>
+    <string name="coach_regenerate">重新生成</string>
     <string name="coach_retry">重试</string>
     <string name="coach_retry_in">%1$ds 后重试</string>
     <string name="coach_semantic_holds">记忆包含的内容</string>
@@ -311,7 +311,7 @@
     <string name="coach_setup_provider">服务商</string>
     <string name="coach_setup_server_url">服务器 URL</string>
     <string name="coach_share_action">分享</string>
-    <string name="coach_voice_grounded">接地</string>
+    <string name="coach_voice_grounded">沉稳</string>
     <string name="coach_voice_neutral">中性</string>
     <string name="coach_voice_permission_denied">语音输入不可用。请在“设置”中检查麦克风权限。</string>
     <string name="coach_voice_warm">温暖</string>
@@ -522,7 +522,7 @@
     <string name="diet_burn_strap">手环测得</string>
     <string name="diet_burn_title">你的消耗</string>
     <string name="diet_burn_until">在此之前，你的计划使用手环测得的数值。</string>
-    <string name="diet_change_apply">申请</string>
+    <string name="diet_change_apply">应用</string>
     <string name="diet_change_break_now">从今天起休整一周</string>
     <string name="diet_change_form">饮食方式：%1$s</string>
     <string name="diet_change_goal">目标：%1$s</string>
@@ -1385,7 +1385,7 @@
     <string name="forge_as_3days">3天</string>
     <string name="forge_as_active">活跃</string>
     <string name="forge_as_active_sub">正常训练</string>
-    <string name="forge_as_apply">申请</string>
+    <string name="forge_as_apply">应用</string>
     <string name="forge_as_break">休息时</string>
     <string name="forge_as_break_sub">故意不训练</string>
     <string name="forge_as_end">结束</string>
@@ -1832,7 +1832,7 @@
     <string name="forge_db_added">已添加的卡片</string>
     <string name="forge_db_all_green">绿色中的所有内容</string>
     <string name="forge_db_arrange">排列仪表板</string>
-    <string name="forge_db_attention">关注。</string>
+    <string name="forge_db_attention">注意</string>
     <string name="forge_db_blurb">每种风格读取相同的数据。随时可以切换回去。</string>
     <string name="forge_db_cards">你的卡片</string>
     <string name="forge_db_coach">教练</string>
@@ -2208,7 +2208,7 @@
     <string name="forge_et_estimated">估计的</string>
     <string name="forge_et_measured">测量</string>
     <string name="forge_et_partly">部分估算。</string>
-    <string name="forge_et_projected">估算值。</string>
+    <string name="forge_et_projected">估算值</string>
     <string name="forge_et_resting">休息</string>
     <string name="forge_ew_energy">能量</string>
     <string name="forge_ew_nothing">今天还没有记录。</string>
@@ -2647,15 +2647,15 @@
     <string name="forge_goals_plan_rest">休息日：%1$s</string>
     <string name="forge_goals_plan_suggested">建议：%1$s</string>
     <string name="forge_goals_plan_title">到%1$s结束的计划</string>
-    <string name="forge_goals_projected">估算值。</string>
+    <string name="forge_goals_projected">估算值</string>
     <string name="forge_goals_ramp_line">你的长期计划建议本周 %1$s，而不是 %2$s。</string>
     <string name="forge_goals_ramp_stay">保持 %1$s</string>
     <string name="forge_goals_ramp_take">采用 %1$s</string>
     <string name="forge_goals_range">%1$s 至 %2$s</string>
     <string name="forge_goals_resume">继续</string>
     <string name="forge_goals_s_achieved">已达成</string>
-    <string name="forge_goals_s_ahead">前进</string>
-    <string name="forge_goals_s_behind">后面</string>
+    <string name="forge_goals_s_ahead">领先</string>
+    <string name="forge_goals_s_behind">落后</string>
     <string name="forge_goals_s_close">接近进度</string>
     <string name="forge_goals_s_no_data">无数据</string>
     <string name="forge_goals_s_on_track">步入正轨</string>
@@ -3007,12 +3007,12 @@
     <string name="forge_lg_resume">继续</string>
     <string name="forge_lg_save">保存</string>
     <string name="forge_lg_save_completed">保存已完成的组</string>
-    <string name="forge_lg_sets">设置</string>
+    <string name="forge_lg_sets">组数</string>
     <string name="forge_lg_skip">跳过</string>
     <string name="forge_lg_superset_next">与下一个动作组成超级组</string>
     <string name="forge_lg_superset_remove">移除超级组</string>
     <string name="forge_lg_swap">更改</string>
-    <string name="forge_lg_volume">体积</string>
+    <string name="forge_lg_volume">训练量</string>
     <string name="forge_lg_workout_notes">锻炼笔记</string>
     <string name="forge_library_add">添加</string>
     <string name="forge_library_add_workout">添加到训练</string>
@@ -3052,7 +3052,7 @@
     <string name="forge_library_eq_machine">器械</string>
     <string name="forge_library_eq_medicine_ball">药球</string>
     <string name="forge_library_eq_pull_up_bar">引体向上杆</string>
-    <string name="forge_library_eq_rings">吊环</string>
+    <string name="forge_library_eq_rings">圆环</string>
     <string name="forge_library_eq_rope">战绳</string>
     <string name="forge_library_eq_sled">雪橇</string>
     <string name="forge_library_eq_smith_machine">史密斯机</string>
@@ -3479,7 +3479,7 @@
     <string name="forge_mt_sleep">睡眠</string>
     <string name="forge_mt_status">状态</string>
     <string name="forge_mt_steps">步数</string>
-    <string name="forge_mt_streak">连续训练</string>
+    <string name="forge_mt_streak">连续天数</string>
     <string name="forge_mt_training">训练</string>
     <string name="forge_mt_weekly_goal">每周目标</string>
     <string name="forge_mt_weight">体重</string>
@@ -3571,7 +3571,7 @@
     <string name="forge_plan_lean">侧重</string>
     <string name="forge_plan_lean_balanced">平衡</string>
     <string name="forge_plan_lean_lower">下半身</string>
-    <string name="forge_plan_lean_size">训练量</string>
+    <string name="forge_plan_lean_size">增肌</string>
     <string name="forge_plan_lean_strength">力量</string>
     <string name="forge_plan_lean_upper">上半身</string>
     <string name="forge_plan_let_rest">让此计划休眠</string>
@@ -3705,7 +3705,7 @@
     <string name="forge_report_exercise_progress">锻炼进度</string>
     <string name="forge_report_failure">做到力竭</string>
     <string name="forge_report_feedback_method">每块肌肉的估计负荷仍然与您平常训练中留下的负荷相比。褪色的速度是假设的，而不是测量的——你的答案才是正确的。</string>
-    <string name="forge_report_fresh">新鲜的</string>
+    <string name="forge_report_fresh">状态好</string>
     <string name="forge_report_full_body">全身</string>
     <string name="forge_report_heart_cost">心脏成本</string>
     <string name="forge_report_heart_cost_method">心脏成本是每公里消耗的心跳次数 — 平均心率 × 分钟，以公里为单位。当相同的距离花费你的心脏更少时，它就会下降，并且它也会随着炎热、山丘、风和睡眠而移动，所以在几周内阅读方向，而不是两个疗程相互对抗。</string>
@@ -3743,7 +3743,7 @@
     <string name="forge_report_save">保存</string>
     <string name="forge_report_save_failed">无法保存力量训练详情，请重试。</string>
     <string name="forge_report_secondary_muscles">辅助肌肉</string>
-    <string name="forge_report_sessions">会话</string>
+    <string name="forge_report_sessions">训练</string>
     <string name="forge_report_short">短</string>
     <string name="forge_report_shoulders">肩膀</string>
     <string name="forge_report_source">来源</string>
@@ -3753,13 +3753,13 @@
     <string name="forge_report_this_week">本周</string>
     <string name="forge_report_time_in_zone">区间时间</string>
     <string name="forge_report_tired">疲劳的</string>
-    <string name="forge_report_volume">体积</string>
+    <string name="forge_report_volume">训练量</string>
     <string name="forge_report_warmup">热身</string>
     <string name="forge_report_week">周</string>
     <string name="forge_report_week_spent">这一周是如何度过的</string>
     <string name="forge_report_work_set">正式组</string>
     <string name="forge_report_working_sets">工作集</string>
-    <string name="forge_report_wrecked">失事</string>
+    <string name="forge_report_wrecked">精疲力尽</string>
     <string name="forge_report_zone_coverage">本周 %1$d/%2$d 次训练有测量数据；其余的心率记录不够完整。</string>
     <string name="forge_rest">Sleep</string>
     <string name="forge_rest_channel">休息计时器</string>
@@ -3995,7 +3995,7 @@
     <string name="forge_sg_step_goal">每日步数目标</string>
     <string name="forge_sg_step_goal_note">Momentum 会在一天中向此目标倒数。未设置时，会将今天与你最近的常态比较。</string>
     <string name="forge_sg_steps">%1$d 步</string>
-    <string name="forge_sg_streak">连续训练</string>
+    <string name="forge_sg_streak">连续天数</string>
     <string name="forge_sg_streak_n">%1$d连续几天</string>
     <string name="forge_sg_streak_one">连续 1 天</string>
     <string name="forge_sh_asleep_days">睡眠，%1$s</string>
@@ -4123,7 +4123,7 @@
     <string name="forge_so_today">今天</string>
     <string name="forge_so_tomorrow">明天</string>
     <string name="forge_so_tonnes_week">每周举起的吨数</string>
-    <string name="forge_so_volume">体积</string>
+    <string name="forge_so_volume">训练量</string>
     <string name="forge_so_volume_spoken">每周训练量</string>
     <string name="forge_source_cached">缓存</string>
     <string name="forge_source_nutrition">营养</string>
@@ -5029,7 +5029,7 @@
     <string name="fsp1_vo2_back_to_auto">恢复自动</string>
     <string name="fsp1_vo2_entered">输入于 %1$s</string>
     <string name="fsp1_vo2_hint">此数值由一个未在 BMI 40 以上验证过的公式估算，可能明显高于你的真实数值。实际测量更准确：佩戴 Apple Watch 在户外步行，或在此输入实验室测得的数值。</string>
-    <string name="fsp1_vo2_unit">L/kg/min</string>
+    <string name="fsp1_vo2_unit">毫升/千克/分</string>
     <string name="fsp1_vo2max">最大摄氧量</string>
     <string name="fsp1_weight_step">重量步进</string>
     <string name="fsp1_weight_step_note">用于哑铃、器械和拉索的 − 和 + 按钮。杠铃动作按配重计算器中保存的两片最小杠铃片递增。你也可以直接输入任意重量。</string>
@@ -5182,7 +5182,7 @@
     <string name="fsp5_repair_reset_done_title">Recovery 基线重新校准中</string>
     <string name="fsp5_repair_reset_note">从今晚起重新建立Recovery和 HRV 基线，大约需要 4 晚。如果第一周状态不佳（例如生病时佩戴）导致基线偏差，可使用此功能。你的历史会保留。</string>
     <string name="fsp5_repair_saving">保存分数……</string>
-    <string name="fsp5_repair_saving_reused">保存分数——重新生成%1$d页:1%2$d天数</string>
+    <string name="fsp5_repair_saving_reused">正在保存评分：已重新计算 %1$d / %2$d 天</string>
     <string name="fsp5_repair_seconds">%1$d 秒</string>
     <string name="fsp5_repair_title">如果分数看起来不对</string>
     <string name="fsp5_storage_already_clean">已经是干净的。</string>
@@ -5260,7 +5260,7 @@
     <string name="fsw2_lim_recovery">Recovery &amp; strain</string>
     <string name="fsw2_lim_sleep">睡眠分期</string>
     <string name="fsw2_lim_spo2">血氧（SpO₂）</string>
-    <string name="fsw2_lim_stress">Stress (on-device)</string>
+    <string name="fsw2_lim_stress">压力（设备端）</string>
     <string name="fsw2_lim_title">Forge 读取的内容</string>
     <string name="fsw2_lim_workouts">训练检测</string>
     <string name="fsw2_lim_yes">是</string>
@@ -5720,7 +5720,7 @@
     <string name="jb_what_to_record">记录什么</string>
     <string name="jb_what_weighs_on_you">让你沉重的</string>
     <string name="jb_what_went_together">哪些情况同时出现</string>
-    <string name="jb_when">当</string>
+    <string name="jb_when">时间</string>
     <string name="jb_which_stays">保留哪一个？</string>
     <string name="jb_with_time">带时间</string>
     <string name="jb_wordings_lead">每个来自导入或旧日记的问题，以及其回答所计入的项目。解除一个即可重新归类。</string>
@@ -5792,6 +5792,7 @@
     <string name="l10n_app_changelog_independent_and_experimental_f9b65317">独立，且属实验性</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">为你规划的训练</string>
     <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">WHOOP 4.0 是受支持的路线</string>
+    <string name="l10n_app_changelog_your_day_your_look_586f413f">你的一天，你的风格</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">你的分数会在几个晚上里逐渐建立</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple 健康</string>
     <string name="l10n_apple_health_screen_latest_reading">最新读数</string>
@@ -6168,7 +6169,7 @@
     <string name="l10n_insights_screen_rest_baseline_b3ac52a5">Sleep 基线</string>
     <string name="l10n_insights_screen_rhr_04edf9b3">静息心率(RHR)</string>
     <string name="l10n_insights_screen_run_a_clean_personal_test_4da69781">运行一次干净的个人测试</string>
-    <string name="l10n_insights_screen_sessions_e11e37a9">会话</string>
+    <string name="l10n_insights_screen_sessions_e11e37a9">训练</string>
     <string name="l10n_insights_screen_skip_3da47453">跳过</string>
     <string name="l10n_insights_screen_skip_today_ed6a16a5">跳过今天</string>
     <string name="l10n_insights_screen_snapshot_dayselapsed_of_snapshot_durationdays_days_9a611f12">%1$s / %2$s 天</string>
@@ -6257,7 +6258,7 @@
     <string name="l10n_live_screen_ring_not_connected_c2418ea8">戒指未连接。</string>
     <string name="l10n_live_screen_rmssd_e240fd3c">HRV</string>
     <string name="l10n_live_screen_rmssd_roundtoint_ms_9e6c0887">%1$s 毫秒</string>
-    <string name="l10n_live_screen_session_f7f1997c">会话</string>
+    <string name="l10n_live_screen_session_f7f1997c">训练</string>
     <string name="l10n_live_screen_signal_trust_4a91fe00">信号信任度</string>
     <string name="l10n_live_screen_start_a_live_stream_419bf5aa">开始一个实时流</string>
     <string name="l10n_live_screen_start_workout_d0f3f2cd">开始锻炼</string>
@@ -7010,7 +7011,7 @@
     <string name="onboarding_importing">导入中…</string>
     <string name="onboarding_live_hr_body">连接 WHOOP、胸带或健身器材，实时看到每一次心跳。没有手环？手表也可以。你在 WHOOP、Apple 健康、Oura、Fitbit 或 Garmin 的历史数据也会一并带来。</string>
     <string name="onboarding_male">男性</string>
-    <string name="onboarding_metric">指标</string>
+    <string name="onboarding_metric">公制</string>
     <string name="onboarding_notifications_alerts">Strain 提醒和智能闹钟以同样的方式轻叩你的手腕。</string>
     <string name="onboarding_notifications_buzz_title">一次震动，而非横幅</string>
     <string name="onboarding_notifications_pick_apps">在设置 → 通知中选择哪些应用可以送达你的手腕。</string>
@@ -7279,7 +7280,7 @@
     <string name="steps_max">最大值</string>
     <string name="steps_mean_value">有记录日平均 %1$s 步</string>
     <string name="steps_no_data">步数图表，无数据</string>
-    <string name="steps_readings">读数。</string>
+    <string name="steps_readings">读数</string>
     <string name="steps_unit">步</string>
     <string name="steps_value">%1$s 步</string>
     <string name="steps_week_of">%1$s 当周</string>
@@ -7923,7 +7924,7 @@
     <string name="wt_change">变化</string>
     <string name="wt_chart_legend">点：体重秤的读数。线：趋势。</string>
     <string name="wt_col_day">天</string>
-    <string name="wt_col_scale">读数</string>
+    <string name="wt_col_scale">体重秤</string>
     <string name="wt_col_trend">趋势</string>
     <string name="wt_col_week">周</string>
     <string name="wt_current_over">当前速度的时长</string>

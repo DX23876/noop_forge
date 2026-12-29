@@ -35,7 +35,7 @@ struct ForgeDayLogSheet: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .background(ForgeColor.canvas.ignoresSafeArea())
-            .navigationTitle(Text("Log"))
+            .navigationTitle(Text("Add entry"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }

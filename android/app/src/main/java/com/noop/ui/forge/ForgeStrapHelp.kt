@@ -174,7 +174,7 @@ private fun HelpStepRow(viewModel: AppViewModel, page: StrapHelpWords, step: Str
                         onToggle: () -> Unit, onTick: () -> Unit) {
     val next = step.step == page.next
     val state = StudioText.t(if (step.done) "Done" else "Not done yet")
-    val opened = StudioText.t(if (isOpen) "Open" else "Closed")
+    val opened = StudioText.t(if (isOpen) "Expanded" else "Closed")
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         // What the app sees for itself cannot be ticked by hand.
         Box(Modifier.size(48.dp)

@@ -153,7 +153,7 @@
     <string name="breath_proto_presence_regular_title">Presence · Regular</string>
     <string name="breath_proto_qigong_edu">Ritmo suave estilo Qi Gong: inhala ~4,5 s, retención corta opcional, exhala ~4,5 s, retención corta opcional. Foco suave en el vientre; sin forzar.</string>
     <string name="breath_proto_qigong_session_hint">Lo tradicional son 15–30 minutos; empieza más corto.</string>
-    <string name="breath_proto_qigong_subtitle">Lento in · retenções suaves · lento out</string>
+    <string name="breath_proto_qigong_subtitle">Entrada lenta · retenciones suaves · salida lenta</string>
     <string name="breath_proto_qigong_title">Respiración Qi Gong</string>
     <string name="breath_proto_relax_4_6_edu">Un ritmo calmante simple: inhala 4 segundos, exhala 6. La exhalación más larga suele favorecer una sensación de descanso y digestión. Úsalo cuando quieras bajar marchas sin retenções.</string>
     <string name="breath_proto_relax_4_6_subtitle">Exhalación larga · baja el ritmo hacia el descanso</string>
@@ -403,7 +403,7 @@
     <string name="cx_syncing">Sincronizando…</string>
     <string name="cx_view_the_full_plan">Ver el plan completo</string>
     <string name="cx_vital_signs">Signos vitales</string>
-    <string name="cx_whoop_merge_action">fusionar</string>
+    <string name="cx_whoop_merge_action">Fusionar</string>
     <string name="cx_whoop_merge_backup_failed">Forge no pudo guardar antes una copia de seguridad, así que no se combinó nada. Libera espacio e inténtalo de nuevo.</string>
     <string name="cx_whoop_merge_body">Si son pulseras que has ido sustituyendo, combínalas en una sola entrada WHOOP. Se conservan todas las lecturas y tu pulsera activa sigue conectada. Mantenlas separadas si pertenecen a personas distintas.</string>
     <string name="cx_whoop_merge_confirm_keeper">%1$s sigue conectado. Las lecturas de las demás entradas WHOOP se trasladan a él.</string>
@@ -913,7 +913,7 @@
     <string name="food_branded">Productos de marca</string>
     <string name="food_branded_hint">Elige la búsqueda online o una descarga para tu país. Mientras tanto, Forge busca sin conexión en la base alemana de nutrientes y en tus propios alimentos.</string>
     <string name="food_build_meal">Crear una comida</string>
-    <string name="food_burned">Quema</string>
+    <string name="food_burned">Quemadas</string>
     <string name="food_burned_so_far">Quemado hasta ahora</string>
     <string name="food_by_time">Por hora</string>
     <string name="food_calories">Calorías</string>
@@ -1526,7 +1526,7 @@
     <string name="forge_cb_cal">CALIBRANDO</string>
     <string name="forge_cb_cooler">Más fría que tu línea base</string>
     <string name="forge_cb_done">Listo</string>
-    <string name="forge_cb_est">Ningún borrador pendiente</string>
+    <string name="forge_cb_est">EST.</string>
     <string name="forge_cb_how">Cómo se calcula la Recovery</string>
     <string name="forge_cb_how_sub">El método detrás de la puntuación, no los valores de hoy.</string>
     <string name="forge_cb_none">Aún no hay desglose de Recovery</string>
@@ -1640,7 +1640,7 @@
     <string name="forge_cp_feel">¿Qué tal te has sentido?</string>
     <string name="forge_cp_how_hard">Qué intensidad</string>
     <string name="forge_cp_instead">En vez de %1$s</string>
-    <string name="forge_cp_move">Moverse</string>
+    <string name="forge_cp_move">Mover</string>
     <string name="forge_cp_not_this">Esta no</string>
     <string name="forge_cp_remove_time">Quitar hora</string>
     <string name="forge_cp_set">Definir</string>
@@ -2123,7 +2123,7 @@
     <string name="forge_en_balance">Balance</string>
     <string name="forge_en_balance_so_far">Balance hasta ahora</string>
     <string name="forge_en_basal">Gasto basal</string>
-    <string name="forge_en_burned">Quema</string>
+    <string name="forge_en_burned">Quemadas</string>
     <string name="forge_en_burned_so_far">Quemado hasta ahora</string>
     <string name="forge_en_choose_date">Elegir fecha</string>
     <string name="forge_en_deficit">Déficit</string>
@@ -2231,7 +2231,7 @@
     <string name="forge_ew_energy">Energía</string>
     <string name="forge_ew_nothing">Aún no hay nada registrado hoy.</string>
     <string name="forge_ex_active">Activo</string>
-    <string name="forge_ex_burned">Quema</string>
+    <string name="forge_ex_burned">Quemadas</string>
     <string name="forge_ex_eaten">Comido</string>
     <string name="forge_ex_energy_text">Gastado es lo que tu cuerpo usa en reposo, lo que añaden estar sentado, de pie y la digestión, y lo que añade la actividad. Comido es lo que registraste. El balance se lee mejor en una semana, no en un solo día.</string>
     <string name="forge_ex_energy_title">Quemado e ingerido</string>
@@ -2684,8 +2684,8 @@
     <string name="forge_goals_range">del %1$s al %2$s</string>
     <string name="forge_goals_resume">Reanudar</string>
     <string name="forge_goals_s_achieved">Logrado</string>
-    <string name="forge_goals_s_ahead">Adelante</string>
-    <string name="forge_goals_s_behind">detrás</string>
+    <string name="forge_goals_s_ahead">Por delante</string>
+    <string name="forge_goals_s_behind">Por detrás</string>
     <string name="forge_goals_s_close">Casi en ritmo</string>
     <string name="forge_goals_s_no_data">Sin datos</string>
     <string name="forge_goals_s_on_track">En camino</string>
@@ -3090,7 +3090,7 @@
     <string name="forge_library_eq_machine">Máquina</string>
     <string name="forge_library_eq_medicine_ball">Balón medicinal</string>
     <string name="forge_library_eq_pull_up_bar">Barra de dominadas</string>
-    <string name="forge_library_eq_rings">Anillas</string>
+    <string name="forge_library_eq_rings">Anillos</string>
     <string name="forge_library_eq_rope">Cuerda de batalla</string>
     <string name="forge_library_eq_sled">Trineo</string>
     <string name="forge_library_eq_smith_machine">Máquina Smith</string>
@@ -3615,7 +3615,7 @@
     <string name="forge_plan_lean">Énfasis</string>
     <string name="forge_plan_lean_balanced">Equilibrado</string>
     <string name="forge_plan_lean_lower">Tren inferior</string>
-    <string name="forge_plan_lean_size">Volumen</string>
+    <string name="forge_plan_lean_size">Hipertrofia</string>
     <string name="forge_plan_lean_strength">Fuerza</string>
     <string name="forge_plan_lean_upper">Tren superior</string>
     <string name="forge_plan_let_rest">Dejar descansar este plan</string>
@@ -5802,7 +5802,7 @@
     <string name="jb_what_to_record">Qué registrar</string>
     <string name="jb_what_weighs_on_you">Lo que te pesa</string>
     <string name="jb_what_went_together">Qué coincidió</string>
-    <string name="jb_when">cuando</string>
+    <string name="jb_when">Cuándo</string>
     <string name="jb_which_stays">¿Cuál se queda?</string>
     <string name="jb_with_time">Con hora</string>
     <string name="jb_wordings_lead">Cada pregunta de una importación o del diario anterior y la entrada para la que cuentan sus respuestas. Libera una para ordenarla de nuevo.</string>
@@ -5874,6 +5874,7 @@
     <string name="l10n_app_changelog_independent_and_experimental_f9b65317">Independiente y experimental</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Entrenamiento, planificado para ti</string>
     <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">WHOOP 4.0 es la vía compatible</string>
+    <string name="l10n_app_changelog_your_day_your_look_586f413f">Tu día, tu estilo</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">Tus puntuaciones se construyen en unas pocas noches</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Health</string>
     <string name="l10n_apple_health_screen_latest_reading">Última lectura</string>
@@ -6796,7 +6797,7 @@
         <item quantity="many">%1$d entrenamientos</item>
         <item quantity="other">%1$d entrenamientos</item>
     </plurals>
-    <string name="l10n_workouts_screen_merge_ea8f0d02">fusionar</string>
+    <string name="l10n_workouts_screen_merge_ea8f0d02">Fusionar</string>
     <string name="l10n_workouts_screen_most_active_cf01766b">Más activo</string>
     <string name="l10n_workouts_screen_name_the_merged_session_031b0d8b">Nombra la sesión fusionada</string>
     <string name="l10n_workouts_screen_no_workouts_yet_85a92042">Aún no hay entrenamientos</string>
@@ -7094,7 +7095,7 @@
     <string name="onboarding_importing">Importando…</string>
     <string name="onboarding_live_hr_body">Conecta un WHOOP, una banda de pecho o una máquina de gimnasio y ve cada latido en el momento. ¿Sin correa? Un reloj también sirve. Tu historial de WHOOP, Apple Health, Oura, Fitbit o Garmin viene contigo.</string>
     <string name="onboarding_male">Hombre</string>
-    <string name="onboarding_metric">Métrica</string>
+    <string name="onboarding_metric">Métrico</string>
     <string name="onboarding_notifications_alerts">Los avisos de Strain y tu alarma inteligente tocan tu muñeca de la misma manera.</string>
     <string name="onboarding_notifications_buzz_title">Una vibración, no un banner</string>
     <string name="onboarding_notifications_pick_apps">Elige qué apps llegan a tu muñeca en Ajustes → Notificaciones.</string>
@@ -7597,7 +7598,7 @@
     <string name="tl_light">Claro</string>
     <string name="tl_light_or_dark">Claro u oscuro</string>
     <string name="tl_main_text">Texto principal</string>
-    <string name="tl_merge">fusionar</string>
+    <string name="tl_merge">Fusionar</string>
     <string name="tl_missing_letters">Faltan letras para %1$s</string>
     <string name="tl_more_fonts">Más fuentes</string>
     <string name="tl_more_fonts_note">Estas páginas se abren en tu navegador. Descarga allí un archivo .ttf u .otf y luego impórtalo aquí.</string>

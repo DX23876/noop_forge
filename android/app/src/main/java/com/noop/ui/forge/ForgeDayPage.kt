@@ -374,7 +374,7 @@ private fun ForgeDayRows(page: CoreDayPage.Page, hidden: Set<String>, onEntry: (
                         Spacer(Modifier.width(timeWidth + LINE_WIDTH))
                         if (row.id in hints) {
                             Icon(Icons.Rounded.Add, contentDescription = null, tint = Forge.sceneInk.secondary, modifier = Modifier.size(16.dp))
-                            val words = if (row.ahead) StudioText.t("Plan training") else StudioText.t("Log")
+                            val words = if (row.ahead) StudioText.t("Plan training") else StudioText.t("Add entry")
                             Text(words, Modifier.padding(start = 6.dp).clearAndSetSemantics {},
                                  style = Forge.type.footnote, color = Forge.sceneInk.secondary)
                         }
@@ -457,7 +457,7 @@ private fun ForgeDayLogSheet(viewModel: AppViewModel, start: Long, onDone: () ->
     var at by remember { mutableStateOf(start) }
     val units = UnitPrefs.system(context)
     val cup = CoreWater.quick(units).cupMl
-    PrivateSheet(StudioText.t("Log"), onDismiss = onDone, act = null, leave = StudioText.t("Done")) {
+    PrivateSheet(StudioText.t("Add entry"), onDismiss = onDone, act = null, leave = StudioText.t("Done")) {
         PrivateMoment(StudioText.t("Time"), at) { at = it }
         ForgeQuickLineField(viewModel, coachOn = false, at = at, shortcuts = listOf(
             QuickLineShortcut("${StudioText.t("Water")} · ${CoreWater.drink(cup.toDouble(), units).let { "${it.value} ${it.unit}" }}", "$cup ml water"),

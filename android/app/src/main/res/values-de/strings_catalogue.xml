@@ -313,7 +313,7 @@
     <string name="coach_setup_provider">Anbieter</string>
     <string name="coach_setup_server_url">Server-URL</string>
     <string name="coach_share_action">Teilen</string>
-    <string name="coach_voice_grounded">Geerdet</string>
+    <string name="coach_voice_grounded">Bodenständig</string>
     <string name="coach_voice_neutral">Neutral</string>
     <string name="coach_voice_permission_denied">Spracheingabe nicht verfügbar. Prüfe die Mikrofonberechtigung in den Einstellungen.</string>
     <string name="coach_voice_warm">Warm</string>
@@ -1631,7 +1631,7 @@
     <string name="forge_cp_feel">Wie hat es sich angefühlt?</string>
     <string name="forge_cp_how_hard">Wie hart</string>
     <string name="forge_cp_instead">Statt %1$s</string>
-    <string name="forge_cp_move">Bewegen</string>
+    <string name="forge_cp_move">Verschieben</string>
     <string name="forge_cp_not_this">Nicht diese</string>
     <string name="forge_cp_remove_time">Zeit entfernen</string>
     <string name="forge_cp_set">Festlegen</string>
@@ -1841,7 +1841,7 @@
     <string name="forge_db_added">Hinzugefügte Karten</string>
     <string name="forge_db_all_green">Alles im grünen Bereich</string>
     <string name="forge_db_arrange">Dashboard anordnen</string>
-    <string name="forge_db_attention">Aufmerksamkeit</string>
+    <string name="forge_db_attention">Achtung</string>
     <string name="forge_db_blurb">Jeder Stil zeigt dieselben Daten. Du kannst jederzeit zurückwechseln.</string>
     <string name="forge_db_cards">Deine Karten</string>
     <string name="forge_db_coach">Coach</string>
@@ -2670,7 +2670,7 @@
     <string name="forge_goals_resume">Fortsetzen</string>
     <string name="forge_goals_s_achieved">Erreicht</string>
     <string name="forge_goals_s_ahead">Voraus</string>
-    <string name="forge_goals_s_behind">Dahinter</string>
+    <string name="forge_goals_s_behind">Im Rückstand</string>
     <string name="forge_goals_s_close">Knapp dran</string>
     <string name="forge_goals_s_no_data">Keine Daten</string>
     <string name="forge_goals_s_on_track">Auf Kurs</string>
@@ -3005,7 +3005,7 @@
     <string name="forge_lg_discard_q">Dieses Workout verwerfen?</string>
     <string name="forge_lg_duration">Dauer</string>
     <string name="forge_lg_exercise_options">Übungsoptionen</string>
-    <string name="forge_lg_finish">Fertigstellen</string>
+    <string name="forge_lg_finish">Beenden</string>
     <string name="forge_lg_incomplete_msg">Einige Sätze sind unvollständig. Es werden nur abgeschlossene Sätze gespeichert.</string>
     <string name="forge_lg_incomplete_q">Unvollständige Sätze</string>
     <string name="forge_lg_joint_hurts">Das Gelenk tut weh</string>
@@ -3121,7 +3121,7 @@
     <string name="forge_library_no_match">Keine passenden Übungen</string>
     <string name="forge_library_noop_source">In der Offline-Startbibliothek enthalten.</string>
     <string name="forge_library_ok">OK</string>
-    <string name="forge_library_open">Offen</string>
+    <string name="forge_library_open">Öffnen</string>
     <string name="forge_library_provider_source">Anbieterinhalte werden nur gemäß den geltenden Rechten des Anbieters angezeigt.</string>
     <string name="forge_library_region">Körperregion</string>
     <string name="forge_library_region_arms">Arme</string>
@@ -3584,7 +3584,7 @@
     <string name="forge_plan_finding_over_time">%1$s kommt auf etwa %2$d Minuten, mehr als die %3$d, die du wolltest.</string>
     <string name="forge_plan_finding_untrained">Nichts für %1$s in dieser Woche.</string>
     <string name="forge_plan_follow">Diesem Plan folgen</string>
-    <string name="forge_plan_following">Folgt</string>
+    <string name="forge_plan_following">Läuft</string>
     <string name="forge_plan_kind">Art</string>
     <string name="forge_plan_kind_conditioning">Kondition</string>
     <string name="forge_plan_kind_mobility">Mobilität</string>
@@ -3593,7 +3593,7 @@
     <string name="forge_plan_lean">Schwerpunkt</string>
     <string name="forge_plan_lean_balanced">Ausgeglichen</string>
     <string name="forge_plan_lean_lower">Unterkörper</string>
-    <string name="forge_plan_lean_size">Umfang</string>
+    <string name="forge_plan_lean_size">Muskelaufbau</string>
     <string name="forge_plan_lean_strength">Kraft</string>
     <string name="forge_plan_lean_upper">Oberkörper</string>
     <string name="forge_plan_let_rest">Diesen Plan ruhen lassen</string>
@@ -4788,7 +4788,7 @@
     <string name="forge_training_delete_routine">Routine löschen</string>
     <string name="forge_training_discard">Workout verwerfen</string>
     <string name="forge_training_exercises_count">%1$d Übungen</string>
-    <string name="forge_training_finish">Fertigstellen</string>
+    <string name="forge_training_finish">Beenden</string>
     <string name="forge_training_finish_empty">Schließe mindestens einen Satz ab, bevor du das Training beendest.</string>
     <string name="forge_training_kg">kg</string>
     <string name="forge_training_new_routine">Neue Routine</string>
@@ -5833,6 +5833,7 @@
     <string name="l10n_app_changelog_independent_and_experimental_f9b65317">Unabhängig und noch im Werden</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Training, für dich geplant</string>
     <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">Mit WHOOP 4.0 läuft alles</string>
+    <string name="l10n_app_changelog_your_day_your_look_586f413f">Dein Tag, dein Look</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">Deine Werte werden mit jeder Nacht genauer</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Health</string>
     <string name="l10n_apple_health_screen_latest_reading">Aktuellster Messwert</string>
@@ -5926,7 +5927,7 @@
     <string name="l10n_breathe_screen_session_15_min_e7f8a9b0">15 Min</string>
     <string name="l10n_breathe_screen_session_5_min_c9d0e1f2">5 Min.</string>
     <string name="l10n_breathe_screen_session_length_a1b2c3d4">Sitzungsdauer</string>
-    <string name="l10n_breathe_screen_session_open_e5f6a7b8">Offen</string>
+    <string name="l10n_breathe_screen_session_open_e5f6a7b8">Öffnen</string>
     <string name="l10n_breathe_screen_settling">Pendelt sich ein</string>
     <string name="l10n_breathe_screen_sit_still_and_breathe_with_the_b7c53c40">Sitz still und atme mit dem Vibrieren. Du kannst jederzeit stoppen; ein gestoppter Durchlauf fixiert kein Tempo.</string>
     <string name="l10n_breathe_screen_soft_tone_on_each_phase_honours_2a02c284">Sanfter Ton bei jeder Phase · respektiert den Lautlos-Modus</string>
@@ -6705,7 +6706,7 @@
     <string name="l10n_workout_start_cancel_77dfd213">Abbrechen</string>
     <string name="l10n_workout_start_end_a2bb9d34">Beenden</string>
     <string name="l10n_workout_start_gps_124667d8">· GPS</string>
-    <string name="l10n_workout_start_open_cf9b7706">Offen</string>
+    <string name="l10n_workout_start_open_cf9b7706">Öffnen</string>
     <string name="l10n_workout_start_search_sport_004b7928">Sportart suchen</string>
     <string name="l10n_workout_start_start_a_workout_32caf94d">Workout starten</string>
     <string name="l10n_workout_start_start_selected_name_10603889">%1$s starten</string>

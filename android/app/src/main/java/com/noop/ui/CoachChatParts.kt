@@ -495,7 +495,7 @@ internal fun coachCameraFile(context: Context): File =
 /** "One figure was not found in what the coach was given.", and on a tap which one and why it stands out (iOS `CoachFigureNote`). */
 @Composable
 internal fun CoachFigureNote(figures: ChatMsg.Figures, open: Boolean, modifier: Modifier = Modifier, onToggle: () -> Unit) {
-    val state = StudioText.t(if (open) "Open" else "Closed")
+    val state = StudioText.t(if (open) "Expanded" else "Closed")
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             Modifier.clickable(role = Role.Button, onClick = onToggle)

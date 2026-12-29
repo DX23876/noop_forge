@@ -128,7 +128,7 @@ struct ForgeHelpRow: View {
             if let onToggle {
                 Button(action: onToggle) { question }
                     .buttonStyle(.plain)
-                    .accessibilityValue(Text(isOpen ? String(localized: "Open") : String(localized: "Closed")))
+                    .accessibilityValue(Text(isOpen ? String(localized: "Expanded") : String(localized: "Closed")))
             } else {
                 question
             }

@@ -7,6 +7,10 @@
     "core: a package file whose English text is not UI copy (prompt, developer, data, table)."
   ],
   "echo": [
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "EST.", "lang": ["es"], "kind": "cognate", "reason": "short for estimación, the same letters"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "FW %@", "lang": ["pl"], "kind": "term", "reason": "firmware is FW in Polish too"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Sauna", "lang": ["es", "fr", "it", "pl", "pt-PT"], "kind": "cognate", "reason": "the same word in these languages"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Normal", "lang": ["pt-PT"], "kind": "cognate", "reason": "same word in Portuguese"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Microphone", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Privacy", "lang": ["it"], "kind": "cognate", "reason": "same word in Italian"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Text", "lang": ["de"], "kind": "cognate", "reason": "Text is the German word"},
@@ -451,7 +455,6 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "FW %@", "lang": ["es"], "kind": "cognate", "reason": "same in es"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "FW %@", "lang": ["fr"], "kind": "unit", "reason": "abbreviation/label"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "FW %@", "lang": ["it"], "kind": "cognate", "reason": "same in Italian"},
-    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Fallback", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Fatigue", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Feb", "lang": ["es"], "kind": "cognate", "reason": "month abbreviation same in es"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Feb", "lang": ["it"], "kind": "cognate", "reason": "same in Italian"},
@@ -619,7 +622,6 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Provisional", "lang": ["es"], "kind": "cognate", "reason": "same in es"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Pull", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Push", "lang": ["de"], "kind": "cognate", "reason": "same in German"},
-    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Push", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Quadriceps", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Question", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "RECOVERY", "lang": ["es"], "kind": "cognate", "reason": "same in es"},

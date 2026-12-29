@@ -165,7 +165,7 @@ struct StrapHelpContent: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint(isOpen ? Text("Open") : Text("Closed"))
+                .accessibilityHint(isOpen ? Text("Expanded") : Text("Closed"))
                 if isOpen {
                     Text(verbatim: step.detail).font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)

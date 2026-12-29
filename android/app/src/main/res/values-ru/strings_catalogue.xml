@@ -290,7 +290,7 @@
     <string name="coach_page_training_2">Что мне тренировать дальше?</string>
     <string name="coach_paste_key">Вставьте API-ключ %1$s</string>
     <string name="coach_privacy_local">Coach обращается только к заданному вами URL-адресу сервера. Укажите локальную модель (Ollama, LM Studio, llama.cpp), чтобы сохранить все на своей машине. Совместное использование данных – это отдельный выбор, который по умолчанию отключен и который вы делаете после подключения в разделе \"Конфиденциальность и данные\".</string>
-    <string name="coach_regenerate">Регенерировать</string>
+    <string name="coach_regenerate">Создать заново</string>
     <string name="coach_retry">Повторить попытку</string>
     <string name="coach_retry_in">Повторить попытку через %1$d с.</string>
     <string name="coach_semantic_holds">Что содержит память</string>
@@ -317,7 +317,7 @@
     <string name="coach_setup_provider">Провайдер</string>
     <string name="coach_setup_server_url">URL сервера</string>
     <string name="coach_share_action">Поделиться</string>
-    <string name="coach_voice_grounded">Заземленный</string>
+    <string name="coach_voice_grounded">Спокойный</string>
     <string name="coach_voice_neutral">Нейтрально</string>
     <string name="coach_voice_permission_denied">Голосовой ввод недоступен. Проверьте разрешение микрофона в Настройках.</string>
     <string name="coach_voice_warm">Теплый</string>
@@ -716,7 +716,7 @@
     <string name="diet_train_why">В тренировочные дни тратится больше энергии. Forge даёт больше углеводов там, где они нужны телу.</string>
     <string name="diet_train_without">Для недель без плана тренировок:</string>
     <string name="diet_under_burn">Ниже расхода</string>
-    <string name="diet_undo">отменить.</string>
+    <string name="diet_undo">Отменить</string>
     <string name="diet_usual_burn">Обычный расход</string>
     <string name="diet_week_lower_q">Вес менялся медленнее плана. Снизить цель на %1$s ккал?</string>
     <string name="diet_week_lowered">Вес менялся медленнее плана, поэтому с сегодняшнего дня цель на %1$s ккал ниже.</string>
@@ -912,14 +912,14 @@
     <string name="food_block_share_label">Записать еду из текста</string>
     <string name="food_block_skip">Записывать надёжные блоки без просмотра</string>
     <string name="food_block_skip_hint">Сразу записывается только текст с одним блоком, все строки которого зелёные.</string>
-    <string name="food_block_status_check">Проверка</string>
+    <string name="food_block_status_check">Проверить</string>
     <string name="food_block_status_sure">Надёжно</string>
     <string name="food_block_status_unresolved">Не найдено</string>
     <string name="food_block_use">Использовать</string>
     <string name="food_branded">Брендовые продукты</string>
     <string name="food_branded_hint">Выбери онлайн-поиск или загрузку для своей страны. До тех пор Forge ищет офлайн в немецкой базе нутриентов и в твоих продуктах.</string>
     <string name="food_build_meal">Собрать приём пищи</string>
-    <string name="food_burned">Высвобожденная энергия</string>
+    <string name="food_burned">Сожжено</string>
     <string name="food_burned_so_far">Сожжено на данный момент</string>
     <string name="food_by_time">По времени</string>
     <string name="food_calories">Калории</string>
@@ -1413,9 +1413,9 @@
     <string name="forge_as_holds_today">На сегодня</string>
     <string name="forge_as_holds_until">До %1$s</string>
     <string name="forge_as_holds_until_changed">Пока не измените</string>
-    <string name="forge_as_injured">Раненый</string>
+    <string name="forge_as_injured">Травма</string>
     <string name="forge_as_injured_sub">Нет предложений по обучению</string>
-    <string name="forge_as_sick">Больной</string>
+    <string name="forge_as_sick">Болен</string>
     <string name="forge_as_sick_sub">Выздоровление после болезни</string>
     <string name="forge_as_title">Статус активности</string>
     <string name="forge_as_today">Сегодня</string>
@@ -1435,7 +1435,7 @@
         <item quantity="other">Удалить тренировки (%1$d)?</item>
     </plurals>
     <string name="forge_b_deleted">Удалено: %1$s</string>
-    <string name="forge_b_discard">Отмена</string>
+    <string name="forge_b_discard">Не сохранять</string>
     <string name="forge_b_discard_body">Из корзины пока ничего не записано.</string>
     <string name="forge_b_keep_adding">Продолжить добавлять</string>
     <string name="forge_b_not_deleted_entry">Не удалено. Твоя запись всё ещё на месте.</string>
@@ -1447,7 +1447,7 @@
     <string name="forge_b_quick_not_saved">Не сохранено. Твоя запись всё ещё здесь, попробуй снова.</string>
     <string name="forge_b_rating_not_saved">Не сохранено. Твой ответ остался как был, нажми ещё раз, чтобы повторить.</string>
     <string name="forge_b_removed">Убрано: %1$s</string>
-    <string name="forge_b_undo">отменить.</string>
+    <string name="forge_b_undo">Отменить</string>
     <plurals name="forge_b_workouts_count">
         <item quantity="one">%1$d тренировка</item>
         <item quantity="few">%1$d тренировки</item>
@@ -1859,7 +1859,7 @@
     <string name="forge_db_added">Добавленные карточки</string>
     <string name="forge_db_all_green">Все зеленые индикаторы</string>
     <string name="forge_db_arrange">Настроить панель</string>
-    <string name="forge_db_attention">Управление</string>
+    <string name="forge_db_attention">Внимание</string>
     <string name="forge_db_blurb">Все стили показывают одни и те же данные. Можно вернуться в любой момент.</string>
     <string name="forge_db_cards">Ваши карточки</string>
     <string name="forge_db_coach">ИИ-тренер</string>
@@ -2132,7 +2132,7 @@
     <string name="forge_en_balance">Баланс</string>
     <string name="forge_en_balance_so_far">Баланс на данный момент</string>
     <string name="forge_en_basal">Базовый расход</string>
-    <string name="forge_en_burned">Высвобожденная энергия</string>
+    <string name="forge_en_burned">Сожжено</string>
     <string name="forge_en_burned_so_far">Сожжено на данный момент</string>
     <string name="forge_en_choose_date">Выбрать дату</string>
     <string name="forge_en_deficit">Дефицит</string>
@@ -2163,7 +2163,7 @@
     <string name="forge_en_q_steps_day">Оценка по количеству шагов: в этот день ни одно устройство не зафиксировало расход энергии.</string>
     <string name="forge_en_q_steps_today">Оценка по количеству шагов: сегодня ни одно устройство не зафиксировало расход энергии.</string>
     <string name="forge_en_quality">Качество данных и расчет</string>
-    <string name="forge_en_resting">регулярное восстановление</string>
+    <string name="forge_en_resting">Покой</string>
     <string name="forge_en_short">На %1$s ккал меньше обычного дня</string>
     <string name="forge_en_surplus">Избыток</string>
     <string name="forge_en_tap_day">Нажмите на день, чтобы открыть его.</string>
@@ -2232,15 +2232,15 @@
     <string name="forge_energy_today">Сегодня</string>
     <string name="forge_energy_under">Примерно %1$d ккал в день меньше того, что вы тратите.</string>
     <string name="forge_energy_very_high">Очень высокая</string>
-    <string name="forge_et_estimated">Оцененный</string>
-    <string name="forge_et_measured">Измерения…</string>
+    <string name="forge_et_estimated">Оценка</string>
+    <string name="forge_et_measured">Измерено</string>
     <string name="forge_et_partly">Частично рассчитано</string>
-    <string name="forge_et_projected">Предсказанное</string>
-    <string name="forge_et_resting">регулярное восстановление</string>
+    <string name="forge_et_projected">Прогноз</string>
+    <string name="forge_et_resting">Покой</string>
     <string name="forge_ew_energy">Энергия</string>
     <string name="forge_ew_nothing">Сегодня пока ничего не записано.</string>
     <string name="forge_ex_active">Активно</string>
-    <string name="forge_ex_burned">Высвобожденная энергия</string>
+    <string name="forge_ex_burned">Сожжено</string>
     <string name="forge_ex_eaten">Съедено</string>
     <string name="forge_ex_energy_text">Расход — это то, что тело тратит в покое, что добавляют сидение, стояние и пищеварение и что добавляет активность. Съедено — то, что вы записали. Баланс лучше оценивать за неделю, а не за один день.</string>
     <string name="forge_ex_energy_title">Потрачено и съедено</string>
@@ -2261,7 +2261,7 @@
     <string name="forge_ex_lying">Лёжа</string>
     <string name="forge_ex_night_text">Сон идёт циклами примерно по 90 минут. Глубокий сон бывает в основном в начале ночи, REM ближе к утру, а короткие пробуждения нормальны. Ваша ночь может выглядеть иначе.</string>
     <string name="forge_ex_night_title">Как проходит ночь</string>
-    <string name="forge_ex_resting">регулярное восстановление</string>
+    <string name="forge_ex_resting">Покой</string>
     <string name="forge_ex_sitting">Сидя</string>
     <string name="forge_ex_standing">Стоя</string>
     <string name="forge_ex_what_this_means">Что это значит</string>
@@ -2692,7 +2692,7 @@
     <string name="forge_goals_plan_rest">Дни отдыха: %1$s</string>
     <string name="forge_goals_plan_suggested">Предлагается: %1$s</string>
     <string name="forge_goals_plan_title">План до конца периода (%1$s)</string>
-    <string name="forge_goals_projected">Предсказанное</string>
+    <string name="forge_goals_projected">Прогноз</string>
     <string name="forge_goals_ramp_line">Ваш долгосрочный план предлагает на этой неделе %1$s вместо %2$s.</string>
     <string name="forge_goals_ramp_stay">Оставить %1$s</string>
     <string name="forge_goals_ramp_take">Принять %1$s</string>
@@ -2700,7 +2700,7 @@
     <string name="forge_goals_resume">Продолжить</string>
     <string name="forge_goals_s_achieved">Достигнуто</string>
     <string name="forge_goals_s_ahead">Впереди</string>
-    <string name="forge_goals_s_behind">позади</string>
+    <string name="forge_goals_s_behind">Позади</string>
     <string name="forge_goals_s_close">Почти по плану</string>
     <string name="forge_goals_s_no_data">Нет данных</string>
     <string name="forge_goals_s_on_track">На ходу</string>
@@ -2802,7 +2802,7 @@
     <string name="forge_health_long_term">В долгосрочной перспективе</string>
     <string name="forge_health_no_readings">Пока нет данных</string>
     <string name="forge_health_trends_sub">Recovery, Strain и Sleep за месяцы</string>
-    <string name="forge_health_vitals">Жизненно важные органы</string>
+    <string name="forge_health_vitals">Показатели организма</string>
     <string name="forge_health_vitals_last_night">Показатели прошлой ночи</string>
     <string name="forge_health_what_works">Что работает</string>
     <string name="forge_health_what_works_sub">Что помогает, что вредит</string>
@@ -3064,7 +3064,7 @@
     <string name="forge_lg_resume">Продолжить</string>
     <string name="forge_lg_save">Сохранить</string>
     <string name="forge_lg_save_completed">Сохранить выполненные подходы</string>
-    <string name="forge_lg_sets">Настройка.</string>
+    <string name="forge_lg_sets">Подходы</string>
     <string name="forge_lg_skip">Пропустить</string>
     <string name="forge_lg_superset_next">Суперсет со следующим упражнением</string>
     <string name="forge_lg_superset_remove">Убрать суперсет</string>
@@ -3321,7 +3321,7 @@
     <string name="forge_lv_your_year_sub">Письмо о годе по тому, что сохранил Forge</string>
     <string name="forge_lw_none">Здесь появятся записанные или импортированные тренировки.</string>
     <string name="forge_lw_title">Последняя тренировка</string>
-    <string name="forge_m_abdominals">Брюшной живот</string>
+    <string name="forge_m_abdominals">Мышцы живота</string>
     <string name="forge_m_abductors">Отводящие мышцы</string>
     <string name="forge_m_adductors">Приводящие мышцы</string>
     <string name="forge_m_biceps">Бицепсы</string>
@@ -3542,7 +3542,7 @@
     <string name="forge_mt_sleep">Сон</string>
     <string name="forge_mt_status">Статус</string>
     <string name="forge_mt_steps">Шаги</string>
-    <string name="forge_mt_streak">Серия.</string>
+    <string name="forge_mt_streak">Серия</string>
     <string name="forge_mt_training">Тренировки</string>
     <string name="forge_mt_weekly_goal">Цель на неделю</string>
     <string name="forge_mt_weight">Вес</string>
@@ -3637,7 +3637,7 @@
     <string name="forge_plan_lean">Акцент</string>
     <string name="forge_plan_lean_balanced">Сбалансировано</string>
     <string name="forge_plan_lean_lower">Нижняя часть тела</string>
-    <string name="forge_plan_lean_size">Объём</string>
+    <string name="forge_plan_lean_size">Гипертрофия</string>
     <string name="forge_plan_lean_strength">Сила</string>
     <string name="forge_plan_lean_upper">Верхняя часть тела</string>
     <string name="forge_plan_let_rest">Отправить этот план на отдых</string>
@@ -3658,7 +3658,7 @@
     <string name="forge_plan_plans">Планы</string>
     <string name="forge_plan_ready_made">Готовые планы</string>
     <string name="forge_plan_replaces">%1$s снова отдыхает.</string>
-    <string name="forge_plan_resting">регулярное восстановление</string>
+    <string name="forge_plan_resting">Покой</string>
     <string name="forge_plan_resting_detail">Отдыхает. Этого плана нет в вашей неделе. Его распорядки всё равно можно начать.</string>
     <string name="forge_plan_routines">Распорядки</string>
     <string name="forge_plan_run_for_weeks">Идти заданное число недель</string>
@@ -3953,7 +3953,7 @@
     <string name="forge_se_recomputing">Пересчёт…</string>
     <string name="forge_se_removed_outside">Сон за пределами нового времени был удалён.</string>
     <string name="forge_se_save">Сохранить</string>
-    <string name="forge_se_undo">отменить.</string>
+    <string name="forge_se_undo">Отменить</string>
     <string name="forge_se_windows">Удалённые окна сна</string>
     <string name="forge_se_windows_sub">Пересчёт снимает отметку об удалении и анализирует последние 21 день.</string>
     <string name="forge_se_woke">Подъём</string>
@@ -4067,7 +4067,7 @@
     <string name="forge_sg_step_goal">Дневная цель шагов</string>
     <string name="forge_sg_step_goal_note">Momentum отсчитывает до неё в течение дня. Без цели сравнивает день с вашей обычной недавней нормой.</string>
     <string name="forge_sg_steps">%1$d шагов</string>
-    <string name="forge_sg_streak">Серия.</string>
+    <string name="forge_sg_streak">Серия</string>
     <string name="forge_sg_streak_n">%1$d дней подряд</string>
     <string name="forge_sg_streak_one">1 день подряд</string>
     <string name="forge_sh_asleep_days">Сон, %1$s</string>
@@ -4903,7 +4903,7 @@
     <string name="forge_vt_steps">Шаги</string>
     <string name="forge_vt_stress">Стресс</string>
     <string name="forge_vt_swap">Заменить: %1$s</string>
-    <string name="forge_vt_vitals">Жизненно важные органы</string>
+    <string name="forge_vt_vitals">Показатели организма</string>
     <string name="forge_vt_vo2">VO₂max</string>
     <string name="forge_vt_weight">Вес</string>
     <string name="forge_vt_years">лет</string>
@@ -5347,7 +5347,7 @@
     <string name="fsw2_lim_recovery">Recovery &amp; strain</string>
     <string name="fsw2_lim_sleep">Стадии сна</string>
     <string name="fsw2_lim_spo2">Кислород в крови (SpO₂)</string>
-    <string name="fsw2_lim_stress">Stress (on-device)</string>
+    <string name="fsw2_lim_stress">Стресс (на устройстве)</string>
     <string name="fsw2_lim_title">Что считывает Forge</string>
     <string name="fsw2_lim_workouts">Обнаружение тренировок</string>
     <string name="fsw2_lim_yes">да</string>
@@ -5414,7 +5414,7 @@
     <string name="fw_name_rings">Forge Кольца</string>
     <string name="fw_name_sleep">Сон</string>
     <string name="fw_name_steps">Шаги</string>
-    <string name="fw_name_vitals">Жизненно важные органы</string>
+    <string name="fw_name_vitals">Показатели организма</string>
     <string name="fw_name_weight">Вес</string>
     <string name="fw_nothing_logged">Сегодня ничего не записано</string>
     <string name="fw_nutrition">Питание</string>
@@ -5915,6 +5915,7 @@
     <string name="l10n_app_changelog_independent_and_experimental_f9b65317">Независимо и экспериментально</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Тренировки по вашему плану</string>
     <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">WHOOP 4.0 — поддерживаемый вариант</string>
+    <string name="l10n_app_changelog_your_day_your_look_586f413f">Твой день, твой стиль</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">Ваши показатели формируются в течение нескольких ночей</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Здоровье</string>
     <string name="l10n_apple_health_screen_latest_reading">Последнее измерение</string>
@@ -6516,7 +6517,7 @@
     <string name="l10n_settings_screen_check_automatically_7cd229d2">Проверять автоматически</string>
     <string name="l10n_settings_screen_check_for_updates_736b9062">Проверить обновления</string>
     <string name="l10n_settings_screen_checking_820d6004">Проверка…</string>
-    <string name="l10n_settings_screen_clock_04f6b3ea">Часы работы</string>
+    <string name="l10n_settings_screen_clock_04f6b3ea">Часы</string>
     <string name="l10n_settings_screen_couldn_t_check_try_again_b3c885d9">Не удалось проверить. Попробуйте снова.</string>
     <string name="l10n_settings_screen_cycle_awareness_ffb94783">Осведомлённость о цикле</string>
     <string name="l10n_settings_screen_diagnostics_3af2279f">Диагностика</string>
@@ -6633,7 +6634,7 @@
     <string name="l10n_sleep_screen_tap_when_you_re_heading_to_1f401690">Нажимайте, когда ложитесь спать или просыпаетесь. Каждое нажатие фиксируется со временем. Это не влияет на определённый сон этой ночи.</string>
     <string name="l10n_sleep_screen_this_moves_the_night_to_a_fac2fb46">Эта настройка перемещает ночь на период без записей. Эта информация необходима для определения этапов, поэтому данные могут отображаться пустыми, пока данные не появятся.</string>
     <string name="l10n_sleep_screen_this_night_scored_high_efficiency_but_a11d90eb">Эта ночь получила высокую эффективность, но очень мало глубокого или быстрого сна — скорее ошибка определения стадий, чем реальный недостаток восстановления. Итоговые значения оставлены как есть; относитесь к разбивке с осторожностью.</string>
-    <string name="l10n_sleep_screen_undo_39fc7212">отменить.</string>
+    <string name="l10n_sleep_screen_undo_39fc7212">Отменить</string>
     <string name="l10n_sleep_screen_undo_sleep_deletion_1774a23c">Отменить удаление сна</string>
     <string name="l10n_sleep_screen_woke_cfbb59a8">Подъём</string>
     <string name="l10n_smart_alarm_screen_alarm_in_1_s_688166e3">Будильник через %1$s</string>
@@ -6870,7 +6871,7 @@
     <string name="learned_marked_not_true">Отмечено как неверное.</string>
     <string name="learned_not_true">Неверно</string>
     <string name="learned_title">Что узнал Forge</string>
-    <string name="learned_undo">отменить.</string>
+    <string name="learned_undo">Отменить</string>
     <string name="letter_close">Закрыть</string>
     <string name="letter_mode_inbox">Только во входящих</string>
     <string name="letter_mode_note">Итоги недели приходят письмом от коуча. С ключом коуч пишет его своими словами.</string>
@@ -6941,7 +6942,7 @@
     <string name="lumen_put_strap">Надень strap, чтобы видеть пульс вживую.</string>
     <string name="lumen_rest_day">День отдыха</string>
     <string name="lumen_rest_detail">Прошлая ночь, эта ночь и недосып</string>
-    <string name="lumen_resting">регулярное восстановление</string>
+    <string name="lumen_resting">Покой</string>
     <string name="lumen_resting_bpm">покой %1$d</string>
     <string name="lumen_resting_kcal">покой %1$s</string>
     <string name="lumen_rhythm">Ритм</string>
@@ -7004,7 +7005,7 @@
     <string name="lumen_t_stress">Стресс сейчас</string>
     <string name="lumen_t_stress_card">Стресс сегодня</string>
     <string name="lumen_t_stress_row">Стресс</string>
-    <string name="lumen_t_vitals">Жизненно важные органы</string>
+    <string name="lumen_t_vitals">Показатели организма</string>
     <string name="lumen_t_weight">Вес тела</string>
     <string name="lumen_t_workout">Следующая тренировка</string>
     <string name="lumen_target">Цель: от %1$s до %2$s</string>
@@ -7136,7 +7137,7 @@
     <string name="onboarding_importing">Импортируется…</string>
     <string name="onboarding_live_hr_body">Подключите WHOOP, нагрудный датчик или тренажёр и видьте каждый удар в реальном времени. Нет браслета? Подойдут и часы. История из WHOOP, Apple Здоровья, Oura, Fitbit или Garmin перейдёт с вами.</string>
     <string name="onboarding_male">Мужской</string>
-    <string name="onboarding_metric">Метрика</string>
+    <string name="onboarding_metric">Метрическая</string>
     <string name="onboarding_notifications_alerts">Подсказки по Strain и умный будильник вибрируют на запястье одинаково.</string>
     <string name="onboarding_notifications_buzz_title">Вибрация, а не баннер</string>
     <string name="onboarding_notifications_pick_apps">Выберите, какие приложения могут отправлять уведомления на запястье, в разделе «Настройки → Уведомления».</string>
@@ -7405,7 +7406,7 @@
     <string name="steps_max">Максимум</string>
     <string name="steps_mean_value">В среднем %1$s шагов за день с данными</string>
     <string name="steps_no_data">График шагов, нет данных</string>
-    <string name="steps_readings">Просмотр данных</string>
+    <string name="steps_readings">Показания</string>
     <string name="steps_unit">шагов</string>
     <string name="steps_value">%1$s шагов</string>
     <string name="steps_week_of">Неделя с %1$s</string>

@@ -131,7 +131,7 @@ enum TrainingDisplayNames {
         case "box": return String(localized: "Box")
         case "medicine-ball": return String(localized: "Medicine ball")
         case "sled": return String(localized: "Sled")
-        case "rings": return String(localized: "Rings")
+        case "rings": return String(localized: "Gymnastic rings")
         default: return nil
         }
     }

@@ -256,7 +256,7 @@ fun StudioStepSheet(step: JSONObject, onChange: (JSONObject) -> Unit, family: St
             // How long
             StepSectionTitle(StudioText.t("How long"))
             val lengthWords = mapOf("time" to StudioText.t("Time"), "distance" to StudioText.t("Distance"),
-                                    "heartRate" to StudioText.t("Heart rate"), "open" to StudioText.t("Open"))
+                                    "heartRate" to StudioText.t("Heart rate"), "open" to StudioText.t("No limit"))
             val lengthKinds = with(CoreStudio) { v.optJSONArray("lengthKinds").strings() }
             ForgeSegmented(lengthKinds.map { lengthWords[it] ?: it }, lengthKinds.indexOf(v.optString("lengthKind")),
                            Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp)) {

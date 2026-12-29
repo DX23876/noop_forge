@@ -57,7 +57,7 @@ struct StudioStepSheet: View {
                 Text(String(localized: "Time")).tag(LengthKind.time)
                 Text(String(localized: "Distance")).tag(LengthKind.distance)
                 if detailed { Text(String(localized: "Heart rate")).tag(LengthKind.heartRate) }
-                Text(String(localized: "Open")).tag(LengthKind.open)
+                Text(String(localized: "No limit")).tag(LengthKind.open)
             }
             .pickerStyle(.segmented)
             .listRowBackground(Color.clear)

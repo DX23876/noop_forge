@@ -45,7 +45,7 @@ internal class ShownWay(val id: String, val title: String, val polyline: String,
             val r = wire.optJSONObject("route") ?: return null
             val far = distance(r, units)
             return ShownWay("session:${r.optString("sessionId")}", listOfNotNull(families[r.optString("family")], far).joinToString(", "), wire.optString("polyline"),
-                listOf(Fact(StudioText.t("Distance"), far), climb(r, wire, units), shape(r), Fact(StudioText.t("Taken"), wire.optString("usesText")), last(r)),
+                listOf(Fact(StudioText.t("Distance"), far), climb(r, wire, units), shape(r), Fact(StudioText.t("Times taken"), wire.optString("usesText")), last(r)),
                 taken = wire.str("usesText"), workout = Workout.of(r.optString("sessionId")))
         }
 
@@ -61,7 +61,7 @@ internal class ShownWay(val id: String, val title: String, val polyline: String,
             val far = distance(s, units)
             return ShownWay("session:${s.optString("sessionId")}", far, wire.optString("polyline"),
                 listOfNotNull(Fact(StudioText.t("Distance"), far), climb(s, wire, units), time(s.dbl("fromSeconds"), s.dbl("toSeconds")), shape(s),
-                              Fact(StudioText.t("Taken"), wire.optString("usesText")), last(s)),
+                              Fact(StudioText.t("Times taken"), wire.optString("usesText")), last(s)),
                 listOfNotNull(wire.str("whyText")), workout = Workout.of(s.optString("sessionId")),
                 fits = listOfNotNull(wire.str("whyText"), s.dbl("awayM")?.let { StudioText.t("Starts %@ from you", UnitFormatter.distanceFromMeters(it, units)) }))
         }

@@ -191,7 +191,7 @@ struct MetricMeaning<Content: View>: View {
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(.isHeader)
-            .accessibilityValue(Text(isOpen ? "Open" : "Folded"))
+            .accessibilityValue(Text(isOpen ? "Expanded" : "Folded"))
             if isOpen { content().padding(.top, 8).frame(maxWidth: .infinity, alignment: .leading) }
         }
     }

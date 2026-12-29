@@ -318,7 +318,7 @@
     <string name="coach_voice_grounded">Posé</string>
     <string name="coach_voice_neutral">Neutre</string>
     <string name="coach_voice_permission_denied">Saisie vocale indisponible. Vérifiez l\'autorisation du microphone dans Réglages.</string>
-    <string name="coach_voice_warm">Chaleureux</string>
+    <string name="coach_voice_warm">Chaud</string>
     <string name="coach_you_said">Vous avez dit : %1$s</string>
     <string name="coach_your_coach">Votre coach</string>
     <string name="compare_normalized_overlay">Superposition normalisée</string>
@@ -913,7 +913,7 @@
     <string name="food_branded">Produits de marque</string>
     <string name="food_branded_hint">Choisis la recherche en ligne ou un téléchargement pour ton pays. D\'ici là, Forge cherche hors ligne dans la base nutritionnelle allemande et dans tes propres aliments.</string>
     <string name="food_build_meal">Composer un repas</string>
-    <string name="food_burned">Combustion</string>
+    <string name="food_burned">Brûlées</string>
     <string name="food_burned_so_far">Dépensé jusqu\'ici</string>
     <string name="food_by_time">Selon l\'heure</string>
     <string name="food_calories">Calories</string>
@@ -1427,7 +1427,7 @@
         <item quantity="other">Supprimer %1$d séances ?</item>
     </plurals>
     <string name="forge_b_deleted">Supprimé : %1$s</string>
-    <string name="forge_b_discard">Annuler</string>
+    <string name="forge_b_discard">Abandonner</string>
     <string name="forge_b_discard_body">Rien du panier n\'est encore enregistré.</string>
     <string name="forge_b_keep_adding">Continuer à ajouter</string>
     <string name="forge_b_not_deleted_entry">Non supprimé. Ton entrée est toujours là.</string>
@@ -1640,7 +1640,7 @@
     <string name="forge_cp_feel">Comment tu l\'as vécu ?</string>
     <string name="forge_cp_how_hard">Quelle intensité</string>
     <string name="forge_cp_instead">Au lieu de %1$s</string>
-    <string name="forge_cp_move">Bouger</string>
+    <string name="forge_cp_move">Déplacer</string>
     <string name="forge_cp_not_this">Pas celle-ci</string>
     <string name="forge_cp_remove_time">Retirer l\'heure</string>
     <string name="forge_cp_set">Définir</string>
@@ -1781,7 +1781,7 @@
     <string name="forge_cy_skin_temperature_over_this_cycle">Température cutanée sur ce cycle</string>
     <string name="forge_cy_some_feel_a_brief_pull">Certaines ressentent un bref tiraillement dans le bas-ventre à ce moment. Cela passe en un ou deux jours.</string>
     <string name="forge_cy_sperm_can_live_up_to">Les spermatozoïdes vivent jusqu\'à cinq jours, donc les jours probablement fertiles vont de cinq jours avant l\'ovulation jusqu\'à celle-ci.</string>
-    <string name="forge_cy_spotting">Assistance</string>
+    <string name="forge_cy_spotting">Pertes légères</string>
     <string name="forge_cy_still_learning_your_pattern_n">Apprentissage en cours : %1$d cycles sur %2$d, %3$d séances notées sur %4$d par moitié. Note tes séances après l\'entraînement pour accélérer.</string>
     <string name="forge_cy_studies_find_only_small_differences">Les études ne trouvent que de petites différences sur le cycle, alors entraîne-toi au ressenti. Tu es un peu plus chaude en ce moment : bois davantage quand il fait chaud.</string>
     <string name="forge_cy_symptoms">Symptômes</string>
@@ -2123,7 +2123,7 @@
     <string name="forge_en_balance">Équilibre</string>
     <string name="forge_en_balance_so_far">Bilan jusqu’ici</string>
     <string name="forge_en_basal">Dépense basale</string>
-    <string name="forge_en_burned">Combustion</string>
+    <string name="forge_en_burned">Brûlées</string>
     <string name="forge_en_burned_so_far">Dépensé jusqu\'ici</string>
     <string name="forge_en_choose_date">Choisir la date</string>
     <string name="forge_en_deficit">Déficit</string>
@@ -2154,7 +2154,7 @@
     <string name="forge_en_q_steps_day">Estimé à partir des pas : aucun appareil n\'a enregistré d\'énergie ce jour-là.</string>
     <string name="forge_en_q_steps_today">Estimé à partir des pas : aucun appareil n\'a enregistré d\'énergie aujourd\'hui.</string>
     <string name="forge_en_quality">Qualité des données et calculs</string>
-    <string name="forge_en_resting">Repos.</string>
+    <string name="forge_en_resting">Repos</string>
     <string name="forge_en_short">%1$s kcal de moins qu’une journée habituelle</string>
     <string name="forge_en_surplus">Excédent</string>
     <string name="forge_en_tap_day">Touche un jour pour l’ouvrir.</string>
@@ -2224,14 +2224,14 @@
     <string name="forge_energy_under">Environ %1$d kcal par jour en dessous de votre dépense.</string>
     <string name="forge_energy_very_high">Très élevé</string>
     <string name="forge_et_estimated">Estimé</string>
-    <string name="forge_et_measured">Mesuré.</string>
+    <string name="forge_et_measured">Mesuré</string>
     <string name="forge_et_partly">Partiellement estimé</string>
     <string name="forge_et_projected">Projeté</string>
-    <string name="forge_et_resting">Repos.</string>
+    <string name="forge_et_resting">Repos</string>
     <string name="forge_ew_energy">Énergie</string>
     <string name="forge_ew_nothing">Rien d\'enregistré aujourd\'hui pour l\'instant.</string>
     <string name="forge_ex_active">Actif</string>
-    <string name="forge_ex_burned">Combustion</string>
+    <string name="forge_ex_burned">Brûlées</string>
     <string name="forge_ex_eaten">Mangé</string>
     <string name="forge_ex_energy_text">Dépensé, c\'est ce que ton corps utilise au repos, ce qu\'ajoutent la position assise et debout et la digestion, et ce qu\'ajoute l\'activité. Mangé, c\'est ce que tu as saisi. Le bilan se lit mieux sur une semaine que sur un seul jour.</string>
     <string name="forge_ex_energy_title">Dépensé et mangé</string>
@@ -2252,7 +2252,7 @@
     <string name="forge_ex_lying">Allongé</string>
     <string name="forge_ex_night_text">Le sommeil suit des cycles d\'environ 90 minutes. Le sommeil profond vient surtout en début de nuit, le paradoxal plutôt vers le matin, et les brefs réveils sont normaux. Votre nuit peut être différente.</string>
     <string name="forge_ex_night_title">Le déroulement d\'une nuit</string>
-    <string name="forge_ex_resting">Repos.</string>
+    <string name="forge_ex_resting">Repos</string>
     <string name="forge_ex_sitting">Assis</string>
     <string name="forge_ex_standing">Debout</string>
     <string name="forge_ex_what_this_means">Ce que cela signifie</string>
@@ -2684,8 +2684,8 @@
     <string name="forge_goals_range">du %1$s au %2$s</string>
     <string name="forge_goals_resume">Reprendre</string>
     <string name="forge_goals_s_achieved">Atteint</string>
-    <string name="forge_goals_s_ahead">En avant</string>
-    <string name="forge_goals_s_behind">Derrière</string>
+    <string name="forge_goals_s_ahead">En avance</string>
+    <string name="forge_goals_s_behind">En retard</string>
     <string name="forge_goals_s_close">Presque dans les temps</string>
     <string name="forge_goals_s_no_data">Pas de données</string>
     <string name="forge_goals_s_on_track">En bonne voie</string>
@@ -3045,7 +3045,7 @@
     <string name="forge_lg_resume">Reprendre</string>
     <string name="forge_lg_save">Enregistrer</string>
     <string name="forge_lg_save_completed">Enregistrer les séries terminées</string>
-    <string name="forge_lg_sets">Statut de synchronisation et source de données.</string>
+    <string name="forge_lg_sets">Séries</string>
     <string name="forge_lg_skip">Passer</string>
     <string name="forge_lg_superset_next">Supersérie avec l\'exercice suivant</string>
     <string name="forge_lg_superset_remove">Retirer le superset</string>
@@ -3599,7 +3599,7 @@
     <string name="forge_plan_experience">Depuis combien de temps tu t\'entraînes</string>
     <string name="forge_plan_experience_new">Je débute</string>
     <string name="forge_plan_experience_while">Un certain temps</string>
-    <string name="forge_plan_experience_years">Des années</string>
+    <string name="forge_plan_experience_years">Années</string>
     <string name="forge_plan_fewer_sets_than_before">%1$d séries de travail de moins que le bloc précédent</string>
     <string name="forge_plan_finding_above_usual">%1$s : %2$d séries par semaine, contre ta propre moyenne récente de %3$d. C\'est un grand pas, et c\'est très bien si tu l\'as voulu.</string>
     <string name="forge_plan_finding_back_to_back">%1$s et %2$s sollicitent les jambes toutes les deux.</string>
@@ -3615,7 +3615,7 @@
     <string name="forge_plan_lean">Accent</string>
     <string name="forge_plan_lean_balanced">Équilibré</string>
     <string name="forge_plan_lean_lower">Bas du corps</string>
-    <string name="forge_plan_lean_size">Volume</string>
+    <string name="forge_plan_lean_size">Hypertrophie</string>
     <string name="forge_plan_lean_strength">Force</string>
     <string name="forge_plan_lean_upper">Haut du corps</string>
     <string name="forge_plan_let_rest">Mettre ce plan au repos</string>
@@ -3636,7 +3636,7 @@
     <string name="forge_plan_plans">Plans</string>
     <string name="forge_plan_ready_made">Plans tout prêts</string>
     <string name="forge_plan_replaces">%1$s se remet au repos.</string>
-    <string name="forge_plan_resting">Repos.</string>
+    <string name="forge_plan_resting">Repos</string>
     <string name="forge_plan_resting_detail">Au repos. Ce plan ne figure pas dans ta semaine. Tu peux quand même lancer ses routines.</string>
     <string name="forge_plan_routines">Routines</string>
     <string name="forge_plan_run_for_weeks">Durer un nombre fixé de semaines</string>
@@ -5874,6 +5874,7 @@
     <string name="l10n_app_changelog_independent_and_experimental_f9b65317">Indépendant, et expérimental</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">L’entraînement, planifié pour vous</string>
     <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">WHOOP 4.0 est la voie prise en charge</string>
+    <string name="l10n_app_changelog_your_day_your_look_586f413f">Ta journée, ton style</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">Vos scores se construisent sur quelques nuits</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Santé</string>
     <string name="l10n_apple_health_screen_latest_reading">Dernière lecture</string>
@@ -6899,7 +6900,7 @@
     <string name="lumen_put_strap">Mets le strap pour voir ton pouls en direct.</string>
     <string name="lumen_rest_day">Jour de repos</string>
     <string name="lumen_rest_detail">La nuit dernière, ce soir et la dette de sommeil</string>
-    <string name="lumen_resting">Repos.</string>
+    <string name="lumen_resting">Repos</string>
     <string name="lumen_resting_bpm">repos %1$d</string>
     <string name="lumen_resting_kcal">repos %1$s</string>
     <string name="lumen_rhythm">Rythme</string>
@@ -7789,7 +7790,7 @@
     <string name="today_readiness_normal_range">dans votre plage normale</string>
     <string name="today_readiness_primed">Préparé</string>
     <string name="today_readiness_primed_summary">Vos signaux sont alignés et votre charge est soutenue. Une séance plus intense est bien étayée aujourd\'hui.</string>
-    <string name="today_readiness_push">Push</string>
+    <string name="today_readiness_push">Pousser</string>
     <string name="today_readiness_resp_bad">en hausse par rapport à votre référence - parfois un signe précoce de maladie</string>
     <string name="today_readiness_resp_watch">légèrement élevée par rapport à votre référence</string>
     <string name="today_readiness_rest">Reposez-vous</string>
@@ -8142,7 +8143,7 @@
     <string name="wt_wish_none">C’est un plan, pas une prédiction.</string>
     <string name="wt_wish_plan">Le rythme du plan vient de votre plan alimentaire. C’est un plan, pas une prédiction.</string>
     <string name="wt_wish_steep" formatted="false">Plus d’environ 1 % de votre poids par semaine, c’est beaucoup à tenir.</string>
-    <string name="wt_years">Des années</string>
+    <string name="wt_years">Années</string>
     <string name="wv_auto_pause">Pause automatique</string>
     <string name="wv_auto_pause_note">Course et vélo avec GPS uniquement. Pause après cinq secondes à l’arrêt, reprise après trois secondes de mouvement. Une pause manuelle reste active.</string>
     <string name="wv_avg_hr">Fréquence cardiaque moyenne %1$d.</string>

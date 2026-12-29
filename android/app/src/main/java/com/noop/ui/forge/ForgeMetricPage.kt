@@ -212,7 +212,7 @@ internal fun MetricMeaning(key: String, modifier: Modifier = Modifier, more: (@C
     var open by remember { mutableStateOf(false) }
     ForgeCard(modifier.fillMaxWidth()) {
         Column {
-            val said = StudioText.t(if (open) "Open" else "Folded")
+            val said = StudioText.t(if (open) "Expanded" else "Folded")
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { open = !open }
                     .semantics { heading(); stateDescription = said },
                 verticalAlignment = Alignment.CenterVertically) {

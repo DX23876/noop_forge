@@ -1,4 +1,4 @@
-{"open_at_most": 41, "texts": [
+{"open_at_most": 40, "texts": [
   {"text": "Takes this curve away", "file": "ChartCompanions.swift", "why": "open"},
   {"text": "Lays this curve over the chart", "file": "ChartCompanions.swift", "why": "open"},
   {"text": "Overlay signals, draw conclusions.", "file": "CompareView.swift", "why": "open"},
@@ -18,7 +18,6 @@
   {"text": "Steps chart, {} monthly {}, latest {} average steps per observed day, {}", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Search metrics", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Category", "file": "MetricExplorerView.swift", "why": "open"},
-  {"text": "Expanded", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Collapsed", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "Scanning your data…", "file": "MetricExplorerView.swift", "why": "open"},
   {"text": "No matching metrics", "file": "MetricExplorerView.swift", "why": "open"},

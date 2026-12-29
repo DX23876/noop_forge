@@ -115,7 +115,7 @@ struct ForgeDayTrailView: View {
         return HStack(spacing: 0) {
             Color.clear.frame(width: timeWidth + Self.lineWidth, height: 1)
             if hint {
-                Label { row.ahead ? Text("Plan training") : Text("Log") } icon: { Image(systemName: "plus") }
+                Label { row.ahead ? Text("Plan training") : Text("Add entry") } icon: { Image(systemName: "plus") }
                     .font(ForgeFont.text(.footnote, .medium)).foregroundStyle(ForgeColor.secondaryOnPicture)
                     .legibleOnPhoto()
             }

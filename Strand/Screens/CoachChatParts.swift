@@ -592,7 +592,7 @@ struct CoachFigureNote: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(isOpen ? Text("Open") : Text("Closed"))
+            .accessibilityHint(isOpen ? Text("Expanded") : Text("Closed"))
             if isOpen {
                 ForEach(Array(shown.figures.enumerated()), id: \.offset) { _, figure in
                     HStack(alignment: .firstTextBaseline, spacing: 8) {

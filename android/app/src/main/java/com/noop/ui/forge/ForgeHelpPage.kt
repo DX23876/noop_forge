@@ -164,7 +164,7 @@ internal fun HelpRow(topic: CoreHelp.Topic, tint: Color, showMe: String, isOpen:
                      onShow: () -> Unit) {
     val colors = Forge.colors
     Column(Modifier.fillMaxWidth()) {
-        val said = StudioText.t(if (isOpen) "Open" else "Closed")
+        val said = StudioText.t(if (isOpen) "Expanded" else "Closed")
         Row(Modifier.fillMaxWidth()
                 .then(if (onToggle == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onToggle)
                     .semantics { stateDescription = said })
