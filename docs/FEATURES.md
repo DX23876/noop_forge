@@ -65,41 +65,41 @@ NOOP builds on community interoperability and protocol work, with thanks to:
 
 | Feature | iPhone / iPad | Mac | Apple Watch | Android |
 | --- | --- | --- | --- | --- |
-| Charge, Effort, Rest scores and pages | yes | yes | glance and face | yes |
+| Charge, Effort, Rest scores and pages | yes | yes | rings with a page each, and the face | yes |
 | Today as arrangeable tiles with timeline | yes | no (classic Today with four layouts) | no | yes |
 | Sleep tab, editing nights, naps, alarms | yes | yes (classic) | no | yes |
 | Strap wake alarm | yes | yes | no | yes |
 | Phone smart alarm with wake window | no | no | no | yes |
-| Phone rings at the strap alarm's time | yes (iOS 26 and later) | no | no | phone smart alarm |
-| Training: logging, routines, plans, library | yes | yes | strength workout only | yes (some gaps, see Android) |
-| GPS workouts, voice feedback, auto-pause | yes | yes | no | yes (fewer pages) |
-| Barometer elevation, laps, run plans, pacer | yes | partial (stored elevation) | no | no |
-| Muscle map, Strength, Cardio, Training Load | yes | yes | no | yes |
+| Phone rings at the strap alarm's time | yes (iOS 26 and later) | no | a plain alarm of its own | phone smart alarm |
+| Training: logging, routines, plans, library | yes | yes | logging, your routines, guided sessions | yes (some gaps, see Android) |
+| GPS workouts, voice feedback, auto-pause | yes | yes | GPS and spoken cues | yes (fewer pages) |
+| Barometer elevation, laps, run plans, pacer | yes | partial (stored elevation) | elevation and laps | no |
+| Muscle map, Strength, Cardio, Training Load | yes | yes | muscles of the week, records | yes |
 | Nutrition tab, food database, barcode, diet plan | yes | no | no | yes |
 | Body page, weight tracker, progress photos | yes | partial | no | yes (photo picker) |
-| Energy and three burn estimates | yes | yes | no | yes |
+| Energy and three burn estimates | yes | yes | one tile | yes |
 | Health records (lab book) | yes | yes | no | yes |
-| Stress, Breathe, Intervals | yes | yes | Breathe and Intervals | yes |
+| Stress, Breathe, Intervals | yes | yes | yes | yes |
 | ECG with WHOOP MG (Experimental) | yes | yes | no | yes |
-| Cycle awareness (optional) | yes | yes | no | yes |
+| Cycle awareness (optional) | yes | yes | one tile | yes |
 | Fitness Age, Vitality, Trends, What works, Journal | yes | yes | no | yes |
 | AgeLess and Daily rhythm (Settings › Lab) | yes | yes | no | yes |
-| Goals (daily, weekly, monthly, long-term) | yes | yes | complication | yes |
+| Goals (daily, weekly, monthly, long-term) | yes | yes | tile and complication | yes |
 | AI coach | yes | yes | no | yes |
 | Coach memory by meaning, on the device | yes | partial | no | yes |
 | Home Screen widgets | yes | no | n/a | yes |
 | Lock Screen widgets, Live Activities, Dynamic Island | yes | no | no | no (ongoing notification) |
-| Siri, Shortcuts, Home Screen quick actions | yes | partial (3 intents) | no | no |
+| Siri, Shortcuts, Home Screen quick actions | yes | partial (3 intents) | Siri and the Action button | no |
 | Apple Health connection | yes | file import only | n/a | no |
 | Health Connect connection | no | no | n/a | yes |
 | Strong, FitNotes, OpenGym import | yes | yes | no | no |
 | Training Studio, Race, triathlon and duathlon plans | yes | no | no | yes |
 | Your ways, follow a route, run and walk plans | yes | no | no | yes |
-| Day page, themes of your own, log in one line | yes | no | no | yes |
+| Day page, themes of your own, log in one line | yes | no | logging by voice | yes |
 | Fasting timer, supplements | yes | no | no | yes |
 | Medication and sober counter *(optional)* | yes | no | no | yes |
 | Control Center controls or Quick Settings tiles | Control Center | no | n/a | Quick Settings |
-| Self-hosted push (Experimental) | no | no | no | yes |
+| Self-hosted push (Experimental) | yes | no | no | yes |
 | Wrist alerts for other apps, calls and timers | no | not live yet | no | yes |
 | Demo data for users | no | no | no | yes (Demo flavor) |
 
@@ -213,7 +213,7 @@ a classic hub.
 ### Starting and recording
 
 **One start screen.** Today's plan, a freestyle strength session, a routine or any activity starts from the
-same screen: search, recent sports, a Strength section and about 107 activities (running, walking, hiking,
+same screen: search, recent sports, a Strength section and 101 activities (running, walking, hiking,
 cycling, swimming, rowing, strength, HIIT, yoga, pilates, team and racket sports, snow sports, climbing, golf,
 CrossFit, rucking, meditation, wheelchair and more). Distance sports default to recording a route; indoor
 ones never ask for location. A Home Screen quick action also starts a workout (iPhone).
@@ -297,7 +297,8 @@ that copies last session's values, time, volume, sets done, and live heart rate 
   left and right logged separately.
 - **Set effort** *(optional)*: rate each set by RIR or RPE, or switch off.
 - **Progression hints:** each exercise shows last time and a hint for today. Policies per routine or exercise:
-  Off, Linear, Double progression, Greyskull LP, Time progression.
+  Off, Linear, Double progression, Triple progression (repetitions, then a set, then weight), Greyskull LP,
+  Training max (three-week waves such as 5/3/1), Time progression.
 - **Session rating** *(optional)*: rate the whole session 1 to 10; NOOP multiplies by duration for a separate
   session load.
 - **In-session options:** move, swap, remove, skip remaining sets, history, notes, add exercise or a whole
@@ -794,10 +795,11 @@ edit and ask again, regenerate, trend charts and metric or workout cards drawn i
 Android), and conversation history with search, pin, rename, archive and delete. Optional past-chat
 summaries send the chat to your provider.
 
-**40 data tools and 10 data purposes.** A model that supports tools may use 40 tools: read tools for biometrics,
+**51 data tools and 10 data purposes.** A model that supports tools may use 51 tools: read tools for biometrics,
 sleep, workouts, strength, training load, stress, energy, body, metric history and the food log; write tools
-for caffeine, journal, lab markers and weight; proposals that never commit alone (plan, goal setup, diet
-change, Hevy routine and workout); memory tools; and chart and card tools. A master switch "Let the coach use
+for caffeine, journal, lab markers and weight; tools that work out, check, revise or import a training plan;
+proposals that never commit alone (session, training plan, strength plan, goal setup, diet change, Hevy routine
+and workout); memory tools; and chart and card tools. A master switch "Let the coach use
 my data" and ten purposes decide which are offered: Core biometrics, Long-term trend, Workouts, Planning,
 Stress, Food, Logging, Sensitive journal, Memory tools and Patterns. Four simple levels (Essentials, Personal,
 Deep insights, Expert) set them together. A tool whose purpose is off is not offered to the model. The
@@ -934,18 +936,32 @@ ongoing foreground notification instead.
 
 ## Apple Watch
 
-The Watch app is a companion: the phone computes scores and the watch measures its own heart rate and runs
-its own sessions. It is dark-only and a vertical page deck.
+The phone computes the scores. The watch shows them, measures its own heart rate and records its own workouts;
+it does that without the phone nearby and hands the session over afterwards. It is dark-only and has four
+pages: Today, Log, Training and Breathe.
 
-- **Today glance:** Charge, Effort and Rest as rings with a legend, live heart rate from the watch, the
-  phone's one-line sleep summary and "as of" age. A score still calibrating shows a dash, never an invented
-  number.
+- **Today:** Charge, Effort and Rest as rings, live heart rate from the watch, last night, the stress of the
+  moment, and tiles for what the phone has data for (water, caffeine, goals, next session, energy, cycle,
+  vitals, weight, strap, 7-day trend). Each opens its own page. A score still calibrating shows a dash, never
+  an invented number.
+- **Log:** water, caffeine, mood, status, journal and weight, or one spoken sentence. The watch reads the
+  sentence itself and stores it only after you confirm it.
+- **Training:** what is planned today, your routines, any sport and a free strength session. Needs Health
+  access.
+  - *Strength:* supersets, drop and rest-pause sets, left and right repetitions, RPE or reps in reserve, a rest
+    timer, the exercise's animation, the muscles of the last seven days and your records. While the phone runs
+    its own strength session, the watch is that session's companion.
+  - *Cardio:* distance, pace, elevation, heart-rate zones, laps and splits, a goal of time, distance or energy,
+    and outdoors the route.
+  - *Guided sessions* from the Training Studio show each step with its target.
+  - *Spoken cues* are heard only with headphones connected.
 - **Breathe:** haptic breathing with patterns (Relax, Coherence, Box, Deep, 4-7-8, 6-6 and more).
-- **Workout:** a functional strength workout with live heart rate, zone and energy; it mirrors the phone's
-  strength session and sends telemetry back. Needs Health access.
-- **Intervals:** silent haptic HIIT, fixed at 30 s work, 15 s rest and 8 rounds.
-- **Complications:** "NOOP Charge" (circular, corner, inline, rectangular) and "NOOP Goal" for your most
-  important weekly goal.
+- **Intervals:** silent haptic HIIT, 30 s work, 15 s rest and 8 rounds until you change them.
+- **Alarm** *(optional)*: a plain alarm on the watch at the time you set, for a wearer without a strap. It does
+  not look for light sleep, and the app must have been opened on the watch once.
+- **Complications:** Charge, Goal, Rest, Effort, HRV, Water, Next session, Stress, Heart rate, one metric of your
+  choice and a shortcut to a workout, Breathe or Log; a Smart Stack card; on watchOS 26 also three controls.
+- **Siri and the Action button** start a workout; Siri also logs water, caffeine, mood, weight and a status.
 
 NOOP can also run on a watch alone: a watch that fed Health data in the last 14 days is registered as a
 device with Charge, Rest, Effort and Fitness Age from the metrics that arrived.
@@ -974,9 +990,8 @@ Android runs the shared Swift core with Forge screens in Compose, follows the iP
 stores in the same database format. What differs:
 
 **Only on Android:** phone smart alarm with wake window; wrist alerts for other apps, calls and timers;
-Health Connect import and write-back; self-hosted push *(Experimental)*; keep-alive options and bond
-experiments; nap detection *(optional)*; daily report notifications (Morning recap, Post-workout summary,
-Optimal strain reached); backup time picker; a Name field and weight from Health Connect in Profile; the
+Health Connect import and write-back; keep-alive options and bond experiments; nap detection *(optional)*;
+daily report notifications (Morning recap, Post-workout summary, Optimal strain reached); backup time picker; a Name field and weight from Health Connect in Profile; the
 "Classic screens" row; Android Test Centre probes; a "NOOP Forge Demo" flavor.
 
 **Missing on Android compared with the iPhone:** Live Activities and Dynamic Island, Siri and Shortcuts,
@@ -1059,7 +1074,7 @@ units, Appearance, Calculations, Data and backup, Help and diagnostics, Lab and 
 | Language and units | Language (System, English, German, Spanish, French, Italian, Portuguese, Polish, Russian, Simplified and Traditional Chinese), clock, week start, units for body, distance, temperature and the Effort scale (0 to 100 or WHOOP 0 to 21; display only). |
 | Appearance | Preset, theme (System, Light, Dark), accent, app icon (Default, Forged, Chrome, Titanium, Lumen, Copper, Black or Navy), colour profile (Colorful, Lumen, Forge, Anvil, own themes), tab bar options, background and scenery, chart colours, sleep and trend chart styles, motion and Score rings (Living or Classic). |
 | Calculations | Day start, HRV window (whole night or deep sleep only), sleep stage method (V3, V2, V1), wake check. Changes recompute recent nights. **If scores look wrong** offers Refresh today, Recalculate the last 21 days and Reset Charge baseline. |
-| Data and backup | Backup and restore, Backup and Sync, Apple Health, Data Sources, Storage, self-hosted push (Android). |
+| Data and backup | Backup and restore, Backup and Sync, Apple Health, Data Sources, Storage, self-hosted push (Android; on the iPhone under Lab). |
 | Help and diagnostics | Guides (How NOOP works, How your scores work, What each strap can do), This iPhone diagnostics, raw sensor export, Test Centre. |
 | About | Version, What's new, Acknowledgements, Check for updates, project home, Support the project, medical disclaimer. |
 
@@ -1067,7 +1082,8 @@ units, Appearance, Calculations, Data and backup, Help and diagnostics, Lab and 
 
 Early features, off by default: **Personal stress baseline**, **Training-based VO₂max**, **Strength in Effort**
 (rated strength sessions add to Effort beyond heart rate), **Sleep stages (test)**, **AgeLess** and **Daily
-rhythm**. A Today tile board for every tile size is in debug builds only.
+rhythm**. On the iPhone the Experimental **Self-hosted push** is on this page too. A Today tile board for every
+tile size is in debug builds only.
 
 ### Experimental
 
@@ -1076,7 +1092,7 @@ rhythm**. A Today tile board for every tile size is in debug builds only.
   optical experiment.
 - **Oura all-day heart rate** *(Oura only)*.
 - **Heart rhythm** and the **Oura, Amazfit/Zepp, Mi Band and Garmin** device tier.
-- **Self-hosted push** (Android only) and Android's faster sync and link options.
+- **Self-hosted push** (iPhone and Android) and Android's faster sync and link options.
 
 ### Test Centre
 
@@ -1101,8 +1117,8 @@ available to users on Apple platforms. Android has a separate Demo flavor ("NOOP
 NOOP has no account and no server that processes your scores. Everything that can leave the device is
 optional or one request with nothing about you in it: a daily update check (on by default, switchable), the
 project's roadmap feed, wishes, votes and problem reports (sent only when you act; one master switch stops
-them), the optional coach, optional food data lookups and packs, exercise media downloads, and on Android the
-self-hosted push you configure. The full list, with what each sends and what it does not, is in
+them), the optional coach, optional food data lookups and packs, exercise media downloads, and the self-hosted push you
+configure (iPhone and Android). The full list, with what each sends and what it does not, is in
 [PRIVACY_SECURITY.md](PRIVACY_SECURITY.md); the scope limits are in [SCOPE.md](SCOPE.md).
 
 ## For developers
