@@ -8,7 +8,10 @@ ways a poll can look finished without being green (AGENTS.md: never gate a CI po
 
 from __future__ import annotations
 
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
 
 import ci_workflows as cw
 import pre_push_ci as ppc
@@ -32,6 +35,67 @@ def body(*runs: dict) -> list[dict]:
 GREEN = body(api_run(".github/workflows/android.yml", "Android CI", run_id=11),
              api_run(".github/workflows/tools-python.yml", "Tools Python CI", run_id=12),
              api_run(".github/workflows/i18n-coverage.yml", "i18n Coverage", run_id=13))
+
+
+class JudgedCommitTests(unittest.TestCase):
+    """A bot's data commit is pushed with the workflow's own token, which starts no checks: the commit below
+    it is the one to judge. Anything else on top is judged itself."""
+
+    BOT = ("github-actions[bot]", "github-actions[bot]@users.noreply.github.com")
+    PERSON = ("Someone", "someone@example.com")
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.git("init", "-q", "-b", "main")
+        self.git("config", "core.hooksPath", "/dev/null")
+        self.code = self.commit(self.PERSON, "Strand/App.swift")
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True,
+                              text=True).stdout.strip()
+
+    def commit(self, who: tuple[str, str], *files: str, committer: tuple[str, str] | None = None) -> str:
+        for name in files:
+            f = self.root / name
+            f.parent.mkdir(parents=True, exist_ok=True)
+            f.write_text((f.read_text() if f.exists() else "") + "x\n")
+        self.git("add", "-A")
+        by = committer or who
+        self.git("-c", f"user.name={by[0]}", "-c", f"user.email={by[1]}", "commit", "-q",
+                 f"--author={who[0]} <{who[1]}>", "-m", "c")
+        return self.git("rev-parse", "HEAD")
+
+    def test_data_commits_of_the_bot_are_passed_over(self):
+        self.commit(self.BOT, "altstore-source.json")
+        self.commit(("github-actions[bot]", "41898282+github-actions[bot]@users.noreply.github.com"),
+                    "docs/app-feed.json")
+        self.assertEqual(ppc.judged_commit(self.root, self.git("rev-parse", "HEAD")), self.code)
+
+    def test_a_persons_commit_is_judged_itself(self):
+        tip = self.commit(self.PERSON, "docs/app-feed.json")
+        self.assertEqual(ppc.judged_commit(self.root, tip), tip)
+
+    def test_a_bot_commit_that_touches_anything_else_is_judged_itself(self):
+        tip = self.commit(self.BOT, "docs/app-feed.json", "project.yml")
+        self.assertEqual(ppc.judged_commit(self.root, tip), tip)
+
+    def test_the_bots_name_on_a_persons_commit_does_not_count(self):
+        tip = self.commit(self.BOT, "docs/app-feed.json", committer=self.PERSON)
+        self.assertEqual(ppc.judged_commit(self.root, tip), tip)
+
+    def test_a_data_commit_does_not_hide_code_below_it(self):
+        code = self.commit(self.PERSON, "project.yml")
+        tip = self.commit(self.BOT, "docs/app-feed.json")
+        self.assertEqual(ppc.judged_commit(self.root, tip), code)
+
+    def test_every_file_passed_over_is_one_a_workflow_commits(self):
+        root = Path(__file__).resolve().parent.parent
+        flows = "".join(p.read_text() for p in (root / ".github/workflows").glob("*.yml"))
+        for name in ppc.BOT_DATA_FILES:
+            with self.subTest(name=name):
+                self.assertIn(f"git add {name}", flows)
 
 
 class EvaluateTests(unittest.TestCase):

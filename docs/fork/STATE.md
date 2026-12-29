@@ -3,11 +3,11 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-29 (**13.3.0 is prepared, build 339, not pushed**; **13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c, build 338, marked latest, with iPhone, Android and Mac files)
+Last updated: 2026-12-29 (**13.3.0 is on main (6031c5ce9), build 339, not released**; **13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c, build 338, marked latest, with iPhone, Android and Mac files)
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
-**Newest, 2026-12-29, morning (local, nothing pushed), branch `feature/day-trail`: 13.3.0 is prepared.** Notes, What's New card,
+**Newest, 2026-12-29, morning (pushed 10:23 as 6031c5ce9), branch `feature/day-trail`: 13.3.0 is prepared.** Notes, What's New card,
 version and build 339 are in. A night's search for faults: a damaged workbook, a lab scan with a word at no real position and a
 spoken set with twenty digits after a point closed the app; all three repaired, and random damaged input now runs through the
 importers, the text readers and the strap decoders in every package run (`Broken*Tests`). About 340 wrong translations corrected,
@@ -17,7 +17,8 @@ on a real MG. Seen on the Android emulator with large text:
 the night from the day page, an adjusted theme and its reset; the times of the day and timeline columns were cut there and now grow
 with the text. "What to expect" said a 5.0/MG had no scores yet and is corrected. A start profile for Android was measured and
 dropped: even a fully compiled app started no faster (18 cold starts each, API 35). Not looked at: ECG from the iPhone's day page.
-The owner's iPhone runs build 339 from 07999e9bc.
+The owner's iPhone runs build 339 from 07999e9bc. That push needed a
+`Main-CI: overridden` trailer with the owner's yes, since main's tip was the Roadmap bot's; the check passes over such commits now.
 
 **2026-12-28, night, older (local, nothing pushed).** Review of `cb0ce6902..HEAD` (the 20 commits
 since the last one): two faults fixed. A single value taken out of a group of an adjusted theme came back as null at the next

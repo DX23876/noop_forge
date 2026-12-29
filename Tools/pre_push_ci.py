@@ -16,6 +16,12 @@ queued or in progress, runs parked at `action_required`, runs that had not regis
 "No runs", "still running", "cancelled", "skipped" and "action_required" are findings of their own, never
 green. So is not being able to ask (no `gh`, no network, the commit not fetched): the hook says which.
 
+A data commit of the repository's own bot (the Roadmap feed, the sideload source) is pushed with the
+workflow's token, and GitHub starts no push workflows for those. Its missing runs would never come, so the
+nearest commit below that is not such a commit is judged instead. The bot is author and committer and the
+commit touches nothing but `BOT_DATA_FILES`; any other commit is judged itself. A run that did start on the
+bot's commit must still have passed.
+
 Limit, said so whoever holds a failure can tell whose it is: GitHub evaluates path filters over the whole
 push that created the commit, which this cannot see; the roster uses the commit's own first-parent diff,
 so it can be smaller than what really ran. Every run that did start is still checked.
@@ -42,6 +48,11 @@ import ci_workflows as cw
 PENDING_STATUSES = {"queued", "in_progress", "waiting", "requested", "pending"}
 RED_CONCLUSIONS = {"failure", "timed_out", "startup_failure"}
 
+# What the bots commit to main on their own (.github/workflows/app-feed.yml, publish-ios-release.yml).
+BOT_DATA_FILES = frozenset({"docs/app-feed.json", "altstore-source.json"})
+BOT_MAILS = frozenset({"github-actions[bot]@users.noreply.github.com",
+                       "41898282+github-actions[bot]@users.noreply.github.com"})
+
 
 @dataclass
 class Verdict:
@@ -55,6 +66,20 @@ def expected_workflows(tree: cw.Tree, changed: list[str], branch: str = "main") 
     """{workflow path: name} for every workflow a push of `changed` to `branch` starts."""
     return {path: wf.name for path, wf in sorted(cw.load_workflows(tree).items())
             if wf.runs_on_push(branch, changed)}
+
+
+def judged_commit(root: Path, sha: str) -> str:
+    """The commit whose checks speak for `sha`: itself, or the nearest one below the bots' data commits."""
+    while True:
+        mails_and_parents = subprocess.run(["git", "log", "-1", "--format=%ae%n%ce%n%P", sha], cwd=root,
+                                           check=True, capture_output=True, text=True).stdout.split("\n")
+        author, committer, parents = mails_and_parents[0], mails_and_parents[1], mails_and_parents[2].split()
+        if len(parents) != 1 or not {author, committer} <= BOT_MAILS:
+            return sha
+        changed = cw.changed_paths(root, parents[0], sha)
+        if not changed or not set(changed) <= BOT_DATA_FILES:
+            return sha
+        sha = parents[0]
 
 
 def _workflow_path(run: dict) -> str:
@@ -163,34 +188,46 @@ def main(argv: list[str]) -> int:
 
     root = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True,
                                check=True).stdout.strip())
+    judged = args.sha
     try:
         try:
-            tree = cw.GitTree(root, args.sha)
-            parents = subprocess.run(["git", "rev-list", "--parents", "-n", "1", args.sha], cwd=root,
+            judged = judged_commit(root, args.sha)
+            tree = cw.GitTree(root, judged)
+            parents = subprocess.run(["git", "rev-list", "--parents", "-n", "1", judged], cwd=root,
                                      check=True, capture_output=True, text=True).stdout.split()[1:]
         except subprocess.CalledProcessError:
             raise Unverifiable(f"{short} is not in this clone; `git fetch` first, so the workflows it "
                                "starts can be read")
-        changed = cw.changed_paths(root, parents[0], args.sha) if parents else tree.files()
+        changed = cw.changed_paths(root, parents[0], judged) if parents else tree.files()
         expected = expected_workflows(tree, changed, args.branch)
-        first = evaluate(expected, fetch_runs(args.repo, args.sha), args.sha, args.branch)
-        verdict = first
+
+        def poll() -> Verdict:
+            below = evaluate(expected, fetch_runs(args.repo, judged), judged, args.branch)
+            if judged == args.sha or not below.green:
+                return below
+            own = evaluate({}, fetch_runs(args.repo, args.sha), args.sha, args.branch)
+            return Verdict(own.green, below.headline if own.green else own.headline, own.findings,
+                           below.run_ids | own.run_ids)
+
+        verdict = first = poll()
         if first.green and args.settle > 0:
             time.sleep(args.settle)
-            verdict = settle(first, evaluate(expected, fetch_runs(args.repo, args.sha), args.sha,
-                                             args.branch), args.settle)
+            verdict = settle(first, poll(), args.settle)
     except Unverifiable as e:
         print(f"pre-push: CI on {args.branch} ({short}) NOT VERIFIED: {e}. Not being able to look is not "
               "a pass.", file=sys.stderr)
         return 2
 
+    if judged != args.sha:
+        print(f"pre-push: {short} is a data commit of the bot, which starts no checks; judging "
+              f"{judged[:9]} below it.", file=sys.stderr)
     if verdict.green:
         print(f"pre-push: CI on {args.branch} ({short}) is green: {verdict.headline}.", file=sys.stderr)
         return 0
     print(f"\n  ✖ CI on {args.branch} ({short}) is not green: {verdict.headline}.\n", file=sys.stderr)
     for line in verdict.findings:
         print(f"      • {line}", file=sys.stderr)
-    print(f"\n    Look:  gh run list --repo {args.repo} --branch {args.branch} --commit {args.sha}",
+    print(f"\n    Look:  gh run list --repo {args.repo} --branch {args.branch} --commit {judged}",
           file=sys.stderr)
     return 1
 
