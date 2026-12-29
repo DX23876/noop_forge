@@ -139,7 +139,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Eine neue maximale Herzfrequenz gilt normalerweise ab heute. Damit werde Belastung, Zonen und Workouts der letzten 21 Tage mit %lld bpm neu berechnet. Rohdaten und deine Korrekturen bleiben unverändert."
+            "value" : "Eine neue maximale Herzfrequenz gilt normalerweise ab heute. Damit werden Belastung, Zonen und Workouts der letzten 21 Tage mit %lld bpm neu berechnet. Rohdaten und deine Korrekturen bleiben unverändert."
           }
         }
       },
