@@ -275,16 +275,16 @@
       },
       "training": {
         "accent": {
-          "light": "#FF4D00",
-          "dark": "#FF4D00"
+          "light": "#F2B46A",
+          "dark": "#F2B46A"
         },
         "ink": {
-          "light": "#FF8A54",
-          "dark": "#FF8A54"
+          "light": "#FFCB8E",
+          "dark": "#FFCB8E"
         },
         "on": {
-          "light": "#1C0A00",
-          "dark": "#1C0A00"
+          "light": "#20140A",
+          "dark": "#20140A"
         }
       },
       "nutrition": {
@@ -359,16 +359,16 @@
       },
       "health": {
         "accent": {
-          "light": "#FF4D00",
-          "dark": "#FF4D00"
+          "light": "#F2B46A",
+          "dark": "#F2B46A"
         },
         "ink": {
-          "light": "#FF8A54",
-          "dark": "#FF8A54"
+          "light": "#FFCB8E",
+          "dark": "#FFCB8E"
         },
         "on": {
-          "light": "#1C0A00",
-          "dark": "#1C0A00"
+          "light": "#20140A",
+          "dark": "#20140A"
         }
       }
     },

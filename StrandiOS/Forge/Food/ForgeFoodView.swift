@@ -23,6 +23,8 @@ struct ForgeFoodView: View {
     @EnvironmentObject private var coach: AICoachEngine
     /// The tab's page keeps one model for the app's life (`ForgeFoodModel.tabModel`), so built again it draws the
     /// day it already read at once; a page pushed from elsewhere reads its own.
+    /// What the theme's place behind the page is told.
+    @State private var place = ForgePlaceState()
     @State private var model: ForgeFoodModel
 
     init(onAsk: @escaping (String) -> Void = { _ in }, opensAdd: Bool = false, onProfile: (() -> Void)? = nil) {
@@ -131,12 +133,14 @@ struct ForgeFoodView: View {
             .animation(.smooth, value: model.habit)
             // Short enough to fade out before the compact plate, which must stay readable on the light canvas.
             // The picture scrolls with the page and runs up under the bar; as a background it never sets the width.
-            .background(alignment: .top) { FoodHeroPicture(height: 320).padding(.top, -120) }
+            .background(alignment: .top) { if !ForgePlace.isActive { FoodHeroPicture(height: 320).padding(.top, -120) } }
         }
-        .background(ForgeBackground(tab: .nutrition))
+        // History has no free room for the place, which lies dark behind it.
+        .onChange(of: section) { _, now in if now == .history { place.dim = 1 } }
+        .background(ForgeBackground(tab: .nutrition, place: place))
         .overlay {
             if onProfile != nil && underClock {
-                ForgeStatusBarScrim(tab: .nutrition).transition(.opacity)
+                ForgeStatusBarScrim(tab: .nutrition, place: place).transition(.opacity)
             }
         }
         .animation(.easeOut(duration: 0.2), value: underClock)
@@ -227,6 +231,7 @@ struct ForgeFoodView: View {
 
     /// How the day stands, then everything that is entered or changed.
     @ViewBuilder private var daySection: some View {
+        ForgePlaceRoom(state: place, tab: .nutrition, height: 130)
         hero
         if model.dayNote != nil { FoodNoteLine(day: model.dayNote, open: openScore) }
         // Without a plan its invitation stands in History alone.

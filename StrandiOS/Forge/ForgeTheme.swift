@@ -320,6 +320,8 @@ struct ForgeBackground: View {
     var wash: Color? = nil
     /// Only Today's own page carries the motif; everything pushed from it takes the area's colour.
     var showsMotif = false
+    /// The page's word with a theme's place, for a page that leaves it room. Without it the place lies dark and still.
+    var place: ForgePlaceState? = nil
     @AppStorage(SceneBackgroundPrefs.enabledKey) private var sky = ForgeDesignPrefs.skyDefaultInNewDesign
     @AppStorage(SkyBehindCardsPrefs.enabledKey) private var behindCards = false
     @ObservedObject private var photo = BackgroundImageStore.shared
@@ -330,8 +332,12 @@ struct ForgeBackground: View {
         ZStack(alignment: .top) {
             ForgeColor.canvas
             // A theme that stands on a place draws it over its canvas, under everything else; a photo wins.
-            if ThemeBackdropKind.active.scene != nil && !photo.isActive {
-                ThemeBackdrop()
+            if let scene = ThemeBackdropKind.active.scene, !photo.isActive {
+                if let place {
+                    ForgePlaceView(tab: tab, state: place)
+                } else {
+                    scene.stillView().overlay { ForgeColor.canvas.opacity(ForgePlace.darkest) }
+                }
             }
             // A theme with an atmosphere (`ThemeScene.atmosphere`) is not one flat tone: morning light
             // from the top, a deeper sand toward the bottom.
@@ -437,6 +443,8 @@ struct ForgeEmberAtmosphere: View {
 /// through it. Today keeps its own edges (`ForgeTodayEdges`), drawn the same way.
 struct ForgeStatusBarScrim: View {
     let tab: ForgeTab
+    /// The page's place: the scrim darkens with it instead of painting it a second time.
+    var place: ForgePlaceState? = nil
     /// How far below the status bar the backdrop fades out.
     private static let fade: CGFloat = 10
 
@@ -448,7 +456,9 @@ struct ForgeStatusBarScrim: View {
         // the band before it is masked: the page scrolls under this, and a mask over the whole screen costs a
         // screenful of extra drawing on every frame.
         GeometryReader { proxy in
-            ForgeBackground(tab: tab)
+            Group {
+                if let place, ForgePlace.isActive { ForgeColor.canvas.opacity(place.dim) } else { ForgeBackground(tab: tab) }
+            }
                 .frame(width: proxy.size.width, height: proxy.size.height)
                 .frame(height: top + Self.fade, alignment: .top)
                 .clipped()

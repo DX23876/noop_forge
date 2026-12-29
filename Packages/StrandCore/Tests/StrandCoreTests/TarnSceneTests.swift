@@ -43,4 +43,17 @@ extension TarnSceneTests {
         XCTAssertEqual(MemoryLayout<TarnSceneUniforms>.stride, 128)
         XCTAssertEqual(MemoryLayout<TarnPlaceUniforms>.stride, 256)
     }
+
+    /// The trail runs through every mark, eight points to a stretch, and a file with too few marks comes back unchanged.
+    func testTheTrailGoesThroughEveryMark() {
+        let marks: [[Double]] = [[0, 100], [10, 80], [30, 70], [40, 20], [60, 0]]
+        let trail = TarnPlace.trail(marks)
+        XCTAssertEqual(trail.count, 4 * 8 + 1)
+        for (i, mark) in marks.enumerated() {
+            XCTAssertEqual(trail[i * 8][0], mark[0], accuracy: 1e-9)
+            XCTAssertEqual(trail[i * 8][1], mark[1], accuracy: 1e-9)
+        }
+        XCTAssertEqual(TarnPlace.trail([[1, 2], [3, 4]]), [[1, 2], [3, 4]])
+        XCTAssertEqual(TarnPlace.trail([]), [])
+    }
 }

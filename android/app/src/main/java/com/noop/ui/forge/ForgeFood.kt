@@ -668,7 +668,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         // Picked by the theme's appearance, not the system's (iOS resolves `foodHero` by the forced scheme): a dark
         // theme on a light phone drew the bright daylight photo behind the white title. Calmer than the photo itself,
         // as iOS's `FoodHeroPicture` (saturation 0.7).
-        androidx.compose.foundation.Image(themedPainterResource(R.drawable.food_hero, Forge.colors.dark), contentDescription = null,
+        if (!ForgePlace.isActive) androidx.compose.foundation.Image(themedPainterResource(R.drawable.food_hero, Forge.colors.dark), contentDescription = null,
             contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopEnd,
             colorFilter = remember {
                 androidx.compose.ui.graphics.ColorFilter.colorMatrix(
@@ -758,6 +758,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                     ForgeSegmented(listOf(stringResource(R.string.food_view_day), stringResource(R.string.food_view_history)),
                                    if (history) 1 else 0, Modifier.fillMaxWidth()) { history = it == 1 }
                     if (history) {
+                        ForgePlaceDark()
                         week?.let { w ->
                             // The seven days up to the shown one, not Training's calendar week, as iOS (critique 2026-11-28).
                             FoodSectionHeader(stringResource(R.string.food_span_week))
@@ -767,6 +768,7 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
                             }
                         }
                     } else {
+                        ForgePlaceRoom(130.dp)
                         FoodHero(day, summary?.totals ?: emptyMap(), goals, burnedByDay[day.toString()], goalPending = goals == null && !goalRead,
                                  onDay = { day = it })
                     }

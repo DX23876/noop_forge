@@ -61,6 +61,8 @@ public struct TarnPlace: Decodable, Sendable {
     let deep, chartWater: [Float]
     let filter: Filter
     let sun: Path
+    /// The marks of a trail up the mountain, foot first, in the picture's own points.
+    public let way: [[Double]]?
 
     public static func decode(_ data: Data) -> TarnPlace? { try? JSONDecoder().decode(TarnPlace.self, from: data) }
 
@@ -111,6 +113,27 @@ public struct TarnPlace: Decodable, Sendable {
 }
 
 public extension TarnPlace {
+    /// A trail through `marks` as single points, eight to a stretch, so a share of the way has a place on it
+    /// (Catmull-Rom, through every mark). Fewer than four marks come back as they are.
+    static func trail(_ marks: [[Double]]) -> [[Double]] {
+        let marks = marks.filter { $0.count == 2 }
+        guard marks.count > 3, let last = marks.last else { return marks }
+        var out: [[Double]] = []
+        for i in 0..<(marks.count - 1) {
+            let a = marks[max(0, i - 1)], b = marks[i], c = marks[i + 1], d = marks[min(marks.count - 1, i + 2)]
+            for k in 0..<8 {
+                let t = Double(k) / 8
+                out.append((0...1).map { n in
+                    let line = 2 * b[n] + (c[n] - a[n]) * t
+                    let bend = (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t
+                    let turn = (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t * t * t
+                    return 0.5 * (line + bend + turn)
+                })
+            }
+        }
+        return out + [last]
+    }
+
     /// The name of the bundled still (`stills/<name>.heic`) closest to `date` and the air `recovery` brings, for a
     /// phone that keeps the place still.
     static func still(date: Date, recovery: Double?) -> String {

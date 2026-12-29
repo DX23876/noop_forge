@@ -201,10 +201,11 @@ internal object ThemeLandscapeScene {
     @Composable
     private fun Still(place: String) {
         val context = LocalContext.current
-        val picture by produceState<ImageBitmap?>(null, place) {
+        val at = LocalThemeSceneAt.current
+        val picture by produceState<ImageBitmap?>(null, place, at) {
             value = withContext(Dispatchers.Default) {
                 runCatching {
-                    val name = JSONObject(SwiftCore.call("tarn.still", "{}")).getString("name")
+                    val name = JSONObject(SwiftCore.call("tarn.still", at?.let { "{\"at\":$it}" } ?: "{}")).getString("name")
                     context.assets.open("$place/stills/$name.heic").use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
                 }.getOrNull()
             }

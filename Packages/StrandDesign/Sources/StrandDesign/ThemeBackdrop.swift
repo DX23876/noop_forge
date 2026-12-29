@@ -149,7 +149,30 @@ private struct ThemeSceneScrollingKey: EnvironmentKey {
     static let defaultValue = false
 }
 
+/// What a page asks of the place behind it.
+public struct ThemeScenePage: Hashable, Sendable {
+    /// The moment the sky shows; nil for now.
+    public var date: Date?
+    /// Whether something is drawn on the water, which then lies calm.
+    public var quietWater: Bool
+
+    public init(date: Date? = nil, quietWater: Bool = false) {
+        self.date = date
+        self.quietWater = quietWater
+    }
+}
+
+private struct ThemeScenePageKey: EnvironmentKey {
+    static let defaultValue = ThemeScenePage()
+}
+
 public extension EnvironmentValues {
+    /// Set by a page that shows its place at another hour or draws on its water.
+    var themeScenePage: ThemeScenePage {
+        get { self[ThemeScenePageKey.self] }
+        set { self[ThemeScenePageKey.self] = newValue }
+    }
+
     /// Set by a page while it scrolls, so the scene behind it holds still.
     var themeSceneScrolling: Bool {
         get { self[ThemeSceneScrollingKey.self] }

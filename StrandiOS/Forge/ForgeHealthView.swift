@@ -26,6 +26,8 @@ struct ForgeHealthView: View {
     @AppStorage(UnitPrefs.temperatureKey) private var temperatureRaw = ""
     @AppStorage(UnitPrefs.skinTempDisplayKey) private var skinTempDisplayRaw = ""
     private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
+    /// What the theme's place behind the page is told.
+    @State private var place = ForgePlaceState()
     @State private var healthspan: HealthspanWeek?
     /// The AgeLess week has been read once: until then its card and tile load, they do not count "first nights".
     @State private var healthspanRead = false
@@ -96,6 +98,7 @@ struct ForgeHealthView: View {
                                                                  day: Repository.logicalDayKey(Date()), onProfile: onProfile))
                     .id("forge-health-top")
                     ForgeMovedNote(note: $movedNote)
+                    ForgePlaceRoom(state: place, tab: .health, height: 190)
                     VStack(alignment: .leading, spacing: ForgeSpacing.cardGapTab) {
                         // The sections in the wearer's order, arranged by holding one (package 9). The vitals' tiles keep
                         // their own hold, which edits the tiles; the vitals' head arranges the page.
@@ -121,8 +124,8 @@ struct ForgeHealthView: View {
                 withAnimation(reduceMotion ? nil : .smooth) { proxy.scrollTo("forge-health-top", anchor: .top) }
             }
         }
-        .background(ForgeBackground(tab: .health))
-        .overlay { ForgeStatusBarScrim(tab: .health) }
+        .background(ForgeBackground(tab: .health, place: place))
+        .overlay { ForgeStatusBarScrim(tab: .health, place: place) }
         .refreshable { await ForgeConnectedRefresh.shared.pull(); await repo.refresh() }
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         .sheet(item: $tilePick) { pick in tilePicker(pick) }

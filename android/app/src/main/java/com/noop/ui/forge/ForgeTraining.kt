@@ -360,6 +360,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         // The tab opens on its one action, as iOS's `startHero` (design round 2026-12-02); a session in progress resumes below.
         // The week leads the page; a wearer who hid "Your week" keeps it hidden (iOS `weekHead`).
         if (showW && ForgeDesign.preview && com.noop.core.CorePageLayout.WEEK in arrange.layout.visible) TrainingWeekHead(s.week, viewModel)
+        else if (showW) ForgePlaceRoom(200.dp) else ForgePlaceDark()
         if (showW && ForgeDesign.preview && !s.hasDraft && runningSport == null) {
             TrainingStartHero(daySession, onStart = { showAll = true }, onAdd = { addingWorkout = true },
                               onImported = { viewModel.loadWorkouts() })

@@ -349,7 +349,7 @@ android.sourceSets.getByName("main").assets.srcDir(exercise3DAssets)
 // The places of the themes that stand on one (`Scenery/<id>`), read where the iPhone's build takes them from.
 val scenery = layout.buildDirectory.dir("generated/scenery")
 val copyScenery = tasks.register<Sync>("copyScenery") {
-    from(rootProject.file("../Scenery/tarn")) { into("tarn"); include("stills/**") }
+    from(rootProject.file("../Scenery/tarn")) { into("tarn"); include("stills/**", "place.json") }
     into(scenery)
 }
 android.sourceSets.getByName("main").assets.srcDir(scenery)

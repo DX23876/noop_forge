@@ -198,16 +198,16 @@
       },
       "health": {
         "accent": {
-          "dark": "#FF4D00",
-          "light": "#FF4D00"
+          "dark": "#F2B46A",
+          "light": "#F2B46A"
         },
         "ink": {
-          "dark": "#FF8A54",
-          "light": "#FF8A54"
+          "dark": "#FFCB8E",
+          "light": "#FFCB8E"
         },
         "on": {
-          "dark": "#1C0A00",
-          "light": "#1C0A00"
+          "dark": "#20140A",
+          "light": "#20140A"
         }
       },
       "insights": {
@@ -254,16 +254,16 @@
       },
       "training": {
         "accent": {
-          "dark": "#FF4D00",
-          "light": "#FF4D00"
+          "dark": "#F2B46A",
+          "light": "#F2B46A"
         },
         "ink": {
-          "dark": "#FF8A54",
-          "light": "#FF8A54"
+          "dark": "#FFCB8E",
+          "light": "#FFCB8E"
         },
         "on": {
-          "dark": "#1C0A00",
-          "light": "#1C0A00"
+          "dark": "#20140A",
+          "light": "#20140A"
         }
       },
       "weight": {

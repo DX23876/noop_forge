@@ -97,6 +97,10 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
     val gap by produceState<Int?>(null, night, needMin) {
         value = withContext(Dispatchers.IO) { ForgeNightNeed.gap(night, needMin) }
     }
+    val place = LocalForgePlace.current
+    val onLake = place != null && ForgePlace.isActive
+    // The sky of that night, halfway through it.
+    androidx.compose.runtime.LaunchedEffect(place, night.startTs, night.endTs) { place?.at = night.startTs + (night.endTs - night.startTs) / 2 }
     val facts = rememberNightFacts(night, days)
     val typical = facts?.typicalAsleepMin
     val overline = stringResource(if (isLastNight) R.string.forge_sh_asleep_last_night else R.string.forge_sleep_duration_tile)
@@ -109,7 +113,8 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
                 if (asleep > 0) {
                     ForgeFigureText(durationWords(asleep), Forge.type.heroNumber.copy(
                         fontSize = HEAD_FIGURE * forgeFigureScale, lineHeight = 68.sp), colors.text, minScale = 0.5f)
-                    NightBand(night, asleep, needMin)
+                    // On a lake the night is drawn larger, on the water below.
+                    if (!onLake) NightBand(night, asleep, needMin)
                     gap?.let { g ->
                         // The night's verdict against its need, once and in words; the tick on the band shows the same.
                         val words = when {
@@ -122,8 +127,10 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
                     if (needMin.isFinite() && needMin > 0) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             // The mark on the band above, so the line also says what the mark is.
-                            Box(Modifier.size(2.dp, 12.dp).background(colors.text, CircleShape))
-                            Spacer(Modifier.width(6.dp))
+                            if (!onLake) {
+                                Box(Modifier.size(2.dp, 12.dp).background(colors.text, CircleShape))
+                                Spacer(Modifier.width(6.dp))
+                            }
                             Text(stringResource(R.string.l10n_coupled_screen_hoursminutes_needmin_needed_7fc1eb15,
                                 durationWords(needMin.roundToInt())), style = Forge.type.caption, color = colors.textSecondary)
                         }
@@ -136,6 +143,10 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
                     Text(stringResource(R.string.forge_sh_none), style = Forge.type.body, color = colors.textSecondary)
                 }
             }
+            if (onLake && asleep > 0) {
+                ForgePlaceRoom(20.dp)
+                NightLake(night)
+            }
             HorizontalDivider(thickness = 0.5.dp, color = colors.divider)
             HeadRestRow(rest, Modifier.clickable(role = Role.Button, onClick = onRest))
             if (rest != null && (gap ?: 0) < 0 && !com.noop.data.DeviceBrandCatalog.isOura(viewModel.activeStrapId)) {
@@ -147,6 +158,30 @@ internal fun ForgeSleepHead(viewModel: com.noop.ui.AppViewModel, night: CoreRead
 
 /** The night's length, the page's one large figure (iOS `ForgeSleepHead`, 64 points). */
 private val HEAD_FIGURE = 64.sp
+
+/** The night's curve on the theme's lake, from the runs the band draws and the lengths the page names. */
+@Composable
+private fun NightLake(night: CoreRead.Night) {
+    val zone = remember { ZoneId.systemDefault() }
+    val clock = rememberClockFormatter()
+    val time: (Long) -> String = { Instant.ofEpochSecond(it).atZone(zone).format(clock) }
+    val runs by produceState(emptyList<CoreRead.Night.Stage>(), night) { value = withContext(Dispatchers.IO) { smoothedRuns(night) } }
+    ForgeNightLake(runs, night.startTs, stageMinutes(night), time, stringResource(R.string.forge_sleep_days, time(night.startTs), time(night.endTs)))
+}
+
+/** Minutes by stage, from the core; from the stored stretches where an older core names none. */
+private fun stageMinutes(night: CoreRead.Night): Map<String, Double> {
+    val known = night.minutes ?: night.stages.groupBy { it.stage }.mapValues { (_, all) -> all.sumOf { it.end - it.start } / 60.0 }
+    return known + ("wake" to (known["wake"] ?: known["awake"] ?: 0.0))
+}
+
+/** The runs smoothed for display in the core (`StageRunSmoothing`, 90 s), as the lanes draw them. */
+private fun smoothedRuns(night: CoreRead.Night): List<CoreRead.Night.Stage> {
+    val raw = night.stages.sortedBy { it.start }
+    return com.noop.core.CoreForgeDisplay.smoothStages(raw.map {
+        com.noop.core.CoreForgeDisplay.StageRun(it.stage, it.start.toDouble(), it.end.toDouble())
+    })?.map { CoreRead.Night.Stage(it.stage, it.start.toLong(), it.end.toLong()) } ?: raw
+}
 
 /**
  * The night as one band from bedtime to wake, as iOS's `ForgeNightBand`: every stage in its colour, the need as a tick.
@@ -162,11 +197,7 @@ private fun NightBand(night: CoreRead.Night, asleepMin: Double, needMin: Double)
     val origin = night.startTs
     val drawn by produceState<Pair<List<CoreRead.Night.Stage>, com.noop.core.CoreForgeDisplay.NeedMark?>?>(null, night, needMin) {
         value = withContext(Dispatchers.IO) {
-            // The runs smoothed for display in the core (`StageRunSmoothing`, 90 s), as the lanes draw them.
-            val raw = night.stages.sortedBy { it.start }
-            val runs = com.noop.core.CoreForgeDisplay.smoothStages(raw.map {
-                com.noop.core.CoreForgeDisplay.StageRun(it.stage, it.start.toDouble(), it.end.toDouble())
-            })?.map { CoreRead.Night.Stage(it.stage, it.start.toLong(), it.end.toLong()) } ?: raw
+            val runs = smoothedRuns(night)
             val end = runs.maxOfOrNull { it.end } ?: night.endTs
             runs to com.noop.core.CoreForgeDisplay.needMark(origin, end, runs.filter { it.stage != "wake" }.map { it.start to it.end },
                                                             asleepMin, needMin)

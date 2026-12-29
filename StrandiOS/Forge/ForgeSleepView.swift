@@ -27,6 +27,8 @@ struct ForgeSleepView: View {
 
     /// The presentation this page read for the current revision. Until it lands the page draws the one the store
     /// already holds (`peekPresentation`), so a re-open shows the night on its first frame instead of a blank page.
+    /// What the theme's place behind the page is told.
+    @State private var place = ForgePlaceState()
     @State private var readPresentation: SleepPresentation?
     private var presentation: SleepPresentation? { readPresentation ?? sleepStore.peekPresentation(repo: repo) }
     private var model: SleepModel? { presentation?.model }
@@ -97,7 +99,12 @@ struct ForgeSleepView: View {
                                            rest: restValue(), gap: ForgeNightNeed.gap(night, repo: repo),
                                            typicalAsleepMin: summaryFacts(night).typicalAsleepMin,
                                            typicalNights: summaryFacts(night).typicalAsleepNights,
-                                           latestWakeTs: model.night.session.endTs, showsStatus: loaded)
+                                           latestWakeTs: model.night.session.endTs, showsStatus: loaded, place: place)
+                                // The sky of that night, halfway through it.
+                                .onChange(of: night.session.endTs, initial: true) { _, wake in
+                                    let onset = night.session.effectiveStartTs
+                                    place.date = Date(timeIntervalSince1970: TimeInterval(onset + (wake - onset) / 2))
+                                }
                             // The week strip and the night in lanes are sections of their own below, arranged
                             // like the others (owner, 2026-12-18).
                             if let saved = editor.saved, saved.isMissing(from: night) {
@@ -176,8 +183,8 @@ struct ForgeSleepView: View {
                 withAnimation(reduceMotion ? nil : .smooth) { proxy.scrollTo("forge-sleep-top", anchor: .top) }
             }
         }
-        .background(ForgeBackground(tab: .sleep))
-        .overlay { ForgeStatusBarScrim(tab: .sleep) }
+        .background(ForgeBackground(tab: .sleep, place: place))
+        .overlay { ForgeStatusBarScrim(tab: .sleep, place: place) }
         .refreshable { await ForgeConnectedRefresh.shared.pull(); await repo.refresh() }
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         .sleepNightEditing(editor)

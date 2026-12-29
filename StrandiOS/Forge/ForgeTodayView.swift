@@ -62,6 +62,8 @@ struct ForgeTodayView: View {
     /// The marked moments of the timeline; one opened shows its note, one deleted waits on the page's undo bar.
     @ObservedObject private var markedMoments = MarkedMomentsModel.shared
     @StateObject private var undo = ForgeUndoQueue()
+    /// What the theme's place behind the page is told.
+    @State private var place = ForgePlaceState()
     @State private var openedMoment: MarkedMoments.Line?
 
 
@@ -288,9 +290,7 @@ struct ForgeTodayView: View {
                                 withAnimation(.easeOut(duration: 0.15)) { ringsPassed.underClock = under }
                             }
                             // A theme that stands on a place leaves it room between the scores and what the day asks.
-                            if ThemeBackdropKind.active.scene != nil {
-                                Color.clear.frame(height: 130).accessibilityHidden(true)
-                            }
+                            ForgePlaceRoom(state: place, tab: .today, height: 130)
                             // Everything that speaks to the wearer, one card at a time (owner 2026-12-26): warnings, the
                             // advice of the day, questions, letters, tips. Nothing of it stands anywhere else on Today.
                             // The wearer's status stands under the title (`ForgeStatusChip`); a detected activity
@@ -353,7 +353,7 @@ struct ForgeTodayView: View {
                 withAnimation(reduceMotion ? nil : .smooth) { proxy.scrollTo("forge-today-top", anchor: .top) }
             }
         }
-        .background(ForgeBackground(tab: .today, showsMotif: true))
+        .background(ForgeBackground(tab: .today, showsMotif: true, place: place))
         // A place behind the pages shows today's recovery as its weather.
         .onChange(of: chargeScore, initial: true) { _, charge in TarnScene.weather.recovery = charge }
         // Reads the strap for the warning card and the line under the rings while Today is on screen.

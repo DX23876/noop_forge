@@ -25,6 +25,21 @@ enum TarnScene {
     /// The width the place is painted for; a wider screen shows the same picture larger.
     static let width: CGFloat = 440
 
+    /// Where the lake meets the far shore, in points from the top of the unraised picture.
+    static var shore: CGFloat { 450 * max(1, UIScreen.main.bounds.width / width) }
+
+    private static var ways: [String: [CGPoint]] = [:]
+
+    /// The place's trail up the mountain, in the picture's own points.
+    static func way(_ place: String) -> [CGPoint] {
+        if let known = ways[place] { return known }
+        let file = Bundle.main.bundleURL.appendingPathComponent("\(place)/place.json")
+        let marks = (try? Data(contentsOf: file)).flatMap(TarnPlace.decode)?.way ?? []
+        let points = TarnPlace.trail(marks).map { CGPoint(x: $0[0], y: $0[1]) }
+        ways[place] = points
+        return points
+    }
+
     private static var renderers: [String: TarnRenderer] = [:]
 
     /// Unpacks the place once, away from the main thread.
@@ -46,6 +61,7 @@ enum TarnScene {
 /// The bundled picture for the hour, for a phone that keeps the place still and until the painter is ready.
 private struct TarnStill: View {
     let place: String
+    @Environment(\.themeScenePage) private var page
 
     var body: some View {
         GeometryReader { geo in
@@ -60,7 +76,7 @@ private struct TarnStill: View {
     }
 
     private func picture() -> UIImage? {
-        let name = TarnPlace.still(date: Date(), recovery: TarnScene.weather.recovery)
+        let name = TarnPlace.still(date: page.date ?? Date(), recovery: TarnScene.weather.recovery)
         return UIImage(contentsOfFile: Bundle.main.bundleURL.appendingPathComponent("\(place)/stills/\(name).heic").path)
     }
 }
@@ -71,12 +87,13 @@ private struct TarnView: View {
     let paused: Bool
     @State private var renderer: TarnRenderer?
     @State private var shown = false
+    @Environment(\.themeScenePage) private var page
 
     var body: some View {
         ZStack {
             TarnStill(place: place)
             if let renderer {
-                TarnMetalView(renderer: renderer, paused: paused || !shown)
+                TarnMetalView(renderer: renderer, paused: paused || !shown, page: page)
             }
         }
         .task { renderer = await TarnScene.renderer(place) }
@@ -89,8 +106,9 @@ private struct TarnView: View {
 private struct TarnMetalView: UIViewRepresentable {
     let renderer: TarnRenderer
     let paused: Bool
+    let page: ThemeScenePage
 
-    func makeCoordinator() -> Painter { Painter(renderer) }
+    func makeCoordinator() -> Painter { Painter(renderer, page: page) }
 
     func makeUIView(context: Context) -> MTKView {
         let view = MTKView(frame: .zero, device: renderer.device)
@@ -107,15 +125,20 @@ private struct TarnMetalView: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ view: MTKView, context: Context) { view.isPaused = paused }
+    func updateUIView(_ view: MTKView, context: Context) {
+        context.coordinator.page = page
+        view.isPaused = paused
+    }
 
     @MainActor final class Painter: NSObject, MTKViewDelegate {
         private let renderer: TarnRenderer
+        /// Another hour paints the sky and the shore anew with the next picture.
+        var page: ThemeScenePage { didSet { if page != oldValue { frame = 0 } } }
         private var frame = 0
         private var time = 40.0
         private var last = CACurrentMediaTime()
 
-        init(_ renderer: TarnRenderer) { self.renderer = renderer }
+        init(_ renderer: TarnRenderer, page: ThemeScenePage) { self.renderer = renderer; self.page = page }
 
         func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) { frame = 0 }
 
@@ -131,10 +154,11 @@ private struct TarnMetalView: UIViewRepresentable {
             time += min(0.1, now - last)
             last = now
             guard let drawable = view.currentDrawable, let buffer = renderer.queue.makeCommandBuffer() else { return }
-            let uniforms = renderer.place.moment(date: Date(), recovery: TarnScene.weather.recovery,
+            var uniforms = renderer.place.moment(date: page.date ?? Date(), recovery: TarnScene.weather.recovery,
                                                  nightsLearned: TarnScene.weather.nightsLearned,
                                                  width: Float(width), height: Float(height), scale: 2.4,
                                                  time: Float(time))
+            if page.quietWater { uniforms.extra = 1 }
             // Sky and shore three times a second, the water thirty.
             renderer.encode(buffer, uniforms: uniforms, to: drawable.texture, keepLand: frame % 10 != 0)
             frame += 1
