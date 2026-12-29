@@ -12,6 +12,8 @@ import WhoopStore
 struct ForgeTrainingView: View {
     let onProfile: () -> Void
     let onStartWorkout: () -> Void
+    /// What the theme's place behind the page is told.
+    @State private var place = ForgePlaceState()
     @State private var addingWorkout = false
     @State private var settingsOpen = false
     /// The Training tab's several-file import: running while true, its summary once done.
@@ -132,7 +134,7 @@ struct ForgeTrainingView: View {
                         switch page {
                         case .workouts:
                             // The week, then the one action, then the rest. A wearer who hid "Your week" keeps it hidden.
-                            if layoutStore.layout.isVisible("week") { weekHead }
+                            if layoutStore.layout.isVisible("week") { weekHead } else { ForgePlaceRoom(state: place, tab: .training, height: 200) }
                             startHero
                             exercisesRow
                             if let morning { morningRow(morning) }
@@ -184,13 +186,15 @@ struct ForgeTrainingView: View {
                     proxy.scrollTo("forge-training-content", anchor: UnitPoint(x: 0.5, y: share))
                 }
             }
+            // Analysis and History leave the place no room, so it lies dark behind them.
+            .onChange(of: page) { _, now in if now != .workouts { place.dim = 1 } }
             .onAppear { ForgePagerScroll.trainingPage = Self.index(of: page) }
             .onChange(of: scrollToTopSignal) { _, _ in
                 withAnimation(reduceMotion ? nil : .smooth) { proxy.scrollTo("forge-training-top", anchor: .top) }
             }
         }
-        .background(ForgeBackground(tab: .training))
-        .overlay { ForgeStatusBarScrim(tab: .training) }
+        .background(ForgeBackground(tab: .training, place: place))
+        .overlay { ForgeStatusBarScrim(tab: .training, place: place) }
         .refreshable { await ForgeConnectedRefresh.shared.pull(); await repo.refresh() }
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         .task(id: "\(repo.reloadKey(.strength, .workouts, .soreness, .profile, .daily))|\(weekStartRaw)") { await load() }
@@ -262,8 +266,13 @@ struct ForgeTrainingView: View {
             workouts.filter { cal.isDate(Date(timeIntervalSince1970: TimeInterval($0.startTs)), inSameDayAs: day) }
         }
         let top = max(byDay.map(minutes).max() ?? 0, 1)
+        let plan = zip(weekDays, byDay).filter { isPlanned($0.0) }
+        // The share the line below says in words.
+        let share: Double? = plan.isEmpty || !recentLoaded ? nil : Double(plan.filter { !$0.1.isEmpty }.count) / Double(plan.count)
         return VStack(alignment: .leading, spacing: 4) {
             Text("This week").font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
+                .onAppear { place.way = share }
+                .onChange(of: share) { _, new in place.way = new }
             if !recentLoaded {
                 // Still reading: the figure's place, never "No workouts yet" before the week is known (W2-7).
                 LoadingBar(width: 170, height: 40).padding(.vertical, 8)
@@ -286,6 +295,8 @@ struct ForgeTrainingView: View {
                                : String(localized: "\(open) of \(planned.count) planned sessions left"))
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
             }
+            // The mountain, with the week's way up on it.
+            ForgePlaceRoom(state: place, tab: .training, height: 150)
             HStack(alignment: .bottom, spacing: 8) {
                 ForEach(Array(zip(weekDays, byDay)), id: \.0) { day, rows in
                     weekBar(day, rows: rows, share: minutes(rows) / top)

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "tarn",
+  "renderer": "landscape",
+  "light": {
+    "color": {
+      "light": "#FFD9A0",
+      "dark": "#C9DBF5"
+    },
+    "side": "left"
+  },
+  "place": {
+    "colors": {},
+    "numbers": {}
+  }
+}

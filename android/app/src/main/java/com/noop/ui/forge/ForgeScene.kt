@@ -197,7 +197,8 @@ private fun calmScene(dark: Boolean): androidx.compose.ui.graphics.ColorFilter {
  * read over it. On Today the scene sits behind the hero only; Sleep's heading always sits on the night band.
  */
 @Composable
-fun ForgeSceneBackdrop(kind: ForgeBackdrop, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+internal fun ForgeSceneBackdrop(kind: ForgeBackdrop, modifier: Modifier = Modifier, place: ForgePlaceState? = null,
+                       content: @Composable BoxScope.() -> Unit) {
     val colors = Forge.colors
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     val density = LocalDensity.current
@@ -240,8 +241,11 @@ fun ForgeSceneBackdrop(kind: ForgeBackdrop, modifier: Modifier = Modifier, conte
     }) {
         // A theme's glow at the top of the page (iOS `ForgePageGlow` in `ForgeBackground`), under no photo; nothing
         // under a theme without one. The tab's own colour comes from the shell ([LocalForgeTab]).
-        if (!image) ForgePageGlow()
+        val onPlace = !image && ThemeBackdropKind.active is ThemeBackdropKind.Scene
+        if (!image && !onPlace) ForgePageGlow()
         when {
+            // A theme that stands on a place draws it over its canvas, as on the iPhone; a photo wins.
+            onPlace -> ForgePlaceBackdrop(place)
             image -> BackgroundImageBackdrop(Modifier.matchParentSize())
             plain -> if (ForgeDesign.preview && ForgeColorProfile.current.theme.drawsAtmosphere) EmberAtmosphere()
             fullScene -> Box(Modifier.fillMaxWidth().height(SCENE_BEHIND_CARDS_HEIGHT)) {

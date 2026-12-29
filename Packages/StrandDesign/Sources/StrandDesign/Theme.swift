@@ -730,6 +730,9 @@ public enum ThemeCardTint: String, Codable, Sendable, CaseIterable {
     /// The card's colour laid over the surface, its rim in that colour too. A card without one takes its tab's tint,
     /// fainter (`pageShare`).
     case tinted
+    /// No card: a group stands on the page itself, for a theme whose page is a place. Panes that decide something (the
+    /// message card) keep their own surface.
+    case open
 
     /// How much of the strength a card without a colour of its own gets, in its tab's tint.
     public static let pageShare = 0.4

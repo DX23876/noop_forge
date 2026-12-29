@@ -114,7 +114,7 @@ internal fun heroPlaces(kind: ThemeHeaderScores, order: List<String>): Triple<Fl
         ThemeHeaderScores.RINGS, ThemeHeaderScores.SENTENCE -> listOf(1f / 6, 0.5f, 5f / 6)
         // The first is the large one in the middle.
         ThemeHeaderScores.LARGE -> listOf(0.5f, SMALL_SHARE / 2, 1 - SMALL_SHARE / 2)
-        ThemeHeaderScores.BARS -> return null
+        ThemeHeaderScores.BARS, ThemeHeaderScores.FIGURES -> return null
     }
     return Triple(spots[order.indexOf("charge")], spots[order.indexOf("effort")], spots[order.indexOf("rest")])
 }
@@ -151,6 +151,14 @@ internal fun ForgeTodayHero(kind: ThemeHeaderScores, all: List<HeroScore>, words
         ThemeHeaderScores.BARS -> Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp),
                                          verticalArrangement = Arrangement.spacedBy(14.dp)) {
             for (s in scores) HeroBar(s, loading, onHold, onOpen)
+        }
+        ThemeHeaderScores.FIGURES -> Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp),
+                                         horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            HeroLargeFigure(first, 96f, Modifier.weight(1f).semantics { traversalIndex = -1f }, loading, onHold, onOpen)
+            Column(Modifier.width(130.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                HeroLargeFigure(second, 34f, Modifier.fillMaxWidth(), loading, onHold, onOpen)
+                HeroLargeFigure(third, 34f, Modifier.fillMaxWidth(), loading, onHold, onOpen)
+            }
         }
         ThemeHeaderScores.SENTENCE -> Column(Modifier.fillMaxWidth()) {
             Text(words?.sentences?.joinToString(" ").orEmpty(), minLines = 2,
@@ -217,6 +225,18 @@ internal fun ForgeUsualBar(value: Double?, usual: CoreTodayHeader.Usual?, tint: 
     }
 }
 
+/** A free figure: its name, the figure, the usual range and its word. */
+@Composable
+private fun HeroLargeFigure(s: HeroScore, size: Float, modifier: Modifier, loading: Boolean, onHold: (() -> Unit)?,
+                            onOpen: (CoreRead.Metric) -> Unit) {
+    Column(modifier.heroTap(s, loading, null, onHold, onOpen), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        HeroName(s, Modifier, TextAlign.Start)
+        Text(s.value?.let(s.format) ?: "–", style = forgeFigureStyle(size), color = Forge.colors.text, maxLines = 1)
+        ForgeUsualBar(s.value, s.usual, s.tint)
+        s.band?.takeIf { s.value != null }?.let { Text(it, style = Forge.type.caption, color = Forge.secondaryOnPicture) }
+    }
+}
+
 /** A score under the sentence: its dot, its figure and its name. */
 @Composable
 private fun HeroFigure(s: HeroScore, modifier: Modifier, loading: Boolean, onHold: (() -> Unit)?,
@@ -254,7 +274,7 @@ private fun Modifier.heroTap(s: HeroScore, loading: Boolean, more: String?, onHo
 /** The usual ranges and the sentence, read only for a kind that shows them. */
 @Composable
 internal fun rememberTodayHeaderWords(kind: ThemeHeaderScores, ownCharge: Double?): CoreTodayHeader? {
-    if (kind != ThemeHeaderScores.BARS && kind != ThemeHeaderScores.SENTENCE) return null
+    if (kind != ThemeHeaderScores.BARS && kind != ThemeHeaderScores.SENTENCE && kind != ThemeHeaderScores.FIGURES) return null
     val context = LocalContext.current
     val day = com.noop.ui.logicalDayNow().toString()
     val nightKey = lastNightKey()

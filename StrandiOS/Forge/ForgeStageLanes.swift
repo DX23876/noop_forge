@@ -38,7 +38,7 @@ struct ForgeStageLanes: View {
     /// third choice; Classic there means the rows the "graph" choice draws, so it reads as Fill here.
     @AppStorage(SleepChartStyle.storageKey) private var macStyleRaw = SleepChartStyle.classic.rawValue
 
-    fileprivate static var clock: DateFormatter { AppClock.hourMinuteFormatter() }
+    static var clock: DateFormatter { AppClock.hourMinuteFormatter() }
 
     /// The night's runs smoothed for display in the core (`StageRunSmoothing`, 90 s), the one implementation
     /// Android's lanes and stages graph draw from too.

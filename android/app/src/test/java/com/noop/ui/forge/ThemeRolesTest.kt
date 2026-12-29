@@ -63,7 +63,9 @@ class ThemeRolesTest {
     @Test fun onlyForgeNamesAGroupItsSleepStages() {
         for (t in ThemeCatalog.all) {
             assertNull(t.id, t.charts); assertEquals(t.id, t.id == "forge-heat", t.sleepStages != null); assertNull(t.id, t.rating)
-            assertNull(t.id, t.header); assertNull(t.id, t.night); assertNull(t.id, t.background)
+            assertNull(t.id, t.night)
+            // Tarn alone stands on a place and brings its own header.
+            assertEquals(t.id, t.id == "tarn", t.header != null); assertEquals(t.id, t.id == "tarn", t.background != null)
         }
     }
 
@@ -178,7 +180,9 @@ class ThemeRolesTest {
         assertEquals(ThemeHeaderScores.BARS, ThemeHeaderScores.resolve(null, ThemeHeaderScores.BARS))
         assertEquals(ThemeHeaderScores.BARS, ThemeHeaderScores.resolve("hologram", ThemeHeaderScores.BARS))
         for (kind in ThemeHeaderScores.entries) assertEquals(kind, ThemeHeaderScores.resolve(kind.raw, ThemeHeaderScores.BARS))
-        assertEquals(listOf("rings", "large", "bars", "sentence"), ThemeHeaderScores.entries.map { it.raw })
-        for (theme in ThemeCatalog.all) assertEquals(ThemeHeaderScores.RINGS, (theme.header ?: ThemeHeader()).scores)
+        assertEquals(listOf("rings", "large", "bars", "sentence", "figures"), ThemeHeaderScores.entries.map { it.raw })
+        for (theme in ThemeCatalog.all) {
+            assertEquals(theme.id, if (theme.id == "tarn") ThemeHeaderScores.FIGURES else ThemeHeaderScores.RINGS, (theme.header ?: ThemeHeader()).scores)
+        }
     }
 }

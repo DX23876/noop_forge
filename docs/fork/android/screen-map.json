@@ -332,6 +332,10 @@
       "android": [],
       "iphone_only": "Siri and the Shortcuts app exist on Apple devices only."
     },
+    "theme-place": {
+      "ios": ["StrandiOS/Tarn/ForgePlace.swift", "StrandiOS/Tarn/TarnScene.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgePlace.kt", "android/app/src/main/java/com/noop/ui/forge/ThemeBackdrop.kt"]
+    },
     "design-trials": {
       "ios": ["StrandiOS/Forge/ForgeProtoListVariants.swift", "StrandiOS/Forge/ForgeProtoToday.swift", "StrandiOS/Forge/ForgeProtoVariants.swift"],
       "android": [],

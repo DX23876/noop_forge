@@ -320,6 +320,8 @@ struct ForgeBackground: View {
     var wash: Color? = nil
     /// Only Today's own page carries the motif; everything pushed from it takes the area's colour.
     var showsMotif = false
+    /// The page's word with a theme's place, for a page that leaves it room. Without it the place lies dark and still.
+    var place: ForgePlaceState? = nil
     @AppStorage(SceneBackgroundPrefs.enabledKey) private var sky = ForgeDesignPrefs.skyDefaultInNewDesign
     @AppStorage(SkyBehindCardsPrefs.enabledKey) private var behindCards = false
     @ObservedObject private var photo = BackgroundImageStore.shared
@@ -329,20 +331,29 @@ struct ForgeBackground: View {
     var body: some View {
         ZStack(alignment: .top) {
             ForgeColor.canvas
+            // A theme that stands on a place draws it over its canvas, under everything else; a photo wins.
+            if let scene = ThemeBackdropKind.active.scene, !photo.isActive {
+                if let place {
+                    ForgePlaceView(tab: tab, state: place)
+                } else {
+                    scene.stillView().overlay { ForgeColor.canvas.opacity(ForgePlace.darkest) }
+                }
+            }
             // A theme with an atmosphere (`ThemeScene.atmosphere`) is not one flat tone: morning light
             // from the top, a deeper sand toward the bottom.
-            if NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.drawsAtmosphere && !photo.isActive {
+            if NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.drawsAtmosphere && !photo.isActive && ThemeBackdropKind.active.scene == nil {
                 ForgeEmberAtmosphere()
             }
             // A theme's glow at the top of the page (`ThemePageGlow`); none for a theme without one.
-            if !photo.isActive, let glow = NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.pageGlow {
+            if !photo.isActive, ThemeBackdropKind.active.scene == nil,
+               let glow = NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.pageGlow {
                 ForgePageGlow(glow: glow, tab: tab, strength: inSheet ? ForgePageGlow.sheetStrength : 1,
                               onFlatCanvas: !NoopVisualStyle.ForgeColorProfile.resolve(profileRaw).theme.drawsAtmosphere)
             }
             if photo.isActive {
                 // Today's own page keeps the photo clear; every other page veils it for its text.
                 BackgroundImageBackdrop(veil: !showsMotif)
-            } else if sky && showsMotif && behindCards {
+            } else if sky && showsMotif && behindCards && ThemeBackdropKind.active.scene == nil {
                 // Behind every card the scene stays put; at its default height it scrolls with the page
                 // instead (`ForgeScrollingMotif`), so the timeline below the rings sits on the quiet canvas.
                 ForgeTodayMotif()
@@ -432,6 +443,8 @@ struct ForgeEmberAtmosphere: View {
 /// through it. Today keeps its own edges (`ForgeTodayEdges`), drawn the same way.
 struct ForgeStatusBarScrim: View {
     let tab: ForgeTab
+    /// The page's place: the scrim darkens with it instead of painting it a second time.
+    var place: ForgePlaceState? = nil
     /// How far below the status bar the backdrop fades out.
     private static let fade: CGFloat = 10
 
@@ -443,7 +456,9 @@ struct ForgeStatusBarScrim: View {
         // the band before it is masked: the page scrolls under this, and a mask over the whole screen costs a
         // screenful of extra drawing on every frame.
         GeometryReader { proxy in
-            ForgeBackground(tab: tab)
+            Group {
+                if let place, ForgePlace.isActive { ForgeColor.canvas.opacity(place.dim) } else { ForgeBackground(tab: tab) }
+            }
                 .frame(width: proxy.size.width, height: proxy.size.height)
                 .frame(height: top + Self.fade, alignment: .top)
                 .clipped()
@@ -478,7 +493,7 @@ struct ForgeScrollingMotif: View {
     @ObservedObject private var photo = BackgroundImageStore.shared
 
     var body: some View {
-        if sky && !behindCards && !photo.isActive {
+        if sky && !behindCards && !photo.isActive && ThemeBackdropKind.active.scene == nil {
             // Scroll content starts under the status bar and `ignoresSafeArea` does not carry a background of
             // it above that, so the picture is raised over the bar itself; without that a black band stood
             // under the clock wherever the scene was not already raised (every hour but the night's).
@@ -585,6 +600,14 @@ struct ForgeCardModifier: ViewModifier {
         let tint: Color? = ThemeCardTint.isDrawn ? wash ?? ForgeColor.tabTint(tab) : nil
         let light = colorScheme == .light
         let style = ThemeStore.current.card
+        // A theme with open groups (`ThemeCardTint.open`) draws no card: the content stands on the page itself.
+        let open = ThemeControls.active.cards == .open && !reduceTransparency
+        if open {
+            content
+                .padding(.vertical, padding)
+                .padding(.horizontal, 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -626,6 +649,7 @@ struct ForgeCardModifier: ViewModifier {
                 }
                 .modifier(ForgeCardShadow(drawn: light && style.shadow))
             }
+        }
     }
 }
 

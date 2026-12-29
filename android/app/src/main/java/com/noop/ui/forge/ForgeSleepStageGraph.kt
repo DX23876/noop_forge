@@ -250,7 +250,7 @@ private fun stageColor(stage: String): Color {
 }
 
 @Composable
-private fun stageLabel(stage: String): String = when (stage) {
+internal fun stageLabel(stage: String): String = when (stage) {
     "wake" -> stringResource(R.string.forge_stage_awake)
     "light" -> stringResource(R.string.forge_stage_light)
     "deep" -> stringResource(R.string.forge_stage_deep)

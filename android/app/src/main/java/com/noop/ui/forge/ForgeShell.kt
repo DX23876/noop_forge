@@ -146,10 +146,12 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
             else -> FreeTab.pageOf(t)?.let { openDest?.invoke(it) }
         }
     }
+    // Each tab stands on the theme's place in its own way; a page opened over it has none and lies on the dark one.
+    val place = remember(tab) { ForgePlaceState(tab) }
     // The open tab travels with its pages, so a pushed page's glow takes its tab's colour (iOS `\.forgeTab`).
-    androidx.compose.runtime.CompositionLocalProvider(LocalForgeTabSelect provides select, LocalForgeTab provides tab) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalForgeTabSelect provides select, LocalForgeTab provides tab, LocalForgePlace provides place) {
     // The new design keeps the picture for Today only, as iOS: Sleep sits on the plain canvas like Training and Health.
-    ForgeSceneBackdrop(if (ForgeDesign.preview && tab == ForgeTab.Sleep) ForgeBackdrop.Canvas else tab.backdrop) {
+    ForgeSceneBackdrop(if (ForgeDesign.preview && tab == ForgeTab.Sleep) ForgeBackdrop.Canvas else tab.backdrop, place = place) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val width = ForgeWidth.of(maxWidth)
             val compact = width == ForgeWidth.Compact

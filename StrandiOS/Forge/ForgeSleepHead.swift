@@ -62,6 +62,8 @@ struct ForgeSleepHead: View {
     let latestWakeTs: Int?
     /// Held off until the page has read its nights, so the status never flashes on open.
     let showsStatus: Bool
+    /// The theme's place behind the page, which carries the night's curve on its lake.
+    let place: ForgePlaceState
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -70,6 +72,10 @@ struct ForgeSleepHead: View {
             }
             NavigationLink(value: TabRoute.metric("sleep_total_min")) { durationBlock }
                 .buttonStyle(LiquidPressStyle())
+            if ForgePlace.isActive, night.stages.asleep > 0 {
+                ForgePlaceRoom(state: place, tab: .sleep, height: 20)
+                ForgeNightLake(night: night).id(night.session.startTs)
+            }
             Rectangle().fill(ForgeColor.separator).frame(height: 0.5)
             NavigationLink(value: restRoute) { ForgeHeadRestRow(rest: rest) }
                 .buttonStyle(LiquidPressStyle())
@@ -123,8 +129,11 @@ struct ForgeSleepHead: View {
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .contentTransition(.numericText())
                 let needMinutes = ForgeNightNeed.needMin(night, repo: repo)
-                ForgeNightBand(night: night, needMin: needMinutes)
-                    .padding(.top, 4).padding(.bottom, 8)
+                // On a lake the night is drawn larger, on the water below.
+                if !ForgePlace.isActive {
+                    ForgeNightBand(night: night, needMin: needMinutes)
+                        .padding(.top, 4).padding(.bottom, 8)
+                }
                 if let gap {
                     // The night's verdict against its need, once and in words; the tick on the band shows the same.
                     Text(ForgeNightNeed.sentence(gap))
@@ -135,7 +144,7 @@ struct ForgeSleepHead: View {
                 if needMinutes.isFinite, needMinutes > 0 {
                     HStack(spacing: 6) {
                         // The mark on the band above, so the line also says what the mark is.
-                        Capsule().fill(ForgeColor.text).frame(width: 2, height: 12).accessibilityHidden(true)
+                        if !ForgePlace.isActive { Capsule().fill(ForgeColor.text).frame(width: 2, height: 12).accessibilityHidden(true) }
                         Text("\(ForgeNightNeed.durationWords(Int(needMinutes.rounded()))) needed")
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)

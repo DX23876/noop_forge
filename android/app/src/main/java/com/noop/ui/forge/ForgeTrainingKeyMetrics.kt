@@ -253,6 +253,12 @@ internal fun TrainingWeekHead(planned: List<CoreTraining.PlannedDay>, viewModel:
                      else stringResource(R.string.forge_tw_planned_left, open, planned.size),
                      style = Forge.type.caption, color = colors.textSecondary)
             }
+            // The mountain, with the week's way up on it: the share the line above says in words.
+            val place = LocalForgePlace.current
+            val share = if (planned.isEmpty() || !read) null
+                        else days.indices.count { days[it] in planned && byDay[it].isNotEmpty() } / planned.size.toFloat()
+            androidx.compose.runtime.LaunchedEffect(place, share) { place?.way = share }
+            ForgePlaceRoom(150.dp)
             Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.Bottom) {
                 days.forEachIndexed { i, day ->

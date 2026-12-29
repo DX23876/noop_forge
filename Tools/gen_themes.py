@@ -151,7 +151,7 @@ STATUS_KEYS = ("warning", "alert")
 PALETTE_GROUPS = ("areas", "status", "chartRange")
 # How controls and menu symbols are drawn (optional group, every key optional; defaults are the drawing before themes).
 CONTROL_OPTIONS = {"buttons": ("tinted", "filledPill"), "icons": ("tile", "plain", "colored"), "lines": ("page", "measure"),
-                   "cards": ("surface", "tinted")}
+                   "cards": ("surface", "tinted", "open")}
 DEFAULT_CONTROLS = {"buttons": "tinted", "icons": "tile", "lines": "page", "cards": "surface"}
 # A section's title (optional group, every key optional): the defaults are the bold title3 in primary text.
 TEXT_STYLES = ("largeTitle", "title", "title2", "title3", "headline", "body", "callout", "subheadline", "footnote",
@@ -198,7 +198,7 @@ ROLE_GROUPS = {
         "figureWeight": ("optChoice", None, WEIGHTS),
         "figureWidth": ("choice", "standard", ("compressed", "condensed", "standard", "expanded")),
         # How Today sets the three scores until the wearer chooses for themselves (`ThemeHeaderScores`).
-        "scores": ("choice", "rings", ("rings", "large", "bars", "sentence")),
+        "scores": ("choice", "rings", ("rings", "large", "bars", "sentence", "figures")),
     },
     # The top of the Sleep page: `standard` is each phone's own drawing from before the key.
     "night": {
@@ -260,6 +260,8 @@ DEFAULT_RATING = {
 # carry exactly those. A theme names its background from the closed list of scene files and nothing else: no address, no
 # picture, no code. `scene:test` is a plain two-tone sky that proves the slot.
 SCENE_RENDERERS = {
+    # A baked landscape (Scenery/<id>): its numbers live beside its maps, so the scene file carries none.
+    "landscape": {"colors": (), "numbers": {}},
     "glow": {
         "colors": ("sky", "ground"),
         "numbers": {"lightX": (0, 1), "lightY": (0, 1), "reach": (0.1, 3), "reachBreath": (0, 1), "strength": (0, 1),

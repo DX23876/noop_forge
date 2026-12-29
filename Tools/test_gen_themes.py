@@ -30,7 +30,7 @@ class ThemeFilesTest(unittest.TestCase):
         self.by_id = {t["id"]: t for t in self.themes}
 
     def test_the_bundled_themes_load_in_picker_order(self):
-        self.assertEqual([t["id"] for t in self.themes], ["colorful", "lumen", "forge-heat", "anvil"])
+        self.assertEqual([t["id"] for t in self.themes], ["colorful", "lumen", "forge-heat", "anvil", "tarn"])
 
     def test_every_theme_clears_the_contrast_floors(self):
         for t in self.themes:
@@ -91,7 +91,7 @@ class ThemeFilesTest(unittest.TestCase):
         for tid, t in self.by_id.items():
             if tid not in OLDER:
                 self.assertIsNotNone(t["pageGlow"], tid)
-                self.assertEqual(t["tabBar"]["tint"], "accent" if t["id"] in ("lumen", "forge-heat") else "areas")
+                self.assertEqual(t["tabBar"]["tint"], "accent" if t["id"] in ("lumen", "forge-heat", "tarn") else "areas")
             elif tid == "colorful":
                 self.assertIsNone(t["pageGlow"], tid)
                 self.assertEqual(t["tabBar"], {**g.DEFAULT_TAB_BAR, "tint": "areas"})
@@ -158,8 +158,10 @@ class ThemeFilesTest(unittest.TestCase):
 
     def test_lumen_falls_back_to_onest_for_cyrillic_and_the_older_themes_have_none(self):
         self.assertEqual(self.by_id["lumen"]["scriptFallbacks"], {"cyrillic": "Onest"})
+        self.assertEqual(self.by_id["tarn"]["scriptFallbacks"], {"cyrillic": "Onest"})
         for tid in OLDER:
-            self.assertIsNone(self.by_id[tid]["scriptFallbacks"], tid)
+            if tid != "tarn":
+                self.assertIsNone(self.by_id[tid]["scriptFallbacks"], tid)
         self.assertEqual(g.script_fallback_failures(self.themes), [])
         import gen_font_assets
         self.assertEqual(g.SCRIPTS, gen_font_assets.SCRIPTS)
@@ -168,7 +170,7 @@ class ThemeFilesTest(unittest.TestCase):
         self.assertIn('scriptFallbacks: ["cyrillic": "Onest"]', swift)
         self.assertIn('scriptFallbacks = mapOf("cyrillic" to FAMILY_ONEST)', kotlin)
         self.assertIn('const val FAMILY_ONEST = "Onest"', kotlin)
-        self.assertEqual(swift.count("scriptFallbacks:"), 2, "Lumen and Anvil")
+        self.assertEqual(swift.count("scriptFallbacks:"), 3, "Lumen, Anvil and Tarn")
 
     def test_a_script_fallback_must_be_bundled_and_cover_the_script(self):
         t = copy.deepcopy(self.by_id["lumen"])

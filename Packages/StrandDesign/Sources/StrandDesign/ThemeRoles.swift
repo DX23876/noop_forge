@@ -301,6 +301,8 @@ public enum ThemeHeaderScores: String, Codable, Sendable, CaseIterable {
     case bars
     /// Last night in a sentence, the three figures under it.
     case sentence
+    /// One very large figure with the other two beside it, each over its usual range, free on the page.
+    case figures
 
     /// The wearer's own choice, stored under this key on both phones and carried in the backup.
     public static let storageKey = "today.header"

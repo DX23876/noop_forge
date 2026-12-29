@@ -77,6 +77,7 @@ extension ThemeHeaderScores {
         case .large: return Text("One large")
         case .bars: return Text("Bars")
         case .sentence: return Text("Sentence")
+        case .figures: return Text("Large figures")
         }
     }
 }

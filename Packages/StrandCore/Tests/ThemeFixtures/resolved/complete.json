@@ -55,7 +55,7 @@
   "colors.surfaceTop": "#01DAA5 #81DAA6",
   "colors.tertiaryText": "#0808CB #8808CC",
   "controls.buttons": "filledPill",
-  "controls.cards": "tinted",
+  "controls.cards": "open",
   "controls.icons": "colored",
   "controls.lines": "measure",
   "fonts.body.family": "system-serif",

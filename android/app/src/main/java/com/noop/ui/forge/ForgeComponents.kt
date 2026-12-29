@@ -110,6 +110,11 @@ fun ForgeCard(modifier: Modifier = Modifier, radius: Dp = ForgeMetrics.cardRadiu
               wash: Color? = null,
               minimumOpacity: Float = 0f,
               content: @Composable ColumnScope.() -> Unit) {
+    // A theme with open groups ([ThemeCardTint.OPEN]) draws no card: the content stands on the page itself.
+    if (ForgeDesign.preview && ForgeMetrics.controls.cards == ThemeCardTint.OPEN) {
+        Column(modifier.padding(horizontal = 6.dp, vertical = contentPadding), content = content)
+        return
+    }
     val colors = Forge.colors
     val shape = RoundedCornerShape(radius)
     val scene = if (glass) LocalSceneGlass.current else null

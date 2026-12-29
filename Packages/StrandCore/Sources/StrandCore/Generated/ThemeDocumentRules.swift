@@ -114,7 +114,7 @@ enum ThemeDocumentRules {
     static let areaKeys: [String] = ["accent", "ink", "on"]
     static let statusKeys: [String] = ["warning", "alert"]
     static let paletteGroups: [String] = ["areas", "status", "chartRange"]
-    static let controlOptions: [(String, [String])] = [("buttons", ["tinted", "filledPill"]), ("icons", ["tile", "plain", "colored"]), ("lines", ["page", "measure"]), ("cards", ["surface", "tinted"])]
+    static let controlOptions: [(String, [String])] = [("buttons", ["tinted", "filledPill"]), ("icons", ["tile", "plain", "colored"]), ("lines", ["page", "measure"]), ("cards", ["surface", "tinted", "open"])]
     static let controlDefaults: [(String, ThemeJSON)] = [("buttons", .string("tinted")), ("icons", .string("tile")), ("lines", .string("page")), ("cards", .string("surface"))]
     static let textStyles: [String] = ["largeTitle", "title", "title2", "title3", "headline", "body", "callout", "subheadline", "footnote", "caption", "caption2"]
     static let textTones: [String] = ["primary", "secondary", "tertiary"]
@@ -142,7 +142,7 @@ enum ThemeDocumentRules {
             ("surface", "choice", .string("plain"), ["plain", "card", "tint"], ""),
             ("figureWeight", "optChoice", .null, ["ultraLight", "thin", "light", "regular", "medium", "semibold", "bold", "heavy", "black"], ""),
             ("figureWidth", "choice", .string("standard"), ["compressed", "condensed", "standard", "expanded"], ""),
-            ("scores", "choice", .string("rings"), ["rings", "large", "bars", "sentence"], ""),
+            ("scores", "choice", .string("rings"), ["rings", "large", "bars", "sentence", "figures"], ""),
         ]),
         ("night", [
             ("top", "choice", .string("standard"), ["standard", "plain", "sky", "scene"], ""),
@@ -181,7 +181,7 @@ enum ThemeDocumentRules {
     static let stageMarks: [String] = ["plain", "height", "pattern"]
     static let stageMarkDefault = "plain"
     static let ratingSteps: [String] = ["veryLow", "low", "middle", "high", "veryHigh"]
-    static let backgrounds: [String] = ["none", "gradient", "scene:test"]
+    static let backgrounds: [String] = ["none", "gradient", "scene:tarn", "scene:test"]
     static let backgroundDefault = "none"
     static let tabBarDefaults: [(String, ThemeJSON)] = [("fillOpacity", .null), ("strokeOpacity", .null), ("contentFade", .number(0)), ("tint", .string("accent"))]
     static let typographyDefaults: [(String, ThemeJSON)] = [("headerTitleScale", .number(1)), ("unitScale", .null), ("unitWeight", .null), ("unitTone", .null), ("figureWeightStep", .number(1)), ("figureScale", .number(1))]

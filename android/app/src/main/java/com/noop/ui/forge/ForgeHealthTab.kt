@@ -150,6 +150,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
         ForgeTabHeader(ForgeHeaderContent(stringResource(R.string.nav_health), CoachPage("health", LocalDate.now().toString()),
                                           onProfile = { openSettings?.invoke() ?: run { settingsOpen = true } }), viewModel)
         ForgeMovedNote("health")
+        ForgePlaceRoom(190.dp)
 
         val cycleOn by viewModel.cycleTrackingEnabled.collectAsStateWithLifecycle()
         val periodStarts by viewModel.periodStarts.collectAsStateWithLifecycle()

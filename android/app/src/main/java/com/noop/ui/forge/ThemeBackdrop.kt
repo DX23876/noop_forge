@@ -1,7 +1,9 @@
 package com.noop.ui.forge
 
 import android.content.Context
+import android.graphics.BitmapFactory
 import android.os.Build
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -12,22 +14,30 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import com.noop.core.SwiftCore
 import com.noop.ui.PowerSaveMonitor
 import com.noop.ui.rememberPoseStill
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import kotlin.math.PI
 import kotlin.math.max
@@ -117,7 +127,7 @@ internal class ThemeSceneRenderer(
     val live: @Composable (scene: ThemeSceneData, paused: Boolean) -> Unit, val still: @Composable (scene: ThemeSceneData) -> Unit,
 ) {
     companion object {
-        val all: List<ThemeSceneRenderer> by lazy { listOf(ThemeGlowScene.renderer) }
+        val all: List<ThemeSceneRenderer> by lazy { listOf(ThemeGlowScene.renderer, ThemeLandscapeScene.renderer) }
 
         fun named(name: String): ThemeSceneRenderer? = all.firstOrNull { it.name == name }
     }
@@ -172,6 +182,37 @@ internal fun ThemeBackdrop(modifier: Modifier = Modifier, kind: ThemeBackdropKin
             Box(quiet.fillMaxSize()) {
                 if (drawing == ThemeSceneDrawing.STILL) renderer.still(scene) else renderer.live(scene, drawing == ThemeSceneDrawing.PAUSED)
             }
+        }
+    }
+}
+
+/**
+ * A baked landscape (iOS `ThemeLandscapeScene`): the place's maps and stills lie in `assets/<id>/`, copied from
+ * `Scenery/<id>` when the app is built. Android shows the still for the hour; the moving painter is not ported yet.
+ * Android 8 cannot read the pictures (HEIF from Android 9 on) and keeps the theme's canvas.
+ */
+internal object ThemeLandscapeScene {
+    val renderer = ThemeSceneRenderer(
+        name = "landscape", needs = emptyList(),
+        live = { scene, _ -> Still(scene.id) },
+        still = { scene -> Still(scene.id) },
+    )
+
+    @Composable
+    private fun Still(place: String) {
+        val context = LocalContext.current
+        val at = LocalThemeSceneAt.current
+        val picture by produceState<ImageBitmap?>(null, place, at) {
+            value = withContext(Dispatchers.Default) {
+                runCatching {
+                    val name = JSONObject(SwiftCore.call("tarn.still", at?.let { "{\"at\":$it}" } ?: "{}")).getString("name")
+                    context.assets.open("$place/stills/$name.heic").use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
+                }.getOrNull()
+            }
+        }
+        picture?.let {
+            Image(it, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                  alignment = Alignment.TopCenter)
         }
     }
 }

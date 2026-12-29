@@ -62,6 +62,8 @@ struct ForgeTodayView: View {
     /// The marked moments of the timeline; one opened shows its note, one deleted waits on the page's undo bar.
     @ObservedObject private var markedMoments = MarkedMomentsModel.shared
     @StateObject private var undo = ForgeUndoQueue()
+    /// What the theme's place behind the page is told.
+    @State private var place = ForgePlaceState()
     @State private var openedMoment: MarkedMoments.Line?
 
 
@@ -284,10 +286,12 @@ struct ForgeTodayView: View {
                             }
                             .padding(.vertical, 14)
                             .padding(.horizontal, 8)
-                            .modifier(ForgeHeroChamber())
+                            .modifier(ForgeHeroChamber(free: headerKind == .figures))
                             .onGeometryChange(for: Bool.self) { $0.frame(in: .named("forge-today")).minY < 8 } action: { under in
                                 withAnimation(.easeOut(duration: 0.15)) { ringsPassed.underClock = under }
                             }
+                            // A theme that stands on a place leaves it room between the scores and what the day asks.
+                            ForgePlaceRoom(state: place, tab: .today, height: 130)
                             // Everything that speaks to the wearer, one card at a time (owner 2026-12-26): warnings, the
                             // advice of the day, questions, letters, tips. Nothing of it stands anywhere else on Today.
                             // The wearer's status stands under the title (`ForgeStatusChip`); a detected activity
@@ -351,7 +355,9 @@ struct ForgeTodayView: View {
                 withAnimation(reduceMotion ? nil : .smooth) { proxy.scrollTo("forge-today-top", anchor: .top) }
             }
         }
-        .background(ForgeBackground(tab: .today, showsMotif: true))
+        .background(ForgeBackground(tab: .today, showsMotif: true, place: place))
+        // A place behind the pages shows today's recovery as its weather.
+        .onChange(of: chargeScore, initial: true) { _, charge in TarnScene.weather.recovery = charge }
         // Reads the strap for the warning card and the line under the rings while Today is on screen.
         .background { ForgeStrapClockTicker() }
         .background { OlderStrapRecordsTicker() }
@@ -1906,7 +1912,7 @@ struct ForgeTodayView: View {
         let lastNight = recent.nights.filter { Repository.logicalDayKey($0.end.addingTimeInterval(4 * 3600)) == todayKey }
             .max { $0.end < $1.end }
         // Only a header that shows more than the figures reads the ranges and the sentence.
-        if headerKind == .bars || headerKind == .sentence {
+        if headerKind == .bars || headerKind == .sentence || headerKind == .figures {
             next.header = ForgeTodayHero.words(night: recent.nights.max { $0.end < $1.end }, ownCharge: next.ownCharge,
                                                days: allDays, rest: restSeries, today: todayKey)
         }
@@ -2260,7 +2266,11 @@ private struct ForgeTodayEdges: View {
             let solid = proxy.safeAreaInsets.top + Self.pinnedBarFoot
             let depth = solid + Self.topFade
             Color.clear
-                .overlay { ForgeBackground(tab: .today, showsMotif: true) }
+                // Over a place the edges fade into the canvas: the picture drawn again would be a second live painter.
+                .overlay {
+                    if ThemeBackdropKind.active.scene != nil { ForgeColor.canvas }
+                    else { ForgeBackground(tab: .today, showsMotif: true) }
+                }
                 .mask {
                     VStack(spacing: 0) {
                         LinearGradient(stops: heroHidden
@@ -2297,7 +2307,14 @@ struct ForgeHeroChamber: ViewModifier {
     @Environment(\.forgeSurfaceOpacity) private var surfaceOpacity
     @Environment(\.colorScheme) private var colorScheme
 
+    /// No card at all, for scores that stand free on the page.
+    var free = false
+
     func body(content: Content) -> some View {
+        if free { content.frame(maxWidth: .infinity) } else { chamber(content) }
+    }
+
+    @ViewBuilder private func chamber(_ content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: ForgeRadius.xxl, style: .continuous)
         let opacity = reduceTransparency ? 1 : surfaceOpacity ?? Double(opacityPercent) / 100
         // Down to a third the chamber keeps its readable floor; below that it fades out with the setting, so a

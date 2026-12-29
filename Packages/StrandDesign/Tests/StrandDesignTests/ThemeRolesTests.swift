@@ -48,9 +48,10 @@ final class ThemeRolesTests: XCTestCase {
             // Forge is the one shipped theme with stage colours of its own.
             XCTAssertEqual(theme.sleepStages != nil, bundled.id == "forge-heat")
             XCTAssertNil(theme.rating)
-            XCTAssertNil(theme.header)
+            // Tarn alone stands on a place and brings its own header.
+            XCTAssertEqual(theme.header != nil, bundled.id == "tarn")
             XCTAssertNil(theme.night)
-            XCTAssertNil(theme.background)
+            XCTAssertEqual(theme.background != nil, bundled.id == "tarn")
 
             ThemeStore.select(bundled.id)
             XCTAssertEqual(ChartLook.line, StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
@@ -67,7 +68,7 @@ final class ThemeRolesTests: XCTestCase {
             XCTAssertEqual(ThemeHeader.active.surface, .plain)
             XCTAssertEqual(ThemeHeader.active.figure(.largeTitle), .largeTitle)
             XCTAssertEqual(ThemeNight.activeTop, .standard)
-            XCTAssertEqual(ThemeBackdropKind.active, .none)
+            XCTAssertEqual(ThemeBackdropKind.active, bundled.id == "tarn" ? .scene("tarn") : .none)
         }
     }
 
@@ -260,7 +261,7 @@ final class ThemeRolesTests: XCTestCase {
         XCTAssertEqual(ThemeHeaderScores.resolve("", proposed: .bars), .bars)
         XCTAssertEqual(ThemeHeaderScores.resolve("hologram", proposed: .bars), .bars)
         for kind in ThemeHeaderScores.allCases { XCTAssertEqual(ThemeHeaderScores.resolve(kind.rawValue, proposed: .bars), kind) }
-        XCTAssertEqual(ThemeHeaderScores.allCases.map(\.rawValue), ["rings", "large", "bars", "sentence"])
-        for theme in ThemeCatalog.all { XCTAssertEqual((theme.header ?? .standard).scores, .rings, theme.id) }
+        XCTAssertEqual(ThemeHeaderScores.allCases.map(\.rawValue), ["rings", "large", "bars", "sentence", "figures"])
+        for theme in ThemeCatalog.all { XCTAssertEqual((theme.header ?? .standard).scores, theme.id == "tarn" ? .figures : .rings, theme.id) }
     }
 }

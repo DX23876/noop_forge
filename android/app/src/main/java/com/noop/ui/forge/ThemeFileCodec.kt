@@ -129,7 +129,11 @@ internal object ThemeFileCodec {
                     else -> ThemeIconStyle.TILE
                 },
                 lines = if (k.optString("lines") == "measure") ThemeLineColor.MEASURE else ThemeLineColor.PAGE,
-                cards = if (k.optString("cards") == "tinted") ThemeCardTint.TINTED else ThemeCardTint.SURFACE,
+                cards = when (k.optString("cards")) {
+                    "tinted" -> ThemeCardTint.TINTED
+                    "open" -> ThemeCardTint.OPEN
+                    else -> ThemeCardTint.SURFACE
+                },
             )
         }
         val sectionLabel = o.optJSONObject("sectionLabel")?.let { l ->
