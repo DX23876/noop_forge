@@ -3,11 +3,19 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-26 (**13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c, build 338, marked latest, with iPhone, Android and Mac files)
+Last updated: 2026-12-29 (**13.3.0 is prepared, build 339, not pushed**; **13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c, build 338, marked latest, with iPhone, Android and Mac files)
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
-**Newest, 2026-12-28, night (local, nothing pushed), branch `feature/day-trail`.** Review of `cb0ce6902..HEAD` (the 20 commits
+**Newest, 2026-12-29, morning (local, nothing pushed), branch `feature/day-trail`: 13.3.0 is prepared.** Notes, What's New card,
+version and build 339 are in. A night's search for faults: a damaged workbook, a lab scan with a word at no real position and a
+spoken set with twenty digits after a point closed the app; all three repaired, and random damaged input now runs through the
+importers, the text readers and the strap decoders in every package run (`Broken*Tests`). About 340 wrong translations corrected,
+with `Tools/test_i18n_wrong_language.py` against the common kinds. three.js, pythermalcomfort and Tesseract are credited. Waiting on
+the owner: the push, the release and whether pull request 199 goes in first. Not looked at on a screen: ECG from the iPhone's day
+page, the night from Android's, a reset theme on Android.
+
+**2026-12-28, night, older (local, nothing pushed).** Review of `cb0ce6902..HEAD` (the 20 commits
 since the last one): two faults fixed. A single value taken out of a group of an adjusted theme came back as null at the next
 launch (`ThemeAdjustment.rebased`, tested on every value of four themes); water, weight and ECG on the iPhone's day page and
 the night on Android's had no way to their own page (`DayPageEntries` in `Tools/test_page_doors.py` holds both phones to the
