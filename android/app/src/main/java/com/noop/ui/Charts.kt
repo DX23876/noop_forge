@@ -1368,7 +1368,9 @@ internal fun TimelineChart(
     // ONE collapsed semantics node (summary of the VISIBLE window) so the a11y delegate reads a single
     // line instead of walking the canvas; recomputes as the zoom/pan window changes. Changes no drawing.
     val axSummary = seriesSummary(vis.map { it.value }, StudioText.t("Timeline"))
-    ChartWithReadout(reader.takeIf { scrubEnabled && vis.size >= 2 }, rest = places.spots.indexOfLast { it.point != null }, reading = read) {
+    // Not by the number of readings: over a gap the chart would move to another place in the tree, be built anew and
+    // lose the finger that is panning it.
+    ChartWithReadout(reader.takeIf { scrubEnabled }, rest = places.spots.indexOfLast { it.point != null }, reading = read) {
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
