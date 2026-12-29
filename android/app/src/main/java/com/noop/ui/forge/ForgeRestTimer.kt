@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -207,18 +208,18 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
                      modifier = Modifier.semantics { contentDescription = context.getString(R.string.forge_lg_rest_remaining) })
             }
             if (!over) Text("−15", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = accent,
-                 modifier = Modifier.clickable {
+                 modifier = Modifier.minimumInteractiveComponentSize().clickable {
                      onChange(if (paused) rest.copy(pausedLeftMs = (rest.pausedLeftMs!! - 15_000).coerceAtLeast(0))
                               else rest.copy(endsAtMs = maxOf(System.currentTimeMillis(), rest.endsAtMs - 15_000)))
                  }.semantics { contentDescription = context.getString(R.string.forge_lg_minus15) })
             Text("+15", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = accent,
-                 modifier = Modifier.clickable {
+                 modifier = Modifier.minimumInteractiveComponentSize().clickable {
                      onChange(if (paused) rest.copy(pausedLeftMs = rest.pausedLeftMs!! + 15_000, endsAtMs = rest.endsAtMs + 15_000)
                               else rest.copy(endsAtMs = maxOf(rest.endsAtMs, System.currentTimeMillis()) + 15_000))
                  }.semantics { contentDescription = context.getString(R.string.forge_lg_plus15) })
             if (!over) Icon(if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
                  stringResource(if (paused) R.string.forge_lg_resume else R.string.forge_lg_pause), tint = accent,
-                 modifier = Modifier.size(22.dp).clickable {
+                 modifier = Modifier.minimumInteractiveComponentSize().clickable {
                      val t = System.currentTimeMillis()
                      // Resuming keeps the rest's length: it ends the time left from now and started that length before.
                      onChange(if (paused) (t + rest.pausedLeftMs!!).let { end -> rest.copy(endsAtMs = end, startedAtMs = end - totalMs, pausedLeftMs = null) }
@@ -226,7 +227,7 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
                  })
             Text(stringResource(R.string.forge_lg_skip), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = Forge.colors.onDark,
-                 modifier = Modifier.background(accent, RoundedCornerShape(50)).clickable { onChange(null) }
+                 modifier = Modifier.minimumInteractiveComponentSize().background(accent, RoundedCornerShape(50)).clickable { onChange(null) }
                      .padding(horizontal = 14.dp, vertical = 7.dp))
         }
         LoggerBar((1f - leftMs.toFloat() / totalMs).coerceIn(0f, 1f), accent)

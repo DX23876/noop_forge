@@ -140,11 +140,19 @@ import kotlinx.coroutines.withContext
 // the profile values that power zones/calories, imports history, and then hands off to
 // the app shell. It uses the same AppViewModel/Repository/BLE client as the app itself.
 
+/** The page an interrupted setup was on and the device it was for; gone once the setup is over. */
+private const val SETUP_PAGE = "onboarding.resumeStep"
+private const val SETUP_DEVICE = "onboarding.resumeDevice"
+
 @Composable
 fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
     val context = LocalContext.current
     // The device the wearer sets up with, chosen on the device step (NOOP without a strap): the steps walked depend on it.
-    var deviceName by rememberSaveable { mutableStateOf(OnboardingDevice.Strap.name) }
+    // Page and device are kept beyond the process too: a setup that was closed half way goes on where it was.
+    val setup = remember { NoopPrefs.of(context) }
+    var deviceName by rememberSaveable {
+        mutableStateOf(setup.getString(SETUP_DEVICE, null)?.takeIf { name -> OnboardingDevice.entries.any { it.name == name } } ?: OnboardingDevice.Strap.name)
+    }
     val device = OnboardingDevice.valueOf(deviceName)
     val pages = remember(device) { OnboardingPage.flow(device) }
     // Saved, so a config change (rotation, dark-mode, font-scale, locale, multi-window) that recreates the Activity does not
@@ -152,7 +160,10 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
     // under a version with other pages starts again at the welcome instead of landing on a page nobody meant.
     @Suppress("DEPRECATION")
     var pageName by rememberSaveable(key = "forge.setup.page") {
-        mutableStateOf(com.noop.ui.forge.ForgeDemoStart.setupPage?.let { pages.getOrNull(it - 1)?.name } ?: OnboardingPage.Welcome.name)
+        mutableStateOf(com.noop.ui.forge.ForgeDemoStart.setupPage?.let { pages.getOrNull(it - 1)?.name }
+            // "You're connected" is only true with a strap at hand, so it goes back to the search for one.
+            ?: setup.getString(SETUP_PAGE, null)?.takeIf { name -> pages.any { it.name == name } }?.let { if (it == OnboardingPage.Bonded.name) OnboardingPage.Connect.name else it }
+            ?: OnboardingPage.Welcome.name)
     }
     val pageIndex = pages.indexOfFirst { it.name == pageName }.coerceAtLeast(0)
     val page = pages[pageIndex]
@@ -172,6 +183,8 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
     LaunchedEffect(live.bonded) {
         if (live.bonded && page == OnboardingPage.Connect) pageName = OnboardingPage.Bonded.name
     }
+
+    LaunchedEffect(pageName, deviceName) { setup.edit().putString(SETUP_PAGE, pageName).putString(SETUP_DEVICE, deviceName).apply() }
 
     // The sound walks through the day with the steps, if the wearer wants it.
     LaunchedEffect(Unit) { OnboardingAmbience.resumeIfWanted(context) }
@@ -220,6 +233,7 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                 else com.noop.core.CoreLooks.list().firstOrNull { it.id == "daylight" }
             }
             daylight?.let { com.noop.core.CoreLooks.apply(context, it) }
+            setup.edit().remove(SETUP_PAGE).remove(SETUP_DEVICE).apply()
             onFinished()
         }
     }

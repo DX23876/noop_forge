@@ -43,6 +43,7 @@ import com.noop.R
 import com.noop.core.CoreRead
 import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
+import com.noop.ui.logicalDayNow
 import com.noop.ui.EffortScale
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
@@ -374,10 +375,10 @@ internal fun ForgeRestPage(viewModel: AppViewModel, rest: Double?, onBack: () ->
     val model by produceCachedState<com.noop.ui.SleepModel?>("score.rest.model.$strap", null, coreRevision, recentDays) {
         withContext(Dispatchers.IO) { runCatching { nightDetailModel(viewModel, recentDays) }.getOrNull() }
     }
-    val daysKey = "score.rest.days.$strap.${LocalDate.now()}"
+    val daysKey = "score.rest.days.$strap.${logicalDayNow()}"
     val days by produceCachedState(daysKey, emptyList<Pair<String, Double>>(), coreRevision) {
         withContext(Dispatchers.IO) {
-            val today = LocalDate.now()
+            val today = logicalDayNow()
             CoreRead.series(CoreRead.Metric.Rest, SCORES_FROM, today.toString()).map { it.day to it.value }
         }
     }
@@ -503,7 +504,7 @@ internal fun rememberChargeNight(viewModel: AppViewModel): ChargeNight {
     val today by viewModel.today.collectAsState()
     val recent by viewModel.recentDays.collectAsState()
     val traits by viewModel.restTraits.collectAsState()
-    val todayKey = LocalDate.now().toString()
+    val todayKey = logicalDayNow().toString()
     // The core says whether Charge is learning its baseline, as Today's ring asks it: after a recalibration no
     // earlier night stands in then (iOS `ChargeDisplay.resolve`).
     val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
@@ -564,15 +565,15 @@ internal fun ForgeChargePage(viewModel: AppViewModel, onBack: () -> Unit, onHist
     val night = rememberChargeNight(viewModel)
     val row = night.row
     val pct = row?.recovery
-    val carried = row != null && row.day != LocalDate.now().toString()
+    val carried = row != null && row.day != logicalDayNow().toString()
     val (drivers, ranges) = night.drivers to night.ranges
     val tier = remember(night.baselines, row) { com.noop.ui.chargeConfidenceTier(night.baselines, row) }
     val coreRevision = rememberDataKey("series", "daily", "sleep")
-    val daysKey = "score.charge.days.${viewModel.activeStrapId}.${LocalDate.now()}"
+    val daysKey = "score.charge.days.${viewModel.activeStrapId}.${logicalDayNow()}"
     val days by produceCachedState(daysKey, emptyList<Pair<String, Double>>(), coreRevision) {
         withContext(Dispatchers.IO) {
             CoreRead.open(context)
-            val now = LocalDate.now()
+            val now = logicalDayNow()
             CoreRead.series(CoreRead.Metric.Charge, SCORES_FROM, now.toString()).map { it.day to it.value }
         }
     }

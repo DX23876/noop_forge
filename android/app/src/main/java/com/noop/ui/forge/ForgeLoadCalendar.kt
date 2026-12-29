@@ -49,7 +49,8 @@ internal fun ForgeLoadCalendar(revision: Int) {
     var offset by remember { mutableIntStateOf(0) }
     var selectedDay by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(true) }
-    val week by produceState<CoreTrainingWeekReader.Week?>(null, offset, revision) {
+    var attempt by remember { mutableIntStateOf(0) }
+    val week by produceState<CoreTrainingWeekReader.Week?>(null, offset, revision, attempt) {
         loading = true
         value = withContext(Dispatchers.IO) { CoreTrainingWeekReader.read(context, offset) }
         val days = value?.days.orEmpty()
@@ -95,6 +96,7 @@ internal fun ForgeLoadCalendar(revision: Int) {
                 }
             } else if (w == null) {
                 Text(stringResource(R.string.forge_load_unavailable), style = Forge.type.body, color = colors.textSecondary)
+                ForgeTextAction(stringResource(R.string.forge_report_retry)) { attempt++ }
             } else {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                     Column(Modifier.width(ForgeMetrics.space8 * 2).padding(vertical = ForgeMetrics.space1), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {

@@ -75,12 +75,12 @@ public struct OnboardingWizard: View {
     }
 
     /// The device the wearer sets up with, chosen on the device step.
-    @State private var device: OnboardingDevice = .strap
+    @State private var device: OnboardingDevice = Self.resumeDevice
     private var flow: [Step] { Step.flow(device) }
     private var stepIndex: Int { flow.firstIndex(of: step) ?? 0 }
 
     /// The packages picked on the priorities step, in the order they were tapped (onboarding round 7).
-    @State private var picked: [OnboardingPackage] = []
+    @State private var picked: [OnboardingPackage] = Self.resumeStep == nil ? [] : OnboardingPriorities.load()
     /// Whether a strap is bonded, so "You're connected." is only walked past when it is true.
     @State private var strapBonded = false
 
@@ -97,7 +97,7 @@ public struct OnboardingWizard: View {
             return match
         }
         #endif
-        return .welcome
+        return resumeStep ?? .welcome
     }
     @State private var glow = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -169,7 +169,10 @@ public struct OnboardingWizard: View {
             ambience.resumeIfWanted()
         }
         // The sound walks through the day with the steps.
-        .onChangeCompat(of: step) { _ in ambience.follow(progress: progress) }
+        .onChangeCompat(of: step) { _ in
+            ambience.follow(progress: progress)
+            rememberStep()
+        }
         // The sound belongs to the onboarding on screen: quiet in the background, gone once the wizard is.
         .onChangeCompat(of: scenePhase) { phase in
             if phase == .active { ambience.resumeIfWanted() } else { ambience.pause() }
@@ -338,6 +341,7 @@ public struct OnboardingWizard: View {
     /// The setup is over: what starts now starts here, once.
     private func finish() {
         rememberDeviceChoice()
+        [Self.resumeKey, Self.resumeDeviceKey].forEach(UserDefaults.standard.removeObject(forKey:))
         ambience.finish()
         #if os(iOS)
         // The tour on Today starts as the onboarding ends (round 7): a few things to do once, by hand.
@@ -359,6 +363,26 @@ public struct OnboardingWizard: View {
     }
 
     // MARK: Navigation
+
+    /// The page an interrupted setup was on and the device it was for, by name; gone once the setup is over.
+    private static let resumeKey = "onboarding.resumeStep"
+    private static let resumeDeviceKey = "onboarding.resumeDevice"
+
+    /// Where an interrupted setup goes on. "You're connected." is only true with a strap at hand, so it goes back to the scan.
+    private static var resumeStep: Step? {
+        let name = UserDefaults.standard.string(forKey: resumeKey)
+        guard let match = Step.flow(resumeDevice).first(where: { "\($0)" == name }) else { return nil }
+        return match == .bonded ? .scan : match
+    }
+
+    private static var resumeDevice: OnboardingDevice {
+        UserDefaults.standard.string(forKey: resumeDeviceKey).flatMap(OnboardingDevice.init(rawValue:)) ?? .strap
+    }
+
+    private func rememberStep() {
+        UserDefaults.standard.set("\(step)", forKey: Self.resumeKey)
+        UserDefaults.standard.set(device.rawValue, forKey: Self.resumeDeviceKey)
+    }
 
     /// Leaving the Notifications step is the one point in onboarding where we actually ask the OS for
     /// notification permission — everything before this only explained why (the `NotificationsStep`
