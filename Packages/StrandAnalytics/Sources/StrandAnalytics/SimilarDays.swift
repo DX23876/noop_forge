@@ -141,8 +141,8 @@ public enum SimilarDays {
             counted += 1
             for label in labels { tally[label, default: 0] += 1 }
         }
-        let sorted = tally.map { Outcome(label: $0.key, count: $0.value) }
-            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.label < $1.label }
+        let outcomes: [Outcome] = tally.map { entry in Outcome(label: entry.key, count: entry.value) }
+        let sorted = outcomes.sorted { $0.count != $1.count ? $0.count > $1.count : $0.label < $1.label }
         return (counted, sorted)
     }
 

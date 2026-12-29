@@ -157,9 +157,8 @@ public struct Whoop4TailProbe: Equatable, Codable, Sendable {
 
     /// The most common `@84` values, most frequent first, ties by the lower byte.
     public var topFlagBytes: [(byte: Int, count: Int)] {
-        flagBytes.map { (byte: $0.key, count: $0.value) }
-            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.byte < $1.byte }
-            .prefix(Self.flagValuesShown).map { $0 }
+        let sorted = flagBytes.sorted { a, b in a.value != b.value ? a.value > b.value : a.key < b.key }
+        return sorted.prefix(Self.flagValuesShown).map { entry in (byte: entry.key, count: entry.value) }
     }
 
     public var rmssdAll: Double? { pairsAll > 0 ? (ssdAll / Double(pairsAll)).squareRoot() : nil }

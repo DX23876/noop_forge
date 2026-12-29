@@ -196,7 +196,8 @@ public enum WhatWorksFeed {
         // A session without the nights its factor needs cannot sit on either side.
         let knownThree = strengthSessions.filter { s in (0...2).allSatisfy { sleep(add(s.day, -$0)) != nil } }
         let debtDays = Set(knownThree.map(\.day).filter { d in
-            (0...2).compactMap { sleep(add(d, -$0)) }.reduce(0, +) / 3 < shortNightMinutes
+            let nights: [Double] = (0...2).compactMap { back in sleep(add(d, -back)) }
+            return nights.reduce(0, +) / 3 < shortNightMinutes
         })
         let knownNight = effortSessions.filter { sleep($0.day) != nil }
         let shortDays = Set(knownNight.map(\.day).filter { sleep($0)! < shortNightMinutes })
