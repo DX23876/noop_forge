@@ -57,13 +57,14 @@ class PaletteControlsSectionLabelTest(unittest.TestCase):
         self.assertEqual(g.normalise(doc, strict=False)["sectionLabel"]["tracking"], 4.0)
 
     def test_generated_swift_and_kotlin_carry_lumen_groups(self):
-        out = g.generate(g.load_themes())
+        themes = g.load_themes()
+        out = g.generate(themes)
         swift, kotlin = out[g.SWIFT_OUT], out[g.KOTLIN_OUT]
         self.assertIn("controls: ThemeControls(buttons: .filledPill, icons: .plain, lines: .page, cards: .surface)", swift)
         self.assertIn("controls = ThemeControls(buttons = ThemeButtonFill.FILLED_PILL, icons = ThemeIconStyle.PLAIN, "
                       "lines = ThemeLineColor.PAGE, cards = ThemeCardTint.SURFACE)", kotlin)
-        self.assertEqual(swift.count("palette: ThemePalette("), 4, "every theme but Colorful")
-        self.assertEqual(kotlin.count("palette = ThemePalette("), 4, "every theme but Colorful")
+        self.assertEqual(swift.count("palette: ThemePalette("), len(themes) - 1, "every theme but Colorful")
+        self.assertEqual(kotlin.count("palette = ThemePalette("), len(themes) - 1, "every theme but Colorful")
 
     def test_glass_lit_top_is_checked(self):
         # A card's glass lightens its top; text must stay readable there too.
