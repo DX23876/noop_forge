@@ -55,7 +55,7 @@ struct SleepHRChart: View {
             let hi = (bpms.max() ?? 90) + 5
             let gaps = ChartGaps.marks(times: buckets.map(\.ts), kind: .pulse, facts: facts)
             let spots = ChartReadingMath.spots(buckets.map { (Double($0.ts), $0.bpm) }, gaps: gaps)
-            let reading: (Int) -> ChartReading? = { reading(spots, at: $0) }
+            let reading: (Int) -> ChartReading? = { self.reading(spots, at: $0) }
             ChartReadout(reader, rest: spots.lastIndex { $0.point != nil }, reading: reading)
             Canvas { ctx, size in
                 func point(_ b: HRBucket) -> CGPoint {
