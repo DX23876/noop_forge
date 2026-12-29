@@ -382,7 +382,11 @@ struct RootTabView: View {
     /// route keeps its index) and only changes what tag 1 shows (Health instead of Trends) and its place.
     private var tabOrder: [Int] { forgeDesign ? [0, 2, Self.forgeFreeTag, 3, 1] : [0, 1, 2, 3, 4] }
 
-    var body: some View {
+    // Four pieces, because the compiler of the release machines gives up on one chain this long.
+    var body: some View { answeringRequests(showingPages(showingSheets(shell))) }
+
+    /// The tabs and what lies over every one of them.
+    private var shell: some View {
         // The platform tab bar drives navigation. NOOP drew its own floating bar for one reason — a
         // native TabView can't host a centre item that overflows the bar, and the signature gold FAB
         // sat there. That FAB has since moved to the top-right of each screen's header, which left a
@@ -494,6 +498,11 @@ struct RootTabView: View {
             NoopSignposts.plusSheetBegan()
             withAnimation(Self.sheetEase) { quickAction = .forgeLog }
         })
+    }
+
+    /// The coach's question, the running session and the shell's own sheets.
+    private func showingSheets(_ view: some View) -> some View {
+        view
         .confirmationDialog("Let the coach use your data for this?",
                             isPresented: Binding(get: { pendingAsk != nil }, set: { if !$0 { pendingAsk = nil } }),
                             titleVisibility: .visible) {
@@ -591,6 +600,11 @@ struct RootTabView: View {
                 router.requestedDestination = .coach
             }, onClose: { poppedLetter = nil })
         }
+    }
+
+    /// The You page, live sessions and the pages a link opens.
+    private func showingPages(_ view: some View) -> some View {
+        view
         // The redesign's "You" page (journal, goals, records, tools, then Settings), opened from the profile
         // button; its stack is the old More stack, so every deep link into Settings still lands.
         .sheet(isPresented: $router.profileSheetOpen) {
@@ -654,6 +668,11 @@ struct RootTabView: View {
             pillarScreen(dest)
                 .forgeSheetChrome(forge: forgeDesign)
         }
+    }
+
+    /// What the router, notifications and quick actions ask for.
+    private func answeringRequests(_ view: some View) -> some View {
+        view
         // Honour a router request: Devices keeps its dedicated sheet; the v5 pillars route through the
         // shared pillar sheet. Cleared so the same tap can fire again later.
         // A help topic's "Show me" (guide page, coach, tips): close what covers the place, then open it. One funnel.
