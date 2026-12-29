@@ -134,6 +134,9 @@ final class FigureTests: XCTestCase {
             let f = try await read(a); XCTAssertTrue(f.quiet); XCTAssertEqual(Figure.topics(f), [])
         }
         let plain = try await read(advice()); XCTAssertFalse(plain.quiet || plain.easing || plain.back)
+        XCTAssertFalse(plain.planned)
+        let routine = try await read(advice { $0.stance = .rest; $0.planned = true })
+        XCTAssertTrue(routine.planned, "a routine of the plan's week is a session too"); XCTAssertEqual(Figure.topics(routine), [])
         let light = try await read(advice { $0.lightWeek = true }); XCTAssertTrue(light.easing)
 
         // Twelve days with an injured knee, back since yesterday, and a holiday planned for next month.

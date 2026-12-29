@@ -96,6 +96,8 @@ enum TrainingGuidanceReader {
         var safety = TrainingSafety.Constraints()
         /// Away on a break, or back in the light week after one (`TrainingComeback`, Q73).
         var comeback = TrainingComeback.Reading.none
+        /// The one plan has a session today that is not run yet.
+        var plannedToday = false
         /// Simple or Detailed (§9.3), and whether to offer Detailed now, once.
         var detailMode = TrainingDetailMode.detailed
         var offerDetailedMode = false
@@ -115,7 +117,7 @@ enum TrainingGuidanceReader {
         /// What the small figure on Today needs to know. Both phones hand it on as it is.
         var forFigure: Figure.Advice {
             Figure.Advice(stance: advice.stance, reason: advice.reason, noCelebrations: safety.noCelebrations, stop: safety.stop, away: comeback.away,
-                          lightWeek: comeback.lightWeek, trained: advice.state == .done)
+                          lightWeek: comeback.lightWeek, trained: advice.state == .done, planned: plannedToday)
         }
     }
 
@@ -268,7 +270,7 @@ enum TrainingGuidanceReader {
                         askRating: rating,
                         food: food,
                         movablePlan: movable(options: planned, advice: advice, today: today), safety: safety,
-                        comeback: comeback,
+                        comeback: comeback, plannedToday: planned.plannedTitle != nil,
                         detailMode: mode,
                         offerDetailedMode: TrainingDetailMode.shouldOffer(mode: mode, offered: options.detailModeOffered,
                                                                           firstTrainingDay: firstEver, today: today),

@@ -308,10 +308,12 @@ public enum Figure {
         public var noCelebrations: Bool, stop: Bool, away: Bool, lightWeek: Bool
         /// A session is done today (`AdviceState.done`).
         public var trained: Bool
+        /// The plan has a session today, a routine of its week as well as a day of its own.
+        public var planned: Bool
         public init(stance: AdviceStance?, reason: AdviceReason?, noCelebrations: Bool, stop: Bool, away: Bool, lightWeek: Bool,
-                    trained: Bool = false) {
+                    trained: Bool = false, planned: Bool = false) {
             self.stance = stance; self.reason = reason; self.noCelebrations = noCelebrations; self.stop = stop; self.away = away; self.lightWeek = lightWeek
-            self.trained = trained
+            self.trained = trained; self.planned = planned
         }
         /// An illness or an injury the wearer named, a raised illness signal, a warning sign, a break.
         var quiet: Bool { noCelebrations || stop || away || reason == .illness }
@@ -330,7 +332,8 @@ public enum Figure {
         if let plan = try await store.activeStudioPlan()?.plan, let goal = plan.goals.anchorEvent(today: today), goal.kind == .race {
             f.raceIn = goal.dueDay.flatMap { StudioDay.days(from: today, to: $0) }
         }
-        f.planned = try await !store.plannedDays(from: today, to: today).isEmpty
+        let own = try await !store.plannedDays(from: today, to: today).isEmpty
+        f.planned = own || advice.planned
         f.trained = advice.trained
         let usual = await SleepWindowRead.current(reader: reader, now: now, calendar: calendar)
         f.late = isLate(usual, now: now, calendar: calendar)
