@@ -8,7 +8,10 @@ final class RouteStretchTests: XCTestCase {
         // To the start of the common way from a different side each time.
         let lead = 600.0
         var points: [(x: Double, y: Double, t: Double)] = []
-        for i in 0..<200 { points.append((sin(turn) * lead * (1 - Double(i) / 200), -cos(turn) * lead * (1 - Double(i) / 200) - 1, MadeUpWay.t0 + Double(i))) }
+        for i in 0..<200 {
+            let left: Double = lead * (1 - Double(i) / 200)
+            points.append((sin(turn) * left, -cos(turn) * left - 1, MadeUpWay.t0 + Double(i)))
+        }
         let way = MadeUpWay([(common, mps)], start: MadeUpWay.t0 + 200)
         points += way.points
         let end = way.points.last!

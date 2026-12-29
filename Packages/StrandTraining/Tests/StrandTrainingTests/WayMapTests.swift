@@ -67,7 +67,11 @@ final class WayMapTests: XCTestCase {
 
     func testARoundIsClosed() {
         var w = MadeUpWay([(1, 1)])
-        w.points = (0...700).map { (200 * cos(Double($0) / 100), 200 * sin(Double($0) / 100), MadeUpWay.t0 + Double($0)) }
+        w.points = (0...700).map { (i: Int) -> (Double, Double, Double) in
+            let turn = Double(i) / 100
+            let x: Double = 200 * cos(turn), y: Double = 200 * sin(turn)
+            return (x, y, MadeUpWay.t0 + Double(i))
+        }
         XCTAssertEqual(meters(WayMap.build([way(w)])), 2 * .pi * 200, accuracy: 120)
     }
 

@@ -12,8 +12,15 @@ final class StopCheckTests: XCTestCase {
         let store = try await WhoopStore.inMemory(), end = t0 + (working + rest) * 60
         try await store.upsertWorkouts([WorkoutRow(startTs: t0, endTs: end, sport: sport, source: "manual", durationS: Double(end - t0), energyKcal: nil, avgHr: nil, maxHr: nil,
                                                    strain: nil, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)], deviceId: "my-whoop")
-        let hr = (0..<(end - t0)).map { HRSample(ts: t0 + $0, bpm: $0 < working * 60 ? 150 : max(66, 150 - ($0 - working * 60) / 2)) }
-        let gravity = !motion ? [] : (0..<(end - t0)).map { GravitySample(ts: t0 + $0, x: $0 < working * 60 && $0 % 2 == 0 ? 0.5 : 0, y: 0, z: 1) }
+        let stop = working * 60
+        let hr = (0..<(end - t0)).map { (s: Int) -> HRSample in
+            let bpm: Int = s < stop ? 150 : max(66, 150 - (s - stop) / 2)
+            return HRSample(ts: t0 + s, bpm: bpm)
+        }
+        let gravity: [GravitySample] = !motion ? [] : (0..<(end - t0)).map { (s: Int) -> GravitySample in
+            let x: Double = s < stop && s % 2 == 0 ? 0.5 : 0
+            return GravitySample(ts: t0 + s, x: x, y: 0, z: 1)
+        }
         _ = try await store.insert(Streams(hr: hr, gravity: gravity), deviceId: "my-whoop")
         let day = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(t0)))
         try await store.registryWriter.write { db in
