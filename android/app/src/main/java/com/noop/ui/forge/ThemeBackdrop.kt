@@ -309,11 +309,14 @@ half4 main(float2 px) {
     private fun Picture(scene: ThemeSceneData, paused: Boolean?) {
         val light = light(scene.id) ?: return
         val canvas = Forge.colors.canvas
+        val quiet = LocalThemeQuietWater.current
         val scrim = Modifier.fillMaxSize().drawWithContent {
             drawContent()
-            // Full down to the last of the page's free figures, then gone before the land begins to matter.
+            // A page with its figures all the way down gets the canvas all the way down, for they would stand on lit walls and water.
             val veil = scene.number("scrim")
-            drawRect(Brush.verticalGradient(0f to canvas.copy(alpha = veil), 0.44f to canvas.copy(alpha = veil * 0.85f), 0.62f to canvas.copy(alpha = 0f)))
+            val middle = if (quiet) maxOf(veil, 0.6f) else veil * 0.85f
+            val foot = if (quiet) 0.68f else 0f
+            drawRect(Brush.verticalGradient(0f to canvas.copy(alpha = veil), 0.44f to canvas.copy(alpha = middle), 0.62f to canvas.copy(alpha = foot)))
         }
         if (paused != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Moving(scene.id, light, paused, scrim)

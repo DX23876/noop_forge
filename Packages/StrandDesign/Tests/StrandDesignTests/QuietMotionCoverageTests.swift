@@ -49,6 +49,9 @@ final class QuietMotionCoverageTests: XCTestCase {
         // shipping call site of it is censused separately by `testBreatheCallSitesConsultTheGate`.
         "Packages/StrandDesign/Sources/StrandDesign/Motion.swift":
             "declares the breathe primitive; call sites are censused separately",
+        // Moves only when told to: `ThemeBackdrop` asks the gate and hands over `moving`, and a held place has no timeline.
+        "StrandiOS/Tarn/PhotoPlaceView.swift":
+            "the backdrop slot consults NoopMotionState and passes the answer in",
     ]
 
     private func repoRoot() throws -> URL {

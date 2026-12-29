@@ -164,7 +164,9 @@ final class ThemeRolesTests: XCTestCase {
     func testEveryBundledThemeWithItsOwnLookDrawsTheTrailInItsOwnMaterial() {
         let styles = ThemeCatalog.all.filter { $0.id != "colorful" }.map { $0.trail?.style }
         XCTAssertFalse(styles.contains(nil))
-        XCTAssertEqual(Set(styles).count, styles.count)
+        // The photographed places share one material; every other look has a trail of its own.
+        let own = ThemeCatalog.all.filter { $0.id != "colorful" && $0.scene?.renderer != "photo" }.map { $0.trail?.style }
+        XCTAssertEqual(Set(own).count, own.count)
         for theme in ThemeCatalog.all where theme.trail != nil { XCTAssertNotNil(theme.pulse?.levels, theme.id) }
     }
 

@@ -75,6 +75,9 @@ internal val LocalForgePlace = staticCompositionLocalOf<ForgePlaceState?> { null
 /** The moment a scene shows instead of now. */
 internal val LocalThemeSceneAt = staticCompositionLocalOf<Long?> { null }
 
+/** Whether the page draws on the place's water (iOS `ThemeScenePage.quietWater`); a photographed place lies darker for it. */
+internal val LocalThemeQuietWater = staticCompositionLocalOf { false }
+
 internal object ForgePlace {
     /** Whether the active theme stands on a place; the wearer's own photo wins. */
     val isActive: Boolean get() = ThemeBackdropKind.active is ThemeBackdropKind.Scene && !com.noop.ui.BackgroundImageStore.isActive
@@ -134,7 +137,8 @@ internal fun BoxScope.ForgePlaceBackdrop(state: ForgePlaceState?) {
     val canvas = Forge.colors.canvas
     val lift = state?.let { ForgePlace.lift(it.tab) } ?: 0.dp
     Box(Modifier.matchParentSize()) {
-        CompositionLocalProvider(LocalThemeSceneAt provides state?.at) {
+        val quiet = state?.tab == ForgeTab.Sleep || state?.tab == ForgeTab.Nutrition || state?.tab == ForgeTab.Health
+        CompositionLocalProvider(LocalThemeSceneAt provides state?.at, LocalThemeQuietWater provides quiet) {
             ThemeBackdrop(Modifier.fillMaxSize().graphicsLayer { translationY = -lift.toPx() })
         }
         val kind = ThemeBackdropKind.active

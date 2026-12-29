@@ -12,7 +12,9 @@ struct PhotoPlaceView: View {
     let moving: Bool
     @State private var shown = false
     @State private var marks: UIImage?
-    @State private var start = Date()
+    /// The seconds it has moved so far, kept while it is held, and when it last began to.
+    @State private var moved: TimeInterval = 0
+    @State private var since = Date()
     @Environment(\.themeScenePage) private var page
     @State private var pictures: [PhotoPlaceLight.Mood: UIImage] = [:]
 
@@ -20,13 +22,13 @@ struct PhotoPlaceView: View {
         TimelineView(.periodic(from: .now, by: 60)) { time in
             let light = PhotoPlaceLight.at(Self.demoDate ?? page.date ?? time.date)
             GeometryReader { geo in
-                TimelineView(.animation(minimumInterval: 1 / 30, paused: !moving || !shown)) { frame in
-                    ZStack {
-                        picture(light.from, in: geo.size)
-                        if light.mix > 0 { picture(light.to, in: geo.size).opacity(light.mix) }
+                // Held, the picture stands with no clock behind it: a paused timeline costs more drawing than a running one.
+                if runs {
+                    TimelineView(.animation(minimumInterval: 1 / 30)) { frame in
+                        view(light, in: geo.size, at: moved + max(0, frame.date.timeIntervalSince(since)))
                     }
-                    .layerEffect(motion(in: geo.size, at: frame.date), maxSampleOffset: CGSize(width: 16, height: 16),
-                                 isEnabled: marks != nil && Self.library != nil)
+                } else {
+                    view(light, in: geo.size, at: moved)
                 }
             }
             .task(id: [light.from, light.to]) { await load([light.from, light.to]) }
@@ -37,6 +39,21 @@ struct PhotoPlaceView: View {
         }
         // A page that is covered or left keeps its picture and stops drawing.
         .onDisappear { shown = false }
+        .onChange(of: runs) { _, nowRuns in
+            if nowRuns { since = Date() } else { moved += max(0, Date().timeIntervalSince(since)) }
+        }
+    }
+
+    private var runs: Bool { moving && shown }
+
+    /// The place `seconds` into its movement; one that never moved is the plain picture.
+    private func view(_ light: PhotoPlaceLight, in size: CGSize, at seconds: TimeInterval) -> some View {
+        ZStack {
+            picture(light.from, in: size)
+            if light.mix > 0 { picture(light.to, in: size).opacity(light.mix) }
+        }
+        .layerEffect(motion(in: size, at: seconds), maxSampleOffset: CGSize(width: 16, height: 16),
+                     isEnabled: seconds > 0 && marks != nil && Self.library != nil)
     }
 
     /// `--demo-place-hour 13` shows the place at that hour of today, for a photo round.
@@ -72,9 +89,9 @@ struct PhotoPlaceView: View {
         return Bundle.main.url(forResource: name, withExtension: "metallib").map { ShaderLibrary(url: $0) }
     }()
 
-    private func motion(in size: CGSize, at date: Date) -> Shader {
+    private func motion(in size: CGSize, at time: TimeInterval) -> Shader {
         // An hour's seconds stay exact in the painter's short numbers.
-        let seconds = date.timeIntervalSince(start).truncatingRemainder(dividingBy: 3600)
+        let seconds = time.truncatingRemainder(dividingBy: 3600)
         return Shader(function: ShaderFunction(library: Self.library ?? .default, name: "photoPlace"),
                       arguments: [.float2(size), .float(seconds), .image(Image(uiImage: marks ?? UIImage()))])
     }

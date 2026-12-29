@@ -142,13 +142,21 @@ public enum ThemePhotoScene {
 
     @MainActor private static func picture(_ scene: ThemeSceneData, moving: Bool) -> AnyView {
         guard let painter else { return AnyView(EmptyView()) }
-        let canvas = ThemeStore.current.colors.canvas.color
-        return AnyView(painter(scene.id, moving).overlay {
-            // Full down to the last of the page's free figures, then gone before the land begins to matter.
-            let veil = scene.number("scrim")
-            LinearGradient(stops: [.init(color: canvas.opacity(veil), location: 0), .init(color: canvas.opacity(veil * 0.85), location: 0.44),
-                                   .init(color: canvas.opacity(0), location: 0.62)], startPoint: .top, endPoint: .bottom)
-        })
+        return AnyView(painter(scene.id, moving).overlay { Veil(strength: scene.number("scrim")) })
+    }
+
+    /// The canvas over the picture. A page with its figures all the way down gets it all the way down, for they would
+    /// stand on lit walls and water.
+    private struct Veil: View {
+        let strength: Double
+        @Environment(\.themeScenePage) private var page
+
+        var body: some View {
+            let canvas = ThemeStore.current.colors.canvas.color
+            let (middle, foot) = page.quietWater ? (max(strength, 0.6), 0.68) : (strength * 0.85, 0)
+            LinearGradient(stops: [.init(color: canvas.opacity(strength), location: 0), .init(color: canvas.opacity(middle), location: 0.44),
+                                   .init(color: canvas.opacity(foot), location: 0.62)], startPoint: .top, endPoint: .bottom)
+        }
     }
 }
 
@@ -178,7 +186,7 @@ private struct ThemeSceneScrollingKey: EnvironmentKey {
 public struct ThemeScenePage: Hashable, Sendable {
     /// The moment the sky shows; nil for now.
     public var date: Date?
-    /// Whether something is drawn on the water, which then lies calm.
+    /// Whether something is drawn on the water, which then lies calm; a photographed place lies darker for it.
     public var quietWater: Bool
 
     public init(date: Date? = nil, quietWater: Bool = false) {
