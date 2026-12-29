@@ -164,13 +164,20 @@ final class TodayFigure: ObservableObject {
     // MARK: Test builds
 
     #if DEBUG
-    /// `--demo-figure svea|grist|marv` chooses one in the demo's own store, `offer` shows the question, `marv:night2` shows one of the pictures.
+    /// `--demo-figure svea|grist|marv` chooses one in the demo's own store, `offer` shows the question, `marv:night2` shows one of the pictures,
+    /// `marv:night2:bedtimeTarget` under a message of that kind, `marv::bedtimeTarget`
+    /// with the picture of the day.
     private static let demoWord: String? = {
         let args = CommandLine.arguments
         guard args.contains("--demo-seed"), let i = args.firstIndex(of: "--demo-figure"), i + 1 < args.count else { return nil }
         return args[i + 1]
     }()
-    private static let demoLook = demoWord.flatMap { w in w.firstIndex(of: ":").map { String(w[w.index(after: $0)...]) } }
+    private static let demoParts = demoWord?.components(separatedBy: ":") ?? []
+    private static let demoLook = demoParts.count > 1 && !demoParts[1].isEmpty ? demoParts[1] : nil
+    /// Stands alone on Today, whatever the hour and the demo's days would say.
+    static let demoMessage = demoParts.count > 2
+        ? TodayMessages.Item(id: "demo.\(demoWord ?? "")", kind: demoParts[2], title: "A message for the photo", body: "The figure says it, with a few words of its own below.")
+        : nil
     private var demoDone = false
 
     private func demo(_ store: WhoopStore) async {

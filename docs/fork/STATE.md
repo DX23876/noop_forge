@@ -11,9 +11,12 @@ Last updated: 2026-12-29 (**13.3.0 is on main (6031c5ce9), build 339, not releas
 to a hard session after one or in the evening, the bedtime reminder comes although the sleep debt card was read, the sleep debt
 notification comes before an early sleeper's wind-down, and the morning's messages last five hours from getting up. Checked: the touched
 package tests, the Tools tests, the Android demo build with its message tests and the iPhone simulator build; not
-`Tools/local-tests.sh`. The figure wears fifteen outfits (`Figure.outfit`) and says every personal message
+`Tools/local-tests.sh`. The figure says every personal message
 (`MessageKinds.figureSays`), seen on the iPhone simulator and the Android emulator in light and dark, with a card swiped away on
-both. No figure has its clips in the app yet, so none walks.
+both. Each of the three now has 16 or 17 pictures, 50 in all: two outfits with their props for every moment of the day, three calm
+ones, and one each for a medal, a welcome back and a short night. They change from day to day (`Figure.turn`), a tap shows the next.
+Each has sentences of its own before the shared ones and a few words under a message it says (`FigureVoice.swift`). For photos:
+iOS `--demo-figure marv:night2:bedtimeTarget`, Android `demo_figure marv:night2`. No figure has its clips in the app yet, so none walks.
 
 **Newest, 2026-12-29, morning (pushed 10:23 as 6031c5ce9), branch `feature/day-trail`: 13.3.0 is prepared.** Notes, What's New card,
 version and build 339 are in. A night's search for faults: a damaged workbook, a lab scan with a word at no real position and a

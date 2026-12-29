@@ -367,6 +367,9 @@ struct ForgeTodayMessages: View {
     }
 
     private var items: [TodayMessages.Item] {
+        #if DEBUG
+        if let photo = TodayFigure.demoMessage { return [photo] }
+        #endif
         let day = Repository.logicalDayKey(Date())
         var out: [TodayMessages.Item] = []
         illness.map { out.append($0) }
