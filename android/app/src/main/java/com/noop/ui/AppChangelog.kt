@@ -27,7 +27,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "13.2.0"
+    const val CURRENT_VERSION = "13.3.0"
 
     data class Release(
         val version: String,
@@ -38,6 +38,18 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "13.3.0",
+            title = uiString(R.string.l10n_app_changelog_your_day_your_look_586f413f),
+            date = "December 2026",
+            items = listOf(
+                "**Your whole day on one page.** It runs along your pulse, with sleep, workouts, food and moments in their place. Tap an hour to log something there.",
+                "**Themes.** Forge, Lumen, Anvil and Colorful, each adjustable and resettable, plus your own themes, fonts and eight app icons.",
+                "**Log in one line.** Type what you ate, drank, weighed or did, or say your set in the gym. Nothing is saved without your yes.",
+                "**Routes and running.** All your ways on one map, best times inside a run, laps on a track, run and walk plans, a way to follow a route.",
+                "**Medication, sober counter and lab reports.** Each has its own page, stays on this phone and can be locked.",
+            ),
+        ),
         Release(
             version = "13.2.0",
             title = uiString(R.string.l10n_app_changelog_beyond_the_strap_309d99d9),
