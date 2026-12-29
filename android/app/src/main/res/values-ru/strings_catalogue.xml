@@ -5914,7 +5914,7 @@
     <string name="l10n_app_changelog_everything_stays_on_your_device_575125e9">Всё остаётся на вашем устройстве</string>
     <string name="l10n_app_changelog_independent_and_experimental_f9b65317">Независимо и экспериментально</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Тренировки по вашему плану</string>
-    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">WHOOP 4.0 — поддерживаемый вариант</string>
+    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">Работает с WHOOP 4.0, 5.0 и MG</string>
     <string name="l10n_app_changelog_your_day_your_look_586f413f">Твой день, твой стиль</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">Ваши показатели формируются в течение нескольких ночей</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Здоровье</string>
@@ -7128,7 +7128,7 @@
     <string name="onboarding_expectation_local_body">Без аккаунта, без облака, без синхронизации. Forge читает только ваш браслет или часы и хранит всё локально. Ваши данные принадлежат только вам.</string>
     <string name="onboarding_expectation_scores_body">Пульс в реальном времени доступен сразу. Recovery, Strain и Sleep становятся точнее по мере того, как Forge изучает вашу норму за первые ночи ношения. Хотите получить историю прямо сейчас? Импортируйте экспорт WHOOP в разделе «Источники данных» — она подгрузится примерно за минуту.</string>
     <string name="onboarding_expectation_watch_title">Часы тоже подойдут</string>
-    <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 протестирован и работает от начала до конца. WHOOP 5.0/MG новее: пульс в реальном времени уже работает, но более глубокие метрики (Recovery, Strain, Sleep) для 5/MG всё ещё дорабатываются. Forge всегда сообщает, что уже работает, а что ещё в разработке.</string>
+    <string name="onboarding_expectation_whoop_support_body">Все три дают Recovery, Strain и Sleep. Для некоторых измерений нужен более новый браслет, например ЭКГ на MG. Forge сообщает, что умеет твой браслет и когда значения ещё нет.</string>
     <string name="onboarding_expectations_subtitle">Чтобы потом ничего не удивляло.</string>
     <string name="onboarding_female">Женский</string>
     <string name="onboarding_imperial">Имперская</string>

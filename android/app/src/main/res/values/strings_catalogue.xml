@@ -5832,7 +5832,7 @@
     <string name="l10n_app_changelog_everything_stays_on_your_device_575125e9">Everything stays on your device</string>
     <string name="l10n_app_changelog_independent_and_experimental_f9b65317">Independent, and experimental</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Training, planned for you</string>
-    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">WHOOP 4.0 is the supported path</string>
+    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">Works with WHOOP 4.0, 5.0 and MG</string>
     <string name="l10n_app_changelog_your_day_your_look_586f413f">Your day, your look</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">Your scores build over a few nights</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Health</string>
@@ -7044,7 +7044,7 @@
     <string name="onboarding_expectation_local_body">No account, no cloud, no sync. Forge reads only your strap or watch and keeps everything local. Your data is yours alone.</string>
     <string name="onboarding_expectation_scores_body">Live heart rate is instant. Recovery, strain and sleep sharpen as Forge learns your baseline over your first nights of wear. Want your history now? Import your WHOOP export in Data Sources and it backfills in about a minute.</string>
     <string name="onboarding_expectation_watch_title">A watch works too</string>
-    <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 is tested and works end to end. WHOOP 5.0/MG is newer: live heart rate works today, but deeper metrics (recovery, strain, sleep) for 5/MG are still being figured out. Forge always tells you what\'s live versus still building.</string>
+    <string name="onboarding_expectation_whoop_support_body">All three give you recovery, strain and sleep. Some readings need a newer strap, such as the ECG on the MG. Forge tells you what your strap can do and when a value is still missing.</string>
     <string name="onboarding_expectations_subtitle">So nothing surprises you later.</string>
     <string name="onboarding_female">Female</string>
     <string name="onboarding_imperial">Imperial</string>

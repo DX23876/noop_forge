@@ -5873,7 +5873,7 @@
     <string name="l10n_app_changelog_everything_stays_on_your_device_575125e9">Tutto resta sul tuo dispositivo</string>
     <string name="l10n_app_changelog_independent_and_experimental_f9b65317">Indipendente, e sperimentale</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Allenamento, pianificato per te</string>
-    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">WHOOP 4.0 è il percorso supportato</string>
+    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">Funziona con WHOOP 4.0, 5.0 e MG</string>
     <string name="l10n_app_changelog_your_day_your_look_586f413f">La tua giornata, il tuo stile</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">I tuoi punteggi si costruiscono nel giro di qualche notte</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Health</string>
@@ -7086,7 +7086,7 @@
     <string name="onboarding_expectation_local_body">Niente account, niente cloud, niente sincronizzazione. Forge legge solo la tua fascia o il tuo orologio e tiene tutto in locale. I tuoi dati sono solo tuoi.</string>
     <string name="onboarding_expectation_scores_body">La frequenza cardiaca in diretta è immediata. Recovery, Strain e Sleep si affinano man mano che Forge impara la tua linea di base nelle prime notti in cui la indossi. Vuoi subito la tua cronologia? Importa la tua esportazione WHOOP in Sorgenti dati e viene recuperata in circa un minuto.</string>
     <string name="onboarding_expectation_watch_title">Va bene anche un orologio</string>
-    <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 è testato e funziona da cima a fondo. WHOOP 5.0/MG è più recente: la frequenza cardiaca dal vivo funziona già, ma le metriche più profonde (Recovery, Strain, Sleep) per 5/MG sono ancora in fase di studio. Forge ti dice sempre cosa è attivo e cosa è ancora in costruzione.</string>
+    <string name="onboarding_expectation_whoop_support_body">Tutti e tre ti danno Recovery, Strain e Sleep. Alcune misurazioni richiedono un cinturino più recente, come l\'ECG sull\'MG. Forge ti dice cosa sa fare il tuo cinturino e quando manca ancora un valore.</string>
     <string name="onboarding_expectations_subtitle">Così dopo niente ti sorprende.</string>
     <string name="onboarding_female">Donna</string>
     <string name="onboarding_imperial">Imperiale</string>

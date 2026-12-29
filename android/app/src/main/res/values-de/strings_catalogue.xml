@@ -5832,7 +5832,7 @@
     <string name="l10n_app_changelog_everything_stays_on_your_device_575125e9">Alles bleibt auf deinem Gerät</string>
     <string name="l10n_app_changelog_independent_and_experimental_f9b65317">Unabhängig und noch im Werden</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Training, für dich geplant</string>
-    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">Mit WHOOP 4.0 läuft alles</string>
+    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">Läuft mit WHOOP 4.0, 5.0 und MG</string>
     <string name="l10n_app_changelog_your_day_your_look_586f413f">Dein Tag, dein Look</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">Deine Werte werden mit jeder Nacht genauer</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Health</string>
@@ -7044,7 +7044,7 @@
     <string name="onboarding_expectation_local_body">Kein Konto, keine Cloud, kein Sync. Forge liest nur deinen Strap oder deine Uhr und behält alles lokal. Deine Daten gehören nur dir.</string>
     <string name="onboarding_expectation_scores_body">Der Live-Puls ist sofort da. Erholung, Belastung und Schlaf werden in den ersten Nächten genauer, während Forge lernt, was bei dir normal ist. Deinen früheren Verlauf holst du über einen WHOOP-Export unter „Datenquellen“, das dauert etwa eine Minute.</string>
     <string name="onboarding_expectation_watch_title">Eine Uhr geht auch</string>
-    <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 ist durchgetestet und läuft komplett. Beim neueren WHOOP 5.0/MG klappt der Live-Puls schon, Erholung, Belastung und Schlaf sind noch in Arbeit. Forge sagt dir immer, was schon geht.</string>
+    <string name="onboarding_expectation_whoop_support_body">Alle drei liefern dir Recovery, Strain und Sleep. Manche Messungen brauchen einen neueren Strap, zum Beispiel das EKG auf dem MG. Forge sagt dir, was dein Strap kann und wann ein Wert noch fehlt.</string>
     <string name="onboarding_expectations_subtitle">Damit dich später nichts überrascht.</string>
     <string name="onboarding_female">Weiblich</string>
     <string name="onboarding_imperial">Imperial</string>

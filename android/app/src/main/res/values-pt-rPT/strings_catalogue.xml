@@ -5873,7 +5873,7 @@
     <string name="l10n_app_changelog_everything_stays_on_your_device_575125e9">Tudo permanece no teu dispositivo</string>
     <string name="l10n_app_changelog_independent_and_experimental_f9b65317">Independente e experimental</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Treino, planeado para si</string>
-    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">WHOOP 4.0 é o caminho suportado</string>
+    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">Funciona com WHOOP 4.0, 5.0 e MG</string>
     <string name="l10n_app_changelog_your_day_your_look_586f413f">O teu dia, o teu estilo</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">A tua pontuação aumenta ao longo de algumas noites</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Health</string>
@@ -7086,7 +7086,7 @@
     <string name="onboarding_expectation_local_body">Sem conta, sem nuvem, sem sincronização. O Forge lê apenas a sua pulseira ou o seu relógio e guarda tudo localmente. Os seus dados são só seus.</string>
     <string name="onboarding_expectation_scores_body">A frequência cardíaca em direto é instantânea. Recovery, Strain e Sleep melhoram à medida que o Forge aprende a tua linha de base nas primeiras noites de utilização. Quer a tua histórico agora? Importe a tua exportação WHOOP em fontes de dados e esta será preenchida em cerca de um minuto.</string>
     <string name="onboarding_expectation_watch_title">Um relógio também serve</string>
-    <string name="onboarding_expectation_whoop_support_body">O WHOOP 4.0 foi testado e funciona de uma ponta à outra. WHOOP 5.0/MG é mais recente: a frequência cardíaca em direto funciona hoje, mas métricas mais profundas (Recovery, Strain, Sleep) para 5/MG ainda estão a ser descobertas. O Forge informa sempre o que está ativo e o que ainda está em construção.</string>
+    <string name="onboarding_expectation_whoop_support_body">Os três dão-te Recovery, Strain e Sleep. Algumas medições precisam de uma bracelete mais recente, como o ECG na MG. O Forge diz-te o que a tua bracelete consegue fazer e quando ainda falta um valor.</string>
     <string name="onboarding_expectations_subtitle">Para que nada te surpreenda depois.</string>
     <string name="onboarding_female">Feminino</string>
     <string name="onboarding_imperial">Imperial</string>

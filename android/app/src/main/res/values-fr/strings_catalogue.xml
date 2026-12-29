@@ -5873,7 +5873,7 @@
     <string name="l10n_app_changelog_everything_stays_on_your_device_575125e9">Tout reste sur votre appareil</string>
     <string name="l10n_app_changelog_independent_and_experimental_f9b65317">Indépendant, et expérimental</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">L’entraînement, planifié pour vous</string>
-    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">WHOOP 4.0 est la voie prise en charge</string>
+    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">Fonctionne avec WHOOP 4.0, 5.0 et MG</string>
     <string name="l10n_app_changelog_your_day_your_look_586f413f">Ta journée, ton style</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">Vos scores se construisent sur quelques nuits</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Santé</string>
@@ -7086,7 +7086,7 @@
     <string name="onboarding_expectation_local_body">Pas de compte, pas de cloud, pas de synchro. Forge lit uniquement votre bracelet ou votre montre et garde tout en local. Vos données n\'appartiennent qu\'à vous.</string>
     <string name="onboarding_expectation_scores_body">La fréquence cardiaque en direct est instantanée. Recovery, Strain et Sleep s\'affinent à mesure que Forge apprend votre référence au fil de vos premières nuits de port. Vous voulez votre historique dès maintenant ? Importez votre export WHOOP dans Sources de données, et il se remplit rétroactivement en une minute environ.</string>
     <string name="onboarding_expectation_watch_title">Une montre fonctionne aussi</string>
-    <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 est testé et fonctionne de bout en bout. WHOOP 5.0/MG est plus récent : la fréquence cardiaque en direct fonctionne dès aujourd\'hui, mais les métriques plus poussées (Recovery, Strain, Sleep) pour le 5/MG sont encore en cours de résolution. Forge vous indique toujours ce qui est actif et ce qui est encore en construction.</string>
+    <string name="onboarding_expectation_whoop_support_body">Les trois te donnent Recovery, Strain et Sleep. Certaines mesures demandent un bracelet plus récent, comme l\'ECG sur le MG. Forge te dit ce que ton bracelet sait faire et quand une valeur manque encore.</string>
     <string name="onboarding_expectations_subtitle">Pour que rien ne te surprenne ensuite.</string>
     <string name="onboarding_female">Féminin</string>
     <string name="onboarding_imperial">Impérial</string>

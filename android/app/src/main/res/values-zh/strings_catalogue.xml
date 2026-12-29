@@ -5791,7 +5791,7 @@
     <string name="l10n_app_changelog_everything_stays_on_your_device_575125e9">一切都留在你的设备上</string>
     <string name="l10n_app_changelog_independent_and_experimental_f9b65317">独立，且属实验性</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">为你规划的训练</string>
-    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">WHOOP 4.0 是受支持的路线</string>
+    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">支持 WHOOP 4.0、5.0 和 MG</string>
     <string name="l10n_app_changelog_your_day_your_look_586f413f">你的一天，你的风格</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">你的分数会在几个晚上里逐渐建立</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple 健康</string>
@@ -7002,7 +7002,7 @@
     <string name="onboarding_expectation_local_body">无需账户，没有云端，不做同步。Forge 只读取你的手环或手表，所有数据都留在本地。你的数据只属于你。</string>
     <string name="onboarding_expectation_scores_body">实时心率是即时的。Recovery、Strain 和 Sleep 会随着 Forge 在你最初几晚的佩戴中学习基线而越来越准。想现在就看到历史？在数据来源中导入你的 WHOOP 导出文件，大约一分钟即可回填。</string>
     <string name="onboarding_expectation_watch_title">手表也可以</string>
-    <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 已经过测试，端到端可用。WHOOP 5.0/MG 较新：实时心率现已可用，但 5/MG 的深层指标（Recovery、Strain、Sleep）仍在研究中。Forge 始终会告诉你哪些已可用、哪些仍在开发。</string>
+    <string name="onboarding_expectation_whoop_support_body">三款手环都能提供 Recovery、Strain 和 Sleep。部分测量需要较新的手环，例如 MG 上的心电图。Forge 会告诉你手环能做什么，以及哪个数值还缺失。</string>
     <string name="onboarding_expectations_subtitle">免得之后有意外。</string>
     <string name="onboarding_female">女性</string>
     <string name="onboarding_imperial">英制</string>

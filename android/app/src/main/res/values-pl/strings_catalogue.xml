@@ -5914,7 +5914,7 @@
     <string name="l10n_app_changelog_everything_stays_on_your_device_575125e9">Wszystko pozostaje na Twoim urządzeniu</string>
     <string name="l10n_app_changelog_independent_and_experimental_f9b65317">Niezależny i eksperymentalny</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Trening zaplanowany dla Ciebie</string>
-    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">Obsługiwana ścieżka to WHOOP 4.0</string>
+    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">Działa z WHOOP 4.0, 5.0 i MG</string>
     <string name="l10n_app_changelog_your_day_your_look_586f413f">Twój dzień, twój styl</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">Twoje wyniki będą rosły przez kilka nocy</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Health</string>
@@ -7128,7 +7128,7 @@
     <string name="onboarding_expectation_local_body">Bez konta, bez chmury, bez synchronizacji. Forge odczytuje tylko twoją opaskę lub zegarek i trzyma wszystko lokalnie. Twoje dane należą tylko do ciebie.</string>
     <string name="onboarding_expectation_scores_body">Tętno na żywo jest natychmiastowe. Recovery, Strain i Sleep stają się dokładniejsze, gdy Forge uczy się Twojej linii bazowej podczas pierwszych nocy noszenia. Chcesz teraz swoją historię? Zaimportuj eksport WHOOP do źródeł danych, a jego uzupełnienie zajmie około minuty.</string>
     <string name="onboarding_expectation_watch_title">Zegarek też działa</string>
-    <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 został przetestowany i działa kompleksowo. WHOOP 5.0/MG jest nowszy: tętno na żywo działa już dzisiaj, ale głębsze wskaźniki (Recovery, Strain, Sleep) dla 5/MG wciąż są opracowywane. Forge zawsze informuje Cię, co jest na żywo, a co wciąż budowane.</string>
+    <string name="onboarding_expectation_whoop_support_body">Wszystkie trzy dają Recovery, Strain i Sleep. Niektóre pomiary wymagają nowszej opaski, na przykład EKG na MG. Forge mówi, co potrafi twoja opaska i kiedy jakiejś wartości jeszcze brakuje.</string>
     <string name="onboarding_expectations_subtitle">Żeby później nic cię nie zaskoczyło.</string>
     <string name="onboarding_female">Kobieta</string>
     <string name="onboarding_imperial">Imperialne</string>

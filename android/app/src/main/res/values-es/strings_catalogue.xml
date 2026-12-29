@@ -5873,7 +5873,7 @@
     <string name="l10n_app_changelog_everything_stays_on_your_device_575125e9">Todo se queda en tu dispositivo</string>
     <string name="l10n_app_changelog_independent_and_experimental_f9b65317">Independiente y experimental</string>
     <string name="l10n_app_changelog_training_planned_for_you_22dd0426">Entrenamiento, planificado para ti</string>
-    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">WHOOP 4.0 es la vía compatible</string>
+    <string name="l10n_app_changelog_whoop_4_0_is_the_supported_16893d9d">Funciona con WHOOP 4.0, 5.0 y MG</string>
     <string name="l10n_app_changelog_your_day_your_look_586f413f">Tu día, tu estilo</string>
     <string name="l10n_app_changelog_your_scores_build_over_a_few_41388c54">Tus puntuaciones se construyen en unas pocas noches</string>
     <string name="l10n_apple_health_screen_apple_health_b19b87da">Apple Health</string>
@@ -7086,7 +7086,7 @@
     <string name="onboarding_expectation_local_body">Sin cuenta, sin nube, sin sincronización. Forge solo lee tu correa o tu reloj y lo guarda todo en local. Tus datos son solo tuyos.</string>
     <string name="onboarding_expectation_scores_body">La frecuencia cardíaca en vivo es instantánea. Recovery, Strain y Sleep se afinan a medida que Forge aprende tu línea base durante tus primeras noches de uso. ¿Quieres tu historial ya? Importa tu exportación de WHOOP en Fuentes de datos y se rellena en un minuto aproximadamente.</string>
     <string name="onboarding_expectation_watch_title">Un reloj también sirve</string>
-    <string name="onboarding_expectation_whoop_support_body">WHOOP 4.0 está probado y funciona de principio a fin. WHOOP 5.0/MG es más nuevo: la frecuencia cardíaca en vivo funciona hoy, pero las métricas más profundas (Recovery, Strain, Sleep) para 5/MG aún se están resolviendo. Forge siempre te dice qué está activo y qué sigue en construcción.</string>
+    <string name="onboarding_expectation_whoop_support_body">Los tres te dan Recovery, Strain y Sleep. Algunas mediciones necesitan una correa más nueva, como el ECG en la MG. Forge te dice qué puede hacer tu correa y cuándo falta todavía un valor.</string>
     <string name="onboarding_expectations_subtitle">Para que nada te sorprenda después.</string>
     <string name="onboarding_female">Mujer</string>
     <string name="onboarding_imperial">Imperial</string>

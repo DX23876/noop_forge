@@ -591040,122 +591040,6 @@
         }
       }
     },
-    "WHOOP 4.0 is tested and works end to end. WHOOP 5.0/MG is newer: live heart rate works today, but deeper metrics (recovery, strain, sleep) for 5/MG are still being figured out. Forge always tells you what's live versus still building." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 ist durchgetestet und läuft komplett. Beim neueren WHOOP 5.0/MG klappt der Live-Puls schon, Erholung, Belastung und Schlaf sind noch in Arbeit. Forge sagt dir immer, was schon geht."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 está probado y funciona de principio a fin. WHOOP 5.0/MG es más nuevo: la frecuencia cardíaca en vivo funciona hoy, pero las métricas más profundas (Recovery, Strain, Sleep) para 5/MG aún se están resolviendo. Forge siempre te dice qué está activo y qué sigue en construcción."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 est testé et fonctionne de bout en bout. WHOOP 5.0/MG est plus récent : la fréquence cardiaque en direct fonctionne dès aujourd'hui, mais les métriques plus poussées (Recovery, Strain, Sleep) pour le 5/MG sont encore en cours de résolution. Forge vous indique toujours ce qui est actif et ce qui est encore en construction."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 è testato e funziona da cima a fondo. WHOOP 5.0/MG è più recente: la frequenza cardiaca dal vivo funziona già, ma le metriche più profonde (Recovery, Strain, Sleep) per 5/MG sono ancora in fase di studio. Forge ti dice sempre cosa è attivo e cosa è ancora in costruzione."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 został przetestowany i działa kompleksowo. WHOOP 5.0/MG jest nowszy: tętno na żywo działa już dzisiaj, ale głębsze wskaźniki (Recovery, Strain, Sleep) dla 5/MG wciąż są opracowywane. Forge zawsze informuje Cię, co jest na żywo, a co wciąż budowane."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O WHOOP 4.0 foi testado e funciona de uma ponta à outra. WHOOP 5.0/MG é mais recente: a frequência cardíaca em direto funciona hoje, mas métricas mais profundas (Recovery, Strain, Sleep) para 5/MG ainda estão a ser descobertas. O Forge informa sempre o que está ativo e o que ainda está em construção."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 протестирован и работает от начала до конца. WHOOP 5.0/MG новее: пульс в реальном времени уже работает, но более глубокие метрики (Recovery, Strain, Sleep) для 5/MG всё ещё дорабатываются. Forge всегда сообщает, что уже работает, а что ещё в разработке."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 已经过测试，端到端可用。WHOOP 5.0/MG 较新：实时心率现已可用，但 5/MG 的深层指标（Recovery、Strain、Sleep）仍在研究中。Forge 始终会告诉你哪些已可用、哪些仍在开发。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 已通過測試，可完整運作。WHOOP 5.0/MG 較新：即時心率現在可用，但 5/MG 的深層指標（Recovery、Strain、Sleep）仍在破解中。Forge 永遠會告訴你哪些已可用、哪些還在建置。"
-          }
-        }
-      }
-    },
-    "WHOOP 4.0 is the supported path" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit WHOOP 4.0 läuft alles"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 es la vía compatible"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 est la voie prise en charge"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 è il percorso supportato"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Obsługiwana ścieżka to WHOOP 4.0"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 é o caminho suportado"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 — поддерживаемый вариант"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 是受支持的路线"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "WHOOP 4.0 是受支援的路徑"
-          }
-        }
-      }
-    },
     "WHOOP 4.0 reboot probe" : {
       "localizations" : {
         "de" : {
@@ -1121243,6 +1121127,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "走過次數"
+          }
+        }
+      }
+    },
+    "Works with WHOOP 4.0, 5.0 and MG" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft mit WHOOP 4.0, 5.0 und MG"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona con WHOOP 4.0, 5.0 y MG"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctionne avec WHOOP 4.0, 5.0 et MG"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funziona con WHOOP 4.0, 5.0 e MG"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Działa z WHOOP 4.0, 5.0 i MG"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciona com WHOOP 4.0, 5.0 e MG"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Работает с WHOOP 4.0, 5.0 и MG"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支持 WHOOP 4.0、5.0 和 MG"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "支援 WHOOP 4.0、5.0 和 MG"
+          }
+        }
+      }
+    },
+    "All three give you recovery, strain and sleep. Some readings need a newer strap, such as the ECG on the MG. Forge tells you what your strap can do and when a value is still missing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle drei liefern dir Recovery, Strain und Sleep. Manche Messungen brauchen einen neueren Strap, zum Beispiel das EKG auf dem MG. Forge sagt dir, was dein Strap kann und wann ein Wert noch fehlt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los tres te dan Recovery, Strain y Sleep. Algunas mediciones necesitan una correa más nueva, como el ECG en la MG. Forge te dice qué puede hacer tu correa y cuándo falta todavía un valor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les trois te donnent Recovery, Strain et Sleep. Certaines mesures demandent un bracelet plus récent, comme l'ECG sur le MG. Forge te dit ce que ton bracelet sait faire et quand une valeur manque encore."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti e tre ti danno Recovery, Strain e Sleep. Alcune misurazioni richiedono un cinturino più recente, come l'ECG sull'MG. Forge ti dice cosa sa fare il tuo cinturino e quando manca ancora un valore."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie trzy dają Recovery, Strain i Sleep. Niektóre pomiary wymagają nowszej opaski, na przykład EKG na MG. Forge mówi, co potrafi twoja opaska i kiedy jakiejś wartości jeszcze brakuje."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os três dão-te Recovery, Strain e Sleep. Algumas medições precisam de uma bracelete mais recente, como o ECG na MG. O Forge diz-te o que a tua bracelete consegue fazer e quando ainda falta um valor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все три дают Recovery, Strain и Sleep. Для некоторых измерений нужен более новый браслет, например ЭКГ на MG. Forge сообщает, что умеет твой браслет и когда значения ещё нет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "三款手环都能提供 Recovery、Strain 和 Sleep。部分测量需要较新的手环，例如 MG 上的心电图。Forge 会告诉你手环能做什么，以及哪个数值还缺失。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "三款手環都能提供 Recovery、Strain 和 Sleep。部分測量需要較新的手環，例如 MG 上的心電圖。Forge 會告訴你手環能做什麼，以及哪個數值還缺少。"
           }
         }
       }
