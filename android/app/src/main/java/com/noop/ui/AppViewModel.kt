@@ -1597,6 +1597,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                          val untilBpm: Int? = null,
                          /** That pulse as the screen says it ("Until pulse 120"), worded by the core. */
                          val untilLine: String? = null,
+                         /** A distance phase that stands still until positions come again. */
+                         val waitsForGps: Boolean = false,
                          /** The phase is one to run in, and how long it has gone on, for the beat of the steps. */
                          val isWork: Boolean = false, val phaseSeconds: Double = 0.0)
 
@@ -1625,13 +1627,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         workoutsController.startWorkout(sport, gpsEnabled, targetZone, onStarted = onStarted)
     fun skipWorkoutPhase() = workoutsController.skipWorkoutPhase()
     fun extendWorkoutPhase() = workoutsController.extendWorkoutPhase()
+    suspend fun replaceUpcomingPhases(expected: String, phases: String) = workoutsController.replaceUpcomingPhases(expected, phases)
     fun toggleWorkoutPause() = workoutsController.toggleWorkoutPause()
     fun markWorkoutLap() = workoutsController.markWorkoutLap()
     /** True once after a launch that found a workout with a way still running: continue it, or save what is there. */
     val asksAboutInterrupted: StateFlow<Boolean> get() = workoutsController.asksAboutInterrupted
     fun interruptedWorkoutAsked() = workoutsController.interruptedWorkoutAsked()
     fun discardWorkout() = workoutsController.discardWorkout()
-    fun endWorkout() = workoutsController.endWorkout()
+    /** Every screen that calls this asked first, and under a minute the question names saving, so a short one is kept. */
+    fun endWorkout() = workoutsController.endWorkout(keepShort = true)
     val finishedWorkout: StateFlow<Long?> get() = workoutsController.finishedWorkout
     fun finishedWorkoutShown() = workoutsController.finishedWorkoutShown()
 

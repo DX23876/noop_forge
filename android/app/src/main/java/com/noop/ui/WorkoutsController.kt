@@ -304,6 +304,17 @@ internal class WorkoutsController(
         scope.launch(kotlinx.coroutines.Dispatchers.Default) { runCatching { guideTick(w, skip = false, extend = true) } }
     }
 
+    /**
+     * Replaces the phases still to come, as iOS's `replaceUpcomingWorkoutPhases`. False when the phase [expected] is no
+     * longer the running one, so an edit made in one phase never lands on the next.
+     */
+    suspend fun replaceUpcomingPhases(expected: String, phases: String): Boolean =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val w = _activeWorkout.value ?: return@withContext false
+            if (w.guidance == null) return@withContext false
+            runCatching { guideTick(w, skip = false, upcoming = expected to phases) }.getOrDefault(false)
+        }
+
     /** The countdown number last said, so each of 3, 2, 1 is said once (iOS `workoutCountdownSpoken`). */
     @Volatile private var guideCountdownSpoken: Int? = null
 
@@ -313,9 +324,13 @@ internal class WorkoutsController(
      * kept, spoken, and the strap buzzes twice at a phase change, which also hands the phase's zone to the zone coach.
      * With `start` the saved phases begin a new plan.
      */
-    private fun guideTick(w: ActiveWorkout, skip: Boolean, start: String? = null, extend: Boolean = false) {
+    @Synchronized
+    private fun guideTick(asked: ActiveWorkout, skip: Boolean, start: String? = null, extend: Boolean = false,
+                          upcoming: Pair<String, String>? = null): Boolean {
+        // One call at a time, from the plan as the last one left it: a tick begun before an edit must not undo it.
+        val w = _activeWorkout.value?.takeIf { it.startMs == asked.startMs } ?: return false
         val pacer = GuidedPlanPrefs.pacer(appContext, w.gpsEnabled)
-        if (!com.noop.core.SwiftCore.available || (w.guidance == null && start == null && pacer == null)) return
+        if (!com.noop.core.SwiftCore.available || (w.guidance == null && start == null && pacer == null)) return false
         val nowMs = System.currentTimeMillis()
         val pausedNow = w.pausedAtMs?.let { nowMs - it } ?: 0L
         val seconds = ((nowMs - w.startMs - w.pausedDurationMs - pausedNow) / 1000.0).coerceAtLeast(0.0)
@@ -326,13 +341,15 @@ internal class WorkoutsController(
             .apply {
                 start?.let { put("phases", it) } ?: put("guidance", w.guidance)
                 w.guideCoach?.let { put("coach", it) }
+                upcoming?.let { put("expectedPhase", it.first).put("upcoming", it.second) }
                 pacer?.let { put("pacerMeters", it.first).put("pacerSeconds", it.second) }
                 if (fresh) w.paceSecPerKm?.takeIf { it > 0 }?.let { put("speedMps", 1000.0 / it) }
                 // The pulse for a phase that ends when it falls, only a reading from the last five seconds.
                 w.samples.lastOrNull()?.takeIf { nowMs / 1000 - it.ts <= 5 }?.bpm?.let { put("heartRate", it) }
             }
         val o = com.noop.core.SwiftCore.call("workout.guide", args.toString())
-            ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: return
+            ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: return false
+        val replaced = o.optBoolean("replaced")
         val guidance = o.optString("guidance").takeIf { o.has("guidance") && !o.isNull("guidance") }
         fun str(k: String) = o.optString(k).takeIf { o.has(k) && !o.isNull(k) }
         val pacerLine = str("pacerLine")
@@ -345,7 +362,8 @@ internal class WorkoutsController(
                       pacerAhead = if (o.has("pacerAhead") && !o.isNull("pacerAhead")) o.optDouble("pacerAhead") else null,
                       untilBpm = if (o.has("untilBpm") && !o.isNull("untilBpm")) o.optInt("untilBpm") else null,
                       untilLine = if (o.has("untilLine") && !o.isNull("untilLine")) o.optString("untilLine") else null,
-                      isWork = o.optBoolean("isWork"), phaseSeconds = o.optDouble("phaseSeconds", 0.0))
+                      isWork = o.optBoolean("isWork"), phaseSeconds = o.optDouble("phaseSeconds", 0.0),
+                      waitsForGps = o.optBoolean("waitsForGPS"))
         val changed = o.optBoolean("changed")
         val zone = if (o.has("targetZone") && !o.isNull("targetZone")) o.optInt("targetZone") else null
         _activeWorkout.update { cur ->
@@ -354,7 +372,7 @@ internal class WorkoutsController(
                           targetZone = if (changed && start == null) (zone ?: WorkoutVoicePrefs.targetZone(appContext)) else cur.targetZone)
         }
         // The plan moved on: its new state goes to disk, a second without a change does not.
-        if (guidance != null && (changed || skip || extend || start != null)) trail.guidance(guidance)
+        if (guidance != null && (changed || skip || extend || replaced || start != null)) trail.guidance(guidance)
         if (changed) {
             o.optString("announcement").takeIf { it.isNotEmpty() && !o.isNull("announcement") }?.let { workoutVoice.guidance(it) }
             if (start == null) buzzStrapPhase(complete = o.optBoolean("complete"))
@@ -367,6 +385,7 @@ internal class WorkoutsController(
         }
         guideCountdownSpoken = countdown
         o.optString("cue").takeIf { o.has("cue") && !o.isNull("cue") && it.isNotEmpty() }?.let { workoutVoice.guidance(it) }
+        return replaced
     }
 
     /** The strap at a phase change, under the intervals cue, as iOS: once, three times when the plan is done. */
@@ -582,7 +601,7 @@ internal class WorkoutsController(
      *  WorkoutRow, and (opt-in) write it to Health Connect. A session with neither pulse nor route keeps its time, as
      *  on the iPhone. Double-buzz confirms the save. [atMs] is earlier than now, and [fromStrap] set, for a finish by
      *  double tap that was held open for a second one ([StrapWorkoutControl]), which has buzzed its answer. */
-    fun endWorkout(atMs: Long = System.currentTimeMillis(), fromStrap: Boolean = false) {
+    fun endWorkout(atMs: Long = System.currentTimeMillis(), fromStrap: Boolean = false, keepShort: Boolean = false) {
         // Leaves a pending donation when a window recorded; sending is a separate press on the page.
         runCatching {
             RawDonationRecorder.finish(appContext, ble,
@@ -627,9 +646,9 @@ internal class WorkoutsController(
         // `AppModel.endWorkout`, and the same floor the manual doors enforce, so a workout is treated
         // identically whether it was tracked or typed in. Discarded at SAVE rather than pruned later:
         // nothing that ever held training data is removed. A longer one is kept without pulse or route too, as on
-        // the iPhone: how long it was is known, and the wearer did it.
+        // the iPhone: how long it was is known, and the wearer did it. [keepShort]: the wearer was asked and said save.
         val elapsedSeconds = (endMs - w.startMs) / 1000L
-        if (elapsedSeconds < WorkoutEditing.MIN_MANUAL_SPAN_SECONDS) {
+        if (!keepShort && elapsedSeconds < WorkoutEditing.MIN_MANUAL_SPAN_SECONDS) {
             clearRunning()
             LiveExtras.over(appContext, w.startMs / 1000)
             com.noop.ble.TrainingSensorHub.discardRecording()

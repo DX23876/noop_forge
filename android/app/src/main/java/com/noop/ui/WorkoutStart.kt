@@ -381,11 +381,16 @@ fun WorkoutStartSection(vm: AppViewModel, onAdd: () -> Unit) {
         }
     }
 
-    if (confirmingEnd) {
+    activeWorkout?.takeIf { confirmingEnd }?.let { running ->
         EndWorkoutConfirmationDialog(
+            running,
             onConfirm = {
                 confirmingEnd = false
                 vm.endWorkout()
+            },
+            onDiscard = {
+                confirmingEnd = false
+                vm.discardWorkout()
             },
             onDismiss = { confirmingEnd = false },
         )

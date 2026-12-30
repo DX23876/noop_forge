@@ -120,6 +120,7 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
     // Guards the destructive End action behind a confirm (#517) — a stray tap on the full-width
     // button used to end the workout instantly with no way back.
     var showEndConfirm by remember { mutableStateOf(false) }
+    var showUpcoming by remember { mutableStateOf(false) }
     var showDeleteConfirm by remember { mutableStateOf(false) }
 
     var nowMs by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -236,6 +237,11 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                     g.untilLine?.takeIf { !g.complete }?.let {
                         Text(it, style = NoopType.caption, color = Palette.textSecondary)
                     }
+                    if (g.waitsForGps && !g.complete) Text(com.noop.core.StudioText.t("Distance phase waiting for GPS."),
+                        style = NoopType.footnote, color = Palette.textSecondary)
+                    if (!g.complete) androidx.compose.material3.TextButton(onClick = { showUpcoming = true }) {
+                        Text(com.noop.core.StudioText.t("Upcoming phases"))
+                    }
                 }
             }
 
@@ -327,42 +333,13 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
         }
     }
 
-    // Confirm before ending (#517): a stray tap on "End workout" used to stop the session and
-    // discard the in-progress recording with no way back.
-    if (showEndConfirm) {
-        AlertDialog(
-            onDismissRequest = { showEndConfirm = false },
-            containerColor = Palette.surfaceOverlay,
-            title = {
-                Text(
-                    uiString(R.string.l10n_live_workout_screen_end_this_workout_4869c76a),
-                    style = NoopType.title2, color = Palette.textPrimary,
-                )
-            },
-            text = {
-                Text(
-                    uiString(R.string.l10n_live_workout_screen_this_stops_recording_and_saves_what_3e17a23e),
-                    style = NoopType.subhead, color = Palette.textSecondary,
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { showEndConfirm = false; vm.endWorkout(); onClose() }) {
-                    Text(
-                        uiString(R.string.l10n_live_workout_screen_end_workout_3e8d6238),
-                        style = NoopType.body, color = Palette.statusCritical,
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showEndConfirm = false }) {
-                    Text(
-                        uiString(R.string.l10n_live_workout_screen_cancel_77dfd213),
-                        style = NoopType.body, color = Palette.textSecondary,
-                    )
-                }
-            },
-        )
-    }
+    // Confirm before ending (#517): a stray tap on "End workout" used to stop the recording with no way back.
+    if (showEndConfirm) EndWorkoutConfirmationDialog(w,
+        onConfirm = { showEndConfirm = false; vm.endWorkout(); onClose() },
+        onDiscard = { showEndConfirm = false; vm.discardWorkout(); onClose() },
+        onDismiss = { showEndConfirm = false })
+
+    if (showUpcoming) UpcomingPhasesDialog(vm, w) { showUpcoming = false }
 
     if (showDeleteConfirm) {
         AlertDialog(
@@ -463,6 +440,8 @@ private fun HeroHeartRate(bpm: Int?, zone: Int) {
         Overline(androidx.compose.ui.res.stringResource(R.string.lw_heart_rate), color = Palette.textSecondary)
         Text(bpm?.toString() ?: "—", style = NoopType.number(72f), color = tint)
         Text(androidx.compose.ui.res.stringResource(R.string.lw_bpm), style = NoopType.subhead, color = Palette.textSecondary)
+        if (bpm == null) Text(com.noop.core.StudioText.t("No heart rate yet. Zones and Effort start with the first reading."),
+            style = NoopType.footnote, color = Palette.textSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

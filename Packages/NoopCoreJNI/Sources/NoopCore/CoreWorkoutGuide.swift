@@ -38,6 +38,10 @@ enum CoreWorkoutGuide {
         /// The phase is one to run in, for the beat of the steps; `phaseSeconds` is how long it has gone on.
         var isWork = false
         var phaseSeconds = 0.0
+        /// A distance phase stands still without fresh positions; the screen says so.
+        var waitsForGPS = false
+        /// The answer to `upcoming`: false when the phase had changed meanwhile or the list cannot be run.
+        var replaced: Bool? = nil
     }
 
     static func decode<T: Decodable>(_ type: T.Type, _ json: String?) -> T? {
@@ -60,10 +64,10 @@ enum CoreWorkoutGuide {
     static func step(guidance: String?, phases: String?, coach: String?, seconds: Double, meters: Double,
                      distanceFresh: Bool, paused: Bool, speedMps: Double?, skip: Bool, imperial: Bool,
                      pacerMeters: Double? = nil, pacerSeconds: Double? = nil, heartRate: Int? = nil,
-                     extend: Bool = false) -> Output {
+                     extend: Bool = false, upcoming: String? = nil, expectedPhase: String? = nil) -> Output {
         var out = guide(guidance: guidance, phases: phases, coach: coach, seconds: seconds, meters: meters,
                         distanceFresh: distanceFresh, paused: paused, speedMps: speedMps, skip: skip, imperial: imperial,
-                        heartRate: heartRate, extend: extend)
+                        heartRate: heartRate, extend: extend, upcoming: upcoming, expectedPhase: expectedPhase)
         if let m = pacerMeters, let s = pacerSeconds {
             let pacer = WorkoutPacer(meters: m, seconds: s)
             if pacer.isValid {
@@ -80,7 +84,8 @@ enum CoreWorkoutGuide {
 
     static func guide(guidance: String?, phases: String?, coach: String?, seconds: Double, meters: Double,
                       distanceFresh: Bool, paused: Bool, speedMps: Double?, skip: Bool, imperial: Bool,
-                      heartRate: Int? = nil, extend: Bool = false) -> Output {
+                      heartRate: Int? = nil, extend: Bool = false, upcoming: String? = nil,
+                      expectedPhase: String? = nil) -> Output {
         var g: WorkoutGuidance? = decode(WorkoutGuidance.self, guidance)
         var started = false
         if let list = decode([WorkoutGuidance.Phase].self, phases) {
@@ -97,6 +102,14 @@ enum CoreWorkoutGuide {
         var changed = started
         if skip { changed = plan.skip(seconds: seconds, meters: meters) || changed }
         if extend { plan.extendCurrent() }
+        var replaced: Bool?
+        if let upcoming {
+            // As the iPhone's `replaceUpcomingWorkoutPhases`: the edit counts only for the phase it was made in.
+            let list = decode([WorkoutGuidance.Phase].self, upcoming)
+            replaced = expectedPhase.flatMap(UUID.init(uuidString:)).flatMap { id in
+                list.map { plan.replaceUpcoming(expectedCurrentID: id, phases: $0) }
+            } ?? false
+        }
         changed = plan.update(seconds: seconds, meters: meters, distanceFresh: distanceFresh, paused: paused,
                               heartRate: heartRate) || changed
         if changed { c.reset() }
@@ -116,6 +129,8 @@ enum CoreWorkoutGuide {
         out.untilBpm = current?.untilBpm
         out.untilLine = current?.untilBpm.map(IntervalText.untilPulse)
         out.isWork = current?.kind == .work
+        out.waitsForGPS = current?.meters != nil && !distanceFresh && !paused
+        out.replaced = replaced
         out.phaseSeconds = max(0, seconds - plan.phaseStartedSeconds)
         return out
     }

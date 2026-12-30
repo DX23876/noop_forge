@@ -108,3 +108,47 @@ extension CoreWorkoutGuideTests {
         XCTAssertNotNil(out.elevation)
     }
 }
+
+extension CoreWorkoutGuideTests {
+    private func json(_ phases: [WorkoutGuidance.Phase]) throws -> String {
+        String(decoding: try JSONEncoder().encode(phases), as: UTF8.self)
+    }
+
+    private func step(_ guidance: String?, phases: String? = nil, seconds: Double, fresh: Bool = false, paused: Bool = false,
+                      skip: Bool = false, upcoming: String? = nil, expected: String? = nil) -> CoreWorkoutGuide.Output {
+        CoreWorkoutGuide.step(guidance: guidance, phases: phases, coach: nil, seconds: seconds, meters: 0, distanceFresh: fresh,
+                              paused: paused, speedMps: nil, skip: skip, imperial: false, upcoming: upcoming,
+                              expectedPhase: expected)
+    }
+
+    func testUpcomingPhasesChangeWhileTheRunningOneStays() throws {
+        let plan = [WorkoutGuidance.Phase(kind: .warmup, seconds: 60), .init(kind: .work, seconds: 60)]
+        let started = step(nil, phases: try json(plan), seconds: 0)
+        XCTAssertNil(started.replaced)
+        let new = try json([.init(kind: .work, seconds: 180), .init(kind: .recovery, seconds: 120)])
+        let edited = step(started.guidance, seconds: 10, upcoming: new, expected: plan[0].id.uuidString)
+        XCTAssertEqual(edited.replaced, true)
+        XCTAssertFalse(edited.changed)
+        XCTAssertEqual(edited.phaseCount, 3)
+        XCTAssertEqual(edited.phaseTitle, started.phaseTitle)
+        XCTAssertEqual(edited.remaining, 50)
+    }
+
+    func testAnEditMadeInAnEarlierPhaseIsRefused() throws {
+        let plan = [WorkoutGuidance.Phase(kind: .warmup, seconds: 60), .init(kind: .work, seconds: 60)]
+        let moved = step(step(nil, phases: try json(plan), seconds: 0).guidance, seconds: 10, skip: true)
+        let late = step(moved.guidance, seconds: 11, upcoming: "[]", expected: plan[0].id.uuidString)
+        XCTAssertEqual(late.replaced, false)
+        XCTAssertEqual(late.phaseCount, 2)
+        XCTAssertEqual(step(moved.guidance, seconds: 11, upcoming: "nonsense", expected: plan[1].id.uuidString).replaced, false)
+        XCTAssertEqual(step(moved.guidance, seconds: 11, upcoming: "[]", expected: plan[1].id.uuidString).phaseCount, 2)
+    }
+
+    func testADistancePhaseSaysThatItWaitsForGPS() throws {
+        let plan = try json([.init(kind: .work, meters: 400)])
+        XCTAssertTrue(step(nil, phases: plan, seconds: 0).waitsForGPS)
+        XCTAssertFalse(step(nil, phases: plan, seconds: 0, fresh: true).waitsForGPS)
+        XCTAssertFalse(step(nil, phases: plan, seconds: 0, paused: true).waitsForGPS)
+        XCTAssertFalse(step(nil, phases: try json([.init(kind: .work, seconds: 60)]), seconds: 0).waitsForGPS)
+    }
+}

@@ -534,9 +534,14 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
             }
             if (confirmingEnd) {
                 EndWorkoutConfirmationDialog(
+                    w,
                     onConfirm = {
                         confirmingEnd = false
                         viewModel.endWorkout()
+                    },
+                    onDiscard = {
+                        confirmingEnd = false
+                        viewModel.discardWorkout()
                     },
                     onDismiss = { confirmingEnd = false },
                 )

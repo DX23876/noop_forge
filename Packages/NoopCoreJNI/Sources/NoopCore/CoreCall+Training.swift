@@ -385,7 +385,8 @@ extension CoreCall {
                 imperial: args["imperial"] as? Bool ?? false,
                 pacerMeters: (args["pacerMeters"] as? NSNumber)?.doubleValue,
                 pacerSeconds: (args["pacerSeconds"] as? NSNumber)?.doubleValue,
-                heartRate: (args["heartRate"] as? NSNumber)?.intValue, extend: args["extend"] as? Bool ?? false))
+                heartRate: (args["heartRate"] as? NSNumber)?.intValue, extend: args["extend"] as? Bool ?? false,
+                upcoming: args["upcoming"] as? String, expectedPhase: args["expectedPhase"] as? String))
         case "intervals.list", "intervals.save", "intervals.delete", "intervals.phases", "intervals.laps",
              "intervals.saveLaps", "intervals.blank", "intervals.words", "intervals.describe",
              "intervals.offered", "intervals.moveLaps", "intervals.deleteLaps", "intervals.marked":

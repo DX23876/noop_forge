@@ -293,7 +293,7 @@ fun IntervalTemplateEditorDialog(start: JSONObject, words: JSONObject, onDismiss
                     }
                     HorizontalDivider()
                     val repeats = b.optInt("repeats", 1)
-                    Stepper(info.optJSONArray("repeatsLabels")?.optString(i) ?: "$repeats",
+                    PhaseStepper(info.optJSONArray("repeatsLabels")?.optString(i) ?: "$repeats",
                             { setBlock(JSONObject(b.toString()).put("repeats", (repeats - 1).coerceAtLeast(1))) },
                             { setBlock(JSONObject(b.toString()).put("repeats", (repeats + 1).coerceAtMost(30))) })
                     Text(words.optString("work"), style = NoopType.caption, color = Palette.textSecondary)
@@ -332,7 +332,7 @@ fun IntervalTemplateEditorDialog(start: JSONObject, words: JSONObject, onDismiss
     )
 }
 
-private fun newPhase(kind: String, seconds: Double, zone: Int?): JSONObject =
+internal fun newPhase(kind: String, seconds: Double, zone: Int?): JSONObject =
     JSONObject().put("id", UUID.randomUUID().toString().uppercase()).put("kind", kind).put("seconds", seconds)
         .apply { zone?.let { put("targetZone", it) } }
 
@@ -343,18 +343,20 @@ private fun OptionalPhase(title: String, phase: JSONObject?, kind: String, secon
         Text(title, style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
         Switch(checked = phase != null, onCheckedChange = { on -> set(if (on) newPhase(kind, seconds, zone) else null) })
     }
-    if (phase != null) PhaseEditor(phase, words, c, imperial, set)
+    if (phase != null) PhaseEditor(phase, words, c, imperial, set = set)
 }
 
 /** How a phase ends (time, distance or pulse with a longest time) and its zone, as iOS's `IntervalPhaseEditor`. */
 @Composable
-private fun PhaseEditor(p: JSONObject, words: JSONObject, c: Context, imperial: Boolean, set: (JSONObject) -> Unit) {
+internal fun PhaseEditor(p: JSONObject, words: JSONObject, c: Context, imperial: Boolean, hasGps: Boolean = true,
+                         set: (JSONObject) -> Unit) {
     fun copy(block: JSONObject.() -> Unit) = set(JSONObject(p.toString()).apply(block))
     val pulse = p.has("untilBpm") && !p.isNull("untilBpm")
     val distance = !pulse && p.has("meters") && !p.isNull("meters")
     fun clock(s: Double) = "%d:%02d".format(s.toInt() / 60, s.toInt() % 60)
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        listOf("byTime" to 0, "byDistance" to 1, "byPulse" to 2).forEach { (key, mode) ->
+        // Without GPS a distance phase never ends, so it is offered only where it already stands.
+        listOf("byTime" to 0, "byDistance" to 1, "byPulse" to 2).filter { hasGps || distance || it.second != 1 }.forEach { (key, mode) ->
             val on = (mode == 0 && !pulse && !distance) || (mode == 1 && distance) || (mode == 2 && pulse)
             TextButton(onClick = {
                 copy {
@@ -370,36 +372,36 @@ private fun PhaseEditor(p: JSONObject, words: JSONObject, c: Context, imperial: 
     when {
         distance -> {
             val m = p.optDouble("meters", 400.0)
-            Stepper(UnitFormatter.distanceFromMeters(m, UnitPrefs.distanceSystem(c)),
+            PhaseStepper(UnitFormatter.distanceFromMeters(m, UnitPrefs.distanceSystem(c)),
                     { copy { put("meters", (m - 50).coerceIn(50.0, 20_000.0)) } },
                     { copy { put("meters", (m + 50).coerceIn(50.0, 20_000.0)) } })
         }
         pulse -> {
             val bpm = p.optInt("untilBpm", 120)
             val cap = p.optDouble("seconds", 180.0)
-            Stepper("${words.optString("byPulse")} $bpm",
+            PhaseStepper("${words.optString("byPulse")} $bpm",
                     { copy { put("untilBpm", (bpm - 5).coerceIn(80, 180)) } },
                     { copy { put("untilBpm", (bpm + 5).coerceIn(80, 180)) } })
-            Stepper("${words.optString("maxTime")}: ${clock(cap)}",
+            PhaseStepper("${words.optString("maxTime")}: ${clock(cap)}",
                     { copy { put("seconds", (cap - 15).coerceIn(30.0, 1800.0)) } },
                     { copy { put("seconds", (cap + 15).coerceIn(30.0, 1800.0)) } })
         }
         else -> {
             val s = p.optDouble("seconds", 60.0)
             val step = if (s < 60) 5.0 else 15.0
-            Stepper(clock(s), { copy { put("seconds", (s - step).coerceIn(5.0, 3600.0)) } },
+            PhaseStepper(clock(s), { copy { put("seconds", (s - step).coerceIn(5.0, 3600.0)) } },
                     { copy { put("seconds", (s + step).coerceIn(5.0, 3600.0)) } })
         }
     }
     val zone = if (p.has("targetZone") && !p.isNull("targetZone")) p.optInt("targetZone") else null
     val zones = words.optJSONArray("zones")
-    Stepper(zone?.let { zones?.optString(it - 1) } ?: words.optString("noZone"),
+    PhaseStepper(zone?.let { zones?.optString(it - 1) } ?: words.optString("noZone"),
             { copy { if (zone == null || zone <= 1) remove("targetZone") else put("targetZone", zone - 1) } },
             { copy { put("targetZone", ((zone ?: 0) + 1).coerceAtMost(5)) } })
 }
 
 @Composable
-private fun Stepper(text: String, minus: () -> Unit, plus: () -> Unit) {
+internal fun PhaseStepper(text: String, minus: () -> Unit, plus: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(text, style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
         TextButton(onClick = minus) { Text(androidx.compose.ui.res.stringResource(com.noop.R.string.gp_minus)) }
