@@ -28,7 +28,7 @@ struct ForgeDayBatteryPage: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(verbatim: EnergyBatteryText.missing.words).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                         .accessibilityAddTraits(.isHeader)
-                    ForgeStateLine(.empty(EnergyBatteryText.reason(why).words))
+                    FigureBesideEmpty { ForgeStateLine(.empty(EnergyBatteryText.reason(why).words)) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .forgeCard(radius: ForgeRadius.card, padding: 16)
@@ -51,6 +51,7 @@ struct ForgeDayBatteryPage: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text.forgeFigure(EnergyBatteryText.value(r.now).words, 38).foregroundStyle(ForgeColor.text)
                     Text(verbatim: EnergyBatteryText.morning(r.start).words).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                    FigureCompanion(spot: .battery, above: 8).frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }

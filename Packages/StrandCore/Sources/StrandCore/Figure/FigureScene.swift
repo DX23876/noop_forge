@@ -48,7 +48,7 @@ public extension Figure {
         switch spot {
         case .today, .pageEnd: return reactions(f)
         case .medal: return [.cheer, .proud, .playful, .wave]
-        case .workout: return (celebrates(f) ? [.cheer] : []) + [.after, .proud, .stretch, .funny]
+        case .workout: return celebrates(f) ? [.cheer, .after, .proud, .stretch, .funny] : [.after, .proud, .stretch, .funny]
         // Beside a value it never reacts to the value.
         case .battery: return f.late ? [.relax, .night, .listen] : [.idea, .stretch, .relax, .listen]
         case .empty: return [.idea, .wave, .listen, .funny, .playful]
@@ -64,7 +64,9 @@ public extension Figure {
         if f.justTrained { return [.after, .proud, .stretch, .funny] }
         // Nobody on the way back is warmed up for a hard day; a session of the plan stands.
         let warm = !f.over && (f.planned || (!f.easing && (f.raceIn == 0 || f.stance == .push)))
-        if let n = f.nightDelta, n <= shortNightMinutes, !f.trained { return [.yawn] + (warm ? [.warmUp] : []) + [.stretch, .relax, .funny] }
+        if let n = f.nightDelta, n <= shortNightMinutes, !f.trained {
+            return warm ? [.yawn, .warmUp, .stretch, .relax, .funny] : [.yawn, .stretch, .relax, .funny]
+        }
         if warm { return [.warmUp, .training, .stretch, .playful, .idea] }
         if f.stance == .rest, !f.planned { return [.stretch, .restDay, .relax, .funny, .listen] }
         if f.morning { return [.wave, .morning, .stretch, .idea, .funny] }

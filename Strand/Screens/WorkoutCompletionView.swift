@@ -38,9 +38,17 @@ struct WorkoutCompletionView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                    Text(WorkoutSource.localizedDisplaySport(row.sport))
-                        .font(StrandFont.title1).foregroundStyle(StrandPalette.textPrimary)
-                    saveStatus
+                    HStack(alignment: .bottom, spacing: NoopMetrics.space4) {
+                        VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                            Text(WorkoutSource.localizedDisplaySport(row.sport))
+                                .font(StrandFont.title1).foregroundStyle(StrandPalette.textPrimary)
+                            saveStatus
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        #if os(iOS)
+                        if celebrates, completion.status == .saved { FigureCompanion(spot: .workout) }
+                        #endif
+                    }
                     #if os(iOS)
                     if let after { WorkoutAfterCard(row: row, answer: after, changed: { now in Task { await take(now) } }) }
                     #endif

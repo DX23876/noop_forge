@@ -14,20 +14,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.EmojiPeople
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,7 +55,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.noop.R
-import com.noop.core.CoreAnswer
 import com.noop.core.CoreFigure
 import com.noop.core.CoreStudio.str
 import com.noop.core.CoreTodayMessages
@@ -72,15 +67,16 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /*
- * Fork (DX23876): the figure on Today, as iOS's `Forge/Figure`. Who was chosen, how they stand, and whether they are there. It speaks
+ * Fork (DX23876): the figure, as iOS's `Forge/Figure`. Who was chosen, how they stand on Today, and what they do there and at the
+ * other places (`ForgeFigureCompanion.kt`). It speaks
  * the advice of the day, or, on a day without a message, a sentence of its own; never both, and once one of its messages was put
- * away it says nothing of its own that day. Every rule about what it says is the core's (`Figure`, `MessageKinds.figureSays`). Analysis migration required: no.
+ * away it says nothing of its own that day. Every rule about what it says and does is the core's (`Figure`, `MessageKinds.figureSays`). Analysis migration required: no.
  */
 internal object TodayFigure {
     enum class Place { Away, Coming, Standing, Leaving }
 
     /** How it stands today, as the core said it. */
-    data class Shown(val person: String, val stills: List<String>, val remarks: Map<String, String>, val gesture: String, val enter: List<String>, val leave: List<String>,
+    data class Shown(val person: String, val stills: List<String>, val remarks: Map<String, String>, val enter: List<String>, val leave: List<String>,
                      val text: String?, val entryId: String?) {
         /** The names are names and are never translated. */
         val name: String get() = person.replaceFirstChar { it.uppercase() }
@@ -94,11 +90,17 @@ internal object TodayFigure {
         private set
     var place by mutableStateOf(Place.Away)
         private set
-    /** Taps on it: each plays its gesture once. */
-    var taps by mutableIntStateOf(0)
+    /** Who stands anywhere at all; null is nobody. */
+    var person by mutableStateOf<String?>(null)
         private set
-    /** Taps on a still picture: each shows the next one of its pose or outfit. */
-    var looks by mutableIntStateOf(0)
+    /** What it does at every place, in the order it is played, as the core said it for today. */
+    var spots by mutableStateOf<Map<String, List<FigureScene>>>(emptyMap())
+        private set
+    private var spotsAt = 0L
+    /** Counted up by every choice: what was asked before it no longer counts, or somebody turned off could come back. */
+    private var asked = 0
+    /** What it does on Today, or did last. */
+    var turn by mutableStateOf<FigureTurn?>(null)
         private set
     /** Counted up by a choice, so Today reads again. */
     var choices by mutableIntStateOf(0)
@@ -112,6 +114,8 @@ internal object TodayFigure {
     private const val CAME = "figure.cameDay"
     /** The day a message it spoke was put away. */
     private const val LEFT = "figure.leftDay"
+    /** The gesture seen last, wherever that was: never the same twice in a row. Of this phone only. */
+    private const val LAST = "figure.lastGesture"
     private fun today() = java.time.LocalDate.now().toString()
     private fun heardToday(context: Context) = (left ?: NoopPrefs.of(context).getString(LEFT, null)) == today()
 
@@ -121,37 +125,77 @@ internal object TodayFigure {
     /** Somebody was chosen, and how they stand is known. */
     fun comes(): Boolean = shown != null
 
-    /** Reduced motion and the battery saver show the still picture and nothing else. */
+    /** With reduced motion and the battery saver a gesture is one picture. */
     fun moves(context: Context, reduce: Boolean): Boolean =
-        !reduce && clips != null && context.getSystemService(PowerManager::class.java)?.isPowerSaveMode != true
+        !reduce && context.getSystemService(PowerManager::class.java)?.isPowerSaveMode != true
+
+    /** What it does when it is seen, or after a tap, at a place. Remembered as the last one. */
+    suspend fun act(context: Context, spot: String, tapped: Boolean): FigureTurn? {
+        val scenes = spots[spot].orEmpty().ifEmpty { return null }
+        val prefs = NoopPrefs.of(context)
+        val at = CoreFigure.next(context, scenes.map { it.gesture }, prefs.getString(LAST, null), tapped).json?.optInt("at", 0) ?: return null
+        val scene = scenes.getOrNull(at) ?: return null
+        prefs.edit().putString(LAST, scene.gesture).apply()
+        return FigureTurn(scene)
+    }
+
+    private suspend fun perform(context: Context, tapped: Boolean = false) { act(context, "today", tapped)?.let { turn = it } }
+
+    /** Who stands there and what is true today; null when it could not be read, then what stood there stays. */
+    private suspend fun learn(context: Context, poseOnly: Boolean): JSONObject? {
+        demo(context)
+        val mine = asked
+        val look = demoLook()
+        val a = CoreFigure.read(context, poseOnly, look?.takeIf { it.startsWith(PLAY) }?.removePrefix(PLAY)).json ?: return null
+        if (mine != asked) return null
+        val who = a.str("person")
+        if (person != who) { turn = null; person = who }
+        val all = a.optJSONObject("spots")
+        spots = all?.keys()?.asSequence()?.associateWith { FigureScene.list(all.optJSONArray(it)) }.orEmpty()
+        if (who != null && look != null && !look.startsWith(PLAY)) spots = spots.mapValues { listOf(FigureScene("photo", emptyList(), "figure_${who}_$look")) }
+        spotsAt = android.os.SystemClock.elapsedRealtime()
+        if (who == null) {
+            shown = null
+            place = Place.Away
+        } else ask = null
+        return a
+    }
+
+    /** For the places beside Today. After a workout or a medal the day is another one, so there it is read [again]. */
+    suspend fun readSpots(context: Context, again: Boolean) {
+        val fresh = spotsAt > 0 && android.os.SystemClock.elapsedRealtime() - spotsAt < 600_000
+        if (fresh && (!again || person == null)) return
+        learn(context, poseOnly = true)
+    }
 
     /** [poseOnly]: a message stands on Today, so only the pose is asked for and the sentence of the day stays free. */
     suspend fun read(context: Context, poseOnly: Boolean) {
-        demo(context)
-        // Not readable is not "nobody": what stood there stays.
-        val a = CoreFigure.read(context, poseOnly || heardToday(context)).json ?: return
+        val before = spots["today"]?.firstOrNull()?.gesture
+        val a = learn(context, poseOnly || heardToday(context)) ?: return
         val person = a.str("person")
         if (person == null) {
-            shown = null
-            place = Place.Away
             ask = a.str("askTitle")?.let { Ask(it, a.str("askText").orEmpty(), a.str("askNo").orEmpty()) }
             return
         }
-        ask = null
         if (clipsOf != person) {
             clips = withContext(Dispatchers.IO) { FigureClips.load(context, person) }
             clipsOf = person
         }
         // Without a pose the core could not tell whether to keep quiet: then nobody stands there.
         // A photo's picture (`demo_figure` "marv:night2").
-        val look = ForgeDemoStart.figure?.substringAfter(":", "")?.ifEmpty { null }
+        val look = demoLook()?.takeUnless { it.startsWith(PLAY) }
         val stills = look?.let { listOf("figure_${person}_$it") } ?: a.optJSONArray("stills").words().ifEmpty { return }
         val remarks = a.optJSONObject("remarks")?.let { r -> r.keys().asSequence().associateWith { r.getString(it) } }.orEmpty()
-        shown = Shown(person, stills, remarks, a.str("gesture").orEmpty(), a.optJSONArray("enter").words(), a.optJSONArray("leave").words(), a.str("text"), a.str("entryId"))
+        val other = shown?.stills != stills
+        shown = Shown(person, stills, remarks, a.optJSONArray("enter").words(), a.optJSONArray("leave").words(), a.str("text"), a.str("entryId"))
+        // Something happened while it stood there: it reacts. Another hour only changes its clothes.
+        if (place == Place.Standing && before != null && spots["today"]?.firstOrNull()?.gesture != before) perform(context)
+        else if (other) turn = null
     }
 
     /** [person] null is nobody. False when it could not be kept. */
     suspend fun choose(context: Context, person: String?): Boolean {
+        asked++
         if (!CoreFigure.choose(context, person).ok) return false
         if (person != null) keepLeft(context, null)
         ask = null
@@ -160,15 +204,21 @@ internal object TodayFigure {
         return true
     }
 
-    /** Walks in the first time of a day, later that day it stands there. */
-    fun come(context: Context, reduce: Boolean) {
+    /** The switch: on brings back who stood there last. */
+    suspend fun switched(context: Context, on: Boolean): Boolean {
+        if (!on) return choose(context, null)
+        return choose(context, CoreFigure.choice(context).json?.str("last") ?: return false)
+    }
+
+    /** Walks in the first time of a day where it has the clips for it, else it stands there; then it reacts to the day. */
+    suspend fun come(context: Context, reduce: Boolean) {
         if (!comes() || (place != Place.Away && place != Place.Leaving)) return
         val prefs = NoopPrefs.of(context)
         val first = prefs.getString(CAME, null) != today()
         prefs.edit().putString(CAME, today()).apply()
-        taps = 0
-        looks = 0
-        place = if (first && moves(context, reduce) && place == Place.Away) Place.Coming else Place.Standing
+        turn = null
+        place = if (first && clips != null && moves(context, reduce) && place == Place.Away) Place.Coming else Place.Standing
+        if (place == Place.Standing) perform(context)
     }
 
     /** A card it spoke was put away or opened: it comes again with the next message and has no sentence of its own today. */
@@ -178,16 +228,15 @@ internal object TodayFigure {
         if (place == Place.Standing || place == Place.Coming) place = Place.Leaving
     }
 
-    fun done(of: Place) {
+    suspend fun done(context: Context, of: Place) {
         if (place != of) return
-        if (of == Place.Coming) place = Place.Standing
         if (of == Place.Leaving) place = Place.Away
+        if (of == Place.Coming) { place = Place.Standing; perform(context) }
     }
 
-    /** A tap plays the gesture of its pose once more; who sits, wears an outfit or has no clips shows the next picture. */
-    fun tapped(context: Context, reduce: Boolean) {
-        if (place != Place.Standing) return
-        if (moves(context, reduce) && shown?.leave?.isNotEmpty() == true) taps++ else looks++
+    /** A tap plays the next gesture that fits the day. */
+    suspend fun tapped(context: Context) {
+        if (place == Place.Standing) perform(context, tapped = true)
     }
 
     /** Its own sentence was put away: the conversation ledger keeps that. */
@@ -203,6 +252,9 @@ internal object TodayFigure {
     }
 
     private var demoDone = false
+    /** "marv:play-cheer" plays that gesture at every place, "marv:night2" shows that picture. */
+    private const val PLAY = "play-"
+    private fun demoLook(): String? = ForgeDemoStart.figure?.substringAfter(":", "")?.ifEmpty { null }
 
     /** A photo's figure (`demo_figure`, iOS `--demo-figure`): chosen in the demo's own store. */
     private suspend fun demo(context: Context) {
@@ -267,6 +319,36 @@ internal object TodayFigure {
         "figure_marv_night2" -> R.drawable.figure_marv_night2
         "figure_marv" -> R.drawable.figure_marv
         "figure_marv_action" -> R.drawable.figure_marv_action
+        "figure_svea_cheer1" -> R.drawable.figure_svea_cheer1
+        "figure_svea_cheer2" -> R.drawable.figure_svea_cheer2
+        "figure_svea_stretch1" -> R.drawable.figure_svea_stretch1
+        "figure_svea_stretch2" -> R.drawable.figure_svea_stretch2
+        "figure_svea_yawn" -> R.drawable.figure_svea_yawn
+        "figure_svea_run1" -> R.drawable.figure_svea_run1
+        "figure_svea_run2" -> R.drawable.figure_svea_run2
+        "figure_svea_relax" -> R.drawable.figure_svea_relax
+        "figure_svea_fun1" -> R.drawable.figure_svea_fun1
+        "figure_svea_fun2" -> R.drawable.figure_svea_fun2
+        "figure_grist_cheer1" -> R.drawable.figure_grist_cheer1
+        "figure_grist_cheer2" -> R.drawable.figure_grist_cheer2
+        "figure_grist_stretch1" -> R.drawable.figure_grist_stretch1
+        "figure_grist_stretch2" -> R.drawable.figure_grist_stretch2
+        "figure_grist_yawn" -> R.drawable.figure_grist_yawn
+        "figure_grist_run1" -> R.drawable.figure_grist_run1
+        "figure_grist_run2" -> R.drawable.figure_grist_run2
+        "figure_grist_relax" -> R.drawable.figure_grist_relax
+        "figure_grist_fun1" -> R.drawable.figure_grist_fun1
+        "figure_grist_fun2" -> R.drawable.figure_grist_fun2
+        "figure_marv_cheer1" -> R.drawable.figure_marv_cheer1
+        "figure_marv_cheer2" -> R.drawable.figure_marv_cheer2
+        "figure_marv_stretch1" -> R.drawable.figure_marv_stretch1
+        "figure_marv_stretch2" -> R.drawable.figure_marv_stretch2
+        "figure_marv_yawn" -> R.drawable.figure_marv_yawn
+        "figure_marv_run1" -> R.drawable.figure_marv_run1
+        "figure_marv_run2" -> R.drawable.figure_marv_run2
+        "figure_marv_relax" -> R.drawable.figure_marv_relax
+        "figure_marv_fun1" -> R.drawable.figure_marv_fun1
+        "figure_marv_fun2" -> R.drawable.figure_marv_fun2
         else -> R.drawable.figure_grist
     }
 }
@@ -286,8 +368,6 @@ private val MIDDLE = 28.dp
 internal val FIGURE_ROOM = 76.dp
 internal val FIGURE_HEIGHT = 164.dp
 private val PLACE = 60.dp
-/** Wide enough for every picture, so nothing is cut while one fades into the next. */
-private val STAGE = 160.dp
 
 /**
  * The figure at the right of Today's message, its soles on the lower edge of the box it stands in. It walks out over the page's edge
@@ -302,51 +382,45 @@ internal fun TodayFigureView(modifier: Modifier, reduceMotion: Boolean) {
     val place = TodayFigure.place
     if (place == TodayFigure.Place.Away) return
     val clips = TodayFigure.clips
-    val taps = TodayFigure.taps
     val seen = remember { Animatable(0f) }
     // What plays now; a clip's first picture hides the still, its end brings it back.
     var run by remember { mutableStateOf<FigureWay?>(null) }
 
-    LaunchedEffect(place, taps, shown.person) {
+    val scope = rememberCoroutineScope()
+    var onScreen by remember { mutableStateOf(true) }
+
+    LaunchedEffect(place, shown.person) {
         val moves = TodayFigure.moves(context, reduce)
         fun plays(names: List<String>, needs: List<String>, from: Boolean) =
             clips?.takeIf { moves && it.has(needs) }?.let { FigureWay(it, it.clips(names), arrives = from) }
         when (place) {
             TodayFigure.Place.Coming -> {
                 run = plays(shown.enter, shown.enter.take(2), from = true)
-                if (run == null) { seen.animateTo(1f, tween(250)); TodayFigure.done(place) }
+                if (run == null) { seen.animateTo(1f, tween(250)); scope.launch { TodayFigure.done(context, place) } }
             }
             TodayFigure.Place.Leaving -> {
                 run = plays(shown.leave, shown.leave, from = false)
-                if (run == null) { seen.animateTo(0f, tween(250)); TodayFigure.done(place) }
+                if (run == null) { seen.animateTo(0f, tween(250)); scope.launch { TodayFigure.done(context, place) } }
             }
             else -> {
-                run = if (taps > 0) plays(listOf(shown.gesture), listOf(shown.gesture), from = false) else null
-                if (run == null) seen.animateTo(1f, tween(250))
+                run = null
+                seen.animateTo(1f, tween(250))
             }
         }
     }
-    val scope = rememberCoroutineScope()
     val now by rememberUpdatedState(place)
     Box(modifier.offset(x = PLACE / 2 - MIDDLE).size(PLACE, FIGURE_HEIGHT).clearAndSetSemantics {}
-            .pointerInput(Unit) { detectTapGestures { TodayFigure.tapped(context, reduce) } }, contentAlignment = Alignment.BottomCenter) {
-        // One gesture fades into the next.
-        androidx.compose.animation.Crossfade(shown.stills[TodayFigure.looks % shown.stills.size], Modifier.requiredSize(STAGE, FIGURE_HEIGHT).graphicsLayer { alpha = seen.value },
-                                             tween(250), label = "picture") { name ->
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-                val still = painterResource(TodayFigure.picture(name))
-                // The pictures are three pixels a point for a figure 164 points high, whatever the phone's own density.
-                Image(still, contentDescription = null, contentScale = ContentScale.FillBounds,
-                      modifier = Modifier.requiredSize((still.intrinsicSize.width / 3).dp, (still.intrinsicSize.height / 3).dp))
-            }
-        }
+            .onFigureScreen { onScreen = it }
+            .pointerInput(Unit) { detectTapGestures { scope.launch { TodayFigure.tapped(context) } } }, contentAlignment = Alignment.BottomCenter) {
+        val turn = TodayFigure.turn
+        FigureStage(turn?.scene?.end ?: shown.stills.first(), turn, moves = !reduce && onScreen, tall = FIGURE_HEIGHT, seen = { seen.value })
         run?.let { r ->
             androidx.compose.runtime.key(r) {
                 FigurePlayer(r, onFirst = { scope.launch { seen.snapTo(0f) } }) {
                     scope.launch {
                         seen.snapTo(if (now == TodayFigure.Place.Leaving) 0f else 1f)
                         if (run === r) run = null
-                        TodayFigure.done(now)
+                        TodayFigure.done(context, now)
                     }
                 }
             }
@@ -380,17 +454,16 @@ private fun FigurePlayer(run: FigureWay, onFirst: () -> Unit, onEnd: () -> Unit)
 
 // MARK: - Choosing
 
-/** The three to choose from, as pictures with their names, and "None" where that is a choice (iOS `FigureChoices`). */
+/** The three to choose from, as pictures with their names. Nobody is not among them: that is the switch, or the offer's button (iOS `FigureChoices`). */
 @Composable
-internal fun FigureChoices(people: List<JSONObject>, chosen: String?, none: Boolean, onChoose: (String?) -> Unit) {
+internal fun FigureChoices(people: List<JSONObject>, chosen: String?, onChoose: (String) -> Unit) {
     val large = LocalDensity.current.fontScale >= 1.5f
-    val all: List<JSONObject?> = (if (none) listOf(null) else emptyList()) + people
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        all.chunked(if (large) 2 else all.size.coerceAtLeast(1)).forEach { row ->
+        people.chunked(if (large) 2 else people.size.coerceAtLeast(1)).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 row.forEach { who ->
-                    val id = who?.str("person")
-                    val isOn = none && id == chosen
+                    val id = who.str("person").orEmpty()
+                    val isOn = id == chosen
                     val shape = RoundedCornerShape(ForgeMetrics.innerRadius)
                     Column(Modifier.weight(1f).clip(shape).background(Forge.colors.systemFill)
                                .then(if (isOn) Modifier.border(2.dp, Forge.colors.accent, shape) else Modifier)
@@ -399,11 +472,9 @@ internal fun FigureChoices(people: List<JSONObject>, chosen: String?, none: Bool
                                .padding(vertical = 10.dp, horizontal = 4.dp),
                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Box(Modifier.height(96.dp), contentAlignment = Alignment.Center) {
-                            val still = who?.str("still")
-                            if (still != null) Image(painterResource(TodayFigure.picture(still)), contentDescription = null, contentScale = ContentScale.Fit)
-                            else Icon(Icons.Rounded.Remove, contentDescription = null, tint = Forge.colors.textTertiary)
+                            Image(painterResource(TodayFigure.picture(who.str("still").orEmpty())), contentDescription = null, contentScale = ContentScale.Fit)
                         }
-                        Text(who?.str("name") ?: StudioText.t("None"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 1)
+                        Text(who.str("name").orEmpty(), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 1)
                     }
                 }
                 if (large && row.size == 1) Box(Modifier.weight(1f))
@@ -431,7 +502,7 @@ internal fun FigureOfferCard(ask: TodayFigure.Ask) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Text(ask.title, Modifier.semantics { heading() }, style = Forge.type.headline, color = Forge.colors.text)
             ForgeQuietText(ask.text)
-            FigureChoices(people, chosen = null, none = false, onChoose = choose)
+            FigureChoices(people, chosen = null, onChoose = choose)
             Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { choose(null) }, contentAlignment = Alignment.Center) {
                 Text(ask.no, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary)
             }
@@ -440,26 +511,31 @@ internal fun FigureOfferCard(ask: TodayFigure.Ask) {
     }
 }
 
-/** The figure's place on the Extras page: who stands on Today, or nobody. */
+/** The one switch, on Settings, Appearance and on the Extras page: off, nobody stands anywhere; on, who it is (iOS `FigureExtraRow`). */
 @Composable
 internal fun FigureExtraRow() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val choice = rememberFigureChoice()
+    val chosen = choice?.str("chosen")
+    // What was just asked for, until the choice is read again. One answer after the other: two at once could be kept in the wrong order.
+    var wanted by remember(choice) { mutableStateOf<Boolean?>(null) }
     var failed by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
-           verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            ForgeMenuIcon(Icons.Rounded.EmojiPeople, MenuHue.orange.symbol(), MenuTileSize)
-            Column(Modifier.weight(1f).padding(start = ForgeMetrics.space3), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(StudioText.t("The figure"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-                Text(StudioText.t("Stands beside the message on Today and says one sentence now and then. It is often silent."),
-                     style = Forge.type.footnote, color = Forge.colors.textSecondary)
+    Column(Modifier.fillMaxWidth()) {
+        ForgeExtraRow(Icons.Rounded.EmojiPeople, MenuHue.orange, StudioText.t("The figure"),
+                      StudioText.t("Keeps you company on Today, beside your medals and after a workout. Now and then it says a sentence. Turned off, it is gone everywhere."),
+                      wanted ?: (chosen != null), onOpen = null) { on ->
+            if (choice != null && wanted == null) {
+                wanted = on
+                scope.launch { failed = !TodayFigure.switched(context, on); if (failed) wanted = null }
             }
         }
-        if (choice != null) FigureChoices(choice.optJSONArray("people").jsonItems(), choice.str("chosen"), none = true) { who ->
-            scope.launch { failed = !TodayFigure.choose(context, who) }
+        Column(Modifier.padding(horizontal = ForgeMetrics.space4), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            if (chosen != null) {
+                FigureChoices(choice.optJSONArray("people").jsonItems(), chosen) { who -> scope.launch { failed = !TodayFigure.choose(context, who) } }
+            }
+            if (failed) ForgeQuietText(StudioText.t("This could not be saved. Try again."))
+            if (chosen != null || failed) Box(Modifier.height(ForgeMetrics.space1))
         }
-        if (failed) ForgeQuietText(StudioText.t("This could not be saved. Try again."))
     }
 }

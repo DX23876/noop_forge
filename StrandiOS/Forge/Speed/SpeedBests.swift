@@ -13,7 +13,7 @@ struct SpeedBestsSection: View {
         ForgeSectionTitle(title: "Best times")
         if let bests {
             if bests.boards.isEmpty {
-                ForgeStateLine(.empty(RouteText.noBests.words)).forgeCard(radius: ForgeRadius.card, padding: 16)
+                FigureBesideEmpty { ForgeStateLine(.empty(RouteText.noBests.words)) }.forgeCard(radius: ForgeRadius.card, padding: 16)
             } else {
                 ForgeGroup {
                     ForEach(bests.boards, id: \.distanceM) { board in

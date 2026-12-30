@@ -425,6 +425,7 @@ internal fun AppearanceSection(change: (() -> Unit) -> Unit, open: Set<String>, 
         RowDivider()
         AppIconPart(AppearancePart.Icon.name in open, { onToggle(AppearancePart.Icon.name) }, workoutRunning)
     }
+    if (pageReady("figure")) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) { FigureExtraRow() }
     SettingsCard(title = null, blurb = null) {
         val background = StudioText.t(when {
             BackgroundImageStore.hasImage && BackgroundImageStore.enabled -> "Your photo"

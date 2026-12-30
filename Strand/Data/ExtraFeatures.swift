@@ -9,6 +9,7 @@ import SwiftUI
 enum ExtraFeatures {
     static let soberKey = "extras.sober"
     static let medicationKey = "extras.medication"
+    /// Read by nobody: whether the figure stands anywhere is `Figure.person` in the store. The key stays because older backups carry it.
     static let figureKey = "extras.figure"
     /// Forgecore stands under Experiments, not under Extras, and is on until the wearer turns it off.
     static let forgecoreKey = "experiments.forgecore"
@@ -21,6 +22,5 @@ enum ExtraFeatures {
 struct ExtraSwitches: DynamicProperty {
     @AppStorage(ExtraFeatures.soberKey) private(set) var sober = false
     @AppStorage(ExtraFeatures.medicationKey) private(set) var medication = false
-    @AppStorage(ExtraFeatures.figureKey) private(set) var figure = false
     @AppStorage(ExtraFeatures.forgecoreKey) private(set) var forgecore = true
 }

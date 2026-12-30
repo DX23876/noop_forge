@@ -279,7 +279,7 @@ struct ForgeTrainingView: View {
                     .accessibilityElement()
                     .accessibilityLabel(Text("loading"))
             } else if workouts.isEmpty {
-                Text("No workouts yet").font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                FigureBesideEmpty { Text("No workouts yet").font(ForgeFont.section).foregroundStyle(ForgeColor.text) }
             } else {
                 Text.forgeFigure(Self.duration(minutes(workouts)), 48).foregroundStyle(ForgeColor.text)
                     .lineLimit(1).minimumScaleFactor(0.6)
