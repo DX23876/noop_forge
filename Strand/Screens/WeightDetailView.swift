@@ -186,7 +186,7 @@ struct WeightDetailView: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            if let usual = usual(s) {
+            if let usual = self.usual(s) {
                 Text(verbatim: usual).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }

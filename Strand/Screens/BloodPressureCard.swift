@@ -75,7 +75,7 @@ struct BloodPressureCard: View {
 
     @ViewBuilder private var chartBlock: some View {
         let shown = course(in: span)
-        let spots = spots(shown)
+        let spots = self.spots(shown)
         ChartReadout(reader, rest: spots.lastIndex { $0.point != nil }) { reading(shown, spots, at: $0) }
         SegmentedPillControl(Span.allCases, selection: Binding(get: { span }, set: { span = $0; spanChosen = true; reader.end() }),
                              adaptsToAvailableWidth: true) { $0.label }

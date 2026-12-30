@@ -469,39 +469,45 @@ struct GuidedPeriodGoalSetup: View {
         }
     }
 
+    // Pieces of `targetControl`, because the older compiler that builds the release gives up on one expression this long.
+    private var everyPeriod: String { draft.period == .week ? String(localized: "a week") : String(localized: "a month") }
+
+    private var targetField: some View {
+        let now = Text(GoalFormat.number(draft.target, draft.metric)).foregroundColor(StrandPalette.textTertiary)
+        return TextField("Target value", text: $typed, prompt: now)
+            .textFieldStyle(.plain).multilineTextAlignment(.center)
+            #if os(iOS)
+            .keyboardType(GoalFormat.takesDecimals(draft.metric) ? .decimalPad : .numberPad)
+            #endif
+            .focused($focus, equals: .target)
+            .onSubmit { focus = nil }
+            .onChange(of: typed) { takeTyped($0, final: false) }
+            .onAppear { focus = .target }
+            // On the field alone: on the row, the tap that opens it would close it again.
+            .dismissesKeyboardOnTap($focus)
+    }
+
+    private var targetButton: some View {
+        Button { typed = ""; typing = true } label: {
+            Text(GoalFormat.number(draft.target, draft.metric)).contentTransition(.numericText()).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Target value"))
+        .accessibilityValue(Text(GoalFormat.amount(draft.target, draft.metric)))
+        .accessibilityAdjustableAction { nudge(up: $0 == .increment) }
+    }
+
     /// The target with minus and plus beside it.
     private var targetControl: some View {
         let shown = GoalFormat.display(draft.target, draft.metric)
         return HStack(spacing: 12) {
             stepButton("minus", up: false).disabled(shown <= displayRange.lowerBound + 1e-6)
             VStack(spacing: 0) {
-                Group {
-                    if typing {
-                        TextField("Target value", text: $typed, prompt: Text(GoalFormat.number(draft.target, draft.metric)).foregroundColor(StrandPalette.textTertiary))
-                            .textFieldStyle(.plain).multilineTextAlignment(.center)
-                            #if os(iOS)
-                            .keyboardType(GoalFormat.takesDecimals(draft.metric) ? .decimalPad : .numberPad)
-                            #endif
-                            .focused($focus, equals: .target)
-                            .onSubmit { focus = nil }
-                            .onChange(of: typed) { takeTyped($0, final: false) }
-                            .onAppear { focus = .target }
-                            // On the field alone: on the row, the tap that opens it would close it again.
-                            .dismissesKeyboardOnTap($focus)
-                    } else {
-                        Button { typed = ""; typing = true } label: {
-                            Text(GoalFormat.number(draft.target, draft.metric)).contentTransition(.numericText()).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Text("Target value"))
-                        .accessibilityValue(Text(GoalFormat.amount(draft.target, draft.metric)))
-                        .accessibilityAdjustableAction { nudge(up: $0 == .increment) }
-                    }
-                }
+                Group { if typing { targetField } else { targetButton } }
                 .font(StrandFont.rounded(56, weight: .bold)).monospacedDigit()
                 .foregroundStyle(StrandPalette.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.5)
-                Text("\(GoalFormat.unit(draft.metric, count: draft.target)) \(draft.period == .week ? String(localized: "a week") : String(localized: "a month"))")
+                Text("\(GoalFormat.unit(draft.metric, count: draft.target)) \(everyPeriod)")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
@@ -550,7 +556,9 @@ struct GuidedPeriodGoalSetup: View {
     private func nudge(up: Bool) {
         endTyping()
         let step = draft.metric.step(for: draft.period), shown = GoalFormat.display(draft.target, draft.metric)
-        let next = up ? ((shown / step + 1e-6).rounded(.down) + 1) * step : ((shown / step - 1e-6).rounded(.up) - 1) * step
+        let steps: Double = shown / step
+        let whole: Double = up ? (steps + 1e-6).rounded(.down) + 1 : (steps - 1e-6).rounded(.up) - 1
+        let next: Double = whole * step
         withAnimation(.snappy(duration: 0.2)) {
             draft.target = GoalFormat.stored(min(max(next, displayRange.lowerBound), displayRange.upperBound), draft.metric)
             level = 3

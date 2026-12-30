@@ -237,9 +237,9 @@ struct ForgeNightLake: View {
     }
 
     private func curve(_ runs: [SleepInterval], origin: TimeInterval, span: TimeInterval, width: CGFloat) -> some View {
-        let steps = runs.map { run in
-            Dive.Step(from: CGFloat((run.start - origin) / span) * width, to: CGFloat((run.end - origin) / span) * width,
-                      y: Self.depth[run.stage] ?? 0)
+        let steps = runs.map { (run: SleepInterval) -> Dive.Step in
+            let from = CGFloat((run.start - origin) / span) * width, to = CGFloat((run.end - origin) / span) * width
+            return Dive.Step(from: from, to: to, y: Self.depth[run.stage] ?? 0)
         }
         let hue = LinearGradient(stops: Self.order.map {
             .init(color: StrandPalette.sleepStageColor($0), location: (Self.depth[$0] ?? 0) / Self.height)

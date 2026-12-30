@@ -523,7 +523,7 @@ struct ForgeEnergyView: View {
 
     private var history: some View {
         let shown = bars
-        let spots = spots(shown)
+        let spots = self.spots(shown)
         // The shown day's bar in full colour; a day without one leaves it to the newest, the one the reading names.
         let day = WeightSeries.date(forDay: selectedDay).map { Calendar.current.startOfDay(for: $0) }
         let lit = shown.last { bar in day.map { Calendar.current.isDate($0, inSameDayAs: bar.date) } ?? false }?.date ?? shown.last?.date

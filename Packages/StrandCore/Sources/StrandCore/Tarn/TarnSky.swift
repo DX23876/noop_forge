@@ -23,32 +23,51 @@ public struct TarnSky: Sendable {
 
     private static func sun(_ d: Double) -> (lon: Double, ra: Double, dec: Double, L: Double, M: Double) {
         let w = 282.9404 + 4.70935e-5 * d, e = 0.016709 - 1.151e-9 * d, M = rev(356.0470 + 0.9856002585 * d)
-        let E = M + (180 / .pi) * e * sin(rad(M)) * (1 + e * cos(rad(M)))
+        let E = eccentric(M, e)
         let x = cos(rad(E)) - e, y = sin(rad(E)) * sqrt(1 - e * e)
         let v = atan2(y, x) * 180 / .pi, lon = rev(v + w), ob = rad(23.4393 - 3.563e-7 * d)
         let xs = cos(rad(lon)), ys = sin(rad(lon))
         return (lon, atan2(ys * cos(ob), xs), asin(ys * sin(ob)), rev(w + M), M)
     }
+    // Typed and in steps, here and below: the older compiler that builds the release gives up on such sums as one expression.
+    private static func eccentric(_ M: Double, _ e: Double) -> Double {
+        let swing: Double = 180 / Double.pi * e * sin(rad(M)), more: Double = 1 + e * cos(rad(M))
+        return M + swing * more
+    }
     private static func moon(_ d: Double) -> (lon: Double, ra: Double, dec: Double) {
         let N = 125.1228 - 0.0529538083 * d, i = 5.1454, w = 318.0634 + 0.1643573223 * d, a = 60.2666, e = 0.054900
         let M = rev(115.3654 + 13.0649929509 * d)
-        var E = M + (180 / .pi) * e * sin(rad(M)) * (1 + e * cos(rad(M)))
-        for _ in 0..<4 { E -= (E - (180 / .pi) * e * sin(rad(E)) - M) / (1 - e * cos(rad(E))) }
+        var E = eccentric(M, e)
+        for _ in 0..<4 {
+            let swing: Double = 180 / Double.pi * e * sin(rad(E)), off: Double = E - swing - M
+            E -= off / (1 - e * cos(rad(E)))
+        }
         let x = a * (cos(rad(E)) - e), y = a * sqrt(1 - e * e) * sin(rad(E))
         let r = hypot(x, y), v = atan2(y, x) * 180 / .pi, vw = rad(v + w)
-        let xe = r * (cos(rad(N)) * cos(vw) - sin(rad(N)) * sin(vw) * cos(rad(i)))
-        let ye = r * (sin(rad(N)) * cos(vw) + cos(rad(N)) * sin(vw) * cos(rad(i))), ze = r * sin(vw) * sin(rad(i))
+        let cn: Double = cos(rad(N)), sn: Double = sin(rad(N)), ci: Double = cos(rad(i))
+        let xe: Double = r * (cn * cos(vw) - sn * sin(vw) * ci)
+        let ye: Double = r * (sn * cos(vw) + cn * sin(vw) * ci), ze: Double = r * sin(vw) * sin(rad(i))
         var lon = atan2(ye, xe) * 180 / .pi, lat = atan2(ze, hypot(xe, ye)) * 180 / .pi
         let s = sun(d), Lm = rev(N + w + M), D = Lm - s.L, F = Lm - N
-        lon += -1.274 * sin(rad(M - 2 * D)) + 0.658 * sin(rad(2 * D)) - 0.186 * sin(rad(s.M)) - 0.059 * sin(rad(2 * M - 2 * D))
-            - 0.057 * sin(rad(M - 2 * D + s.M)) + 0.053 * sin(rad(M + 2 * D)) + 0.046 * sin(rad(2 * D - s.M)) + 0.041 * sin(rad(M - s.M))
-        lat += -0.173 * sin(rad(F - 2 * D)) - 0.055 * sin(rad(M - F - 2 * D)) - 0.046 * sin(rad(M + F - 2 * D)) + 0.033 * sin(rad(F + 2 * D))
+        let D2: Double = 2 * D
+        let east: [(Double, Double)] = [(-1.274, M - D2), (0.658, D2), (-0.186, s.M), (-0.059, 2 * M - D2),
+                                        (-0.057, M - D2 + s.M), (0.053, M + D2), (0.046, D2 - s.M), (0.041, M - s.M)]
+        let north: [(Double, Double)] = [(-0.173, F - D2), (-0.055, M - F - D2), (-0.046, M + F - D2), (0.033, F + D2)]
+        lon += waves(east)
+        lat += waves(north)
         let ob = rad(23.4393), xh = cos(rad(lon)) * cos(rad(lat)), yh = sin(rad(lon)) * cos(rad(lat)), zh = sin(rad(lat))
         return (rev(lon), atan2(yh * cos(ob) - zh * sin(ob), xh), asin(yh * sin(ob) + zh * cos(ob)))
     }
+    private static func waves(_ terms: [(Double, Double)]) -> Double {
+        var sum = 0.0
+        for (size, angle) in terms { sum += size * sin(rad(angle)) }
+        return sum
+    }
     private func altitude(_ ra: Double, _ dec: Double, _ d: Double) -> Double {
-        let ut = (d - floor(d)) * 24, s = Self.sun(d), gmst = s.L / 15 + 12 + ut, lst = Self.rad((gmst + longitude / 15) * 15), H = lst - ra
-        return asin(sin(Self.rad(latitude)) * sin(dec) + cos(Self.rad(latitude)) * cos(dec) * cos(H))
+        let ut = (d - floor(d)) * 24, s = Self.sun(d), gmst: Double = s.L / 15 + 12 + ut
+        let lst: Double = Self.rad((gmst + longitude / 15) * 15), H: Double = lst - ra, lat: Double = Self.rad(latitude)
+        let up: Double = sin(lat) * sin(dec), side: Double = cos(lat) * cos(dec) * cos(H)
+        return asin(up + side)
     }
     public func sunAltitude(_ date: Date) -> Double { let d = Self.days(date), s = Self.sun(d); return altitude(s.ra, s.dec, d) }
     public func moonAltitude(_ date: Date) -> Double { let d = Self.days(date), m = Self.moon(d); return altitude(m.ra, m.dec, d) - Self.rad(0.95) * 0.9 }
