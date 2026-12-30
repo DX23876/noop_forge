@@ -58,6 +58,14 @@ enum YearSportReader {
         return MedalShelf(read.medals, ahead: read.ahead, sex: sex)
     }
 
+    /// The growing medals (`MedalSeries`) with their steps and what comes next.
+    static func collection(_ repo: Repository) async throws -> MedalCollection? {
+        guard let reader = await reader(repo) else { return nil }
+        let quiet = await guidance(repo)?.safety.noCelebrations ?? false
+        return MedalCollection(try await MedalSeries.sync(reader: reader, goals: reachedGoals, dismissedDetectedSpans: repo.dismissedDetectedWorkoutSpans,
+                                                          now: now, timeZone: .current, quiet: quiet))
+    }
+
     static func seen(_ ids: [String], repo: Repository) async {
         guard !ids.isEmpty, let store = await repo.storeHandle() else { return }
         // Not written down: they are marked as new once more the next time.

@@ -41,7 +41,6 @@
     "android": {}
   },
   "unrouted": [
-    {"ios": "ForgeYouRoute.badges (GoalBadgesView)", "android": "-", "note": "badges page behind You; needs a push of ForgeYouRoute, not a table entry"},
     {"ios": "ForgeSettingsRoute.appleWatch (ForgeWatchSettingsView)", "android": "n/a", "note": "listed only with a paired watch"},
     {"ios": "TabRoute.sleepAdd, workoutDetail, periodGoal, metricSourced, effort", "android": "-", "note": "need a stored record or a readout; reached by taps"},
     {"ios": "ForgeRoute.workout(startTs:sport:)", "android": "ForgeTrainingSessionDetailPage", "note": "needs a stored workout"},
@@ -1587,6 +1586,15 @@
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:newroutes"},
       "android": {"status": "opens", "launch": "route:newroutes"}
+    },
+    {
+      "id": "achievements",
+      "title": "Achievements",
+      "group": "goals",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:achievements"},
+      "android": {"status": "missing", "reason": "no Android start route yet (ForgeDemoStart)"}
     },
     {
       "id": "yearinsport",

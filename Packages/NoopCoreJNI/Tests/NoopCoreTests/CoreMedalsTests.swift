@@ -68,4 +68,33 @@ final class CoreMedalsTests: XCTestCase {
         let wrong = await CoreMedals.run("quests.choose", ["kind": "x", "choice": "accepted"], store: store, reader: reader)
         XCTAssertEqual(wrong, #"{"error":"args"}"#)
     }
+
+    func testTheGrowingMedalsCarryTheirNumbersAndTheNextStep() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: ["my-whoop"])
+        let now = Int(Date().timeIntervalSince1970)
+        try await store.upsertWorkouts([1, 2].map { back in
+            WorkoutRow(startTs: now - back * 86_400, endTs: now - back * 86_400 + 3_600, sport: "Running", source: "manual", durationS: 3_600,
+                       energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil, distanceM: 7_000, zonesJSON: nil, notes: nil, steps: nil)
+        }, deviceId: "my-whoop")
+        let args: [String: Any] = ["now": now, "timeZone": "UTC"]
+        let read = try await dict { await CoreMedals.run("medals.series", args, store: store, reader: reader) }
+        let areas = try XCTUnwrap(read["areas"] as? [[String: Any]])
+        XCTAssertEqual(areas.map { $0["id"] as? String }, MedalSeries.Area.allCases.map(\.rawValue))
+        let endurance = try XCTUnwrap(areas[1]["series"] as? [[String: Any]])
+        let far = try XCTUnwrap(endurance.first { $0["id"] as? String == "runDistance" })
+        XCTAssertEqual((far["steps"] as? [[String: Any]])?.map { $0["figure"] as? String }, ["10"])
+        XCTAssertEqual((far["ahead"] as? [String: Any])?["figure"] as? String, "50")
+        XCTAssertEqual(far["share"] as? Double ?? 0, 0.1, accuracy: 1e-9)
+        // The other medals of the same table stay out of it, and it stays out of theirs.
+        _ = await CoreMedals.run("medals.read", args, store: store, reader: reader)
+        let stored = try await store.medals().map(\.id)
+        XCTAssertTrue(stored.contains("series.runDistance.10"))
+    }
+
+    func testLiftedWeightIsWrittenInTonnesFromTheFirstOne() {
+        XCTAssertEqual(MedalCollection.amount(999, .kilograms).unit, "kg")
+        XCTAssertEqual(MedalCollection.amount(1_000_000, .kilograms).unit, "t")
+        XCTAssertEqual(MedalCollection.amount(1_000, .kilograms).figure, "1")
+    }
 }

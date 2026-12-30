@@ -1,0 +1,327 @@
+import Foundation
+import StrandAnalytics
+import StrandTraining
+import WhoopStore
+
+// MedalSeries.swift: the medals that grow. Each series counts one thing over the whole history (workouts, kilometres, nights) and has a
+// medal at every step; the look moves through five stages while the count goes on.
+//
+// Every count is a total. No daily streak, nothing that a rest day, an illness or a year off takes away, and nothing for extreme load,
+// short nights or a low Charge. Rarity is never given as a share of other people: the app knows nobody else.
+//
+// The steps already reached stay as their own dated medals, so a series has a history. They stand in the `medal` table beside the
+// records and weeks of `Medals`, under ids that begin with "series.".
+//
+// Analysis migration required: no. Read from stored values only.
+
+/// One day as the series read it.
+public struct MedalDay: Equatable, Sendable {
+    public let day: String
+    public let sleepMin: Double?
+    public let charge: Double?
+    public let steps: Int?
+
+    public init(day: String, sleepMin: Double? = nil, charge: Double? = nil, steps: Int? = nil) {
+        self.day = day; self.sleepMin = sleepMin; self.charge = charge; self.steps = steps
+    }
+}
+
+public enum MedalSeries: String, Codable, CaseIterable, Sendable {
+    // Strength
+    case strengthWorkouts, workingSets, liftedWeight, exercises
+    // Endurance
+    case runs, runDistance, runs5, runs10, runsHalf, runsMarathon, rideDistance, swimDistance, hikes, climb, enduranceHours
+    // Everyday
+    case activeDays, steps, stepDays, walkDistance, sports, mobility
+    // Sleep
+    case nights, fullNights, fullWeeks
+    // Recovery
+    case chargedDays, restTaken, comebacks
+    // Goals and what stands on its own
+    case goals, balancedWeeks, allRoundWeeks, newYear
+
+    public enum Area: String, Codable, CaseIterable, Sendable { case strength, endurance, everyday, sleep, recovery, goals, special }
+    /// What the number of a medal is in. A screen writes it in the wearer's own units.
+    public enum Unit: String, Codable, Sendable { case count, kilograms, kilometres, metres, hours }
+
+    public var area: Area {
+        switch self {
+        case .strengthWorkouts, .workingSets, .liftedWeight, .exercises: return .strength
+        case .runs, .runDistance, .runs5, .runs10, .runsHalf, .runsMarathon, .rideDistance, .swimDistance, .hikes, .climb, .enduranceHours:
+            return .endurance
+        case .activeDays, .steps, .stepDays, .walkDistance, .sports, .mobility: return .everyday
+        case .nights, .fullNights, .fullWeeks: return .sleep
+        case .chargedDays, .restTaken, .comebacks: return .recovery
+        case .goals: return .goals
+        case .balancedWeeks, .allRoundWeeks, .newYear: return .special
+        }
+    }
+
+    public var unit: Unit {
+        switch self {
+        case .liftedWeight: return .kilograms
+        case .runDistance, .rideDistance, .swimDistance, .walkDistance: return .kilometres
+        case .climb: return .metres
+        case .enduranceHours: return .hours
+        default: return .count
+        }
+    }
+
+    /// Where a medal stands, rising. The first is within reach of the first weeks, the last one takes years. Steps may be added at the
+    /// end in a later release, never moved: the id of a medal holds its step.
+    public var marks: [Int] {
+        switch self {
+        case .strengthWorkouts: return [1, 5, 10, 25, 50, 100, 250, 500, 750, 1_000]
+        case .workingSets: return [50, 250, 500, 1_000, 2_500, 5_000, 10_000, 25_000]
+        case .liftedWeight: return [1_000, 10_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000]
+        case .exercises: return [5, 10, 25, 50, 75, 100]
+        case .runs: return [1, 5, 10, 25, 50, 100, 250, 500, 1_000]
+        case .runDistance: return [10, 50, 100, 250, 500, 1_000, 2_500, 5_000, 10_000]
+        case .runs5: return [1, 10, 25, 50, 100, 250]
+        case .runs10: return [1, 5, 10, 25, 50, 100]
+        case .runsHalf: return [1, 3, 5, 10, 25]
+        case .runsMarathon: return [1, 2, 3, 5, 10]
+        case .rideDistance: return [25, 100, 250, 500, 1_000, 2_500, 5_000, 10_000, 25_000]
+        case .swimDistance: return [1, 5, 10, 25, 50, 100, 250]
+        case .hikes: return [1, 5, 10, 25, 50, 100]
+        case .climb: return [100, 500, 1_000, 2_500, 5_000, 8_849, 25_000, 50_000, 100_000]
+        case .enduranceHours: return [5, 25, 50, 100, 250, 500, 1_000]
+        case .activeDays: return [7, 30, 100, 250, 500, 1_000, 2_000]
+        case .steps: return [100_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000, 25_000_000]
+        case .stepDays: return [7, 30, 100, 250, 500, 1_000, 2_000]
+        case .walkDistance: return [10, 50, 100, 250, 500, 1_000, 2_500]
+        case .sports: return [2, 3, 5, 8, 12, 20]
+        case .mobility: return [1, 5, 10, 25, 50, 100, 250]
+        case .nights: return [7, 30, 90, 180, 365, 730, 1_095, 1_825]
+        case .fullNights: return [7, 30, 90, 180, 365, 730, 1_095]
+        case .fullWeeks: return [1, 4, 10, 25, 52, 104]
+        case .chargedDays: return [7, 30, 100, 250, 500, 1_000]
+        case .restTaken: return [1, 5, 10, 25, 50, 100]
+        case .comebacks: return [1, 3, 5]
+        case .goals: return [1, 3, 5, 10, 25, 50]
+        case .balancedWeeks: return [1, 4, 10, 25, 52, 104]
+        case .allRoundWeeks: return [1, 4, 10, 25, 52]
+        case .newYear: return [1, 2, 3, 5, 10]
+        }
+    }
+
+    /// The five looks, spread over the steps: the first step has the first, the last step the last.
+    public func stage(_ mark: Int) -> Int {
+        guard let i = marks.firstIndex(of: mark), marks.count > 1 else { return 1 }
+        return 1 + Int((Double(i) * 4 / Double(marks.count - 1)).rounded())
+    }
+
+    public func medalId(_ mark: Int) -> String { "\(Self.idPrefix)\(rawValue).\(mark)" }
+
+    // MARK: What counts
+
+    static let idPrefix = "series."
+    static let fullNightMin = 420.0
+    static let nightsPerFullWeek = 5
+    static let stepDay = 8_000
+    /// The band "primed" begins here and "low" ends here (`ChargeBand`).
+    static let chargedFrom = 70.0, lowBelow = 50.0
+    static let awayDays = 14
+    /// A watch measures the same course a little short now and then.
+    static let distanceSlack = 0.99
+
+    /// One thing that counts: what it is known by, the day it is dated to and how much it adds.
+    struct Point: Equatable { let id: String; let day: String; var amount = 1.0 }
+}
+
+/// Everything the series are worked out from.
+public struct MedalFacts: Equatable, Sendable {
+    public var training: TrainingFacts
+    public var days: [MedalDay]
+    /// Metres climbed, by the id of the session.
+    public var climbM: [String: Double]
+
+    public init(training: TrainingFacts = TrainingFacts(), days: [MedalDay] = [], climbM: [String: Double] = [:]) {
+        self.training = training; self.days = days; self.climbM = climbM
+    }
+}
+
+extension MedalSeries {
+    /// The points of every series, oldest first. `today` is still running: what only a finished day or week can say leaves it out.
+    static func points(_ facts: MedalFacts, today: String) -> [MedalSeries: [Point]] {
+        let long = facts.training.sessions.filter { $0.minutes >= Medals.shortestSessionMinutes }.sorted { ($0.startTs, $0.id) < ($1.startTs, $1.id) }
+        let lifts = facts.training.lifts.filter { $0.sets > 0 }.sorted { ($0.startTs, $0.workoutId, $0.exerciseKey) < ($1.startTs, $1.workoutId, $1.exerciseKey) }
+        let days = facts.days.sorted { $0.day < $1.day }
+        let family = Dictionary(long.map { ($0.id, AthleteModelPass.family(sport: $0.sport, kind: $0.kind)) }, uniquingKeysWith: { a, _ in a })
+        func of(_ f: PlannedDay.Family) -> [TrainingFacts.Session] { long.filter { family[$0.id] == f } }
+        func each(_ s: [TrainingFacts.Session]) -> [Point] { s.map { Point(id: $0.id, day: $0.day) } }
+        func far(_ s: [TrainingFacts.Session]) -> [Point] {
+            s.compactMap { r in r.distanceKm.flatMap { $0 > 0 ? Point(id: r.id, day: r.day, amount: $0) : nil } }
+        }
+        func firsts<T>(_ things: [T], _ key: (T) -> String, _ day: (T) -> String) -> [Point] {
+            var seen = Set<String>()
+            return things.compactMap { seen.insert(key($0)).inserted ? Point(id: key($0), day: day($0)) : nil }
+        }
+        func dayPoints(_ keep: (MedalDay) -> Bool) -> [Point] { days.filter(keep).map { Point(id: $0.day, day: $0.day) } }
+
+        let runs = of(.running), longest = far(runs)
+        func atLeast(_ km: Double) -> [Point] { longest.filter { $0.amount >= km * distanceSlack }.map { Point(id: $0.id, day: $0.day) } }
+        let training = Medals.trainingDays(facts.training).sorted()
+
+        // Strength workouts are counted by day and set log where one is there: the same hour can stand among the sessions too.
+        let logged = Set(lifts.map(\.day))
+        let strength = (firsts(lifts, \.workoutId, \.day) + each(long.filter { $0.kind == .strength && !logged.contains($0.day) }))
+            .sorted { ($0.day, $0.id) < ($1.day, $1.id) }
+
+        var out: [MedalSeries: [Point]] = [:]
+        out[.strengthWorkouts] = strength
+        out[.workingSets] = lifts.map { Point(id: "\($0.workoutId).\($0.exerciseKey)", day: $0.day, amount: Double($0.sets)) }
+        out[.liftedWeight] = lifts.compactMap { l in l.volumeKg.flatMap { $0 > 0 ? Point(id: "\(l.workoutId).\(l.exerciseKey)", day: l.day, amount: $0) : nil } }
+        out[.exercises] = firsts(lifts, \.exerciseKey, \.day)
+        out[.runs] = each(runs)
+        out[.runDistance] = longest
+        out[.runs5] = atLeast(5)
+        out[.runs10] = atLeast(10)
+        out[.runsHalf] = atLeast(21.0975)
+        out[.runsMarathon] = atLeast(42.195)
+        out[.rideDistance] = far(of(.cycling))
+        out[.swimDistance] = far(of(.swimming))
+        out[.hikes] = each(of(.hiking))
+        out[.climb] = long.compactMap { s in facts.climbM[s.id].flatMap { $0 > 0 ? Point(id: s.id, day: s.day, amount: $0) : nil } }
+        out[.enduranceHours] = long.filter { $0.kind == .endurance }.map { Point(id: $0.id, day: $0.day, amount: $0.minutes / 60) }
+        out[.activeDays] = training.map { Point(id: $0, day: $0) }
+        out[.steps] = days.compactMap { d in d.steps.flatMap { $0 > 0 ? Point(id: d.day, day: d.day, amount: Double($0)) : nil } }
+        out[.stepDays] = dayPoints { ($0.steps ?? 0) >= stepDay }
+        out[.walkDistance] = far(of(.walking))
+        out[.sports] = firsts(long, { Medals.sportKey($0.sport) }, \.day)
+        out[.mobility] = each(of(.mobility))
+        out[.nights] = dayPoints { ($0.sleepMin ?? 0) > 0 }
+        out[.fullNights] = dayPoints { ($0.sleepMin ?? 0) >= fullNightMin }
+        out[.chargedDays] = dayPoints { ($0.charge ?? 0) >= chargedFrom }
+        let trained = Set(training)
+        out[.restTaken] = dayPoints { d in d.day < today && (d.charge.map { $0 < lowBelow } ?? false) && !trained.contains(d.day) }
+        out[.comebacks] = zip(training, training.dropFirst()).compactMap { before, day in
+            WallClock.shift(before, by: awayDays) < day ? Point(id: day, day: day) : nil
+        }
+        out[.goals] = facts.training.goals.sorted { ($0.day, $0.id) < ($1.day, $1.id) }.map { Point(id: $0.id, day: $0.day) }
+        out[.newYear] = training.filter { $0.hasSuffix("-01-01") }.map { Point(id: $0, day: $0) }
+
+        // Weeks, always Monday to Sunday, as the weeks of training.
+        func monday(_ day: String) -> String { TrainingFacts.weekStart(day, firstWeekday: 2) }
+        let full = Dictionary(grouping: (out[.fullNights] ?? []).map(\.day), by: monday)
+        out[.fullWeeks] = full.compactMap { week, d in d.count >= nightsPerFullWeek ? Point(id: week, day: d.sorted()[nightsPerFullWeek - 1]) : nil }
+            .sorted { $0.day < $1.day }
+        let active = Dictionary(grouping: training, by: monday)
+        out[.balancedWeeks] = active.compactMap { week, d in
+            let last = WallClock.shift(week, by: 6)
+            return last < today && (3...5).contains(d.count) && (full[week]?.count ?? 0) >= nightsPerFullWeek ? Point(id: week, day: last) : nil
+        }.sorted { $0.day < $1.day }
+        let kinds: [(String, String)] = strength.map { ("strength", $0.day) }
+            + long.filter { $0.kind == .endurance }.map { ("endurance", $0.day) } + (out[.mobility] ?? []).map { ("mobility", $0.day) }
+        out[.allRoundWeeks] = Dictionary(grouping: kinds, by: { monday($0.1) }).compactMap { week, k in
+            // The day the third kind came in.
+            let first = Dictionary(grouping: k, by: \.0).compactMapValues { $0.map(\.1).min() }
+            return first.count == 3 ? first.values.max().map { Point(id: week, day: $0) } : nil
+        }.sorted { $0.day < $1.day }
+        return out
+    }
+
+    // MARK: Reading
+
+    public struct Medal: Equatable, Codable, Sendable, Identifiable {
+        public let id: String
+        public let series: MedalSeries
+        public let mark: Int
+        public let stage: Int
+        public var earnedDay: String
+        /// Awarded and not shown yet.
+        public var isNew: Bool
+    }
+
+    /// One series as a page shows it.
+    public struct Standing: Equatable, Codable, Sendable, Identifiable {
+        public var id: String { series.rawValue }
+        public let series: MedalSeries
+        /// The total so far, in `series.unit`.
+        public let have: Double
+        /// The next step, nil after the last.
+        public let next: Int?
+        /// How far from the last step to the next, 0 to 1.
+        public let share: Double
+        /// Every step reached, the highest first.
+        public let medals: [Medal]
+    }
+
+    public struct Change: Equatable, Sendable {
+        /// Every series in the order of the catalogue, also those without a medal yet.
+        public var standings: [Standing]
+        public var write: [MedalRow]
+        public var remove: [String]
+    }
+
+    /// Puts what is reached beside what was awarded, by the rules of `Medals.reconcile`. Of several steps reached at once only the
+    /// highest is new: one look at the news, not four.
+    public static func reconcile(_ facts: MedalFacts, awarded: [MedalRow], today: String, now: Int, quiet: Bool) -> Change {
+        let mine = awarded.filter { $0.id.hasPrefix(idPrefix) }
+        let stored = Dictionary(mine.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let counted = points(facts, today: today)
+        var change = Change(standings: [], write: [], remove: []), standing = Set<String>()
+        for series in allCases {
+            let p = counted[series] ?? []
+            var sums: [Double] = [], total = 0.0
+            for x in p { total += x.amount; sums.append(total) }
+            var medals: [Medal] = [], newer = false
+            for mark in series.marks.reversed() {
+                // A sum of many decimals may end a hair under a round number.
+                guard let at = sums.firstIndex(where: { $0 >= Double(mark) - 1e-6 }) else { continue }
+                let id = series.medalId(mark)
+                let row = Medals.settled(id: id, group: series.area.rawValue, evidence: p[at...].map { ($0.id, $0.day) }, stored: stored[id],
+                                     today: today, now: now, quiet: quiet || newer)
+                newer = newer || row.seenTs == nil
+                if row != stored[id] { change.write.append(row) }
+                standing.insert(id)
+                medals.append(Medal(id: id, series: series, mark: mark, stage: series.stage(mark), earnedDay: row.earnedDay, isNew: row.seenTs == nil))
+            }
+            let next = series.marks.first { Double($0) > total + 1e-6 }, last = Double(medals.first?.mark ?? 0)
+            change.standings.append(Standing(series: series, have: total, next: next,
+                                             share: next.map { min(1, max(0, (total - last) / (Double($0) - last))) } ?? 1, medals: medals))
+        }
+        change.remove = mine.map(\.id).filter { !standing.contains($0) }
+        return change
+    }
+
+    public enum ReadError: Error { case daysMissing }
+
+    /// Works the series out, writes what changed and returns them. A throw means the history could not be read, and then nothing is
+    /// taken back.
+    public static func sync(reader: StoreReader, goals: [TrainingFacts.Goal], dismissedDetectedSpans: [String], now: Int,
+                            timeZone: TimeZone, quiet: Bool) async throws -> [Standing] {
+        let store = reader.store, from = now - TrainingHistoryWindow.allDays * 86_400
+        let facts = try await read(reader: reader, goals: goals, dismissedDetectedSpans: dismissedDetectedSpans, from: from, now: now, timeZone: timeZone)
+        let today = WallClock.reading(now, timeZone: timeZone).day
+        let change = reconcile(facts, awarded: try await store.medals(), today: today, now: now, quiet: quiet)
+        try await store.saveMedals(change.write, removing: change.remove)
+        return change.standings
+    }
+
+    static func read(reader: StoreReader, goals: [TrainingFacts.Goal], dismissedDetectedSpans: [String], from: Int, now: Int,
+                     timeZone: TimeZone) async throws -> MedalFacts {
+        let store = reader.store
+        _ = try await store.strengthWorkouts(from: from, to: now, limit: 1)
+        _ = try await store.nativeWorkouts(from: from, to: now, limit: 1)
+        let sessions = await TrainingSessionResolver.read(reader: reader, from: from, to: now, dismissedDetectedSpans: dismissedDetectedSpans).sessions
+        var training = TrainingFacts.make(sessions, await AthleteModelPass.strengthLogs(store: store, from: from, to: now), timeZone: timeZone)
+        training.goals = goals
+        let heights = Dictionary(grouping: try await store.workoutElevations(from: from, to: now), by: { $0.key.startTs })
+            .mapValues { Dictionary(uniqueKeysWithValues: $0.map { ($0.key, $0.value) }) }
+        let climbs = sessions.compactMap { s in
+            heights[s.row.startTs].flatMap {
+                WorkoutElevationRow.resolve(startTs: s.row.startTs, sport: s.row.sport, rowSource: s.row.source, in: $0)?.ascentM
+            }.map { (s.id, $0) }
+        }
+        let first = WallClock.reading(from, timeZone: timeZone).day, today = WallClock.reading(now, timeZone: timeZone).day
+        let known = try await store.dailyMetricDaysBySource()
+        let rows = await reader.dailyRows(from: first, to: today)
+        // The read of the days does not throw; an empty answer beside stored days is a failed one.
+        if rows.isEmpty, known.values.contains(where: { $0.contains { $0 >= first && $0 <= today } }) { throw ReadError.daysMissing }
+        let charge = await SimilarDaysRead.resolvedCharge(reader: reader, from: first, to: today, rows: rows)
+        return MedalFacts(training: training,
+                          days: rows.map { MedalDay(day: $0.day, sleepMin: $0.totalSleepMin, charge: charge[$0.day], steps: $0.steps) },
+                          climbM: Dictionary(climbs, uniquingKeysWith: { a, _ in a }))
+    }
+}

@@ -33,11 +33,13 @@ public struct TrainingFacts: Equatable, Sendable {
         public let weightKg: Double?
         public let reps: Int?
         public let sets: Int
+        /// Weight times repetitions over the working sets; nil without a set that has both.
+        public let volumeKg: Double?
 
         public init(workoutId: String, day: String, startTs: Int, exerciseKey: String, title: String, weightKg: Double?,
-                    reps: Int?, sets: Int) {
+                    reps: Int?, sets: Int, volumeKg: Double? = nil) {
             self.workoutId = workoutId; self.day = day; self.startTs = startTs; self.exerciseKey = exerciseKey
-            self.title = title; self.weightKg = weightKg; self.reps = reps; self.sets = sets
+            self.title = title; self.weightKg = weightKg; self.reps = reps; self.sets = sets; self.volumeKg = volumeKg
         }
     }
 
@@ -284,30 +286,34 @@ public enum Medals {
     /// without being announced again. With `quiet` (`TrainingSafety.Constraints.noCelebrations`) nothing is new.
     public static func reconcile(_ facts: TrainingFacts, awarded: [MedalRow], today: String, now: Int, quiet: Bool) -> Change {
         let stored = Dictionary(awarded.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let recent = WallClock.shift(today, by: -announceDays)
         var change = Change(medals: [], write: [], remove: [])
         for item in earned(facts) {
             var medal = item.medal
-            var row: MedalRow
-            if let old = stored[medal.id] {
-                row = old
-                if !item.evidence.contains(where: { $0.id == old.evidenceId }) {
-                    (row.earnedDay, row.evidenceId) = (medal.earnedDay, medal.evidenceId)
-                }
-                if quiet, row.seenTs == nil { row.seenTs = now }
-            } else {
-                row = MedalRow(id: medal.id, groupName: medal.group.rawValue, earnedDay: medal.earnedDay,
-                               evidenceId: medal.evidenceId, awardedTs: now,
-                               seenTs: quiet || medal.earnedDay < recent ? now : nil)
-            }
+            let row = settled(id: medal.id, group: medal.group.rawValue, evidence: item.evidence, stored: stored[medal.id], today: today,
+                          now: now, quiet: quiet)
             if row != stored[medal.id] { change.write.append(row) }
             (medal.earnedDay, medal.evidenceId, medal.isNew) = (row.earnedDay, row.evidenceId, row.seenTs == nil)
             change.medals.append(medal)
         }
         let standing = Set(change.medals.map(\.id))
-        change.remove = awarded.map(\.id).filter { !standing.contains($0) }
+        // The growing series keep their own medals in the same table (`MedalSeries`).
+        change.remove = awarded.map(\.id).filter { !standing.contains($0) && !$0.hasPrefix(MedalSeries.idPrefix) }
         change.medals.sort { ($1.earnedDay, $0.id) < ($0.earnedDay, $1.id) }
         return change
+    }
+
+    /// The row of one medal that is earned: the awarded one while its evidence is still there, dated to the next evidence when it is
+    /// not, or a new one. `evidence` oldest first, never empty.
+    static func settled(id: String, group: String, evidence: [(id: String, day: String)], stored: MedalRow?, today: String, now: Int,
+                    quiet: Bool) -> MedalRow {
+        let first = evidence[0]
+        guard var row = stored else {
+            return MedalRow(id: id, groupName: group, earnedDay: first.day, evidenceId: first.id, awardedTs: now,
+                            seenTs: quiet || first.day < WallClock.shift(today, by: -announceDays) ? now : nil)
+        }
+        if !evidence.contains(where: { $0.id == row.evidenceId }) { (row.earnedDay, row.evidenceId) = (first.day, first.id) }
+        if quiet, row.seenTs == nil { row.seenTs = now }
+        return row
     }
 
     /// Works the medals out, writes what changed and returns them. `goals` come from the goal store of the app; a throw
@@ -351,11 +357,13 @@ extension TrainingFacts {
                     guard !sets.isEmpty else { return nil }
                     let template = e.templateId.flatMap { logs.templates[$0] }
                     let source = TrainingRecordSource(rawValue: w.source.rawValue) ?? .imported
-                    let best = sets.filter { ($0.weightKg ?? 0) > 0 && ($0.reps ?? 0) > 0 }
+                    let weighed = sets.filter { ($0.weightKg ?? 0) > 0 && ($0.reps ?? 0) > 0 }
+                    let best = weighed
                         .max { ($0.weightKg ?? 0, $0.reps ?? 0) < ($1.weightKg ?? 0, $1.reps ?? 0) }
                     return Lift(workoutId: w.id, day: day(w.startTs), startTs: w.startTs,
                                 exerciseKey: AthleteModelPass.identity(e, source: source, template: template, logs: logs).key,
-                                title: template?.title ?? e.title, weightKg: best?.weightKg, reps: best?.reps, sets: sets.count)
+                                title: template?.title ?? e.title, weightKg: best?.weightKg, reps: best?.reps, sets: sets.count,
+                                volumeKg: weighed.isEmpty ? nil : weighed.reduce(0) { $0 + ($1.weightKg ?? 0) * Double($1.reps ?? 0) })
                 }
             })
     }

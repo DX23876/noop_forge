@@ -182,7 +182,10 @@ internal fun GoalBadgesPage(motivation: CoreGoals.Motivation?, read: Boolean, on
             return@SettingsColumn
         }
         // What training earned comes before the badges counted from steps and weeks.
-        if (pageReady("medals")) MedalShelves()
+        if (pageReady("medals")) {
+            MedalCollection()
+            MedalShelves()
+        }
         GoalSectionHeader(stringResource(R.string.forge_gm_records))
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
             m.bestStepDay?.let { RecordLine(stringResource(R.string.forge_gm_best_day),

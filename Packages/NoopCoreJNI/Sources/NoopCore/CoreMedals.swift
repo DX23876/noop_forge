@@ -39,6 +39,11 @@ enum CoreMedals {
                 let read = try await Medals.sync(reader: reader, goals: goals, dismissedDetectedSpans: dismissed, now: clock.now,
                                                  timeZone: clock.timeZone, quiet: guidance.safety.noCelebrations)
                 return CoreRead.json(state(read.medals, ahead: read.ahead, sex: args["sex"] as? String))
+            case "medals.series":
+                let guidance = await CoreTrainingGuidance.snapshot(args, store: store, reader: reader, now: clock.now)
+                return CoreRead.json(MedalCollection(try await MedalSeries.sync(
+                    reader: reader, goals: try await reachedGoals(store: store, timeZone: clock.timeZone), dismissedDetectedSpans: dismissed,
+                    now: clock.now, timeZone: clock.timeZone, quiet: guidance.safety.noCelebrations)))
             case "medals.seen":
                 guard let ids = args["ids"] as? [String] else { return #"{"error":"args"}"# }
                 try await store.markMedalsSeen(ids, at: clock.now)

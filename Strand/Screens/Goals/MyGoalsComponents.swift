@@ -817,7 +817,10 @@ struct GoalBadgesView: View {
             if let motivation = tracking.motivation {
                 #if os(iOS)
                 // What training earned comes before the badges counted from steps and weeks.
-                if PageReady.medals { MedalShelvesView() }
+                if PageReady.medals {
+                    MedalCollectionView()
+                    MedalShelvesView()
+                }
                 #endif
                 RecordsCard(motivation: motivation)
                 BadgesCard(motivation: motivation, showsAllLink: false)
