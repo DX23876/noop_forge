@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -140,7 +141,9 @@ internal fun BoxScope.ForgePlaceBackdrop(state: ForgePlaceState?) {
         // Today keeps the place clear; every other tab has words and figures down over its lights and water.
         val quiet = state != null && state.tab != ForgeTab.Today
         CompositionLocalProvider(LocalThemeSceneAt provides state?.at, LocalThemeQuietWater provides quiet) {
-            ThemeBackdrop(Modifier.fillMaxSize().graphicsLayer { translationY = -lift.toPx() })
+            // Under the words, and behind a page without a view of it, it lies too dark for its water to be seen running.
+            val covered by remember(state) { derivedStateOf { state == null || state.dim >= 1f } }
+            ThemeBackdrop(Modifier.fillMaxSize().graphicsLayer { translationY = -lift.toPx() }, scrolling = covered)
         }
         val kind = ThemeBackdropKind.active
         val way = state?.way

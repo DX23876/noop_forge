@@ -98,14 +98,30 @@ struct PhotoPlaceView: View {
 
     /// Unpacks the two lights away from the main thread and lets go of the ones that have passed.
     private func load(_ moods: [PhotoPlaceLight.Mood]) async {
-        let folder = folder, kept = pictures
+        let folder = folder
         let read = await Task.detached(priority: .userInitiated) {
             Set(moods).reduce(into: [PhotoPlaceLight.Mood: UIImage]()) { out, mood in
-                out[mood] = kept[mood]
-                    ?? UIImage(contentsOfFile: folder.appendingPathComponent("\(mood.rawValue).heic").path)?.preparingForDisplay()
+                out[mood] = PlacePictures.picture(folder.appendingPathComponent("\(mood.rawValue).heic").path)
             }
         }.value
         guard !Task.isCancelled else { return }
         pictures = read
+    }
+}
+
+/// The unpacked pictures of the places, one copy for all pages that stand on them: each takes about 14 MB. The system
+/// takes them back when memory runs short.
+enum PlacePictures {
+    private static let kept: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 4
+        return cache
+    }()
+
+    static func picture(_ path: String) -> UIImage? {
+        if let known = kept.object(forKey: path as NSString) { return known }
+        guard let read = UIImage(contentsOfFile: path)?.preparingForDisplay() else { return nil }
+        kept.setObject(read, forKey: path as NSString)
+        return read
     }
 }

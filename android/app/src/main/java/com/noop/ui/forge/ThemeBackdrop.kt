@@ -165,7 +165,7 @@ internal enum class ThemeSceneDrawing {
 
 /**
  * The background slot: fills its room with what [kind] names, over the theme's canvas, which the page keeps drawing.
- * [ThemeBackdropKind.None] draws nothing. A page passes [scrolling] while it scrolls, so the scene holds still.
+ * [ThemeBackdropKind.None] draws nothing. A page passes [scrolling] where nobody sees the scene move, so it holds still.
  */
 @Composable
 internal fun ThemeBackdrop(modifier: Modifier = Modifier, kind: ThemeBackdropKind = ThemeBackdropKind.active,
@@ -405,9 +405,10 @@ half4 main(float2 px) {
             drawContent()
             // A page with its figures all the way down gets the canvas all the way down, for they would stand on lit walls and water.
             val veil = scene.number("scrim")
-            val middle = if (quiet) maxOf(veil, 0.6f) else veil * 0.85f
-            val foot = if (quiet) 0.68f else 0f
-            drawRect(Brush.verticalGradient(0f to canvas.copy(alpha = veil), 0.44f to canvas.copy(alpha = middle), 0.62f to canvas.copy(alpha = foot)))
+            // Today keeps the middle clear and runs out dark below, where its first card stands.
+            val steps = if (quiet) listOf(0f to veil, 0.44f to maxOf(veil, 0.6f), 0.62f to 0.68f)
+                        else listOf(0f to veil, 0.44f to veil * 0.85f, 0.56f to 0f, 0.68f to 0.66f, 1f to 0.8f)
+            drawRect(Brush.verticalGradient(*steps.map { (at, alpha) -> at to canvas.copy(alpha = alpha) }.toTypedArray()))
         }
         if (paused != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             Moving(scene.id, light, paused, scrim)

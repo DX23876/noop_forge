@@ -50,8 +50,8 @@
       "light": "#0A111C"
     },
     "charge": {
-      "dark": "#8FD8C4",
-      "light": "#8FD8C4"
+      "dark": "#9BE3CF",
+      "light": "#9BE3CF"
     },
     "chargeInk": {
       "dark": "#A8E4D3",
@@ -286,8 +286,8 @@
       "light": "#B5554C"
     },
     "chargeLine": {
-      "dark": "#8FD8C4",
-      "light": "#8FD8C4"
+      "dark": "#9BE3CF",
+      "light": "#9BE3CF"
     },
     "chargeLow": {
       "dark": "#D88470",

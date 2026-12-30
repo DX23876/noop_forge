@@ -58,8 +58,8 @@
       "dark": "#F4F7FBA8"
     },
     "charge": {
-      "light": "#8FD8C4",
-      "dark": "#8FD8C4"
+      "light": "#9BE3CF",
+      "dark": "#9BE3CF"
     },
     "effort": {
       "light": "#F2B46A",
@@ -203,8 +203,8 @@
   },
   "palette": {
     "chargeLine": {
-      "light": "#8FD8C4",
-      "dark": "#8FD8C4"
+      "light": "#9BE3CF",
+      "dark": "#9BE3CF"
     },
     "effortLine": {
       "light": "#F2B46A",

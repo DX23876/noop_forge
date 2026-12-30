@@ -77,7 +77,7 @@ private struct TarnStill: View {
 
     private func picture() -> UIImage? {
         let name = TarnPlace.still(date: page.date ?? Date(), recovery: TarnScene.weather.recovery)
-        return UIImage(contentsOfFile: Bundle.main.bundleURL.appendingPathComponent("\(place)/stills/\(name).heic").path)
+        return PlacePictures.picture(Bundle.main.bundleURL.appendingPathComponent("\(place)/stills/\(name).heic").path)
     }
 }
 

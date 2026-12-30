@@ -70,6 +70,8 @@ struct ForgePlaceView: View {
         ZStack(alignment: .top) {
             ThemeBackdrop()
                 .environment(\.themeScenePage, ThemeScenePage(date: state.date, quietWater: tab != .today))
+                // Under the words it lies too dark for its water to be seen running.
+                .environment(\.themeSceneScrolling, state.dim >= 1)
             if let way = state.way, let scene = ThemeBackdropKind.active.scene {
                 TarnWay(place: scene.id, share: way).opacity(1 - state.dim)
             }

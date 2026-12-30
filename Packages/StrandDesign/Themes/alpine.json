@@ -38,8 +38,8 @@
       "dark": "#A8C9B92E"
     },
     "accent": {
-      "light": "#FFA27A",
-      "dark": "#FFA27A"
+      "light": "#FF8F62",
+      "dark": "#FF8F62"
     },
     "onAccent": {
       "light": "#24100A",
@@ -58,12 +58,12 @@
       "dark": "#F4F7FBA8"
     },
     "charge": {
-      "light": "#9BD98A",
-      "dark": "#9BD98A"
+      "light": "#B2E8A0",
+      "dark": "#B2E8A0"
     },
     "effort": {
-      "light": "#FFA27A",
-      "dark": "#FFA27A"
+      "light": "#FF8F62",
+      "dark": "#FF8F62"
     },
     "rest": {
       "light": "#A9C3EA",
@@ -203,20 +203,20 @@
   },
   "palette": {
     "chargeLine": {
-      "light": "#9BD98A",
-      "dark": "#9BD98A"
+      "light": "#B2E8A0",
+      "dark": "#B2E8A0"
     },
     "effortLine": {
-      "light": "#FFA27A",
-      "dark": "#FFA27A"
+      "light": "#FF8F62",
+      "dark": "#FF8F62"
     },
     "restLine": {
       "light": "#A9C3EA",
       "dark": "#A9C3EA"
     },
     "ringEffort": {
-      "light": "#FFA27A",
-      "dark": "#FFA27A"
+      "light": "#FF8F62",
+      "dark": "#FF8F62"
     },
     "ringRest": {
       "light": "#8FA6D9",
@@ -275,8 +275,8 @@
       },
       "training": {
         "accent": {
-          "light": "#FFA27A",
-          "dark": "#FFA27A"
+          "light": "#FF8F62",
+          "dark": "#FF8F62"
         },
         "ink": {
           "light": "#FFC2A6",
@@ -359,8 +359,8 @@
       },
       "health": {
         "accent": {
-          "light": "#FFA27A",
-          "dark": "#FFA27A"
+          "light": "#FF8F62",
+          "dark": "#FF8F62"
         },
         "ink": {
           "light": "#FFC2A6",
@@ -431,8 +431,8 @@
       "dark": "#7FA8D8"
     },
     "hot": {
-      "light": "#FFA27A",
-      "dark": "#FFA27A"
+      "light": "#FF8F62",
+      "dark": "#FF8F62"
     },
     "peak": {
       "light": "#FFE4C4",

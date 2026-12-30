@@ -34,8 +34,8 @@
   },
   "colors": {
     "accent": {
-      "dark": "#FFA27A",
-      "light": "#FFA27A"
+      "dark": "#FF8F62",
+      "light": "#FF8F62"
     },
     "border": {
       "dark": "#9FC3B04D",
@@ -50,8 +50,8 @@
       "light": "#0B1512"
     },
     "charge": {
-      "dark": "#9BD98A",
-      "light": "#9BD98A"
+      "dark": "#B2E8A0",
+      "light": "#B2E8A0"
     },
     "chargeInk": {
       "dark": "#B9E8AC",
@@ -62,8 +62,8 @@
       "light": "#A8C9B92E"
     },
     "effort": {
-      "dark": "#FFA27A",
-      "light": "#FFA27A"
+      "dark": "#FF8F62",
+      "light": "#FF8F62"
     },
     "effortInk": {
       "dark": "#FFC2A6",
@@ -200,8 +200,8 @@
       },
       "health": {
         "accent": {
-          "dark": "#FFA27A",
-          "light": "#FFA27A"
+          "dark": "#FF8F62",
+          "light": "#FF8F62"
         },
         "ink": {
           "dark": "#FFC2A6",
@@ -256,8 +256,8 @@
       },
       "training": {
         "accent": {
-          "dark": "#FFA27A",
-          "light": "#FFA27A"
+          "dark": "#FF8F62",
+          "light": "#FF8F62"
         },
         "ink": {
           "dark": "#FFC2A6",
@@ -288,8 +288,8 @@
       "light": "#B5554C"
     },
     "chargeLine": {
-      "dark": "#9BD98A",
-      "light": "#9BD98A"
+      "dark": "#B2E8A0",
+      "light": "#B2E8A0"
     },
     "chargeLow": {
       "dark": "#D88470",
@@ -312,8 +312,8 @@
       "light": "#A87850"
     },
     "effortLine": {
-      "dark": "#FFA27A",
-      "light": "#FFA27A"
+      "dark": "#FF8F62",
+      "light": "#FF8F62"
     },
     "metricAmber": {
       "dark": "#FFC05E",
@@ -336,8 +336,8 @@
       "light": "#A9C3EA"
     },
     "ringEffort": {
-      "dark": "#FFA27A",
-      "light": "#FFA27A"
+      "dark": "#FF8F62",
+      "light": "#FF8F62"
     },
     "ringRest": {
       "dark": "#8FA6D9",
@@ -360,8 +360,8 @@
       "light": "#7FA8D8"
     },
     "hot": {
-      "dark": "#FFA27A",
-      "light": "#FFA27A"
+      "dark": "#FF8F62",
+      "light": "#FF8F62"
     },
     "peak": {
       "dark": "#FFE4C4",

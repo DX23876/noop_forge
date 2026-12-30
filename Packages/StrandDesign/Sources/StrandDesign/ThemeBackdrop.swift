@@ -146,16 +146,16 @@ public enum ThemePhotoScene {
     }
 
     /// The canvas over the picture. A page with its figures all the way down gets it all the way down, for they would
-    /// stand on lit walls and water.
+    /// stand on lit walls and water. Today keeps the middle clear and runs out dark below, where its first card stands.
     private struct Veil: View {
         let strength: Double
         @Environment(\.themeScenePage) private var page
 
         var body: some View {
             let canvas = ThemeStore.current.colors.canvas.color
-            let (middle, foot) = page.quietWater ? (max(strength, 0.6), 0.68) : (strength * 0.85, 0)
-            LinearGradient(stops: [.init(color: canvas.opacity(strength), location: 0), .init(color: canvas.opacity(middle), location: 0.44),
-                                   .init(color: canvas.opacity(foot), location: 0.62)], startPoint: .top, endPoint: .bottom)
+            let steps: [(Double, Double)] = page.quietWater ? [(0, strength), (0.44, max(strength, 0.6)), (0.62, 0.68)]
+                : [(0, strength), (0.44, strength * 0.85), (0.56, 0), (0.68, 0.66), (1, 0.8)]
+            LinearGradient(stops: steps.map { Gradient.Stop(color: canvas.opacity($0.1), location: $0.0) }, startPoint: .top, endPoint: .bottom)
         }
     }
 }
@@ -206,7 +206,7 @@ public extension EnvironmentValues {
         set { self[ThemeScenePageKey.self] = newValue }
     }
 
-    /// Set by a page while it scrolls, so the scene behind it holds still.
+    /// Set where nobody sees the scene move, as under a page scrolled over it, so it holds still.
     var themeSceneScrolling: Bool {
         get { self[ThemeSceneScrollingKey.self] }
         set { self[ThemeSceneScrollingKey.self] = newValue }
