@@ -158,6 +158,21 @@ final class CoreStrengthRoundTests: XCTestCase {
         XCTAssertEqual(back, [50])
     }
 
+    /// An editor that does not ask about lighter weeks must not take them away; null does.
+    func testEditingAPlanKeepsItsLighterWeeks() async throws {
+        let (store, _, _) = try await session()
+        let made = await CorePlans.save(store: store, args: ["title": "Synthetic plan", "kind": "strength", "blockWeeks": 8,
+                                                             "deloadInFinalWeek": false, "deloadEveryWeeks": 3])
+        let id = try XCTUnwrap(made)
+        _ = await CorePlans.save(store: store, args: ["id": id, "title": "Renamed", "blockWeeks": 9])
+        var block = try await store.trainingPrograms().first { $0.id.uuidString == id }?.block
+        XCTAssertEqual(block?.deloadEveryWeeks, 3)
+        XCTAssertEqual(block?.deloadInFinalWeek, false)
+        _ = await CorePlans.save(store: store, args: ["id": id, "blockWeeks": 9, "deloadEveryWeeks": NSNull()])
+        block = try await store.trainingPrograms().first { $0.id.uuidString == id }?.block
+        XCTAssertNil(block?.deloadEveryWeeks)
+    }
+
     func testACircuitRunsThroughTheDraftChanges() async throws {
         let (store, reader, draft) = try await session()
         func change(_ args: [String: Any]) async -> WorkoutDraft? { await CoreTraining.changeDraft(store: store, args: args) }

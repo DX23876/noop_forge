@@ -24,7 +24,7 @@ object CorePlans {
                      /** Null while the plan rests: a plan nobody follows has no week to report. */
                      val week: Int?, val isDeload: Boolean, val isFinished: Boolean,
                      /** The lifter's experience while the sets rise with the answers (`VolumeRampPlan`); null while they do not. */
-                     val risingSets: String? = null)
+                     val risingSets: String? = null, val nextLighterWeek: Int? = null)
 
     data class Plan(val id: String, val title: String, val kind: String, val notes: String?,
                     val isActive: Boolean, val sessionsPerWeek: Int?, val cardioMinutesPerWeek: Int?,
@@ -235,7 +235,8 @@ object CorePlans {
         else if (blockWeeks != null) {
             args.put("blockWeeks", blockWeeks)
             if (deloadInFinalWeek != null) args.put("deloadInFinalWeek", deloadInFinalWeek)
-            args.put("deloadEveryWeeks", deloadEveryWeeks ?: JSONObject.NULL)
+            // Only sent when asked about: null would take the wearer's lighter weeks away. 0 turns them off.
+            if (deloadEveryWeeks != null) args.put("deloadEveryWeeks", if (deloadEveryWeeks > 0) deloadEveryWeeks else JSONObject.NULL)
             if (blockProgression != null) args.put("blockProgression", blockProgression)
             if (risingSets != null) args.put("risingSets", risingSets)
         }
@@ -547,7 +548,8 @@ object CorePlans {
                 Block(b.optInt("weeks"), b.optString("progression", "none"),
                       b.optBoolean("deloadInFinalWeek"), b.optIntOrNull("deloadEveryWeeks"),
                       b.optDouble("deloadFactor", 0.9), b.optIntOrNull("week"),
-                      b.optBoolean("isDeload"), b.optBoolean("isFinished"), b.optStringOrNull("risingSets"))
+                      b.optBoolean("isDeload"), b.optBoolean("isFinished"), b.optStringOrNull("risingSets"),
+                      if (b.has("nextLighterWeek")) b.optInt("nextLighterWeek") else null)
             },
             o.optJSONArray("routines").objects().map {
                 Routine(it.getString("id"), it.optString("title"), it.optInt("exerciseCount"),

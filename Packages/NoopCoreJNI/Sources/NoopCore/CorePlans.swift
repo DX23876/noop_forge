@@ -35,6 +35,8 @@ public enum CorePlans {
         public var isFinished: Bool
         /// The wearer's experience a rising block reads, nil when its sets do not rise (`VolumeRampPlan`).
         public var risingSets: String?
+        /// The next lighter week still to come in a running block.
+        public var nextLighterWeek: Int?
     }
 
     public struct Plan: Encodable {
@@ -552,7 +554,8 @@ public enum CorePlans {
                       deloadEveryWeeks: block.deloadEveryWeeks, deloadFactor: block.deloadFactor,
                       week: state?.week, isDeload: state?.isDeload ?? false,
                       isFinished: state?.isFinished ?? false,
-                      risingSets: block.volumeRamp?.experience.rawValue)
+                      risingSets: block.volumeRamp?.experience.rawValue,
+                      nextLighterWeek: state.flatMap { TrainingBlockState.nextDeloadWeek(after: $0.week, block: block) })
             },
             routines: mine.map { routine in
                 Routine(id: routine.id.uuidString, title: routine.title,

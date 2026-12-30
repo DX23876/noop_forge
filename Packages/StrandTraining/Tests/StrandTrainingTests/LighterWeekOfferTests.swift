@@ -87,4 +87,11 @@ final class LighterWeekOfferTests: XCTestCase {
         resting.targets.lighterWeekFrom = day(-2)
         XCTAssertFalse(LighterWeekOffer.applies(to: resting, today: day(0)), "not inside a lighter week already")
     }
+
+    func testTheNextLighterWeekStaysInsideTheBlock() {
+        let both = TrainingProgramBlock(weeks: 8, deloadInFinalWeek: true, deloadEveryWeeks: 3)
+        XCTAssertEqual([1, 3, 6, 8, 9].map { TrainingBlockState.nextDeloadWeek(after: $0, block: both) }, [3, 6, 8, nil, nil])
+        let none = TrainingProgramBlock(weeks: 8, deloadInFinalWeek: false)
+        XCTAssertNil(TrainingBlockState.nextDeloadWeek(after: 1, block: none))
+    }
 }

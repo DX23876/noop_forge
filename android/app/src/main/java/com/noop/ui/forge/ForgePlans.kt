@@ -377,6 +377,7 @@ private fun BlockCard(block: CorePlans.Block) {
                  block.isDeload -> stringResource(R.string.forge_plan_block_deload_detail,
                                                   (block.deloadFactor * 100).toInt())
                  block.week == null -> stringResource(R.string.forge_plan_block_waiting)
+                 block.nextLighterWeek != null -> StudioText.t("Lighter week in week %lld.", block.nextLighterWeek)
                  else -> stringResource(R.string.forge_plan_block_running)
              },
              style = Forge.type.subhead, color = Forge.colors.textSecondary)
@@ -618,6 +619,8 @@ internal fun ForgePlanEditor(plan: CorePlans.Plan?, onClose: () -> Unit) {
     var cardio by remember { mutableStateOf(plan?.cardioMinutesPerWeek ?: 0) }
     var hasBlock by remember { mutableStateOf(plan?.block != null) }
     var weeks by remember { mutableStateOf(plan?.block?.weeks ?: 8) }
+    var lighterLast by remember { mutableStateOf(plan?.block?.deloadInFinalWeek ?: true) }
+    var lighterEvery by remember { mutableStateOf(plan?.block?.deloadEveryWeeks ?: 0) }
     var progression by remember { mutableStateOf(plan?.block?.progression ?: "none") }
     // The lifter's experience while the sets rise with the answers (iOS `RisingSetsSection`); "" while they do not.
     var rising by remember { mutableStateOf(plan?.block?.risingSets.orEmpty()) }
@@ -633,6 +636,7 @@ internal fun ForgePlanEditor(plan: CorePlans.Plan?, onClose: () -> Unit) {
                                        sessionsPerWeek = sessions.takeIf { it > 0 },
                                        cardioMinutesPerWeek = cardio.takeIf { it > 0 },
                                        blockWeeks = if (hasBlock) weeks else null,
+                                       deloadInFinalWeek = lighterLast, deloadEveryWeeks = lighterEvery,
                                        blockProgression = progression, clearBlock = !hasBlock,
                                        risingSets = if (kind == "strength") rising else "")
                     }
@@ -680,8 +684,11 @@ internal fun ForgePlanEditor(plan: CorePlans.Plan?, onClose: () -> Unit) {
             }
             if (hasBlock) {
                 HubDivider()
-                StepperRow(stringResource(R.string.forge_plan_weeks_last_lighter, weeks),
-                           weeks > 2, weeks < 52, { weeks-- }, { weeks++ })
+                StepperRow(StudioText.t("%lld weeks", weeks), weeks > 2, weeks < 52, { weeks-- }, { weeks++ })
+                ToggleRow(StudioText.t("Lighter final week"), null, lighterLast) { lighterLast = it }
+                ToggleRow(StudioText.t("A lighter week every few weeks"), null, lighterEvery > 0) { lighterEvery = if (it) 4 else 0 }
+                if (lighterEvery > 0) StepperRow(StudioText.t("Every %lld weeks", lighterEvery), lighterEvery > 2, lighterEvery < 12,
+                                                 { lighterEvery-- }, { lighterEvery++ })
                 HubDivider()
                 Text(stringResource(R.string.forge_plan_over_the_block), style = Forge.type.caption,
                      color = Forge.colors.textSecondary)
@@ -695,12 +702,18 @@ internal fun ForgePlanEditor(plan: CorePlans.Plan?, onClose: () -> Unit) {
                     } }
             }
         }
+        ReportNote(if (hasBlock) StudioText.t("A lighter week keeps %lld %% of the load. The plan reports when its last week is behind you, and changes nothing by itself.",
+                                              Math.round((plan?.block?.deloadFactor ?: LIGHTER_WEEK_SHARE) * 100).toInt())
+                   else StudioText.t("Without a block the plan simply runs on."))
         if (hasBlock && kind == "strength") RisingSetsCard(rising) {
             rising = it
             if (it.isNotEmpty() && progression == "weeklyVolume") progression = "none"
         }
     }
 }
+
+/** What a lighter week keeps of the load in a new block (`TrainingProgramBlock.deloadFactor`). */
+private const val LIGHTER_WEEK_SHARE = 0.9
 
 /** Sets that rise with the answers after a session: the switch, how long the wearer has lifted, and where it is from. */
 @Composable

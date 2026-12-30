@@ -473,14 +473,8 @@ struct TrainingProgramDetailView: View {
         }
     }
 
-    /// The next lighter week of this block, read from the same rule the state itself uses, and never
-    /// past the block's last week: widening the search to reach the current week announced a week 9
-    /// of an 8 week block, which is a promise the block has no way of keeping.
     private func nextDeloadWeek(after state: TrainingBlockState.State) -> Int? {
-        guard let block = current.block, state.week < block.weeks else { return nil }
-        return ((state.week + 1)...block.weeks).first {
-            TrainingBlockState.isDeloadWeek($0, block: block)
-        }
+        current.block.flatMap { TrainingBlockState.nextDeloadWeek(after: state.week, block: $0) }
     }
 
     @ViewBuilder private var targetsCard: some View {

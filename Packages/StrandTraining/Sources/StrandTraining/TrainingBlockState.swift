@@ -127,6 +127,13 @@ public enum TrainingBlockState {
         return false
     }
 
+    /// The next lighter week after `week`, never past the block's last one: a wider search announced a week 9 of an 8 week
+    /// block, a promise the block has no way of keeping.
+    public static func nextDeloadWeek(after week: Int, block: TrainingProgramBlock) -> Int? {
+        guard week < block.weeks else { return nil }
+        return ((week + 1)...block.weeks).first { isDeloadWeek($0, block: block) }
+    }
+
     /// Whole days between two local day keys, or nil when either is not a day key. Counted on a fixed
     /// calendar in UTC so that a clock change in between cannot add or drop a day.
     public static func dayDifference(from: String, to: String) -> Int? {
