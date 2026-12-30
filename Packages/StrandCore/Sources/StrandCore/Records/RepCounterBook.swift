@@ -57,7 +57,7 @@ public enum RepCounterBook {
         return board(taps: taps, workouts: workouts, settings: settings, today: today, now: now, timeZone: timeZone)
     }
 
-    static func board(taps: [RepCounter.Tap], workouts: [RepCounter.Logged], settings: RepCounterSettings, today: String, now: Int, timeZone: TimeZone) -> Board {
+    public static func board(taps: [RepCounter.Tap], workouts: [RepCounter.Logged], settings: RepCounterSettings, today: String, now: Int, timeZone: TimeZone) -> Board {
         let days = (0..<boardDays).map { WallClock.shift(today, by: $0 - (boardDays - 1)) }
         let rows = RepMove.allCases.map { move -> Row in
             let own = taps.filter { $0.move == move }, done = workouts.filter { $0.move == move }

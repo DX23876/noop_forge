@@ -32,6 +32,8 @@ public enum RecordGoal: Codable, Equatable, Hashable, Sendable {
         }
     }
     public var isRun: Bool { if case .run = self { return true } else { return false } }
+    /// With an outside weight.
+    public var isLift: Bool { if case .lift = self { return true } else { return false } }
 }
 
 public struct RecordCall: Codable, Equatable, Sendable, Identifiable {
@@ -200,9 +202,7 @@ public enum RecordDay {
 
     /// Today's answer. A call already made for today stands as it was made, unless something now speaks against trying.
     public static func day(_ i: Input) -> Day {
-        if i.stop { return .quiet(.stop) }
-        if i.unwell { return .quiet(.unwell) }
-        if i.held { return .quiet(.held) }
+        if let q = barred(i) { return .quiet(q) }
         if let made = i.past.first(where: { $0.day == i.today }) {
             // Something logged since the morning can still say "not today", as long as nobody has started.
             let tired = i.advice == .rest || i.advice == .easy || i.roughNight
@@ -216,6 +216,18 @@ public enum RecordDay {
         }
         let known = i.runDays.count >= leastRunDays && !i.runBests.isEmpty || !liftDays(i).filter({ $0.value.count >= leastLiftDays }).isEmpty
         return .quiet(known ? .notClose : .noData)
+    }
+
+    private static func barred(_ i: Input) -> Quiet? {
+        if i.stop { return .stop }
+        if i.unwell { return .unwell }
+        return i.held ? .held : nil
+    }
+
+    /// Whether the day itself is one for a record, before a single record is looked at: false when `day` answers without them.
+    /// A caller reads the long history of runs and sets only then.
+    public static func asksHistory(_ i: Input) -> Bool {
+        barred(i) == nil && !i.past.contains { $0.day == i.today } && notToday(i) == nil
     }
 
     static func notToday(_ i: Input) -> Quiet? {

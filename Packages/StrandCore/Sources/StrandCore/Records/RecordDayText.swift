@@ -26,6 +26,11 @@ public enum RecordDayText {
         }
     }
 
+    /// The words above the large figure of the goal.
+    public static func under(_ distance: String) -> CatalogPhrase { CatalogPhrase("recordDay.under", "%@ under", [.text(distance)]) }
+    public static let today = CatalogPhrase("recordDay.today", "Possible today")
+    public static let repsToday = CatalogPhrase("recordDay.repsToday", "Repetitions in one go")
+
     public static func chance(_ c: RecordCall.Chance) -> CatalogPhrase {
         switch c {
         case .even: return CatalogPhrase("recordDay.chance.even", "Possible today. It could go either way.")
@@ -48,10 +53,9 @@ public enum RecordDayText {
         }
     }
 
-    /// A best or a result, written out: a time, or repetitions.
-    public static func value(_ v: Double, of g: RecordGoal) -> CatalogPhrase {
-        if g.isRun { return CatalogPhrase("recordDay.value.time", "%@", [.text(RunningText.clock(v))]) }
-        return CatalogPhrase("recordDay.goal.reps", "%lld repetitions", [.int(Int(v))])
+    /// Repetitions of a best or a result; nil for a run, whose time is `RunningText.clock`.
+    public static func reps(_ v: Double, of g: RecordGoal) -> CatalogPhrase? {
+        g.isRun ? nil : CatalogPhrase("recordDay.goal.reps", "%lld repetitions", [.int(Int(v))])
     }
     public static func best(_ value: String) -> CatalogPhrase { CatalogPhrase("recordDay.best", "Your best so far: %@", [.text(value)]) }
 
@@ -82,6 +86,28 @@ public enum RecordDayText {
         case .noData: return CatalogPhrase("recordDay.quiet.noData", "This needs some weeks of your runs or your strength training first.")
         case .notClose: return CatalogPhrase("recordDay.quiet.notClose", "You are rested, but your last sessions do not point to a new best yet.")
         }
+    }
+
+    // MARK: While it runs
+
+    public enum Live {
+        public static let warmUp = CatalogPhrase("recordDay.live.warmUp", "Warm up first, about ten minutes easy. Then tap to start the record.")
+        public static let begin = CatalogPhrase("recordDay.live.begin", "Start the record now")
+        public static let again = CatalogPhrase("recordDay.live.again", "Start again")
+        public static let stop = CatalogPhrase("recordDay.live.stop", "Leave it for today")
+        public static let finished = CatalogPhrase("recordDay.live.finished", "You ran the distance. Slow down and walk a little.")
+        public static let finishedNote = CatalogPhrase("recordDay.live.finishedNote", "Your exact time is worked out once you save the workout.")
+        public static let even = CatalogPhrase("recordDay.live.even", "Right on pace")
+        public static let gone = CatalogPhrase("recordDay.live.gone", "Not this time. Run home easy, it still counts as training.")
+        public static let noRoute = CatalogPhrase("recordDay.live.noRoute", "A record needs your route. Allow the location, or your time cannot be measured.")
+        public static func ahead(_ s: Double) -> CatalogPhrase {
+            let n = Int(abs(s).rounded())
+            if n < 2 { return even }
+            return s > 0 ? CatalogPhrase("recordDay.live.ahead", "%lld seconds ahead", [.int(n)]) : CatalogPhrase("recordDay.live.behind", "%lld seconds behind", [.int(n)])
+        }
+        /// `pace` is `RunningText.pace`.
+        public static func hold(_ pace: String) -> CatalogPhrase { CatalogPhrase("recordDay.live.hold", "Hold %@", [.text(pace)]) }
+        public static func rest(_ pace: String) -> CatalogPhrase { CatalogPhrase("recordDay.live.rest", "The rest at %@", [.text(pace)]) }
     }
 
     // MARK: The list
