@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import StrandDesign
 import StrandTraining
 
 /// Planning a route: the map above, what the route comes to and its few choices below. While a point is chosen its actions stand in that place.
