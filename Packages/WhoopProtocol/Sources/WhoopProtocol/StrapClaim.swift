@@ -98,4 +98,54 @@ public enum StrapClaim {
         default: return StrapChoice(verdict: .ask, choices: straps)
         }
     }
+
+    /// What is known about a strap that answers while the entry names another one.
+    public struct Stranger: Equatable, Sendable {
+        public let address: String
+        /// It is the strap this app's last connection landed on.
+        public let lastUsed: Bool
+        /// Its serial and the serial of the strap the entry names, nil while either was never read.
+        public let serial: String?
+        /// The system already holds a connection to it, so a scan for the named strap is not running.
+        public let held: Bool
+
+        public init(address: String, lastUsed: Bool, serial: String?, held: Bool) {
+            self.address = address
+            self.lastUsed = lastUsed
+            self.serial = serial
+            self.held = held
+        }
+    }
+
+    public enum StrangerVerdict: Equatable, Sendable {
+        /// Proven to be the entry's strap: follow it.
+        case same
+        /// Possibly the wearer's own, and the named one does not answer: ask.
+        case ask
+        /// Somebody else's, or nothing speaks for it: leave it alone.
+        case other
+    }
+
+    /// How long a scan has to go without the named strap before the wearer is asked about another one.
+    public static let unheardSeconds: Double = 20
+
+    /// Whether [stranger] is the wearer's own strap under a new handle.
+    ///
+    /// iOS gives a strap a new peripheral identifier when it is paired again. The entry then names a handle
+    /// nobody answers to any more, and the app ignored and even disconnected the wearer's only strap at
+    /// every launch (a tester's log, 2026-12-30).
+    ///
+    /// Equal serials settle it, different ones rule it out. Without both nothing is moved: an old strap the
+    /// phone still held once took over the entry of a newer one (2026-10-02), so the wearer is asked, and only
+    /// about a strap this phone knows while the named one is not there. A strap that belongs to another entry
+    /// ([others]) is never considered.
+    public static func judge(_ stranger: Stranger, claimed: String, claimedSerial: String?,
+                                   others: [String], claimedPresent: Bool, unheardFor: Double) -> StrangerVerdict {
+        func same(_ a: String, _ b: String) -> Bool { a.caseInsensitiveCompare(b) == .orderedSame }
+        guard !claimed.isEmpty, !same(stranger.address, claimed),
+              !others.contains(where: { same($0, stranger.address) }) else { return .other }
+        if let theirs = stranger.serial, let ours = claimedSerial { return same(theirs, ours) ? .same : .other }
+        guard stranger.lastUsed || stranger.held, !claimedPresent else { return .other }
+        return stranger.held || unheardFor >= unheardSeconds ? .ask : .other
+    }
 }

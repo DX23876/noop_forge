@@ -60,4 +60,47 @@ final class StrapClaimTests: XCTestCase {
         XCTAssertEqual(straps[0].name, "WHOOP 4C15")
         XCTAssertEqual(straps[0].rssi, -50)
     }
+
+    // MARK: the wearer's strap under a new handle
+
+    private func judge(serial: String? = nil, ours: String? = nil, lastUsed: Bool = true, held: Bool = true,
+                       others: [String] = [], present: Bool = false, unheard: Double = 0) -> StrapClaim.StrangerVerdict {
+        StrapClaim.judge(.init(address: "NEW", lastUsed: lastUsed, serial: serial, held: held),
+                         claimed: "OLD", claimedSerial: ours, others: others,
+                         claimedPresent: present, unheardFor: unheard)
+    }
+
+    func testTheSameSerialIsTheSameStrap() {
+        XCTAssertEqual(judge(serial: "whoop-a", ours: "WHOOP-A", lastUsed: false, held: false), .same)
+    }
+
+    func testAnotherSerialIsLeftAlone() {
+        XCTAssertEqual(judge(serial: "whoop-b", ours: "whoop-a", unheard: 900), .other)
+    }
+
+    func testWithoutBothSerialsTheWearerIsAsked() {
+        XCTAssertEqual(judge(), .ask)
+        XCTAssertEqual(judge(serial: "whoop-a"), .ask)
+        XCTAssertEqual(judge(ours: "whoop-a"), .ask)
+    }
+
+    func testNobodyIsAskedAboutAStrangersStrap() {
+        XCTAssertEqual(judge(lastUsed: false, held: false, unheard: 900), .other)
+    }
+
+    func testAScanGivesTheNamedStrapTimeFirst() {
+        XCTAssertEqual(judge(held: false, unheard: 19), .other)
+        XCTAssertEqual(judge(held: false, unheard: 20), .ask)
+        XCTAssertEqual(judge(present: true, unheard: 900), .other)
+    }
+
+    func testAStrapOfAnotherEntryIsLeftAlone() {
+        XCTAssertEqual(judge(serial: "whoop-a", ours: "whoop-a", others: ["new"]), .other)
+    }
+
+    func testAnEntryThatNamesThisStrapHasNothingToRenew() {
+        XCTAssertEqual(StrapClaim.judge(.init(address: "new", lastUsed: true, serial: nil, held: true),
+                                        claimed: "NEW", claimedSerial: nil, others: [],
+                                        claimedPresent: false, unheardFor: 900), .other)
+    }
 }

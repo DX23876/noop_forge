@@ -1123351,6 +1123351,64 @@
         }
       }
     },
+    "Is this your strap?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ist das dein Strap?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Es esta tu pulsera?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Est-ce votre bracelet ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È il tuo strap?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czy to Twoja opaska?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta é a sua pulseira?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это ваш браслет?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是你的手环吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是你的手環嗎？"
+          }
+        }
+      }
+    },
     "It looks at your performance, your nights and how you feel. Training a lot is no reason on its own." : {
       "localizations" : {
         "de" : {
@@ -1130497,6 +1130555,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "王者歸來"
+          }
+        }
+      }
+    },
+    "The strap you connected before does not answer, but this one does. If it is yours, tap it. Your data stays." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der zuletzt verbundene Strap antwortet nicht, dieser hier schon. Ist es deiner, tippe ihn an. Deine Daten bleiben erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La pulsera que conectaste antes no responde, pero esta sí. Si es la tuya, tócala. Tus datos se conservan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bracelet connecté auparavant ne répond pas, mais celui-ci oui. Si c’est le vôtre, touchez-le. Vos données sont conservées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo strap collegato in precedenza non risponde, questo sì. Se è il tuo, toccalo. I tuoi dati restano."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poprzednio połączona opaska nie odpowiada, ale ta tak. Jeśli jest Twoja, dotknij jej. Twoje dane zostają."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A pulseira ligada anteriormente não responde, mas esta sim. Se for a sua, toque nela. Os seus dados mantêm-se."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ранее подключённый браслет не отвечает, а этот отвечает. Если он ваш, коснитесь его. Ваши данные сохранятся."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之前连接的手环没有响应，但这只有响应。如果是你的，请点按它。你的数据会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "之前連接的手環沒有回應，但這隻有回應。如果是你的，請點按它。你的資料會保留。"
           }
         }
       }

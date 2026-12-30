@@ -82,4 +82,25 @@ final class Whoop5EmptyOffloadTrackerTests: XCTestCase {
         XCTAssertFalse(t.recordOffload(bankedRecords: false))
         XCTAssertTrue(t.recordOffload(bankedRecords: false))
     }
+
+    // MARK: a link taken over from an earlier start
+
+    func testAnInheritedLinkIsRenewedOnceOnly() {
+        var link = InheritedLinkRenewal()
+        link.attached()
+        XCTAssertTrue(link.shouldRenew())
+        link.ended()
+        link.attached()
+        XCTAssertFalse(link.shouldRenew(), "a second try without history in between would be a loop")
+        link.delivered()
+        XCTAssertTrue(link.shouldRenew())
+    }
+
+    func testALinkThisStartOpenedIsLeftAlone() {
+        var link = InheritedLinkRenewal()
+        XCTAssertFalse(link.shouldRenew())
+        link.attached()
+        link.ended()
+        XCTAssertFalse(link.shouldRenew())
+    }
 }

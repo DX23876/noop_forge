@@ -594,7 +594,7 @@ final class SourceCoordinator: ObservableObject {
         guard isWhoop(activeId),
               let device = registry.devices.first(where: { $0.id == activeId }),
               device.peripheralId != uuid else { return }
-        live.append(log: "Multi-WHOOP (#52): active device \(activeId) was pinned to strap \(device.peripheralId ?? "none") which refused the bond repeatedly — re-adopting the working strap \(uuid).")
+        live.append(log: "Multi-WHOOP (#52): active device \(activeId) was pinned to strap \(device.peripheralId ?? "none") which no longer answers or refused the bond — re-adopting the working strap \(uuid).")
         registry.setPeripheralId(activeId, peripheralId: uuid)
         registry.touchLastSeen(activeId)
     }

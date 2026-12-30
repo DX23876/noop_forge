@@ -16,9 +16,11 @@ struct StrapChoiceCard: View {
     var body: some View {
         if !ble.strapChoice.isEmpty {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                Text("More than one WHOOP nearby")
+                Text(ble.strapChoiceIsStranger ? "Is this your strap?" : "More than one WHOOP nearby")
                     .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                Text("Forge has not been told which strap is yours, and the first one it connects to keeps the entry. Pick yours — the strongest signal is listed first.")
+                Text(ble.strapChoiceIsStranger
+                     ? "The strap you connected before does not answer, but this one does. If it is yours, tap it. Your data stays."
+                     : "Forge has not been told which strap is yours, and the first one it connects to keeps the entry. Pick yours — the strongest signal is listed first.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(ble.strapChoice, id: \.uuid) { strap in

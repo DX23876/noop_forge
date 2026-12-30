@@ -359,6 +359,27 @@ struct Whoop5EmptyOffloadTracker {
     }
 }
 
+/// Whether a connection taken over from an earlier start of the app should be opened anew.
+///
+/// iOS keeps the link to a paired strap when the app ends. Ended in the middle of a history transfer, the app
+/// came back to that same link, the strap answered every other command and sent no history for the rest of the
+/// day (a tester's log, 2026-12-30). A new link is worth one try, never a loop: another one needs history to
+/// have arrived in between.
+struct InheritedLinkRenewal {
+    private var inherited = false
+    private var tried = false
+
+    mutating func attached() { inherited = true }
+    mutating func ended() { inherited = false }
+    mutating func delivered() { tried = false }
+
+    mutating func shouldRenew() -> Bool {
+        guard inherited, !tried else { return false }
+        tried = true
+        return true
+    }
+}
+
 /// Decides whether a backfill session that ended on the 60s IDLE cap (not a true HISTORY_COMPLETE)
 /// should immediately re-kick another offload instead of tearing down to wait the 15-min periodic floor
 /// (#364). The real bug: the strap offloads OLDEST-first at ~60s/session, so on a deep backlog (e.g. the
@@ -904,6 +925,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// streams live HR fine) reads as "history sync experimental on 5.0" instead of a sync error, and the
     /// 120s bounce loop backs off while live HR is flowing. Reset on connect / a banking offload.
     private var whoop5EmptyOffload = Whoop5EmptyOffloadTracker()
+    private var inheritedLink = InheritedLinkRenewal()
     /// When true, SKIP arming the R10/R11 raw realtime stream on connect — the radio couldn't sustain
     /// it (see MarginalRadioDetector). Live HR then comes only from the already-subscribed low-bandwidth
     /// 0x2A37 standard-HR profile. Per-session: set by the detector, cleared on a clean reconnect (a
@@ -1050,6 +1072,64 @@ public final class BLEManager: NSObject, ObservableObject {
     /// from `encryptedBond` at the moment it observed `connectedPeripheralUUID`, which a late subscriber
     /// read as true for an ordinary launch connect and re-pointed the active device onto the wrong strap.
     public let readoptionConfirmed = PassthroughSubject<String, Never>()
+
+    // MARK: The wearer's strap under a new handle
+
+    /// The serial read from each strap that was connected, by peripheral identifier.
+    private static let strapSerialsKey = "ble.strapSerials"
+    private static var strapSerials: [String: String] {
+        UserDefaults.standard.dictionary(forKey: strapSerialsKey) as? [String: String] ?? [:]
+    }
+    /// Since when a scan ignores other straps without hearing the named one; nil while there is no such scan.
+    private var namedStrapUnheardSince: Date?
+
+    /// Whether `stranger` is the strap the active entry means, under a new identifier. The rule is the core's.
+    private func judgeStranger(_ stranger: UUID, held: Bool, claimedPresent: Bool) -> StrapClaim.StrangerVerdict {
+        guard let claimed = preferredPeripheralUUID, let rs = registryStore, let rows = try? rs.all(),
+              let active = rows.first(where: { $0.status == .active }),
+              active.peripheralId == claimed.uuidString else { return .other }
+        let serials = Self.strapSerials
+        // An entry named after its serial knows the strap it means even when none was noted here.
+        let named = active.id.hasPrefix("\(WhoopSerialIdentity.idPrefix)-") ? active.id : nil
+        return StrapClaim.judge(
+            .init(address: stranger.uuidString, lastUsed: Self.lastConnectedPeripheralUUID == stranger,
+                  serial: serials[stranger.uuidString], held: held),
+            claimed: claimed.uuidString, claimedSerial: named ?? serials[claimed.uuidString],
+            others: rows.filter { $0.id != active.id }.compactMap(\.peripheralId),
+            claimedPresent: claimedPresent,
+            unheardFor: namedStrapUnheardSince.map { Date().timeIntervalSince($0) } ?? 0)
+    }
+
+    /// True while `strapChoice` asks about one strap that answers instead of the one the entry names.
+    @Published public private(set) var strapChoiceIsStranger = false
+
+    private func askAboutStranger(_ p: CBPeripheral, rssi: Int) {
+        guard strapChoice.isEmpty else { return }
+        log("The active device's strap does not answer, another WHOOP this phone knows does; asking whether it is the wearer's")
+        strapChoiceIsStranger = true
+        strapChoice = [(uuid: p.identifier.uuidString, name: p.name ?? "", rssi: rssi)]
+    }
+
+    /// Point the pin and the entry at the strap's new identifier.
+    private func renewNamedStrap(_ uuid: UUID) {
+        log("The active device's strap answers under a new identifier; following it")
+        namedStrapUnheardSince = nil
+        preferredPeripheralUUID = uuid
+        pinnedBondRefusals = 0
+        readoptionConfirmed.send(uuid.uuidString)
+    }
+
+    /// Note the connected strap's serial, and follow it when it proves to be the entry's own strap.
+    private func noteStrapSerial() {
+        guard let id = peripheral?.identifier,
+              let serial = WhoopSerialIdentity.adoptedId(serial: adoptableSerial) else { return }
+        var serials = Self.strapSerials
+        if serials[id.uuidString] != serial {
+            serials[id.uuidString] = serial
+            UserDefaults.standard.set(serials, forKey: Self.strapSerialsKey)
+        }
+        if judgeStranger(id, held: true, claimedPresent: false) == .same { renewNamedStrap(id) }
+    }
     /// Multi-WHOOP Add-a-WHOOP wizard surface: straps seen while `isPresentingScan` is true, WITHOUT
     /// auto-connecting. Cleared at the start of each `scanForWhoops()`. Empty/unused on the default path.
     @Published public private(set) var discoveredWhoops: [(uuid: String, name: String, rssi: Int)] = []
@@ -1075,7 +1155,7 @@ public final class BLEManager: NSObject, ObservableObject {
 
     /// Put the question away without naming a strap. Nothing connects until one is named: falling back
     /// to the loudest strap is the behaviour the question exists to end.
-    public func clearStrapChoice() { strapChoice = [] }
+    public func clearStrapChoice() { strapChoice = []; strapChoiceIsStranger = false }
 
     /// Whether the active registry row already names a strap. Read per scan rather than cached: between
     /// two scans the wearer can have paired, merged or forgotten one.
@@ -1099,6 +1179,7 @@ public final class BLEManager: NSObject, ObservableObject {
             }
         case .ask:
             stopScanning()
+            strapChoiceIsStranger = false
             strapChoice = choice.choices.map {
                 (uuid: $0.address, name: $0.name ?? "", rssi: $0.rssi)
             }
@@ -2010,8 +2091,15 @@ public final class BLEManager: NSObject, ObservableObject {
         // install is untouched. Naming it because it is a wire-visible widening, not a no-op.
         let existing = central.retrieveConnectedPeripherals(
             withServices: [model.scanService, model.fallbackScanModel.scanService])
-        if preferredPeripheralUUID != nil {
+        if let named = preferredPeripheralUUID {
+            let namedIsOpen = existing.contains { $0.identifier == named }
+            let verdicts = existing.map { ($0, judgeStranger($0.identifier, held: true, claimedPresent: namedIsOpen)) }
+            if let same = verdicts.first(where: { $0.1 == .same })?.0 { renewNamedStrap(same.identifier) }
             for other in existing where !isPreferredPeripheral(other) {
+                if verdicts.contains(where: { $0.0 === other && $0.1 == .ask }) {
+                    askAboutStranger(other, rssi: 0)
+                    continue
+                }
                 log("Dropping non-active WHOOP connection \(other.identifier) — not the selected strap")
                 central.cancelPeripheralConnection(other)
             }
@@ -2027,6 +2115,7 @@ public final class BLEManager: NSObject, ObservableObject {
                 + "instead of adopting one, so the choice is the wearer's")
         } else if let p = existing.first(where: { isPreferredPeripheral($0) }) {
             log("Found existing \(model.displayName) connection \(p.identifier) — attaching")
+            inheritedLink.attached()
             preparePeripheral(p)
             // Attach OUR OWN session even when CoreBluetooth reports the strap .connected. On Apple
             // platforms an LE link is shared system-wide, so a strap held by the WHOOP app, a prior NOOP
@@ -3468,6 +3557,12 @@ public final class BLEManager: NSObject, ObservableObject {
                 deepPackets: state.deepPacketsThisSession)
             if selectedModel.deviceFamily == .whoop5 {
                 let crossed = whoop5EmptyOffload.recordOffload(bankedRecords: bankedThisOffload)
+                if bankedThisOffload { inheritedLink.delivered() }
+                if crossed, inheritedLink.shouldRenew(), let p = peripheral {
+                    log("Backfill: no history over a connection taken over from an earlier start; opening a new one")
+                    central.cancelPeripheralConnection(p)
+                    return
+                }
                 if whoop5EmptyOffload.historyEmpty {
                     // Honest home state (#580): NOT a sync error — connected + live HR, history experimental.
                     state.historySyncExperimental = true
@@ -6343,6 +6438,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// leaves the strap on its existing id: adopting onto a junk id would migrate every device-scoped row
     /// onto a garbage key, which is worse than not adopting.
     private func adoptWhoopSerialIdentity() {
+        noteStrapSerial()
         // Rare-event evidence, always on: the strap on the link attests a serial other than the one the
         // active row is named for. Nothing is moved (see `mayAdopt`); the line is what tells a report of
         // "my new strap records nothing" apart from a strap fault. Prefixes only, never the full serial.
@@ -7162,8 +7258,14 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         // WHOOP default) this guard is skipped and the original "connect to the first discovered" path
         // below is byte-for-byte unchanged.
         if let preferred = preferredPeripheralUUID, peripheral.identifier != preferred {
-            log("Discovered \(safeName) (\(peripheral.identifier)) — not the preferred strap; ignoring")
-            return
+            if namedStrapUnheardSince == nil { namedStrapUnheardSince = Date() }
+            let verdict = judgeStranger(peripheral.identifier, held: false, claimedPresent: false)
+            if verdict == .ask { askAboutStranger(peripheral, rssi: RSSI.intValue) }
+            guard verdict == .same else {
+                log("Discovered \(safeName) (\(peripheral.identifier)) — not the preferred strap; ignoring")
+                return
+            }
+            renewNamedStrap(peripheral.identifier)
         }
         // An entry that names no strap must not decide on one advertisement: listen for a moment and let
         // the core choose between the one strap present and a question (`StrapClaim`). The family
@@ -7263,6 +7365,8 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         // Remembered across launches for `connectCore`'s background path: a process iOS launched off-screen
         // (the Sync Strap shortcut, a state-restoration relaunch) reconnects by identifier, not by scan.
         UserDefaults.standard.set(peripheral.identifier.uuidString, forKey: Self.lastConnectedPeripheralKey)
+        namedStrapUnheardSince = nil
+        if strapChoiceIsStranger { clearStrapChoice() }
         state.connected = true
         linkEndedAtRadioLoss = nil   // a new link: its own disconnect must run
         // A connect succeeded → clear the stale-bond re-pair guide UNLESS we are in a known bond-loop
@@ -7732,6 +7836,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         // session might bank this time (or vice-versa). Clear the experimental note too; the next offload
         // re-derives it. (The honest flag is per-link, like the syncing pill / reject counters above.)
         whoop5EmptyOffload.reset()
+        inheritedLink.ended()
         state.historySyncExperimental = false
         // #689/#815: the backlog sample is "at connect" by definition, so it must not survive the link it
         // was taken on — a stale figure under a fresh connection would be a plain lie.

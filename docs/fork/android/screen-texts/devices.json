@@ -1,4 +1,6 @@
 {"open_at_most": 45, "texts": [
+  {"text": "Is this your strap?", "file": "StrapChoiceCard.swift", "why": "iphone: Android keeps a strap's address when it is paired again, so the question never arises there"},
+  {"text": "The strap you connected before does not answer, but this one does. If it is yours, tap it. Your data stays.", "file": "StrapChoiceCard.swift", "why": "iphone: Android keeps a strap's address when it is paired again, so the question never arises there"},
   {"text": "Reset it in the Oura app first, then scan.", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "Scan for your Oura ring", "file": "AddDeviceWizard.swift", "why": "open"},
   {"text": "Ring key, 32 hexadecimal characters", "file": "AddDeviceWizard.swift", "why": "open"},
