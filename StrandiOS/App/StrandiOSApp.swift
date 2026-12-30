@@ -823,6 +823,7 @@ private struct ShortcutHealthImportAlertHost: View {
 private struct iOSRootView: View {
     let model: AppModel
     @AppStorage("noop.onboarded") private var onboarded = false
+    @AppStorage(OnboardingWizard.againKey) private var setupAgain = false
     @AppStorage("noop.lastSeenChangelogVersion") private var lastSeenChangelog = ""
     @AppStorage("noop.acceptedTermsVersion") private var acceptedTerms = ""
     @State private var showWhatsNew = false
@@ -867,6 +868,12 @@ private struct iOSRootView: View {
                 .transition(.opacity)
                 .zIndex(1)
             }
+            // The setup opened again from Help. At the root, because a look tried in it draws the whole app again.
+            if setupAgain, onboarded || demoBypass {
+                OnboardingWizard(again: true, onFinished: { setupAgain = false })
+                    .transition(.opacity)
+                    .zIndex(1)
+            }
             // Terms acknowledgment gate — over EVERYTHING (before onboarding/pairing/Bluetooth) until
             // the current terms version is accepted; re-appears if the terms materially change.
             if acceptedTerms != Terms.currentVersion && !demoBypass {
@@ -881,6 +888,7 @@ private struct iOSRootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.35), value: onboarded)
+        .animation(.easeInOut(duration: 0.35), value: setupAgain)
         .animation(.easeInOut(duration: 0.35), value: acceptedTerms)
         .sheet(isPresented: $showWhatsNew, onDismiss: { automaticLaunchSheetResolved = true }) {
             WhatsNewView(onClose: {

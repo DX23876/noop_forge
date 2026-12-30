@@ -43,10 +43,10 @@ object ForgeDemoStart {
         private set
     @Volatile
     private var messagesKind: String? = null
-    /** The page of the setup walk (1 to 11 for a strap) a demo start opens on: iOS `--onboarding-step`. Never stored. */
+    /** The page of the setup a demo start opens on, by its name (`SetupStep`) or its number: iOS `--onboarding-step`. */
     const val EXTRA_SETUP = "demo_setup"
     @Volatile
-    var setupPage: Int? = null
+    var setupPage: String? = null
         private set
     /** Boolean extra, iOS `--demo-locked`: the private pages show their lock, which demo data otherwise leaves open. */
     const val EXTRA_LOCKED = "demo_locked"
@@ -86,7 +86,7 @@ object ForgeDemoStart {
         strapKind = intent?.getStringExtra(EXTRA_STRAP)
         finishSetup = intent?.getStringExtra(EXTRA_ROUTE) == "finishsetup"
         messagesKind = intent?.getStringExtra(EXTRA_MESSAGES)
-        setupPage = intent?.getStringExtra(EXTRA_SETUP)?.toIntOrNull()
+        setupPage = intent?.getStringExtra(EXTRA_SETUP)
         figure = intent?.getStringExtra(EXTRA_FIGURE)
         locked = intent?.getBooleanExtra(EXTRA_LOCKED, false) == true
         mealPlan = intent?.getStringExtra(EXTRA_MEAL_PLAN)

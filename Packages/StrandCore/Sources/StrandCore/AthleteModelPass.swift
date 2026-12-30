@@ -134,7 +134,9 @@ public enum AthleteModelPass {
         let strength = await strengthLogs(store: store, from: nowTs - experienceDays * 86_400, to: nowTs + 86_400)
         let sets = strengthSets(strength, from: fromTs, offset: offset)
         let strengthDays = strength.workouts.map { AnalyticsEngine.dayString($0.startTs, offsetSec: offset) }
-        let experience = ExperienceCheck.suggest(sessionDays: strengthDays, today: today)?.experience ?? .beginner
+        // The setup's answer counts until the log shows more (`SetupAnswers.experience`).
+        let experience = SetupAnswers.experience(log: ExperienceCheck.suggest(sessionDays: strengthDays, today: today)?.experience,
+                                                 said: SetupAnswers.load().experience)
 
         // Charge and resting heart rate as every screen resolves them.
         let dailyRows = StoreReader.mergeDaily(imported: await reader.unionDailyMetrics(from: fromDay, to: today),

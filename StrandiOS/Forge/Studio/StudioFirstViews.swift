@@ -24,7 +24,7 @@ struct StudioFirstWorkoutSheet: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var wish: StudioFirstSteps.Wish?
     @State private var minutes = 30
-    @State private var place = PlanIntent.Place.gym
+    @State private var place = SetupAnswers.load().place?.intent ?? .gym
     @State private var plan: StudioPlan?
     @State private var searching = false
     @State private var nothing = false

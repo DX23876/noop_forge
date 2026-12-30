@@ -1898,6 +1898,14 @@ fun NoopRoot() {
         return
     }
 
+    // The setup opened again from Help, also after it was closed half way.
+    if (com.noop.ui.forge.SetupAgain.wanted(context)) {
+        com.noop.ui.forge.ForgeHostedClassic {
+            OnboardingScreen(viewModel = appViewModel, again = true, onFinished = { com.noop.ui.forge.SetupAgain.set(context, false) })
+        }
+        return
+    }
+
     val ratingSession by com.noop.notif.SessionRatingNavigation.sessionId.collectAsStateWithLifecycle()
     if (ratingSession != null) {
         com.noop.ui.forge.ForgeTheme {

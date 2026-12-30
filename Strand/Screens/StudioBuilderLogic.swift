@@ -145,8 +145,13 @@ struct StudioBuilderState {
     /// What the builder takes over when it opens: the profile's experience, the coach goals' motivation tags as
     /// reasons (there is no second "why" store, C.P2.6), the AgeLess start, and a system's goals, week and model.
     mutating func open(experience: TrainingExperience, motivationTags: Set<CoachGoal.MotivationTag>, today: String,
-                       priorities: [OnboardingPackage] = [], after: StudioPlan? = nil) {
+                       priorities: [OnboardingPackage] = [], after: StudioPlan? = nil, said: SetupAnswers = SetupAnswers()) {
         setup.experience = experience
+        // The days and the place named in the setup stand first; the wearer changes them on the same card.
+        if quick {
+            if let days = said.days { quickDays = min(max(days, Self.quickDayOptions[0]), Self.quickDayOptions[Self.quickDayOptions.count - 1]) }
+            if let place = said.place { quickPlace = place.intent }
+        }
         // Going on after the first four weeks: the same goal, days, time and place, all of it changeable. The setup comes
         // along too, so the plan stays on the machines they know and leaves out what they swapped away.
         if quick, let after, let steps = after.firstSteps {

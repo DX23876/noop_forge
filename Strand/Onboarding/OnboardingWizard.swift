@@ -12,30 +12,27 @@ import UserNotifications
 // a dark surfaceBase substrate with a slow ambient glow, a bottom progress "thread"
 // that fills as you advance, Back always available, and a forward CTA per step.
 //
-// Steps on the phone with a strap (eleven, usability round 2026-12-26):
-//  1 Welcome           "Forge your form, day by day." and "Restore from a backup"
-//  2 What it does      3 calm value slides, what to expect, and how the three scores are named
-//  3 Device            strap, watch or ring
-//  4 Before connecting why Bluetooth is asked for, and the strap worn and charged
-//  5 Scan              radar sweep; Scan retries via model.scan()
-//  6 Bonding           celebration, only when a strap really is bonded
-//  7 Profile           birth date / sex / weight / height bound to ProfileStore, and what they are for
-//  8 What matters      sets Today's tiles up
-//  9 Import (optional) WHOOP / Apple Health import from the wizard
-// 10 Notifications     explained before the OS prompt
-// 11 Done              what comes next, then onFinished()
-// Backup, alarm, appearance and coach memory follow in "Finish setting up" (`FinishSetup`) once the app is open.
-// The page is never stored: a setup that was left half way starts at the first page again, with what was already
-// entered or connected in place, so a change of the page count cannot land anybody on a wrong page.
+// Which pages there are, their order, what is passed over and where an interrupted setup goes on is `SetupFlow` in
+// StrandCore, for the iPhone, Android and the Mac alike; the words of the newer pages are `SetupText`. The pages the phone
+// alone has (figure, goal, training, look, values) stand in `StrandiOS/Forge/Setup/SetupPages.swift`.
+// Backup, alarm and coach memory follow in "Finish setting up" (`FinishSetup`) once the app is open.
+// The page is kept by its name, so a setup that was left half way goes on where it was.
 //
 // Presentation is wired centrally; this view only calls onFinished() when complete.
 
 public struct OnboardingWizard: View {
+    @FollowsSettings("onboarding.resumeStep", NoopVisualStyle.ForgeColorProfile.storageKey) private var followed
 
     /// Called when the user finishes (or skips to the end of) onboarding.
     public var onFinished: () -> Void
 
-    public init(onFinished: @escaping () -> Void) {
+    /// Opened again from Help: the device, imports and permissions stay as they are.
+    private let again: Bool
+    /// The app shows the setup again while this is set, also after it was closed half way.
+    static let againKey = "onboarding.again"
+
+    public init(again: Bool = false, onFinished: @escaping () -> Void) {
+        self.again = again
         self.onFinished = onFinished
     }
 
@@ -44,60 +41,51 @@ public struct OnboardingWizard: View {
     // caused flicker. Child steps observe what they need; a hidden BondWatcher (below)
     // handles the bond→celebration transition without re-rendering the root.
 
-    private enum Step: Int, CaseIterable {
-        case welcome, what, expectations, device, watch, ring, bluetooth, wear, scan, bonded, profile, priorities,
-             importData, notifications, appearance, done
+    private typealias Step = SetupStep
 
-        var isFirst: Bool { self == .welcome }
-        var isLast: Bool { self == .done }
-
-        /// The steps this platform walks for the chosen device. What matters to the wearer is the phone's (onboarding
-        /// round 7): the Mac has no Forge Today. What to expect, wearing the strap and the look are pages of their own
-        /// on the Mac only; the phone tells the first two on the pages before them and leaves the look to "Finish
-        /// setting up". The device choice is the phone's too (NOOP without a strap, 2026-12-09): an Apple Watch
-        /// skips Bluetooth, wearing and the scan, and gets its own step with Apple Health instead. An Oura ring
-        /// (2026-12-10) gets its own step too, which opens the ring takeover the Devices screen already has.
-        static func flow(_ device: OnboardingDevice) -> [Step] {
-            #if os(iOS)
-            switch device {
-            case .strap: return phone.filter { ![.watch, .ring].contains($0) }
-            case .appleWatch: return phone.filter { ![.ring, .bluetooth, .scan, .bonded].contains($0) }
-            case .oura: return phone.filter { ![.watch, .bluetooth, .scan, .bonded].contains($0) }
-            }
-            #else
-            return allCases.filter { ![.device, .watch, .ring, .priorities].contains($0) }
-            #endif
-        }
-        private static var phone: [Step] { allCases.filter { ![.expectations, .wear, .appearance].contains($0) } }
-
-        /// The pages that connect something, each with "Set up later".
-        var connects: Bool { [.bluetooth, .scan, .watch, .ring].contains(self) }
-    }
+    #if os(iOS)
+    private static let host = SetupFlow.Host.phone
+    #else
+    private static let host = SetupFlow.Host.mac
+    #endif
 
     /// The device the wearer sets up with, chosen on the device step.
     @State private var device: OnboardingDevice = Self.resumeDevice
-    private var flow: [Step] { Step.flow(device) }
-    private var stepIndex: Int { flow.firstIndex(of: step) ?? 0 }
+    /// What the setup asked about training, kept with every tap.
+    @State private var answers = SetupAnswers.load()
+    private var flow: SetupFlow {
+        SetupFlow(host: Self.host, device: device.setup, trains: answers.trains != false, again: again)
+    }
 
-    /// The packages picked on the priorities step, in the order they were tapped (onboarding round 7).
-    @State private var picked: [OnboardingPackage] = Self.resumeStep == nil ? [] : OnboardingPriorities.load()
+    /// What the wearer wants to reach, in the order it was tapped, kept with every tap.
+    @State private var picked: [OnboardingPackage] = OnboardingPriorities.load()
+    /// The weekly goal the last page offers is taken along.
+    @State private var takesWeeklyGoal = true
+    #if os(iOS)
+    /// Who helps through the pages, nil for nobody.
+    @State private var guide: Figure.Person? = SetupGuide.last
+    /// The figure page was answered, with somebody or with nobody.
+    @State private var figureAnswered = false
+    #endif
     /// Whether a strap is bonded, so "You're connected." is only walked past when it is true.
     @State private var strapBonded = false
 
-    @State private var step: Step = Self.initialStep
+    /// nil until the first move: then the page an interrupted setup was on.
+    @State private var moved: Step?
+    private var step: Step { moved ?? initialStep }
     @ObservedObject private var ambience = OnboardingAmbience.shared
     @Environment(\.scenePhase) private var scenePhase
 
     /// `--onboarding-step <name>` in a DEBUG build opens the wizard on that step, for simulator checks.
-    private static var initialStep: Step {
+    private var initialStep: Step {
         #if DEBUG
+        // Only until the setup moved on by itself: a look that was tried builds the wizard again on its own page.
         let args = CommandLine.arguments
-        if let i = args.firstIndex(of: "--onboarding-step"), i + 1 < args.count,
-           let match = Step.allCases.first(where: { "\($0)" == args[i + 1] }) {
+        if !Self.walked, let i = args.firstIndex(of: "--onboarding-step"), i + 1 < args.count, let match = Step(rawValue: args[i + 1]) {
             return match
         }
         #endif
-        return resumeStep ?? .welcome
+        return flow.resume(UserDefaults.standard.string(forKey: Self.resumeKey))
     }
     @State private var glow = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -117,38 +105,26 @@ public struct OnboardingWizard: View {
             VStack(spacing: 0) {
                 // Top chrome: a small back affordance + a step counter.
                 topBar
+                    #if os(iOS)
+                    .padding(.horizontal, Self.margin)
+                    .padding(.top, 16)
+                    #else
                     .padding(.horizontal, 36)
                     .padding(.top, 42)
+                    #endif
 
                 // The paged content.
                 ZStack {
-                    switch step {
-                    case .welcome:    WelcomeStep()
-                    case .what:       WhatItDoesStep()
-                    case .expectations: ExpectationsStep()
-                    case .device:     DeviceStep(device: $device)
-                    case .watch:      WatchSetupStep()
-                    case .ring:       RingSetupStep()
-                    case .bluetooth:  BluetoothStep()
-                    case .wear:       WearStep()
-                    case .scan:       ScanStep(advance: advance)
-                    case .bonded:     BondedStep()
-                    case .profile:    ProfileStep()
-                    case .priorities: PrioritiesStep(picked: $picked)
-                    case .importData: ImportStep()
-                    case .notifications: NotificationsStep(device: device)
-                    case .appearance: AppearanceStep()
-                    case .done:       DoneStep(device: device)
-                    }
+                    page
                 }
                 .frame(maxWidth: 620, maxHeight: .infinity)
                 .transition(stepTransition)
                 .id(step)                       // re-runs the transition per step
-                .padding(.horizontal, 40)
+                .padding(.horizontal, Self.margin)
 
                 // Bottom: the thread (progress) + the forward CTA.
                 bottomBar
-                    .padding(.horizontal, 40)
+                    .padding(.horizontal, Self.margin)
                     #if os(iOS)
                     // A low foot: the page above it scrolls, and what is left for it is all the room it has.
                     .padding(.top, 8)
@@ -181,11 +157,72 @@ public struct OnboardingWizard: View {
         // Isolated live observation — a hidden watcher slides Scan → celebration on bond
         // without subscribing the whole wizard to per-tick updates.
         .background(BondWatcher(onChange: handleBond))
+        .onChangeCompat(of: answers) { $0.save() }
+        .onChangeCompat(of: picked) { OnboardingPriorities.save($0) }
+        #if os(iOS)
+        .background(SetupFigureReader { who, answered in
+            // A choice made while the store was still opening is the newer one.
+            guard !figureAnswered else { return }
+            guide = who
+            figureAnswered = answered
+        })
+        .environment(\.setupGuide, step == .figure || step == .welcome ? nil : guide.map { SetupGuide.Stand(who: $0, gesture: step.gesture) })
+        #endif
     }
+
+    #if os(iOS)
+    private static let margin: CGFloat = 20
+    #else
+    private static let margin: CGFloat = 40
+    #endif
+
+    @ViewBuilder
+    private var page: some View {
+        switch step {
+        case .welcome: WelcomeStep()
+        case .device: DeviceStep(device: $device)
+        case .watch: WatchSetupStep()
+        case .ring: RingSetupStep()
+        case .bluetooth: BluetoothStep()
+        case .wear: WearStep()
+        case .scan: ScanStep(advance: advance)
+        case .bonded: BondedStep()
+        case .profile: ProfileStep()
+        case .importData: ImportStep()
+        case .notifications: NotificationsStep(device: device)
+        case .expectations: ExpectationsStep()
+        case .appearance: AppearanceStep()
+        default: ownPage
+        }
+    }
+
+    #if os(iOS)
+    /// The pages the phone alone has.
+    @ViewBuilder
+    private var ownPage: some View {
+        switch step {
+        case .figure: SetupFigurePage(chosen: $guide, answered: $figureAnswered)
+        case .goal: SetupGoalPage(picked: $picked)
+        case .experience: SetupExperiencePage(answers: $answers)
+        case .trainingDays: SetupDaysPage(answers: $answers)
+        case .equipment: SetupPlacePage(answers: $answers)
+        case .design: SetupDesignPage()
+        case .values: SetupValuesPage()
+        default:
+            SetupDonePage(device: device.setup, connected: strapBonded, again: again, guide: guide, picked: picked,
+                          answers: answers, takesGoal: $takesWeeklyGoal)
+        }
+    }
+    #else
+    @ViewBuilder
+    private var ownPage: some View {
+        if step == .what { WhatItDoesStep() } else { DoneStep() }
+    }
+    #endif
 
     private func handleBond(_ bonded: Bool) {
         strapBonded = bonded
-        if bonded, step == .scan { withAnimation(StrandMotion.hero) { step = .bonded } }
+        if bonded, step == .scan { withAnimation(StrandMotion.hero) { moved = .bonded } }
     }
 
     // MARK: Backgrounds
@@ -220,8 +257,19 @@ public struct OnboardingWizard: View {
 
     private var topBar: some View {
         HStack {
-            if step.isFirst {
-                Color.clear.frame(width: 64, height: 44)
+            if step == flow.first {
+                if again {
+                    Button(action: closeAgain) {
+                        Text(verbatim: SetupText.close)
+                            .font(StrandFont.subhead)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    Color.clear.frame(width: 64, height: 44)
+                }
             } else {
                 Button(action: back) {
                     HStack(spacing: 6) {
@@ -242,7 +290,7 @@ public struct OnboardingWizard: View {
             // The calm sound, always one tap away (onboarding round 7); on from the start, switching it off is
             // remembered. A full 44-point target.
             // The first page says it in words (`WelcomeSoundInvite`), so the symbol starts on the second.
-            if !step.isFirst {
+            if step != .welcome {
                 Button { ambience.toggle(); ambience.follow(progress: progress) } label: {
                     Image(systemName: ambience.enabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
                         .font(StrandFont.subhead)
@@ -254,9 +302,16 @@ public struct OnboardingWizard: View {
                 .accessibilityLabel(Text(ambience.enabled ? "Sound off" : "Calm sound"))
             }
 
-            Text("\(stepIndex + 1) / \(flow.count)")
-                .font(StrandFont.captionNumber)
-                .foregroundStyle(StrandPalette.textTertiary)
+            if flow.offersSkipAll(step) {
+                Button { move(to: .done) } label: {
+                    Text(verbatim: SetupText.skipSetup)
+                        .font(StrandFont.subhead)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 
@@ -276,11 +331,11 @@ public struct OnboardingWizard: View {
                 .frame(maxWidth: 620)
 
             VStack(spacing: 4) {
-                PrimaryButton(title: ctaTitle, systemImage: ctaIcon, quiet: searching, action: primaryAction)
+                PrimaryButton(title: ctaTitle, systemImage: ctaIcon, quiet: searching || unanswered, action: primaryAction)
                     .frame(maxWidth: .infinity)
-                if step.connects, !searching, !(step == .scan && strapBonded) {
-                    Button(action: setUpLater) {
-                        Text("Set up later")
+                if let second = secondary {
+                    Button(action: second.run) {
+                        Text(verbatim: second.title)
                             .font(StrandFont.subhead.weight(.semibold))
                             .foregroundStyle(StrandPalette.textSecondary)
                             .frame(maxWidth: .infinity, minHeight: 44)
@@ -297,32 +352,47 @@ public struct OnboardingWizard: View {
     /// beside the page's own "Scan".
     private var searching: Bool { step == .scan && !strapBonded }
 
-    /// Every page that connects something can be left for later and goes on to the profile. Devices offers the same any time.
-    private func setUpLater() {
-        withAnimation(StrandMotion.gentle) { step = .profile }
+    /// The way past a page that its main button does not already offer: a connection left for later, or a page whose main
+    /// button does something (the profile, the question about notifications).
+    private var secondary: (title: String, run: () -> Void)? {
+        switch flow.skip(step) {
+        case .later where !searching && !(step == .scan && strapBonded):
+            return (String(localized: "Set up later"), { move(to: flow.afterConnecting) })
+        case .page where Self.host == .phone && (step == .profile || step == .notifications):
+            return (SetupText.skipPage, { go(back: false) })
+        default:
+            return nil
+        }
     }
 
-    private var progress: Double {
-        guard flow.count > 1 else { return 1 }
-        return Double(stepIndex) / Double(flow.count - 1)
+    private var progress: Double { flow.progress(step) }
+
+    /// A question that was not answered yet is passed over, and its button says so.
+    private var unanswered: Bool {
+        #if os(iOS)
+        switch step {
+        case .figure: return !figureAnswered
+        case .goal: return picked.isEmpty
+        case .experience: return answers.trains == nil
+        case .trainingDays: return answers.days == nil
+        case .equipment: return answers.place == nil
+        case .design: return UserDefaults.standard.object(forKey: NoopVisualStyle.ForgeColorProfile.storageKey) == nil
+        default: return false
+        }
+        #else
+        return false
+        #endif
     }
 
     private var ctaTitle: String {
         switch step {
         case .welcome:    return String(localized: "Get Started")
-        case .what:       return String(localized: "Continue")
         case .expectations: return String(localized: "I understand")
-        case .device, .watch, .ring: return String(localized: "Continue")
-        case .bluetooth:  return String(localized: "Continue")
         case .wear:       return String(localized: "I'm wearing it")
         case .scan:       return searching ? String(localized: "Set up later") : String(localized: "Continue")
-        case .bonded:     return String(localized: "Continue")
         case .profile:    return String(localized: "Save & Continue")
-        case .priorities: return picked.isEmpty ? String(localized: "Skip for now") : String(localized: "Continue")
-        case .importData: return String(localized: "Continue")
-        case .notifications: return String(localized: "Continue")
-        case .appearance: return String(localized: "Continue")
-        case .done:       return String(localized: "Open Forge")
+        case .done:       return again ? String(localized: "Done") : String(localized: "Open Forge")
+        default:          return unanswered ? SetupText.skipPage : String(localized: "Continue")
         }
     }
 
@@ -335,27 +405,45 @@ public struct OnboardingWizard: View {
     }
 
     private func primaryAction() {
-        if step.isLast { finish() } else { advance() }
+        if step == .done { finish() } else { advance() }
     }
+
+    /// Leaves a setup that was opened again, with what was answered so far.
+    private func closeAgain() {
+        forgetStep()
+        ambience.finish()
+        onFinished()
+    }
+
+    private func forgetStep() { [Self.resumeKey, Self.resumeDeviceKey].forEach(UserDefaults.standard.removeObject(forKey:)) }
 
     /// The setup is over: what starts now starts here, once.
     private func finish() {
-        rememberDeviceChoice()
-        [Self.resumeKey, Self.resumeDeviceKey].forEach(UserDefaults.standard.removeObject(forKey:))
+        forgetStep()
         ambience.finish()
         #if os(iOS)
+        if !again || !picked.isEmpty { applyTiles() }
+        if takesWeeklyGoal { SetupWeeklyGoalStart.add(picked: picked, answers: answers) }
+        if again { onFinished(); return }
+        rememberDeviceChoice()
+        answers.device = device.setup
+        answers.save()
         // The tour on Today starts as the onboarding ends (round 7): a few things to do once, by hand.
         HelpTour.start()
         // What the short setup left out waits as a list on Today and under You. Nobody else ever sees it.
         FinishSetup.start()
-        FinishSetupProgress.shared.refresh()
         // Whoever sets the app up now has never seen the old places.
         MovedNotes.begin(usedBefore: false)
-        // Everybody starts with Daylight, the look the concept settled on for a first start.
         if UserDefaults.standard.object(forKey: NoopVisualStyle.ForgeColorProfile.storageKey) == nil {
+            // Somebody who chose no look starts with Daylight, the look the concept settled on for a first start.
             ForgeLook.daylight.apply()
             ForgeDesignPrefs.applyStoredProfile()
+        } else {
+            FinishSetup.markDone(.appearance)
         }
+        FinishSetupProgress.shared.refresh()
+        #else
+        rememberDeviceChoice()
         #endif
         // The first week starts now; an import of older nights later does not end it (`FirstWeekLine`).
         FirstWeekLine.markStart(todayKey: LogicalDay.key(Date()))
@@ -368,19 +456,19 @@ public struct OnboardingWizard: View {
     private static let resumeKey = "onboarding.resumeStep"
     private static let resumeDeviceKey = "onboarding.resumeDevice"
 
-    /// Where an interrupted setup goes on. "You're connected." is only true with a strap at hand, so it goes back to the scan.
-    private static var resumeStep: Step? {
-        let name = UserDefaults.standard.string(forKey: resumeKey)
-        guard let match = Step.flow(resumeDevice).first(where: { "\($0)" == name }) else { return nil }
-        return match == .bonded ? .scan : match
-    }
-
     private static var resumeDevice: OnboardingDevice {
         UserDefaults.standard.string(forKey: resumeDeviceKey).flatMap(OnboardingDevice.init(rawValue:)) ?? .strap
     }
 
+    #if DEBUG
+    private static var walked = false
+    #endif
+
     private func rememberStep() {
-        UserDefaults.standard.set("\(step)", forKey: Self.resumeKey)
+        #if DEBUG
+        Self.walked = true
+        #endif
+        UserDefaults.standard.set(step.rawValue, forKey: Self.resumeKey)
         UserDefaults.standard.set(device.rawValue, forKey: Self.resumeDeviceKey)
     }
 
@@ -413,27 +501,20 @@ public struct OnboardingWizard: View {
         UserDefaults.standard.set(device.rawValue, forKey: OnboardingDevice.storageKey)
     }
 
-    private func advanceStep() {
-        if step == .priorities { applyTiles() }
-        go(1)
+    private func advanceStep() { go(back: false) }
+
+    private func back() { go(back: true) }
+
+    private func go(back: Bool) {
+        let to = back ? flow.previous(before: step, bonded: strapBonded) : flow.next(after: step, bonded: strapBonded)
+        if let to { move(to: to) }
     }
 
-    private func back() { go(-1) }
+    private func move(to page: SetupStep) { withAnimation(StrandMotion.gentle) { moved = page } }
 
-    /// One page on or back. "You're connected." is passed over while no strap is.
-    private func go(_ by: Int) {
-        let flow = self.flow
-        var i = stepIndex + by
-        if flow.indices.contains(i), flow[i] == .bonded, !strapBonded { i += by }
-        guard flow.indices.contains(i) else { return }
-        withAnimation(StrandMotion.gentle) { step = flow[i] }
-    }
-
-    /// Leaving the priorities sets Today up: the tiles they propose replace the first set, and the picks are kept so the
-    /// app knows what matters to the wearer. An order somebody arranged is theirs and stays (setup can be run again years
-    /// later); any tile is changed on Today itself.
+    /// The end of the setup sets Today up: the tiles the goals propose replace the first set. An order somebody
+    /// arranged is theirs and stays (setup can be run again years later); any tile is changed on Today itself.
     private func applyTiles() {
-        OnboardingPriorities.save(picked)
         #if os(iOS)
         let widgets = (TodayStart.tiles(picked: picked, layout: ForgeTodayWidgetStore.shared.tokens) ?? [])
             .compactMap(ForgeTodayWidget.init(onboarding:))
@@ -466,7 +547,7 @@ private struct BondWatcher: View {
 
 /// The NOOP Forge mark the onboarding opens and closes with (owner 2026-11-28): the app icon itself, as it sits on
 /// the home screen, in its light or dark form.
-private struct ForgeWelcomeMark: View {
+struct ForgeWelcomeMark: View {
     var size: CGFloat = 120
     var body: some View {
         #if os(iOS)
@@ -605,6 +686,7 @@ private struct WelcomeRestore: View {
 
 // MARK: - Step 2 · What it does
 
+/// The Mac's page; the phone tells the same with its values (`SetupValuesPage`).
 private struct WhatItDoesStep: View {
     private struct Slide: Identifiable {
         var id: String { icon }
@@ -615,7 +697,6 @@ private struct WhatItDoesStep: View {
         let body: String
     }
 
-    /// Read again when the scores are renamed below, so the first line follows the choice at once.
     private var slides: [Slide] { [
         .init(icon: "circle.dashed.inset.filled",
               role: "green",
@@ -633,8 +714,6 @@ private struct WhatItDoesStep: View {
 
     /// "How accurate is this?": the scores are introduced here, so what they rest on is one tap away.
     @State private var showsAccuracy = false
-    @State private var showsExpectations = false
-    @State private var ownLanguage = ScoreNaming.inAppLanguage()
 
     var body: some View {
         StepShell(title: String(localized: "What Forge does"), subtitle: String(localized: "Three things up front.")) {
@@ -642,25 +721,9 @@ private struct WhatItDoesStep: View {
                 ForEach(Array(slides.enumerated()), id: \.element.id) { index, slide in
                     SlideRow(slide: slide, index: index)
                 }
-                #if os(iOS)
-                // Asked once, here, where the three numbers are introduced, and only where the language has words of its
-                // own for them. Settings › Language keeps the choice.
-                if ScoreNaming.translatedHere { ScoreNamesChoice(ownLanguage: $ownLanguage) }
-                link(Text("What to expect")) { showsExpectations = true }
-                #endif
                 link(Text(AccuracyText.onboardingLink)) { showsAccuracy = true }
             }
         }
-        #if os(iOS)
-        .sheet(isPresented: $showsExpectations) {
-            NavigationStack {
-                ExpectationsStep()
-                    .padding(.horizontal, 20)
-                    .background(StrandPalette.surfaceBase.ignoresSafeArea())
-                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showsExpectations = false } } }
-            }
-        }
-        #endif
         .sheet(isPresented: $showsAccuracy) {
             NavigationStack { AccuracyView(onClose: { showsAccuracy = false }) }
                 #if os(macOS)
@@ -711,7 +774,7 @@ private struct WhatItDoesStep: View {
 
 #if os(iOS)
 /// "What should the scores be called?", asked once in a new setup. The change holds at once for the pages that follow.
-private struct ScoreNamesChoice: View {
+struct ScoreNamesChoice: View {
     @Binding var ownLanguage: Bool
 
     var body: some View {
@@ -748,7 +811,7 @@ private struct ScoreNamesChoice: View {
 
 // MARK: - Step 2.5 · What to expect (independent / experimental / 5-MG framing)
 
-private struct ExpectationsStep: View {
+struct ExpectationsStep: View {
     @State private var shown = false
     /// The rows' colours in turn, so each reads as its own point, as the choices later in the flow do.
     static let roles = ["purple", "blue", "orange", "teal", "pink"]
@@ -1509,18 +1572,9 @@ private struct NotificationsStep: View {
 
 // MARK: - Step 10 · Done
 
+/// The Mac's last page; the phone's is `SetupDonePage`.
 private struct DoneStep: View {
-    var device: OnboardingDevice = .strap
     @State private var appear = false
-
-    /// What happens next, for the device the wearer chose.
-    private var next: String {
-        switch device {
-        case .strap: return String(localized: "Wear the strap tonight. Tomorrow morning you see your first night. Until then you can start a workout.")
-        case .appleWatch: return String(localized: "Wear the watch tonight. Tomorrow morning you see your first night. Until then you can start a workout.")
-        case .oura: return String(localized: "Wear the ring tonight. Tomorrow morning you see your first night. Until then you can start a workout.")
-        }
-    }
 
     var body: some View {
         StepShell {
@@ -1537,7 +1591,7 @@ private struct DoneStep: View {
                         .font(StrandFont.title1)
                         .foregroundStyle(StrandPalette.textPrimary)
                         .multilineTextAlignment(.center)
-                    Text(next)
+                    Text("Wear the strap tonight. Tomorrow morning you see your first night. Until then you can start a workout.")
                         .font(StrandFont.body)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .multilineTextAlignment(.center)
@@ -1584,12 +1638,32 @@ private struct AppearanceStep: View {
     }
 }
 
-private struct StepShell<Content: View>: View {
+struct StepShell<Content: View>: View {
     /// How far the page fades out above the footer.
     private static var fade: CGFloat { 32 }
     var title: String? = nil
     var subtitle: String? = nil
     @ViewBuilder var content: () -> Content
+    #if os(iOS)
+    /// Who says the line under the title, nil for nobody.
+    @Environment(\.setupGuide) private var guide
+    #endif
+
+    @ViewBuilder
+    private func line(_ text: String) -> some View {
+        #if os(iOS)
+        if let guide { SetupGuideLine(who: guide.who, gesture: guide.gesture, text: text) } else { plain(text) }
+        #else
+        plain(text)
+        #endif
+    }
+
+    private func plain(_ text: String) -> some View {
+        Text(text)
+            .font(StrandFont.body)
+            .foregroundStyle(StrandPalette.textSecondary)
+            .multilineTextAlignment(.center)
+    }
 
     var body: some View {
         ScrollView(.vertical) {
@@ -1601,13 +1675,9 @@ private struct StepShell<Content: View>: View {
                                 .font(StrandFont.title1)
                                 .foregroundStyle(StrandPalette.textPrimary)
                                 .multilineTextAlignment(.center)
+                                .accessibilityAddTraits(.isHeader)
                         }
-                        if let subtitle {
-                            Text(subtitle)
-                                .font(StrandFont.body)
-                                .foregroundStyle(StrandPalette.textSecondary)
-                                .multilineTextAlignment(.center)
-                        }
+                        if let subtitle { line(subtitle) }
                     }
                     .padding(.top, 8)
                 }
@@ -1744,7 +1814,6 @@ private struct ThreadProgress: View {
                 Capsule()
                     .fill(StrandPalette.forgeEmber)
                     .frame(width: max(6, geo.size.width * progress))
-                    .shadow(color: StrandPalette.forgeEmber.opacity(0.45), radius: 6)
                     .animation(StrandMotion.gentle, value: progress)
             }
         }
@@ -1956,7 +2025,6 @@ private struct PrimaryButtonStyle: ButtonStyle {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .fill(StrandPalette.forgeEmber.opacity(configuration.isPressed ? 0.85 : 1))
             )
-            .shadow(color: StrandPalette.forgeEmber.opacity(0.35), radius: 12, y: 4)
             .scaleEffect(configuration.isPressed ? 0.985 : 1)
             .animation(StrandMotion.interactive, value: configuration.isPressed)
     }
@@ -1997,69 +2065,9 @@ private struct OnboardingPreview: View {
 #Preview("Onboarding") { OnboardingPreview() }
 #endif
 
-// MARK: - What matters to you (onboarding round 7)
-
-/// Up to three packages, ranked by the order they are tapped. Today gets the tiles they propose (`OnboardingPackage.tiles`).
-private struct PrioritiesStep: View {
-    @FollowsSettings(TodayStart.key) private var followed
-    @Binding var picked: [OnboardingPackage]
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
-
-    var body: some View {
-        StepShell(title: String(localized: "What matters to you?"),
-                  subtitle: ownToday ? String(localized: "Pick up to three, the most important first.")
-                      : String(localized: "Pick up to three, the most important first. Today is set up around them, and everything can be changed later.")) {
-            LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(OnboardingPackage.allCases, id: \.self) { package in
-                    PackageTile(package: package, rank: picked.firstIndex(of: package).map { $0 + 1 }) {
-                        toggle(package)
-                    }
-                }
-            }
-            .frame(maxWidth: 520)
-            #if os(iOS)
-            if ownToday {
-                Text("Today stays the way you arranged it.")
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                    .frame(maxWidth: 520, alignment: .leading)
-            } else if !picked.isEmpty, let tiles = proposal {
-                TodayProposalCard(titles: tiles.map(\.title)).frame(maxWidth: 520)
-            }
-            #endif
-        }
-    }
-
-    /// What Today would start with as the picks stand; nil when somebody arranged it, and on the Mac, whose Today is another.
-    private var proposal: [OnboardingTile]? {
-        #if os(iOS)
-        return TodayStart.proposal(picked: picked, layout: ForgeTodayWidgetStore.shared.tokens)
-        #else
-        return nil
-        #endif
-    }
-
-    private var ownToday: Bool {
-        #if os(iOS)
-        return !TodayStart.mayArrange(ForgeTodayWidgetStore.shared.tokens)
-        #else
-        return false
-        #endif
-    }
-
-    private func toggle(_ package: OnboardingPackage) {
-        withAnimation(StrandMotion.gentle) {
-            if let i = picked.firstIndex(of: package) {
-                picked.remove(at: i)
-            } else if picked.count < OnboardingPackage.maxPicked {
-                picked.append(package)
-            }
-        }
-    }
-}
-
 #if os(iOS)
 /// The order the picks give Today, before it is laid.
-private struct TodayProposalCard: View {
+struct TodayProposalCard: View {
     let titles: [String]
 
     var body: some View {
@@ -2082,62 +2090,6 @@ private struct TodayProposalCard: View {
     }
 }
 #endif
-
-private struct PackageTile: View {
-    let package: OnboardingPackage
-    let rank: Int?
-    let action: () -> Void
-
-    private var color: Color { OnboardingIcon.color(package.colorRole) }
-
-    var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top) {
-                    OnboardingIcon(symbol: package.symbol, role: package.colorRole, size: 44)
-                    Spacer()
-                    if let rank {
-                        Text("\(rank)")
-                            .font(.system(.subheadline, design: .rounded, weight: .bold))
-                            .foregroundStyle(OnboardingIcon.glyph(package.colorRole))
-                            .frame(width: 28, height: 28)
-                            .background(Circle().fill(color.gradient))
-                            .transition(.scale.combined(with: .opacity))
-                    }
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(package.title)
-                        .font(StrandFont.headline)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                    Text(package.blurb)
-                        .font(StrandFont.footnote)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 156, alignment: .topLeading)
-            .background {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(StrandPalette.surfaceRaised)
-                    .overlay {
-                        // A wash of the package's own colour once it is picked.
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(color.opacity(rank == nil ? 0 : 0.12))
-                    }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(rank == nil ? Color.clear : color, lineWidth: 2)
-            }
-        }
-        .buttonStyle(.plain)
-        .onboardingSelectionFeedback(trigger: rank)
-        .accessibilityAddTraits(rank == nil ? [] : .isSelected)
-        .accessibilityValue(rank.map { Text("Priority \($0)") } ?? Text(verbatim: ""))
-    }
-}
 
 /// The round check beside a choice: a white tick on a solid colour when chosen, an empty ring when not.
 struct OnboardingCheck: View {
@@ -2185,11 +2137,6 @@ struct OnboardingIcon: View {
             .shadow(color: color.opacity(0.35), radius: 6, y: 3)
             .accessibilityHidden(true)
     }
-}
-
-private extension View {
-    /// A light tick when a choice changes.
-    func onboardingSelectionFeedback<T: Equatable>(trigger: T) -> some View { strandHaptic(.selection, trigger: trigger) }
 }
 
 /// The calm sound on the first page: it plays from the start (owner 2026-11-28), and this turns it off or on again.
@@ -2278,6 +2225,8 @@ enum OnboardingDevice: String, CaseIterable {
     /// The choice setup ended with, for `AppModel.applySetupDeviceChoice`, which stores it as the device and
     /// removes the key.
     static let storageKey = "onboarding.chosenDevice"
+
+    var setup: SetupDevice { SetupDevice(rawValue: rawValue) ?? .strap }
 }
 
 /// Strap or Apple Watch. The watch is greyed out, with the reason, where this installation may not read

@@ -4236,3 +4236,22 @@ Analysis migration required: yes, on AI-43, which has not shipped.
   author's words, and it writes to the strap.
 
 Analysis migration required: no.
+
+## 2026-12-31: The first setup asks what changes the app, and one order holds for both phones
+
+- **One question a page, every page can be passed.** An unanswered page's button says "Skip for now", "Skip setup" leads to the
+  end. The old limit of eleven pages is gone: the pages ask instead of telling, and each answer changes something.
+- **No new stores beside the app's own.** Goals are the priorities, the look is the theme, the figure its own setting, equipment
+  the selection of the settings. Only experience, days and place are kept anew (`onboarding.answers`), because the training
+  profile is read from a log that is empty on the first day. They are the starting values of the Studio's first questions; for
+  experience the higher of the answer and the log counts.
+- **An equipment selection the wearer made themselves is never replaced.** The setup only changes the one it wrote itself.
+- **One first weekly goal, offered and switchable,** only where none of its kind exists. Step days and sleep nights use the
+  thresholds the goals already have.
+- **The values say when they first appear, from the engines' own numbers:** Sleep after one night, Recovery and Core Battery after
+  as many nights as the baseline needs, Training Load after its minimum of days.
+- **The hints of the first two weeks are the help topics,** ordered by the answers and at most one a day. A tour left unfinished
+  holds them back for two days, not for good.
+- **The Mac keeps its own pages.** It has no figure and no training pages.
+
+Analysis migration required: no. The answer about experience only presets questions and plans, no score reads it.

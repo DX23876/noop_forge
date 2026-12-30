@@ -55,6 +55,15 @@ struct ForgeHelpView: View {
                                  compact: true, menuRole: .red)
                     }
                     .buttonStyle(.plain)
+                    ForgeRowDivider(inset: ForgeRowDivider.menuInset)
+                    Button {
+                        router.open(help: .today)
+                        UserDefaults.standard.set(true, forKey: OnboardingWizard.againKey)
+                    } label: {
+                        ForgeRow(systemImage: "arrow.counterclockwise", tint: AppleInspiredColorRole.green.color, title: SetupText.again,
+                                 subtitle: SetupText.againLine, compact: true, menuRole: .green)
+                    }
+                    .buttonStyle(.plain)
                 }
                 if found.isEmpty {
                     Text("Nothing found. Try another word or ask the coach.")

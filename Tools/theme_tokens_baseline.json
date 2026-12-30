@@ -44,8 +44,7 @@
       "radius": 3
     },
     "Strand/Onboarding/OnboardingWizard.swift": {
-      "font": 1,
-      "radius": 12
+      "radius": 9
     },
     "Strand/Screens/AccuracyView.swift": {
       "font": 1
@@ -631,7 +630,7 @@
     },
     "android/app/src/main/java/com/noop/ui/OnboardingScreen.kt": {
       "colour": 3,
-      "radius": 3
+      "radius": 2
     },
     "android/app/src/main/java/com/noop/ui/PipBar.kt": {
       "colour": 1,

@@ -52,9 +52,13 @@ final class OnboardingAmbience: ObservableObject {
     /// Quiet while the onboarding is not on screen (the app went to the background); `resumeIfWanted` brings it back.
     func pause() { stop(fade: 0.6) }
 
+    /// A look tried in the setup draws the whole app again, the setup with it. The sound goes on through that.
+    func keepThroughRepaint() { keepUntil = Date().addingTimeInterval(1) }
+    private var keepUntil = Date.distantPast
+
     /// The end: the warm evening chord, then a slow fade.
     func finish() {
-        guard running else { return }
+        guard running, Date() > keepUntil else { return }
         voices.setTargets(Self.chords[Self.chords.count - 1])
         stop(fade: 4)
     }

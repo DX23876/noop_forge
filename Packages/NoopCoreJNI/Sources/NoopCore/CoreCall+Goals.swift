@@ -140,6 +140,8 @@ extension CoreCall {
             } catch {
                 return #"{"error":"goalState"}"#
             }
+        case "onboarding.flow", "onboarding.words", "onboarding.answers", "onboarding.end":
+            return await CoreSetup.handle(op, args, store: store)
         case "onboarding.packages":
             return CoreRead.json(CoreOnboarding.packages())
         case "onboarding.tiles":

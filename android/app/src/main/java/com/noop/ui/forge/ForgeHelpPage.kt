@@ -15,6 +15,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BatteryStd
 import androidx.compose.material.icons.rounded.BedtimeOff
 import androidx.compose.material.icons.rounded.Bolt
@@ -35,7 +37,9 @@ import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.LocalHospital
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RadioButtonChecked
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SettingsInputAntenna
@@ -105,6 +109,7 @@ internal fun ForgeHelpPage(viewModel: com.noop.ui.AppViewModel, title: String, o
         read = true
     }
     val colors = Forge.colors
+    val context = androidx.compose.ui.platform.LocalContext.current
     SettingsColumn {
         PageTitle(title, onBack)
         Text(StudioText.t("Short answers to where things are and how they work."),
@@ -144,6 +149,12 @@ internal fun ForgeHelpPage(viewModel: com.noop.ui.AppViewModel, title: String, o
             HubDivider(MenuRowLabelInset)
             HubRow(Icons.Rounded.BugReport, MenuHue.red.symbol(), StudioText.t("Report a problem"),
                    StudioText.t("With a picture and your log, if you want. Or shake your phone.")) { reporting = true }
+            HubDivider(MenuRowLabelInset)
+            HubRow(Icons.Rounded.Replay, MenuHue.green.symbol(), StudioText.t("Set up again"),
+                   StudioText.t("Goal, training, look and figure, page by page.")) {
+                ForgeHelpRequest.target = "today"
+                SetupAgain.set(context, true)
+            }
         }
         if (!read) ForgePageLoading(cards = 3)
         else if (page.sections.isEmpty() && query.isNotBlank()) {
@@ -233,6 +244,9 @@ internal fun helpHue(symbol: String): MenuHue = when (symbol) {
     "sparkles" -> MenuTopic.coach.hue
     "externaldrive" -> MenuTopic.water.hue
     "clock.arrow.circlepath" -> MenuHue.blue      // water teal is the backup's in the same section
+    "circle.dotted.circle" -> MenuHue.mint        // the Core Battery's own teal family
+    "chart.bar" -> MenuHue.pink                   // Training Load, beside the workout's orange
+    "paintpalette" -> MenuHue.cyan
     else -> MenuTopic.neutral.hue
 }
 
@@ -262,6 +276,9 @@ private fun helpIcon(symbol: String): ImageVector = when (symbol) {
     "sparkles" -> Icons.Rounded.AutoAwesome
     "externaldrive" -> Icons.Rounded.Storage
     "clock.arrow.circlepath" -> Icons.Rounded.History
+    "circle.dotted.circle" -> Icons.Rounded.BatteryChargingFull
+    "chart.bar" -> Icons.Rounded.BarChart
+    "paintpalette" -> Icons.Rounded.Palette
     else -> Icons.Rounded.BugReport
 }
 
