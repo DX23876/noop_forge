@@ -1,0 +1,14 @@
+{
+  "berlin": {"country": "DE", "names": {"en": "Berlin", "de": "Berlin"}, "box": [12.95, 52.25, 13.85, 52.80]},
+  "hamburg": {"country": "DE", "names": {"en": "Hamburg", "de": "Hamburg"}, "box": [9.55, 53.30, 10.45, 53.85]},
+  "munich": {"country": "DE", "names": {"en": "Munich", "de": "München"}, "box": [11.15, 47.85, 11.97, 48.40]},
+  "cologne-bonn": {"country": "DE", "names": {"en": "Cologne and Bonn", "de": "Köln und Bonn"}, "box": [6.60, 50.60, 7.45, 51.15]},
+  "dusseldorf-ruhr": {"country": "DE", "names": {"en": "Düsseldorf and western Ruhr", "de": "Düsseldorf und westliches Ruhrgebiet"}, "box": [6.45, 51.10, 7.30, 51.65]},
+  "dortmund-ruhr": {"country": "DE", "names": {"en": "Dortmund and eastern Ruhr", "de": "Dortmund und östliches Ruhrgebiet"}, "box": [7.10, 51.25, 7.95, 51.80]},
+  "frankfurt": {"country": "DE", "names": {"en": "Frankfurt", "de": "Frankfurt"}, "box": [8.20, 49.85, 9.05, 50.40]},
+  "stuttgart": {"country": "DE", "names": {"en": "Stuttgart", "de": "Stuttgart"}, "box": [8.75, 48.50, 9.58, 49.05]},
+  "leipzig-halle": {"country": "DE", "names": {"en": "Leipzig and Halle", "de": "Leipzig und Halle"}, "box": [11.85, 51.10, 12.70, 51.65]},
+  "nuremberg": {"country": "DE", "names": {"en": "Nuremberg", "de": "Nürnberg"}, "box": [10.65, 49.18, 11.50, 49.73]},
+  "hanover": {"country": "DE", "names": {"en": "Hanover", "de": "Hannover"}, "box": [9.30, 52.10, 10.18, 52.65]},
+  "heidelberg": {"country": "DE", "names": {"en": "Heidelberg", "de": "Heidelberg"}, "box": [8.30, 49.10, 9.10, 49.65]}
+}
