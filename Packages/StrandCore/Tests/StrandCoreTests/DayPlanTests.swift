@@ -60,6 +60,24 @@ final class DayPlanTests: XCTestCase {
         XCTAssertEqual(all.filter(\.done).map(\.day), ["2026-12-21", "2026-12-29"], "what was ticked off stays ticked off")
     }
 
+    func testASeriesMovedToAnEarlierDayHasNoDayTwice() async throws {
+        let store = try await WhoopStore.inMemory(), daily = Array(1...7)
+        let first = try await DayPlan.save(.init(title: "Stretch", day: "2026-12-14", minute: 420, weekdays: daily), store: store, now: 1)
+        _ = try await DayPlan.save(.init(title: "Yoga", day: "2026-12-21", minute: 480, weekdays: daily), id: first.id, from: "2026-12-24", store: store, now: 2)
+        let all = try await DayPlan.occurrences(from: "2026-12-20", to: "2026-12-26", store: store, timeZone: berlin)
+        XCTAssertEqual(all.map(\.day).count, Set(all.map(\.day)).count, "one a day")
+        XCTAssertEqual(all.filter { $0.title == "Yoga" }.map(\.day), ["2026-12-24", "2026-12-25", "2026-12-26"])
+    }
+
+    func testAPlanWithoutASingleDayIsRefused() async throws {
+        let store = try await WhoopStore.inMemory()
+        // 2026-12-29 is a Tuesday; no Monday follows before the Friday.
+        var refused = false
+        do { _ = try await DayPlan.save(.init(title: "Run", day: "2026-12-29", minute: 420, weekdays: [monday], endDay: "2027-01-01"), store: store, now: 1) } catch { refused = true }
+        XCTAssertTrue(refused)
+    }
+    private var monday: Int { WallClock.weekday("2026-12-28")! }
+
     func testRemoving() async throws {
         let store = try await WhoopStore.inMemory()
         let p = try await DayPlan.save(.init(title: "Stretch", day: "2026-12-20", minute: 420, weekdays: Array(1...7)), store: store, now: 1)

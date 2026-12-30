@@ -79,7 +79,8 @@ extension TrainingGuidanceReader {
         }
 
         // Lifting: the strap's minutes inside strength sessions, except where a cardio session ran at the same time.
-        let cardioSpans = sessions.filter { $0.kind != .strength && $0.row.endTs > $0.row.startTs }
+        // An "Other" beside a gym session is most likely the watch's record of that same session, and protects nothing.
+        let cardioSpans = sessions.filter { [.endurance, .conditioning, .multisport].contains($0.kind) && $0.row.endTs > $0.row.startTs }
             .map { $0.row.startTs..<$0.row.endTs }
         for span in strengthSpans(sessions: sessions, strengthWorkouts: strengthWorkouts) {
             let day = AnalyticsEngine.dayString(span.lowerBound, offsetSec: offset)
@@ -148,8 +149,8 @@ extension TrainingGuidanceReader {
     /// Read from the strap's samples, which stay the same once a session is over, so they are read once.
     static func strapMinutes(reader: StoreReader, span: Range<Int>, outside: [Range<Int>], resting: Double,
                              maxHR: Double) async -> Int {
-        let key = "\(reader.activeDeviceId)|\(span)|\(outside)|\(Int(resting))|\(Int(maxHR))"
-        return await SpanMinutes.shared.minutes(key, end: span.upperBound, store: ObjectIdentifier(reader.store), settledAfterDays: 2) {
+        let key = "\(strapIds(reader).joined(separator: ","))|\(span)|\(outside)|\(Int(resting))|\(Int(maxHR))"
+        return await SpanMinutes.shared.minutes(key, end: span.upperBound, store: ObjectIdentifier(reader.store), settledAfterDays: 14) {
             let strap = await strapSamples(reader: reader, span: span)
             let m = ActiveMinutes.day(hr: strap.filter { s in !outside.contains { $0.contains(s.ts) } }, steps: [],
                                       sessions: [span], restingHR: resting, maxHR: maxHR)
@@ -159,7 +160,7 @@ extension TrainingGuidanceReader {
 
     /// The minutes of a session another device measured, from its own trace. None where the strap measured it too.
     static func otherDeviceMinutes(reader: StoreReader, span: Range<Int>, covered: Int, resting: Double, maxHR: Double) async -> Int {
-        let key = "trace|\(reader.activeDeviceId)|\(span)|\(covered)|\(Int(resting))|\(Int(maxHR))"
+        let key = "trace|\(strapIds(reader).joined(separator: ","))|\(span)|\(covered)|\(Int(resting))|\(Int(maxHR))"
         // A strap that lay in a drawer hands its history over for up to two weeks, and then this session is the strap's.
         return await SpanMinutes.shared.minutes(key, end: span.upperBound, store: ObjectIdentifier(reader.store), settledAfterDays: 14) {
             let strap = await strapSamples(reader: reader, span: span)
@@ -181,7 +182,8 @@ extension TrainingGuidanceReader {
 /// months of training. A value is only ever a shortcut and is worked out again when it is missing.
 private actor SpanMinutes {
     static let shared = SpanMinutes()
-    static let key = "training.spanMinutes", limit = 600
+    /// With the recipe's version: a changed count of the active minutes must not be paired with sums of the one before.
+    static let key = "training.spanMinutes.\(AnalysisRecipe.currentVersion)", limit = 600
     /// An answer that may still change: a span without samples, or one whose samples can still arrive.
     private struct Passing { let value: Int; let store: ObjectIdentifier; let until: Date }
     private static let passingSeconds = 600.0

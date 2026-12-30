@@ -151,7 +151,7 @@ enum PeriodGoalTracker {
         let createdDay = dayKey(goal.createdAt, calendar: calendar)
         let activeFrom = currentDays.firstIndex(where: { $0 >= createdDay }) ?? 0
         let protected = goal.status == .paused || isProtected(goal, days: currentDays, calendar: calendar)
-            || restsWithoutAgeLess(goal, inputs: inputs)
+            || restsWithoutSource(goal, inputs: inputs)
 
         // A night is over once it is recorded: the pace and the plan then start tomorrow.
         let todayClosed = goal.metric == .sleepNights && currentDays.indices.contains(todayIndex)
@@ -190,7 +190,7 @@ enum PeriodGoalTracker {
                         todayIndex: days.count,
                         activeFromIndex: createdDay > first ? (days.firstIndex(where: { $0 >= createdDay }) ?? 0) : 0,
                         isProtected: isProtected(goal, days: days, calendar: calendar)
-                            || restsWithoutAgeLess(goal, inputs: inputs))
+                            || restsWithoutSource(goal, inputs: inputs))
                     let evaluated = PeriodGoalPace.evaluate(pastInput)
                     history.append(.init(periodStart: first, target: evaluated.target, value: evaluated.current,
                                          outcome: PeriodGoalPace.outcome(pastInput)))
@@ -426,6 +426,15 @@ enum PeriodGoalTracker {
     /// stays a function of what it is handed.
     static func restsWithoutAgeLess(_ goal: PeriodGoal, inputs: PeriodGoalInputs) -> Bool {
         goal.metric.needsAgeLess && inputs.agelessMinutes(for: goal.metric) == nil
+    }
+
+    /// The same for protein days while the amount to reach is not known (no calorie goal, or Nutrition not opened for a week).
+    static func restsWithoutProteinGoal(_ goal: PeriodGoal, inputs: PeriodGoalInputs) -> Bool {
+        goal.metric == .proteinDays && inputs.proteinGoalG == nil
+    }
+
+    static func restsWithoutSource(_ goal: PeriodGoal, inputs: PeriodGoalInputs) -> Bool {
+        restsWithoutAgeLess(goal, inputs: inputs) || restsWithoutProteinGoal(goal, inputs: inputs)
     }
 
     /// Evenly spaced planned days for what is still missing, ending on the period's last planned day.

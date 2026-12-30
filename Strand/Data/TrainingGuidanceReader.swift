@@ -198,12 +198,13 @@ enum TrainingGuidanceReader {
                                           offset: offset, days: days)
         let apple = ((try? await reader.store.metricSeries(deviceId: WorkoutSource.appleHealthSource, key: "vo2max", from: first, to: today)) ?? [])
             .map { VO2maxReading(day: $0.day, value: $0.value, segment: WorkoutSource.appleHealthSource) }
-        let book = await LoadBook.read(reader.store)
+        let stored = await LoadBook.stored(reader.store), book = stored ?? LoadBook()
         let (scale, moved) = TrainingLoadScaleReader.build(.init(
             today: today, options: options, minutes: minutes, from: first, sessions: sessions, resolution: resolution, strength: strength,
             cardioSeries: cardio, history: laneHistory, nights: recovery, apple: apple, cardioFocus: cardioFocus.focus,
             strengthFocus: strengthFocus.focus, offset: offset), book: book)
-        if moved != book {
+        // After a read that failed, a step worked out from nothing must not replace the remembered one.
+        if stored != nil, moved != book {
             _ = try? await LoadBook.change(reader.store, now: now) { $0.strength = moved.strength; $0.cardio = moved.cardio }
         }
         let weeks = await enoughWeeks(reader: reader, focus: cardioFocus.focus, options: options, today: today,
@@ -447,10 +448,18 @@ enum TrainingGuidanceReader {
         }
     }
 
-    /// The strap's own samples inside a span, the ones the daily pass counted.
+    /// The strap's own samples inside a span, the ones the daily pass counted: from the strap worn then, which after a
+    /// change of strap is not the active one.
     static func strapSamples(reader: StoreReader, span: Range<Int>) async -> [HRSample] {
-        (try? await reader.store.hrSamples(deviceId: reader.activeDeviceId, from: span.lowerBound, to: span.upperBound,
-                                           limit: Int.max)) ?? []
+        for id in strapIds(reader) {
+            let samples = (try? await reader.store.hrSamples(deviceId: id, from: span.lowerBound, to: span.upperBound, limit: Int.max)) ?? []
+            if !samples.isEmpty { return samples }
+        }
+        return []
+    }
+
+    static func strapIds(_ reader: StoreReader) -> [String] {
+        reader.rawPhysiologyReadIds.filter { !HealthPlatformDevice.isHealthPlatform($0) }
     }
 
     /// Behind the goal: this week's minutes trail the share of the target the days so far ask for. Never on

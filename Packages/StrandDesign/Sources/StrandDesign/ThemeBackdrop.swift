@@ -240,7 +240,7 @@ public struct ThemeBackdrop: View {
         case .scene:
             if let scene = kind.scene, let renderer = ThemeSceneRenderer.named(scene.renderer) {
                 // One branch for moving and held: a second one would start the view anew at every scroll.
-                let drawing = drawing(with: renderer)
+                let drawing = self.drawing(with: renderer)
                 if drawing == .still { renderer.still(scene) } else { renderer.live(scene, drawing == .paused) }
             }
         }

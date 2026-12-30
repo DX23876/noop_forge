@@ -734,7 +734,13 @@ private fun GoalSetupPage(initialPeriod: String, onBack: () -> Unit, onCreated: 
     var threshold by rememberSaveable { mutableStateOf<Double?>(null) }
     var sports by rememberSaveable { mutableStateOf(listOf<String>()) }
     var amount by remember { mutableStateOf<CoreGoals.Amount?>(null) }
+    // What stands in the open field, also while it lies outside the range. Every other control takes it first and closes the
+    // field, or it would write its number back over theirs.
+    var typedNow by remember { mutableStateOf<Double?>(null) }
+    val fields = androidx.compose.ui.platform.LocalFocusManager.current
+    fun closeField() { typedNow = null; fields.clearFocus() }
     fun pick(to: String) {
+        closeField()
         metric = to; target = null; level = 1; threshold = null; amount = null
         sports = if (to == "distance") listOf("Running") else emptyList()
     }
@@ -771,7 +777,7 @@ private fun GoalSetupPage(initialPeriod: String, onBack: () -> Unit, onCreated: 
             SettingRow(stringResource(R.string.forge_goals_period)) {
                 Segmented(listOf("week", "month"), period,
                           label = { stringResource(if (it == "week") R.string.forge_goals_weekly else R.string.forge_goals_monthly) },
-                          onSelect = { period = it; target = null; level = 1; amount = null })
+                          onSelect = { closeField(); period = it; target = null; level = 1; amount = null })
             }
         }
         if (quick) {
@@ -829,19 +835,23 @@ private fun GoalSetupPage(initialPeriod: String, onBack: () -> Unit, onCreated: 
                 if (level < 3) target = listOf(amount?.easy, amount?.recommended, amount?.ambitious)[level]
             }
             val value = target ?: (if (week) choice.weekDefault else choice.monthDefault)
+            fun settled(): Double = typedNow?.coerceIn(low, high) ?: target ?: (if (week) choice.weekDefault else choice.monthDefault)
             val tint = metricColor(choice.metric)
             val miles = if (choice.metric == "distance" && imperialDistance(context)) 1.609344 else 1.0
             val per = stringResource(if (week) R.string.forge_goals_a_week else R.string.forge_goals_a_month)
             val unitLine = "${unit(choice.metric)} $per"
             GoalAmountCard(value, unitLine, amount, week, level, tint, canDown = value > low + 1e-6, canUp = value < high - 1e-6,
                            shown = { number(context, it, choice.metric) }, words = { amount(context, it, choice.metric) },
-                           onStep = { up -> level = 3; target = (nextStep(value / miles, step, up) * miles).coerceIn(low, high) },
-                           onLevel = { i, to -> level = i; target = to },
+                           onStep = { up -> val from = settled(); closeField(); level = 3; target = (nextStep(from / miles, step, up) * miles).coerceIn(low, high) },
+                           onLevel = { i, to -> closeField(); level = i; target = to },
                            decimals = choice.metric == "distance" || choice.metric == "sleepAverage",
                            onType = { typed, done ->
                                val stored = typed * miles
-                               // What lies outside is moved to the nearest possible target once the typing is over.
-                               if (done || stored in low..high) { level = 3; target = stored.coerceIn(low, high) }
+                               // What lies outside is moved to the nearest possible target once the typing is over. A field
+                               // another control has closed has nothing left to say.
+                               if (!done) typedNow = stored
+                               if ((done && typedNow != null) || (!done && stored in low..high)) { level = 3; target = stored.coerceIn(low, high) }
+                               if (done) typedNow = null
                            })
             val kinds = if (choice.isMinuteKind && minuteKinds.size > 1) minuteKinds.map { Triple(it.metric, metricLabel(it.metric), metricBlurb(it.metric)) }
                         else emptyList()
@@ -878,9 +888,13 @@ private fun GoalSetupPage(initialPeriod: String, onBack: () -> Unit, onCreated: 
                 Box(Modifier.fillMaxWidth().alpha(if (ready) 1f else 0.45f).clip(RoundedCornerShape(14.dp))
                          .background(Forge.colors.accent)
                          .clickable(enabled = ready, role = Role.Button) {
+                             val wanted = settled()
+                             closeField()
+                             level = 3
+                             target = wanted
                              scope.launch {
                                  val result = withContext(Dispatchers.IO) {
-                                     CoreGoals.addPeriodGoal(choice.metric, period, value, threshold ?: choice.threshold,
+                                     CoreGoals.addPeriodGoal(choice.metric, period, wanted, threshold ?: choice.threshold,
                                                              habitKey.takeIf { choice.metric == "habitDays" }, habitWantsYes,
                                                              if (hasSports) sports else emptyList())
                                  }

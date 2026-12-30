@@ -381,7 +381,7 @@ public enum Figure {
     ///   sentence of the day is still free.
     public static func now(_ facts: Facts, store: WhoopStore, today: String, now: Int, poseOnly: Bool = false) async throws -> Shown? {
         guard try await answer(store) == .yes else { return nil }
-        let pose = pose(facts), outfit = outfit(facts), who = try await person(store)
+        let pose = Self.pose(facts), outfit = Self.outfit(facts), who = try await person(store)
         if poseOnly || facts.quiet { return Shown(pose: pose, outfit: outfit, quiet: facts.quiet) }
         let entries = try await store.conversationEntries(fromDay: ConversationLedger.day(today, minus: ConversationLedger.windowDays))
         let past = entries.compactMap(said)

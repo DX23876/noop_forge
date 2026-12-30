@@ -38,7 +38,13 @@ enum GoalFormat {
 
     /// A typed number in the unit shown, with comma or point; nil while it is none.
     static func typed(_ text: String, _ metric: PeriodMetric) -> Double? {
-        let clean = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        // Any script's digits; and "1,500" or "1.500" is fifteen hundred where only whole numbers are asked for.
+        var clean = text.trimmingCharacters(in: .whitespaces)
+        clean = String(clean.map { c in c.isNumber ? c.wholeNumberValue.flatMap { (0...9).contains($0) ? Character(String($0)) : nil } ?? c : c })
+        if !takesDecimals(metric), clean.range(of: "^[0-9]{1,3}([.,'’\\s][0-9]{3})+$", options: .regularExpression) != nil {
+            clean = clean.filter { ("0"..."9").contains($0) }
+        }
+        clean = clean.replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: "٫", with: ".")
         guard let value = Double(clean), value.isFinite, value > 0 else { return nil }
         return takesDecimals(metric) ? (value * 10).rounded() / 10 : value.rounded()
     }

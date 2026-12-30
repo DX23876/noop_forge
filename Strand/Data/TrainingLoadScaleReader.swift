@@ -83,7 +83,8 @@ enum TrainingLoadScaleReader {
                         level: PerformanceLevel) -> StrainLane {
             let gaps = kind == .cardio ? input.minutes.unmeasured : []
             return StrainLane(load: load, unknown: unknown.union(input.history.pauseDays), firstDay: first,
-                              isEnough: { AmountScale.isGood(lane: kind, days: days, unmeasured: gaps, through: $0) }, performance: level)
+                              isEnough: { AmountScale.isGood(lane: kind, days: days, unmeasured: gaps, through: $0) }, performance: level,
+                              readThrough: kind == .strength ? strengthDay : cardioDay)
         }
         let strengthLoad = TrainingLoadLanes.strengthByDay(input.strength.workouts, tzOffsetSeconds: input.offset)
         let strengthLane = strainLane(.strength, load: strengthLoad, unknown: [], first: input.history.start.strength, days: strengthDays,

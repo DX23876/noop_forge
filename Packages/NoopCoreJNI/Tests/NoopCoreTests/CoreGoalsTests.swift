@@ -104,6 +104,9 @@ final class CoreGoalsTests: XCTestCase {
         XCTAssertEqual(GoalFormat.typed("137", .trainingMinutes), 137)
         XCTAssertEqual(GoalFormat.typed("42,25", .distance), 42.3)
         XCTAssertEqual(GoalFormat.typed(" 7.5", .sleepAverage), 7.5)
+        XCTAssertEqual(GoalFormat.typed("1,500", .trainingMinutes), 1_500)
+        XCTAssertEqual(GoalFormat.typed("1.500", .trainingMinutes), 1_500)
+        XCTAssertEqual(GoalFormat.typed("١٥٠", .trainingMinutes), 150)
         for text in ["", "0", "-3", "abc", "1.2.3"] { XCTAssertNil(GoalFormat.typed(text, .trainingMinutes), text) }
     }
 

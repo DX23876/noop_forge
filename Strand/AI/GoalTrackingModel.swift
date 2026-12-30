@@ -225,7 +225,9 @@ class GoalTrackingModel: ObservableObject {
                                calendar: Calendar) {
         var frozen: [PeriodGoalResult] = []
         for snapshot in snapshots {
-            for entry in snapshot.history {
+            // The amount to reach comes back with Nutrition, and the week is judged then; nothing is kept for good before.
+            let waits = PeriodGoalTracker.restsWithoutProteinGoal(snapshot.goal, inputs: inputs)
+            for entry in snapshot.history where !waits {
                 let days = PeriodGoalTracker.periodDays(snapshot.goal.period, containing: entry.periodStart,
                                                         calendar: calendar)
                 guard let last = days.last, let lastDate = PeriodGoalTracker.date(last, calendar: calendar),
@@ -245,7 +247,7 @@ class GoalTrackingModel: ObservableObject {
                                         target: snapshot.result.target,
                                         days: zip(snapshot.periodDays, snapshot.dayValues).map {
                                             PeriodDay(key: $0, value: $1)
-                                        }, todayIndex: snapshot.periodDays.count)),
+                                        }, todayIndex: snapshot.periodDays.count, isProtected: waits)),
                                     frozenAt: now))
                 PeriodGoalStore.shared.end(snapshot.id, on: now)
             }

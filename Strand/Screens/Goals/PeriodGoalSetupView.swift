@@ -252,12 +252,12 @@ struct GuidedPeriodGoalSetup: View {
         VStack(spacing: 10) {
             bigChoice(icon: "calendar.badge.clock", title: "This week, every week",
                       detail: "Repeats every week until you change it.", selected: draft.period == .week) {
-                draft.period = .week
+                setPeriod(.week)
                 advance()
             }
             bigChoice(icon: "calendar", title: "This month, every month",
                       detail: "More room: a slow week can be made up.", selected: draft.period == .month) {
-                draft.period = .month
+                setPeriod(.month)
                 advance()
             }
             bigChoice(icon: "flag.checkered", title: "Long-term",
@@ -265,6 +265,14 @@ struct GuidedPeriodGoalSetup: View {
                 showLongTerm = true
             }
         }
+    }
+
+    /// Another period starts from its own recommendation: a week's target is no month's.
+    private func setPeriod(_ period: PeriodGoal.Period) {
+        guard period != draft.period else { return }
+        draft.period = period
+        draft.target = recommendation?.recommended.value ?? draft.metric.defaultTarget(for: period)
+        level = recommendation == nil ? 3 : 1
     }
 
     private func bigChoice(icon: String, title: LocalizedStringKey, detail: LocalizedStringKey, selected: Bool,
@@ -392,6 +400,7 @@ struct GuidedPeriodGoalSetup: View {
     }
 
     private func select(_ metric: PeriodMetric) {
+        endTyping()
         draft.metric = metric
         draft.threshold = metric.defaultThreshold
         draft.sportFilter = metric == .distance ? ["Running"] : []
@@ -500,10 +509,17 @@ struct GuidedPeriodGoalSetup: View {
             stepButton("plus", up: true).disabled(shown >= displayRange.upperBound - 1e-6)
         }
         .onChange(of: focus) { now in
-            guard now == nil, typing else { return }
-            takeTyped(typed, final: true)
-            typing = false
+            if now == nil { endTyping() }
         }
+    }
+
+    /// Takes the number as it stands and closes the field. First in everything else that changes the target or leaves the
+    /// step: the field would otherwise write its number back over it, or leave with only the part typed so far.
+    private func endTyping() {
+        guard typing else { return }
+        takeTyped(typed, final: true)
+        typing = false
+        focus = nil
     }
 
     /// The number as it is typed: the line in the chart follows as soon as it is a possible target; what lies outside is moved to the
@@ -532,7 +548,7 @@ struct GuidedPeriodGoalSetup: View {
 
     /// To the next round step above or below, in the unit shown.
     private func nudge(up: Bool) {
-        if typing { focus = nil }
+        endTyping()
         let step = draft.metric.step(for: draft.period), shown = GoalFormat.display(draft.target, draft.metric)
         let next = up ? ((shown / step + 1e-6).rounded(.down) + 1) * step : ((shown / step - 1e-6).rounded(.up) - 1) * step
         withAnimation(.snappy(duration: 0.2)) {
@@ -625,6 +641,7 @@ struct GuidedPeriodGoalSetup: View {
     private func levelButton(_ index: Int, _ title: LocalizedStringKey, _ value: PeriodRecommendation.Level) -> some View {
         let selected = level == index
         return Button {
+            endTyping()
             withAnimation(.snappy(duration: 0.2)) {
                 level = index
                 draft.target = value.value
@@ -737,7 +754,7 @@ struct GuidedPeriodGoalSetup: View {
     private var navigationButtons: some View {
         HStack {
             if step != .period {
-                Button("Back") { withAnimation(StrandMotion.fade) { step = Step(rawValue: step.rawValue - 1) ?? .period } }
+                Button("Back") { endTyping(); withAnimation(StrandMotion.fade) { step = Step(rawValue: step.rawValue - 1) ?? .period } }
                     .buttonStyle(.plain).foregroundStyle(StrandPalette.accent)
             }
             Spacer()
@@ -759,6 +776,7 @@ struct GuidedPeriodGoalSetup: View {
     }
 
     private func advance() {
+        endTyping()
         withAnimation(StrandMotion.fade) { step = Step(rawValue: step.rawValue + 1) ?? .preview }
     }
 

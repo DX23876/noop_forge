@@ -20,7 +20,7 @@ struct MealDishSheet: View {
                         head(item, dish)
                         portions(item)
                         ingredients(item, dish)
-                        if let recipe = recipe(dish) { steps(recipe) }
+                        if let recipe = self.recipe(dish) { steps(recipe) }
                         Button(role: .destructive, action: remove) {
                             Text("Take it off the plan").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.destructive)
                                 .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())

@@ -124,12 +124,20 @@ public enum DayPlan {
         guard (0..<1_440).contains(e.minute), e.durationMin.map({ (1...longestMinutes).contains($0) }) ?? true,
               e.remindBefore.map({ (0...earliestReminder).contains($0) }) ?? true else { return .failure(.time) }
         func normal(_ day: String) -> String? { WallClock.number(day).map { _ in WallClock.shift(day, by: 0) } }
-        guard let start = normal(e.day) else { return .failure(.dates) }
+        guard var start = normal(e.day) else { return .failure(.dates) }
         let weekdays = Set(e.weekdays.filter { (1...7).contains($0) }).sorted()
+        // A series changed from `day` on begins there at the earliest: its days before are the old series' own.
+        if !weekdays.isEmpty, let existing, !existing.weekdays.isEmpty, let day = day.flatMap(normal), day > existing.startDay {
+            start = max(start, day)
+        }
         var end: String?
         if !weekdays.isEmpty, let wanted = e.endDay {
             guard let last = normal(wanted), last >= start else { return .failure(.dates) }
             end = last
+            // No chosen weekday between the two: a plan nobody would ever see again.
+            let length = (WallClock.number(last) ?? 0) - (WallClock.number(start) ?? 0)
+            guard length >= 6 || (0...length).contains(where: { WallClock.weekday(WallClock.shift(start, by: $0)).map(weekdays.contains) ?? false })
+            else { return .failure(.dates) }
         }
         func row(_ id: String, _ createdTs: Int) -> DayPlanRow {
             DayPlanRow(id: id, title: title, startDay: start, endDay: end, minute: e.minute, durationMin: e.durationMin, weekdays: weekdays,

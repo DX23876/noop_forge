@@ -233,7 +233,9 @@ final class PeriodGoalTests: XCTestCase {
         var inputs = PeriodGoalInputs()
         inputs.proteinByDay = ["2026-10-05": 150, "2026-10-06": 136, "2026-10-07": 134]
         let goal = PeriodGoal(metric: .proteinDays, period: .week, target: 5, createdAt: date("2026-09-01"))
+        let unknown = snapshot(goal, inputs: inputs, now: "2026-10-14")
         XCTAssertEqual(snapshot(goal, inputs: inputs, now: "2026-10-08").dayValues[0], nil, "no plan, nothing to judge")
+        XCTAssertFalse(unknown.history.contains { $0.outcome == .missed }, "a week nobody can judge is not missed")
         inputs.proteinGoalG = 150
         let s = snapshot(goal, inputs: inputs, now: "2026-10-08")
         XCTAssertEqual(s.dayValues.prefix(4), [1, 1, 0, nil])

@@ -68,7 +68,15 @@ internal fun ForgeDayPlanSheet(target: DayPlanTarget, onChanged: () -> Unit, onT
     val zone = ZoneId.systemDefault()
     val plan = target as? DayPlanTarget.Plan
     var stored by remember(target) { mutableStateOf<JSONObject?>(null) }
-    LaunchedEffect(target) { plan?.let { stored = CoreDayPlan.get(context, it.planId) } }
+    LaunchedEffect(target) {
+        plan?.let {
+            stored = CoreDayPlan.get(context, it.planId)
+            if (stored == null) {
+                android.widget.Toast.makeText(context, StudioText.t("This could not be read."), android.widget.Toast.LENGTH_LONG).show()
+                onDismiss()
+            }
+        }
+    }
     // The fields open with what is stored, never with an empty plan that would then be saved over it.
     val row = stored
     if (plan != null && row == null) return
@@ -113,7 +121,7 @@ internal fun ForgeDayPlanSheet(target: DayPlanTarget, onChanged: () -> Unit, onT
         problem?.let { MarkedNote(it, warning = true) }
         Field(StudioText.t("What do you plan?"), title, "") { title = it }
         PrivatePart(null) {
-            PrivateDay(StudioText.t("Day"), day) { day = it }
+            PrivateDay(StudioText.t("Day"), day) { day = it; end = end?.let { last -> maxOf(last, it) } }
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(StudioText.t("Time"), Modifier.weight(1f), style = Forge.type.body, color = Forge.colors.text)
                 TimeChip(minute, StudioText.t("Time")) { minute = it }

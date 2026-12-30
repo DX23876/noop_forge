@@ -128,7 +128,7 @@ public enum AmountScale {
         let word: LoadAmountWord
         if reportedPause.contains(day) {
             word = .resting
-        } else if let enough = enough(lane, now) {
+        } else if let enough = Self.enough(lane, now) {
             word = enough
         } else if window.age(of: day) <= firstDays {
             word = .soFar

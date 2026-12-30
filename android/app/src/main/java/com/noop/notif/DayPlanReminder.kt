@@ -48,7 +48,8 @@ object DayPlanReminder {
         val prefs = NoopPrefs.of(context)
         val now = System.currentTimeMillis() / 1000
         // The first time there is nothing to catch up on.
-        val said = if (changed) now else prefs.getLong(SAID, now)
+        // A clock that ran ahead and was put right must not swallow what lies between.
+        val said = if (changed) now else minOf(prefs.getLong(SAID, now), now)
         // Unreadable is not "nothing planned": what is armed stays armed.
         val list = CoreDayPlan.reminders(context, said) ?: return
         val (due, ahead) = split(list, now)

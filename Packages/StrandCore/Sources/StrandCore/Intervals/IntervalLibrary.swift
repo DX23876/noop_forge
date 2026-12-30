@@ -136,15 +136,17 @@ public enum IntervalLibrary {
     // MARK: Laps
 
     /// Stores the phases a guided workout ran as its laps. Nothing is written for a workout without a plan.
+    /// False only when the store refused them, so that the caller can keep its copy of the recording.
+    @discardableResult
     public static func recordLaps(_ guidance: WorkoutGuidance, seconds: Double, meters: Double, key: WorkoutKey,
-                                  store: WhoopStore) async {
+                                  store: WhoopStore) async -> Bool {
         let phases = guidance.recordedPhases(seconds: seconds, meters: meters)
-        guard !phases.isEmpty else { return }
+        guard !phases.isEmpty else { return true }
         let laps = phases.enumerated().map { i, p in
             StoredWorkoutLap(index: i, kind: p.phase.kind.rawValue, seconds: max(0, p.seconds), meters: max(0, p.meters),
                              skipped: p.skipped, targetZone: p.phase.targetZone)
         }
-        try? await store.replaceWorkoutLaps(laps, key: key)
+        return (try? await store.replaceWorkoutLaps(laps, key: key)) != nil
     }
 
     /// What a lap on a running track is called in the record both phones read, beside the phases of a guided workout.

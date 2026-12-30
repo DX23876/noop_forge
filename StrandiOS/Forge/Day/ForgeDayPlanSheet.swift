@@ -170,8 +170,10 @@ struct ForgeDayPlanSheet: View {
             guard let store = await repo.storeHandle() else { problem = String(localized: "Not saved. Try again."); return }
             let clock = WallClock.reading(Int(at.timeIntervalSince1970), timeZone: .current)
             let chosen: [Int] = repeats == .once ? [] : repeats == .daily ? Array(1...7) : weekdays.sorted()
+            // The picker shows the plan's day when the last one lies before it; what is saved is what it shows.
+            let last = max(end, at)
             let entry = DayPlan.Entry(title: title, day: clock.day, minute: clock.minute, durationMin: duration, weekdays: chosen,
-                                      endDay: hasEnd && repeats != .once ? WallClock.reading(Int(end.timeIntervalSince1970), timeZone: .current).day : nil,
+                                      endDay: hasEnd && repeats != .once ? WallClock.reading(Int(last.timeIntervalSince1970), timeZone: .current).day : nil,
                                       remindBefore: remind)
             do {
                 try await DayPlan.save(entry, id: plan?.planId, from: plan?.day, store: store, now: Int(Date().timeIntervalSince1970))

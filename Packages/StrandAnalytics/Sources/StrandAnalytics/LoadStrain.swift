@@ -166,19 +166,26 @@ public struct StrainLane: Sendable {
     /// The ratio from which `LaneEngine` calls a day "well above usual", by day.
     public let wellAbove: @Sendable (String) -> Double
     public let performance: PerformanceLevel
+    /// The last day the phase is read through, when today holds nothing yet: a morning would otherwise lose the day a week
+    /// ago to an empty one, and a phase would close overnight and open again in the evening.
+    public let readThrough: String?
 
     public init(load: [String: Double], unknown: Set<String> = [], firstDay: String?,
                 isEnough: @escaping @Sendable (String) -> Bool,
                 wellAbove: @escaping @Sendable (String) -> Double = { _ in LaneEngine.wellAboveCeiling },
-                performance: PerformanceLevel) {
+                performance: PerformanceLevel, readThrough: String? = nil) {
+        self.readThrough = readThrough
         self.load = load; self.unknown = unknown; self.firstDay = firstDay
         self.isEnough = isEnough; self.wellAbove = wellAbove; self.performance = performance
     }
 
     /// Whether `day` lies in a hard phase, the only time the app asks how the week felt.
     public func isInHardPhase(on day: String) -> Bool {
-        phases(through: day, lookback: LoadStrain.lookbackDays).last?.end == day
+        let last = phaseDay(day)
+        return phases(through: last, lookback: LoadStrain.lookbackDays).last?.end == last
     }
+
+    func phaseDay(_ day: String) -> String { min(day, readThrough ?? day) }
 
     /// The load of the seven days through `day`.
     func week(through day: String) -> Double {
@@ -224,7 +231,7 @@ public struct StrainLane: Sendable {
         var closedUntil = ""
         for back in stride(from: lookback, through: 0, by: -1) {
             let today = WeeklyDigestEngine.addDays(day, -back)
-            let week = week(through: today)
+            let week = self.week(through: today)
             if let phase = open {
                 let old = StrengthSession.daysBetween(phase.start, and: today) >= HardPhase.maximumDays
                 if old || week < phase.usualWeek * HardPhase.share {
@@ -353,8 +360,9 @@ public enum LoadStrain {
 
         init(kind: TrainingLaneKind, lane: StrainLane, day: String) {
             self.kind = kind
-            let phases = lane.phases(through: day, lookback: LoadStrain.lookbackDays)
-            inPhase = phases.last?.end == day
+            let last = lane.phaseDay(day)
+            let phases = lane.phases(through: last, lookback: LoadStrain.lookbackDays)
+            inPhase = phases.last?.end == last
             guard lane.performance.state == .down, let since = lane.performance.since else {
                 self.since = nil; downDays = nil; fellInPhase = false; easedDays = 0
                 return

@@ -766,11 +766,11 @@ internal class WorkoutsController(
         }
         com.noop.ble.TrainingSensorHub.saveRecording(row.deviceId, row.startTs, row.sport, row.endTs)
         // The phases of a guided workout as its laps, the one record both phones read (core `workoutLap`).
-        if (finished.guidance != null) withContext(Dispatchers.Default) {
+        val phasesKept = finished.guidance == null || withContext(Dispatchers.Default) {
             IntervalCore.saveLaps(finished.guidance, row, row.durationS ?: 0.0, row.distanceM ?: 0.0)
         }
         // Laps marked by hand, unless the running track counted them.
-        if (finished.track == null) finished.marks?.let { marks -> withContext(Dispatchers.Default) { IntervalCore.saveMarked(marks, row) } }
+        val marksKept = finished.track != null || finished.marks?.let { marks -> withContext(Dispatchers.Default) { IntervalCore.saveMarked(marks, row) } } ?: true
         // On a running track the laps counted there, never beside the phases of a plan.
         finished.track?.let { track ->
             runCatching { LiveExtras.saveLaps(appContext, track, com.noop.core.CoreWorkoutKey(row.deviceId, row.startTs, row.sport), finished.points, row.endTs.toDouble()) }
@@ -796,8 +796,8 @@ internal class WorkoutsController(
                 }
             }
         }
-        // Everything the recording holds is stored now.
-        withContext(Dispatchers.IO) { pendingWorkouts.remove(finished) }
+        // Everything the recording holds is stored now. Laps that were refused keep the copy, which is tried again at the next start.
+        if (phasesKept && marksKept) withContext(Dispatchers.IO) { pendingWorkouts.remove(finished) }
         if (justEnded && _activeWorkout.value == null) clearRunning()
         // The summary, as the iPhone opens it after every recording: once the row, its route and its heart rate
         // are stored, since the page reads all three back. Not over a workout started in the meantime.

@@ -65,7 +65,7 @@ private struct TarnStill: View {
 
     var body: some View {
         GeometryReader { geo in
-            if let picture = picture() {
+            if let picture = self.picture() {
                 Image(uiImage: picture)
                     .resizable()
                     .scaledToFill()

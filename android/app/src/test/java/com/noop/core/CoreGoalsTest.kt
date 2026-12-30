@@ -100,6 +100,7 @@ class CoreGoalsTest {
     @Test fun aTypedTargetTakesCommaAndPointAndRefusesTheRest() {
         assertEquals(137.0, com.noop.ui.forge.typedAmount("137", false)!!, 0.0)
         assertEquals(42.3, com.noop.ui.forge.typedAmount("42,25", true)!!, 1e-9)
+        assertEquals(150.0, com.noop.ui.forge.typedAmount("١٥٠", false)!!, 0.0)
         for (text in listOf("", "0", "-3", "abc", "1.2.3")) assertNull(com.noop.ui.forge.typedAmount(text, true))
     }
 

@@ -81,10 +81,10 @@ enum CoreIntervals {
             let key = WorkoutKey(deviceId: args["deviceId"] as? String ?? "",
                                  startTs: (args["startTs"] as? NSNumber)?.intValue ?? 0,
                                  sport: args["sport"] as? String ?? "")
-            await IntervalLibrary.recordLaps(g, seconds: (args["seconds"] as? NSNumber)?.doubleValue ?? 0,
+            let stored = await IntervalLibrary.recordLaps(g, seconds: (args["seconds"] as? NSNumber)?.doubleValue ?? 0,
                                              meters: (args["meters"] as? NSNumber)?.doubleValue ?? 0, key: key,
                                              store: store)
-            return #"{"ok":true}"#
+            return CoreRead.json(["ok": true, "stored": stored])
         case "intervals.moveLaps", "intervals.deleteLaps":
             // Android edits and deletes workout rows itself; the laps follow through here.
             func key(_ name: String) -> WorkoutKey {
@@ -118,7 +118,9 @@ enum CoreIntervals {
             let laps = IntervalLibrary.markedLaps(marks, seconds: n(args["seconds"]), meters: n(args["meters"]))
             if let device = args["deviceId"] as? String {
                 let key = WorkoutKey(deviceId: device, startTs: (args["startTs"] as? NSNumber)?.intValue ?? 0, sport: args["sport"] as? String ?? "")
-                await IntervalLibrary.recordMarkedLaps(laps, key: key, store: store)
+                // Laps that are there already, the phases of a plan among them, are no failure.
+                if !(await IntervalLibrary.recordMarkedLaps(laps, key: key, store: store)), !laps.isEmpty,
+                   ((try? await store.workoutLaps(key: key)) ?? []).isEmpty { return CoreRead.json(["stored": false]) }
             }
             let imperial = args["imperial"] as? Bool ?? false
             return CoreStudio.object(["title": IntervalText.lapsTitle(laps), "laps": laps.map { lapJSON($0, imperial: imperial) }])

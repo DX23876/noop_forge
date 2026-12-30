@@ -44,6 +44,20 @@ final class LoadStrainTests: XCTestCase {
         XCTAssertEqual(read(flat(8, 100) + [200, 100]).message, .none)
     }
 
+    /// The empty morning after a hard week says what the evening before said.
+    func testAMorningWithoutTrainingYetKeepsTheHardPhase() {
+        // Sunday evening is day 62; on the empty Monday the heavy Monday a week ago would drop out.
+        var load = load(flat(8, 150))
+        load[day(56)] = 150; load[day(58)] = 50; load[day(60)] = 50
+        func message(through d: String, readThrough: String?) -> StrainReading.Message {
+            let lane = StrainLane(load: load, firstDay: start, isEnough: { _ in true }, performance: .unknown, readThrough: readThrough)
+            return LoadStrain.read(strength: lane, cardio: self.lane([]), nights: .strained, feeling: .wornOut, through: d).message
+        }
+        XCTAssertEqual(message(through: day(62), readThrough: nil), .littleRecovery)
+        XCTAssertNotEqual(message(through: day(63), readThrough: nil), .littleRecovery, "what went wrong")
+        XCTAssertEqual(message(through: day(63), readThrough: day(62)), .littleRecovery)
+    }
+
     func testGoingBackToWhatWasCarriedBeforeIsNoStep() {
         XCTAssertEqual(read(flat(8, 200) + [100, 60, 200]).message, .none, "two light weeks")
         XCTAssertEqual(read(flat(8, 200) + [0, 0, 0, 200]).message, .none, "three weeks off")

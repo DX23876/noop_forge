@@ -100,8 +100,15 @@ public struct LoadBook: Codable, Equatable, Sendable {
     static let id = "load"
 
     public static func read(_ store: WhoopStore) async -> LoadBook {
-        guard let row = try? await store.raceRecord(.loadBook, id: id) else { return LoadBook() }
-        return RaceLibrary.read(row) ?? LoadBook()
+        await stored(store) ?? LoadBook()
+    }
+
+    /// Nil only when the store could not be read; one that holds nothing yet answers an empty book.
+    public static func stored(_ store: WhoopStore) async -> LoadBook? {
+        do {
+            guard let row = try await store.raceRecord(.loadBook, id: id) else { return LoadBook() }
+            return RaceLibrary.read(row) ?? LoadBook()
+        } catch { return nil }
     }
 
     /// Reads, changes and writes. A read that failed writes nothing, or a hiccup would erase the wearer's answers.
