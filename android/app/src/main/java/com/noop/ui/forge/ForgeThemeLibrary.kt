@@ -50,7 +50,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -423,7 +422,7 @@ internal fun ThemeIssuesSheet(title: String, check: ThemeCheck, confirm: String,
                               onDismiss: () -> Unit, onConfirm: () -> String?) {
     val colors = Forge.colors
     var failure by remember { mutableStateOf<String?>(null) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ForgeBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = colors.canvas) {
         Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).padding(horizontal = ForgeMetrics.gutterDetail)
                    .padding(bottom = ForgeMetrics.space6),

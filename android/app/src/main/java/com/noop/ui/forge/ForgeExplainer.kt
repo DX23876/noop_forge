@@ -24,7 +24,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -94,7 +93,7 @@ internal fun ExplainerInfoButton(title: String, text: String, picture: @Composab
 @Composable
 internal fun ExplainerSheet(title: String, text: String, onDismiss: () -> Unit, picture: @Composable () -> Unit) {
     val colors = Forge.colors
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.canvas) {
+    ForgeBottomSheet(onDismissRequest = onDismiss, containerColor = colors.canvas) {
         Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {

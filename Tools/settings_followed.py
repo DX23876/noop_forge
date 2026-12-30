@@ -79,7 +79,6 @@ WRITES = re.compile(r"\.(?:set|save|change|record|mark|refresh|note|migrate|clea
 EXEMPT = {
     ("SelfHostedPushSettingsView", "*"): "reads its status again every second while it is open",
     ("GoalsSettingsView", "*"): "its switches keep what was chosen in @State",
-    ("TrainingPlanPDFPage", "*"): "drawn once into a file, never open on a screen",
     ("TestModeRow", "startedPrefix + d.id"): "written together with the switch the row holds in @State",
     ("*", "activePrefix + $0.id"): "a Test Centre mode is switched on on its own page, before this one is opened",
     ("*", "activePrefix + d.id"): "a Test Centre mode is switched on on its own page, before this one is opened",

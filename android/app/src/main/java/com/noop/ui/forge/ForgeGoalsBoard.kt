@@ -41,7 +41,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -406,7 +405,7 @@ private fun GoalPacks(setup: CoreGoals.Setup, period: String, limitText: String,
     val scope = rememberCoroutineScope()
     var chosen by remember(pack) { mutableStateOf(pack.goals.filterNot { it.exists }.toSet()) }
     var message by remember(pack) { mutableStateOf<String?>(null) }
-    ModalBottomSheet(onDismissRequest = { open = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ForgeBottomSheet(onDismissRequest = { open = null }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = Forge.colors.canvas) {
         Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),

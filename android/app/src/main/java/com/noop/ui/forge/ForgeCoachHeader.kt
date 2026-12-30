@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -105,7 +104,7 @@ internal fun ForgeHeaderBellButton(unread: Int, onOpen: () -> Unit) {
 @Composable
 internal fun ForgeCoachSheet(viewModel: AppViewModel, onDismiss: () -> Unit) {
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = false)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = Forge.colors.canvas) {
+    ForgeBottomSheet(onDismissRequest = onDismiss, sheetState = state, containerColor = Forge.colors.canvas) {
         LaunchedSeen()
         // Typing lifts the sheet to full height, as iOS's sheet rises with the keyboard: at half height the composer
         // sat under the keyboard and the words being typed could not be seen (photo round 2026-12-09).

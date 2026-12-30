@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ForgeBottomSheet
 import com.noop.ui.forge.forgeSheetGlow
 import com.noop.ui.forge.resolve
 import androidx.compose.foundation.background
@@ -19,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -89,7 +89,7 @@ internal fun SessionCapsuleButton(text: String, prominent: Boolean, modifier: Mo
 internal fun SessionSheet(title: String, onDismiss: () -> Unit, leading: Pair<String, () -> Unit>? = null,
                           trailing: Pair<String, () -> Unit>? = null, scrolls: Boolean = true,
                           content: @Composable () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss,
+    ForgeBottomSheet(onDismissRequest = onDismiss,
                      sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = Forge.colors.canvas) {
         Column(Modifier.fillMaxWidth().forgeSheetGlow()) {

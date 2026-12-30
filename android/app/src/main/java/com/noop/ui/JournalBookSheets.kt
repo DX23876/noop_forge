@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.ui.forge.ForgeBottomSheet
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -52,7 +53,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
@@ -98,7 +98,7 @@ import kotlinx.coroutines.withContext
 internal fun JournalSheetFrame(title: String, onDismiss: () -> Unit, showsTitle: Boolean = true,
                                onDone: (suspend () -> Boolean)? = null, content: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ForgeBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Palette.surfaceBase) {
         Column(Modifier.fillMaxWidth().forgeSheetGlow().navigationBarsPadding().padding(horizontal = 20.dp).padding(bottom = 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

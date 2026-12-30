@@ -30,7 +30,6 @@ import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -233,7 +232,7 @@ private fun Dp.asText() = with(LocalDensity.current) { this@asText.toSp() }
 private fun MedalSheet(series: CoreMedals.Series, onDismiss: () -> Unit) = ForgeTheme(dark = true) {
     val earned = series.steps.isNotEmpty()
     var step by remember(series.id) { mutableStateOf(series.steps.firstOrNull() ?: series.ahead) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ForgeBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = Forge.colors.canvas, dragHandle = null) {
         Box(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
         MedalBackdrop(series.picture)

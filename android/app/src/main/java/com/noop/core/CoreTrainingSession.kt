@@ -22,7 +22,11 @@ object CoreTrainingSession {
                       val groups: List<List<Exercise>>, val heartRate: List<HeartPoint>, val zoneMinutes: List<Double>?,
                       val bucketSeconds: Int, val rating: Rating?,
                       /** The one sentence a session that has just ended closes on, null for an older one. */
-                      val takeaway: String? = null)
+                      val takeaway: String? = null,
+                      /** Credits per muscle, only for a session logged here that has just ended. */
+                      val muscles: Map<String, Double> = emptyMap(),
+                      /** The device the pulse of a session logged here was to come from, and the share of it that has readings. */
+                      val pulseSource: String? = null, val pulseCoverage: Double? = null)
 
     /** The id of a recording that has just been saved: the core finds the session that holds it by its start. */
     fun startingAt(startTs: Long): String = "start:$startTs"
@@ -40,6 +44,10 @@ object CoreTrainingSession {
             runCatching { JSONObject(it).optBoolean("ok") }.getOrDefault(false)
         } ?: false
     }
+    /** Another title for a session logged here; its exercises and sets stay. */
+    fun rename(id: String, startTs: Long, title: String): Boolean =
+        SwiftCore.call("training.renameSession", JSONObject().put("id", id).put("startTs", startTs).put("title", title).toString())
+            ?.let { runCatching { JSONObject(it).optBoolean("ok") }.getOrDefault(false) } ?: false
     private fun arguments(id: String, dismissed: List<String>) = JSONObject().put("id", id).put("dismissedWorkouts", JSONArray(dismissed))
 
     internal fun parse(json: String): Output? = runCatching {
@@ -64,7 +72,9 @@ object CoreTrainingSession {
             o.integer("maxHr"), o.number("distanceM"), o.number("energyKcal"), summary, groups,
             o.getJSONArray("heartRate").objects().map { HeartPoint(it.getLong("ts"), it.getDouble("bpm")) },
             o.optJSONArray("zoneMinutes")?.let { a -> (0 until a.length()).map(a::getDouble) }, o.getInt("bucketSeconds"), rating,
-            o.optString("takeaway").takeIf { it.isNotEmpty() && !o.isNull("takeaway") })
+            o.optString("takeaway").takeIf { it.isNotEmpty() && !o.isNull("takeaway") },
+            o.optJSONObject("muscles")?.let { m -> m.keys().asSequence().associateWith { m.getDouble(it) } }.orEmpty(),
+            if (o.has("pulseSource")) o.text("pulseSource") else null, if (o.has("pulseCoverage")) o.number("pulseCoverage") else null)
     }.getOrNull()
     private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map(::getJSONObject)
     private fun JSONObject.number(key: String): Double? = if (isNull(key)) null else getDouble(key)

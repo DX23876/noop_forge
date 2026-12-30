@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.ui.forge.ForgeBottomSheet
 import com.noop.core.CoreLabMarkers
 import com.noop.core.StudioText
 import com.noop.R
@@ -34,7 +35,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -821,7 +821,7 @@ internal fun labDay(deltaDays: Int): String {
 @Composable
 internal fun NoopBottomSheet(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(
+    ForgeBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = Palette.surfaceOverlay,

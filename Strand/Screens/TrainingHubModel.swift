@@ -12,6 +12,8 @@ final class TrainingHubModel: ObservableObject {
         let id = UUID()
         let result: TrainingHistoryImport
         let mappedExerciseCount: Int
+        /// What a weight without a unit was read in. The setting may change while the preview is open; the weights do not.
+        let assumedUnit: TrainingWeightUnit
 
         var workoutCount: Int { result.workouts.count }
         var exerciseCount: Int { Set(result.workouts.flatMap { $0.exercises.map(\.exerciseId) }).count }
@@ -406,16 +408,17 @@ final class TrainingHubModel: ObservableObject {
     }
 
     func prepareHistoryImport(_ data: Data) {
+        let unit = TrainingPreferences.weightUnit
         do {
             let result = try TrainingCSVImporter.parse(data, existingExercises: exercises,
-                                                       unlabelledPounds: TrainingPreferences.weightUnit == .pounds)
+                                                       unlabelledPounds: unit == .pounds)
             let definitions = Dictionary(uniqueKeysWithValues:
                 (exercises + result.exercises).map { ($0.id, $0) })
             let used = Set(result.workouts.flatMap { $0.exercises.map(\.exerciseId) })
             let mapped = used.filter { id in
                 definitions[id].map { TrainingMuscleProjection.anatomy(for: $0) != nil } ?? false
             }.count
-            historyImportPreview = .init(result: result, mappedExerciseCount: mapped)
+            historyImportPreview = .init(result: result, mappedExerciseCount: mapped, assumedUnit: unit)
         } catch {
             errorMessage = String(localized: "The workout history could not be imported.")
         }

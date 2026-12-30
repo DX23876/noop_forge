@@ -44,6 +44,14 @@ surprises). For pounds and miles the steps stand at round numbers of their own (
 arm64 libraries only, as the core does. No analysis migration. **Not checked:** the full
 `Tools/local-tests.sh` on this newer tree, and a real phone.
 
+**2026-12-30, afternoon, same branch.** The full `Tools/local-tests.sh` passed on cfa6b7208. Fourteen commits after it bring Android's
+training to the iPhone (9ee478b26 to c8e616af8): a past workout's span on the heart rate curve, the running GPS workout with height,
+kilometre times and marked laps, a goal's page, what a strength session brought, lighter weeks, "Your progress", routines from Hevy or an
+OpenGym file, plans shared, printed and imported, the Strength, Cardio and Training Load pages in plain sentences, and plans that show how
+a block ended. Both phones count sessions priced with another maximum heart rate by one core function. No analysis migration. The page
+after a strength workout is being rebuilt on Android. **Not checked:** the full run on these commits, the last three pages on a screen, a
+real phone. 13.3.0 rests on the owner's word (2026-12-30: "no release for now").
+
 **2026-12-30, same branch.** Two more themes that stand on a place, Alpine and Old Town, each one view photographed in six lights
 (`Scenery/<id>`, `PhotoPlaceLight` in the core, renderer `photo`, painter `Scenery/photo.metal` and its twin in `ThemeBackdrop.kt`).
 Checked: the Tools suite, a render of the moving water on the Mac, and Android compiled before this merge. Not checked: neither app

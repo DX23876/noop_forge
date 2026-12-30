@@ -937,7 +937,7 @@ private struct TrainingHistoryImportPreviewView: View {
                 }
                 if preview.result.weightUnitAssumed {
                     Section("Weight") {
-                        Text("The file does not say its weight unit. The weights are read in \(TrainingPreferences.weightUnit.symbol), your unit for training.")
+                        Text("The file does not say its weight unit. The weights are read in \(preview.assumedUnit.symbol), your unit for training.")
                             .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     }
                 }

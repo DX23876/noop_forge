@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ForgeBottomSheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +26,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -248,7 +248,7 @@ fun StudioReasonChip(exercise: JSONObject, action: () -> Unit, why: JSONObject? 
 fun StudioWhySheet(exercise: JSONObject, name: String, onClose: () -> Unit) {
     val v = rememberWhy(exercise, null)
     val colors = Forge.colors
-    ModalBottomSheet(onDismissRequest = onClose, containerColor = colors.canvas,
+    ForgeBottomSheet(onDismissRequest = onClose, containerColor = colors.canvas,
                      sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)) {
         Column(Modifier.fillMaxWidth().forgeSheetGlow().navigationBarsPadding().padding(bottom = 24.dp)) {
             SheetBar(StudioText.t("Why this exercise"), confirm = StudioText.t("Done") to onClose)
@@ -323,7 +323,7 @@ fun StudioSwapSheet(exercise: JSONObject, session: JSONObject, setup: JSONObject
             .put("scope", if (canChangeWholePlan && wholePlan) "wholePlan" else "thisWeek").put("neverAgain", neverAgain))
         onClose()
     }
-    ModalBottomSheet(onDismissRequest = onClose, containerColor = colors.canvas,
+    ForgeBottomSheet(onDismissRequest = onClose, containerColor = colors.canvas,
                      sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(bottom = 24.dp)) {

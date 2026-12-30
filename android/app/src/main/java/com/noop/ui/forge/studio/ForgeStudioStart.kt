@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ForgeBottomSheet
 import com.noop.ui.forge.ForgePhoto
 import android.content.Context
 import android.graphics.Bitmap
@@ -44,7 +45,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -169,7 +169,7 @@ fun StudioStartSheet(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolean, o
     var stack by remember { mutableStateOf(listOf<StartPage>(StartPage.Start)) }
     val push: (StartPage) -> Unit = { stack = stack + it }
     val pop: () -> Unit = { stack = stack.dropLast(1) }
-    ModalBottomSheet(onDismissRequest = onDismiss,
+    ForgeBottomSheet(onDismissRequest = onDismiss,
                      sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = Forge.colors.canvas) {
         BackHandler(enabled = stack.size > 1) { pop() }

@@ -30,7 +30,6 @@ import com.noop.ui.Dumbbell
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -150,7 +149,7 @@ internal fun SpokenSetSheet(entry: String, onDismiss: () -> Unit, onSave: suspen
         if (onSave(proposal)) onDismiss() else { problem = words?.str("notSaved"); busy = false }
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Forge.colors.canvas) {
+    ForgeBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = Forge.colors.canvas) {
         Column(Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = ForgeMetrics.screenPadding)
                    .padding(bottom = ForgeMetrics.space4), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             val w = words

@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ForgeBottomSheet
 import androidx.compose.foundation.background
 import com.noop.ui.forge.ForgeMetrics
 import androidx.compose.foundation.clickable
@@ -26,7 +27,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwipeToDismissBoxValue
@@ -117,7 +117,7 @@ fun StudioSessionSheet(session: JSONObject, detailed: Boolean, onSave: (JSONObje
         else -> null
     }
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ForgeBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Forge.colors.canvas, dragHandle = null) {
         Column(Modifier.fillMaxSize().forgeSheetGlow()) {
             // The photo carries the title; the bar keeps only Cancel and Done.

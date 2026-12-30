@@ -24,7 +24,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -92,7 +91,7 @@ internal fun PrivateSheet(title: String, onDismiss: () -> Unit, act: String? = S
     val scope = rememberCoroutineScope()
     var saving by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Forge.colors.canvas, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ForgeBottomSheet(onDismissRequest = onDismiss, containerColor = Forge.colors.canvas, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().forgeSheetGlow().imePadding().navigationBarsPadding().padding(horizontal = ForgeMetrics.gutter)) {
             Text(title, Modifier.semantics { heading() }, style = Forge.type.title2, color = Forge.colors.text)
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(vertical = ForgeMetrics.space4),

@@ -1,5 +1,6 @@
 package com.noop.ui.forge.studio
 
+import com.noop.ui.forge.ForgeBottomSheet
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -27,7 +28,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -240,7 +240,7 @@ fun StudioStepSheet(step: JSONObject, onChange: (JSONObject) -> Unit, family: St
     val v = editor.view
     val colors = Forge.colors
     fun edit(action: String, vararg pairs: Pair<String, Any?>) = editor.edit(editorEdit(action, *pairs))
-    ModalBottomSheet(onDismissRequest = onClose, containerColor = colors.canvas,
+    ForgeBottomSheet(onDismissRequest = onClose, containerColor = colors.canvas,
                      sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)) {
         Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
                    .padding(bottom = 24.dp)) {

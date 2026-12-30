@@ -63,6 +63,11 @@ public enum CoreTrainingSession {
         public var rating: Rating?
         /// The one sentence the session ends on (`SessionTakeawayText`), nil when there is nothing to say.
         public var takeaway: String?
+        /// Credits per muscle, only for a session logged here that has just ended (iOS `StrengthWorkoutSummaryView`).
+        public var muscles: [String: Double]? = nil
+        /// Which device the pulse of a session logged here was to come from (`WorkoutPhysiologyProvider`), and how much
+        /// of the session it covered. Nil for a session from another source.
+        public var pulseSource: String? = nil, pulseCoverage: Double? = nil
     }
 
     struct Selection {
@@ -107,6 +112,8 @@ public enum CoreTrainingSession {
         // Only for a session that has just ended, as the iPhone shows it on the page after the workout.
         let justEnded = now - s.end < 86_400
         var takeaway: String?
+        var muscles: [String: Double]?
+        var pulseSource: String?, pulseCoverage: Double?
         if let detailed = s.detailed {
             let from = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(s.start - BodyweightTimeline.maximumGapDays * 86_400)))
             let to = StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(min(now + 86_400, s.end + BodyweightTimeline.maximumGapDays * 86_400))))
@@ -122,10 +129,14 @@ public enum CoreTrainingSession {
                 // The whole log is only read for the sentence after a workout.
                 let logged = (try? await reader.store.nativeWorkouts(from: justEnded ? 0 : s.start - 86_400, to: s.end)) ?? []
                 native = logged.first { $0.id == uuid }
+                pulseSource = native.map { ($0.physiologyProvider ?? .none).rawValue }
+                pulseCoverage = native?.hrCoverage
                 if let native, justEnded {
                     let exercises = (try? await reader.store.trainingExercises()) ?? []
+                    let byId = Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+                    muscles = TrainingMuscleProjection.workout(native, exercises: byId)
                     takeaway = SessionTakeawayText.strength(
-                        workout: native, exercises: Dictionary(exercises.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }),
+                        workout: native, exercises: byId,
                         history: TrainingPerformanceHistory(native: logged, resolved: s.history, exercises: exercises))
                 }
             }
@@ -147,7 +158,18 @@ public enum CoreTrainingSession {
             distanceM: s.row?.distanceM, energyKcal: s.row?.energyKcal,
             summary: summary, groups: groups, heartRate: buckets.map { HeartPoint(ts: $0.ts, bpm: $0.bpm) },
             zoneMinutes: zoneList, bucketSeconds: WorkoutPhysiology.bucketSeconds(from: s.start, to: s.end),
-            rating: rating.map { Rating($0, durationS: s.duration) }, takeaway: takeaway)
+            rating: rating.map { Rating($0, durationS: s.duration) }, takeaway: takeaway, muscles: muscles,
+            pulseSource: pulseSource, pulseCoverage: pulseCoverage)
+    }
+
+    /// Gives a session logged here another title. The whole record is written again, because the store replaces a
+    /// workout's exercises and sets with the ones it is handed.
+    public static func rename(store: WhoopStore, id: String, startTs: Int, title: String) async -> Bool {
+        guard id.hasPrefix("noop-native:"), let uuid = UUID(uuidString: String(id.dropFirst("noop-native:".count))),
+              var workout = (try? await store.nativeWorkouts(from: startTs - 86_400, to: startTs + 86_400))?
+                .first(where: { $0.id == uuid }) else { return false }
+        workout.title = title
+        return (try? await store.upsertNativeWorkouts([workout])) != nil
     }
 
     private static func rating(reader: StoreReader, selection s: Selection) async -> SessionRPEEntry? {

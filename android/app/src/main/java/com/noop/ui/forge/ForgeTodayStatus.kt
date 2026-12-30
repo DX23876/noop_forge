@@ -26,7 +26,6 @@ import androidx.compose.material.icons.rounded.Healing
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -224,13 +223,13 @@ internal fun ActivityStatusSheet(current: String, onDismiss: () -> Unit, onAppli
     var duration by remember { mutableStateOf("untilChanged") }
     var customDay by remember { mutableStateOf(java.time.LocalDate.now()) }
     var pickingDay by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ForgeBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                      containerColor = colors.canvas) {
         asking?.let { set ->
             Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
                        .padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space4),
                    verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) { PlanPauseStep(set, onDone = onDismiss) }
-            return@ModalBottomSheet
+            return@ForgeBottomSheet
         }
         Column(Modifier.fillMaxWidth().forgeSheetGlow().navigationBarsPadding().padding(horizontal = ForgeMetrics.screenPadding)
                    .padding(bottom = ForgeMetrics.space4),

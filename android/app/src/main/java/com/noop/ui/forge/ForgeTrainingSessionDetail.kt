@@ -115,59 +115,33 @@ internal fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = fal
         ReportNote(sessionDate(s.startTs) + " – " + sessionTime(s.endTs))
         val asks = justSaved && after?.optJSONObject("stop")?.optJSONObject("suggestion") != null
         if (!justSaved) row?.let { WorkoutStopSlot(vm, it, changed) }
-        if (!asks) s.takeaway?.let { Text(it, style = Forge.type.headline, color = Forge.sceneInk.text) }
+        if (justSaved && !asks && s.summary != null) StrengthCompleteCard(s, showsTakeaway = true)
+        else if (!asks) s.takeaway?.let { Text(it, style = Forge.type.headline, color = Forge.sceneInk.text) }
         row?.let { r -> after?.let { WorkoutAfterCard(vm, r, it, changed) } }
         if (justSaved && afterRead && !asks) {
             MedalLine(s.startTs)
             RunWalkCheck(s.startTs)
         }
         ForgeGoalLines(goalLines)
-        ForgeCard(Modifier.fillMaxWidth()) {
+        val summary = s.summary
+        if (summary != null) {
+            StrengthStatsCard(s, summary, massUnits)
+            if (justSaved && s.muscles.isNotEmpty()) StrengthMusclesCard(s.muscles)
+            if (justSaved && s.source == "noop_native") StrengthTitleCard(s) { output = output?.copy(title = it) }
+        } else ForgeCard(Modifier.fillMaxWidth()) {
             s.durationS?.let { ReportFact(stringResource(R.string.forge_report_duration), sessionDuration(it)) }
             s.avgHr?.let { ReportFact(stringResource(R.string.forge_report_average_hr), "$it bpm") }
             s.maxHr?.let { ReportFact(stringResource(R.string.forge_report_max_hr), "$it bpm") }
             s.distanceM?.let { ReportFact(stringResource(R.string.forge_report_distance), UnitFormatter.distanceFromMeters(it, distanceUnits)) }
             s.energyKcal?.let { ReportFact(stringResource(R.string.forge_report_energy), sessionNumber(it, 0) + " kcal") }
-            s.summary?.let { summary ->
-                ReportFact(stringResource(R.string.forge_report_working_sets), summary.workingSets.toString())
-                ReportFact(stringResource(R.string.forge_report_volume), sessionMass(summary.volumeKg, massUnits))
-                ReportNote(stringResource(R.string.forge_report_volume_coverage, summary.volumeSets, summary.workingSets))
-                if (summary.bodyweightVolumeKg > 0) ReportFact(stringResource(R.string.forge_report_bodyweight_volume), sessionMass(summary.bodyweightVolumeKg, massUnits))
-                if (summary.unpricedBodyweightSets > 0) ReportNote(stringResource(R.string.forge_session_bodyweight_unpriced, summary.unpricedBodyweightSets))
-                summary.meanRPE?.let {
-                    ReportFact(stringResource(R.string.forge_report_average_rpe), sessionNumber(it))
-                    ReportNote(stringResource(R.string.forge_report_rated_sets, summary.ratedSets, summary.workingSets))
-                }
-                summary.densityKgPerMinute?.let {
-                    ReportFact(stringResource(R.string.forge_session_density), sessionMass(it, massUnits) + "/min")
-                }
-            }
-            ReportFact(stringResource(R.string.forge_report_source), if (s.kind == "strength" && s.summary != null) strengthSource(s.source) else s.source)
+            ReportFact(stringResource(R.string.forge_report_source), s.source)
         }
-        measures?.let { WorkoutMeasuresCards(it) }
-        echo?.let { ForgeCard(Modifier.fillMaxWidth()) { SessionEchoContent(it) } }
-        // What only a session logged here has: a tap per muscle, what the routine could keep, and its picture.
-        if (s.source == "noop_native") {
-            StrengthAfterSessionCards(s.id)
-            if (everything) StrengthSessionNewsCards(s.id)
-            StrengthButton(com.noop.core.StudioText.t("Share as a picture"), Modifier.fillMaxWidth(), tinted = false) { sharing = true }
-            if (sharing) StrengthPictureSheet(s.id, s.startTs, onDismiss = { sharing = false })
-        }
-        else row?.let { r ->
-            var picture by rememberSaveable { mutableStateOf(false) }
-            StrengthButton(StudioText.t("Share a picture"), Modifier.fillMaxWidth(), tinted = false) { picture = true }
-            if (picture) WorkoutPictureSheet(r, onDismiss = { picture = false })
-        }
-        // A session logged in NOOP can become a routine; one from Hevy or an import has no stored
-        // sets of ours to turn into a prescription.
         val brief = !everything && s.kind == "strength"
-        if (s.source == "noop_native" && !brief) {
-            KeepSessionAsRoutineCard(s.id, s.title)
-        }
         splits?.let { sp ->
             sp.elevation?.let { RouteElevationCard(it) }
             RouteSplitsCard(sp)
         }
+        measures?.let { WorkoutMeasuresCards(it) }
         if (!brief) OverlineHeader(stringResource(R.string.forge_session_heart_rate), stringResource(R.string.forge_session_body_response))
         if (!brief) ForgeCard(Modifier.fillMaxWidth()) {
             if (s.heartRate.isEmpty()) ReportNote(stringResource(R.string.forge_session_no_hr))
@@ -178,35 +152,49 @@ internal fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = fal
         }
         s.zoneMinutes?.takeIf { !brief && it.size == 5 && it.sum() > 0 }?.let { zones ->
             OverlineHeader(stringResource(R.string.forge_report_time_in_zone), stringResource(R.string.forge_session_recorded_hr))
-            ForgeCard(Modifier.fillMaxWidth()) {
-                val colors = listOf(ThemeZones.of(1), ThemeZones.of(2),
-                    ThemeZones.of(3), ThemeZones.of(4), ThemeZones.of(5))
-                val total = zones.sum()
-                zones.forEachIndexed { index, value ->
-                    ReportFact("Z${index + 1}", sessionDuration(value * 60))
-                    LinearProgressIndicator(progress = { (value / total).toFloat() }, color = colors[index].resolve(), modifier = Modifier.fillMaxWidth())
-                }
-                ReportNote(stringResource(R.string.forge_session_zone_note))
-            }
+            ZoneSplit(zones)
+            ReportNote(stringResource(R.string.forge_session_zone_note))
         }
         SessionRatingCard(id, s.rating) { revision++ }
+        // What only a session logged here has: a tap per muscle, what the routine could keep, and its picture.
+        if (s.source == "noop_native") {
+            StrengthAfterSessionCards(s.id)
+            if (everything) StrengthSessionNewsCards(s.id)
+        }
+        echo?.let { ForgeCard(Modifier.fillMaxWidth()) { SessionEchoContent(it) } }
         if (s.groups.isNotEmpty()) OverlineHeader(stringResource(R.string.forge_session_what), stringResource(R.string.forge_session_exercises))
         s.groups.forEach { group -> ForgeCard(Modifier.fillMaxWidth()) {
-            if (group.size > 1) ReportHeading(stringResource(R.string.forge_session_superset))
-            group.forEach { exercise ->
-                ReportHeading(exercise.title)
-                ReportNote(exercise.primary?.let { hevyMuscleName(it) } ?: stringResource(R.string.forge_session_unmapped))
-                if (exercise.secondary.isNotEmpty()) ReportNote(stringResource(R.string.forge_library_also_involved) + ": " + exercise.secondary.map { hevyMuscleName(it) }.joinToString(", "))
-                exercise.sets.forEach { set -> SessionSetLine(set, exercise.kind, massUnits, distanceUnits) }
-                exercise.notes?.takeIf { it.isNotBlank() }?.let { ReportNote(it) }
+            if (group.size > 1) Text(stringResource(R.string.forge_session_superset), style = Forge.type.caption, color = Forge.colors.charge)
+            group.forEachIndexed { index, exercise ->
+                if (index > 0) { Spacer(Modifier.height(ForgeMetrics.space3)); HubDivider(); Spacer(Modifier.height(ForgeMetrics.space3)) }
+                StrengthExerciseBlock(exercise, massUnits, distanceUnits)
             }
         } }
+        s.summary?.unpricedBodyweightSets?.takeIf { it > 0 }?.let { ReportNote(stringResource(R.string.forge_session_bodyweight_unpriced, it)) }
         s.notes?.takeIf { it.isNotBlank() }?.let { note ->
             OverlineHeader(stringResource(R.string.forge_session_notes), stringResource(R.string.forge_session_log))
             ForgeCard(Modifier.fillMaxWidth()) { ReportNote(note) }
         }
+        // A session logged in NOOP can become a routine; one from Hevy or an import has no stored
+        // sets of ours to turn into a prescription.
+        if (s.source == "noop_native" && !brief) {
+            KeepSessionAsRoutineCard(s.id, s.title)
+        }
+        if (s.source == "noop_native") {
+            StrengthButton(com.noop.core.StudioText.t("Share as a picture"), Modifier.fillMaxWidth(), tinted = false) { sharing = true }
+            if (sharing) StrengthPictureSheet(s.id, s.startTs, onDismiss = { sharing = false })
+        }
+        else row?.let { r ->
+            var picture by rememberSaveable { mutableStateOf(false) }
+            StrengthButton(StudioText.t("Share a picture"), Modifier.fillMaxWidth(), tinted = false) { picture = true }
+            if (picture) WorkoutPictureSheet(r, onDismiss = { picture = false })
+        }
         if (brief) StrengthButton(StudioText.t("Show everything"), Modifier.fillMaxWidth(), tinted = false) { everything = true }
-        else if (s.groups.isNotEmpty()) ReportNote(stringResource(R.string.forge_session_estimate_note))
+        else if (s.groups.isNotEmpty()) {
+            ReportNote(stringResource(R.string.forge_session_estimate_note))
+            if (s.pulseSource != null) StrengthSourceCard(s)
+            else ReportFact(stringResource(R.string.forge_report_source), strengthSource(s.source))
+        }
     }
 }
 
@@ -260,29 +248,6 @@ internal fun SessionRatingCard(id: String, rating: CoreTrainingSession.Rating?, 
         }
         if (saving) LinearProgressIndicator(Modifier.fillMaxWidth())
         if (error) ReportNote(stringResource(R.string.forge_session_save_failed))
-    }
-}
-
-@Composable
-private fun SessionSetLine(s: CoreTrainingSession.Set, kind: String, mass: UnitSystem, distance: UnitSystem) {
-    val parts = mutableListOf<String>()
-    s.weightKg?.takeIf { it > 0 }?.let { value ->
-        val sign = if (kind == "assistedBodyweight") "−" else if (kind in listOf("weightedBodyweight", "bodyweightReps") && value > 0) "+" else ""
-        parts += sign + sessionMass(if (kind == "assistedBodyweight") kotlin.math.abs(value) else value, mass)
-    } ?: s.bodyweightLoadKg?.let { parts += sessionMass(it, mass) + " " + stringResource(R.string.forge_session_bodyweight) }
-    if (s.leftReps != null || s.rightReps != null) {
-        s.leftReps?.let { parts += stringResource(R.string.forge_library_left) + " " + it }
-        s.rightReps?.let { parts += stringResource(R.string.forge_library_right) + " " + it }
-    } else s.reps?.let { parts += stringResource(R.string.forge_report_reps, it) }
-    s.durationS?.let { parts += sessionDuration(it) }
-    s.distanceM?.let { parts += UnitFormatter.distanceFromMeters(it, distance) }
-    val label = "${s.index + 1} · ${setTypeName(s.type)}"
-    Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space2)) {
-        Text(label, style = Forge.type.caption, color = if (s.isWorking) Forge.colors.textSecondary else Forge.colors.textTertiary)
-        Text(parts.joinToString(" · ").ifEmpty { "—" }, style = Forge.type.bodyNumber,
-            color = if (s.isWorking) Forge.colors.text else Forge.colors.textTertiary)
-        s.rpe?.let { ReportNote(stringResource(R.string.forge_session_set_rpe, sessionNumber(it))) }
-        if (s.isWorking) s.e1rmKg?.let { ReportNote(stringResource(R.string.forge_session_e1rm, sessionMass(it, mass))) }
     }
 }
 

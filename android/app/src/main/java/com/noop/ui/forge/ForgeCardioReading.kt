@@ -69,17 +69,21 @@ private fun DividedBar(shares: List<Pair<Float, Color>>, height: Dp, shape: Shap
 
 /** The week's measured minutes by heart-rate zone: one bar, then each zone's share and time (iOS `intensityCard`). */
 @Composable
-internal fun CardioZones(zones: CoreTrainingReports.Zones) {
-    val total = zones.minutes.sum()
-    val percent = zones.minutes.map { (it / total * 100).roundToInt() }
+internal fun CardioZones(zones: CoreTrainingReports.Zones) = ZoneSplit(zones.minutes)
+
+/** Minutes in the five zones as one divided bar with a share and a time under each. */
+@Composable
+internal fun ZoneSplit(minutes: List<Double>) {
+    val total = minutes.sum()
+    val percent = minutes.map { (it / total * 100).roundToInt() }
     val spoken = StudioText.t("Heart-rate zone split: %@",
         percent.mapIndexed { i, share -> StudioText.t("zone %lld %lld percent", i + 1, share) }.joinToString(", "))
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            DividedBar(zones.minutes.mapIndexed { i, value -> value.toFloat() to ThemeZones.of(i + 1).resolve() },
+            DividedBar(minutes.mapIndexed { i, value -> value.toFloat() to ThemeZones.of(i + 1).resolve() },
                        34.dp, RoundedCornerShape(ForgeMetrics.space2), spoken)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-                zones.minutes.forEachIndexed { i, value ->
+                minutes.forEachIndexed { i, value ->
                     Column(Modifier.weight(1f).semantics(mergeDescendants = true) { }) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                             Box(Modifier.size(9.dp).background(ThemeZones.of(i + 1).resolve(), CircleShape))

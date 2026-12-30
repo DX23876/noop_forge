@@ -316,9 +316,23 @@ final class CoreTrainingTests: XCTestCase {
         let zones = HRZones.zones(bpmEdges: [100, 120, 140, 160, 180, 200], maxHR: 200)
         let page = await CoreTrainingSession.read(reader: reader, id: "noop-native:" + id.uuidString, zoneSet: zones, dismissed: [])
         XCTAssertEqual(page?.takeaway, SessionTakeawayText.line(.firstStrength))
+        XCTAssertEqual(page?.muscles?.isEmpty, false, "the page after a workout shows the muscles it worked")
         let old = await CoreTrainingSession.read(reader: reader, id: "noop-native:" + id.uuidString, zoneSet: zones, dismissed: [],
                                                  now: Int(Date().timeIntervalSince1970) + 7 * 86_400)
         XCTAssertNotNil(old)
         XCTAssertNil(old?.takeaway)
+        XCTAssertNil(old?.muscles)
+
+        // Another title is only a title: the exercises and sets stay.
+        let shown = try XCTUnwrap(page)
+        let renamed = await CoreTrainingSession.rename(store: store, id: shown.id, startTs: shown.startTs, title: "Push day")
+        XCTAssertTrue(renamed)
+        let after = await CoreTrainingSession.read(reader: reader, id: shown.id, zoneSet: zones, dismissed: [])
+        XCTAssertEqual(after?.title, "Push day")
+        XCTAssertEqual(after?.summary?.workingSets, shown.summary?.workingSets)
+        XCTAssertEqual(after?.groups.count, shown.groups.count)
+        XCTAssertNotNil(after?.pulseSource)
+        let foreign = await CoreTrainingSession.rename(store: store, id: "hevy:1", startTs: shown.startTs, title: "x")
+        XCTAssertFalse(foreign)
     }
 }

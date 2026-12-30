@@ -235,7 +235,7 @@ private fun ForgeWeeklyGoalSheet(week: CoreTrainingGuidance.Week, focus: String,
         else prefs.edit().remove(TrainingGuidancePrefs.OWN_WEEKLY_GOAL).apply()
         onChanged()
     }
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss,
+    ForgeBottomSheet(onDismissRequest = onDismiss,
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = colors.canvas) {
         Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()

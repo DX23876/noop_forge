@@ -67,7 +67,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
@@ -668,7 +667,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                     // `ActiveSessionPresentation`, S51); any other workout shows its summary as before.
                     is TrainingPage.Saved -> com.noop.ui.forge.studio.StudioLoggedCompletionGate(
                         routineIds = emptyList(), startedAt = 0L, endedAt = 0L, onClose = close, workoutId = open.id,
-                        summary = { ForgeTrainingSessionDetailPage(open.id, onClose = close) })
+                        summary = { ForgeTrainingSessionDetailPage(open.id, justSaved = true, onClose = close) })
                     TrainingPage.Session -> ForgeTrainingSession(s?.exercises.orEmpty(), onClose = close,
                         onSaved = { id -> page = TrainingPage.Saved(id); reload(); viewModel.loadWorkouts() },
                         strap = remember(viewModel) { StrapTapHost(claim = { viewModel.strapDoubleTapOverride = it },
@@ -2161,7 +2160,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 CoreGoals.lines(context, dismissedTrainingWorkouts(context), draft = true)?.preview.orEmpty()
             }
         }
-        ModalBottomSheet(onDismissRequest = { finishing = false },
+        ForgeBottomSheet(onDismissRequest = { finishing = false },
                          sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
                          containerColor = Forge.colors.canvas) {
             Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()
@@ -2294,7 +2293,7 @@ private fun NoRoutinesCard(onBuild: () -> Unit, onNew: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TrainingSettingsSheet(detailMode: String, onChanged: () -> Unit, onDismiss: () -> Unit) {
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss,
+    ForgeBottomSheet(onDismissRequest = onDismiss,
         sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Forge.colors.canvas) {
         Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()

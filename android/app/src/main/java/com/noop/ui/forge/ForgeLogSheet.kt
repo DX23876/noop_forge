@@ -54,7 +54,6 @@ import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -185,7 +184,7 @@ internal fun ForgeLogSheet(viewModel: AppViewModel, coachOn: Boolean, coachPhoto
         }
     }
     val waterOn = remember { com.noop.ui.NoopPrefs.hydrationTracking(context) }
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Forge.colors.canvas,
+    ForgeBottomSheet(onDismissRequest = onDismiss, containerColor = Forge.colors.canvas,
                      sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).imePadding().navigationBarsPadding()
                    .padding(horizontal = ForgeMetrics.gutter).padding(bottom = ForgeMetrics.space4).heightIn(min = 360.dp),

@@ -129,7 +129,7 @@ fun ForgeTrainingHistoryPage(initialFocus: String = "all", onClose: () -> Unit) 
                 HistoryCurve(lift.title, lift.values, listOf(TrainingLane.Strength.color,
                     TrainingLane.Strength.bright, TrainingLane.Strength.deep)[index % 3])
             }, stringResource(R.string.forge_report_best_e1rm), ChartFigure.Mass(mass == UnitSystem.IMPERIAL),
-                { UnitFormatter.massFromKilograms(it, mass) })
+                com.noop.core.StudioText.t("No lift with an e1RM in this span.")) { UnitFormatter.massFromKilograms(it, mass) }
             TextButton(onClick = { choosingLifts = true }) {
                 Text(stringResource(if (lifts.isEmpty()) R.string.forge_history_lifts_auto else R.string.forge_history_lifts_choice))
             }
@@ -137,7 +137,8 @@ fun ForgeTrainingHistoryPage(initialFocus: String = "all", onClose: () -> Unit) 
         if (focus == "all" || focus == "cardio") HistoryLane(o, "cardio", o.cardio, TrainingLane.Cardio.color) {
             HistoryAdaptations(o, listOf(HistoryCurve("Forge", o.vo2, TrainingLane.Cardio.color),
                 HistoryCurve("Apple Watch", o.vo2Apple, Forge.colors.textSecondary, dotsOnly = true)),
-                stringResource(R.string.forge_history_vo2), ChartFigure.Number(1), { historyNumber(it, 1) })
+                stringResource(R.string.forge_history_vo2), ChartFigure.Number(1),
+                com.noop.core.StudioText.t("No VO₂max in this span.")) { historyNumber(it, 1) }
         }
         if (focus == "all" || focus == "session") HistoryLane(o, "session", o.session, Forge.colors.textSecondary) {}
         ForgeCard(Modifier.fillMaxWidth()) {
@@ -184,6 +185,7 @@ private fun HistoryLane(o: CoreTrainingHistory.Output, id: String, periods: List
                     ?: stringResource(R.string.forge_history_unmeasured)))
                 p.estimatedTotal?.let { ReportNote(stringResource(R.string.forge_history_estimated, historyNumber(it))) }
                 p.band?.let { ReportNote(bandLabel(it)) }
+                if (p.unknownDays > 0) ReportNote(com.noop.core.StudioText.t("%lld days not measured", p.unknownDays))
             } }
             val possible = recorded.mapNotNull { it.possible }.sum()
             if (possible > 0) ReportNote(stringResource(R.string.forge_history_rated,
@@ -264,10 +266,10 @@ private data class HistoryCurve(val title: String, val values: List<CoreTraining
 
 @Composable
 private fun HistoryAdaptations(o: CoreTrainingHistory.Output, curves: List<HistoryCurve>, label: String, figure: ChartFigure,
-                               format: (Double) -> String) {
+                               empty: String, format: (Double) -> String) {
     ReportNote(label)
     val valid = curves.flatMap { it.values }.mapNotNull { it.value }
-    if (valid.isEmpty()) { ReportNote(stringResource(R.string.forge_no_data)); return }
+    if (valid.isEmpty()) { ReportNote(empty); return }
     val low = valid.minOrNull()!!; val high = valid.maxOrNull()!!
     val spread = (high - low).takeIf { it > 0 } ?: maxOf(1.0, kotlin.math.abs(high) * 0.1)
     val lower = low - spread * 0.1; val upper = high + spread * 0.1

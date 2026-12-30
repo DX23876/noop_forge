@@ -396,6 +396,9 @@ extension CoreCall {
             let zones = edges.map { HRZones.zones(bpmEdges: $0, maxHR: maxHR) } ?? HRZones.zones(maxHR: maxHR)
             return CoreRead.json(await CoreTrainingSession.read(reader: reader, id: string("id"), zoneSet: zones,
                 dismissed: args["dismissedWorkouts"] as? [String] ?? []))
+        case "training.renameSession":
+            return ok(await CoreTrainingSession.rename(store: store, id: string("id"), startTs: int("startTs", 0),
+                title: string("title")))
         case "training.sessionRating":
             return ok(await CoreTrainingSession.rate(reader: reader, id: string("id"),
                 rpe: (args["rpe"] as? NSNumber)?.doubleValue, remove: args["remove"] as? Bool ?? false,
