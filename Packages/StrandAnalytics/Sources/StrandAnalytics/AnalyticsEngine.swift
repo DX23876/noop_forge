@@ -1566,12 +1566,15 @@ public enum AnalyticsEngine {
     /// value in range is positive (70...100), so round-half-up and round-half-away-from-zero agree —
     /// no platform-divergence risk from the rounding rule itself. Byte-parity twin of the Kotlin
     /// `nightlySpo2CandidateMean`.
+    ///
+    /// `counted` is what stands for a percentage: a WHOOP 4.0 hands in its narrower one (`StrapOxygen.candidateRange`).
     public static func nightlySpo2CandidateMean(_ sessions: [SleepSession],
-                                         aux: [V18AuxSample]) -> (mean: Int, samples: Int)? {
+                                         aux: [V18AuxSample],
+                                         counted: ClosedRange<Int> = 70...100) -> (mean: Int, samples: Int)? {
         guard !sessions.isEmpty, !aux.isEmpty else { return nil }
         var sum = 0, kept = 0
         for a in aux {
-            guard let v = a.auxByte82, (70...100).contains(v) else { continue }
+            guard let v = a.auxByte82, counted.contains(v) else { continue }
             guard sessions.contains(where: { $0.start <= a.ts && a.ts <= $0.end }) else { continue }
             sum += v; kept += 1
         }

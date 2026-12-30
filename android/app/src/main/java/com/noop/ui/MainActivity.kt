@@ -454,7 +454,7 @@ object NoopPrefs {
     const val KEY_CONTINUOUS_HRV_OVERNIGHT = "noop.continuousHrvOvernight"
 
     /** The Lab switch that shows the WHOOP 4.0's unconfirmed blood oxygen candidate (#2945). Mirrors iOS
-     *  `PuffinExperiment.whoop4Spo2CandidateKey`. Default off. */
+     *  `PuffinExperiment.whoop4Spo2CandidateKey`. On until the wearer switches it off (2026-12-31). */
     const val KEY_WHOOP4_SPO2_CANDIDATE = "noop.whoop4Spo2Candidate"
 
     /** "Personal daytime-stress baseline" (#463). When ON, the intraday stress timeline scores TODAY
@@ -737,7 +737,7 @@ object NoopPrefs {
     }
 
     fun whoop4Spo2Candidate(context: Context): Boolean =
-        of(context).getBoolean(KEY_WHOOP4_SPO2_CANDIDATE, false)
+        of(context).getBoolean(KEY_WHOOP4_SPO2_CANDIDATE, true)
 
     /** Lab "Experimental devices" (decision 13, 2026-12-17), as iOS's `PuffinExperiment.experimentalDevicesKey`: the
      *  add-device assistant offers Oura, Amazfit and Zepp, Mi Band and Garmin only while this is on. Default off; a

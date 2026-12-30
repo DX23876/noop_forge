@@ -450,9 +450,9 @@ struct ForgeEffortLabNote: View {
 }
 
 /// The vitals' note while a WHOOP 4.0's blood oxygen comes from the Lab switch, and only on a 4.0, the one strap
-/// the switch acts on.
+/// the switch acts on. The page shows it only beside such a value.
 struct ForgeSpo2LabNote: View {
-    @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var on = false
+    @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var on = true
     var body: some View {
         if on, WhoopModel.persisted.deviceFamily == .whoop4 {
             ForgeLabNote(feature: String(localized: "Blood oxygen on a WHOOP 4.0"))

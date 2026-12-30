@@ -1,6 +1,7 @@
 import Foundation
 import StrandAnalytics
 import StrandCore
+import WhoopProtocol
 import WhoopStore
 
 /// `widgets.fitness`: what Android's fitness widgets draw, read as the iPhone's `FitnessWidgetPublisher` reads it
@@ -97,8 +98,12 @@ enum CoreWidgets {
             }.max()
 
         var vitals: [Vital] = []
-        // Blood oxygen from the source that has the night, the strap's own reading included (`NightVitals`).
+        // Blood oxygen from the source that has the night, the strap's own reading included (`NightVitals`), but not a
+        // WHOOP 4.0's: a widget has no room to say that it is experimental.
+        let strap = (try? DeviceRegistryStore(dbQueue: reader.store.registryWriter).all())?.first { $0.id == reader.activeDeviceId }
+        let older = DeviceFamily.forRegistryDevice(model: strap?.model, brand: strap?.brand) == .whoop4
         let oxygen = Dictionary(await reader.nightVital(key: "spo2", from: month.first ?? "", to: month.last ?? "")
+            .filter { !StrapOxygen.isUnconfirmed($0.origin, activeIsWhoop4: older) }
             .map { ($0.day, $0.value) }, uniquingKeysWith: { a, _ in a })
         if let night = rows.last(where: { ($0.flatMap { oxygen[$0.day] }) != nil || $0?.respRateBpm != nil || $0?.skinTempDevC != nil }) ?? nil {
             if let v = oxygen[night.day] { vitals.append(Vital(id: "spo2", value: v, usual: usual(month.map { oxygen[$0] }))) }

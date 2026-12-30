@@ -64,7 +64,7 @@ struct FullDayChartView: View {
     @State private var isWhoop = true
     /// The SpO₂ track of a WHOOP 4.0: the unconfirmed candidate byte, drawn only while its Lab switch is on.
     @State private var spo2Experimental = false
-    @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var spo2LabOn = false
+    @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var spo2LabOn = true
     /// The last day with candidate values, offered where the shown one has none.
     @State private var spo2LastDay: Date?
 
@@ -475,10 +475,11 @@ struct FullDayChartView: View {
                     .multilineTextAlignment(.center)
             }
             if ownedOnly, spo2Experimental, zoomDomain == nil {
-                if !spo2LabOn {
+                // Only where the strap has sent any: switched on, the page would else be as empty as before.
+                if !spo2LabOn, spo2LastDay != nil {
                     Button("Show experimental values") { Task { await showSpo2Candidate() } }
                         .buttonStyle(NoopButtonStyle(.secondary))
-                } else if let spo2LastDay, spo2LastDay != dayStart {
+                } else if spo2LabOn, let spo2LastDay, spo2LastDay != dayStart {
                     Button("Last readings: \(dayLabel(spo2LastDay))") { showDay(spo2LastDay) }
                         .buttonStyle(NoopButtonStyle(.secondary))
                 }

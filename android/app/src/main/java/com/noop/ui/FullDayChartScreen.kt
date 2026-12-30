@@ -186,12 +186,10 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         val now = System.currentTimeMillis() / 1000
         everSpo2 = !whoop5 || withContext(Dispatchers.IO) { CoreCharts.strapOxygen(deviceId, 0, 0) }?.ever == true || runCatching { vm.repo.spo2Samples(deviceId, 0, now, 1) }.getOrDefault(emptyList()).isNotEmpty()
     }
-    LaunchedEffect(deviceId, metric, spo2Lab != null) {
+    LaunchedEffect(deviceId, metric, spo2Lab != null, recentDays) {
         if (metric != TimelineMetric.Spo2 || spo2Lab == null) return@LaunchedEffect
-        spo2LastDay = runCatching { vm.repo.v18AuxSamples(deviceId, 0, System.currentTimeMillis() / 1000, 1_000_000) }
-            .getOrDefault(emptyList())
-            .lastOrNull { spo2CandidateTimelineValue(it.auxByte82) != null }
-            ?.let { epochSecToLocalDayStart(it.ts) }
+        spo2LastDay = withContext(Dispatchers.IO) { CoreCharts.strapOxygen(deviceId, 0, 0, whoop4 = true, last = true) }
+            ?.last?.let(::epochSecToLocalDayStart)
     }
     // The visible window the gestures drive; null → the whole day.
     var window by remember { mutableStateOf<LongRange?>(null) }
@@ -427,7 +425,8 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 EmptyTimelineState(metric, ownedOnly, metricUnsupported, isWhoop5, spo2Lab)
                                 val last = spo2LastDay
-                                if (ownedOnly && metric == TimelineMetric.Spo2 && spo2Lab == false) {
+                                if (ownedOnly && metric == TimelineMetric.Spo2 && spo2Lab == false && last != null) {
+                                    // Only where the strap has sent any: switched on, the page would else be as empty as before.
                                     // Switches the Lab's "Blood oxygen on a WHOOP 4.0" on, and goes to the last day
                                     // with values if this one has none.
                                     NoopButton(StudioText.t("Show experimental values"), kind = NoopButtonKind.Secondary) {
@@ -436,7 +435,7 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                                         spo2Scope.launch {
                                             val shown = readTimeline(vm, deviceId, metric, dayBounds.first, dayBounds.last,
                                                 bucket = 1L, spo2Lab = true)
-                                            if (shown.isEmpty() && last != null) { dayStartSec = last; window = null }
+                                            if (shown.isEmpty()) { dayStartSec = last; window = null }
                                         }
                                     }
                                 } else if (ownedOnly && metric == TimelineMetric.Spo2 && spo2Lab == true &&
@@ -543,12 +542,6 @@ private data class TimelineQuery(val deviceId: String, val metric: TimelineMetri
 internal fun spo2TimelineValue(red: Int, ir: Int): Double? =
     if (ir > 0 || red !in 50..110) null else red.toDouble()
 
-/**
- * One WHOOP 4.0 candidate byte as the timeline draws it: 77 to 100, the `percent_like` range of `spo2_byte_class`. The
- * few bytes seen from 70 to 76 are unknown, the other values the strap's status codes. Twin of Swift `Repository.spo2CandidateTimelineValue`.
- */
-internal fun spo2CandidateTimelineValue(byte: Long?): Double? = byte?.takeIf { it in 77..100 }?.toDouble()
-
 @Composable
 private fun EmptyTimelineState(metric: TimelineMetric, ownedOnly: Boolean, metricUnsupported: Boolean, isWhoop5: Boolean,
                                spo2Lab: Boolean?) {
@@ -643,8 +636,7 @@ internal suspend fun readTimeline(
             // switch as the tile. As iOS.
             if (spo2Lab != null) {
                 if (!spo2Lab) emptyList()
-                else runCatching { repo.v18AuxSamples(deviceId, from, to, 200_000) }.getOrDefault(emptyList())
-                    .mapNotNull { row -> spo2CandidateTimelineValue(row.auxByte82)?.let { TimelinePoint(row.ts, it) } }
+                else withContext(Dispatchers.IO) { CoreCharts.strapOxygen(deviceId, from, to, whoop4 = true) }?.points.orEmpty()
             } else {
                 val d = runCatching { vm.pairedDevices() }.getOrDefault(emptyList()).firstOrNull { it.id == deviceId }
                 val own = if (DeviceFamily.isWhoop5Registry(d?.model, d?.brand)) withContext(Dispatchers.IO) { CoreCharts.strapOxygen(deviceId, from, to) } else null

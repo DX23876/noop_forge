@@ -152,7 +152,7 @@ struct SettingsPageContent: View, Equatable {
     @AppStorage(PuffinExperiment.experimentalDevicesKey) private var experimentalDevicesEnabled = false
     /// Lab: a WHOOP 4.0's unconfirmed blood oxygen on the tile (#2945). See
     /// [PuffinExperiment.whoop4Spo2CandidateKey].
-    @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var whoop4Spo2CandidateEnabled = false
+    @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var whoop4Spo2CandidateEnabled = true
     /// [PuffinExperiment.watchParallelKey]: score the Apple Watch's own days beside the strap's.
     @AppStorage(PuffinExperiment.watchParallelKey) private var watchParallelEnabled = false
     /// [PuffinExperiment.watchEffortFillKey]: fill the gaps between a watch's readings for Effort.

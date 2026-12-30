@@ -187,7 +187,7 @@ struct NoopLimitationsView: View {
     @ViewBuilder private var legendRows: some View {
         legendRow(.full, "Forge shows it, read from the strap and worked out on this device")
         legendRow(.partial, "Shown as an estimate on this strap")
-        legendRow(.none, "Not from this strap. Blood oxygen can also come from a WHOOP or Health export.")
+        legendRow(.none, "Not from this strap. Blood oxygen can also come from a WHOOP or Health export. A WHOOP 4.0 may show an experimental value that is not confirmed.")
     }
 
     private func legendRow(_ state: LimitState, _ label: LocalizedStringKey) -> some View {

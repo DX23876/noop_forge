@@ -3285,7 +3285,9 @@ public final class DailyAnalysis {
                         let auxSamples = (try? await store.v18AuxSamples(
                             deviceId: owner, from: from, to: to, limit: Int.max)) ?? []
                         if !auxSamples.isEmpty {
-                            if let cand = AnalyticsEngine.nightlySpo2CandidateMean(res.sleepSessions, aux: auxSamples) {
+                            // A 4.0's night counts the readings its timeline draws, no others.
+                            let counted = skinFamily == .whoop4 ? StrapOxygen.candidateRange : StrapOxygen.plausible
+                            if let cand = AnalyticsEngine.nightlySpo2CandidateMean(res.sleepSessions, aux: auxSamples, counted: counted) {
                                 spo2CandidateMean = cand.mean
                             }
                         }

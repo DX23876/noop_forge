@@ -897,6 +897,19 @@ extension WhoopStore {
         }
     }
 
+    /// The newest rows of `v18AuxSamples` older than `before`, newest first: the way to a last reading without going
+    /// through the whole history.
+    public func newestV18AuxSamples(deviceId: String, before: Int, limit: Int) async throws -> [V18AuxSample] {
+        try syncRead { db in
+            try Row.fetchAll(db, sql: """
+                SELECT ts, fields FROM v18AuxSample
+                WHERE deviceId = ? AND ts < ?
+                ORDER BY ts DESC LIMIT ?
+                """, arguments: [deviceId, before, limit])
+                .map { V18AuxCodec.unpack($0["fields"] ?? Data(), ts: $0["ts"]) }
+        }
+    }
+
     public func v18AuxCountForTest() async throws -> Int {
         try syncRead { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM v18AuxSample") ?? 0 }
     }
