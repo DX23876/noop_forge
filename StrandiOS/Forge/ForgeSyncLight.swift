@@ -41,6 +41,7 @@ private struct ForgeSyncLightBand: View {
     @ObservedObject private var motion = NoopMotionState.shared
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var drifted = false
+    @State private var covered = false
 
     private static let height: CGFloat = 132
 
@@ -55,9 +56,16 @@ private struct ForgeSyncLightBand: View {
         .frame(height: Self.height)
         .mask(LinearGradient(stops: [.init(color: .black.opacity(0.62), location: 0), .init(color: .black.opacity(0.3), location: 0.45), // theme-ok: the light's falloff
                                      .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
-        .onAppear {
-            guard !motion.poseStill(reduceMotion) else { return }
-            withAnimation(.linear(duration: 9).repeatForever(autoreverses: false)) { drifted = true }
+        .forgeCovered($covered)
+        // A sync can take many minutes: it stands still behind a sheet and once low power is switched on.
+        .onChange(of: covered || motion.poseStill(reduceMotion), initial: true) { _, still in
+            if still {
+                var stop = Transaction()
+                stop.disablesAnimations = true
+                withTransaction(stop) { drifted = false }
+            } else {
+                withAnimation(.linear(duration: 9).repeatForever(autoreverses: false)) { drifted = true }
+            }
         }
     }
 }

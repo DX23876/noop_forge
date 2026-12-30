@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.noop.ui.AppViewModel
 import com.noop.ui.rememberPoseStill
@@ -35,7 +36,8 @@ internal fun ForgeSyncLight(viewModel: AppViewModel) {
     val syncing = rememberDebouncedSyncing(rememberLive(viewModel) { it.backfilling } || ForgeDemoStart.syncing)
     val shown by animateFloatAsState(if (syncing) 1f else 0f, tween(if (syncing) 800 else 1_600))
     if (!syncing && shown == 0f) return
-    val drift by if (rememberPoseStill()) remember { mutableFloatStateOf(0f) }
+    // Behind a sheet, which is its own window, it stands still.
+    val drift by if (rememberPoseStill() || !LocalWindowInfo.current.isWindowFocused) remember { mutableFloatStateOf(0f) }
                  else rememberInfiniteTransition().animateFloat(0f, 1f, infiniteRepeatable(tween(9_000, easing = LinearEasing)))
     val c = Forge.colors
     val colors = listOf(c.accent, c.rest, c.charge, c.accent, c.rest, c.charge, c.accent)

@@ -24,7 +24,7 @@ struct MedalBar: View {
         MedalGlass(colours: colours, height: height, margin: runs ? 12 : 0, now: min(max(share, 0), 1) * (still ? 1 : filled), light: still ? 0 : light)
             // Room for the glow around the tube.
             .frame(height: height + (runs ? 24 : 0)).padding(.horizontal, runs ? -12 : 0).padding(.vertical, runs ? -12 : 0)
-            .onAppear {
+            .onChange(of: still, initial: true) { _, still in
                 guard !still else { return }
                 withAnimation(.easeOut(duration: 1.3).delay(0.35)) { filled = 1 }
                 withAnimation(.linear(duration: 4.2).repeatForever(autoreverses: false).delay(1.7)) { light = 1 }

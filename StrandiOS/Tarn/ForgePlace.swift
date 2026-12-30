@@ -64,6 +64,7 @@ struct ForgePlaceRoom: View {
 struct ForgePlaceView: View {
     let tab: ForgeTab
     let state: ForgePlaceState
+    @State private var covered = false
 
     var body: some View {
         let lift = ForgePlace.lift(tab)
@@ -71,7 +72,7 @@ struct ForgePlaceView: View {
             ThemeBackdrop()
                 .environment(\.themeScenePage, ThemeScenePage(date: state.date, quietWater: tab != .today))
                 // Under the words it lies too dark for its water to be seen running.
-                .environment(\.themeSceneScrolling, state.dim >= 1)
+                .environment(\.themeSceneScrolling, state.dim >= 1 || covered)
             if let way = state.way, let scene = ThemeBackdropKind.active.scene {
                 TarnWay(place: scene.id, share: way).opacity(1 - state.dim)
             }
@@ -79,6 +80,7 @@ struct ForgePlaceView: View {
         .padding(.bottom, -lift)
         .offset(y: -lift)
         .overlay { ForgeColor.canvas.opacity(state.dim * ForgePlace.darkest) }
+        .forgeCovered($covered)
     }
 }
 

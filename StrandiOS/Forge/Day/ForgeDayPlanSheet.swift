@@ -168,6 +168,8 @@ struct ForgeDayPlanSheet: View {
         Task {
             defer { saving = false }
             guard let store = await repo.storeHandle() else { problem = String(localized: "Not saved. Try again."); return }
+            // Refused, the sheet stays open and says so instead of keeping a reminder that never comes. A second tap saves.
+            if remind != nil, !silent, !(await MedicationReminder.allowed(asking: true)) { silent = true; return }
             let clock = WallClock.reading(Int(at.timeIntervalSince1970), timeZone: .current)
             let chosen: [Int] = repeats == .once ? [] : repeats == .daily ? Array(1...7) : weekdays.sorted()
             // The picker shows the plan's day when the last one lies before it; what is saved is what it shows.
@@ -181,7 +183,6 @@ struct ForgeDayPlanSheet: View {
                 problem = String(localized: "Not saved. Try again.")
                 return
             }
-            if remind != nil { _ = await MedicationReminder.allowed(asking: true) }
             await DayPlanReminder.refresh(store: store)
             onChanged()
             dismiss()

@@ -38,6 +38,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
@@ -184,10 +185,12 @@ internal fun ThemeBackdrop(modifier: Modifier = Modifier, kind: ThemeBackdropKin
             val scene = remember(kind.id) { ThemeSceneData.load(context, kind.id) } ?: return
             val renderer = ThemeSceneRenderer.named(scene.renderer) ?: return
             SideEffect { PowerSaveMonitor.ensureStarted(context) }
+            // A sheet is its own window: the page behind it stays resumed but loses the focus.
+            val uncovered = LocalWindowInfo.current.isWindowFocused
             val state by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
             val drawing = ThemeSceneDrawing.resolve(
                 supported = Build.VERSION.SDK_INT >= ThemeSceneDrawing.MIN_API, reduceMotion = rememberPoseStill(),
-                lowPower = PowerSaveMonitor.isSaving.value, inFront = state.isAtLeast(Lifecycle.State.RESUMED), scrolling = scrolling)
+                lowPower = PowerSaveMonitor.isSaving.value, inFront = uncovered && state.isAtLeast(Lifecycle.State.RESUMED), scrolling = scrolling)
             Box(quiet.fillMaxSize()) {
                 if (drawing == ThemeSceneDrawing.STILL) renderer.still(scene) else renderer.live(scene, drawing == ThemeSceneDrawing.PAUSED)
             }

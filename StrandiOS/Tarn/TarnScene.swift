@@ -127,6 +127,7 @@ private struct TarnMetalView: UIViewRepresentable {
 
     func updateUIView(_ view: MTKView, context: Context) {
         context.coordinator.page = page
+        if view.isPaused, !paused { context.coordinator.resume() }
         view.isPaused = paused
     }
 
@@ -139,6 +140,9 @@ private struct TarnMetalView: UIViewRepresentable {
         private var last = CACurrentMediaTime()
 
         init(_ renderer: TarnRenderer, page: ThemeScenePage) { self.renderer = renderer; self.page = page }
+
+        /// The renderer is shared by the tabs, so another one's shore may be the last it painted.
+        func resume() { frame = 0 }
 
         func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) { frame = 0 }
 
