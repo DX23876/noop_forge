@@ -163,7 +163,7 @@ public struct OnboardingWizard: View {
             guide = who
             figureAnswered = answered
         })
-        .environment(\.setupGuide, step == .figure || step == .welcome ? nil : guide)
+        .environment(\.setupGuide, step == .figure || step == .welcome ? nil : guide.map { SetupGuide.Stand(who: $0, gesture: step.gesture) })
         #endif
     }
 
@@ -1649,7 +1649,7 @@ struct StepShell<Content: View>: View {
     @ViewBuilder
     private func line(_ text: String) -> some View {
         #if os(iOS)
-        if let guide { SetupGuideLine(who: guide, text: text) } else { plain(text) }
+        if let guide { SetupGuideLine(who: guide.who, gesture: guide.gesture, text: text) } else { plain(text) }
         #else
         plain(text)
         #endif

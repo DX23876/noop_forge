@@ -17,6 +17,26 @@ public enum SetupStep: String, CaseIterable, Sendable {
     case done
 }
 
+public extension SetupStep {
+    /// What the figure does while it says the page's line. No two pages in a row bring the same.
+    var gesture: Figure.Gesture {
+        switch self {
+        case .welcome, .figure: return .wave
+        case .device, .what, .equipment, .appearance: return .idea
+        case .bluetooth, .wear, .ring, .watch, .expectations: return .listen
+        case .scan: return .stretch
+        case .bonded, .done: return .cheer
+        case .profile, .values: return .proud
+        case .goal: return .playful
+        case .experience: return .warmUp
+        case .trainingDays: return .stretch
+        case .design: return .funny
+        case .importData: return .idea
+        case .notifications: return .listen
+        }
+    }
+}
+
 /// What the wearer sets up with.
 public enum SetupDevice: String, CaseIterable, Codable, Sendable {
     case strap, appleWatch, oura

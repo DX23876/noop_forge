@@ -9,11 +9,11 @@ import WhoopStore
 ///
 /// Analysis migration required: no.
 enum CoreSetup {
-    struct Page: Encodable { let id: String, skip: String, progress: Double, skipsAll: Bool, title: String?, line: String? }
+    struct Page: Encodable { let id: String, skip: String, progress: Double, skipsAll: Bool, title: String?, line: String?, gesture: String }
     struct Flow: Encodable { let pages: [Page]; let resume: String, later: String }
     struct Choice: Encodable { let id: String, title: String, line: String; var photo: String? = nil }
     struct Value: Encodable { let id: String, title: String, tells: String, appears: String, photo: String }
-    struct Person: Encodable { let id: String, name: String, greeting: String, farewell: String, waving: String, calm: String, proud: String }
+    struct Person: Encodable { let id: String, name: String, greeting: String, farewell: String, scenes: [Figure.Scene] }
     struct Words: Encodable {
         let labels: [String: String]
         let leadGoals: [Choice], otherGoals: [Choice]
@@ -52,7 +52,7 @@ enum CoreSetup {
             case .page: skip = "page"
             }
             return Page(id: step.rawValue, skip: skip, progress: flow.progress(step), skipsAll: flow.offersSkipAll(step),
-                        title: SetupText.title(step), line: SetupText.line(step))
+                        title: SetupText.title(step), line: SetupText.line(step), gesture: step.gesture.rawValue)
         }
         return Flow(pages: pages, resume: flow.resume(resume).rawValue, later: flow.afterConnecting.rawValue)
     }
@@ -72,7 +72,7 @@ enum CoreSetup {
             return Choice(id: p.rawValue, title: words.title, line: words.line, photo: SetupText.photo(p))
         }
         return Words(
-            labels: ["skipSetup": SetupText.skipSetup, "skipPage": SetupText.skipPage, "close": SetupText.close,
+            labels: ["skipSetup": SetupText.skipSetup, "noFigure": SetupText.noFigure, "skipPage": SetupText.skipPage, "close": SetupText.close,
                      "again": SetupText.again, "againLine": SetupText.againLine, "noTraining": SetupText.noTraining,
                      "noTrainingLine": SetupText.noTrainingLine, "noTrainingPhoto": SetupText.photo(nil, person: person), "kit": SetupText.kit, "pastHelps": SetupText.pastHelps],
             leadGoals: SetupText.leadGoals.map(goal), otherGoals: SetupText.otherGoals.map(goal), experience: experience,
@@ -83,8 +83,8 @@ enum CoreSetup {
                       photo: SetupText.photo($0))
             },
             people: Figure.Person.allCases.map {
-                Person(id: $0.rawValue, name: $0.name, greeting: SetupText.greeting($0), farewell: SetupText.farewell($0), waving: $0.still(.waving),
-                       calm: $0.still(.calm), proud: $0.still(.proud))
+                Person(id: $0.rawValue, name: $0.name, greeting: SetupText.greeting($0), farewell: SetupText.farewell($0),
+                       scenes: Set(SetupStep.allCases.map(\.gesture)).map($0.scene))
             })
     }
 

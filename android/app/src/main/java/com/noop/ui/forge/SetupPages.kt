@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -87,18 +89,33 @@ internal object SetupAgain {
 /** As many goals as may be picked, `OnboardingPackage.maxPicked`. */
 internal const val SETUP_GOALS = 3
 
-/** The figure that says a page's line, null for nobody (iOS `setupGuide`). */
-internal val LocalSetupGuide = staticCompositionLocalOf<CoreSetup.Person?> { null }
+/** Who says a page's line and what it does meanwhile (iOS `SetupGuide.Stand`). */
+internal class SetupGuide(val who: CoreSetup.Person, val gesture: String?)
 
-/** The figure, small, with the page's line in a bubble beside it. */
+/** The figure that says a page's line, null for nobody (iOS `setupGuide`). */
+internal val LocalSetupGuide = staticCompositionLocalOf<SetupGuide?> { null }
+
+/**
+ * The figure with the page's line in a bubble beside it. It plays its gesture as the page opens and again after a tap; without motion
+ * it only shows the picture, and with very large letters the words have the row to themselves.
+ */
 @Composable
-internal fun SetupGuideLine(who: CoreSetup.Person, still: String, text: String, height: Dp = 88.dp) {
-    Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = who.name + ": " + text },
+internal fun SetupGuideLine(guide: SetupGuide, text: String, tall: Dp = 92.dp) {
+    val scene = remember(guide.who.id, guide.gesture) { FigureScene.list(guide.who.scenes).let { all -> all.firstOrNull { it.gesture == guide.gesture } ?: all.firstOrNull() } }
+    val still = com.noop.ui.rememberPoseStill()
+    var onScreen by remember { mutableStateOf(true) }
+    var turn by remember(scene) { mutableStateOf(scene?.let { FigureTurn(it) }) }
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp).clearAndSetSemantics { contentDescription = guide.who.name + ": " + text },
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.Bottom) {
-        Image(painterResource(TodayFigure.picture(still)), contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.height(height))
+        // Room for raised arms and what it holds.
+        if (scene != null && LocalDensity.current.fontScale < 1.5f) Box(Modifier.size(tall * 0.62f, tall).onFigureScreen { onScreen = it }
+                .pointerInput(scene) { detectTapGestures { turn = FigureTurn(scene) } }) {
+            FigureStage(scene.end, turn, moves = !still && onScreen, tall = tall)
+        }
         Text(text, style = Forge.type.body, color = Forge.colors.text,
              modifier = Modifier.weight(1f, fill = false).padding(bottom = 16.dp)
-                 .background(Forge.colors.surface, RoundedCornerShape(topStart = ForgeMetrics.cardRadius, topEnd = ForgeMetrics.cardRadius, bottomEnd = ForgeMetrics.cardRadius, bottomStart = ForgeMetrics.space1))
+                 .background(Forge.colors.surface, RoundedCornerShape(topStart = ForgeMetrics.cardRadius, topEnd = ForgeMetrics.cardRadius,
+                                                                     bottomEnd = ForgeMetrics.cardRadius, bottomStart = ForgeMetrics.space1))
                  .padding(horizontal = 16.dp, vertical = 12.dp))
     }
 }
@@ -111,15 +128,25 @@ internal fun SetupFigurePage(page: CoreSetup.Page, words: CoreSetup.Words, choic
     StepShell(title = page.title, subtitle = page.line) {
         Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
             if (choice != null) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 12.dp) {
-                FigureChoices(choice.optJSONArray("people").jsonItems(), chosen, none = true) { who ->
+                val choose = { who: String? ->
                     scope.launch {
                         val kept = TodayFigure.choose(context, who)
                         failed = !kept
                         if (kept) onAnswer()
                     }
+                    Unit
+                }
+                FigureChoices(choice.optJSONArray("people").jsonItems(), chosen, onChoose = choose)
+                // The no, as wide as the three together and as easy to choose.
+                val nobody = answered && chosen == null
+                val shape = RoundedCornerShape(ForgeMetrics.innerRadius)
+                Box(Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp).clip(shape).background(Forge.colors.systemFill)
+                        .then(if (nobody) Modifier.border(2.dp, Forge.colors.accent, shape) else Modifier)
+                        .clickable(role = Role.Button) { choose(null) }.semantics { selected = nobody }, contentAlignment = Alignment.Center) {
+                    Text(words.labels["noFigure"].orEmpty(), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
                 }
             }
-            words.people.firstOrNull { it.id == chosen }?.takeIf { answered }?.let { SetupGuideLine(it, it.waving, it.greeting, 168.dp) }
+            words.people.firstOrNull { it.id == chosen }?.takeIf { answered }?.let { SetupGuideLine(SetupGuide(it, page.gesture), it.greeting, 148.dp) }
             if (failed) ForgeQuietText(StudioText.t("This could not be saved. Try again."))
         }
     }
@@ -382,10 +409,10 @@ internal fun SetupValueCards(words: CoreSetup.Words) {
 
 /** The last page: one next step, and the first weekly goal to take along or leave. */
 @Composable
-internal fun SetupDonePage(end: CoreSetup.End?, guide: CoreSetup.Person?, takesGoal: Boolean, onTakesGoal: (Boolean) -> Unit, mark: @Composable () -> Unit) {
+internal fun SetupDonePage(page: CoreSetup.Page, end: CoreSetup.End?, guide: CoreSetup.Person?, takesGoal: Boolean, onTakesGoal: (Boolean) -> Unit, mark: @Composable () -> Unit) {
     StepShell {
         Column(Modifier.fillMaxWidth().padding(top = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(32.dp)) {
-            if (guide != null) SetupGuideLine(guide, guide.proud, guide.farewell, 184.dp) else mark()
+            if (guide != null) SetupGuideLine(SetupGuide(guide, page.gesture), guide.farewell, 164.dp) else mark()
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(end?.title.orEmpty(), style = Forge.type.title1, color = Forge.colors.text, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
                 Text(end?.line.orEmpty(), style = Forge.type.body, color = Forge.colors.textSecondary, textAlign = TextAlign.Center, modifier = Modifier.widthIn(max = 420.dp))

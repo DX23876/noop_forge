@@ -72,6 +72,8 @@ enum SetupText {
 
     // MARK: The figure
 
+    static var noFigure: String { String(localized: "No figure") }
+
     /// What it says once it was chosen.
     static func greeting(_ who: Figure.Person) -> String {
         switch who {

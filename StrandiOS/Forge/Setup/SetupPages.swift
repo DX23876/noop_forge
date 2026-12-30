@@ -17,13 +17,19 @@ import SwiftUI
 /// Who helps through the setup. Kept beside the wizard, because a look tried on the way builds the wizard again.
 enum SetupGuide {
     static var last: Figure.Person?
+
+    /// Who says the line of a page, and what it does meanwhile.
+    struct Stand: Equatable {
+        let who: Figure.Person
+        let gesture: Figure.Gesture
+    }
 }
 
-private struct SetupGuideKey: EnvironmentKey { static let defaultValue: Figure.Person? = nil }
+private struct SetupGuideKey: EnvironmentKey { static let defaultValue: SetupGuide.Stand? = nil }
 
 extension EnvironmentValues {
     /// The figure that says a page's line, nil for nobody.
-    var setupGuide: Figure.Person? {
+    var setupGuide: SetupGuide.Stand? {
         get { self[SetupGuideKey.self] }
         set { self[SetupGuideKey.self] = newValue }
     }
@@ -47,17 +53,31 @@ struct SetupFigureReader: View {
     }
 }
 
-/// The figure, small, with the page's line in a bubble beside it.
+/// The figure with the page's line in a bubble beside it. It plays its gesture as the page opens and again after a tap; with
+/// Reduce Motion it only shows the picture, and at accessibility sizes the words have the row to themselves.
 struct SetupGuideLine: View {
     let who: Figure.Person
-    var pose = Figure.Pose.calm
-    var height: CGFloat = 88
+    let gesture: Figure.Gesture
+    var tall: CGFloat = 92
     let text: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var turn = 1
+    @State private var onScreen = true
+
+    /// Room for raised arms and what it holds.
+    private var wide: CGFloat { (tall * 0.62).rounded() }
 
     var body: some View {
+        let scene = who.scene(gesture)
         HStack(alignment: .bottom, spacing: 8) {
-            Image(who.still(pose)).resizable().scaledToFit().frame(height: height)
-                .accessibilityHidden(true)
+            if !typeSize.isAccessibilitySize {
+                FigureStage(person: who, pose: .calm, outfit: nil, still: scene.end, act: FigureAct(what: .gesture, turn: turn, scene: scene),
+                            moves: TodayFigure.shared.moves && onScreen, tall: tall, onDone: { _ in })
+                    .frame(width: wide, height: tall)
+                    .contentShape(Rectangle())
+                    .onTapGesture { turn += 1 }
+                    .forgeTracksOnScreen($onScreen)
+            }
             Text(verbatim: text)
                 .font(ForgeFont.body)
                 .foregroundStyle(ForgeColor.text)
@@ -69,6 +89,7 @@ struct SetupGuideLine: View {
                                                                         style: .continuous))
                 .padding(.bottom, 16)
         }
+        .padding(.top, 12)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: who.name + ": " + text))
@@ -85,11 +106,14 @@ struct SetupFigurePage: View {
     var body: some View {
         StepShell(title: SetupText.title(.figure), subtitle: SetupText.line(.figure)) {
             VStack(spacing: 24) {
-                FigureChoices(chosen: answered ? chosen : nil, none: true) { choose($0) }
-                    .padding(12)
-                    .background(ForgeCardSurface(radius: ForgeRadius.card))
+                VStack(spacing: 12) {
+                    FigureChoices(chosen: answered ? chosen : nil) { choose($0) }
+                    nobody
+                }
+                .padding(12)
+                .background(ForgeCardSurface(radius: ForgeRadius.card))
                 if answered, let chosen {
-                    SetupGuideLine(who: chosen, pose: .waving, height: 168, text: SetupText.greeting(chosen))
+                    SetupGuideLine(who: chosen, gesture: SetupStep.figure.gesture, tall: 148, text: SetupText.greeting(chosen))
                         .id(chosen)
                         .transition(.opacity)
                 }
@@ -99,6 +123,20 @@ struct SetupFigurePage: View {
             }
         }
         .strandHaptic(.selection, trigger: chosen)
+    }
+
+    /// The no, as wide as the three together and as easy to choose.
+    private var nobody: some View {
+        let isOn = answered && chosen == nil
+        return Button { choose(nil) } label: {
+            Text(verbatim: SetupText.noFigure).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.fill))
+                .overlay { RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).strokeBorder(ForgeColor.accent, lineWidth: isOn ? 2 : 0) }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     /// The last tap counts: one save after another, so a quick change of mind never ends on the first one.
@@ -567,7 +605,7 @@ struct SetupDonePage: View {
         StepShell {
             VStack(spacing: 32) {
                 if let guide {
-                    SetupGuideLine(who: guide, pose: .proud, height: 184, text: SetupText.farewell(guide))
+                    SetupGuideLine(who: guide, gesture: SetupStep.done.gesture, tall: 164, text: SetupText.farewell(guide))
                 } else {
                     ForgeWelcomeMark(size: 104)
                 }

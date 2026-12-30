@@ -13,12 +13,12 @@ import org.json.JSONObject
  */
 object CoreSetup {
     /** [skip] is "none", "later" (a connection, passed as a whole) or "page". */
-    data class Page(val id: String, val skip: String, val progress: Float, val skipsAll: Boolean, val title: String?, val line: String?)
+    data class Page(val id: String, val skip: String, val progress: Float, val skipsAll: Boolean, val title: String?, val line: String?, val gesture: String?)
     /** [resume] is where an interrupted setup goes on, [later] where "Set up later" leads. */
     data class Flow(val pages: List<Page>, val resume: String, val later: String)
     data class Choice(val id: String, val title: String, val line: String, val photo: String?)
     data class Value(val id: String, val title: String, val tells: String, val appears: String, val photo: String)
-    data class Person(val id: String, val name: String, val greeting: String, val farewell: String, val waving: String, val calm: String, val proud: String)
+    data class Person(val id: String, val name: String, val greeting: String, val farewell: String, val scenes: JSONArray)
     data class Words(val labels: Map<String, String>, val leadGoals: List<Choice>, val otherGoals: List<Choice>, val experience: List<Choice>,
                      val days: List<Choice>, val places: List<Choice>, val kit: List<Choice>, val values: List<Value>, val people: List<Person>)
     /** What was answered so far; [equipment] is a selection to store, null when the wearer's own stays. */
@@ -29,13 +29,13 @@ object CoreSetup {
 
     /** The setup without the core, which then has nothing to ask either: only what connects and the profile. */
     private val bare = Flow(listOf("welcome", "device", "bluetooth", "scan", "bonded", "profile", "importData", "notifications", "done").let { ids ->
-        ids.mapIndexed { i, id -> Page(id, if (id == "bluetooth" || id == "scan") "later" else "none", i / (ids.size - 1f), i in 1 until ids.lastIndex, null, null) }
+        ids.mapIndexed { i, id -> Page(id, if (id == "bluetooth" || id == "scan") "later" else "none", i / (ids.size - 1f), i in 1 until ids.lastIndex, null, null, null) }
     }, "welcome", "profile")
 
     suspend fun flow(context: Context, device: String, again: Boolean, resume: String?): Flow {
         val o = CoreAsk.ask(context, "onboarding.flow", args("device" to device, "again" to again, "resume" to resume)).json ?: return bare
         val pages = o.items("pages").map {
-            Page(it.getString("id"), it.getString("skip"), it.getDouble("progress").toFloat(), it.getBoolean("skipsAll"), it.text("title"), it.text("line"))
+            Page(it.getString("id"), it.getString("skip"), it.getDouble("progress").toFloat(), it.getBoolean("skipsAll"), it.text("title"), it.text("line"), it.text("gesture"))
         }
         return if (pages.isEmpty()) bare else Flow(pages, o.getString("resume"), o.getString("later"))
     }
@@ -49,7 +49,7 @@ object CoreSetup {
             choices("days"), choices("places"), choices("kit"),
             o.items("values").map { Value(it.getString("id"), it.getString("title"), it.getString("tells"), it.getString("appears"), it.getString("photo")) },
             o.items("people").map {
-                Person(it.getString("id"), it.getString("name"), it.getString("greeting"), it.getString("farewell"), it.getString("waving"), it.getString("calm"), it.getString("proud"))
+                Person(it.getString("id"), it.getString("name"), it.getString("greeting"), it.getString("farewell"), it.getJSONArray("scenes"))
             })
     }
 

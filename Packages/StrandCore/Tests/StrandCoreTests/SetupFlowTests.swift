@@ -56,6 +56,19 @@ final class SetupFlowTests: XCTestCase {
                                                       .values, .done])
     }
 
+    func testTheFigureNeverDoesTheSameTwiceInARow() {
+        for device in SetupDevice.allCases {
+            for trains in [true, false] {
+                for again in [true, false] {
+                    // It does not stand on the welcome page yet.
+                    let pages = SetupFlow(device: device, trains: trains, again: again).pages.filter { $0 != .welcome }
+                    let gestures = pages.map(\.gesture)
+                    for (one, next) in zip(gestures, gestures.dropFirst()) { XCTAssertNotEqual(one, next) }
+                }
+            }
+        }
+    }
+
     func testTheMacKeepsItsPages() {
         XCTAssertEqual(SetupFlow(host: .mac).pages, [.welcome, .what, .expectations, .bluetooth, .wear, .scan, .bonded, .profile,
                                                      .importData, .notifications, .appearance, .done])

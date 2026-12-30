@@ -401,7 +401,8 @@ fun OnboardingScreen(viewModel: AppViewModel, again: Boolean = false, onFinished
             ) {
                 // The figure says each page's line from its own page on.
                 androidx.compose.runtime.CompositionLocalProvider(
-                    com.noop.ui.forge.LocalSetupGuide provides guide.takeIf { page.id != "figure" && page.id != "welcome" }) {
+                    com.noop.ui.forge.LocalSetupGuide provides
+                        remember(guide?.id, page) { guide?.takeIf { page.id != "figure" && page.id != "welcome" }?.let { com.noop.ui.forge.SetupGuide(it, page.gesture) } }) {
                     val w = words
                     when (page.id) {
                         "welcome" -> WelcomeStep()
@@ -442,7 +443,7 @@ fun OnboardingScreen(viewModel: AppViewModel, again: Boolean = false, onFinished
                             })
                         "design" -> com.noop.ui.forge.SetupDesignPage(page, lookChosen) { lookChosen = true }
                         "values" -> if (w != null) SetupValuesStep(page, w)
-                        "done" -> com.noop.ui.forge.SetupDonePage(end, guide, takesGoal, { takesGoal = it }) { ForgeWelcomeMark(104.dp) }
+                        "done" -> com.noop.ui.forge.SetupDonePage(page, end, guide, takesGoal, { takesGoal = it }) { ForgeWelcomeMark(104.dp) }
                     }
                 }
             }
@@ -623,7 +624,7 @@ internal fun StepShell(
                 }
                 subtitle?.let {
                     val guide = com.noop.ui.forge.LocalSetupGuide.current
-                    if (guide != null) com.noop.ui.forge.SetupGuideLine(guide, guide.calm, it)
+                    if (guide != null) com.noop.ui.forge.SetupGuideLine(guide, it)
                     else Text(
                         it,
                         style = NoopType.body,
