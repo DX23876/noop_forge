@@ -1003,13 +1003,20 @@ public final class Backfiller {
             // Commit the decoded rows FIRST (durable). Doing this before the reject archive means a
             // rare insert failure — which returns and re-sends the whole chunk next session — can't
             // leave duplicate lines in the append-only reject archive.
-            let counts: (hr: Int, rr: Int, events: Int, battery: Int, spo2: Int, skinTemp: Int, resp: Int, gravity: Int)
+            var counts: (hr: Int, rr: Int, events: Int, battery: Int, spo2: Int, skinTemp: Int, resp: Int, gravity: Int)
             // #1008/#1118: census the batch BEFORE it is stored — the only place the decoder's own
             // emission can be measured, since every existing R-R number is taken after the ON CONFLICT key
             // has already absorbed part of it.
             let rrCensus = RrEmissionStats.compute(decoded.rr.map { (ts: $0.ts, rrMs: $0.rrMs) })
             do {
-                counts = try await store.insert(decoded, deviceId: leavingStrap ?? deviceId)
+                var owner = leavingStrap ?? deviceId
+                counts = try await store.insert(decoded, deviceId: owner)
+                // The strap's entry took on its serial number while this was being written: its rows had moved already, and
+                // these would stay behind under an id nobody reads. Written again under the new one before the ack.
+                while owner != leavingStrap ?? deviceId {
+                    owner = leavingStrap ?? deviceId
+                    counts = try await store.insert(decoded, deviceId: owner)
+                }
             } catch {
                 if outlived(token, trim: trim, stored: false) { return }   // not this session's stall
                 // Diag (#601): the decoded rows couldn't be written — this is the "history stalls but live HR

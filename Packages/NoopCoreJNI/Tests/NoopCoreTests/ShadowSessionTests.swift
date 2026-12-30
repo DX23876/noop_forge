@@ -177,6 +177,41 @@ final class ShadowSessionTests: XCTestCase {
         XCTAssertTrue(oldGravity.isEmpty)
     }
 
+    /// Another strap becomes the active one in the middle of a chunk: the chunk stays with the strap that sent it and is not
+    /// reported banked, so that strap sends it again. Its next session is the new strap's.
+    func testAChunkOfTheStrapThatIsLeftStaysItsOwn() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("shadow-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer {
+            ShadowSession.stop()
+            ShadowSession.setDevices(activeDeviceId: "", registeredWhoopIds: [])
+            try? FileManager.default.removeItem(at: dir)
+        }
+        XCTAssertEqual(ShadowSession.start(path: dir.appendingPathComponent("core.sqlite").path, deviceId: "whoop-a"), 0)
+        let store = try XCTUnwrap(ShadowSession.storeAndPath?.store)
+        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
+        for id in ["whoop-a", "whoop-b"] {
+            try registry.add(PairedDevice(id: id, brand: "WHOOP", model: "4.0", sourceKind: .liveBLE,
+                                          capabilities: [.hr], status: .paired, addedAt: 1, lastSeenAt: 1))
+        }
+        ShadowSession.send(.family(whoop5: false))
+        ShadowSession.send(.offloadBegin(continuedAfterRows: false))
+        for record in records { ShadowSession.send(.offload(record)) }
+        ShadowSession.setDevices(activeDeviceId: "whoop-b", registeredWhoopIds: ["whoop-a", "whoop-b"])
+        let endFrame = historyEnd(trim: 81_207)
+        ShadowSession.send(.offload(endFrame))
+        let completed: Bool = await withCheckedContinuation { continuation in
+            DispatchQueue.global().async { continuation.resume(returning: ShadowSession.awaitQueuedEvents()) }
+        }
+        XCTAssertTrue(completed)
+        let left = try await store.gravitySamples(deviceId: "whoop-a", from: 0, to: Int.max, limit: 10)
+        let active = try await store.gravitySamples(deviceId: "whoop-b", from: 0, to: Int.max, limit: 10)
+        XCTAssertFalse(left.isEmpty)
+        XCTAssertTrue(active.isEmpty)
+        let endData = await MainActor.run { Backfiller.endData(from: endFrame, family: .whoop4) }
+        XCTAssertFalse(ShadowSession.awaitBanked(endData: try XCTUnwrap(endData), timeout: 0.1))
+    }
+
     /// The 2026-11-05 field log: a daily pass ahead of a history chunk held the chunk past the Kotlin ack's wait, in
     /// every offload of the day. The chunk must bank while a pass is still running.
     func testAHistoryChunkIsBankedWhileADailyPassRuns() async throws {
