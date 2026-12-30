@@ -541,6 +541,13 @@ final class PeriodGoalStore: ObservableObject {
         case limitReached
         /// The same metric is already tracked over the same period (`existingId`).
         case duplicate(existingId: UUID)
+
+        var words: String {
+            switch self {
+            case .limitReached: return String(localized: "You have reached your limit of \(GoalPrefs.periodLimit) weekly and monthly goals.")
+            case .duplicate: return String(localized: "Already a goal")
+            }
+        }
     }
 
     /// Why a goal like `draft` can't be added, or nil. Two goals may share a metric only over different

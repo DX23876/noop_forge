@@ -913,8 +913,9 @@ struct StartPackSheet: View {
                                              set: { if $0 { chosen.insert(goal.id) } else { chosen.remove(goal.id) } })) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(GoalFormat.title(goal))
-                                if store.canAdd(goal) != nil {
-                                    Text("Already a goal").font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                                if let refused = store.canAdd(goal) {
+                                    Text(verbatim: refused.words).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                         }
@@ -944,7 +945,7 @@ struct StartPackSheet: View {
         let today = Repository.localDayKey(Date())
         for goal in pack.goals where chosen.contains(goal.id) {
             if store.canAdd(goal) == .limitReached {
-                message = String(localized: "You have reached your limit of \(GoalPrefs.periodLimit) weekly and monthly goals.")
+                message = PeriodGoalStore.AddError.limitReached.words
                 break
             }
             if store.canAdd(goal) == nil { store.commit(goal, today: today) }

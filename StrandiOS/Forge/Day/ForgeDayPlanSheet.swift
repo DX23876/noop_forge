@@ -30,6 +30,7 @@ struct ForgeDayPlanSheet: View {
 
     @EnvironmentObject private var repo: Repository
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
     @State private var title = ""
     @State private var at = Date()
     @State private var duration: Int?
@@ -109,7 +110,8 @@ struct ForgeDayPlanSheet: View {
         }
         .presentationDetents([.large])
         .task { await fill() }
-        .task(id: remind) { silent = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied }
+        // Read again after a visit to the settings.
+        .task(id: [remind ?? -1, scenePhase == .active ? 1 : 0]) { silent = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied }
     }
 
     private var days: some View {
