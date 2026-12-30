@@ -51,6 +51,11 @@
   ],
   "id" : "noop-native:00000000-0000-4000-8000-000000000001",
   "kind" : "strength",
+  "muscles" : {
+    "forearms" : 1,
+    "quadriceps" : 1
+  },
+  "pulseSource" : "none",
   "source" : "noop_native",
   "startTs" : 1793016000,
   "summary" : {
