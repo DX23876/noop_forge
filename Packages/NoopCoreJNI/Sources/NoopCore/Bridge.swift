@@ -130,6 +130,8 @@ public enum Bridge {
             if let wrote = try? await DemoDataset.seedIfEmpty(store: reader.store) {
                 box.value = wrote ? Int32(DemoDataset.days) : 0
             }
+            // The pulse goes on to this start of the app; the account itself is written only once.
+            _ = try? await DemoPulseSeed.catchUp(store: reader.store, deviceId: DemoDataset.deviceId, now: Date())
             // Four weeks of meals for the Food page, as the Apple demo has (`AppleDemoSeeder`).
             await FoodDemoSeed.seedIfEmpty(store: reader.store, days: 28)
             // Four months of journal answers that lean on those mornings, so "What went together" has something

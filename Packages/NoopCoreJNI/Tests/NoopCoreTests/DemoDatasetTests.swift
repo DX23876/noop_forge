@@ -3,6 +3,7 @@ import XCTest
 import StrandAnalytics
 @testable import StrandCore
 import StrandTraining
+import WhoopProtocol
 import WhoopStore
 
 /// The demo account both phones seed (`DemoDataset`). What is tested is what a comparison depends on:
@@ -359,6 +360,35 @@ final class DemoDatasetTests: XCTestCase {
         XCTAssertGreaterThan(buckets.count, 60)
         let low = try XCTUnwrap(buckets.map(\.bpm).min())
         XCTAssertEqual(low, Double(night.restingHr ?? 0), accuracy: 4, "the chart's low is the night's resting pulse")
+    }
+
+    /// The account is written once. Opened hours later it had no pulse since then and Forgecore showed nothing.
+    @MainActor
+    func testOpenedLaterThePulseGoesOnAndForgecoreHasAReading() async throws {
+        let store = try await WhoopStore.inMemory()
+        let night = try XCTUnwrap(DemoDataset.build(today: day).sleeps.max { $0.endTs < $1.endTs })
+        let seeded = Date(timeIntervalSince1970: Double(night.endTs + 600))
+        _ = try await DemoDataset.seedIfEmpty(store: store, today: seeded)
+        let later = seeded.addingTimeInterval(8 * 3_600)
+        let reader = StoreReader(store: store, activeDeviceId: DemoDataset.deviceId, registeredWhoopIds: [])
+        let args: [String: Any] = ["now": Int(later.timeIntervalSince1970), "maxHR": 190.0, "age": 34.0, "sex": "male"]
+        let before = await CoreEnergyBattery.read(args, reader: reader)
+        XCTAssertTrue(before.contains("\"missing\":\"readings\""), before)
+        let wrote = try await DemoPulseSeed.catchUp(store: store, deviceId: DemoDataset.deviceId, now: later)
+        XCTAssertGreaterThan(wrote, 400)
+        let after = await CoreEnergyBattery.read(args, reader: reader)
+        XCTAssertTrue(after.contains("\"portions\""), after)
+        let again = try await DemoPulseSeed.catchUp(store: store, deviceId: DemoDataset.deviceId, now: later)
+        XCTAssertEqual(again, 0, "nothing twice")
+    }
+
+    /// A real account has readings but no demo days, and gets nothing.
+    func testARealAccountGetsNoDemoPulse() async throws {
+        let store = try await WhoopStore.inMemory()
+        let ts = Int(day.timeIntervalSince1970)
+        _ = try await store.insert(Streams(hr: [HRSample(ts: ts, bpm: 60)]), deviceId: DemoDataset.deviceId)
+        let wrote = try await DemoPulseSeed.catchUp(store: store, deviceId: DemoDataset.deviceId, now: day.addingTimeInterval(7_200))
+        XCTAssertEqual(wrote, 0)
     }
 
     /// The seeded pulse feeds charts only: the pass that runs when the demo opens leaves what the pages read as it was

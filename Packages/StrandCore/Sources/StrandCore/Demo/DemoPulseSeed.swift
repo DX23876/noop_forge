@@ -22,8 +22,12 @@ public enum DemoPulseSeed {
     public static func samples(sleeps: [CachedSleepSession], sessions: [Session], now: Int) -> [HRSample] {
         let recent = sleeps.filter { $0.endTs <= now }.sorted { $0.endTs < $1.endTs }.suffix(nights)
         guard let first = recent.first else { return [] }
-        let sessions = sessions.filter { $0.end > first.startTs && $0.end <= now }
-        return stride(from: first.startTs / 60 * 60, through: now, by: 60).map { ts in
+        return samples(from: first.startTs, sleeps: Array(recent), sessions: sessions.filter { $0.end > first.startTs && $0.end <= now },
+                       now: now)
+    }
+
+    private static func samples(from: Int, sleeps recent: [CachedSleepSession], sessions: [Session], now: Int) -> [HRSample] {
+        stride(from: from / 60 * 60, through: now, by: 60).map { ts in
             // Two slow waves and a little noise from the minute itself, so the same account comes out every time.
             let minute = Double(ts / 60)
             let wave = 3 * sin(minute / 23) + 2 * sin(minute / 7.3)
@@ -55,8 +59,32 @@ public enum DemoPulseSeed {
         let hr = samples(sleeps: sleeps, sessions: sessions, now: Int(now.timeIntervalSince1970))
         guard !hr.isEmpty else { return }
         _ = try await store.insert(Streams(hr: hr), deviceId: deviceId)
-        // From the first day to two days past the last: a day's pass reads back over the 30 hours before it.
         guard let first = hr.first?.ts else { return }
+        try own(store: store, from: first, now: now)
+    }
+
+    /// The minutes since the account was written, up to now. It is written once, so an app opened again hours later had
+    /// no pulse for them and Forgecore said the strap had measured too little. Calm minutes only: no session is invented.
+    /// Does nothing in a store without the demo's own day owner, so it can never add a reading to a real account.
+    @discardableResult
+    public static func catchUp(store: WhoopStore, deviceId: String, now: Date) async throws -> Int {
+        let end = Int(now.timeIntervalSince1970)
+        guard let last = try await store.latestHRSampleTs(deviceId: deviceId), last + 60 <= end,
+              try DeviceRegistryStore(dbQueue: store.registryWriter)
+                  .dayOwner(StoreReader.localDayKey(Date(timeIntervalSince1970: Double(last))))?.deviceId == dayOwner
+        else { return 0 }
+        // Three days at most, as the first writing has.
+        let from = max(last + 60, end - nights * 86_400)
+        let nightsStored = try await store.sleepSessions(deviceId: deviceId, from: from - 86_400, to: end, limit: 10)
+        let hr = samples(from: from, sleeps: nightsStored.filter { $0.endTs <= end }, sessions: [], now: end)
+        guard !hr.isEmpty else { return 0 }
+        _ = try await store.insert(Streams(hr: hr), deviceId: deviceId)
+        try own(store: store, from: from, now: now)
+        return hr.count
+    }
+
+    /// From the first day to two days past the last: a day's pass reads back over the 30 hours before it.
+    private static func own(store: WhoopStore, from first: Int, now: Date) throws {
         let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
         for ts in stride(from: first, through: Int(now.timeIntervalSince1970) + 2 * 86_400, by: 43_200) {
             try registry.setDayOwner(day: StoreReader.localDayKey(Date(timeIntervalSince1970: Double(ts))),
