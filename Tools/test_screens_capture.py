@@ -125,7 +125,7 @@ class FakeCapture(capture_android.Capture):
     def __init__(self, dumps: list[str], **overrides):
         args = argparse.Namespace(serial=None, adb="adb", verbose=False, package=PKG, activity="", max_viewports=10,
                                   start_wait=0, settle=0, swipe_ms=1, pseudo_method="app", load_wait=0, retry_wait=0,
-                                  warm_up=0)
+                                  warm_up=0, quick=False)
         for k, v in overrides.items():
             setattr(args, k, v)
         super().__init__(args, {"defaults": {}})
@@ -198,6 +198,33 @@ class ScrollLoop(unittest.TestCase):
         self.assertEqual(rec["status"], "error")
         self.assertIn("viewport 1", rec["error"])
         self.assertEqual(files, ["light-01.png"])
+
+
+class QuickPhotos(unittest.TestCase):
+    """`--quick`: one look at the view hierarchy, then photos until one repeats."""
+
+    def run_quick(self, pictures, first, page=PAGE, **overrides):
+        cap = FakeCapture([first], quick=True, **overrides)
+        cap.screenshot = lambda path: path.write_bytes(pictures.pop(0))
+        real, capture_android.picture_of = capture_android.picture_of, lambda path: path.read_bytes()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                rec = cap.capture_page(page, Path(tmp), "light", True)
+                return cap, rec, sorted(p.name for p in Path(tmp).iterdir())
+        finally:
+            capture_android.picture_of = real
+
+    def test_a_repeated_photo_ends_the_page_and_is_not_kept(self):
+        cap, rec, files = self.run_quick([b"a", b"b", b"b"], page_dump(ROWS, 0))
+        self.assertEqual((rec["status"], rec["end"], files), ("ok", "stable", ["light-01.png", "light-02.png"]))
+        self.assertEqual(sum(1 for c in cap.calls if c[0] == "dump"), 1)
+        self.assertTrue(rec["viewports"][0]["texts"])
+
+    def test_the_cap_and_a_page_that_does_not_scroll(self):
+        _, rec, files = self.run_quick([b"a", b"b", b"c"], page_dump(ROWS, 0), max_viewports=2)
+        self.assertEqual((rec["end"], len(files)), ("cap", 2))
+        _, rec, files = self.run_quick([b"a"], dump(node(text="Only", bounds=(0, 100, 500, 200))))
+        self.assertEqual((rec["end"], len(files)), ("no-scroll", 1))
 
 
 def anr_dump() -> str:

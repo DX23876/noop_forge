@@ -16,11 +16,15 @@ Needs one running emulator or device (adb devices) with the demo debug APK insta
 
 Screenshots are taken for the languages in --shots (default: en de ru pl zh, the visual review's set); the
 other languages are captured as text only, which is what the scan needs and is about twice as fast.
+
+To compare the pages a change touched, in photos alone, use `--quick --pages changed:<ref> --langs en`: the app keeps
+running and only its page is opened anew, and the photos themselves say where a page ends.
 """
 from __future__ import annotations
 
 import argparse
 import datetime as _dt
+import hashlib
 import subprocess
 import sys
 import time
@@ -35,6 +39,8 @@ from . import android_prefs, languages, layout, looks, registry, routes, uidump 
 DEFAULT_SHOTS = "en de ru pl zh en-XA"
 # The line the app logs once the pass of its start is stored (`CoreAnalysisMaintenance.catchUp`).
 LAUNCH_PASS = "launch pass finished"
+# Seconds a page gets in a running app before the first look; a page still loading is waited for as ever.
+QUICK_START_WAIT = 1.0
 PERMISSIONS = ["BLUETOOTH_SCAN", "BLUETOOTH_CONNECT", "ACCESS_FINE_LOCATION", "POST_NOTIFICATIONS"]
 
 
@@ -152,9 +158,11 @@ class Capture:
             self.prepare()
             self.set_language(self.language)
         self.adb.run("logcat", "-c")
-        self.adb.shell("am", "start", "-S", "-W", "-n", f"{self.package}/{self.activity}", *registry.android_extras(page),
+        # Quick: NEW_TASK | CLEAR_TASK in place of a stopped app. The page is built from nothing, the core stays open.
+        fresh = ("-f", "0x10008000") if self.args.quick else ("-S",)
+        self.adb.shell("am", "start", *fresh, "-W", "-n", f"{self.package}/{self.activity}", *registry.android_extras(page),
                        *self.look.android_extras(), timeout=90)
-        time.sleep(self.args.start_wait)
+        time.sleep(QUICK_START_WAIT if self.args.quick else self.args.start_wait)
 
     def warm_up(self) -> bool:
         """One start whose first pass is waited for, before the first photo. The app scores the days its data moved for
@@ -262,6 +270,9 @@ class Capture:
                 # This viewport repeats the last one: the end was already captured.
                 record["end"] = reason
                 break
+            if self.args.quick:
+                self.photo_pages(record, out_dir, appearance, texts, container, cap)
+                break
             viewport = {"index": index, "png": None, "texts": texts}
             if shots:
                 viewport["png"] = layout.viewport_png(appearance, index)
@@ -277,6 +288,38 @@ class Capture:
         if not record["viewports"]:
             record["status"] = "error" if record["status"] == "ok" else record["status"]
         return record
+
+
+    def photo_pages(self, record: dict, out_dir: Path, appearance: str, texts: list[dict], container, cap: int) -> None:
+        """The rest of a page in photos alone. Reading the view hierarchy after every swipe was the slow half; here a
+        photo that repeats the one before it is the end of the page. Only the first viewport carries texts."""
+        previous = None
+        for index in range(1, cap + 1):
+            png = layout.viewport_png(appearance, index)
+            self.screenshot(out_dir / png)
+            seen = picture_of(out_dir / png)
+            if seen == previous:
+                (out_dir / png).unlink()
+                record["end"] = "stable"
+                return
+            record["viewports"].append({"index": index, "png": png, "texts": texts if index == 1 else []})
+            if container is None:
+                record["end"] = "no-scroll"
+                return
+            previous = seen
+            if index < cap:
+                self.swipe(*uidump.swipe_for(container))
+        record["end"] = "cap"
+
+
+def picture_of(path: Path) -> str:
+    """What a photo shows below the status bar, whose clock would make two photos of one page differ."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    with Image.open(path) as image:
+        return hashlib.sha256(image.convert("RGB").crop((0, image.height // 20, image.width, image.height)).tobytes()).hexdigest()
 
 
 def plan(args: argparse.Namespace, reg: dict) -> tuple[list[dict], dict[str, str]]:
@@ -300,6 +343,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--appearance", choices=("light", "dark", "both"), default="light")
     ap.add_argument("--shots", default=DEFAULT_SHOTS, help="languages that get screenshots: tags, 'all' or 'none'")
     ap.add_argument("--max-viewports", type=int, default=10)
+    ap.add_argument("--quick", action="store_true",
+                    help="photos to look at, in one running app: no cold start per page, texts of the first viewport only")
     ap.add_argument("--start-wait", type=float, default=5.0, help="seconds after a cold start before the first dump")
     ap.add_argument("--warm-up", type=float, default=180.0,
                     help="seconds the first start of a run may take to finish its scoring pass (0: do not wait)")
