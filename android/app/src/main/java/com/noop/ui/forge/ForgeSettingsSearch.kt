@@ -113,6 +113,8 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         listOf("reduce motion", "animation", "motion effect", "coach animation", "tilt", "lean", "rings lean")),
     SettingsSearchEntry(ForgeSettingsPage.Appearance, R.string.fsp6_ss_motion,
         listOf("haptics", "haptic feedback", "vibrate", "buzz", "touch", "feel", "tick", "phone vibration", "tap"), key = "Vibration"),
+    SettingsSearchEntry(ForgeSettingsPage.Appearance, R.string.fsp6_ss_style,
+        listOf("figure", "Svea", "Grist", "Marv", "character", "companion", "mascot", "avatar", "person", "turn off the figure", "extras"), key = "The figure"),
     SettingsSearchEntry(ForgeSettingsPage.Calculations, R.string.forge_settings_calculations,
         listOf("day start", "day cycle", "midnight", "HRV window", "deep sleep", "wake check", "nap check", "nap detection",
                "scoring")),

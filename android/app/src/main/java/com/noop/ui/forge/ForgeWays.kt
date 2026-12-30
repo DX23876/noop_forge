@@ -125,7 +125,7 @@ internal fun Ways(onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
     val mine = own
     ForgePlainPage(MoreDest.Ways.pageTitle(), onBack) {
         if (shown?.years?.isEmpty() == true && mine != null && mine.routes.isEmpty() && mine.courses.isEmpty()) {
-            ForgeCard(Modifier.fillMaxWidth()) { ForgeStateLine(ForgeShown.Empty(shown.emptyText.orEmpty())) }
+            ForgeCard(Modifier.fillMaxWidth()) { FigureBesideEmpty { ForgeStateLine(ForgeShown.Empty(shown.emptyText.orEmpty())) } }
         } else {
             if (shown == null || shown.years.isNotEmpty()) ForgeCard(Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {

@@ -333,7 +333,8 @@ struct ForgeTodayView: View {
                     // "All in Today" (package F): everything the tab holds, one tap each, at the foot of the page.
                     // The room for the tab bar's fade (`ForgeTodayEdges`) ends the page here, under the list, not
                     // between the day and the list, where an empty day left a third of a screen blank.
-                    ForgeTodayAllIn().padding(.horizontal, ForgeSpacing.gutterToday).padding(.bottom, 130)
+                    ForgeTodayAllIn().padding(.horizontal, ForgeSpacing.gutterToday)
+                    FigureAtPageEnd().padding(.bottom, 130)
                 }
                 .environment(\.forgeSurfaceOpacity, surfaceOpacity)
                 .background(alignment: .top) { ForgeScrollingMotif() }

@@ -623,6 +623,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 else -> more.push(MoreRoute.Dest(dest))
             }
         }
+        if (ForgeDesign.preview && shown == today) FigureAtPageEnd()
         Spacer(Modifier.height(ForgeMetrics.space2))
     }
     }

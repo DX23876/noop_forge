@@ -4,26 +4,29 @@ import SwiftUI
 import UIKit
 import StrandCore
 
-/// What the figure does now. A new `turn` plays the same thing again (a tap).
+/// What the figure does now. A new `turn` plays again (a tap); a gesture brings its scene from the core.
 struct FigureAct: Equatable {
     enum What: Equatable { case stand, enter, gesture, leave }
     var what: What
     var turn = 0
+    var scene: Figure.Scene?
 }
 
 /// Where the figure stands: its soles on the lower edge, its body in the middle. It walks out over the edges, takes no
-/// touch and says nothing to a screen reader. A video runs only while it moves; then the still picture stands there.
+/// touch and says nothing to a screen reader. Videos carry it in and out where it has them; a gesture is a few pictures with
+/// a small movement (`Figure.Scene`). Then the still picture stands there and nothing runs.
 struct FigureStage: UIViewRepresentable {
     static let height: CGFloat = 164
 
     let person: Figure.Person
     let pose: Figure.Pose
     let outfit: Figure.Outfit?
-    /// The picture it stands in (`Figure.Person.still`).
+    /// The picture it stands in (`Figure.Person.still`, or the end of the last scene).
     let still: String
     let act: FigureAct
-    /// False with Reduce Motion or in Low Power Mode, and for a figure without clips: it only appears and goes.
+    /// False with Reduce Motion, in Low Power Mode and out of sight: it only changes its picture.
     let moves: Bool
+    var tall: CGFloat = FigureStage.height
     let onDone: (FigureAct) -> Void
 
     static func dismantleUIView(_ view: FigureStageView, coordinator: ()) { view.stop() }
@@ -32,6 +35,7 @@ struct FigureStage: UIViewRepresentable {
 
     func updateUIView(_ view: FigureStageView, context: Context) {
         view.onDone = onDone
+        view.tall = tall
         view.show(person, pose, outfit, still, act, moves: moves)
     }
 }
@@ -62,7 +66,14 @@ final class FigureStageView: UIView {
         func end() { player.pause(); layer.removeFromSuperlayer() }
     }
 
+    var tall: CGFloat = FigureStage.height { didSet { if tall != oldValue { layStill() } } }
+
     private let still = UIImageView()
+    /// The scene that runs, and one that waits until the view is on the screen.
+    private var playing: Task<Void, Never>?
+    private var waiting: Figure.Scene?
+    /// The picture it stands in when nothing plays.
+    private var rest: String?
     private var person: Figure.Person?
     private var picture: String?
     private var act: FigureAct?
@@ -101,31 +112,34 @@ final class FigureStageView: UIView {
         if window == nil { finish(animated: false) }
     }
 
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        guard window != nil, let scene = waiting else { return }
+        waiting = nil
+        play(scene)
+    }
+
     func show(_ person: Figure.Person, _ pose: Figure.Pose, _ outfit: Figure.Outfit?, _ picture: String, _ act: FigureAct, moves: Bool) {
         if person != self.person {
             self.person = person
             clips = FigureClips.load(person)
         }
-        if picture != self.picture || still.image == nil {
-            self.picture = picture
-            // One gesture fades into the next.
-            if still.image != nil, still.alpha > 0, window != nil {
-                let fade = CATransition()
-                fade.type = .fade
-                fade.duration = 0.25
-                still.layer.add(fade, forKey: "picture")
-            }
-            still.image = UIImage(named: picture)
-            layStill()
-        }
+        rest = picture
+        if playing == nil { set(picture) } else if !moves { settle() }
         guard act != self.act else { return }
         self.act = act
         switch act.what {
-        case .stand: if now == nil { fade(to: 1, animated: true) }
+        case .stand:
+            settle()
+            if now == nil { fade(to: 1, animated: true) }
         case .enter:
             let way = person.entering(pose, outfit)
             run(way, arrives: true, moves: moves, needs: Array(way.prefix(2)))
-        case .gesture: run([pose.gesture], arrives: false, moves: moves && outfit == nil, needs: [pose.gesture])
+        case .gesture:
+            stop()
+            fade(to: 1, animated: still.alpha == 0)
+            guard moves, let scene = act.scene else { onDone(act); return }
+            if window == nil { waiting = scene } else { play(scene) }
         case .leave:
             let way = person.leaving(pose, outfit)
             run(way, arrives: false, moves: moves, needs: way)
@@ -133,6 +147,8 @@ final class FigureStageView: UIView {
     }
 
     func stop() {
+        settle()
+        waiting = nil
         link?.invalidate()
         link = nil
         now?.end(); upcoming?.end()
@@ -140,7 +156,58 @@ final class FigureStageView: UIView {
         queue = []
     }
 
-    // MARK: Playing
+    // MARK: Gestures
+
+    private func play(_ scene: Figure.Scene) {
+        playing?.cancel()
+        playing = Task { @MainActor [weak self] in
+            for step in scene.steps {
+                guard let self, !Task.isCancelled else { return }
+                self.take(step)
+                try? await Task.sleep(for: .milliseconds(step.ms))
+            }
+            guard !Task.isCancelled, let self else { return }
+            self.settle()
+            if let act = self.act { self.onDone(act) }
+        }
+    }
+
+    private func take(_ step: Figure.Step) {
+        let quick: Double = min(0.3, Double(step.ms) / 1_000 * 0.4)
+        set(step.picture, over: quick)
+        // Up and down with the size of the figure, leaning about its soles.
+        let half: CGFloat = still.bounds.height / 2
+        let up: CGFloat = CGFloat(step.lift) * tall / FigureStage.height
+        let angle: CGFloat = CGFloat(step.lean) * .pi / 180
+        let stance = CGAffineTransform(translationX: 0, y: half - up).rotated(by: angle).translatedBy(x: 0, y: -half)
+        UIView.animate(withDuration: min(0.5, Double(step.ms) / 1_000 * 0.8), delay: 0, options: [.beginFromCurrentState, .curveEaseInOut]) {
+            self.still.transform = stance
+        }
+    }
+
+    /// Upright again in the picture it stays in.
+    private func settle() {
+        playing?.cancel()
+        playing = nil
+        if still.transform != .identity { still.transform = .identity }
+        rest.map { set($0) }
+    }
+
+    private func set(_ picture: String, over seconds: Double = 0.25) {
+        guard picture != self.picture || still.image == nil else { return }
+        self.picture = picture
+        // One picture fades into the next.
+        if still.image != nil, still.alpha > 0, window != nil {
+            let fade = CATransition()
+            fade.type = .fade
+            fade.duration = seconds
+            still.layer.add(fade, forKey: "picture")
+        }
+        still.image = UIImage(named: picture)
+        layStill()
+    }
+
+    // MARK: Walking
 
     private func run(_ names: [String], arrives: Bool, moves: Bool, needs: [String]) {
         stop()
@@ -235,13 +302,14 @@ final class FigureStageView: UIView {
     private func layStill() {
         guard let size = still.image?.size, size.height > 0 else { return }
         // The pictures are three pixels a point for a figure 164 points high, whatever scale the catalogue gives them.
-        let scale = CGFloat(still.image?.cgImage?.height ?? Int(size.height)) / 3 / size.height
+        let pixels = CGFloat(still.image?.cgImage?.height ?? Int(size.height))
+        let scale: CGFloat = pixels / 3 / size.height * tall / FigureStage.height
         let w = size.width * scale, h = size.height * scale
         still.bounds.size = CGSize(width: w, height: h)
         still.center = CGPoint(x: bounds.midX, y: bounds.maxY - h / 2)
     }
 
-    /// Videos stop when the app leaves the screen and do not go on by themselves.
-    @objc private func leftScreen() { if now != nil || upcoming != nil { finish(animated: false) } }
+    /// Everything stops when the app leaves the screen and does not go on by itself.
+    @objc private func leftScreen() { if now != nil || upcoming != nil || playing != nil { finish(animated: false) } }
 }
 #endif

@@ -101,6 +101,89 @@ final class FigureTests: XCTestCase {
             "figure_marv", "figure_marv_action", "figure_marv_calm", "figure_marv_calm2", "figure_marv_proud", "figure_marv_waving", "figure_marv_sleepy", "figure_marv_morning", "figure_marv_morning2", "figure_marv_training", "figure_marv_training2", "figure_marv_after", "figure_marv_after2", "figure_marv_rest", "figure_marv_rest2", "figure_marv_night", "figure_marv_night2"])
     }
 
+    /// The pictures of the gestures, beside those of the poses above.
+    func testEveryGestureHasItsPictures() {
+        let looks = [Figure.Outfit?.none] + Figure.Outfit.allCases
+        let poses = Set(Figure.Person.allCases.flatMap { p in Figure.Pose.allCases.flatMap { pose in looks.flatMap { p.stills(pose, $0) } } })
+        let shown = Set(Figure.Person.allCases.flatMap { p in Figure.Gesture.allCases.flatMap { g in p.scene(g).steps.map(\.picture) } })
+        XCTAssertEqual(shown.subtracting(poses), [
+            "figure_svea_cheer1", "figure_svea_cheer2", "figure_svea_stretch1", "figure_svea_stretch2", "figure_svea_yawn", "figure_svea_run1", "figure_svea_run2", "figure_svea_relax", "figure_svea_fun1", "figure_svea_fun2",
+            "figure_grist_cheer1", "figure_grist_cheer2", "figure_grist_stretch1", "figure_grist_stretch2", "figure_grist_yawn", "figure_grist_run1", "figure_grist_run2", "figure_grist_relax", "figure_grist_fun1", "figure_grist_fun2",
+            "figure_marv_cheer1", "figure_marv_cheer2", "figure_marv_stretch1", "figure_marv_stretch2", "figure_marv_yawn", "figure_marv_run1", "figure_marv_run2", "figure_marv_relax", "figure_marv_fun1", "figure_marv_fun2"])
+        for p in Figure.Person.allCases { for g in Figure.Gesture.allCases {
+            let scene = p.scene(g)
+            XCTAssertTrue(scene.steps.allSatisfy { $0.ms > 0 && (0...8).contains($0.lift) && abs($0.lean) <= 3 }, "\(g)")
+            XCTAssertTrue((500...3_600).contains(scene.steps.map(\.ms).reduce(0, +)), "\(g) is short")
+            XCTAssertEqual(scene.end, scene.steps.last?.picture); XCTAssertEqual(scene.steps.last?.lift, 0, "it lands")
+        } }
+    }
+
+    func testItReactsToTheDay() {
+        func first(_ f: Figure.Facts) -> Figure.Gesture? { Figure.gestures(f).first }
+        XCTAssertEqual(first(facts { $0.newMedal = true; $0.nightDelta = -90 }), .cheer)
+        XCTAssertEqual(first(facts { $0.workout = .longest(previous: 4); $0.justTrained = true }), .cheer)
+        XCTAssertEqual(first(facts { $0.workout = .daysInRow(9); $0.justTrained = true }), .after)
+        XCTAssertEqual(first(facts { $0.nightDelta = -90 }), .yawn)
+        XCTAssertEqual(first(facts { $0.nightDelta = -90; $0.planned = true }), .yawn)
+        XCTAssertNotEqual(first(facts { $0.nightDelta = -30 }), .yawn, "about as usual")
+        XCTAssertEqual(first(facts { $0.planned = true }), .warmUp); XCTAssertEqual(first(facts { $0.stance = .push }), .warmUp)
+        XCTAssertNotEqual(first(facts { $0.planned = true; $0.trained = true }), .warmUp, "done for today")
+        XCTAssertEqual(first(facts { $0.stance = .rest }), .stretch)
+        XCTAssertEqual(first(facts { $0.stance = .rest; $0.planned = true }), .warmUp, "a planned session stands")
+        XCTAssertEqual(first(facts { $0.late = true; $0.planned = true; $0.nightDelta = -90 }), .relax)
+        XCTAssertFalse(Figure.gestures(facts { $0.stance = .push; $0.easing = true }).contains(.warmUp), "nobody is sent out hard on the way back")
+    }
+
+    /// Whatever else is true, nobody ill or on a break sees it cheer, warm up or play the fool.
+    func testWithSomebodyIllItOnlyRests() {
+        for spot in Figure.Spot.allCases { for late in [false, true] {
+            let ill = facts { $0.quiet = true; $0.late = late; $0.newMedal = true; $0.planned = true; $0.justTrained = true; $0.nightDelta = -200; $0.workout = .longest(previous: 4) }
+            XCTAssertTrue(Set(Figure.gestures(ill, at: spot)).isSubset(of: [.restDay, .night, .relax]), "\(spot)")
+        } }
+    }
+
+    func testNeverTheSameTwiceInARow() {
+        let days: [Figure.Facts] = [.init(), facts { $0.quiet = true }, facts { $0.newMedal = true }, facts { $0.back = true }, facts { $0.late = true }, facts { $0.justTrained = true },
+                                    facts { $0.nightDelta = -90 }, facts { $0.nightDelta = -90; $0.planned = true }, facts { $0.planned = true }, facts { $0.stance = .rest }, facts { $0.morning = true }]
+        var last: String?
+        for turn in 0..<14 { for f in days { for spot in Figure.Spot.allCases {
+            let scenes = Figure.scenes(f, at: spot, by: .marv, turn: turn)
+            XCTAssertGreaterThanOrEqual(scenes.count, 2); XCTAssertEqual(Set(scenes.map(\.gesture)).count, scenes.count)
+            XCTAssertEqual(scenes.first?.gesture, Figure.gestures(f, at: spot).first, "the reaction leads every day")
+            let came = Figure.arrival(scenes, last: last)
+            XCTAssertNotNil(came); XCTAssertNotEqual(came?.gesture.rawValue, last); last = came?.gesture.rawValue
+            for _ in 0..<(2 * scenes.count) {
+                let tapped = Figure.next(scenes, last: last)
+                XCTAssertNotEqual(tapped?.gesture.rawValue, last); last = tapped?.gesture.rawValue
+            }
+        } } }
+        let calm = (0..<5).map { Figure.scenes(.init(), by: .svea, turn: $0)[1].gesture }
+        XCTAssertEqual(Set(calm).count, 5, "another order every day")
+        let all = Figure.scenes(.init(), by: .svea, turn: 3)
+        var seen: Set<Figure.Gesture> = [], at: String? = "cheer"
+        for _ in all { let s = Figure.next(all, last: at); s.map { seen.insert($0.gesture) }; at = s?.gesture.rawValue }
+        XCTAssertEqual(seen.count, all.count, "taps go through all of them")
+        let none: [Figure.Scene] = []
+        XCTAssertNil(Figure.arrival(none, last: nil)); XCTAssertNil(Figure.next(none, last: nil))
+    }
+
+    /// Beside a value it never answers the value, and an empty list is no failure.
+    func testABadNightChangesNothingBesideCoreBattery() {
+        for spot in [Figure.Spot.battery, .empty, .medal] {
+            XCTAssertEqual(Figure.gestures(facts { $0.nightDelta = -200; $0.stance = .rest }, at: spot), Figure.gestures(.init(), at: spot))
+        }
+    }
+
+    func testTurnedOffAndOnAgainItIsTheSamePerson() async throws {
+        let store = try await WhoopStore.inMemory()
+        let first = try await Figure.lastPerson(store); XCTAssertEqual(first, .svea)
+        let unasked = try await Figure.person(store); XCTAssertNil(unasked, "without an answer nobody stands there")
+        try await Figure.choose(.marv, store: store)
+        try await Figure.choose(nil, store: store)
+        let off = try await Figure.person(store); XCTAssertNil(off)
+        let back = try await Figure.lastPerson(store); XCTAssertEqual(back, .marv)
+    }
+
     func testItLooksDifferentTomorrowAndTheSameAllDay() {
         let a = Figure.turn(on: day), b = Figure.turn(on: StudioDay.add(day, 1))
         XCTAssertEqual(b, a + 1); XCTAssertEqual(Figure.turn(on: "2025-12-30"), 2)

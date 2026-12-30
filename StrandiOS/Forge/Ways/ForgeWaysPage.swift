@@ -12,7 +12,7 @@ struct ForgeWaysPage: View {
     var body: some View {
         ForgePlainPage(title: AppPages.title(.ways), tab: .training, refresh: load) {
             if model.isEmpty {
-                ForgeStateLine(.empty(WayText.empty.words)).forgeCard(radius: ForgeRadius.card, padding: 16)
+                FigureBesideEmpty { ForgeStateLine(.empty(WayText.empty.words)) }.forgeCard(radius: ForgeRadius.card, padding: 16)
             } else {
                 if model.page?.years.isEmpty != true { WaysMapCard(model: model, retry: again) }
                 OwnRoutesSection(own: model.own, failed: model.ownFailed, retry: again)
