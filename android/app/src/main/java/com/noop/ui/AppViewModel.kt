@@ -2880,6 +2880,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         rescoreHistoryReusingUnchangedDays()
     }
 
+    /** Lab "Estimate Effort between watch readings": the flip rescores the history with unchanged days reused, as on iOS. */
+    fun setWatchEffortFill(enabled: Boolean) {
+        com.noop.core.CoreFeatures.setWatchEffortFill(appContext, enabled)
+        rescoreHistoryReusingUnchangedDays()
+    }
+
     /** Lab "Blood oxygen on a WHOOP 4.0" (#2945): the 4.0's unconfirmed candidate reaches the tile, as on iOS. The
      *  flip rescores the history with unchanged days reused; the value is never written to Health Connect. */
     fun setWhoop4Spo2Candidate(enabled: Boolean) {

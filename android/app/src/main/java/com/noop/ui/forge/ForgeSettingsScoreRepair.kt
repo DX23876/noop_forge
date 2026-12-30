@@ -156,7 +156,14 @@ internal fun ScoreRepairSection(viewModel: AppViewModel) {
  *  so an ordinary sync never flashes it. Reads only while the page is in front. */
 @Composable
 internal fun HistoryProgress() {
-    rememberRescoreProgress()?.let { current -> ForgeCard(Modifier.fillMaxWidth()) { ProgressLines(current) } }
+    rememberRescoreProgress()?.let { current ->
+        ForgeCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                Text(StudioText.t("Updating calculations…"), style = Forge.type.headline, color = Forge.colors.text)
+                ProgressLines(current)
+            }
+        }
+    }
 }
 
 /** Whether an update is scoring the stored days again right now (iOS `ForgeVitalsReadout.isRecalculating`). */

@@ -315,6 +315,15 @@ internal fun LabSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> U
         "Your energy for today as a battery from 0 to 100, worked out from your sleep, recovery, pulse and stress. It is an estimate and counts in no score. It stands under the rings on Today.")) {
         ToggleRow(FORGECORE_NAME, null, ForgeExtras.isOn(context, ForgeExtras.FORGECORE)) { ForgeExtras.set(context, ForgeExtras.FORGECORE, it) }
     }
+    // Lab "Estimate Effort between watch readings", as on iOS, for a wearable read from Health Connect. The core fills
+    // the gaps from the movement it stored; the flip rescores the history with unchanged days reused.
+    var watchEffortFill by remember { mutableStateOf(com.noop.core.CoreFeatures.watchEffortFill(context)) }
+    SettingsCard(title = null, blurb = StudioText.t("A watch measures your pulse every few minutes, mostly while your wrist is still, so short climbs and walks can fall between two readings. Forge estimates those minutes from the watch's movement. Effort then counts them as estimated. Never feeds Charge or the illness check.")) {
+        ToggleRow(StudioText.t("Estimate Effort between watch readings"), null, watchEffortFill) {
+            watchEffortFill = it
+            viewModel.setWatchEffortFill(it)
+        }
+    }
     // Self-hosted push, from Data and backup (decision 13): a default-off export to a server the wearer owns.
     SettingsCard(title = null, blurb = null) {
         TileLinkRow(Icons.Rounded.Upload, MenuTopic.water.color(), stringResource(R.string.nav_self_hosted_push),

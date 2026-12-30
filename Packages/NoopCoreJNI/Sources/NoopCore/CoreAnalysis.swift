@@ -186,6 +186,8 @@ public enum CoreAnalysis {
         if let v = bool("spo2CandidateDisplay") { settings.spo2CandidateDisplay = v }
         if let v = bool("whoop4Spo2Candidate") { settings.whoop4Spo2Candidate = v }
         if let v = bool("effortStrengthBonus") { settings.effortStrengthBonus = v }
+        // Process-wide, as Apple's Lab switch sets it: the pass and the day so far read the same flag.
+        if let v = bool("watchEffortFill") { SparseHeartRateFill.setEnabled(v) }
         if let v = bool("historyRescore") { settings.historyRescore = v }
         if let v = bool("afterOffload") { settings.afterOffload = v }
         if let v = o["editedWorkouts"] as? [String] { settings.editedWorkoutSpans = v }
