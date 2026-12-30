@@ -275,31 +275,9 @@ class WhoopConnectionService : Service() {
         }
     }
 
-    /**
-     * Watches the OS Bluetooth radio so turning it off immediately tears down NOOP's orphaned GATT
-     * link (#314). Without this there is no ACTION_STATE_CHANGED listener at all, so the radio going off
-     * never reaches [WhoopBleClient] — the link stays "connected", the UI keeps showing live HR/buzz/sync
-     * that isn't real, and the next write crashes on a dead binder (iOS/macOS are immune because
-     * CoreBluetooth's send() is state-guarded). Registered while the FGS is alive (it is the long-lived
-     * owner of the connection) and unregistered in [onDestroy]. STATE_TURNING_OFF/OFF → teardown +
-     * connected=false; STATE_ON → resume the connection.
-     */
-    private val bluetoothStateReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action != BluetoothAdapter.ACTION_STATE_CHANGED) return
-            when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)) {
-                // Catch TURNING_OFF (the earliest signal) AND OFF — by TURNING_OFF the binder is already
-                // on its way down, so tearing down here pre-empts the crash window.
-                BluetoothAdapter.STATE_TURNING_OFF, BluetoothAdapter.STATE_OFF -> ble.onBluetoothRadioOff()
-                BluetoothAdapter.STATE_ON -> ble.onBluetoothRadioOn()
-            }
-        }
-    }
-
-    /** True once [bluetoothStateReceiver] and [bondStateReceiver] are registered, so repeat
-     *  onStartCommands don't double-register (which would later throw on a single unregister). Both
-     *  register together and unregister together, so one flag covers the pair. */
-    private var bluetoothReceiverRegistered = false
+    /** True once [bondStateReceiver] and the phone's unlocks are registered, so repeat onStartCommands don't
+     *  double-register (which would later throw on a single unregister). */
+    private var receiversRegistered = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -382,18 +360,10 @@ class WhoopConnectionService : Service() {
     private fun watchConnection() {
         // The double tap works with the app closed: this service is then what is left of it.
         com.noop.ui.StrapTapRouter.attach(application as NoopApplication)
-        // Listen for the OS Bluetooth radio toggling so turning it off tears the link down at once (#314).
-        // Guarded so repeat onStartCommands (every connect / OS restart) don't stack registrations.
-        if (!bluetoothReceiverRegistered) {
+        // Bluetooth going off and on is heard by the client itself, which outlives this service. Guarded so repeat onStartCommands (every connect / OS restart) don't stack registrations.
+        if (!receiversRegistered) {
             runCatching {
-                ContextCompat.registerReceiver(
-                    this,
-                    bluetoothStateReceiver,
-                    IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED),
-                    ContextCompat.RECEIVER_NOT_EXPORTED,
-                )
-
-                // #1635: same lifecycle and the same registration form as the radio receiver above - the FGS
+                // #1635: same lifecycle and the same registration form as the client's radio receiver - the FGS
                 // owns the connection, so the pairing flow is only interesting while it is alive, and both are
                 // torn down together in onDestroy.
                 ContextCompat.registerReceiver(
@@ -405,7 +375,7 @@ class WhoopConnectionService : Service() {
 
                 // Phone unlocks and screen-offs, read by the sleep detector as wake. Same lifecycle as above.
                 com.noop.core.CorePhoneUse.register(this)
-            }.onSuccess { bluetoothReceiverRegistered = true }
+            }.onSuccess { receiversRegistered = true }
         }
 
         // Keep the ongoing notification in step with the live connection state AND today's recovery
@@ -985,13 +955,12 @@ class WhoopConnectionService : Service() {
     }
 
     override fun onDestroy() {
-        if (bluetoothReceiverRegistered) {
+        if (receiversRegistered) {
             // unregisterReceiver throws if it was never registered; the flag guards that, and runCatching
             // covers the rare case the OS already reclaimed it.
-            runCatching { unregisterReceiver(bluetoothStateReceiver) }
             runCatching { unregisterReceiver(bondStateReceiver) }
             runCatching { unregisterReceiver(com.noop.core.CorePhoneUse.receiver) }
-            bluetoothReceiverRegistered = false
+            receiversRegistered = false
         }
         scope.cancel()
         // The stress check-in holds its state in memory between writes; keep what is outstanding.

@@ -4472,12 +4472,36 @@ class WhoopBleClient(
         }
     }
 
+    /** Whether the radio is off now, and whether a link was up or being looked for when it went. Main looper only. */
+    private var radioOff = false
+    private var resumesAfterRadio = false
+
+    /** Registered for the process: this client outlives every page and the background service, and without the service
+     *  nobody else hears the radio, so a link stayed shown and nothing came back with it. */
+    private val radioReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(receiver: Context?, intent: android.content.Intent?) {
+            when (intent?.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)) {
+                // Turning off is the earliest signal; by then the binder is already on its way down.
+                BluetoothAdapter.STATE_TURNING_OFF, BluetoothAdapter.STATE_OFF -> onBluetoothRadioOff()
+                BluetoothAdapter.STATE_ON -> onBluetoothRadioOn()
+            }
+        }
+    }
+
+    init {
+        runCatching {
+            androidx.core.content.ContextCompat.registerReceiver(context.applicationContext, radioReceiver,
+                android.content.IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED),
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        }
+    }
+
     /**
      * The OS Bluetooth radio was turned OFF (or is turning off). #314: turning Bluetooth off does NOT
      * deliver onConnectionStateChange(DISCONNECTED) for our GATT, so the orphaned link lingered —
      * gatt/cmdCharacteristic stayed non-null, state.connected stayed true, and the UI kept showing live
      * HR/buzz/sync that wasn't real (and the next write crashed on a dead binder). Called from
-     * [WhoopConnectionService]'s ACTION_STATE_CHANGED receiver. Runs the FULL teardown synchronously on
+     * [radioReceiver]. Runs the FULL teardown synchronously on
      * the main looper so the UI flips to disconnected immediately. Idempotent — a no-op if already down.
      *
      * NOTE: the auto-reconnect that [teardownAfterGattFailure] suppresses (it sets intentionalDisconnect)
@@ -4486,6 +4510,8 @@ class WhoopBleClient(
      */
     fun onBluetoothRadioOff() {
         handler.post {
+            // Said twice (turning off, then off): the first one still knows whether a link was wanted.
+            if (!radioOff) { radioOff = true; resumesAfterRadio = !intentionalDisconnect && (gatt != null || _state.value.connected || scanning) }
             if (gatt == null && !_state.value.connected) {
                 log("Bluetooth radio off — already disconnected")
                 return@post
@@ -4508,7 +4534,13 @@ class WhoopBleClient(
      */
     fun onBluetoothRadioOn() {
         handler.post {
+            radioOff = false
             if (gatt != null || _state.value.connected) return@post   // already (re)connected
+            // Without the background service only a link that Bluetooth itself ended comes back: one the wearer
+            // ended stays ended, and an app that was never asked to connect does not start by itself.
+            if (!resumesAfterRadio && !com.noop.ui.NoopPrefs.backgroundConnection(context)) return@post
+            if (com.noop.ui.NoopPrefs.disconnectedByWearer(context)) return@post
+            resumesAfterRadio = false
             // #1030 (ryanbr): this radio-on reconnect supersedes any pending backoff timer (both branches below (re)connect).
             cancelPendingReconnect()
             val dev = lastDevice

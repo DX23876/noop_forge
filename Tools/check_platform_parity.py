@@ -156,7 +156,7 @@ def check_commit_msg(msg_file: str, screen_map: dict) -> int:
     if missing:
         print(failure_text(missing, screen_map, "this commit"), file=sys.stderr)
         return 1
-    new = [f for f in git("diff", "--cached", "--name-only", "--diff-filter=A").splitlines() if f]
+    new = [f for f in git("diff", "--cached", "--name-only", "--no-renames", "--diff-filter=A").splitlines() if f]
     homeless = unmapped_ios(screen_map, new)
     if homeless:
         print(homeless_text(homeless), file=sys.stderr)

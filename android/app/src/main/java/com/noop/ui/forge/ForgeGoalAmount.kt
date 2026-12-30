@@ -113,7 +113,9 @@ internal fun GoalAmountCard(value: Double, unitLine: String, amount: CoreGoals.A
 
 /** A typed number with comma or point; null while it is none (`GoalFormat.typed`). */
 internal fun typedAmount(text: String, decimals: Boolean): Double? {
-    val latin = text.trim().map { if (it.isDigit()) Character.digit(it, 10).digitToChar() else it }.joinToString("")
+    var latin = text.trim().map { if (it.isDigit()) Character.digit(it, 10).digitToChar() else it }.joinToString("")
+    // "1,500" or "1.500" is fifteen hundred where only whole numbers are asked for.
+    if (!decimals && Regex("^[0-9]{1,3}([.,'’\\s][0-9]{3})+$").matches(latin)) latin = latin.filter { it in '0'..'9' }
     val value = latin.replace(',', '.').replace('٫', '.').toDoubleOrNull()?.takeIf { it.isFinite() && it > 0 } ?: return null
     return if (decimals) Math.round(value * 10) / 10.0 else Math.round(value).toDouble()
 }
