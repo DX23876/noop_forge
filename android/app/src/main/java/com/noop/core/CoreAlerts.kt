@@ -5,28 +5,23 @@ import org.json.JSONObject
 
 /**
  * Fork (DX23876), Android Settings parity: the decisions behind the alert settings, from the shared core
- * (`CoreAlerts` in NoopCore). The Training Load alert's once-per-high-phase rule (`TrainingLoadAlert`) and the
+ * (`CoreAlerts` in NoopCore). The Training Load alert's once-per-hard-stretch rule (`TrainingLoadAlert`) and the
  * heart-rate ceiling's buzz rule (`HRCeilingAlertEngine`) are the ones the Apple Notifications and Strap Actions pages
  * run. Blocking; call off the main thread.
  */
 object CoreAlerts {
-    /** One lane's answer: whether to post now and the episode state to keep for the next read. */
-    data class LaneDecision(val kind: String, val notify: Boolean, val episodeOpen: Boolean)
+    /** Whether to post now and the episode state to keep for the next read. */
+    data class LoadDecision(val notify: Boolean, val episodeOpen: Boolean)
 
-    /** A lane as the Training Load read states it: its kind ("strength", "cardio"), its band and the stored episode. */
-    data class LaneInput(val kind: String, val band: String?, val episodeOpen: Boolean)
-
-    fun trainingLoad(enabled: Boolean, lanes: List<LaneInput>): List<LaneDecision>? {
+    /** [tooMuch]: `scale.holdsBack` of the guidance. */
+    fun trainingLoad(enabled: Boolean, tooMuch: Boolean, episodeOpen: Boolean): LoadDecision? {
         if (!SwiftCore.available) return null
-        val args = JSONObject().put("enabled", enabled).put("lanes", JSONArray(lanes.map {
-            JSONObject().put("kind", it.kind).put("episodeOpen", it.episodeOpen).apply { if (it.band != null) put("band", it.band) }
-        }))
-        val answer = runCatching { JSONObject(SwiftCore.call("alerts.trainingLoad", args.toString()) ?: return null) }.getOrNull() ?: return null
-        val rows = answer.optJSONArray("lanes") ?: return null
-        return (0 until rows.length()).map {
-            val r = rows.getJSONObject(it)
-            LaneDecision(r.optString("kind"), r.optBoolean("notify"), r.optBoolean("episodeOpen"))
-        }
+        val args = JSONObject().put("enabled", enabled).put("tooMuch", tooMuch).put("episodeOpen", episodeOpen)
+        return runCatching {
+            JSONObject(SwiftCore.call("alerts.trainingLoad", args.toString()) ?: return null).let {
+                LoadDecision(it.getBoolean("notify"), it.getBoolean("episodeOpen"))
+            }
+        }.getOrNull()
     }
 
     /** The ceiling engine's memory between two samples, kept by the caller as the core hands it back. */

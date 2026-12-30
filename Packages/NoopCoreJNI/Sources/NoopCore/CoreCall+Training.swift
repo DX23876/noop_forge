@@ -266,6 +266,8 @@ extension CoreCall {
             return CoreRead.json(await StudioWeekSessions.titles(store: store, from: string("from"), to: string("to")))
         case "training.guidance":
             return CoreRead.json(await CoreTrainingGuidance.read(args, store: store, reader: reader))
+        case "training.loadBook":
+            return await CoreLoadScale.change(args, store: store, today: StoreReader.localDayKey(Date()))
         case "training.adviceOfDay":
             return CoreRead.json(await CoreTrainingGuidance.adviceOfDay())
         case "training.goalReadings":

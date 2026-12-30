@@ -66,15 +66,15 @@ enum TrainingGuidanceText {
             // An observation, not a diagnosis (Forge round 2026-12-17, item 10): what moved and what it often goes with.
             return String(localized: "Your night values moved away from your usual. That often goes together with your body fighting something, so rest helps you more today than training.")
         case .strainedRecovery:
-            return String(localized: "You trained a lot more than usual and your body hasn't caught up. A rest day gives it the time.")
+            return String(localized: "Your training is more than you can take right now and your nights show it. A rest day helps.")
         case .lowCharge:
             return String(localized: "Your body hasn't fully recovered yet. A walk does you good, the hard session can wait until tomorrow.")
         case .strengthWellAbove:
-            return String(localized: "Your muscles have already had a lot to do this week. An easy round of cardio keeps you moving and gives them time.")
+            return String(localized: "Your strength training is more than you can take right now. An easy round of cardio keeps you moving.")
         case .cardioWellAbove:
-            return String(localized: "You have already done a lot more cardio than usual this week. Strength works well today without overloading you.")
+            return String(localized: "Your cardio is more than you can take right now. Strength training works well today.")
         case .bothWellAbove:
-            return String(localized: "You trained a lot more than usual this week. A quiet day now keeps you in balance.")
+            return String(localized: "Your training is more than you can take right now. Take a quiet day.")
         case .planned: return String(localized: "You are recovered enough for what you set out to do.")
         case .plannedShorter:
             return String(localized: "You are only partly recovered. Do your session, just a little shorter or lighter.")

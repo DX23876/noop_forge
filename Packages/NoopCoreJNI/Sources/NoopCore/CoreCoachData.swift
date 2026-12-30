@@ -257,9 +257,12 @@ final class CoreCoachData: CoachDataReading {
     func refreshCoachCheckIn() async {}
     /// The Training Load screen's reading for the model (`CoachTrainingLoadBrief.text`), as Apple's host renders it.
     func trainingLoadBrief() async -> String {
-        CoachTrainingLoadBrief.text(await CoreTrainingLoad.reading(reader: reader, maxHR: cardioLoadMaxHR, sex: strainProfileSex,
-                                                                   dismissedWorkoutSpans: settings.dismissedWorkoutSpans,
-                                                                   manualVO2: enteredVO2max()).prepared)
+        let brief = CoachTrainingLoadBrief.text(await CoreTrainingLoad.reading(reader: reader, maxHR: cardioLoadMaxHR,
+                                                                               sex: strainProfileSex,
+                                                                               dismissedWorkoutSpans: settings.dismissedWorkoutSpans,
+                                                                               manualVO2: enteredVO2max()).prepared)
+        return [CoachTrainingLoadBrief.scaleText(trainingGuidance?.scale, nights: trainingGuidance?.recovery), brief]
+            .compactMap { $0 }.joined(separator: "\n\n")
     }
 
     /// The coach's journal answers, through the journal book as on the iPhone (`Repository.saveJournalAnswer`). These

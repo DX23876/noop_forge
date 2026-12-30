@@ -22,7 +22,7 @@ import Foundation
 public struct LoadScaleDay: Equatable, Sendable {
     /// Cardio: moderate-equivalent active minutes. Strength: working sets done, 0 when a session has none recorded.
     public let amount: Int
-    /// Strength: whether the day counts as a strength day (`LoadScale.isStrengthDay`). Unused for cardio.
+    /// Strength: whether the day counts as a strength day (`AmountScale.isStrengthDay`). Unused for cardio.
     public let isStrengthDay: Bool
 
     public init(amount: Int, isStrengthDay: Bool = false) {
@@ -69,12 +69,12 @@ public struct LoadScaleReading: Equatable, Sendable {
     /// What the lower edge is counted in: minutes for cardio, days for strength.
     public var counted: Int { lane == .cardio ? amount : strengthDays }
     /// How much is missing to a good amount, zero once reached.
-    public var missingToGood: Int { max(0, LoadScale.good(lane) - counted) }
+    public var missingToGood: Int { max(0, AmountScale.good(lane) - counted) }
     /// Whether the figure is "at least this much" because days were not measured.
-    public var isAtLeast: Bool { measuredDays < LoadScale.windowDays }
+    public var isAtLeast: Bool { measuredDays < AmountScale.windowDays }
 }
 
-public enum LoadScale {
+public enum AmountScale {
     public static let windowDays = 7
     /// Cardio is a lot above this many minutes.
     public static let aLotMinutes = WHOGuideline.upperMinutesPerWeek
@@ -141,6 +141,12 @@ public enum LoadScale {
                                 measuredDays: now.measured)
     }
 
+    /// Whether the seven days through `day` held at least a good amount.
+    public static func isGood(lane: TrainingLaneKind, days: [String: LoadScaleDay], unmeasured: Set<String> = [],
+                              through day: String) -> Bool {
+        Window(lane: lane, days: days, unmeasured: unmeasured, firstDay: nil).isGood(day)
+    }
+
     /// `good` or `aLot` when the sum reaches them, else nil.
     static func enough(_ lane: TrainingLaneKind, _ sum: Sum) -> LoadAmountWord? {
         switch lane {
@@ -159,7 +165,7 @@ public enum LoadScale {
         var measured = 0
     }
 
-    private struct Window {
+    struct Window {
         let lane: TrainingLaneKind
         let days: [String: LoadScaleDay]
         let unmeasured: Set<String>
@@ -174,7 +180,7 @@ public enum LoadScale {
 
         func sum(through day: String) -> Sum {
             var out = Sum()
-            for back in 0..<LoadScale.windowDays {
+            for back in 0..<AmountScale.windowDays {
                 let key = WeeklyDigestEngine.addDays(day, -back)
                 if let entry = days[key] {
                     out.amount += max(0, entry.amount)
@@ -185,11 +191,11 @@ public enum LoadScale {
             return out
         }
 
-        func isGood(_ day: String) -> Bool { LoadScale.enough(lane, sum(through: day)) != nil }
+        func isGood(_ day: String) -> Bool { AmountScale.enough(lane, sum(through: day)) != nil }
 
         func trained(_ day: String) -> Bool {
             guard let entry = days[day] else { return false }
-            return lane == .strength ? entry.isStrengthDay : entry.amount >= LoadScale.trainedMinutes
+            return lane == .strength ? entry.isStrengthDay : entry.amount >= AmountScale.trainedMinutes
         }
     }
 
@@ -223,6 +229,57 @@ public enum LoadScale {
             if gap >= easyDays, gap <= easyBreakDays { return true }
         }
         return false
+    }
+}
+
+// MARK: - The line
+
+/// One point of a lane's line: the seven days through `day`.
+public struct LoadScalePoint: Equatable, Sendable {
+    public let day: String
+    /// Minutes for cardio, working sets for strength. Nil where too few days were measured or before the history.
+    public let amount: Int?
+    public let isStrengthDay: Bool
+
+    public init(day: String, amount: Int?, isStrengthDay: Bool) {
+        self.day = day; self.amount = amount; self.isStrengthDay = isStrengthDay
+    }
+}
+
+extension AmountScale {
+    public static let courseDays = 56
+    static let usualDays = 28
+
+    /// Where a lane's line reads "Good" and "A lot", in the line's own unit. Strength has no lower edge: its guideline
+    /// counts days, which the page draws as dots, and an edge in sets would contradict the word.
+    public static func edges(_ lane: TrainingLaneKind) -> (good: Int?, aLot: Int) {
+        lane == .cardio ? (good(.cardio), aLotMinutes) : (nil, aLotSets)
+    }
+
+    /// The last `count` days as the page draws them, oldest first.
+    public static func course(lane: TrainingLaneKind, days: [String: LoadScaleDay], unmeasured: Set<String> = [],
+                              firstDay: String?, through day: String, count: Int = courseDays) -> [LoadScalePoint] {
+        let window = Window(lane: lane, days: days, unmeasured: unmeasured, firstDay: firstDay)
+        return (0..<count).reversed().map { back in
+            let key = WeeklyDigestEngine.addDays(day, -back)
+            let sum = window.sum(through: key)
+            let known = firstDay.map { key >= $0 } ?? false
+            // A good amount counts even with gaps: it was at least this much.
+            let drawn = known && (sum.measured >= minimumMeasuredDays || enough(lane, sum) != nil)
+            return LoadScalePoint(day: key, amount: drawn ? sum.amount : nil,
+                                  isStrengthDay: days[key]?.isStrengthDay ?? false)
+        }
+    }
+
+    /// What the wearer usually does in a week: the four weeks behind the last seven days. Nil until they are known.
+    public static func usual(lane: TrainingLaneKind, days: [String: LoadScaleDay], unmeasured: Set<String> = [],
+                             firstDay: String?, through day: String) -> Int? {
+        let last = WeeklyDigestEngine.addDays(day, -windowDays)
+        guard let firstDay, firstDay <= WeeklyDigestEngine.addDays(last, -(usualDays - 1)) else { return nil }
+        let keys = (0..<usualDays).map { WeeklyDigestEngine.addDays(last, -$0) }.filter { !unmeasured.contains($0) }
+        guard keys.count >= HardPhase.usualKnownDays else { return nil }
+        let sum = keys.reduce(0) { $0 + max(0, days[$1]?.amount ?? 0) }
+        return Int((Double(sum) / Double(keys.count) * Double(windowDays)).rounded())
     }
 }
 
@@ -287,7 +344,7 @@ public struct LoadStep: Codable, Equatable, Sendable {
     }
 }
 
-extension LoadScale {
+extension AmountScale {
     /// The mark beyond which a lane needs nothing more: the good amount, the goal's figure or the wearer's own
     /// weekly goal, whichever asks for most. An own goal only ever raises it.
     public static func target(lane: TrainingLaneKind, goal: Int?, ownGoal: Int?) -> LoadMark {

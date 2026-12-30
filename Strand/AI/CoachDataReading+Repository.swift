@@ -25,6 +25,8 @@ extension Repository: CoachDataReading {
         await StressDayCurve.today(repo: self)?.result ?? .empty
     }
     func trainingLoadBrief() async -> String {
-        CoachTrainingLoadBrief.text(await TrainingLoadModel.snapshot(repo: self).prepared)
+        let brief = CoachTrainingLoadBrief.text(await TrainingLoadModel.snapshot(repo: self).prepared)
+        return [CoachTrainingLoadBrief.scaleText(trainingGuidance?.scale, nights: trainingGuidance?.recovery), brief]
+            .compactMap { $0 }.joined(separator: "\n\n")
     }
 }

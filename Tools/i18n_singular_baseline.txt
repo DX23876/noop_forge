@@ -19,5 +19,5 @@
 # android 35 -> 38 on 2026-12-27 is not three new strings: since the generated file exists the gate reads
 # every file of `values/`, and three had stood in files beside strings.xml unseen.
 
-android 38
+android 37
 apple 112

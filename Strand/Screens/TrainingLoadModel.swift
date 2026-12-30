@@ -47,7 +47,6 @@ final class TrainingLoadModel: ObservableObject {
         let report: ExerciseVO2max.ValidationReport
     }
     /// Overreaching that has lasted with performance falling and recovery strained, if present.
-    @Published private(set) var sustainedOverreaching: SustainedOverreaching?
     /// How recovery has held over the last seven nights.
     @Published private(set) var recovery: RecoveryReading?
     /// Each lane's band at the end of each of the last eight weeks, oldest first.
@@ -153,7 +152,6 @@ final class TrainingLoadModel: ObservableObject {
         vo2display = prepared.vo2display
         cardioEvidence = prepared.cardioEvidence
         exerciseVO2max = snapshot.exerciseVO2max
-        sustainedOverreaching = prepared.sustained
         recovery = prepared.recovery
         history = prepared.history
         ratios = prepared.ratios

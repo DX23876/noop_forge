@@ -356,6 +356,7 @@ internal fun ForgeGuidanceSettings(onChanged: () -> Unit, afterFocus: @Composabl
     var morning by remember { mutableStateOf(prefs.getBoolean(TrainingGuidancePrefs.MORNING_ADVICE, false)) }
     var lab by remember { mutableStateOf(prefs.getBoolean(TrainingGuidancePrefs.LAB_INSTRUMENTS, false)) }
     val focusOptions = TRAINING_FOCUS_OPTIONS
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     ForgeCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.forge_tg_focus_title), style = Forge.type.subhead, color = colors.text)
@@ -376,6 +377,14 @@ internal fun ForgeGuidanceSettings(onChanged: () -> Unit, afterFocus: @Composabl
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SettingSwitch(stringResource(R.string.forge_tg_pulse_title), stringResource(R.string.forge_tg_pulse_caption), pulse) {
                 pulse = it; prefs.edit().putBoolean(TrainingGuidancePrefs.PULSE_UNRELIABLE, it).apply(); onChanged()
+            }
+            rememberTrainingGuidance()?.scale?.let { scale ->
+                SettingSwitch(scale.unratedTitle, scale.unratedNote, scale.unrated) { on ->
+                    scope.launch {
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CoreTrainingGuidance.changeLoadBook(unrated = on) }
+                        onChanged()
+                    }
+                }
             }
             SettingSwitch(stringResource(R.string.forge_tg_morning_title), stringResource(R.string.forge_tg_morning_caption), morning) {
                 morning = it; prefs.edit().putBoolean(TrainingGuidancePrefs.MORNING_ADVICE, it).apply()

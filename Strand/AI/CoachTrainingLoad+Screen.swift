@@ -23,10 +23,6 @@ extension CoachTrainingLoadBrief {
         lines.append("")
         lines.append(contentsOf: outlookLines(p.outlook))
         lines.append("Recovery over the last 7 nights: \(p.recovery.state.rawValue)")
-        if let sustained = p.sustained {
-            lines.append("LASTING OVERLOAD: \(sustained.lanes.map(\.rawValue).joined(separator: " and ")) well above "
-                         + "usual for \(sustained.weeks) week-ends with performance falling and recovery strained.")
-        }
         if !p.history.isEmpty {
             lines.append("Week-end bands, oldest first:")
             lines.append("  strength: " + p.history.map { $0.strength.map(bandPhrase) ?? "-" }.joined(separator: ", "))
@@ -35,8 +31,33 @@ extension CoachTrainingLoadBrief {
         lines.append("")
         lines.append("How to read this: bands compare with the wearer's own usual, not with anyone else. A verdict "
                      + "(productive, overreaching, …) exists only where performance evidence supports it; where a "
-                     + "lane says 'load only', describe the load and do not claim it is working or harmful. A lane "
+                     + "lane says 'load only', describe the load and do not claim it is working or harmful. Far above "
+                     + "usual is no problem by itself and no reason to hold the wearer back. A lane "
                      + "without a band has too little history — say so instead of guessing.")
+        return lines.joined(separator: "\n")
+    }
+
+    /// The top of the screen: how much is good, how much it was and whether the wearer copes with it. Nil without a reading.
+    static func scaleText(_ scale: TrainingLoadScale?, nights: RecoveryState?) -> String? {
+        guard let scale else { return nil }
+        var lines = ["AMOUNT AND STRAIN (what the wearer reads first on that screen)",
+                     "Headline: " + TrainingLoadScaleText.headline(scale)]
+        for lane in [scale.strength, scale.cardio].compactMap({ $0 }) {
+            var parts = [TrainingLoadScaleText.amount(lane.reading)]
+            if !scale.unrated {
+                parts.append("rated \(TrainingLoadScaleText.word(lane.reading.word))")
+                parts.append(TrainingLoadScaleText.mark(lane))
+            }
+            if let sentence = TrainingLoadScaleText.sentence(lane, scale: scale) { parts.append(sentence) }
+            lines.append("  \(lane.reading.lane.rawValue), last 7 days: " + parts.joined(separator: " · "))
+        }
+        let reasons = TrainingLoadScaleText.reasons(scale, nights: nights ?? .unknown)
+        if !reasons.isEmpty { lines.append("Why: " + reasons.joined(separator: "; ")) }
+        if let feeling = scale.feeling { lines.append("The wearer said this week felt: \(feeling.rawValue)") }
+        if scale.unrated { lines.append("The wearer asked not to have the amount rated: do not call it too little or a lot.") }
+        lines.append("The amount is rated against what is good for health (cardio 150 to 300 active minutes, strength 2 days), "
+                     + "not against the wearer's own usual: too little stays too little when it is usual. A lot is never too much "
+                     + "by itself. Say it is too much only when the headline does, and never that the wearer is overtrained.")
         return lines.joined(separator: "\n")
     }
 

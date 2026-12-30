@@ -1,34 +1,24 @@
 import XCTest
 @testable import StrandAnalytics
 
-/// The Training Load alert posts once per high phase and never while off.
+/// The Training Load alert posts once per hard stretch and never while off.
 final class TrainingLoadAlertTests: XCTestCase {
-    func testOneAlertPerHighPhase() {
+    func testOneAlertPerStretch() {
         var open = false
         var posted = 0
-        for band: RelativeLoadBand? in [.usual, .higher, .muchHigher, .muchHigher, .muchHigher, .higher,
-                                        .muchHigher, nil, .muchHigher] {
-            let decision = TrainingLoadAlert.decide(enabled: true, band: band, episodeOpen: open)
+        for tooMuch in [false, true, true, true, false, true, false] {
+            let decision = TrainingLoadAlert.decide(enabled: true, tooMuch: tooMuch, episodeOpen: open)
             if decision.notify { posted += 1 }
             open = decision.episodeOpen
         }
-        XCTAssertEqual(posted, 3, "three separate entries into well above usual, each posted once")
+        XCTAssertEqual(posted, 2)
     }
 
-    /// Off means silent, and the phase is still tracked, so switching on mid-phase does not post for a week
-    /// already under way.
-    func testOffIsSilentAndKeepsTrackOfThePhase() {
-        let off = TrainingLoadAlert.decide(enabled: false, band: .muchHigher, episodeOpen: false)
+    /// Off means silent, and the stretch is still tracked, so switching on in the middle does not post for it.
+    func testOffIsSilentAndKeepsTrack() {
+        let off = TrainingLoadAlert.decide(enabled: false, tooMuch: true, episodeOpen: false)
         XCTAssertFalse(off.notify)
         XCTAssertTrue(off.episodeOpen)
-        XCTAssertFalse(TrainingLoadAlert.decide(enabled: true, band: .muchHigher, episodeOpen: off.episodeOpen).notify)
-    }
-
-    func testAnyOtherBandClosesTheEpisode() {
-        for band: RelativeLoadBand? in [nil, .below, .usual, .higher] {
-            let decision = TrainingLoadAlert.decide(enabled: true, band: band, episodeOpen: true)
-            XCTAssertFalse(decision.notify)
-            XCTAssertFalse(decision.episodeOpen)
-        }
+        XCTAssertFalse(TrainingLoadAlert.decide(enabled: true, tooMuch: true, episodeOpen: off.episodeOpen).notify)
     }
 }

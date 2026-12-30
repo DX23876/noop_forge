@@ -124,6 +124,13 @@ extension Repository {
         return o
     }
 
+    /// Keeps an answer or the switch of the Training Load scale and reads the guidance again.
+    func changeLoadBook(_ edit: @escaping @Sendable (inout LoadBook) -> Void) async {
+        guard let store = await storeHandle() else { return }
+        _ = try? await LoadBook.change(store, edit)
+        await refreshTrainingGuidance()
+    }
+
     /// Reads the guidance and publishes it. `precomputed` is the lanes' own read, when the caller just made it.
     func refreshTrainingGuidance(precomputed: TrainingGuidanceReader.Precomputed? = nil) async {
         guard let store = await storeHandle() else { return }

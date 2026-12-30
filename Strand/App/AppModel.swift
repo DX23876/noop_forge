@@ -604,10 +604,10 @@ final class AppModel: ObservableObject {
             guard let self, ReportSummaryNotifier.isAnyOn() else { return }
             Task { await ReportSummaryNotifier.runIfDue(repo: self.repo, coach: self.coach) }
         }
-        // P6: the Training Load alert reads the same lane bands Readiness does, as soon as they are re-read.
-        repo.$readinessLoadContext.sink { [weak self] context in
-            guard let self else { return }
-            TrainingLoadNotifier.onLoadContext(context, enabled: self.behavior.trainingLoadAlert)
+        // The Training Load alert reads the scale the page shows, as soon as it is re-read.
+        repo.$trainingGuidance.sink { [weak self] guidance in
+            guard let self, let guidance else { return }
+            TrainingLoadNotifier.onScale(guidance.scale, enabled: self.behavior.trainingLoadAlert)
         }.store(in: &hrCancellables)
         // Re-arm the strap's firmware alarm once the connection has SETTLED — not the instant it (re)bonds.
         // A smart-alarm time changed while the strap was away never reached it , the send is gated on bond

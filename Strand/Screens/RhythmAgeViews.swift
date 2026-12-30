@@ -2,6 +2,7 @@ import SwiftUI
 import Charts
 import StrandDesign
 import StrandAnalytics
+import StrandCore
 
 // RhythmAgeViews.swift — fork feature "Daily rhythm" (CosinorAge beta, WHOOP 5.0 and MG), shaped like AgeLess and
 // written for people, not analysts: the rhythm age on AgeLess's own gauge (an age is what people remember, as with

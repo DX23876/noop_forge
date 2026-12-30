@@ -163,36 +163,6 @@ final class TrainingStatusTests: XCTestCase {
     private let strained = RecoveryReading(state: .strained, strainedNights: 2, nightsRead: 3, flaggingOnLatestNight: ["hrv"])
     private let holding = RecoveryReading(state: .holding, strainedNights: 0, nightsRead: 3, flaggingOnLatestNight: [])
 
-    /// All three together — three week-ends well above usual, falling lifts, strained recovery — raise it.
-    func testLastingOverloadWithFallingLiftsAndStrainedRecoveryWarns() {
-        let history = weeks([.higher, .muchHigher, .muchHigher, .muchHigher],
-                            [.usual, .usual, .usual, .usual])
-        let warning = TrainingStatusModel.sustainedOverreaching(history: history, strengthEvidence: .falling,
-                                                                cardioEvidence: .none, recovery: strained)
-        XCTAssertEqual(warning, SustainedOverreaching(lanes: [.strength], weeks: 3))
-    }
-
-    /// Any one missing and it stays an ordinary, functional block.
-    func testAnyMissingConditionKeepsItQuiet() {
-        let three = weeks([.muchHigher, .muchHigher, .muchHigher], [nil, nil, nil])
-        let two = weeks([.higher, .muchHigher, .muchHigher], [nil, nil, nil])
-        XCTAssertNil(TrainingStatusModel.sustainedOverreaching(history: two, strengthEvidence: .falling,
-                                                               cardioEvidence: .none, recovery: strained))
-        XCTAssertNil(TrainingStatusModel.sustainedOverreaching(history: three, strengthEvidence: .rising,
-                                                               cardioEvidence: .none, recovery: strained))
-        XCTAssertNil(TrainingStatusModel.sustainedOverreaching(history: three, strengthEvidence: .none,
-                                                               cardioEvidence: .none, recovery: strained))
-        XCTAssertNil(TrainingStatusModel.sustainedOverreaching(history: three, strengthEvidence: .falling,
-                                                               cardioEvidence: .none, recovery: holding))
-    }
-
-    /// The cardio lane warns on its own evidence.
-    func testCardioLaneWarnsOnItsOwnFallingEvidence() {
-        let history = weeks([nil, nil, nil], [.muchHigher, .muchHigher, .muchHigher])
-        XCTAssertEqual(TrainingStatusModel.sustainedOverreaching(history: history, strengthEvidence: .rising,
-                                                                 cardioEvidence: .falling, recovery: strained),
-                       SustainedOverreaching(lanes: [.cardio], weeks: 3))
-    }
 
     // MARK: - Recovery, from real daily rows
 

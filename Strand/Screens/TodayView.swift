@@ -2004,7 +2004,7 @@ struct TodayView: View {
         }
         let bands = Set(lanes.compactMap(\.band))
         if bands.contains(.muchHigher) {
-            return String(localized: "well above your usual (\(names(.muchHigher))) - watch fatigue")
+            return String(localized: "well above your usual (\(names(.muchHigher)))")
         }
         if bands.contains(.higher) { return String(localized: "above your usual (\(names(.higher)))") }
         if bands.contains(.usual) { return String(localized: "about your usual") }

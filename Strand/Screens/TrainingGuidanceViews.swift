@@ -188,6 +188,13 @@ struct TrainingSettingsSheet: View {
                     Text(TrainingGuidanceText.pulseCaption)
                 }
                 Section {
+                    Toggle(TrainingLoadScaleText.unratedTitle, isOn: Binding(
+                        get: { repo.trainingGuidance?.scale.unrated ?? false },
+                        set: { on in Task { await repo.changeLoadBook { $0.unrated = on } } }))
+                } footer: {
+                    Text(TrainingLoadScaleText.unratedNote)
+                }
+                Section {
                     Toggle(TrainingGuidanceText.morningTitle, isOn: $morningAdvice)
                 } footer: {
                     Text(TrainingGuidanceText.morningCaption)

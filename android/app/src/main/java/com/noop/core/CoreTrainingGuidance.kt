@@ -57,9 +57,19 @@ object CoreTrainingGuidance {
                         val momentTexts: List<String> = emptyList(), val detailMode: String = "detailed",
                         val offerDetailedMode: Boolean = false, val askYesterday: Boolean = false,
                         val yesterdayEffortText: String? = null, val bodyCare: List<Pair<String, String>> = emptyList(),
-                        val painCheckText: String? = null) {
+                        val painCheckText: String? = null, val scale: LoadScale? = null) {
         val thisWeek: Week? get() = weeks.lastOrNull()
     }
+    /** One lane of the Training Load scale (`CoreLoadScale.Lane` in the core), in the words the iPhone shows. */
+    data class LoadLane(val kind: String, val title: String, val word: String?, val wordText: String?, val amount: String,
+                        val sentence: String?, val gap: String?, val mark: Int?, val markText: String?, val good: Int?,
+                        val aLot: Int?, val usualText: String?, val points: List<Int?>, val strengthDays: List<Boolean>,
+                        val summary: String)
+    /** How much is good, how much it was and whether the wearer copes with it. */
+    data class LoadScale(val headline: String, val photo: String, val holdsBack: Boolean, val reasons: List<String>, val doctor: String?,
+                         val lanes: List<LoadLane>, val unrated: Boolean, val asksFeeling: Boolean, val question: String,
+                         val feelings: List<Pair<String, String>>, val skip: String, val unratedTitle: String,
+                         val unratedNote: String)
     data class GoalReading(val note: String?, val noteIsHeadline: Boolean)
     data class GoalReadings(val cardio: GoalReading, val strength: GoalReading, val food: Food,
                             val proteinHint: Boolean = false)
@@ -193,8 +203,37 @@ object CoreTrainingGuidance {
                      val parts = o.optJSONArray("bodyCareParts"); val texts = o.optJSONArray("bodyCareTexts")
                      parts.jsonOptStrings().zip(texts.jsonOptStrings())
                  },
-                 if (o.isNull("painCheckText")) null else o.optString("painCheckText").takeIf { it.isNotEmpty() })
+                 if (o.isNull("painCheckText")) null else o.optString("painCheckText").takeIf { it.isNotEmpty() },
+                 o.optJSONObject("scale")?.let(::loadScale))
     }.getOrNull()
+
+    private fun optInt(o: JSONObject, key: String): Int? = if (o.has(key) && !o.isNull(key)) o.optInt(key) else null
+
+    private fun loadScale(o: JSONObject): LoadScale {
+        val lanes = o.getJSONArray("lanes")
+        val feelings = o.getJSONArray("feelings")
+        return LoadScale(o.optString("headline"), o.optString("photo"), o.optBoolean("holdsBack"), o.optJSONArray("reasons").jsonOptStrings(),
+            optString(o, "doctor"), (0 until lanes.length()).map { i ->
+                val l = lanes.getJSONObject(i)
+                val points = l.getJSONArray("points")
+                val days = l.getJSONArray("strengthDays")
+                LoadLane(l.optString("kind"), l.optString("title"), optString(l, "word"), optString(l, "wordText"),
+                         l.optString("amount"), optString(l, "sentence"), optString(l, "gap"), optInt(l, "mark"),
+                         optString(l, "markText"), optInt(l, "good"), optInt(l, "aLot"), optString(l, "usualText"),
+                         (0 until points.length()).map { if (points.isNull(it)) null else points.optInt(it) },
+                         (0 until days.length()).map { days.optBoolean(it) }, l.optString("summary"))
+            }, o.optBoolean("unrated"), o.optBoolean("asksFeeling"), o.optString("question"),
+            (0 until feelings.length()).map { feelings.getJSONObject(it).run { optString("value") to optString("text") } },
+            o.optString("skip"), o.optString("unratedTitle"), o.optString("unratedNote"))
+    }
+
+    /** Keeps how the week felt ("skip" for no answer) or the wish not to have the amount rated. Off the main thread. */
+    fun changeLoadBook(feeling: String? = null, unrated: Boolean? = null) {
+        if (!SwiftCore.available) return
+        val args = JSONObject().apply { feeling?.let { put("feeling", it) }; unrated?.let { put("unrated", it) } }
+        SwiftCore.call("training.loadBook", args.toString())
+        CoreShadow.noteDataChanged()
+    }
 }
 
 /**

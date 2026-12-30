@@ -1033,14 +1033,14 @@ struct AutomationsView: View {
 
     private var trainingLoadAlertCard: some View {
         Section2(icon: "chart.bar.xaxis", title: String(localized: "Training load alert"),
-                 blurb: String(localized: "One notification when your strength or cardio load of the last seven days moves well above your usual — the same band Training Load shows."),
+                 blurb: String(localized: "One notification when training becomes more than you can take right now. Training a lot is no reason on its own."),
                  active: behavior.trainingLoadAlert) { trainingLoadRow }
     }
 
     private var trainingLoadRow: some View {
         ToggleRow(symbol: "chart.line.uptrend.xyaxis", label: String(localized: "Training load"),
-                  line: String(localized: "When your strength or endurance training of the last seven days is well above your usual."),
-                  help: String(localized: "It tells you once and again only after your training was back to your usual. It says how much it was, never whether that is good or bad."),
+                  line: String(localized: "When training becomes more than you can take right now."),
+                  help: String(localized: "It looks at your performance, your nights and how you feel. Training a lot is no reason on its own."),
                   isOn: $behavior.trainingLoadAlert)
             .onChangeCompat(of: behavior.trainingLoadAlert) { on in
                 if on { askToNotify(\.trainingLoadAlert) }

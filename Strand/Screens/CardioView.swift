@@ -987,8 +987,7 @@ struct CardioView: View {
                 } label: {
                     sessionRow(session)
                 }
-                .buttonStyle(.plain)
-                .strandPressable()
+                .buttonStyle(StrandPressableButtonStyle())
             }
         }
     }

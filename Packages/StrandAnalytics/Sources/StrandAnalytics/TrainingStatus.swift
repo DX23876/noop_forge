@@ -214,20 +214,6 @@ public struct TrainingAdaptationReading: Equatable, Sendable {
     }
 }
 
-/// The warning above the verdicts: well-above-usual load that has lasted, with the lane's performance
-/// falling and recovery strained. Not a diagnosis — see `TrainingStatusModel.sustainedOverreaching`.
-public struct SustainedOverreaching: Equatable, Sendable {
-    public enum Lane: String, Sendable { case strength, cardio }
-    public let lanes: [Lane]
-    /// Consecutive week-ends the longest-running flagged lane has been well above usual.
-    public let weeks: Int
-
-    public init(lanes: [Lane], weeks: Int) {
-        self.lanes = lanes
-        self.weeks = weeks
-    }
-}
-
 public enum TrainingStatusModel {
 
     // MARK: NOOP's own choices, each named where it is shown
@@ -559,55 +545,6 @@ public enum TrainingStatusModel {
                               changeOverSpan: line?.changeOverSpan, spanDays: line?.spanDays ?? 0,
                               segmentBreak: kept.count < inWindow.count)
     }
-
-    // MARK: - Sustained overreaching
-
-    /// Consecutive week-ends a lane must have been well above usual before the warning can show.
-    public static let sustainedOverreachingWeeks = 3
-
-    /// Overload that has lasted, with that lane's performance falling and recovery strained.
-    ///
-    /// The ECSS/ACSM consensus (Meeusen et al. 2013) separates functional overreaching — a planned hard
-    /// block, recovered from in days and followed by better performance — from NON-functional
-    /// overreaching: a performance decrement that takes weeks to months to recover from. This warning is
-    /// the pattern of the second: well above usual at `sustainedOverreachingWeeks` week-ends in a row,
-    /// the same lane's performance falling, and recovery strained now. All three are required; missing
-    /// performance evidence never raises it.
-    ///
-    /// It is NOT a diagnosis of the overtraining syndrome. The same consensus says that can only be
-    /// made clinically — over months, by excluding infection, energy deficit, iron deficiency and the
-    /// like — and that no single marker qualifies. The screen says exactly that and points to rest and,
-    /// if it persists, to a doctor.
-    public static func sustainedOverreaching(history: [WeeklyLoadBands],
-                                             strengthEvidence: LaneEvidence,
-                                             cardioEvidence: LaneEvidence,
-                                             recovery: RecoveryReading) -> SustainedOverreaching? {
-        guard recovery.state == .strained, history.count >= sustainedOverreachingWeeks else { return nil }
-
-        func run(_ band: (WeeklyLoadBands) -> RelativeLoadBand?) -> Int {
-            var count = 0
-            for week in history.reversed() {
-                guard band(week) == .muchHigher else { break }
-                count += 1
-            }
-            return count
-        }
-
-        var lanes: [SustainedOverreaching.Lane] = []
-        var weeks = 0
-        let strengthRun = run { $0.strength }
-        if strengthRun >= sustainedOverreachingWeeks, strengthEvidence == .falling {
-            lanes.append(.strength)
-            weeks = max(weeks, strengthRun)
-        }
-        let cardioRun = run { $0.cardio }
-        if cardioRun >= sustainedOverreachingWeeks, cardioEvidence == .falling {
-            lanes.append(.cardio)
-            weeks = max(weeks, cardioRun)
-        }
-        return lanes.isEmpty ? nil : SustainedOverreaching(lanes: lanes, weeks: weeks)
-    }
-
 
     // MARK: - Recovery
 

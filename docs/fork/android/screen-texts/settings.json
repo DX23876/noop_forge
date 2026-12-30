@@ -1,4 +1,4 @@
-{"open_at_most": 383, "texts": [
+{"open_at_most": 382, "texts": [
   {"text": "Calculations updated", "file": "AnalysisUpdateBanner.swift", "why": "open"},
   {"text": "The recalculation stopped", "file": "AnalysisUpdateBanner.swift", "why": "open"},
   {"text": "Updating calculations…", "file": "AnalysisUpdateBanner.swift", "why": "open"},
@@ -50,7 +50,6 @@
   {"text": "Swiping Forge away stops it syncing your strap until you open it again. This shows a silent notification when Forge hasn't synced for 3 hours, so a swipe or a strap left out of reach doesn't go unnoticed.", "file": "AutomationsView.swift", "why": "open"},
   {"text": "Swiping Forge away stops it syncing your strap until you open it again. This is how you notice, also when the strap was left out of reach.", "file": "AutomationsView.swift", "why": "open"},
   {"text": "A once-a-day nudge when your Effort reaches the low end of today's optimal strain range, worked out from your recovery.", "file": "AutomationsView.swift", "why": "open"},
-  {"text": "One notification when your strength or cardio load of the last seven days moves well above your usual — the same band Training Load shows.", "file": "AutomationsView.swift", "why": "open"},
   {"text": "Summaries", "file": "AutomationsView.swift", "why": "open"},
   {"text": "React when the strap comes off or goes on. Run a Shortcut to set a Focus, pause media, mark yourself away.", "file": "AutomationsView.swift", "why": "open"},
   {"text": "Backup problem", "file": "BackupSyncView.swift", "why": "open"},
@@ -393,6 +392,7 @@
   {"text": "While your strap's battery is low, stop the always-on background HRV stream — the biggest continuous drain on the strap. A Live screen still shows heart rate, and it re-arms automatically once the strap is charged.", "file": "PowerSavingView.swift", "why": "unshown: the classic look; the Forge page draws powerSavingRows"},
   {"text": "Sync in the background every hour instead of every 15 minutes, whatever the strap's charge — fewer reconnections is the biggest saving on a WHOOP 4.0. Nothing is lost: the strap banks everything and hands it over in larger batches. Pull to sync still runs straight away, and live heart rate is untouched.", "file": "PowerSavingView.swift", "why": "unshown: the classic look; the Forge page draws powerSavingRows"},
   {"text": "Watches your resting HR, HRV, skin temperature and respiration against your own 28-day baseline. On-device and approximate: informational only, not a diagnosis.", "file": "AutomationsView.swift", "why": "unshown: the classic look's card; the Forge look has the switch on Alerts, as Android"},
+  {"text": "One notification when training becomes more than you can take right now. Training a lot is no reason on its own.", "file": "AutomationsView.swift", "why": "words: When training becomes more than you can take right now. / Training a lot is no reason on its own."},
   {"text": "No folder chosen yet. Pick one your cloud app already syncs, or any local folder.", "file": "BackupSyncView.swift", "why": "unshown: the classic look; the Forge page says \"No folder chosen yet.\", as Android"},
   {"text": "Older backups beyond this many are pruned, oldest first (≈ that many days). If data ever corrupts, restore the newest.", "file": "BackupSyncView.swift", "why": "unshown: the classic look; the Forge page (BackupSyncView.forgeBody) stands in its place"},
   {"text": "No backup yet.", "file": "BackupSyncView.swift", "why": "unshown: the classic look; the Forge page says \"None yet\", as Android"},

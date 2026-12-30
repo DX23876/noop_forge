@@ -1403,8 +1403,7 @@ struct WorkoutsView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             }
         }
-        .buttonStyle(.plain)
-        .strandPressable()
+        .buttonStyle(StrandPressableButtonStyle())
         .accessibilityLabel("\(title): \(subtitle)")
     }
 

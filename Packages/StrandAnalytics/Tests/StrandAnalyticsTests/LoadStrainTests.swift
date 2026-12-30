@@ -44,6 +44,14 @@ final class LoadStrainTests: XCTestCase {
         XCTAssertEqual(read(flat(8, 100) + [200, 100]).message, .none)
     }
 
+    func testGoingBackToWhatWasCarriedBeforeIsNoStep() {
+        XCTAssertEqual(read(flat(8, 200) + [100, 60, 200]).message, .none, "two light weeks")
+        XCTAssertEqual(read(flat(8, 200) + [0, 0, 0, 200]).message, .none, "three weeks off")
+        XCTAssertEqual(read(flat(8, 200) + flat(4, 60) + [200]).message, .bigStep, "after a month it is a step again")
+        XCTAssertEqual(read(flat(8, 200) + [100, 60, 320]).message, .bigStep, "more than ever before stays one")
+        XCTAssertEqual(read(flat(8, 100) + [200, 100, 100, 200]).message, .bigStep, "one high week is not yet a habit")
+    }
+
     func testABigStepNeedsAGoodAmountAndAMonthOfHistory() {
         XCTAssertEqual(read(flat(8, 100) + [200], enough: false).message, .none)
         XCTAssertEqual(read(flat(3, 100) + [200]).message, .none)

@@ -867,8 +867,7 @@ struct StrengthView: View {
         } label: {
             sessionRowBody(s)
         }
-        .buttonStyle(.plain)
-        .strandPressable()
+        .buttonStyle(StrandPressableButtonStyle())
     }
 
     private func sessionRowBody(_ s: StrengthSessionSummary) -> some View {
@@ -953,8 +952,7 @@ struct StrengthView: View {
                         } label: {
                             sessionRowBody(summary)
                         }
-                        .buttonStyle(.plain)
-                        .strandPressable()
+                        .buttonStyle(StrandPressableButtonStyle())
                     }
                 }
                 .padding(NoopMetrics.screenPadding)

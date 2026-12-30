@@ -177,10 +177,10 @@ final class TrainingGuidanceTests: XCTestCase {
 
     func testTheFirstRuleThatAppliesDecides() {
         XCTAssertEqual(advise(.init(charge: 90, night: .scored, unwell: true)).stance, .rest)
-        XCTAssertEqual(advise(.init(charge: 90, night: .scored, recovery: .strained, cardioBand: .muchHigher)).reason,
+        XCTAssertEqual(advise(.init(charge: 90, night: .scored, recovery: .strained, tooMuch: [.cardio])).reason,
                        .strainedRecovery)
         XCTAssertEqual(advise(.init(charge: 20, night: .scored, plannedToday: true)).stance, .easy)
-        let cardioHigh = advise(.init(charge: 90, night: .scored, strengthBand: .usual, cardioBand: .muchHigher,
+        let cardioHigh = advise(.init(charge: 90, night: .scored, tooMuch: [.cardio],
                                       behindGoal: true))
         XCTAssertEqual(cardioHigh.stance, .easy)
         XCTAssertEqual(cardioHigh.limitedLane, .cardio)
@@ -193,7 +193,7 @@ final class TrainingGuidanceTests: XCTestCase {
     /// Q15: the first ready advice holds for the day; only illness or last night arriving replace it.
     func testTheAdviceHoldsForTheDay() {
         let morning = advise(.init(charge: 80, night: .scored))
-        let afternoon = advise(.init(charge: 80, night: .scored, cardioBand: .muchHigher, trainedToday: true))
+        let afternoon = advise(.init(charge: 80, night: .scored, tooMuch: [.cardio], trainedToday: true))
         let held = MorningAdvice.held(afternoon, given: morning)
         XCTAssertEqual(held.stance, .steady, "a session that raised the lane does not change the day's advice")
         XCTAssertEqual(held.state, .done)
@@ -226,7 +226,7 @@ final class TrainingGuidanceTests: XCTestCase {
 
     func testTheEffortTargetIsChargesBandCappedByTheAdvice() {
         XCTAssertEqual(advise(.init(charge: 80, night: .scored)).effortTarget, EffortTargetBand.stored(14...18))
-        XCTAssertEqual(advise(.init(charge: 80, night: .scored, cardioBand: .muchHigher)).effortTarget,
+        XCTAssertEqual(advise(.init(charge: 80, night: .scored, tooMuch: [.cardio])).effortTarget,
                        EffortTargetBand.stored(10...14))
         XCTAssertEqual(advise(.init(charge: 80, night: .scored, unwell: true)).effortTarget,
                        EffortTargetBand.stored(4...10))
@@ -235,7 +235,7 @@ final class TrainingGuidanceTests: XCTestCase {
 
     /// Q28: a hard session on an easy day, anything above easy on a rest day, is marked; a steady day takes any.
     func testAPlanAgainstTheAdviceIsMarkedNotBlocked() {
-        let easy = advise(.init(charge: 80, night: .scored, cardioBand: .muchHigher))
+        let easy = advise(.init(charge: 80, night: .scored, tooMuch: [.cardio]))
         XCTAssertTrue(MorningAdvice.conflicts(easy, hard: true, moderate: false, targetEffort: nil))
         XCTAssertTrue(MorningAdvice.conflicts(easy, hard: false, moderate: false, targetEffort: 80))
         XCTAssertFalse(MorningAdvice.conflicts(easy, hard: false, moderate: true, targetEffort: 50))
@@ -272,7 +272,7 @@ final class TrainingGuidanceTests: XCTestCase {
         let rest = TrainingOffers.build(advice: advise(.init(charge: 80, night: .scored, unwell: true)),
                                         plannedTitle: nil, cardioRoom: 200, typical: typical, strengthGroups: [("Legs", 8)])
         XCTAssertEqual(rest, [.easyMovement])
-        let cardioHeld = TrainingOffers.build(advice: advise(.init(charge: 80, night: .scored, cardioBand: .muchHigher)),
+        let cardioHeld = TrainingOffers.build(advice: advise(.init(charge: 80, night: .scored, tooMuch: [.cardio])),
                                               plannedTitle: nil, cardioRoom: 200, typical: typical,
                                               strengthGroups: [("Legs", 8)])
         XCTAssertEqual(cardioHeld, [.strength(group: "Legs", sets: 8)], "a held lane offers nothing of its own")

@@ -70,7 +70,6 @@ enum TrainingLoadPreparation {
         let strengthVerdict: LaneVerdict?
         let cardioVerdict: LaneVerdict?
         let statement: TrainingStatusModel.TrainingStatement
-        let sustained: SustainedOverreaching?
         let cardioMeasured: Bool
         let strengthAdaptation: TrainingAdaptationReading
         let cardiovascularAdaptation: TrainingAdaptationReading
@@ -236,9 +235,6 @@ enum TrainingLoadPreparation {
         let cardioVerdict = cardioLane.reading.flatMap {
             LaneEngine.verdict($0, evidence: cardioEvidence, recovery: recovery.state, lane: .cardio)
         }
-        let sustained = TrainingStatusModel.sustainedOverreaching(history: history, strengthEvidence: strengthEvidence,
-                                                                  cardioEvidence: cardioEvidence,
-                                                                  recovery: recovery)
         let provisionalStrengthRing: ProvisionalStrengthRingReading?
         if strengthLane.trend == nil {
             let ringCutoff = WeeklyDigestEngine.addDays(strengthDay, -6)
@@ -301,7 +297,6 @@ enum TrainingLoadPreparation {
             cardioVerdict: cardioVerdict,
             statement: TrainingStatusModel.statement(strength: strengthVerdict, cardio: cardioVerdict,
                                                      recovery: recovery.state),
-            sustained: sustained,
             cardioMeasured: cardioSeries.measured,
             strengthAdaptation: strengthAdaptation,
             cardiovascularAdaptation: cardiovascularAdaptation,
@@ -325,7 +320,8 @@ enum TrainingLoadPreparation {
         var unpriceable: Set<String> = []
         var measuredByDay: [String: Int] = [:]
         var possibleByDay: [String: Int] = [:]
-        for session in sessions {
+        // Lifting raises the pulse without being endurance work and has its own lane.
+        for session in sessions where session.kind != .strength {
             // On the fallback axis a duplicate still awaiting review has to be skipped for the same
             // reason it is skipped when priced: both records describe the same minutes, and its twin
             // has already spoken for them. It is not a gap in the data.

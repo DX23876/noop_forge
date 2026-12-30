@@ -100,7 +100,7 @@ final class ReadinessEngineTests: XCTestCase {
                 loadContext: ReadinessLoadContext(lanes: [lane(kind, .muchHigher, percent: 60), lane(other, .usual)]))
             let signal = r.signals.first { $0.key == "trainingLoad" }
             XCTAssertEqual(signal?.flag, .watch, "\(kind)")
-            XCTAssertEqual(signal?.detail, "well above your usual (\(kind.rawValue)) - watch fatigue")
+            XCTAssertEqual(signal?.detail, "well above your usual (\(kind.rawValue))")
             XCTAssertEqual(r.level, .balanced, "a watch holds a primed read back to balanced")
         }
     }

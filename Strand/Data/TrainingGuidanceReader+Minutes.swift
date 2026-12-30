@@ -25,7 +25,7 @@ struct ActiveMinutesCount: Sendable, Equatable {
 struct StrengthDayAmount: Sendable, Equatable {
     var sets = 0
     var minutesWithoutSets = 0
-    var isStrengthDay: Bool { LoadScale.isStrengthDay(sets: sets, minutesWithoutSets: minutesWithoutSets) }
+    var isStrengthDay: Bool { AmountScale.isStrengthDay(sets: sets, minutesWithoutSets: minutesWithoutSets) }
 }
 
 extension TrainingGuidanceReader {

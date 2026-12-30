@@ -2,7 +2,7 @@ import Foundation
 
 // MARK: - When the app may say "too much"
 //
-// Never because of an amount. `LoadScale` says how much somebody does; this file says whether they cope with it,
+// Never because of an amount. `AmountScale` says how much somebody does; this file says whether they cope with it,
 // from their performance, their nights and how they feel, and it needs one of those before it says anything.
 //
 //   0  nothing to say
@@ -40,7 +40,11 @@ public struct PerformanceLevel: Equatable, Sendable {
     /// How far below the level, in percent, while `down`.
     public let dropPercent: Double?
 
-    static let unknown = PerformanceLevel(state: .unknown, since: nil, dropPercent: nil)
+    public init(state: State, since: String?, dropPercent: Double?) {
+        self.state = state; self.since = since; self.dropPercent = dropPercent
+    }
+
+    public static let unknown = PerformanceLevel(state: .unknown, since: nil, dropPercent: nil)
 
     /// Sessions whose median speaks for "now".
     public static let recentSessions = 3
@@ -146,6 +150,9 @@ public struct HardPhase: Equatable, Sendable {
     /// Days behind the last seven that make the usual week, and how many of them must be known.
     public static let usualDays = 28
     public static let usualKnownDays = 21
+    /// A load held in this many of the weeks before is one the wearer is used to (NOOP's own choice).
+    public static let heldWeeks = 3
+    public static let heldLookbackWeeks = 6
 }
 
 /// One lane's daily load as the phase is read from.
@@ -154,7 +161,7 @@ public struct StrainLane: Sendable {
     /// Days without a usable figure and days inside a break: neither rest nor training.
     public let unknown: Set<String>
     public let firstDay: String?
-    /// Whether the last seven days held a good amount (`LoadScale`), by day.
+    /// Whether the last seven days held a good amount (`AmountScale`), by day.
     public let isEnough: @Sendable (String) -> Bool
     /// The ratio from which `LaneEngine` calls a day "well above usual", by day.
     public let wellAbove: @Sendable (String) -> Double
@@ -168,14 +175,19 @@ public struct StrainLane: Sendable {
         self.isEnough = isEnough; self.wellAbove = wellAbove; self.performance = performance
     }
 
+    /// Whether `day` lies in a hard phase, the only time the app asks how the week felt.
+    public func isInHardPhase(on day: String) -> Bool {
+        phases(through: day, lookback: LoadStrain.lookbackDays).last?.end == day
+    }
+
     /// The load of the seven days through `day`.
     func week(through day: String) -> Double {
-        (0..<LoadScale.windowDays).reduce(0) { $0 + (load[WeeklyDigestEngine.addDays(day, -$1)] ?? 0) }
+        (0..<AmountScale.windowDays).reduce(0) { $0 + (load[WeeklyDigestEngine.addDays(day, -$1)] ?? 0) }
     }
 
     /// A usual week as of `day`: the four weeks behind the last seven days. Nil while there is too little of it.
     func usualWeek(asOf day: String) -> Double? {
-        let last = WeeklyDigestEngine.addDays(day, -LoadScale.windowDays)
+        let last = WeeklyDigestEngine.addDays(day, -AmountScale.windowDays)
         guard let firstDay, StrengthSession.daysBetween(firstDay, and: last) + 1 >= HardPhase.usualDays else { return nil }
         var sum = 0.0, known = 0
         for back in 0..<HardPhase.usualDays {
@@ -185,7 +197,23 @@ public struct StrainLane: Sendable {
             known += 1
         }
         guard known >= HardPhase.usualKnownDays else { return nil }
-        return sum / Double(known) * Double(LoadScale.windowDays)
+        return sum / Double(known) * Double(AmountScale.windowDays)
+    }
+
+    /// The most the wearer carried in at least `heldWeeks` of the `heldLookbackWeeks` behind the last seven days. One
+    /// or two light weeks lower the average, not what the body is used to: going back to it is no step up. After a
+    /// longer break too few of those weeks are left, and the return counts as a step again.
+    func heldWeek(asOf day: String) -> Double? {
+        let last = WeeklyDigestEngine.addDays(day, -AmountScale.windowDays)
+        guard let firstDay else { return nil }
+        let weeks = (0..<HardPhase.heldLookbackWeeks).compactMap { back -> Double? in
+            let end = WeeklyDigestEngine.addDays(last, -back * AmountScale.windowDays)
+            let keys = (0..<AmountScale.windowDays).map { WeeklyDigestEngine.addDays(end, -$0) }
+            let known = keys.filter { $0 >= firstDay && !unknown.contains($0) }
+            guard known.count >= AmountScale.minimumMeasuredDays else { return nil }
+            return known.reduce(0) { $0 + (load[$1] ?? 0) }
+        }.sorted(by: >)
+        return weeks.count >= HardPhase.heldWeeks ? weeks[HardPhase.heldWeeks - 1] : nil
     }
 
     /// The hard phases of the last `lookback` days, oldest first.
@@ -201,14 +229,15 @@ public struct StrainLane: Sendable {
                 let old = StrengthSession.daysBetween(phase.start, and: today) >= HardPhase.maximumDays
                 if old || week < phase.usualWeek * HardPhase.share {
                     out.append(phase); open = nil
-                    if old { closedUntil = WeeklyDigestEngine.addDays(today, LoadScale.windowDays) }
+                    if old { closedUntil = WeeklyDigestEngine.addDays(today, AmountScale.windowDays) }
                 } else {
                     open = HardPhase(start: phase.start, end: today, usualWeek: phase.usualWeek)
                     continue
                 }
             }
-            guard today > closedUntil, isEnough(today), let usual = usualWeek(asOf: today), week > 0,
-                  week >= usual * max(HardPhase.share, wellAbove(today)) else { continue }
+            guard today > closedUntil, isEnough(today), let average = usualWeek(asOf: today), week > 0 else { continue }
+            let usual = max(average, heldWeek(asOf: today) ?? 0)
+            guard week >= usual * max(HardPhase.share, wellAbove(today)) else { continue }
             open = HardPhase(start: today, end: today, usualWeek: usual)
         }
         if let open { out.append(open) }
@@ -334,7 +363,7 @@ public enum LoadStrain {
             let days = StrengthSession.daysBetween(since, and: day)
             downDays = days
             let phase = phases.last { $0.start <= day && since <= WeeklyDigestEngine.addDays($0.end, LoadStrain.afterPhaseDays)
-                && since >= WeeklyDigestEngine.addDays($0.start, -LoadScale.windowDays) }
+                && since >= WeeklyDigestEngine.addDays($0.start, -AmountScale.windowDays) }
             fellInPhase = phase != nil
             guard let usual = phase?.usualWeek ?? lane.usualWeek(asOf: since), usual > 0 else { easedDays = 0; return }
             easedDays = (0...max(0, days)).filter {

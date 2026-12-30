@@ -16,27 +16,17 @@ final class CoreAlertsTests: XCTestCase {
         return object(await CoreCall.run(op, String(decoding: data, as: UTF8.self)))
     }
 
-    func testTheTrainingLoadAlertPostsOncePerHighPhaseAndTracksItWhileOff() async {
-        let lanes: [[String: Any]] = [["kind": "strength", "band": "muchHigher", "episodeOpen": false],
-                                      ["kind": "cardio", "band": "usual", "episodeOpen": true]]
-        let on = await ask("alerts.trainingLoad", ["enabled": true, "lanes": lanes])
-        let first = (on["lanes"] as? [[String: Any]]) ?? []
-        XCTAssertEqual(first.count, 2)
-        XCTAssertEqual(first[0]["kind"] as? String, "strength")
-        XCTAssertEqual(first[0]["notify"] as? Bool, true)
-        XCTAssertEqual(first[0]["episodeOpen"] as? Bool, true)
-        XCTAssertEqual(first[1]["notify"] as? Bool, false)
-        XCTAssertEqual(first[1]["episodeOpen"] as? Bool, false, "a lane back within its usual closes the episode")
-
-        // The same high lane again: the episode is open, so nothing more is posted.
-        let again = await ask("alerts.trainingLoad", ["enabled": true, "lanes": [["kind": "strength", "band": "muchHigher", "episodeOpen": true]]])
-        XCTAssertEqual(((again["lanes"] as? [[String: Any]]) ?? []).first?["notify"] as? Bool, false)
-
-        // Off: silent, but the phase is kept, so switching on mid-phase posts nothing for a week already under way.
-        let off = await ask("alerts.trainingLoad", ["enabled": false, "lanes": [["kind": "strength", "band": "muchHigher", "episodeOpen": false]]])
-        let row = ((off["lanes"] as? [[String: Any]]) ?? []).first
-        XCTAssertEqual(row?["notify"] as? Bool, false)
-        XCTAssertEqual(row?["episodeOpen"] as? Bool, true)
+    func testTheTrainingLoadAlertPostsOncePerHardStretchAndTracksItWhileOff() async {
+        func load(_ enabled: Bool, _ tooMuch: Bool, _ open: Bool) async -> [Bool?] {
+            let answer = await ask("alerts.trainingLoad", ["enabled": enabled, "tooMuch": tooMuch, "episodeOpen": open])
+            return [answer["notify"] as? Bool, answer["episodeOpen"] as? Bool]
+        }
+        let first = await load(true, true, false), again = await load(true, true, true)
+        let over = await load(true, false, true), off = await load(false, true, false)
+        XCTAssertEqual(first, [true, true])
+        XCTAssertEqual(again, [false, true])
+        XCTAssertEqual(over, [false, false])
+        XCTAssertEqual(off, [false, true], "silent, but kept, so switching on in the middle posts nothing")
     }
 
     func testTheCeilingIsAProfileZoneEdgeOrAFixedValue() async {

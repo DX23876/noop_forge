@@ -43,6 +43,8 @@ public enum RaceRecordKind: String, CaseIterable, Sendable {
     case offerAnswer
     /// A place where many sessions begin or end and that the wearer called no private one (`ShareBook` in StrandCore).
     case noPrivatePlace
+    /// What the Training Load scale remembers (`LoadBook` in StrandCore): one row.
+    case loadBook
 }
 
 public struct RaceRecord: Equatable, Sendable {

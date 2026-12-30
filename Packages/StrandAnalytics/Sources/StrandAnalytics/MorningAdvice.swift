@@ -32,7 +32,7 @@ public enum AdviceReason: String, Sendable, Codable, Equatable {
     case lowCharge
     case strengthWellAbove
     case cardioWellAbove
-    /// Both lanes well above usual: easy for both.
+    /// Both lanes are more than the wearer copes with: easy for both. The three names are stored and stay.
     case bothWellAbove
     case planned
     case plannedShorter
@@ -67,8 +67,9 @@ public struct MorningAdviceInput: Equatable, Sendable {
     /// illness or pain (Q22 rule 1).
     public var unwell: Bool
     public var recovery: RecoveryState
-    public var strengthBand: RelativeLoadBand?
-    public var cardioBand: RelativeLoadBand?
+    /// The lanes that are more than the wearer copes with right now (`StrainReading.holdsBack`). A large amount alone
+    /// never holds anybody back.
+    public var tooMuch: Set<TrainingLaneKind>
     /// A session the plan has for today, hard or not.
     public var plannedToday: Bool
     /// This week is behind the goal's minutes (`EnoughWeek.minutesToGo > 0` past the middle of the week).
@@ -82,11 +83,11 @@ public struct MorningAdviceInput: Equatable, Sendable {
     public var noPush: Bool
 
     public init(charge: Double?, night: AdviceNight, unwell: Bool = false, recovery: RecoveryState = .unknown,
-                strengthBand: RelativeLoadBand? = nil, cardioBand: RelativeLoadBand? = nil,
+                tooMuch: Set<TrainingLaneKind> = [],
                 plannedToday: Bool = false, behindGoal: Bool = false, ateTooLittle: Bool = false,
                 trainedToday: Bool = false, safetyStop: Bool = false, noPush: Bool = false) {
         self.charge = charge; self.night = night; self.unwell = unwell; self.recovery = recovery
-        self.strengthBand = strengthBand; self.cardioBand = cardioBand; self.plannedToday = plannedToday
+        self.tooMuch = tooMuch; self.plannedToday = plannedToday
         self.behindGoal = behindGoal; self.ateTooLittle = ateTooLittle; self.trainedToday = trainedToday
         self.safetyStop = safetyStop; self.noPush = noPush
     }
@@ -145,13 +146,12 @@ public enum MorningAdvice {
     public static let highCharge = 67.0
 
     /// The day's advice. The first rule that applies decides (Q22):
-    /// 0. a warning sign is open (`TrainingSafety`): rest; 1. unwell: rest; 2. recovery strained while a lane is well above usual: rest; 3. Charge under 34: easy;
-    /// 4. one lane well above usual: easy for that lane, the other stays free; 5. a planned session: steady,
+    /// 0. a warning sign is open (`TrainingSafety`): rest; 1. unwell: rest; 2. recovery strained while a lane is too much right now (`LoadStrain`): rest; 3. Charge under 34: easy;
+    /// 4. one lane too much right now: easy for that lane, the other stays free; 5. a planned session: steady,
     /// shorter or lighter at a middle Charge; 6. behind the goal with Charge from 67, recovery not strained:
     /// push; 7. otherwise steady. Without a measured night the advice never pushes and never calls the wearer recovered.
     public static func resolve(_ input: MorningAdviceInput) -> MorningAdviceReading {
         let state: AdviceState = input.trainedToday ? .done : (input.night == .pending ? .waitingForNight : .ready)
-        let anyWellAbove = input.strengthBand == .muchHigher || input.cardioBand == .muchHigher
         let chargeKnown = input.night == .scored ? input.charge : nil
 
         let stance: AdviceStance
@@ -161,15 +161,15 @@ public enum MorningAdvice {
             (stance, reason) = (.rest, .safety)
         } else if input.unwell {
             (stance, reason) = (.rest, .illness)
-        } else if input.recovery == .strained && anyWellAbove {
+        } else if input.recovery == .strained && !input.tooMuch.isEmpty {
             (stance, reason) = (.rest, .strainedRecovery)
         } else if let c = chargeKnown, c < lowCharge {
             (stance, reason) = (.easy, .lowCharge)
-        } else if input.cardioBand == .muchHigher && input.strengthBand != .muchHigher {
+        } else if input.tooMuch == [.cardio] {
             (stance, reason) = (.easy, .cardioWellAbove); limited = .cardio
-        } else if input.strengthBand == .muchHigher && input.cardioBand != .muchHigher {
+        } else if input.tooMuch == [.strength] {
             (stance, reason) = (.easy, .strengthWellAbove); limited = .strength
-        } else if anyWellAbove {
+        } else if !input.tooMuch.isEmpty {
             (stance, reason) = (.easy, .bothWellAbove)
         } else if input.plannedToday {
             // `.planned` says "you are recovered enough", which only a measured night can say. Without one the plan

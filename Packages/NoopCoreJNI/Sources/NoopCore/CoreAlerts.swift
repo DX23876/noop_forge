@@ -17,25 +17,18 @@ enum CoreAlerts {
 
     // MARK: - Training load alert
 
-    struct LaneAnswer: Encodable {
-        let kind: String
-        /// Whether to post for this lane now.
+    struct LoadAnswer: Encodable {
+        /// Whether to post now.
         let notify: Bool
-        /// The lane's new episode state, to be kept for the next read.
+        /// The new episode state, to be kept for the next read.
         let episodeOpen: Bool
     }
 
-    /// `lanes`: `[{kind, band, episodeOpen}]` as the Training Load read states them (`band` is the
-    /// `RelativeLoadBand` raw value or absent); `enabled`: the alert's switch. One answer per lane, in order.
+    /// `enabled`: the alert's switch; `tooMuch`: `scale.holdsBack` of `training.guidance`; `episodeOpen`: as last answered.
     static func trainingLoad(_ args: [String: Any]) -> String {
-        let enabled = args["enabled"] as? Bool ?? false
-        let lanes = (args["lanes"] as? [[String: Any]]) ?? []
-        let answers = lanes.map { lane -> LaneAnswer in
-            let band = (lane["band"] as? String).flatMap(RelativeLoadBand.init(rawValue:))
-            let decision = TrainingLoadAlert.decide(enabled: enabled, band: band, episodeOpen: lane["episodeOpen"] as? Bool ?? false)
-            return LaneAnswer(kind: lane["kind"] as? String ?? "", notify: decision.notify, episodeOpen: decision.episodeOpen)
-        }
-        return CoreRead.json(["lanes": answers])
+        let decision = TrainingLoadAlert.decide(enabled: args["enabled"] as? Bool ?? false, tooMuch: args["tooMuch"] as? Bool ?? false,
+                                                episodeOpen: args["episodeOpen"] as? Bool ?? false)
+        return CoreRead.json(LoadAnswer(notify: decision.notify, episodeOpen: decision.episodeOpen))
     }
 
     // MARK: - Heart-rate ceiling

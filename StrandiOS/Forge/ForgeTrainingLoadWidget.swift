@@ -103,8 +103,8 @@ private struct ForgeTrainingLoadLane: View {
         .accessibilityValue(Text(verbatim: [verdict, lane.band.map(Self.word)].compactMap { $0 }.joined(separator: ", ")))
     }
 
-    /// Amber is kept for the one part that asks for care, "much more"; every other part takes the lane's own colour.
-    private var mark: Color { lane.band == .muchHigher ? StrandPalette.metricAmber : color }
+    /// Always the lane's own colour: a lot of training is no warning.
+    private var mark: Color { color }
 
     private var scale: some View {
         ForgeShareRow(shares: LaneScale.segmentWidths, spacing: 2) {

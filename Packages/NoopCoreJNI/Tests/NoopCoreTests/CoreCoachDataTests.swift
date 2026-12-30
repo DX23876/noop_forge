@@ -99,7 +99,7 @@ final class CoreCoachDataTests: XCTestCase {
         let brief = await coach.trainingLoadBrief()
         let mood = await coach.moodSeries(days: 30)
         XCTAssertNil(cardio)
-        XCTAssertTrue(brief.hasPrefix("TRAINING LOAD"), brief)
+        XCTAssertTrue(brief.contains("\nTRAINING LOAD"), brief)
         XCTAssertEqual(mood.map(\.value), [4])
         let row = await coach.logWeight(kg: 81.5, at: now, note: nil, source: .manual)
         XCTAssertEqual(row?.weightKg, 81.5)

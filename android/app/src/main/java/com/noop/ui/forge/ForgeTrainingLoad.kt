@@ -195,9 +195,15 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
             instruments = read.second
         }
         if (ForgeDesign.preview) {
-            ForgeWeekSummary(o, onStrength, onCardio)
+            val scale = guidance?.scale
+            if (scale == null) ForgeWeekSummary(o, onStrength, onCardio)
+            else ForgeLoadScaleSection(scale, onStrength, onCardio) { feeling ->
+                scope.launch {
+                    withContext(Dispatchers.IO) { com.noop.core.CoreTrainingGuidance.changeLoadBook(feeling = feeling) }
+                    reload++
+                }
+            }
             ForgeLoadCalendar(reload)
-            Text(advice(o).text, style = Forge.type.subhead, color = Forge.colors.text)
             SameSessionCard(o.ambiguous) { merge ->
                 scope.launch {
                     withContext(Dispatchers.IO) { com.noop.core.CoreTrainingLoad.decidePair(o.ambiguous.map { it.id }, merge) }
@@ -205,16 +211,15 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
                     reload++
                 }
             }
-            SustainedCard(o)
-            ForgeCard(Modifier.fillMaxWidth()) {
-                LoadDisclosure(stringResource(R.string.forge_load_usual_range)) {
-                    ForgeStandingCard(o, onStrength, onCardio)
-                    goals?.let { ForgeGoalNotesCard(it) }
-                    RoomCard(o)
-                    MaturityLine(o)
-                }
-            }
             if (guidance?.detailMode != "simple") {
+                ForgeCard(Modifier.fillMaxWidth()) {
+                    LoadDisclosure(stringResource(R.string.forge_load_usual_range)) {
+                        ForgeStandingCard(o, onStrength, onCardio)
+                        goals?.let { ForgeGoalNotesCard(it) }
+                        RoomCard(o)
+                        MaturityLine(o)
+                    }
+                }
                 ForgeCard(Modifier.fillMaxWidth()) {
                     LoadDisclosure(stringResource(R.string.forge_load_history)) {
                         ForgeHistoryCard(o)
@@ -260,7 +265,6 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
                 reload++
             }
         }
-        SustainedCard(o)
         SummaryGrid(o) { detail = it }
         StrengthDevelopment(o)
         CardioDevelopment(o)
@@ -844,30 +848,6 @@ private fun MaturityLine(o: CoreTrainingLoad.Output) {
         Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(maturityTitle(m), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = Forge.sceneInk.text)
             Text(maturityDetail(m), style = Forge.type.caption, color = Forge.sceneInk.secondary)
-        }
-    }
-}
-
-@Composable
-private fun SustainedCard(o: CoreTrainingLoad.Output) {
-    val lanes = o.sustainedLanes ?: return
-    val weeks = o.sustainedWeeks ?: return
-    val color = statusColor("overreaching")
-    TrainingWashCard(color, Icons.Rounded.Report) {
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                StatusBadge(Icons.Rounded.Report, color, 34.dp)
-                Spacer(Modifier.width(ForgeMetrics.space2))
-                Text(stringResource(R.string.forge_tl_persistent), style = Forge.type.headline, color = Forge.colors.text)
-            }
-            val which = stringResource(when {
-                "strength" in lanes && "cardio" in lanes -> R.string.forge_tl_strength_and_cardio
-                "strength" in lanes -> R.string.forge_th_strength
-                else -> R.string.forge_tl_cardio
-            })
-            Text(stringResource(R.string.forge_tl_sustained_text, weeks, which), style = Forge.type.subhead,
-                 color = Forge.colors.text)
-            Text(stringResource(R.string.forge_tl_not_diagnosis), style = Forge.type.caption, color = Forge.colors.textSecondary)
         }
     }
 }

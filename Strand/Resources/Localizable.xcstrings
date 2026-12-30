@@ -65132,70 +65132,6 @@
         }
       }
     },
-    "You trained a lot more than usual and your body hasn't caught up. A rest day gives it the time." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast deutlich mehr trainiert als sonst und dein Körper kommt nicht hinterher. Ein Ruhetag gibt ihm die Zeit dafür."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You trained a lot more than usual and your body hasn't caught up. A rest day gives it the time."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Has entrenado mucho más de lo habitual y tu cuerpo no ha podido seguir el ritmo. Un día de descanso le da ese tiempo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu t’es entraîné bien plus que d’habitude et ton corps n’a pas suivi. Un jour de repos lui en laisse le temps."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ti sei allenato molto più del solito e il tuo corpo non ha recuperato. Un giorno di riposo gli dà il tempo."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Trenowałeś dużo więcej niż zwykle i ciało nie nadąża z regeneracją. Dzień odpoczynku da mu na to czas."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Treinaste muito mais do que o habitual e o teu corpo não acompanhou. Um dia de descanso dá-lhe esse tempo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ты тренировался гораздо больше обычного, и организм не успевает восстановиться. День отдыха даст ему время."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的训练量比平时多很多，身体还没跟上。休息一天给它时间。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你的訓練量比平時多很多，身體還沒跟上。休息一天給它時間。"
-          }
-        }
-      }
-    },
     "Your body hasn't fully recovered yet. A walk does you good, the hard session can wait until tomorrow." : {
       "localizations" : {
         "de" : {
@@ -65256,198 +65192,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的身體還沒完全恢復。散散步對你有好處，高強度訓練可以等到明天。"
-          }
-        }
-      }
-    },
-    "Your muscles have already had a lot to do this week. An easy round of cardio keeps you moving and gives them time." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine Muskeln hatten diese Woche schon viel zu tun. Eine lockere Runde Ausdauer hält dich in Bewegung und gibt ihnen Zeit."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your muscles have already had a lot to do this week. An easy round of cardio keeps you moving and gives them time."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus músculos ya han trabajado mucho esta semana. Un cardio suave te mantiene en movimiento y les da tiempo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tes muscles ont déjà beaucoup travaillé cette semaine. Un peu de cardio tranquille te garde en mouvement et leur laisse du temps."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "I tuoi muscoli hanno già lavorato molto questa settimana. Un po’ di cardio leggero ti tiene in movimento e dà loro tempo."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Twoje mięśnie miały już w tym tygodniu dużo pracy. Spokojne cardio utrzyma cię w ruchu i da im czas."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os teus músculos já trabalharam muito esta semana. Um cardio leve mantém-te em movimento e dá-lhes tempo."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Твои мышцы на этой неделе уже много поработали. Лёгкое кардио сохранит движение и даст им время."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这周你的肌肉已经很累了。轻松做点有氧，既能保持活动，也给它们恢复时间。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這週你的肌肉已經很累了。輕鬆做點有氧，既能保持活動，也給它們恢復時間。"
-          }
-        }
-      }
-    },
-    "You have already done a lot more cardio than usual this week. Strength works well today without overloading you." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast diese Woche schon deutlich mehr Ausdauer gemacht als sonst. Kraft geht heute gut, ohne dich zu überlasten."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You have already done a lot more cardio than usual this week. Strength works well today without overloading you."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta semana ya has hecho mucho más cardio de lo habitual. Hoy la fuerza te va bien sin sobrecargarte."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu as déjà fait bien plus de cardio que d’habitude cette semaine. Le renforcement te réussit aujourd’hui sans te surcharger."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questa settimana hai già fatto molto più cardio del solito. Oggi la forza va bene senza sovraccaricarti."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "W tym tygodniu zrobiłeś już dużo więcej cardio niż zwykle. Trening siłowy dziś dobrze się sprawdzi i cię nie przeciąży."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta semana já fizeste muito mais cardio do que o habitual. Hoje a força resulta bem sem te sobrecarregar."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "На этой неделе ты уже сделал гораздо больше кардио, чем обычно. Силовая сегодня подойдёт и не перегрузит тебя."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这周你的有氧已经比平时多很多了。今天练力量正合适，也不会让你负担过重。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這週你的有氧已經比平時多很多了。今天練力量正合適，也不會讓你負擔過重。"
-          }
-        }
-      }
-    },
-    "You trained a lot more than usual this week. A quiet day now keeps you in balance." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du hast diese Woche deutlich mehr trainiert als sonst. Ein ruhiger Tag hält dich jetzt im Gleichgewicht."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You trained a lot more than usual this week. A quiet day now keeps you in balance."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta semana has entrenado mucho más de lo habitual. Un día tranquilo ahora te mantiene en equilibrio."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu t’es bien plus entraîné que d’habitude cette semaine. Une journée calme te garde maintenant en équilibre."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questa settimana ti sei allenato molto più del solito. Una giornata tranquilla ora ti mantiene in equilibrio."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "W tym tygodniu trenowałeś dużo więcej niż zwykle. Spokojny dzień pomoże ci teraz zachować równowagę."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esta semana treinaste muito mais do que o habitual. Um dia calmo agora mantém-te em equilíbrio."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "На этой неделе ты тренировался гораздо больше обычного. Спокойный день сейчас поможет сохранить баланс."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这周你的训练比平时多很多。现在安排一个轻松的日子，帮你保持平衡。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這週你的訓練比平時多很多。現在安排一個輕鬆的日子，幫你保持平衡。"
           }
         }
       }
@@ -203900,64 +203644,6 @@
         }
       }
     },
-    "Cardio load well above your usual" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cardio-Last deutlich über dem Üblichen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carga de cardio muy por encima de lo habitual"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charge cardio nettement au-dessus de l’habitude"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carico cardio molto sopra il solito"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Obciążenie cardio znacznie powyżej normy"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Carga de cardio muito acima do habitual"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Кардионагрузка значительно выше обычной"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有氧负荷明显高于平常"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有氧負荷明顯高於平常"
-          }
-        }
-      }
-    },
     "Cardiovascular" : {
       "localizations" : {
         "de" : {
@@ -329912,70 +329598,6 @@
         }
       }
     },
-    "Load was repeatedly well above usual for %lld weeks (%@), while performance fell and recovery signals were strained. Plan several easy or rest days now." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Last lag %lld Wochen lang wiederholt deutlich über dem üblichen Niveau (%@), während die Leistung sank und die Erholungssignale auffällig waren. Plane jetzt mehrere leichte Tage oder Ruhetage."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Load was repeatedly well above usual for %lld weeks (%@), while performance fell and recovery signals were strained. Plan several easy or rest days now."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La carga estuvo repetidamente muy por encima de lo habitual durante %lld semanas (%@), mientras el rendimiento bajó y las señales de recuperación fueron desfavorables. Planifica ahora varios días suaves o de descanso."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La charge est restée nettement supérieure à votre niveau habituel pendant %lld semaines (%@), tandis que les performances baissaient et que les signaux de récupération étaient défavorables. Prévoyez maintenant plusieurs jours faciles ou de repos."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il carico è rimasto ripetutamente molto sopra il solito per %lld settimane (%@), mentre le prestazioni diminuivano e i segnali di recupero erano sfavorevoli. Pianifica ora diversi giorni facili o di riposo."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Obciążenie przez %lld tygodni (%@) wielokrotnie znacznie przekraczało zwykły poziom, podczas gdy wyniki spadały, a sygnały regeneracji były niekorzystne. Zaplanuj teraz kilka lekkich dni lub dni odpoczynku."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A carga esteve repetidamente muito acima do habitual durante %lld semanas (%@), enquanto o desempenho diminuiu e os sinais de recuperação estavam desfavoráveis. Planeie agora vários dias leves ou de descanso."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Нагрузка в течение %lld недель (%@) неоднократно была значительно выше обычной, при этом результативность снижалась, а показатели восстановления были неблагоприятными. Запланируйте несколько лёгких дней или дней отдыха."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "负荷连续 %lld 周（%@）反复远高于平常，同时表现下降且恢复信号不佳。现在请安排数个轻松日或休息日。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "負荷連續 %lld 週（%@）反覆遠高於平常，同時表現下降且恢復訊號不佳。現在請安排數個輕鬆日或休息日。"
-          }
-        }
-      }
-    },
     "Loaded volume" : {
       "localizations" : {
         "de" : {
@@ -385397,64 +385019,6 @@
         }
       }
     },
-    "Much more cardio than usual. Hold here until your usual level catches up." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deutlich mehr Cardio als üblich. Bleib auf diesem Niveau, bis dein übliches Niveau nachzieht."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mucho más cardio de lo habitual. Mantente aquí hasta que tu nivel habitual se ponga al día."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beaucoup plus de cardio que d'habitude. Restez à ce niveau le temps que votre niveau habituel rattrape."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Molto più cardio del solito. Resta su questo livello finché il tuo solito non si allinea."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Znacznie więcej cardio niż zwykle. Zostań na tym poziomie, aż twój zwykły poziom nadrobi."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muito mais cardio do que o habitual. Mantém-te aqui até o teu nível habitual acompanhar."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Кардио намного больше обычного. Держитесь этого уровня, пока ваш обычный уровень не догонит."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有氧训练明显多于平时。先保持在这个水平，等常规水平跟上。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "有氧訓練明顯多於平時。先保持在這個水準，等常規水準跟上。"
-          }
-        }
-      }
-    },
     "Much more strength work than usual while your cardio has fallen away. Bring the cardio back before the lifting goes higher." : {
       "localizations" : {
         "de" : {
@@ -385567,64 +385131,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "力量訓練明顯多於平時，且恢復在下降。先安排幾天輕鬆訓練，再繼續加量。"
-          }
-        }
-      }
-    },
-    "Much more strength work than usual. Hold here until your usual level catches up." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deutlich mehr Krafttraining als üblich. Bleib auf diesem Niveau, bis dein übliches Niveau nachzieht."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mucho más trabajo de fuerza de lo habitual. Mantente aquí hasta que tu nivel habitual se ponga al día."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beaucoup plus de travail de force que d'habitude. Restez à ce niveau le temps que votre niveau habituel rattrape."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Molto più lavoro di forza del solito. Resta su questo livello finché il tuo solito non si allinea."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Znacznie więcej treningu siłowego niż zwykle. Zostań na tym poziomie, aż twój zwykły poziom nadrobi."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muito mais treino de força do que o habitual. Mantém-te aqui até o teu nível habitual acompanhar."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Силовой работы намного больше обычного. Держитесь этого уровня, пока ваш обычный уровень не догонит."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "力量训练明显多于平时。先保持在这个水平，等常规水平跟上。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "力量訓練明顯多於平時。先保持在這個水準，等常規水準跟上。"
           }
         }
       }
@@ -425313,70 +424819,6 @@
         }
       }
     },
-    "One notification when your strength or cardio load of the last seven days moves well above your usual — the same band Training Load shows." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Mitteilung, wenn deine Kraft- oder Cardio-Last der letzten sieben Tage deutlich über dein Übliches steigt. Es ist derselbe Bereich, den Trainingslast zeigt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "One notification when your strength or cardio load of the last seven days moves well above your usual, the same band Training Load shows."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un aviso cuando tu carga de fuerza o cardio de los últimos siete días pase a estar muy por encima de lo habitual: la misma banda que muestra Carga de entrenamiento."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une notification quand votre charge de force ou de cardio des sept derniers jours passe nettement au-dessus de l’habitude — la même bande que Charge d’entraînement."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Una notifica quando il tuo carico di forza o cardio degli ultimi sette giorni sale molto sopra il solito: la stessa fascia di Carico di allenamento."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jedno powiadomienie, gdy obciążenie siłowe lub cardio z ostatnich siedmiu dni wzrośnie znacznie powyżej normy — to samo pasmo, które pokazuje Obciążenie treningowe."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uma notificação quando a sua carga de força ou cardio dos últimos sete dias passar a muito acima do habitual — a mesma faixa que a Carga de treino mostra."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Одно уведомление, когда силовая или кардионагрузка за последние семь дней станет значительно выше обычной, — тот же диапазон, что показывает «Тренировочная нагрузка»."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "当你过去七天的力量或有氧负荷明显高于平常时发送一次通知——与训练负荷显示的区间相同。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "當你過去七天的力量或有氧負荷明顯高於平常時發送一次通知——與訓練負荷顯示的區間相同。"
-          }
-        }
-      }
-    },
     "One number for the whole session, so a leg day can be compared with a run." : {
       "localizations" : {
         "de" : {
@@ -439472,70 +438914,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "經期開始記錄"
-          }
-        }
-      }
-    },
-    "Persistent overload pattern" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anhaltendes Überlastungsmuster"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Persistent overload pattern"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Patrón persistente de sobrecarga"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profil de surcharge persistant"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schema persistente di sovraccarico"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utrzymujący się wzorzec przeciążenia"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Padrão persistente de sobrecarga"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Устойчивый паттерн перегрузки"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "持续过载模式"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "持續過載模式"
           }
         }
       }
@@ -550216,64 +549594,6 @@
         }
       }
     },
-    "This is not a diagnosis of overtraining. That can only be made by a doctor, over months and after ruling out other causes. If your performance and how you feel stay down for weeks, get checked." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das ist keine Diagnose von Übertraining. Die kann nur eine Ärztin oder ein Arzt stellen, über Monate und nach Ausschluss anderer Ursachen. Bleiben Leistung und Befinden über Wochen schlecht, lass dich untersuchen."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto no es un diagnóstico de sobreentrenamiento. Solo puede hacerlo un médico, a lo largo de meses y tras descartar otras causas. Si tu rendimiento y cómo te sientes siguen bajos durante semanas, hazte revisar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce n'est pas un diagnostic de surentraînement. Seul un médecin peut le poser, sur plusieurs mois et après avoir écarté d'autres causes. Si vos performances et votre état restent en baisse pendant des semaines, consultez."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questa non è una diagnosi di sovrallenamento. Può farla solo un medico, nell'arco di mesi e dopo aver escluso altre cause. Se prestazioni e benessere restano bassi per settimane, fatti controllare."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To nie jest diagnoza przetrenowania. Może ją postawić tylko lekarz, na przestrzeni miesięcy i po wykluczeniu innych przyczyn. Jeśli wyniki i samopoczucie pozostają słabe przez tygodnie, zbadaj się."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isto não é um diagnóstico de sobretreino. Só um médico o pode fazer, ao longo de meses e depois de excluir outras causas. Se o teu desempenho e a forma como te sentes continuarem em baixo durante semanas, faz um check-up."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это не диагноз перетренированности. Его может поставить только врач — в течение месяцев и после исключения других причин. Если результаты и самочувствие остаются сниженными неделями, обследуйтесь."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这不是过度训练的诊断。过度训练只能由医生在数月观察并排除其他原因后确诊。如果表现和身体感受数周都没有好转，请就医检查。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這不是過度訓練的診斷。過度訓練只能由醫生在數月觀察並排除其他原因後確診。如果表現和身體感受數週都沒有好轉，請就醫檢查。"
-          }
-        }
-      }
-    },
     "This is the only feature that leaves %@, and only once you turn it on. Sending a summary of your metrics to %@ using your own key is a separate, off-by-default choice under Privacy & data, once you're connected." : {
       "localizations" : {
         "de" : {
@@ -586550,60 +585870,60 @@
         }
       }
     },
-    "well above your usual (%@) - watch fatigue" : {
+    "well above your usual (%@)" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "deutlich mehr als sonst (%@) - achte auf Ermüdung"
+            "value" : "deutlich mehr als sonst (%@)"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "muy por encima de lo habitual (%@) - vigila la fatiga"
+            "value" : "muy por encima de lo habitual (%@)"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nettement au-dessus de votre habitude (%@) - surveillez la fatigue"
+            "value" : "nettement au-dessus de votre habitude (%@)"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "molto sopra il tuo solito (%@) - attenzione alla fatica"
+            "value" : "molto sopra il tuo solito (%@)"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "znacznie powyżej Twojej normy (%@) - obserwuj zmęczenie"
+            "value" : "znacznie powyżej Twojej normy (%@)"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "muito acima do seu habitual (%@) - atenção à fadiga"
+            "value" : "muito acima do seu habitual (%@)"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "значительно выше вашего обычного (%@) — следите за усталостью"
+            "value" : "значительно выше вашего обычного (%@)"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "明显高于你平常的（%@）——请留意疲劳"
+            "value" : "明显高于你平常的（%@）"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "明顯高於你平常的（%@）——請留意疲勞"
+            "value" : "明顯高於你平常的（%@）"
           }
         }
       }
@@ -609936,134 +609256,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "您最近的幾次訓練及其壓力"
-          }
-        }
-      }
-    },
-    "Your last seven days of cardio are well above your usual. This describes the load only — Training Load shows what it rests on." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine letzten sieben Tage Cardio liegen deutlich über deinem Üblichen. Das beschreibt nur die Last. Trainingslast zeigt, worauf sie beruht."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your last seven days of cardio are well above your usual. This describes the load only. Training Load shows what it rests on."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus últimos siete días de cardio están muy por encima de lo habitual. Esto describe solo la carga; Carga de entrenamiento muestra en qué se basa."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos sept derniers jours de cardio sont nettement au-dessus de l’habitude. Cela décrit seulement la charge — Charge d’entraînement montre sur quoi elle repose."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gli ultimi sette giorni di cardio sono molto sopra il solito. Descrive solo il carico: Carico di allenamento mostra su cosa si basa."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ostatnie siedem dni cardio jest znacznie powyżej normy. To opisuje tylko obciążenie — Obciążenie treningowe pokazuje, na czym się opiera."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os seus últimos sete dias de cardio estão muito acima do habitual. Isto descreve apenas a carga — a Carga de treino mostra em que se baseia."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Последние семь дней кардио значительно выше обычного. Это описывает только нагрузку — «Тренировочная нагрузка» показывает, на чём она основана."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你过去七天的有氧明显高于平常。这里只描述负荷——训练负荷会显示其依据。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你過去七天的有氧明顯高於平常。這裡只描述負荷——訓練負荷會顯示其依據。"
-          }
-        }
-      }
-    },
-    "Your last seven days of lifting are well above your usual. This describes the load only — Training Load shows what it rests on." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deine letzten sieben Tage Krafttraining liegen deutlich über deinem Üblichen. Das beschreibt nur die Last. Trainingslast zeigt, worauf sie beruht."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your last seven days of lifting are well above your usual. This describes the load only. Training Load shows what it rests on."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tus últimos siete días de fuerza están muy por encima de lo habitual. Esto describe solo la carga; Carga de entrenamiento muestra en qué se basa."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos sept derniers jours de musculation sont nettement au-dessus de l’habitude. Cela décrit seulement la charge — Charge d’entraînement montre sur quoi elle repose."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gli ultimi sette giorni di forza sono molto sopra il solito. Descrive solo il carico: Carico di allenamento mostra su cosa si basa."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ostatnie siedem dni treningu siłowego jest znacznie powyżej normy. To opisuje tylko obciążenie — Obciążenie treningowe pokazuje, na czym się opiera."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Os seus últimos sete dias de força estão muito acima do habitual. Isto descreve apenas a carga — a Carga de treino mostra em que se baseia."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Последние семь дней силовых тренировок значительно выше обычного. Это описывает только нагрузку — «Тренировочная нагрузка» показывает, на чём она основана."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你过去七天的力量训练明显高于平常。这里只描述负荷——训练负荷会显示其依据。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你過去七天的力量訓練明顯高於平常。這裡只描述負荷——訓練負荷會顯示其依據。"
           }
         }
       }
@@ -1011823,122 +1011015,6 @@
         }
       }
     },
-    "When your strength or endurance training of the last seven days is well above your usual." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn dein Kraft- oder Ausdauertraining der letzten sieben Tage deutlich über deinem Üblichen liegt."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cuando tu entrenamiento de fuerza o de resistencia de los últimos siete días está muy por encima de lo habitual."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quand ta musculation ou ton endurance des sept derniers jours est bien au-dessus de ton habituel."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando il tuo allenamento di forza o di resistenza degli ultimi sette giorni è ben sopra il solito."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gdy twój trening siłowy lub wytrzymałościowy z ostatnich siedmiu dni jest wyraźnie ponad normą."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando o teu treino de força ou de resistência dos últimos sete dias está bem acima do habitual."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Когда твои силовые или выносливостные тренировки за последние семь дней заметно выше обычного."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "当你最近七天的力量或耐力训练明显高于平时。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "當你最近七天的肌力或耐力訓練明顯高於平時。"
-          }
-        }
-      }
-    },
-    "It tells you once and again only after your training was back to your usual. It says how much it was, never whether that is good or bad." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du erfährst es einmal und erst wieder, nachdem dein Training zurück bei deinem Üblichen war. Es sagt nur, wie viel es war, nie, ob das gut oder schlecht ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te lo dice una vez y de nuevo solo cuando tu entrenamiento haya vuelto a lo habitual. Dice cuánto fue, nunca si eso es bueno o malo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu es prévenu une fois, et de nouveau seulement quand ton entraînement est revenu à ton habituel. Il dit combien c'était, jamais si c'est bien ou mal."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Te lo dice una volta e di nuovo solo dopo che l’allenamento è tornato al solito. Dice quanto è stato, mai se è un bene o un male."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dowiesz się o tym raz i ponownie dopiero po tym, jak trening wróci do normy. Mówi tylko, ile tego było, nigdy czy to dobrze, czy źle."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dizemos-te uma vez e só voltamos a dizer depois de o treino ter regressado ao habitual. Diz quanto foi, nunca se isso é bom ou mau."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ты узнаешь об этом один раз и снова только после того, как тренировки вернутся к обычному уровню. Он говорит, сколько это было, но не хорошо это или плохо."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "只会提醒你一次，等你的训练回到平时水平后才会再次提醒。它只告诉你有多少，不会评判好坏。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "只會提醒你一次，等你的訓練回到平時水準後才會再次提醒。它只告訴你有多少，不會評判好壞。"
-          }
-        }
-      }
-    },
     "Opens yesterday's journal the first time you look at Forge in the morning." : {
       "localizations" : {
         "de" : {
@@ -1122283,6 +1121359,64 @@
         }
       }
     },
+    "%lld days were not measured. You did at least this much." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Tage wurden nicht gemessen. Mindestens so viel hast du gemacht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld días no se midieron. Has hecho al menos esto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld jours n’ont pas été mesurés. Tu as fait au moins ça."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld giorni non sono stati misurati. Hai fatto almeno questo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zmierzono dni: %lld. Co najmniej tyle za tobą."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dias não foram medidos. Fizeste pelo menos isto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не измерено дней: %lld. Сделано как минимум столько."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 天没有测量。你至少完成了这么多。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有 %lld 天沒有測量。你至少完成了這麼多。"
+          }
+        }
+      }
+    },
     "%lld new" : {
       "localizations" : {
         "de" : {
@@ -1123695,6 +1122829,64 @@
         }
       }
     },
+    "How have you felt this week?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie hast du dich diese Woche gefühlt?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cómo te has sentido esta semana?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment t’es-tu senti cette semaine ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come ti sei sentito questa settimana?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jak się czujesz w tym tygodniu?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como te sentiste esta semana?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как ты себя чувствуешь на этой неделе?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这周你感觉如何？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這週你感覺如何？"
+          }
+        }
+      }
+    },
     "How many different foods you have eaten so far." : {
       "localizations" : {
         "de" : {
@@ -1124159,6 +1123351,64 @@
         }
       }
     },
+    "It looks at your performance, your nights and how you feel. Training a lot is no reason on its own." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es schaut auf deine Leistung, deine Nächte und dein Befinden. Viel zu trainieren reicht dafür nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mira tu rendimiento, tus noches y cómo te sientes. Entrenar mucho no basta por sí solo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On regarde tes performances, tes nuits et ton ressenti. S’entraîner beaucoup ne suffit pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guarda la tua prestazione, le tue notti e come ti senti. Allenarsi molto non basta da solo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liczy się forma, noce i samopoczucie. Samo dużo treningu nie wystarczy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olha para o teu desempenho, as tuas noites e como te sentes. Treinar muito não basta por si só."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Учитываются результаты, ночи и самочувствие. Много тренироваться ещё не повод."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它会看你的表现、夜间数据和感受。仅仅练得多并不会触发。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它會看你的表現、夜間資料和感受。僅僅練得多並不會觸發。"
+          }
+        }
+      }
+    },
     "Jack of All Sports" : {
       "localizations" : {
         "de" : {
@@ -1124445,6 +1123695,646 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Light Weight, Baby!"
+          }
+        }
+      }
+    },
+    "load.feeling.fresh" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frisch"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fresh"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con energía"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En forme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In forma"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Świeżo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com energia"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Бодро"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精力充沛"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "精力充沛"
+          }
+        }
+      }
+    },
+    "load.feeling.normal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normale"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normalnie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нормально"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正常"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正常"
+          }
+        }
+      }
+    },
+    "load.feeling.wornOut" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erschöpft"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Worn out"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agotado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Épuisé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sfinito"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyczerpanie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exausto"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без сил"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "疲惫不堪"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "疲憊不堪"
+          }
+        }
+      }
+    },
+    "load.scale.aLot" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viel"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lot"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mucho"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beaucoup"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dużo"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muito"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Много"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "很多"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "很多"
+          }
+        }
+      }
+    },
+    "load.scale.easyWeek" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruhige Woche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Easy week"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semana suave"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaine calme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settimana leggera"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lekki tydzień"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semana leve"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лёгкая неделя"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻松的一周"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輕鬆的一週"
+          }
+        }
+      }
+    },
+    "load.scale.good" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gut"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bene"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bom"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хорошо"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "良好"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "良好"
+          }
+        }
+      }
+    },
+    "load.scale.notMeasured" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu wenig gemessen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough measured"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faltan mediciones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas assez de mesures"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misure insufficienti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za mało pomiarów"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medições insuficientes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мало измерений"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "测量数据不足"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "測量資料不足"
+          }
+        }
+      }
+    },
+    "load.scale.resting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Pause"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On a break"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pause"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In pausa"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przerwa"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перерыв"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息中"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "休息中"
+          }
+        }
+      }
+    },
+    "load.scale.soFar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisher"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So far"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasta ahora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’ici"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finora"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do tej pory"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Até agora"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前为止"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前為止"
+          }
+        }
+      }
+    },
+    "load.scale.tooLittle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu wenig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too little"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy poco"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop peu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Troppo poco"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za mało"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muito pouco"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Слишком мало"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "太少"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "太少"
           }
         }
       }
@@ -1125667,6 +1125557,64 @@
         }
       }
     },
+    "More detail" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Details"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más detalles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus de détails"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più dettagli"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Więcej szczegółów"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais detalhes"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подробнее"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多详情"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多詳情"
+          }
+        }
+      }
+    },
     "Mountain Mover" : {
       "localizations" : {
         "de" : {
@@ -1125721,6 +1125669,180 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移山之力"
+          }
+        }
+      }
+    },
+    "Move for an hour on most days, the way you like it. This page rates adults only." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beweg dich an den meisten Tagen eine Stunde, so wie es dir Spaß macht. Diese Seite bewertet nur Erwachsene."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muévete una hora casi todos los días, como más te guste. Esta página solo valora a adultos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bouge une heure presque tous les jours, comme tu aimes. Cette page n’évalue que les adultes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muoviti un’ora quasi ogni giorno, come preferisci. Questa pagina valuta solo gli adulti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruszaj się godzinę przez większość dni, tak jak lubisz. Ta strona ocenia tylko dorosłych."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mexe-te uma hora quase todos os dias, como gostares. Esta página só avalia adultos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Двигайся по часу почти каждый день, как тебе нравится. Эта страница оценивает только взрослых."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大多数日子用你喜欢的方式活动一小时。本页只评价成年人。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大多數日子用你喜歡的方式活動一小時。本頁只評價成年人。"
+          }
+        }
+      }
+    },
+    "Much more cardio than usual" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viel mehr Cardio als sonst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mucho más cardio de lo habitual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien plus de cardio que d’habitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molto più cardio del solito"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dużo więcej cardio niż zwykle"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muito mais cardio do que o habitual"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Намного больше кардио, чем обычно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有氧比平时多很多"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有氧比平時多很多"
+          }
+        }
+      }
+    },
+    "Much more strength training than usual" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viel mehr Krafttraining als sonst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mucha más fuerza de lo habitual"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien plus de musculation que d’habitude"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molta più forza del solito"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dużo więcej siły niż zwykle"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muito mais força do que o habitual"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Намного больше силовых, чем обычно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "力量训练比平时多很多"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重訓比平時多很多"
           }
         }
       }
@@ -1126197,6 +1126319,180 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "接下來的獎牌"
+          }
+        }
+      }
+    },
+    "Next step: %lld min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Schritt: %lld Min."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente paso: %lld min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prochaine étape : %lld min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prossimo passo: %lld min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następny krok: %lld min"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo passo: %lld min"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий шаг: %lld мин"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步：%lld 分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步：%lld 分鐘"
+          }
+        }
+      }
+    },
+    "Next step: %lld strength days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Schritt: %lld Krafttage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente paso: %lld días de fuerza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prochaine étape : %lld jours de musculation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prossimo passo: %lld giorni di forza"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następny krok: %lld dni siłowe"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo passo: %lld dias de força"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий шаг: %lld силовых дня"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步：%lld 个力量训练日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步：%lld 個重訓日"
+          }
+        }
+      }
+    },
+    "Next step: 1 strength day" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Schritt: 1 Krafttag"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente paso: 1 día de fuerza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prochaine étape : 1 jour de musculation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prossimo passo: 1 giorno di forza"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następny krok: 1 dzień siłowy"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo passo: 1 dia de força"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий шаг: 1 силовой день"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步：1 个力量训练日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步：1 個重訓日"
           }
         }
       }
@@ -1126789,6 +1127085,238 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一次"
+          }
+        }
+      }
+    },
+    "One day was not measured. You did at least this much." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Tag wurde nicht gemessen. Mindestens so viel hast du gemacht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día no se midió. Has hecho al menos esto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un jour n’a pas été mesuré. Tu as fait au moins ça."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un giorno non è stato misurato. Hai fatto almeno questo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden dzień nie został zmierzony. Co najmniej tyle za tobą."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um dia não foi medido. Fizeste pelo menos isto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Один день не измерен. Сделано как минимум столько."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有一天没有测量。你至少完成了这么多。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有一天沒有測量。你至少完成了這麼多。"
+          }
+        }
+      }
+    },
+    "One notification when training becomes more than you can take right now. Training a lot is no reason on its own." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Mitteilung, wenn das Training gerade mehr wird, als du verkraftest. Viel zu trainieren reicht dafür nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un aviso cuando el entrenamiento es más de lo que puedes asimilar. Entrenar mucho no basta por sí solo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une notification quand l’entraînement dépasse ce que tu peux encaisser. S’entraîner beaucoup ne suffit pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una notifica quando l’allenamento diventa più di quanto tu possa reggere. Allenarsi molto non basta da solo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedno powiadomienie, gdy trening staje się większy, niż możesz udźwignąć. Samo dużo treningu nie wystarczy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma notificação quando o treino passa a ser mais do que aguentas. Treinar muito não basta por si só."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одно уведомление, когда нагрузка становится больше, чем ты можешь выдержать. Много тренироваться ещё не повод."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当训练超出你目前的承受能力时通知一次。仅仅练得多并不会触发。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當訓練超出你目前的承受能力時通知一次。僅僅練得多並不會觸發。"
+          }
+        }
+      }
+    },
+    "One sign points to tiredness. Keep an eye on it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Zeichen deutet auf Müdigkeit hin. Behalte es im Blick."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una señal apunta a cansancio. Obsérvala."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un signe indique de la fatigue. Garde un œil dessus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un segnale indica stanchezza. Tienilo d’occhio."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden sygnał wskazuje na zmęczenie. Miej to na oku."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um sinal aponta para cansaço. Fica atento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Один признак указывает на усталость. Понаблюдай за ним."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有一个迹象表明疲劳。留意一下。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有一個跡象表明疲勞。留意一下。"
+          }
+        }
+      }
+    },
+    "One strength day already helps. A second one gets you to a good amount." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Krafttag hilft schon. Mit einem zweiten kommst du auf eine gute Menge."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día de fuerza ya ayuda. Con un segundo llegas a una buena cantidad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un jour de musculation aide déjà. Avec un deuxième, tu atteins une bonne quantité."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un giorno di forza aiuta già. Con un secondo arrivi a una buona quantità."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden dzień siłowy już pomaga. Z drugim dojdziesz do dobrej ilości."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um dia de força já ajuda. Com um segundo chegas a uma boa quantidade."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Один силовой день уже помогает. Со вторым выйдет хороший объём."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一个力量训练日已经有帮助。再来一天就达到不错的量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一個重訓日已經有幫助。再來一天就達到不錯的量。"
           }
         }
       }
@@ -1130205,6 +1130733,122 @@
         }
       }
     },
+    "This is a good amount and a big step up for you. Stay here for two weeks before you add more." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist eine gute Menge und für dich ein großer Sprung. Bleib zwei Wochen dabei, bevor du mehr machst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es una buena cantidad y un gran salto para ti. Quédate aquí dos semanas antes de subir más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est une bonne quantité et un grand pas pour toi. Reste là deux semaines avant d’augmenter."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È una buona quantità e un grande passo per te. Resta qui due settimane prima di aumentare."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To dobra ilość i duży krok dla ciebie. Zostań przy tym dwa tygodnie, zanim dołożysz więcej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É uma boa quantidade e um grande salto para ti. Fica aqui duas semanas antes de aumentar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это хороший объём и большой шаг для тебя. Останься на нём две недели, прежде чем добавлять."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个量不错，对你来说是一大步。先保持两周再增加。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個量不錯，對你來說是一大步。先保持兩週再增加。"
+          }
+        }
+      }
+    },
+    "This is more than you can take right now. Take a few easier days." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist gerade mehr, als du verkraftest. Mach ein paar leichtere Tage."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora mismo es más de lo que puedes asimilar. Tómate unos días más suaves."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est plus que ce que tu peux encaisser en ce moment. Prends quelques jours plus légers."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In questo momento è più di quanto tu possa reggere. Prenditi qualche giorno più leggero."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To teraz więcej, niż możesz udźwignąć. Zrób kilka lżejszych dni."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neste momento é mais do que aguentas. Tira uns dias mais leves."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас это больше, чем ты можешь выдержать. Возьми несколько лёгких дней."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这已超出你目前的承受能力。安排几天轻松一点。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這已超出你目前的承受能力。安排幾天輕鬆一點。"
+          }
+        }
+      }
+    },
     "This is still the closest plan. Another dish or a dish of your own can change it." : {
       "localizations" : {
         "de" : {
@@ -1130259,6 +1130903,238 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這仍是最接近的計劃。換一道菜或加入自己的菜可以改變它。"
+          }
+        }
+      }
+    },
+    "This is too little, even if it is normal for you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist zu wenig, auch wenn es für dich normal ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es muy poco, aunque sea lo normal para ti."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est trop peu, même si c’est normal pour toi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È troppo poco, anche se per te è normale."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To za mało, nawet jeśli dla ciebie to norma."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É muito pouco, mesmo que seja normal para ti."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это слишком мало, даже если для тебя привычно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这太少了，即使对你来说很正常。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這太少了，即使對你來說很正常。"
+          }
+        }
+      }
+    },
+    "This is too little, even if it is normal for you. %lld min a week is a good next step." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist zu wenig, auch wenn es für dich normal ist. %lld Minuten pro Woche sind ein guter nächster Schritt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es muy poco, aunque sea lo normal para ti. %lld minutos a la semana son un buen siguiente paso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est trop peu, même si c’est normal pour toi. %lld minutes par semaine sont une bonne prochaine étape."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È troppo poco, anche se per te è normale. %lld minuti a settimana sono un buon prossimo passo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To za mało, nawet jeśli dla ciebie to norma. %lld minut w tygodniu to dobry następny krok."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É muito pouco, mesmo que seja normal para ti. %lld minutos por semana são um bom próximo passo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это слишком мало, даже если для тебя привычно. %lld минут в неделю станут хорошим следующим шагом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这太少了，即使对你来说很正常。每周 %lld 分钟是不错的下一步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這太少了，即使對你來說很正常。每週 %lld 分鐘是不錯的下一步。"
+          }
+        }
+      }
+    },
+    "This is too little, even if it is normal for you. One strength day is a good next step." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist zu wenig, auch wenn es für dich normal ist. Ein Krafttag ist ein guter nächster Schritt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es muy poco, aunque sea lo normal para ti. Un día de fuerza es un buen siguiente paso."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est trop peu, même si c’est normal pour toi. Un jour de musculation est une bonne prochaine étape."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È troppo poco, anche se per te è normale. Un giorno di forza è un buon prossimo passo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To za mało, nawet jeśli dla ciebie to norma. Jeden dzień siłowy to dobry następny krok."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É muito pouco, mesmo que seja normal para ti. Um dia de força é um bom próximo passo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это слишком мало, даже если для тебя привычно. Один силовой день станет хорошим следующим шагом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这太少了，即使对你来说很正常。一个力量训练日是不错的下一步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這太少了，即使對你來說很正常。一個重訓日是不錯的下一步。"
+          }
+        }
+      }
+    },
+    "This is what the first days hold. After a week you see how it adds up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das steckt in den ersten Tagen. Nach einer Woche siehst du, wie viel zusammenkommt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto llevan los primeros días. Tras una semana verás cuánto suma."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voici les premiers jours. Après une semaine, tu verras le total."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo è nei primi giorni. Dopo una settimana vedi quanto si somma."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyle dały pierwsze dni. Po tygodniu zobaczysz, ile się zbierze."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto é dos primeiros dias. Após uma semana vês quanto soma."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это первые дни. Через неделю увидишь, сколько набралось."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这是最初几天的量。一周后你会看到总量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這是最初幾天的量。一週後你會看到總量。"
           }
         }
       }
@@ -1130433,6 +1131309,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你花在耐力訓練上的時間。"
+          }
+        }
+      }
+    },
+    "Too few days were measured to say more." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurden zu wenige Tage gemessen, um mehr zu sagen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se midieron muy pocos días para decir más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop peu de jours ont été mesurés pour en dire plus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono stati misurati troppo pochi giorni per dire di più."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmierzono za mało dni, by powiedzieć więcej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foram medidos poucos dias para dizer mais."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Измерено слишком мало дней, чтобы сказать больше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "测量的天数太少，无法作出更多判断。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "測量的天數太少，無法作出更多判斷。"
           }
         }
       }
@@ -1132763,6 +1133697,64 @@
         }
       }
     },
+    "When training becomes more than you can take right now." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn das Training gerade mehr wird, als du verkraftest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando el entrenamiento es más de lo que puedes asimilar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand l’entraînement dépasse ce que tu peux encaisser."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando l’allenamento diventa più di quanto tu possa reggere."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy trening staje się większy, niż możesz udźwignąć."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o treino passa a ser mais do que aguentas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда нагрузка становится больше, чем ты можешь выдержать."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当训练超出你目前的承受能力时。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當訓練超出你目前的承受能力時。"
+          }
+        }
+      }
+    },
     "Which minutes count?" : {
       "localizations" : {
         "de" : {
@@ -1134163,6 +1135155,64 @@
         }
       }
     },
+    "A good amount of both. Keep it up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von beidem eine gute Menge. Weiter so."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una buena cantidad de ambos. Sigue así."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une bonne quantité des deux. Continue comme ça."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una buona quantità di entrambi. Continua così."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobra ilość jednego i drugiego. Tak trzymaj."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma boa quantidade de ambos. Continua assim."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "И того и другого достаточно. Так держать."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两者的量都不错。继续保持。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "兩者的量都不錯。繼續保持。"
+          }
+        }
+      }
+    },
     "A heavier set than ever before in one exercise. The first time sets the mark." : {
       "localizations" : {
         "de" : {
@@ -1134275,6 +1135325,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在某項運動中達到前所未有的距離。前三次只用來了解你的水準。"
+          }
+        }
+      }
+    },
+    "A lot more than you are used to. How you feel decides what comes next." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viel mehr, als du gewohnt bist. Wie du dich fühlst, entscheidet, wie es weitergeht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mucho más de lo que acostumbras. Cómo te sientas decide lo siguiente."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien plus que d’habitude. Ton ressenti décide de la suite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Molto più del solito. Come ti senti decide il prossimo passo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dużo więcej niż zwykle. O tym, co dalej, decyduje twoje samopoczucie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muito mais do que estás habituado. Como te sentes decide o que vem a seguir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Намного больше привычного. Дальше решает твоё самочувствие."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比你习惯的多很多。接下来怎么做，看你的感觉。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比你習慣的多很多。接下來怎麼做，看你的感覺。"
           }
         }
       }
@@ -1134507,6 +1135615,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "增加四分之一份"
+          }
+        }
+      }
+    },
+    "A quiet week after good ones. That is fine." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine ruhige Woche nach guten Wochen. Das ist in Ordnung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una semana tranquila tras semanas buenas. Está bien."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une semaine calme après de bonnes semaines. C’est très bien."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una settimana tranquilla dopo settimane buone. Va bene così."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spokojny tydzień po dobrych tygodniach. To w porządku."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma semana calma depois de boas semanas. Está tudo bem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спокойная неделя после хороших. Это нормально."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "几个不错的星期之后轻松一周。没问题。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幾個不錯的星期之後輕鬆一週。沒問題。"
           }
         }
       }
@@ -1135087,6 +1136253,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全面的週"
+          }
+        }
+      }
+    },
+    "Almost there. One short walk is missing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fast geschafft. Es fehlt ein kurzer Spaziergang."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casi lo tienes. Falta un paseo corto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presque. Il manque une petite marche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ci sei quasi. Manca una breve passeggiata."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prawie gotowe. Brakuje krótkiego spaceru."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quase lá. Falta uma caminhada curta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почти готово. Не хватает короткой прогулки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快到了。只差一次短途散步。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快到了。只差一次短程散步。"
           }
         }
       }
@@ -1136855,6 +1138079,64 @@
         }
       }
     },
+    "Don't rate my amount" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meine Menge nicht bewerten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No valorar mi cantidad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne pas évaluer ma quantité"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non valutare la mia quantità"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie oceniaj mojej ilości"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não avaliar a minha quantidade"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не оценивать мой объём"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不评价我的训练量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不評價我的訓練量"
+          }
+        }
+      }
+    },
     "Endurance hours" : {
       "localizations" : {
         "de" : {
@@ -1136967,6 +1138249,238 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一小時或更長的耐力訓練。"
+          }
+        }
+      }
+    },
+    "Enough cardio this week." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genug Cardio diese Woche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suficiente cardio esta semana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assez de cardio cette semaine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio a sufficienza questa settimana."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wystarczająco cardio w tym tygodniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio suficiente esta semana."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этой неделе кардио достаточно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周有氧足够了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本週有氧足夠了。"
+          }
+        }
+      }
+    },
+    "Enough cardio. Your muscles would like a bit more." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genug Cardio. Deine Muskeln hätten gern etwas mehr."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suficiente cardio. A tus músculos les vendría bien algo más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assez de cardio. Tes muscles en voudraient un peu plus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio a sufficienza. I tuoi muscoli vorrebbero un po’ di più."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio wystarczy. Twoje mięśnie chętnie dostałyby trochę więcej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio suficiente. Os teus músculos gostavam de um pouco mais."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кардио достаточно. Мышцам не помешало бы немного больше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有氧够了。你的肌肉还想多练一点。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有氧夠了。你的肌肉還想多練一點。"
+          }
+        }
+      }
+    },
+    "Enough strength training this week." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genug Krafttraining diese Woche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suficiente fuerza esta semana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assez de musculation cette semaine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forza a sufficienza questa settimana."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wystarczająco siły w tym tygodniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Força suficiente esta semana."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На этой неделе силовых достаточно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本周力量训练足够了。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本週重訓足夠了。"
+          }
+        }
+      }
+    },
+    "Enough strength training. Your heart would like a bit more." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genug Krafttraining. Dein Herz hätte gern etwas mehr."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suficiente fuerza. A tu corazón le vendría bien algo más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assez de musculation. Ton cœur en voudrait un peu plus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forza a sufficienza. Il tuo cuore vorrebbe un po’ di più."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siły wystarczy. Twoje serce chętnie dostałoby trochę więcej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Força suficiente. O teu coração gostava de um pouco mais."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Силовых достаточно. Сердцу не помешало бы немного больше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "力量训练够了。你的心脏还想多动一点。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重訓夠了。你的心臟還想多動一點。"
           }
         }
       }
@@ -1138247,6 +1139761,64 @@
         }
       }
     },
+    "Fever, chest pain, fainting, a racing heart, shortness of breath or losing weight without wanting to are signs for a doctor." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fieber, Brustschmerzen, Ohnmacht, Herzrasen, Atemnot oder ungewollter Gewichtsverlust gehören ärztlich abgeklärt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fiebre, dolor en el pecho, desmayos, palpitaciones, falta de aire o perder peso sin querer son motivo para ir al médico."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fièvre, douleur à la poitrine, malaise, palpitations, essoufflement ou perte de poids involontaire doivent être vus par un médecin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Febbre, dolore al petto, svenimenti, palpitazioni, fiato corto o perdita di peso involontaria vanno visti da un medico."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gorączka, ból w klatce piersiowej, omdlenie, kołatanie serca, duszność lub niezamierzona utrata wagi to powody, by iść do lekarza."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Febre, dor no peito, desmaio, palpitações, falta de ar ou perda de peso involuntária são motivos para ir ao médico."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Температура, боль в груди, обморок, сильное сердцебиение, одышка или нежеланная потеря веса требуют врача."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发热、胸痛、晕厥、心悸、气短或非自愿的体重下降，都应就医。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "發燒、胸痛、昏厥、心悸、呼吸急促或非自願的體重下降，都應就醫。"
+          }
+        }
+      }
+    },
     "First Light" : {
       "localizations" : {
         "de" : {
@@ -1138301,6 +1139873,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新年曙光"
+          }
+        }
+      }
+    },
+    "First week back. Do a bit more than half of what you did before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste Woche nach der Pause. Mach etwas mehr als die Hälfte von vorher."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primera semana de vuelta. Haz algo más de la mitad que antes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Première semaine de reprise. Fais un peu plus de la moitié d’avant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prima settimana dopo la pausa. Fai poco più della metà di prima."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pierwszy tydzień po przerwie. Zrób trochę więcej niż połowę tego, co wcześniej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primeira semana de regresso. Faz um pouco mais de metade do que fazias."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Первая неделя после перерыва. Делай чуть больше половины прежнего."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复训练的第一周。做到之前的一半多一点即可。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢復訓練的第一週。做到之前的一半多一點即可。"
+          }
+        }
+      }
+    },
+    "For example during pregnancy, with a disability or a chronic illness. You still see what you did." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Beispiel in der Schwangerschaft, mit einer Behinderung oder einer chronischen Krankheit. Du siehst weiter, was du gemacht hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por ejemplo en el embarazo, con una discapacidad o una enfermedad crónica. Sigues viendo lo que has hecho."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par exemple pendant une grossesse, avec un handicap ou une maladie chronique. Tu vois toujours ce que tu as fait."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per esempio in gravidanza, con una disabilità o una malattia cronica. Vedi comunque ciò che hai fatto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na przykład w ciąży, przy niepełnosprawności lub chorobie przewlekłej. Nadal widzisz, co udało się zrobić."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Por exemplo na gravidez, com uma deficiência ou doença crónica. Continuas a ver o que fizeste."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Например, при беременности, инвалидности или хронической болезни. Сделанное всё равно видно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如怀孕、残障或患有慢性病时。你仍能看到自己完成的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例如懷孕、身心障礙或患有慢性病時。你仍能看到自己完成的內容。"
           }
         }
       }
@@ -1139059,6 +1140747,296 @@
         }
       }
     },
+    "Good for your health. For losing weight, aim for %lld min a week." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gut für deine Gesundheit. Zum Abnehmen peile %lld Minuten an."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien para tu salud. Para perder peso, apunta a %lld minutos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien pour ta santé. Pour perdre du poids, vise %lld minutes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bene per la tua salute. Per perdere peso, punta a %lld minuti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze dla zdrowia. Aby schudnąć, celuj w %lld minut."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bom para a tua saúde. Para perder peso, aponta para %lld minutos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для здоровья хорошо. Чтобы худеть, стремись к %lld минутам."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对健康有益。想减重，目标为 %lld 分钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對健康有益。想減重，目標為 %lld 分鐘。"
+          }
+        }
+      }
+    },
+    "Good for your health. Your goal is %lld min a week." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gut für deine Gesundheit. Dein Ziel sind %lld Minuten pro Woche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien para tu salud. Tu objetivo son %lld minutos a la semana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien pour ta santé. Ton objectif est de %lld minutes par semaine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bene per la tua salute. Il tuo obiettivo è %lld minuti a settimana."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze dla zdrowia. Twój cel to %lld minut w tygodniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bom para a tua saúde. O teu objetivo são %lld minutos por semana."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для здоровья хорошо. Твоя цель: %lld минут в неделю."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对健康有益。你的目标是每周 %lld 分钟。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對健康有益。你的目標是每週 %lld 分鐘。"
+          }
+        }
+      }
+    },
+    "Good for your health. Your goal is %lld strength days a week." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gut für deine Gesundheit. Dein Ziel sind %lld Krafttage pro Woche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien para tu salud. Tu objetivo son %lld días de fuerza a la semana."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien pour ta santé. Ton objectif est de %lld jours de musculation par semaine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bene per la tua salute. Il tuo obiettivo è %lld giorni di forza a settimana."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze dla zdrowia. Twój cel to %lld dni siłowe w tygodniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bom para a tua saúde. O teu objetivo são %lld dias de força por semana."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для здоровья хорошо. Твоя цель: %lld силовых дня в неделю."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对健康有益。你的目标是每周 %lld 个力量训练日。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對健康有益。你的目標是每週 %lld 個重訓日。"
+          }
+        }
+      }
+    },
+    "Good from %lld min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gut ab %lld Min."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien desde %lld min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien à partir de %lld min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bene da %lld min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze od %lld min"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bom a partir de %lld min"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хорошо от %lld мин"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 分钟起为良好"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 分鐘起為良好"
+          }
+        }
+      }
+    },
+    "Good from %lld strength days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gut ab %lld Krafttagen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien desde %lld días de fuerza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bien à partir de %lld jours de musculation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bene da %lld giorni di forza"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dobrze od %lld dni siłowych"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bom a partir de %lld dias de força"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хорошо от %lld силовых дней"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个力量训练日起为良好"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個重訓日起為良好"
+          }
+        }
+      }
+    },
     "Gymnastic rings" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1139525,6 +1141503,412 @@
         }
       }
     },
+    "You also feel worn out. Talk to a doctor if it does not get better." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du fühlst dich auch erschöpft. Sprich mit einem Arzt, wenn es nicht besser wird."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Además te sientes sin fuerzas. Habla con un médico si no mejora."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu te sens aussi à plat. Parles-en à un médecin si ça ne s’améliore pas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti senti anche senza forze. Parla con un medico se non migliora."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czujesz też wyczerpanie. Porozmawiaj z lekarzem, jeśli to nie minie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Também te sentes sem forças. Fala com um médico se não melhorar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ты ещё и чувствуешь себя без сил. Поговори с врачом, если не станет лучше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你还感到疲惫不堪。如果没有好转，请咨询医生。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你還感到疲憊不堪。如果沒有好轉，請諮詢醫生。"
+          }
+        }
+      }
+    },
+    "You are not at your best right now. Take it easier and look at sleep, food and stress." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du bist gerade nicht in Bestform. Mach etwas langsamer und schau auf Schlaf, Essen und Stress."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora no estás en tu mejor momento. Baja el ritmo y revisa sueño, comida y estrés."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu n’es pas au mieux en ce moment. Lève le pied et regarde ton sommeil, ton alimentation et ton stress."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora non sei al meglio. Rallenta e guarda sonno, cibo e stress."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie jesteś teraz w szczytowej formie. Zwolnij i przyjrzyj się snowi, jedzeniu i stresowi."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não estás no teu melhor. Abranda e olha para o sono, a comida e o stress."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас ты не в лучшей форме. Сбавь темп и обрати внимание на сон, еду и стресс."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你目前不在最佳状态。放慢一点，留意睡眠、饮食和压力。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你目前不在最佳狀態。放慢一點，留意睡眠、飲食和壓力。"
+          }
+        }
+      }
+    },
+    "You are on a break. Nothing is rated. Your goal stays." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du machst gerade Pause. Es wird nichts bewertet. Dein Ziel bleibt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás en pausa. No se valora nada. Tu objetivo sigue."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu es en pause. Rien n’est évalué. Ton objectif reste."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sei in pausa. Nulla viene valutato. Il tuo obiettivo resta."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masz przerwę. Nic nie jest oceniane. Twój cel zostaje."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estás em pausa. Nada é avaliado. O teu objetivo mantém-se."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас перерыв. Ничего не оценивается. Цель остаётся."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你正在休息。不作任何评价。你的目标保持不变。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你正在休息。不作任何評價。你的目標保持不變。"
+          }
+        }
+      }
+    },
+    "You do a lot. We cannot see yet how your performance holds up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du machst viel. Wie sich deine Leistung hält, sehen wir noch nicht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haces mucho. Aún no vemos cómo se mantiene tu rendimiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu en fais beaucoup. On ne voit pas encore si tes performances tiennent."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai molto. Non vediamo ancora come tiene la tua prestazione."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Robisz dużo. Nie widać jeszcze, jak trzyma się twoja forma."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazes muito. Ainda não vemos como se aguenta o teu desempenho."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ты делаешь много. Пока не видно, держится ли результат."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你练得很多。目前还看不出你的表现能否保持。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你練得很多。目前還看不出你的表現能否保持。"
+          }
+        }
+      }
+    },
+    "You do a lot. Your body is keeping up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du machst viel. Dein Körper kommt mit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haces mucho. Tu cuerpo aguanta bien."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu en fais beaucoup. Ton corps suit."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai molto. Il tuo corpo regge bene."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Robisz dużo. Twoje ciało nadąża."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazes muito. O teu corpo acompanha."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ты делаешь много. Тело справляется."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你练得很多。身体跟得上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你練得很多。身體跟得上。"
+          }
+        }
+      }
+    },
+    "You feel worn out" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du fühlst dich erschöpft"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te sientes sin fuerzas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu te sens à plat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti senti senza forze"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Czujesz wyczerpanie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sentes-te sem forças"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ты чувствуешь себя без сил"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你感到疲惫不堪"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你感到疲憊不堪"
+          }
+        }
+      }
+    },
+    "You lift less than a few weeks ago" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hebst weniger als vor ein paar Wochen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levantas menos que hace unas semanas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu soulèves moins qu’il y a quelques semaines"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sollevi meno di qualche settimana fa"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podnosisz mniej niż kilka tygodni temu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Levantas menos do que há umas semanas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ты поднимаешь меньше, чем несколько недель назад"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你举起的重量比几周前少"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你舉起的重量比幾週前少"
+          }
+        }
+      }
+    },
     "You moved %lld %% less weight over the last four weeks than over the four before." : {
       "localizations" : {
         "de" : {
@@ -1139699,6 +1142083,122 @@
         }
       }
     },
+    "You train hard and recover too little. Take a few easier days and get more sleep." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du trainierst hart und erholst dich zu wenig. Mach ein paar leichtere Tage und schlaf mehr."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrenas fuerte y te recuperas poco. Tómate unos días más suaves y duerme más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu t’entraînes dur et récupères trop peu. Prends quelques jours plus légers et dors plus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti alleni duramente e recuperi troppo poco. Prenditi qualche giorno più leggero e dormi di più."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trenujesz ciężko i za mało odpoczywasz. Zrób kilka lżejszych dni i śpij więcej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treinas forte e recuperas pouco. Tira uns dias mais leves e dorme mais."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ты тренируешься тяжело и мало восстанавливаешься. Возьми несколько лёгких дней и спи больше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你练得很猛，恢复却不够。安排几天轻松一点，多睡觉。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你練得很猛，恢復卻不夠。安排幾天輕鬆一點，多睡覺。"
+          }
+        }
+      }
+    },
+    "Your amount is not rated. You see what you did." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Menge wird nicht bewertet. Du siehst, was du gemacht hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cantidad no se valora. Ves lo que has hecho."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta quantité n’est pas évaluée. Tu vois ce que tu as fait."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua quantità non viene valutata. Vedi ciò che hai fatto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja ilość nie jest oceniana. Widzisz, co udało się zrobić."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua quantidade não é avaliada. Vês o que fizeste."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Объём не оценивается. Видно только, что сделано."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的训练量不作评价。这里显示你完成的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的訓練量不作評價。這裡顯示你完成的內容。"
+          }
+        }
+      }
+    },
     "Your best day so far." : {
       "localizations" : {
         "de" : {
@@ -1139753,6 +1142253,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你目前最好的一天。"
+          }
+        }
+      }
+    },
+    "Your body would benefit from more movement." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Bewegung täte deinem Körper gut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tu cuerpo le vendría bien moverse más."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bouger plus ferait du bien à ton corps."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al tuo corpo farebbe bene muoversi di più."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twojemu ciału przydałoby się więcej ruchu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais movimento fazia bem ao teu corpo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Телу пошло бы на пользу больше движения."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多活动对你的身体有好处。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "多活動對你的身體有好處。"
+          }
+        }
+      }
+    },
+    "Your cardio is more than you can take right now. Strength training works well today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Ausdauertraining ist gerade mehr, als du verkraftest. Krafttraining passt heute gut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu cardio es más de lo que puedes asimilar. Hoy va bien la fuerza."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton cardio dépasse ce que tu peux encaisser. La musculation convient bien aujourd’hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo cardio è più di quanto tu possa reggere. Oggi va bene la forza."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje cardio to teraz więcej, niż możesz udźwignąć. Dziś dobrze sprawdzi się siła."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu cardio é mais do que aguentas. Hoje a força é uma boa opção."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кардио сейчас больше, чем ты можешь выдержать. Сегодня хорошо подойдут силовые."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的有氧超出了目前的承受能力。今天适合力量训练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的有氧超出了目前的承受能力。今天適合重訓。"
           }
         }
       }
@@ -1140047,6 +1142663,238 @@
         }
       }
     },
+    "Your first days are being counted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine ersten Tage werden gezählt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se están contando tus primeros días."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes premiers jours sont en cours de comptage."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi primi giorni vengono contati."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liczymy twoje pierwsze dni."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus primeiros dias estão a ser contados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Считаем твои первые дни."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在统计你的最初几天。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在統計你的最初幾天。"
+          }
+        }
+      }
+    },
+    "Your goal: %lld min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Ziel: %lld Min."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu objetivo: %lld min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton objectif : %lld min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo obiettivo: %lld min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój cel: %lld min"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu objetivo: %lld min"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоя цель: %lld мин"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的目标：%lld 分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的目標：%lld 分鐘"
+          }
+        }
+      }
+    },
+    "Your goal: %lld strength days" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Ziel: %lld Krafttage"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu objetivo: %lld días de fuerza"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton objectif : %lld jours de musculation"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo obiettivo: %lld giorni di forza"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój cel: %lld dni siłowe"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu objetivo: %lld dias de força"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоя цель: %lld силовых дня"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的目标：%lld 个力量训练日"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的目標：%lld 個重訓日"
+          }
+        }
+      }
+    },
+    "Your heart works harder for the same distance" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Herz arbeitet für dieselbe Strecke härter"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu corazón trabaja más para la misma distancia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton cœur travaille plus pour la même distance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo cuore lavora di più per la stessa distanza"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje serce pracuje ciężej na tym samym dystansie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu coração trabalha mais na mesma distância"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сердце работает сильнее на той же дистанции"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同样的距离，你的心脏更费力"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同樣的距離，你的心臟更費力"
+          }
+        }
+      }
+    },
     "Your mean recovery in the morning." : {
       "localizations" : {
         "de" : {
@@ -1140111,6 +1142959,122 @@
         }
       }
     },
+    "Your next step is done. That is how it grows." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein nächster Schritt ist geschafft. So wächst es."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Has dado tu siguiente paso. Así se avanza."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta prochaine étape est faite. C’est comme ça qu’on progresse."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il prossimo passo è fatto. È così che si cresce."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następny krok zrobiony. Tak to rośnie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu próximo passo está feito. É assim que cresce."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий шаг сделан. Так это и растёт."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的下一步已完成。就是这样进步的。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的下一步已完成。就是這樣進步的。"
+          }
+        }
+      }
+    },
+    "Your nights show strain" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Nächte zeigen Belastung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus noches muestran carga"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes nuits montrent de la fatigue"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue notti mostrano affaticamento"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje noce pokazują obciążenie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tuas noites mostram desgaste"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ночи показывают напряжение"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的夜间数据显示负担较重"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的夜間資料顯示負擔較重"
+          }
+        }
+      }
+    },
     "Your own goal is lower. No plan is made for less than %lld kcal a day." : {
       "localizations" : {
         "de" : {
@@ -1140165,6 +1143129,238 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的目標更低。每天低於 %lld 大卡時不會制定計劃。"
+          }
+        }
+      }
+    },
+    "Your performance has been down for more than two months. Please have a doctor take a look." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Leistung ist seit mehr als zwei Monaten unten. Lass das bitte ärztlich abklären."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu rendimiento lleva más de dos meses bajo. Consulta con un médico, por favor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes performances sont en baisse depuis plus de deux mois. Consulte un médecin, s’il te plaît."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua prestazione è in calo da più di due mesi. Fatti vedere da un medico."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja forma jest słabsza od ponad dwóch miesięcy. Skonsultuj to z lekarzem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu desempenho está em baixo há mais de dois meses. Consulta um médico, por favor."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результаты снижены больше двух месяцев. Пожалуйста, обратись к врачу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的表现已下滑两个多月。请找医生看看。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的表現已下滑兩個多月。請找醫生看看。"
+          }
+        }
+      }
+    },
+    "Your performance has been down for three weeks and you still train hard. Take an easy week." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Leistung ist seit drei Wochen unten und du trainierst weiter hart. Mach eine leichte Woche."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu rendimiento lleva tres semanas bajo y sigues entrenando fuerte. Haz una semana suave."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes performances sont en baisse depuis trois semaines et tu t’entraînes toujours dur. Prends une semaine légère."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua prestazione è in calo da tre settimane e ti alleni ancora duramente. Fai una settimana leggera."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja forma jest słabsza od trzech tygodni, a nadal trenujesz ciężko. Zrób lekki tydzień."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu desempenho está em baixo há três semanas e continuas a treinar forte. Faz uma semana leve."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результаты снижены уже три недели, а нагрузка всё ещё высокая. Возьми лёгкую неделю."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的表现已下滑三周，而你仍在高强度训练。安排一个轻松的星期。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的表現已下滑三週，而你仍在高強度訓練。安排一個輕鬆的星期。"
+          }
+        }
+      }
+    },
+    "Your performance is back. The hard weeks are behind you." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Leistung ist zurück. Die harten Wochen liegen hinter dir."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu rendimiento ha vuelto. Las semanas duras quedaron atrás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes performances sont revenues. Les semaines dures sont derrière toi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua prestazione è tornata. Le settimane dure sono alle spalle."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja forma wróciła. Ciężkie tygodnie masz za sobą."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu desempenho voltou. As semanas duras ficaram para trás."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результаты вернулись. Тяжёлые недели позади."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的表现恢复了。艰苦的几周已经过去。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的表現恢復了。艱苦的幾週已經過去。"
+          }
+        }
+      }
+    },
+    "Your performance is still down although you eased off. Give it more rest and look at sleep, food and stress." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Leistung ist noch unten, obwohl du weniger machst. Gönn dir mehr Ruhe und schau auf Schlaf, Essen und Stress."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu rendimiento sigue bajo aunque has aflojado. Descansa más y revisa sueño, comida y estrés."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes performances restent basses alors que tu as levé le pied. Repose-toi davantage et regarde ton sommeil, ton alimentation et ton stress."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua prestazione è ancora in calo anche se hai rallentato. Riposa di più e guarda sonno, cibo e stress."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja forma nadal jest słabsza, choć trenujesz mniej. Odpocznij więcej i przyjrzyj się snowi, jedzeniu i stresowi."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu desempenho continua em baixo apesar de teres abrandado. Descansa mais e olha para o sono, a comida e o stress."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Результаты всё ещё снижены, хотя нагрузка меньше. Отдохни больше и обрати внимание на сон, еду и стресс."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "虽然你已放松，表现仍然偏低。多休息，并留意睡眠、饮食和压力。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "雖然你已放鬆，表現仍然偏低。多休息，並留意睡眠、飲食和壓力。"
           }
         }
       }
@@ -1140341,6 +1143537,354 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的鞋子說謝謝。"
+          }
+        }
+      }
+    },
+    "Your strength training is more than you can take right now. An easy round of cardio keeps you moving." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Krafttraining ist gerade mehr, als du verkraftest. Eine lockere Ausdauereinheit hält dich in Bewegung."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento de fuerza es más de lo que puedes asimilar. Algo de cardio suave te mantiene en marcha."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta musculation dépasse ce que tu peux encaisser. Un peu de cardio facile te garde en mouvement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo allenamento di forza è più di quanto tu possa reggere. Un po’ di cardio leggero ti tiene in movimento."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój trening siłowy to teraz więcej, niż możesz udźwignąć. Lekkie cardio utrzyma cię w ruchu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu treino de força é mais do que aguentas. Um cardio leve mantém-te em movimento."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Силовая нагрузка сейчас больше, чем ты можешь выдержать. Лёгкое кардио поможет двигаться."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的力量训练超出了目前的承受能力。轻松的有氧能让你保持活动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的重訓超出了目前的承受能力。輕鬆的有氧能讓你保持活動。"
+          }
+        }
+      }
+    },
+    "Your training is more than you can take right now and your nights show it. A rest day helps." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Training ist gerade mehr, als du verkraftest, und deine Nächte zeigen es. Ein Ruhetag hilft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento es más de lo que puedes asimilar y tus noches lo muestran. Un día de descanso ayuda."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton entraînement dépasse ce que tu peux encaisser et tes nuits le montrent. Un jour de repos aide."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo allenamento è più di quanto tu possa reggere e le tue notti lo mostrano. Un giorno di riposo aiuta."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój trening to teraz więcej, niż możesz udźwignąć, a noce to pokazują. Pomoże dzień odpoczynku."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu treino é mais do que aguentas e as tuas noites mostram-no. Um dia de descanso ajuda."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нагрузка сейчас больше, чем ты можешь выдержать. Это видно по ночам. Поможет день отдыха."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的训练超出了目前的承受能力，夜间数据也有体现。休息一天会有帮助。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的訓練超出了目前的承受能力，夜間資料也有體現。休息一天會有幫助。"
+          }
+        }
+      }
+    },
+    "Your training is more than you can take right now. Take a quiet day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Training ist gerade mehr, als du verkraftest. Mach einen ruhigen Tag."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu entrenamiento es más de lo que puedes asimilar. Tómate un día tranquilo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton entraînement dépasse ce que tu peux encaisser. Prends une journée calme."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo allenamento è più di quanto tu possa reggere. Prenditi una giornata tranquilla."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój trening to teraz więcej, niż możesz udźwignąć. Zrób spokojny dzień."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu treino é mais do que aguentas. Tira um dia calmo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нагрузка сейчас больше, чем ты можешь выдержать. Возьми спокойный день."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的训练超出了目前的承受能力。安静地过一天吧。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的訓練超出了目前的承受能力。安靜地過一天吧。"
+          }
+        }
+      }
+    },
+    "Your usual week: %lld min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine übliche Woche: %lld Min."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu semana habitual: %lld min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta semaine habituelle : %lld min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua settimana tipica: %lld min"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój zwykły tydzień: %lld min"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua semana habitual: %lld min"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоя обычная неделя: %lld мин"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你平常的一周：%lld 分钟"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你平常的一週：%lld 分鐘"
+          }
+        }
+      }
+    },
+    "Your usual week: %lld sets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine übliche Woche: %lld Sätze"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu semana habitual: %lld series"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta semaine habituelle : %lld séries"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua settimana tipica: %lld serie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój zwykły tydzień: %lld serii"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua semana habitual: %lld séries"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоя обычная неделя: %lld подходов"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你平常的一周：%lld 组"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你平常的一週：%lld 組"
+          }
+        }
+      }
+    },
+    "Your usual week: one set" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine übliche Woche: ein Satz"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu semana habitual: una serie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta semaine habituelle : une série"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua settimana abituale: una serie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój zwykły tydzień: jedna seria"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua semana habitual: uma série"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоя обычная неделя: один подход"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你平常的一周：1 组"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你平常的一週：1 組"
           }
         }
       }

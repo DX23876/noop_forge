@@ -45,7 +45,6 @@ struct TrainingLoadView: View {
                 roomCard
                 maturityLine
                 duplicateReviewCard
-                sustainedCard
                 summaryGrid.trainingCardEntrance().id("statement")
                 TrainingHistoryLink(focus: .all) {
                     TrainingHistoryRow(subtitle: String(localized: "Strength, cardio and session load over months and years"))
@@ -143,26 +142,30 @@ struct TrainingLoadView: View {
 
     /// The rolling totals provide context; the selectable calendar explains where the load came from.
     @ViewBuilder private var forgeBody: some View {
-        forgeWeekSummary.id("hero")
+        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
+            if let guidance = repo.trainingGuidance {
+                TrainingLoadScaleSection(scale: guidance.scale, nights: guidance.recovery, onFeeling: { feeling in
+                    Task { await repo.changeLoadBook { $0.answer(feeling, on: guidance.today) } }
+                }, link: { kind, card in laneLink(to: kind == .strength ? .strength : .cardio) { card } })
+            } else {
+                forgeWeekSummary
+            }
+        }
+        .id("hero")
         #if os(iOS)
         ForgeLoadCalendar()
         #endif
-        Text(advice.text)
-            .font(StrandFont.subhead)
-            .foregroundStyle(StrandPalette.textPrimary)
-            .frame(maxWidth: .infinity, alignment: .leading)
         duplicateReviewCard
-        sustainedCard
-        NoopCard {
-            DisclosureGroup("Your usual range") {
-                forgeStandingCard
-                roomCard
-                maturityLine
-            }
-            .font(StrandFont.headline)
-            .tint(StrandPalette.textSecondary)
-        }
         if repo.trainingGuidance?.detailMode != .simple {
+            NoopCard {
+                DisclosureGroup("Your usual range") {
+                    forgeStandingCard
+                    roomCard
+                    maturityLine
+                }
+                .font(StrandFont.headline)
+                .tint(StrandPalette.textSecondary)
+            }
             NoopCard {
                 DisclosureGroup("Load history") {
                     historyCard
@@ -480,8 +483,7 @@ struct TrainingLoadView: View {
         } label: {
             label()
         }
-        .buttonStyle(.plain)
-        .strandPressable()
+        .buttonStyle(StrandPressableButtonStyle())
         #else
         label()
         #endif
@@ -924,9 +926,9 @@ struct TrainingLoadView: View {
             if lane == .strength {
                 text = strained
                     ? String(localized: "Much more strength work than usual, and your recovery is dropping. Take a few easier days before adding more.")
-                    : String(localized: "Much more strength work than usual. Hold here until your usual level catches up.")
+                    : String(localized: "Much more strength training than usual")
             } else {
-                text = String(localized: "Much more cardio than usual. Hold here until your usual level catches up.")
+                text = String(localized: "Much more cardio than usual")
             }
             return Advice(symbol: TrainingStatus.overreaching.symbol, color: TrainingStatus.overreaching.color,
                           text: text)
@@ -1002,8 +1004,8 @@ struct TrainingLoadView: View {
                 : String(localized: "Plenty of strength work, but your lifts are not improving. More volume will not fix that: look at sleep, recovery or the programme.")
         case .status(.overreaching):
             return lane == .cardio
-                ? String(localized: "Much more cardio than usual. Hold here until your usual level catches up.")
-                : String(localized: "Much more strength work than usual. Hold here until your usual level catches up.")
+                ? String(localized: "Much more cardio than usual")
+                : String(localized: "Much more strength training than usual")
         case .loadOnly(.below):
             return String(localized: "Less training than usual. Whether it costs fitness shows once there is performance data.")
         case .loadOnly(.usual):
@@ -1072,7 +1074,6 @@ struct TrainingLoadView: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: - Lasting overreaching
 
     /// Shown only when overreaching has lasted three week-ends with that lane's performance falling and
     /// recovery strained — the pattern of non-functional overreaching (Meeusen et al. 2013). It says in
@@ -1222,40 +1223,6 @@ struct TrainingLoadView: View {
         guard let date = TrainingHistoryDates.date(day) else { return day }
         let text = date.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))
         return String(localized: "With rest days, back within your usual on \(text).")
-    }
-
-    @ViewBuilder private var sustainedCard: some View {
-        if let warning = model.sustainedOverreaching {
-            TrainingWashCard(color: TrainingStatus.overreaching.color, watermark: "exclamationmark.octagon.fill") {
-                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                    HStack(spacing: NoopMetrics.space2) {
-                        StatusBadge(symbol: "exclamationmark.octagon.fill", color: TrainingStatus.overreaching.color,
-                                    size: 34, pulses: !reduceMotion)
-                        Text("Persistent overload pattern")
-                            .font(StrandFont.headline)
-                            .foregroundStyle(StrandPalette.textPrimary)
-                    }
-                    Text(sustainedText(warning))
-                        .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("This is not a diagnosis of overtraining. That can only be made by a doctor, over months and after ruling out other causes. If your performance and how you feel stay down for weeks, get checked.")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-    }
-
-    private func sustainedText(_ warning: SustainedOverreaching) -> String {
-        let lanes: String
-        switch (warning.lanes.contains(.strength), warning.lanes.contains(.cardio)) {
-        case (true, true): lanes = String(localized: "Strength and cardio")
-        case (true, false): lanes = String(localized: "Strength")
-        default: lanes = String(localized: "Cardio")
-        }
-        return String(localized: "Load was repeatedly well above usual for \(warning.weeks) weeks (\(lanes)), while performance fell and recovery signals were strained. Plan several easy or rest days now.")
     }
 
     // MARK: - Recovery

@@ -105,7 +105,6 @@ public enum CoreTrainingLoad {
         public var flaggingOnLatestNight: [String], readOnLatestNight: [String]
         public var strengthAdaptation: String, cardioAdaptation: String
         public var strengthRoom: Room?, cardioRoom: Room?, strengthSettles: String?, cardioSettles: String?
-        public var sustainedLanes: [String]?, sustainedWeeks: Int?
         public var rising: Int, unclear: Int, falling: Int
         public var vo2Primary: Reading?, vo2Line: [Reading], vo2Apple: Reading?
         public var evidence: String, evidenceSource: String?, evidenceSport: String?, evidenceSessions: Int?
@@ -344,7 +343,6 @@ public enum CoreTrainingLoad {
             cardioAdaptation: p.cardiovascularAdaptation.state.rawValue,
             strengthRoom: room(p.outlook.strengthRoom), cardioRoom: room(p.outlook.cardioRoom),
             strengthSettles: p.outlook.strengthSettles, cardioSettles: p.outlook.cardioSettles,
-            sustainedLanes: p.sustained?.lanes.map(\.rawValue), sustainedWeeks: p.sustained?.weeks,
             rising: p.response.rising, unclear: p.response.unclear, falling: p.response.falling,
             vo2Primary: p.vo2display.primary.map(Reading.init), vo2Line: p.vo2display.line.readings.map(Reading.init),
             vo2Apple: p.vo2display.appleLatest.map(Reading.init),

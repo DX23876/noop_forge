@@ -111,6 +111,10 @@ enum TrainingGuidanceReader {
         /// platforms see the same stall and fast-loss checks.
         let weightTrendKgPerWeek: Double?
         let latestWeightKg: Double?
+        /// How much is good, how much it was and whether the wearer copes with it.
+        let scale: TrainingLoadScale
+        /// How the last nights went, the same reading the advice uses.
+        let recovery: RecoveryState
 
         var thisWeek: EnoughWeek? { weeks.last }
         var carried: Bool { EnoughCount.isCarried(weeks) }
@@ -187,9 +191,24 @@ enum TrainingGuidanceReader {
                                                           diet: options.dietDirection, dietStartDay: options.dietStartDay,
                                                           goals: options.goals, today: today)
         let ratings = await SessionRPEEntry.read(store: reader.store, from: from, to: now + 86_400)
+        // One count of the minutes for the weeks and the scale.
+        let first = WeeklyDigestEngine.addDays(today, 1 - lookback)
+        let minutes = await activeMinutes(reader: reader, from: first, options: options, today: today, sessions: sessions,
+                                          resolution: resolution, ratings: ratings, strengthWorkouts: strength.workouts,
+                                          offset: offset, days: days)
+        let apple = ((try? await reader.store.metricSeries(deviceId: WorkoutSource.appleHealthSource, key: "vo2max", from: first, to: today)) ?? [])
+            .map { VO2maxReading(day: $0.day, value: $0.value, segment: WorkoutSource.appleHealthSource) }
+        let book = await LoadBook.read(reader.store)
+        let (scale, moved) = TrainingLoadScaleReader.build(.init(
+            today: today, options: options, minutes: minutes, from: first, sessions: sessions, resolution: resolution, strength: strength,
+            cardioSeries: cardio, history: laneHistory, nights: recovery, apple: apple, cardioFocus: cardioFocus.focus,
+            strengthFocus: strengthFocus.focus, offset: offset), book: book)
+        if moved != book {
+            _ = try? await LoadBook.change(reader.store, now: now) { $0.strength = moved.strength; $0.cardio = moved.cardio }
+        }
         let weeks = await enoughWeeks(reader: reader, focus: cardioFocus.focus, options: options, today: today,
                                       sessions: sessions, resolution: resolution, ratings: ratings,
-                                      strengthWorkouts: strength.workouts, offset: offset, days: days)
+                                      strengthWorkouts: strength.workouts, offset: offset, days: days, counted: minutes)
 
         let trainedToday = sessions.contains {
             AnalyticsEngine.dayString($0.row.startTs, offsetSec: offset) == today
@@ -234,7 +253,7 @@ enum TrainingGuidanceReader {
             periodOverdue: options.periodOverdue))
         let input = MorningAdviceInput(
             charge: charge, night: night, unwell: unwell,
-            recovery: recovery, strengthBand: strengthBand, cardioBand: cardioBand,
+            recovery: recovery, tooMuch: scale.strain.holdsBack ? Set(scale.strain.lanes) : [],
             plannedToday: planned.plannedTitle != nil, behindGoal: behind,
             ateTooLittle: food.ateTooLittle, trainedToday: trainedToday,
             safetyStop: safety.stop, noPush: safety.noPush || comeback.lightWeek || easing)
@@ -278,7 +297,7 @@ enum TrainingGuidanceReader {
                             && YesterdayCheck.isOpen(today: today, hasSessionToAsk: rating != nil, defaults: defaults),
                         bodyCare: spared,
                         suggestPainCheck: BodyCare.suggestCheck(painfulDays: painful, today: today),
-                        weightTrendKgPerWeek: weight.trend, latestWeightKg: weight.latest)
+                        weightTrendKgPerWeek: weight.trend, latestWeightKg: weight.latest, scale: scale, recovery: recovery)
     }
 
     /// Hours after local midnight a day without a Charge still waits for its night.
@@ -390,16 +409,20 @@ enum TrainingGuidanceReader {
     static func enoughWeeks(reader: StoreReader, focus: TrainingFocus, options: Options, today: String,
                             sessions: [UnifiedTrainingSession], resolution: TrainingCardioLoadResolution,
                             ratings: [SessionRPEEntry], strengthWorkouts: [HevyWorkout], offset: Int,
-                            days: [DailyMetric] = []) async -> [EnoughWeek] {
+                            days: [DailyMetric] = [], counted: ActiveMinutesCount? = nil) async -> [EnoughWeek] {
         guard let target = EnoughTarget.forFocus(focus, age: options.age, ownWeeklyMinutes: options.ownWeeklyMinutes,
                                                  ownStrengthDays: options.ownStrengthDays)
         else { return [] }
         let thisStart = weekStart(today, firstWeekday: options.firstWeekday)
         let starts = (0..<weeksRead).reversed().map { WeeklyDigestEngine.addDays(thisStart, -7 * $0) }
         let first = starts.first ?? thisStart
-        let counted = await activeMinutes(reader: reader, from: first, options: options, today: today, sessions: sessions,
+        var minutes = counted
+        if minutes == nil {
+            minutes = await activeMinutes(reader: reader, from: first, options: options, today: today, sessions: sessions,
                                           resolution: resolution, ratings: ratings, strengthWorkouts: strengthWorkouts,
                                           offset: offset, days: days)
+        }
+        let counted = minutes ?? ActiveMinutesCount()
         let strengthDays = Set(strengthAmounts(sessions: sessions, strengthWorkouts: strengthWorkouts, offset: offset)
             .filter(\.value.isStrengthDay).keys)
 
@@ -435,7 +458,7 @@ enum TrainingGuidanceReader {
     static func isBehind(_ week: EnoughWeek?, today: String, firstWeekday: Int) -> Bool {
         guard let week, !week.isComplete else { return false }
         let elapsed = (FitnessInstruments.dayNumber(today) ?? 0) - (FitnessInstruments.dayNumber(week.start) ?? 0) + 1
-        guard elapsed >= 3, week.unmeasuredDays <= LoadScale.windowDays - LoadScale.minimumMeasuredDays else { return false }
+        guard elapsed >= 3, week.unmeasuredDays <= AmountScale.windowDays - AmountScale.minimumMeasuredDays else { return false }
         let expected = Double(week.target.minutesLow) * Double(elapsed) / 7
         return Double(week.equivalentMinutes) < expected
     }

@@ -114,6 +114,8 @@ enum CoreTrainingGuidance {
         var bodyCareTexts: [String]
         var bodyCareParts: [String]
         var painCheckText: String?
+        /// How much is good, how much it was and whether the wearer copes with it.
+        var scale: CoreLoadScale.Output
     }
 
     struct Movable: Encodable {
@@ -181,7 +183,7 @@ enum CoreTrainingGuidance {
                                      noCelebrations: snapshot.safety.noCelebrations) { args[$0] as? String }
         // The Training Studio's active plan: its current week and the next ones in the one plan (`StudioPlanSync`).
         _ = try? await StudioPlanSync.refresh(store: store, today: today)
-        return output(snapshot)
+        return output(snapshot, person: CoreMedals.person(args))
     }
 
     /// The advice as first given today (`TrainingGuidanceAdviceStore`), without reading anything else: for the
@@ -199,7 +201,7 @@ enum CoreTrainingGuidance {
                key: TrainingGuidanceText.adviceKey(a))
     }
 
-    static func output(_ s: TrainingGuidanceReader.Snapshot) -> Output {
+    static func output(_ s: TrainingGuidanceReader.Snapshot, person: MedalSeries.Person? = nil) -> Output {
         let a = s.advice
         return Output(
             today: s.today,
@@ -219,7 +221,8 @@ enum CoreTrainingGuidance {
             detailMode: s.detailMode.rawValue, offerDetailedMode: s.offerDetailedMode, askYesterday: s.askYesterday,
             yesterdayEffortText: s.askRating.map { TrainingFlagshipText.yesterdayEffort(WorkoutSource.localizedDisplaySport($0.sport)) },
             bodyCareTexts: s.bodyCare.map(TrainingFlagshipText.sparing), bodyCareParts: s.bodyCare.map(\.part.rawValue),
-            painCheckText: s.suggestPainCheck ? TrainingFlagshipText.painCheck : nil)
+            painCheckText: s.suggestPainCheck ? TrainingFlagshipText.painCheck : nil,
+            scale: CoreLoadScale.output(s.scale, nights: s.recovery, person: person))
     }
 
     static func offer(_ o: TrainingOffer) -> Offer {

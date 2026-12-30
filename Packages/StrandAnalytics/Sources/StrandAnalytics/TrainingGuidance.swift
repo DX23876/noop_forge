@@ -211,7 +211,7 @@ public struct EnoughTarget: Equatable, Sendable {
     /// The target for a focus, or nil under 18, where the WHO asks for 60 minutes a day and an adult target
     /// would be wrong (Q21). `ownWeeklyMinutes` and `ownStrengthDays` are the wearer's own weekly goal (Q33); either
     /// may be set alone. An own goal only ever raises the target: 60 minutes do not become enough because somebody
-    /// aims for them. A smaller one is the next step instead (`LoadScale.mark`).
+    /// aims for them. A smaller one is the next step instead (`AmountScale.mark`).
     public static func forFocus(_ focus: TrainingFocus, age: Int?, ownWeeklyMinutes: Int? = nil,
                                 ownStrengthDays: Int? = nil) -> EnoughTarget? {
         if let age, age < 18 { return nil }

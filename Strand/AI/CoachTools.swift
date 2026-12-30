@@ -262,7 +262,8 @@ enum CoachTool: String, CaseIterable {
                 + "include a HEALTH SIGNAL / SAFETY note; when present, do not suggest increasing "
                 + "training load regardless of the readiness level."
         case .trainingLoad:
-            return "Get the user's training load exactly as the app's Training Load screen shows it: three "
+            return "Get the user's training load exactly as the app's Training Load screen shows it: how much is "
+                + "good for them and whether they cope with it, then three "
                 + "lanes in their own units (strength = weighted working sets, cardio = heart-rate load, "
                 + "session load = RPE × minutes), each last-7-days figure against the user's own usual, the "
                 + "band (below / about / above / well above usual), the verdict where performance evidence "

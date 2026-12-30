@@ -1,7 +1,7 @@
 import XCTest
 @testable import StrandAnalytics
 
-final class LoadScaleTests: XCTestCase {
+final class AmountScaleTests: XCTestCase {
     private let start = "2026-06-01"
     private func day(_ n: Int) -> String { WeeklyDigestEngine.addDays(start, n) }
 
@@ -18,7 +18,7 @@ final class LoadScaleTests: XCTestCase {
 
     private func word(_ days: [String: LoadScaleDay], _ n: Int, lane: TrainingLaneKind = .cardio,
                       unmeasured: Set<String> = [], pause: Set<String> = [], age: Int? = 40) -> LoadAmountWord? {
-        LoadScale.reading(lane: lane, days: days, unmeasured: unmeasured, firstDay: start, reportedPause: pause,
+        AmountScale.reading(lane: lane, days: days, unmeasured: unmeasured, firstDay: start, reportedPause: pause,
                           age: age, through: day(n))?.word
     }
 
@@ -37,9 +37,9 @@ final class LoadScaleTests: XCTestCase {
         XCTAssertEqual(word(sets([31, 30]), 30, lane: .strength), .aLot)
         // Imported sessions without sets count as days and never as a lot.
         XCTAssertEqual(word(sets([0, 0, 0]), 30, lane: .strength), .good)
-        XCTAssertFalse(LoadScale.isStrengthDay(sets: 3, minutesWithoutSets: 0))
-        XCTAssertTrue(LoadScale.isStrengthDay(sets: 4, minutesWithoutSets: 0))
-        XCTAssertTrue(LoadScale.isStrengthDay(sets: 0, minutesWithoutSets: 10))
+        XCTAssertFalse(AmountScale.isStrengthDay(sets: 3, minutesWithoutSets: 0))
+        XCTAssertTrue(AmountScale.isStrengthDay(sets: 4, minutesWithoutSets: 0))
+        XCTAssertTrue(AmountScale.isStrengthDay(sets: 0, minutesWithoutSets: 10))
     }
 
     func testLittleIsTooLittleHoweverNormalItIs() {
@@ -99,16 +99,16 @@ final class LoadScaleTests: XCTestCase {
     }
 
     func testAnOwnGoalRaisesTheMarkAndNeverLowersIt() {
-        XCTAssertEqual(LoadScale.target(lane: .cardio, goal: 250, ownGoal: 60), LoadMark(kind: .goal, value: 250))
-        XCTAssertEqual(LoadScale.target(lane: .cardio, goal: nil, ownGoal: 60), LoadMark(kind: .good, value: 150))
-        XCTAssertEqual(LoadScale.target(lane: .cardio, goal: 250, ownGoal: 400), LoadMark(kind: .ownGoal, value: 400))
-        let low = LoadScale.reading(lane: .cardio, days: [day(30): LoadScaleDay(amount: 60)], firstDay: start, through: day(30))!
-        let target = LoadScale.target(lane: .cardio, goal: 250, ownGoal: 60)
+        XCTAssertEqual(AmountScale.target(lane: .cardio, goal: 250, ownGoal: 60), LoadMark(kind: .goal, value: 250))
+        XCTAssertEqual(AmountScale.target(lane: .cardio, goal: nil, ownGoal: 60), LoadMark(kind: .good, value: 150))
+        XCTAssertEqual(AmountScale.target(lane: .cardio, goal: 250, ownGoal: 400), LoadMark(kind: .ownGoal, value: 400))
+        let low = AmountScale.reading(lane: .cardio, days: [day(30): LoadScaleDay(amount: 60)], firstDay: start, through: day(30))!
+        let target = AmountScale.target(lane: .cardio, goal: 250, ownGoal: 60)
         XCTAssertEqual(low.word, .tooLittle)
-        XCTAssertEqual(LoadScale.mark(for: low, target: target, step: LoadStep(value: 90), ownGoal: 60), LoadMark(kind: .step, value: 60))
-        XCTAssertEqual(LoadScale.mark(for: low, target: target, step: LoadStep(value: 90), ownGoal: nil), LoadMark(kind: .step, value: 90))
-        let good = LoadScale.reading(lane: .cardio, days: [day(30): LoadScaleDay(amount: 180)], firstDay: start, through: day(30))!
-        XCTAssertEqual(LoadScale.mark(for: good, target: target, step: nil, ownGoal: 60), target)
+        XCTAssertEqual(AmountScale.mark(for: low, target: target, step: LoadStep(value: 90), ownGoal: 60), LoadMark(kind: .step, value: 60))
+        XCTAssertEqual(AmountScale.mark(for: low, target: target, step: LoadStep(value: 90), ownGoal: nil), LoadMark(kind: .step, value: 90))
+        let good = AmountScale.reading(lane: .cardio, days: [day(30): LoadScaleDay(amount: 180)], firstDay: start, through: day(30))!
+        XCTAssertEqual(AmountScale.mark(for: good, target: target, step: nil, ownGoal: 60), target)
     }
 
     func testTheStepRisesAfterTwoWeeksAndShrinksAfterThreeMissed() {

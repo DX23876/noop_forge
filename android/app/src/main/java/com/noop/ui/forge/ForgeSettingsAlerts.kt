@@ -1131,8 +1131,8 @@ private fun TrainingLoadRow() {
         if (value) scope.launch(Dispatchers.IO) { TrainingLoadNotifier.enable(context) } else TrainingLoadNotifier.disable(context)
     }
     ToggleRow(StudioText.t("Training load"),
-              StudioText.t("When your strength or endurance training of the last seven days is well above your usual."), load,
-              info = StudioText.t("It tells you once and again only after your training was back to your usual. It says how much it was, never whether that is good or bad."),
+              StudioText.t("When training becomes more than you can take right now."), load,
+              info = StudioText.t("It looks at your performance, your nights and how you feel. Training a lot is no reason on its own."),
               icon = Icons.AutoMirrored.Rounded.TrendingUp, hue = MenuHue.blue, onChange = rememberNotificationToggle(::set))
 }
 

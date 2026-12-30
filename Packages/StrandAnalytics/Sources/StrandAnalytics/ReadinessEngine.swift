@@ -301,7 +301,7 @@ public enum ReadinessEngine {
         let names = { (lanes: [ReadinessLoadContext.Lane]) in lanes.map(\.kind.rawValue).joined(separator: " and ") }
         if !high.isEmpty {
             return Signal(key: "trainingLoad", label: "Training load", evidenceData: .lanes(context.lanes),
-                          detail: "well above your usual (\(names(high))) - watch fatigue", flag: .watch)
+                          detail: "well above your usual (\(names(high)))", flag: .watch)
         }
         let order: [RelativeLoadBand] = [.higher, .usual, .below]
         let top = order.first { band in banded.contains { $0.band == band } } ?? .usual

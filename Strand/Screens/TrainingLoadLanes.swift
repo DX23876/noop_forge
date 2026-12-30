@@ -44,15 +44,18 @@ enum TrainingLoadLanes {
         /// The day the wearer said they were back on their feet after an illness (`IllnessComeback`), which starts
         /// the light week however short the illness was.
         var illnessEndedOn: String?
+        /// The days of a break or an illness the wearer reported, without the gaps the app only noticed.
+        var declaredDays: Set<String>
 
         init(whoMinutesByDay: [String: Double]?, start: LaneHistoryStart, trainingDays: Set<String> = [],
-             pauseDays: Set<String> = [], declaredAway: Bool = false, illnessEndedOn: String? = nil) {
+             pauseDays: Set<String> = [], declaredAway: Bool = false, illnessEndedOn: String? = nil, declaredDays: Set<String> = []) {
             self.whoMinutesByDay = whoMinutesByDay
             self.start = start
             self.trainingDays = trainingDays
             self.pauseDays = pauseDays
             self.declaredAway = declaredAway
             self.illnessEndedOn = illnessEndedOn
+            self.declaredDays = declaredDays
         }
 
         /// Nothing read from the store: guards fall back to session minutes and the series' own first day.
@@ -98,7 +101,8 @@ enum TrainingLoadLanes {
                        pauseDays: TrainingComeback.pauseDays(trainingDays: trainingDays, from: fromDay, through: toDay,
                                                              declared: declared),
                        declaredAway: status == .onBreak || status == .sick || declared.contains(toDay),
-                       illnessEndedOn: [IllnessComeback.endedOn(), PlanPauseBook.lightFrom(pauses, today: toDay)].compactMap { $0 }.max())
+                       illnessEndedOn: [IllnessComeback.endedOn(), PlanPauseBook.lightFrom(pauses, today: toDay)].compactMap { $0 }.max(),
+                       declaredDays: declared)
     }
 
     /// `history(reader:fromDay:toDay:)` over the `days` days up to `now`, the window the lanes are read over.
@@ -195,7 +199,7 @@ enum TrainingLoadLanes {
         let recent = inLastSeven(sessions, through: day, tzOffsetSeconds: tzOffsetSeconds) { $0.row.startTs }
             .filter {
                 ($0.row.endTs - $0.row.startTs) >= CardioLoadPricing.cardioLoadMinimumSeconds
-                    && !resolution.duplicateSessionIds.contains($0.id)
+                    && $0.kind != .strength && !resolution.duplicateSessionIds.contains($0.id)
             }
         let reading = LaneEngine.reading(dailyByDay: series.byDay, unknownDays: series.unknownDays,
                                          activity: series.activity, lane: .cardio, through: day)
