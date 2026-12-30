@@ -58,6 +58,16 @@ final class TrainingWeekTests: XCTestCase {
         XCTAssertEqual(week.enough, enough)
     }
 
+    /// Three sessions of 18 sets a week: each of them is the usual training day, not twice the usual.
+    func testRestDaysDoNotLowerTheUsualDay() throws {
+        var daily: [String: Double] = [:]
+        for back in 0..<70 where [0, 2, 4].contains(back % 7) { daily[PlannedWeek.addDays(today, -back)] = 18 }
+        let reading = LaneEngine.reading(dailyByDay: daily, activity: .none, lane: .strength, through: today)
+        let usual = TrainingWeek.LaneUsual(lane: .strength, reading: reading, dailyByDay: daily)
+        XCTAssertLessThan(try XCTUnwrap(usual.usualLowPerDay), 18)
+        XCTAssertGreaterThan(try XCTUnwrap(usual.usualHighPerDay), 18)
+    }
+
     func testEnoughOfAnotherWeekIsNotShown() {
         let planned = PlannedWeek.resolve(containing: today, weekStart: .monday, plan: TrainingPlan(), entries: [], today: today)
         let reading = LaneEngine.reading(dailyByDay: [:], activity: .none, lane: .cardio, through: today)

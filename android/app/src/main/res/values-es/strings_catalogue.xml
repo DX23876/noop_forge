@@ -4584,7 +4584,7 @@
     <string name="forge_tl_low">Bajo</string>
     <string name="forge_tl_m_early">Los últimos 7 días se comparan con los 14 anteriores. Trátalo como una estimación inicial mientras crece tu base.</string>
     <string name="forge_tl_m_growing">Los últimos 7 días se comparan con los 28 anteriores. Los intervalos de variación personal necesitan ocho semanas completas.</string>
-    <string name="forge_tl_m_immediate">Tu carga medida está disponible desde ahora. La primera comparación personal aparece tras 21 días completos.</string>
+    <string name="forge_tl_m_immediate">Tu carga medida está disponible desde ahora. La primera comparación personal aparece tras 28 días completos.</string>
     <string name="forge_tl_m_personal">Tu intervalo habitual se basa en la variación robusta de tus propias semanas de entrenamiento completas.</string>
     <string name="forge_tl_maintaining">Mantiene tu nivel</string>
     <string name="forge_tl_method_adaptation">La carga relativa es descriptiva. Un veredicto como productivo, de mantenimiento o improductivo necesita una tendencia clara del rendimiento: máximo estimado de una repetición para fuerza o VO₂max con un único método de medición coherente para entrenamiento cardiovascular. Sin ella, el mensaje solo describe la carga.</string>
@@ -4598,12 +4598,12 @@
     <string name="forge_tl_no_clear_direction">sin dirección clara</string>
     <string name="forge_tl_no_comparison">Aún sin comparación</string>
     <string name="forge_tl_no_data">Sin datos</string>
-    <string name="forge_tl_no_history">Tras dos semanas de entrenamiento, aquí verás si progresa, se mantiene o es demasiado.</string>
+    <string name="forge_tl_no_history">Tras cuatro semanas de entrenamiento, aquí verás si progresa, se mantiene o es demasiado.</string>
     <string name="forge_tl_normal">Normal</string>
     <string name="forge_tl_not_diagnosis">Esto no es un diagnóstico de sobreentrenamiento. Solo puede hacerlo un médico, a lo largo de meses y tras descartar otras causas. Si tu rendimiento y cómo te sientes siguen bajos durante semanas, hazte revisar.</string>
     <string name="forge_tl_one_behind_cardio">Tu cardio está por debajo de lo habitual mientras tu trabajo de fuerza se mantiene.</string>
     <string name="forge_tl_one_behind_strength">Tu trabajo de fuerza está por debajo de lo habitual mientras tu cardio se mantiene.</string>
-    <string name="forge_tl_other_lane_needs">A la otra vía le faltan dos semanas más de historial medido.</string>
+    <string name="forge_tl_other_lane_needs">La otra vía tendrá su comparación tras 28 días de historial.</string>
     <string name="forge_tl_overreaching">Demasiado a la larga</string>
     <string name="forge_tl_performance_evidence">Evidencia de rendimiento</string>
     <string name="forge_tl_persistent">Patrón persistente de sobrecarga</string>
@@ -4643,10 +4643,10 @@
     <string name="forge_tl_session_coverage">%1$d de %2$d sesiones valoradas en los últimos 7 días</string>
     <string name="forge_tl_session_coverage_none">Abre un entrenamiento para añadir tu primera valoración de sesión</string>
     <string name="forge_tl_session_load">Carga de sesión</string>
-    <string name="forge_tl_sessions_complete_after_21">%1$d de %2$d sesiones completas · comparación disponible tras 21 días completos</string>
+    <string name="forge_tl_sessions_complete_after_21">%1$d de %2$d sesiones completas · comparación disponible tras 28 días completos</string>
     <string name="forge_tl_sessions_complete_history">%1$d de %2$d sesiones completas · comparación solo con tu historial cardiovascular</string>
     <string name="forge_tl_sessions_rated">%1$d de %2$d sesiones valoradas</string>
-    <string name="forge_tl_sets_rated_after_21">%1$d de %2$d series de trabajo valoradas · comparación disponible tras 21 días completos</string>
+    <string name="forge_tl_sets_rated_after_21">%1$d de %2$d series de trabajo valoradas · comparación disponible tras 28 días completos</string>
     <string name="forge_tl_sets_rated_history">%1$d de %2$d series de trabajo valoradas · comparación solo con tu historial de fuerza</string>
     <string name="forge_tl_settles">Con días de descanso, de vuelta a lo habitual el %1$s.</string>
     <string name="forge_tl_shape">Forma de la semana</string>

@@ -225,7 +225,7 @@ struct TrainingLoadView: View {
                     Text(kind == .strength ? String(localized: "weighted sets") : String(localized: "cardio points"))
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     Text(missing ? String(localized: "Not measured")
-                         : lane?.relative.band?.label ?? String(localized: "No comparison yet"))
+                         : lane?.reading?.band?.label ?? String(localized: "No comparison yet"))
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                 }
                 .foregroundStyle(StrandPalette.textPrimary)
@@ -735,7 +735,7 @@ struct TrainingLoadView: View {
             return String(localized: "Fewer than 3 sessions in the comparison window yet")
         }
         guard let reading = lane.reading, reading.band != nil else {
-            return String(localized: "\(lane.measuredCount) of \(lane.possibleCount) working sets rated · comparison available after 21 complete days")
+            return String(localized: "\(lane.measuredCount) of \(lane.possibleCount) working sets rated · comparison available after 28 complete days")
         }
         if reading.band == .below, reading.daysBelowUsual > 0 { return belowSinceText(reading.daysBelowUsual, through: reading.day) }
         return String(localized: "\(lane.measuredCount) of \(lane.possibleCount) working sets rated · compared only with your strength history")
@@ -747,7 +747,7 @@ struct TrainingLoadView: View {
             return String(localized: "Fewer than 3 sessions in the comparison window yet")
         }
         guard let reading = lane.reading, reading.band != nil else {
-            return String(localized: "\(lane.measuredCount) of \(lane.possibleCount) sessions complete · comparison available after 21 complete days")
+            return String(localized: "\(lane.measuredCount) of \(lane.possibleCount) sessions complete · comparison available after 28 complete days")
         }
         if reading.band == .below, reading.daysBelowUsual > 0 { return belowSinceText(reading.daysBelowUsual, through: reading.day) }
         return String(localized: "\(lane.measuredCount) of \(lane.possibleCount) sessions complete · compared only with your cardiovascular history")
@@ -782,7 +782,7 @@ struct TrainingLoadView: View {
     private var maturityDetail: String {
         switch currentMaturity {
         case .immediate:
-            return String(localized: "Your measured load is available now. A first personal comparison appears after 21 complete days.")
+            return String(localized: "Your measured load is available now. A first personal comparison appears after 28 complete days.")
         case .earlyEstimate:
             return String(localized: "The last 7 days are compared with the preceding 14. Treat this as an early estimate while your baseline grows.")
         case .baselineGrowing:
@@ -870,16 +870,21 @@ struct TrainingLoadView: View {
     /// `TrainingStatusModel.statement(strength:cardio:recovery:)`, where every pair of verdicts is
     /// resolved and covered by tests; this only chooses the words, the glyph and the colours.
     private var advice: Advice {
+        // Someone who only lifts, or only runs, has no second lane to wait for.
+        func otherLaneIsLearning(_ lane: TrainingStatusModel.TrainingStatementLane) -> Bool {
+            (lane == .strength ? model.cardio : model.strength)?.reading?.learningDay != nil
+        }
         switch model.statement {
         case .noHistory:
             return Advice(symbol: "hourglass", color: StrandPalette.textTertiary,
-                          text: String(localized: "After two weeks of training this shows whether it is building, holding or too much."),
+                          text: String(localized: "After four weeks of training this shows whether it is building, holding or too much."),
                           filled: false)
 
         case let .laneOnly(lane, verdict):
             return Advice(symbol: verdict.symbol, color: verdict.color,
-                          text: sentence(for: verdict, lane: lane) + " "
-                              + String(localized: "The other lane needs two more weeks of measured history."),
+                          text: sentence(for: verdict, lane: lane)
+                              + (otherLaneIsLearning(lane)
+                                 ? " " + String(localized: "The other lane gets its comparison after 28 days of history.") : ""),
                           filled: verdict != .status(.unproductive))
 
         case let .aligned(verdict):

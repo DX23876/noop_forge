@@ -126081,66 +126081,66 @@
         }
       }
     },
-    "%lld of %lld sessions complete · comparison available after 21 complete days" : {
+    "%lld of %lld sessions complete · comparison available after 28 complete days" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld von %lld Einheiten vollständig · Vergleich nach 21 vollständigen Tagen verfügbar"
+            "value" : "%lld von %lld Einheiten vollständig · Vergleich nach 28 vollständigen Tagen verfügbar"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld of %lld sessions complete · comparison available after 21 complete days"
+            "value" : "%lld of %lld sessions complete · comparison available after 28 complete days"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld de %lld sesiones completas · comparación disponible tras 21 días completos"
+            "value" : "%lld de %lld sesiones completas · comparación disponible tras 28 días completos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld séances sur %lld complètes · comparaison disponible après 21 jours complets"
+            "value" : "%lld séances sur %lld complètes · comparaison disponible après 28 jours complets"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld sessioni su %lld complete · confronto disponibile dopo 21 giorni completi"
+            "value" : "%lld sessioni su %lld complete · confronto disponibile dopo 28 giorni completi"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld z %lld sesji kompletnych · porównanie dostępne po 21 pełnych dniach"
+            "value" : "%lld z %lld sesji kompletnych · porównanie dostępne po 28 pełnych dniach"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld de %lld sessões completas · comparação disponível após 21 dias completos"
+            "value" : "%lld de %lld sessões completas · comparação disponível após 28 dias completos"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld из %lld тренировок полностью учтены · сравнение станет доступно после 21 полного дня"
+            "value" : "%lld из %lld тренировок полностью учтены · сравнение станет доступно после 28 полных дней"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld/%lld 次训练完整 · 满 21 个完整日后可进行比较"
+            "value" : "%lld/%lld 次训练完整 · 满 28 个完整日后可进行比较"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld/%lld 次訓練完整 · 滿 21 個完整日後可進行比較"
+            "value" : "%lld/%lld 次訓練完整 · 滿 28 個完整日後可進行比較"
           }
         }
       }
@@ -126774,66 +126774,66 @@
         }
       }
     },
-    "%lld of %lld working sets rated · comparison available after 21 complete days" : {
+    "%lld of %lld working sets rated · comparison available after 28 complete days" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld von %lld Arbeitssätzen bewertet · Vergleich nach 21 vollständigen Tagen verfügbar"
+            "value" : "%lld von %lld Arbeitssätzen bewertet · Vergleich nach 28 vollständigen Tagen verfügbar"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld of %lld working sets rated · comparison available after 21 complete days"
+            "value" : "%lld of %lld working sets rated · comparison available after 28 complete days"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld de %lld series de trabajo valoradas · comparación disponible tras 21 días completos"
+            "value" : "%lld de %lld series de trabajo valoradas · comparación disponible tras 28 días completos"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld séries de travail sur %lld évaluées · comparaison disponible après 21 jours complets"
+            "value" : "%lld séries de travail sur %lld évaluées · comparaison disponible après 28 jours complets"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld serie allenanti su %lld valutate · confronto disponibile dopo 21 giorni completi"
+            "value" : "%lld serie allenanti su %lld valutate · confronto disponibile dopo 28 giorni completi"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld z %lld serii roboczych ocenionych · porównanie dostępne po 21 pełnych dniach"
+            "value" : "%lld z %lld serii roboczych ocenionych · porównanie dostępne po 28 pełnych dniach"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld de %lld séries de trabalho avaliadas · comparação disponível após 21 dias completos"
+            "value" : "%lld de %lld séries de trabalho avaliadas · comparação disponível após 28 dias completos"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld из %lld рабочих подходов оценены · сравнение станет доступно после 21 полного дня"
+            "value" : "%lld из %lld рабочих подходов оценены · сравнение станет доступно после 28 полных дней"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已评价 %lld/%lld 个有效组 · 满 21 个完整日后可进行比较"
+            "value" : "已评价 %lld/%lld 个有效组 · 满 28 个完整日后可进行比较"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "已評價 %lld/%lld 個有效組 · 滿 21 個完整日後可進行比較"
+            "value" : "已評價 %lld/%lld 個有效組 · 滿 28 個完整日後可進行比較"
           }
         }
       }
@@ -165884,60 +165884,60 @@
         }
       }
     },
-    "After two weeks of training this shows whether it is building, holding or too much." : {
+    "After four weeks of training this shows whether it is building, holding or too much." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nach zwei Wochen Training siehst du hier, ob es aufbaut, erhält oder zu viel ist."
+            "value" : "Nach vier Wochen Training siehst du hier, ob es aufbaut, erhält oder zu viel ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tras dos semanas de entrenamiento, aquí verás si progresa, se mantiene o es demasiado."
+            "value" : "Tras cuatro semanas de entrenamiento, aquí verás si progresa, se mantiene o es demasiado."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Après deux semaines d'entraînement, vous verrez ici s'il fait progresser, maintient ou en fait trop."
+            "value" : "Après quatre semaines d'entraînement, vous verrez ici s'il fait progresser, maintient ou en fait trop."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopo due settimane di allenamento qui vedrai se sta costruendo, mantenendo o se è troppo."
+            "value" : "Dopo quattro settimane di allenamento qui vedrai se sta costruendo, mantenendo o se è troppo."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po dwóch tygodniach treningu zobaczysz tu, czy buduje formę, ją utrzymuje, czy jest go za dużo."
+            "value" : "Po czterech tygodniach treningu zobaczysz tu, czy buduje formę, ją utrzymuje, czy jest go za dużo."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Após duas semanas de treino, aqui vês se está a progredir, a manter ou se é demais."
+            "value" : "Após quatro semanas de treino, aqui vês se está a progredir, a manter ou se é demais."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "После двух недель тренировок здесь будет видно, растёт ли форма, держится или нагрузки слишком много."
+            "value" : "После четырёх недель тренировок здесь будет видно, растёт ли форма, держится или нагрузки слишком много."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "训练满两周后，这里会显示你是在提升、维持还是过量。"
+            "value" : "训练满四周后，这里会显示你是在提升、维持还是过量。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "訓練滿兩週後，這裡會顯示你是在提升、維持還是過量。"
+            "value" : "訓練滿四週後，這裡會顯示你是在提升、維持還是過量。"
           }
         }
       }
@@ -542592,60 +542592,60 @@
         }
       }
     },
-    "The other lane needs two more weeks of measured history." : {
+    "The other lane gets its comparison after 28 days of history." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für den anderen Bereich fehlen noch zwei Wochen gemessener Verlauf."
+            "value" : "Der andere Bereich bekommt seinen Vergleich nach 28 Tagen Verlauf."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A la otra vía le faltan dos semanas más de historial medido."
+            "value" : "La otra vía tendrá su comparación tras 28 días de historial."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il manque encore deux semaines de données mesurées pour l'autre volet."
+            "value" : "L'autre volet aura sa comparaison après 28 jours de données."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "All'altra via mancano ancora due settimane di storico misurato."
+            "value" : "L'altra via avrà il suo confronto dopo 28 giorni di storico."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drugiej ścieżce brakuje jeszcze dwóch tygodni zmierzonej historii."
+            "value" : "Druga ścieżka dostanie porównanie po 28 dniach historii."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À outra via faltam ainda duas semanas de histórico medido."
+            "value" : "A outra via terá a sua comparação após 28 dias de histórico."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для второй линии нужно ещё две недели измеренной истории."
+            "value" : "Для второй линии сравнение появится через 28 дней истории."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "另一条线还需要两周的实测记录。"
+            "value" : "另一条线在积累 28 天记录后会显示比较。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "另一條線還需要兩週的實測記錄。"
+            "value" : "另一條線在累積 28 天記錄後會顯示比較。"
           }
         }
       }
@@ -610686,66 +610686,66 @@
         }
       }
     },
-    "Your measured load is available now. A first personal comparison appears after 21 complete days." : {
+    "Your measured load is available now. A first personal comparison appears after 28 complete days." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine gemessene Last ist sofort verfügbar. Ein erster persönlicher Vergleich erscheint nach 21 vollständigen Tagen."
+            "value" : "Deine gemessene Last ist sofort verfügbar. Ein erster persönlicher Vergleich erscheint nach 28 vollständigen Tagen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Your measured load is available now. A first personal comparison appears after 21 complete days."
+            "value" : "Your measured load is available now. A first personal comparison appears after 28 complete days."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tu carga medida está disponible desde ahora. La primera comparación personal aparece tras 21 días completos."
+            "value" : "Tu carga medida está disponible desde ahora. La primera comparación personal aparece tras 28 días completos."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Votre charge mesurée est disponible dès maintenant. Une première comparaison personnelle apparaît après 21 jours complets."
+            "value" : "Votre charge mesurée est disponible dès maintenant. Une première comparaison personnelle apparaît après 28 jours complets."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il carico misurato è disponibile da subito. Il primo confronto personale appare dopo 21 giorni completi."
+            "value" : "Il carico misurato è disponibile da subito. Il primo confronto personale appare dopo 28 giorni completi."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zmierzone obciążenie jest dostępne od razu. Pierwsze osobiste porównanie pojawi się po 21 pełnych dniach."
+            "value" : "Zmierzone obciążenie jest dostępne od razu. Pierwsze osobiste porównanie pojawi się po 28 pełnych dniach."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A sua carga medida está disponível desde já. A primeira comparação pessoal aparece após 21 dias completos."
+            "value" : "A sua carga medida está disponível desde já. A primeira comparação pessoal aparece após 28 dias completos."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Измеренная нагрузка доступна сразу. Первое личное сравнение появится после 21 полного дня."
+            "value" : "Измеренная нагрузка доступна сразу. Первое личное сравнение появится после 28 полных дней."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "测得的负荷会立即显示。满 21 个完整日后会出现首次个人比较。"
+            "value" : "测得的负荷会立即显示。满 28 个完整日后会出现首次个人比较。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "測得的負荷會立即顯示。滿 21 個完整日後會出現首次個人比較。"
+            "value" : "測得的負荷會立即顯示。滿 28 個完整日後會出現首次個人比較。"
           }
         }
       }

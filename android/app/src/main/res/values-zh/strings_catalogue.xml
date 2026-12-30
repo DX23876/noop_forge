@@ -4532,7 +4532,7 @@
     <string name="forge_tl_low">低</string>
     <string name="forge_tl_m_early">最近 7 天与之前 14 天比较。在个人基线建立期间，请将其视为早期估计。</string>
     <string name="forge_tl_m_growing">最近 7 天与之前 28 天比较。个人波动范围需要八个完整周的数据。</string>
-    <string name="forge_tl_m_immediate">测得的负荷会立即显示。满 21 个完整日后会出现首次个人比较。</string>
+    <string name="forge_tl_m_immediate">测得的负荷会立即显示。满 28 个完整日后会出现首次个人比较。</string>
     <string name="forge_tl_m_personal">你的平常范围基于你自己完整训练周的稳健波动。</string>
     <string name="forge_tl_maintaining">保持你的水平</string>
     <string name="forge_tl_method_adaptation">相对负荷仅用于描述。“有效”“保持”“无效”这类判断需要明确的表现趋势：力量训练采用估算单次最大重量，心血管训练采用同一测量方法下的 VO₂max。没有趋势时，提示只描述负荷。</string>
@@ -4546,12 +4546,12 @@
     <string name="forge_tl_no_clear_direction">没有明确的方向</string>
     <string name="forge_tl_no_comparison">暂无对比</string>
     <string name="forge_tl_no_data">无数据</string>
-    <string name="forge_tl_no_history">训练满两周后，这里会显示你是在提升、维持还是过量。</string>
+    <string name="forge_tl_no_history">训练满四周后，这里会显示你是在提升、维持还是过量。</string>
     <string name="forge_tl_normal">正常</string>
     <string name="forge_tl_not_diagnosis">这不是过度训练的诊断。过度训练只能由医生在数月观察并排除其他原因后确诊。如果表现和身体感受数周都没有好转，请就医检查。</string>
     <string name="forge_tl_one_behind_cardio">有氧低于平时，力量训练维持不变。</string>
     <string name="forge_tl_one_behind_strength">力量训练低于平时，有氧维持不变。</string>
-    <string name="forge_tl_other_lane_needs">另一条线还需要两周的实测记录。</string>
+    <string name="forge_tl_other_lane_needs">另一条线在积累 28 天记录后会显示比较。</string>
     <string name="forge_tl_overreaching">长期来看过多</string>
     <string name="forge_tl_performance_evidence">表现依据</string>
     <string name="forge_tl_persistent">持续过载模式</string>
@@ -4591,10 +4591,10 @@
     <string name="forge_tl_session_coverage">过去 7 天已评价 %1$d/%2$d 次训练</string>
     <string name="forge_tl_session_coverage_none">打开一次训练以添加首次整场评价</string>
     <string name="forge_tl_session_load">整场负荷</string>
-    <string name="forge_tl_sessions_complete_after_21">%1$d/%2$d 次训练完整 · 满 21 个完整日后可进行比较</string>
+    <string name="forge_tl_sessions_complete_after_21">%1$d/%2$d 次训练完整 · 满 28 个完整日后可进行比较</string>
     <string name="forge_tl_sessions_complete_history">%1$d/%2$d 次训练完整 · 仅与你的心血管训练历史比较</string>
     <string name="forge_tl_sessions_rated">已评分 %1$d / %2$d 次训练</string>
-    <string name="forge_tl_sets_rated_after_21">已评价 %1$d/%2$d 个有效组 · 满 21 个完整日后可进行比较</string>
+    <string name="forge_tl_sets_rated_after_21">已评价 %1$d/%2$d 个有效组 · 满 28 个完整日后可进行比较</string>
     <string name="forge_tl_sets_rated_history">已评价 %1$d/%2$d 个有效组 · 仅与你的力量训练历史比较</string>
     <string name="forge_tl_settles">若安排休息日，将于 %1$s 回到平常范围。</string>
     <string name="forge_tl_shape">本周的形状</string>

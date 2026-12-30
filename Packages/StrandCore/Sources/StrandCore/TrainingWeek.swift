@@ -61,8 +61,9 @@ public struct TrainingWeek: Equatable, Sendable {
         public let readingDay: String
         public let band: RelativeLoadBand?
         public let guardState: LaneGuard
-        /// The usual range of one day's load in the lane (the band's "usual" edges over the baseline's daily mean),
-        /// the zone the calendar draws behind each day. Nil while there is no comparison or while learning.
+        /// The usual range of one TRAINING day's load in the lane: the band's "usual" edges over the mean of the
+        /// days that carried load in the 28 days up to the reading. Rest days are left out, or every ordinary
+        /// session would stand above "your usual day". Nil while there is no comparison or while learning.
         public let usualLowPerDay: Double?
         public let usualHighPerDay: Double?
         /// "Getting to know you, day n of 28" (Q10); nil once the usual is established.
@@ -70,16 +71,19 @@ public struct TrainingWeek: Equatable, Sendable {
         /// Building, peak or an easy week (Q7); nil when there is none.
         public let phase: LanePhase?
 
-        public init(lane: TrainingLaneKind, reading: LaneReading) {
+        public init(lane: TrainingLaneKind, reading: LaneReading, dailyByDay: [String: Double]) {
             self.lane = lane
             readingDay = reading.day
             band = reading.band
             guardState = reading.guardState
             learningDay = reading.learningDay
             phase = reading.phase
-            if let thresholds = reading.thresholds, let trend = reading.trend, trend.baselinePerDay > 0 {
-                usualLowPerDay = thresholds.below * trend.baselinePerDay
-                usualHighPerDay = thresholds.above * trend.baselinePerDay
+            let from = PlannedWeek.addDays(reading.day, 1 - LaneEngine.learningDays)
+            let trained = dailyByDay.filter { $0.key >= from && $0.key <= reading.day && $0.value > 0 }.map(\.value)
+            if let thresholds = reading.thresholds, let trend = reading.trend, trend.baselinePerDay > 0, !trained.isEmpty {
+                let trainingDay = trained.reduce(0, +) / Double(trained.count)
+                usualLowPerDay = thresholds.below * trainingDay
+                usualHighPerDay = thresholds.above * trainingDay
             } else {
                 usualLowPerDay = nil
                 usualHighPerDay = nil
@@ -117,8 +121,8 @@ public struct TrainingWeek: Equatable, Sendable {
                        whoMinutes: future ? nil : (counted[d.day] ?? activeMinutes[d.day]?.equivalentMinutes))
         }
         return TrainingWeek(start: planned.start, weekStart: planned.weekStart, days: days,
-                            strength: LaneUsual(lane: .strength, reading: strengthReading),
-                            cardio: LaneUsual(lane: .cardio, reading: cardioReading),
+                            strength: LaneUsual(lane: .strength, reading: strengthReading, dailyByDay: strengthByDay),
+                            cardio: LaneUsual(lane: .cardio, reading: cardioReading, dailyByDay: cardioByDay),
                             enough: week)
     }
 

@@ -19,6 +19,8 @@ object CoreTrainingLoad {
         val scalePosition: Double? = null,
         /** Whether almost every day of the week carried the same load; decided in the core, null without a distribution. */
         val fewEasierDays: Boolean? = null,
+        /** Which of the first 28 days of the lane's history this is; null without history and once the usual is known. */
+        val learningDay: Int? = null,
     )
     data class Verdict(val kind: String, val value: String)
     data class Statement(val kind: String, val lane: String?, val verdict: Verdict?, val low: String?,
@@ -154,7 +156,8 @@ object CoreTrainingLoad {
         x.str("band"), x.str("guardState"), x.optInt("daysBelowUsual"), x.str("readingDay"),
         x.optString("maturity", "immediate"), x.optBoolean("isLowerBound"), x.dbl("monotony"), x.dbl("strain"),
         x.dbl("weekOverWeek"), x.optInt("measuredCount"), x.optInt("possibleCount"), x.dbl("usualLow"), x.dbl("usualHigh"),
-        x.dbl("scalePosition"), if (x.isNull("fewEasierDays")) null else x.getBoolean("fewEasierDays"))
+        x.dbl("scalePosition"), if (x.isNull("fewEasierDays")) null else x.getBoolean("fewEasierDays"),
+        if (x.isNull("learningDay")) null else x.getInt("learningDay"))
 
     private fun JSONArray?.objects(): List<JSONObject> = if (this == null) emptyList() else (0 until length()).map { getJSONObject(it) }
     private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }

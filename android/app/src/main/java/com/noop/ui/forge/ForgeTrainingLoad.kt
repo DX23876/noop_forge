@@ -634,8 +634,10 @@ private fun advice(o: CoreTrainingLoad.Output): Advice {
     return when (st.kind) {
         "laneOnly" -> {
             val v = st.verdict ?: return noHistoryAdvice()
-            Advice(verdictIcon(v), verdictColor(v), sentence(v, st.lane, o.recoveryState == "holding") + " " +
-                   stringResource(R.string.forge_tl_other_lane_needs))
+            Advice(verdictIcon(v), verdictColor(v), sentence(v, st.lane, o.recoveryState == "holding") +
+                   // Someone who only lifts, or only runs, has no second lane to wait for.
+                   if ((if (st.lane == "strength") o.cardio else o.strength).learningDay != null)
+                       " " + stringResource(R.string.forge_tl_other_lane_needs) else "")
         }
         "aligned" -> {
             val v = st.verdict ?: return noHistoryAdvice()
