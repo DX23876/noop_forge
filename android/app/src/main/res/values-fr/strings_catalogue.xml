@@ -2545,6 +2545,8 @@
     <string name="forge_goals_b_habit_days">Jours où tu tiens une habitude du journal.</string>
     <string name="forge_goals_b_hydration_days">Jours où tu atteins ton objectif d’hydratation.</string>
     <string name="forge_goals_b_moderate_minutes">Minutes à fréquence cardiaque modérée, telles qu\'AgeLess les mesure.</string>
+    <string name="forge_goals_b_protein_days">Jours où tu atteins ton objectif de protéines.</string>
+    <string name="forge_goals_b_recovery_average">Ta Recovery moyenne au réveil.</string>
     <string name="forge_goals_b_rest_days">Jours où ton corps se repose.</string>
     <string name="forge_goals_b_sleep_average">Ton sommeil moyen par nuit.</string>
     <string name="forge_goals_b_sleep_nights">Nuits où tu dors assez.</string>
@@ -2621,6 +2623,8 @@
     <string name="forge_goals_m_habit_days">Jours d’habitude</string>
     <string name="forge_goals_m_hydration_days">Jours d’hydratation</string>
     <string name="forge_goals_m_moderate_minutes">Activité modérée</string>
+    <string name="forge_goals_m_protein_days">Jours protéinés</string>
+    <string name="forge_goals_m_recovery_average">Recovery moyenne</string>
     <string name="forge_goals_m_rest_days">Jours de repos</string>
     <string name="forge_goals_m_sleep_average">Sommeil moyen</string>
     <string name="forge_goals_m_sleep_nights">Nuits de sommeil suffisant</string>
@@ -2722,6 +2726,8 @@
     <string name="forge_goals_title_habit_no">%1$s jours sans %2$s %3$s</string>
     <string name="forge_goals_title_habit_yes">%1$s sur %2$s jours %3$s</string>
     <string name="forge_goals_title_nights">%1$s nuits de %2$s h %3$s</string>
+    <string name="forge_goals_title_protein">%1$s jours protéinés %2$s</string>
+    <string name="forge_goals_title_recovery">%1$s de Recovery en moyenne %2$s</string>
     <string name="forge_goals_title_rest">%1$s jours de repos %2$s</string>
     <string name="forge_goals_title_sleep_average">%1$s h de sommeil en moyenne %2$s</string>
     <string name="forge_goals_title_steps">%1$s jours à %2$s pas %3$s</string>

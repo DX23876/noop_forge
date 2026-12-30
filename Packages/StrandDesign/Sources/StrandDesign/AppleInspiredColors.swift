@@ -152,6 +152,7 @@ public enum AppleInspiredColors {
         // rest day never reads as a red warning and a drink never borrows the weight goal's teal.
         case "goal.restDays": return .mint
         case "goal.hydration": return .cyan
+        case "goal.protein": return .green
         case "goal.activeEnergy": return .pink
         case "goal.zoneMinutes": return .red
 

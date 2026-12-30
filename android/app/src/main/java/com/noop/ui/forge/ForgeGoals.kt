@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.TrackChanges
+import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
@@ -48,6 +49,7 @@ import androidx.compose.material.icons.rounded.Hotel
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Restaurant
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.WaterDrop
@@ -1147,6 +1149,8 @@ private fun metricLabelRes(metric: String): Int = when (metric) {
     "restDays" -> R.string.forge_goals_m_rest_days
     "hydrationDays" -> R.string.forge_goals_m_hydration_days
     "habitDays" -> R.string.forge_goals_m_habit_days
+    "proteinDays" -> R.string.forge_goals_m_protein_days
+    "recoveryAverage" -> R.string.forge_goals_m_recovery_average
     "strengthMinutes" -> R.string.forge_goals_m_strength_minutes
     "moderateMinutes" -> R.string.forge_goals_m_moderate_minutes
     else -> R.string.forge_goals_m_vigorous_minutes
@@ -1166,6 +1170,8 @@ private fun metricBlurb(metric: String): String = stringResource(when (metric) {
     "restDays" -> R.string.forge_goals_b_rest_days
     "hydrationDays" -> R.string.forge_goals_b_hydration_days
     "habitDays" -> R.string.forge_goals_b_habit_days
+    "proteinDays" -> R.string.forge_goals_b_protein_days
+    "recoveryAverage" -> R.string.forge_goals_b_recovery_average
     "strengthMinutes" -> R.string.forge_goals_b_strength_minutes
     "moderateMinutes" -> R.string.forge_goals_b_moderate_minutes
     else -> R.string.forge_goals_b_vigorous_minutes
@@ -1184,6 +1190,8 @@ private fun metricIcon(metric: String): ImageVector = when (metric) {
     "restDays" -> Icons.Rounded.Eco
     "hydrationDays" -> Icons.Rounded.WaterDrop
     "habitDays" -> Icons.Rounded.Checklist
+    "proteinDays" -> Icons.Rounded.Restaurant
+    "recoveryAverage" -> Icons.Rounded.BatteryFull
     else -> Icons.Rounded.SportsGymnastics
 }
 
@@ -1191,8 +1199,8 @@ private fun metricIcon(metric: String): ImageVector = when (metric) {
 @Composable
 private fun metricColor(metric: String): Color = when (metric) {
     "workouts", "trainingMinutes" -> ForgeTokens.Color.systemGreen
-    "distance" -> ForgeTokens.Color.systemGreen
-    "zoneMinutes", "moderateMinutes", "vigorousMinutes" -> ForgeTokens.Color.systemRed
+    "distance", "proteinDays" -> ForgeTokens.Color.systemGreen
+    "zoneMinutes", "moderateMinutes", "vigorousMinutes", "recoveryAverage" -> ForgeTokens.Color.systemRed
     "stepDays" -> ForgeTokens.Color.systemOrange
     "activeEnergy" -> ForgeTokens.Color.systemOrange
     "hydrationDays" -> ForgeTokens.Color.systemCyan
@@ -1213,6 +1221,7 @@ private fun unit(context: Context, metric: String): String = when (metric) {
     "sleepAverage" -> context.getString(R.string.forge_goals_u_h)
     "workingSets" -> context.getString(R.string.forge_goals_u_sets)
     "activeEnergy" -> "kcal"
+    "recoveryAverage" -> "%"
     else -> context.getString(R.string.forge_goals_u_days)
 }
 
@@ -1269,6 +1278,8 @@ private fun title(goal: CoreGoals.Period): String {
         "sleepNights" -> stringResource(R.string.forge_goals_title_nights, target, hours(goal.threshold ?: 7.0), per)
         "sleepAverage" -> stringResource(R.string.forge_goals_title_sleep_average, target, per)
         "restDays" -> stringResource(R.string.forge_goals_title_rest, target, per)
+        "proteinDays" -> stringResource(R.string.forge_goals_title_protein, target, per)
+        "recoveryAverage" -> stringResource(R.string.forge_goals_title_recovery, amount(goal.target, goal.metric), per)
         "habitDays" -> {
             val habit = shortName(goal)
             if (goal.habitWantsYes) stringResource(R.string.forge_goals_title_habit_yes, habit, target, per)

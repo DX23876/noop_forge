@@ -20,6 +20,8 @@ enum PeriodMetric: String, Codable, CaseIterable, Identifiable {
     case restDays          // days without a workout
     case hydrationDays     // days the drinking goal was reached
     case habitDays         // days a journal habit was kept
+    case proteinDays       // days the plan's protein goal was met, by the Food page's own rule
+    case recoveryAverage   // average of the mornings' recovery score
     // AgeLess's activity measures (plan HEALTHSPAN_AGE_PLAN, stage 3), measured the way AgeLess measures them.
     case strengthMinutes   // minutes of strength-type activities, yoga, pilates and HIIT included
     case moderateMinutes   // minutes at 40–80 % of the heart-rate reserve, banked by AgeLess
@@ -32,8 +34,8 @@ enum PeriodMetric: String, Codable, CaseIterable, Identifiable {
         case .workouts: return .count
         case .trainingMinutes, .distance, .zoneMinutes, .workingSets, .activeEnergy,
              .strengthMinutes, .moderateMinutes, .vigorousMinutes: return .sum
-        case .stepDays, .sleepNights, .restDays, .hydrationDays, .habitDays: return .hitDays
-        case .sleepAverage: return .average
+        case .stepDays, .sleepNights, .restDays, .hydrationDays, .habitDays, .proteinDays: return .hitDays
+        case .sleepAverage, .recoveryAverage: return .average
         }
     }
 
@@ -52,6 +54,8 @@ enum PeriodMetric: String, Codable, CaseIterable, Identifiable {
         case .restDays:        return "Rest days"
         case .hydrationDays:   return "Hydration days"
         case .habitDays:       return "Habit days"
+        case .proteinDays:     return "Protein days"
+        case .recoveryAverage: return "Average recovery"
         case .strengthMinutes: return "Strength minutes"
         case .moderateMinutes: return "Moderate activity"
         case .vigorousMinutes: return "Vigorous activity"
@@ -73,6 +77,8 @@ enum PeriodMetric: String, Codable, CaseIterable, Identifiable {
         case .restDays:        return "Days you give your body off."
         case .hydrationDays:   return "Days you reach your drinking goal."
         case .habitDays:       return "Days you keep a journal habit."
+        case .proteinDays:     return "Days you reach your protein goal."
+        case .recoveryAverage: return "Your mean recovery in the morning."
         case .strengthMinutes: return "Minutes of strength training, yoga, pilates and HIIT."
         case .moderateMinutes: return "Minutes at a moderate heart rate, as AgeLess measures them."
         case .vigorousMinutes: return "Minutes at a high heart rate, as AgeLess measures them."
@@ -93,6 +99,8 @@ enum PeriodMetric: String, Codable, CaseIterable, Identifiable {
         case .restDays:        return "leaf.fill"
         case .hydrationDays:   return "drop.fill"
         case .habitDays:       return "checklist"
+        case .proteinDays:     return "fork.knife"
+        case .recoveryAverage: return "battery.100percent"
         case .strengthMinutes: return "figure.strengthtraining.traditional"
         case .moderateMinutes: return "figure.walk"
         case .vigorousMinutes: return "figure.run"
@@ -112,6 +120,8 @@ enum PeriodMetric: String, Codable, CaseIterable, Identifiable {
         case .workingSets:                     return "coach.goal.strength"
         case .restDays:                        return "goal.restDays"
         case .habitDays:                       return "coach.goal.custom"
+        case .proteinDays:                     return "goal.protein"
+        case .recoveryAverage:                 return "coach.goal.recovery"
         case .strengthMinutes:                 return "coach.goal.strength"
         case .moderateMinutes, .vigorousMinutes: return "goal.zoneMinutes"
         }
@@ -146,7 +156,8 @@ enum PeriodMetric: String, Codable, CaseIterable, Identifiable {
     /// The smallest sensible change of the target.
     func step(for period: PeriodGoal.Period) -> Double {
         switch self {
-        case .workouts, .stepDays, .sleepNights, .restDays, .hydrationDays, .habitDays: return 1
+        case .workouts, .stepDays, .sleepNights, .restDays, .hydrationDays, .habitDays, .proteinDays, .recoveryAverage:
+            return 1
         case .trainingMinutes, .zoneMinutes, .strengthMinutes, .moderateMinutes: return period == .week ? 15 : 30
         case .vigorousMinutes: return period == .week ? 5 : 15
         case .distance:        return period == .week ? 1 : 5
@@ -162,9 +173,10 @@ enum PeriodMetric: String, Codable, CaseIterable, Identifiable {
         case .workouts:        return 1...(month ? 60 : 14)
         case .trainingMinutes: return 15...(month ? 6000 : 1500)
         case .distance:        return 1...(month ? 1000 : 250)
-        case .stepDays, .sleepNights, .restDays, .hydrationDays, .habitDays:
+        case .stepDays, .sleepNights, .restDays, .hydrationDays, .habitDays, .proteinDays:
             return 1...Double(month ? 31 : 7)
         case .sleepAverage:    return 5...10
+        case .recoveryAverage: return 30...95
         case .zoneMinutes:     return 15...(month ? 6000 : 1500)
         case .strengthMinutes, .moderateMinutes: return 15...(month ? 6000 : 1500)
         case .vigorousMinutes: return 5...(month ? 2000 : 500)
@@ -189,6 +201,8 @@ enum PeriodMetric: String, Codable, CaseIterable, Identifiable {
         case .restDays:        week = 2
         case .hydrationDays:   week = 5
         case .habitDays:       week = 5
+        case .proteinDays:     week = 5
+        case .recoveryAverage: return 60
         // AgeLess's own targets for a younger adult (`HealthspanEngine.target`).
         case .strengthMinutes: week = 40
         case .moderateMinutes: week = 100
@@ -213,7 +227,7 @@ enum PeriodMetric: String, Codable, CaseIterable, Identifiable {
     var maxPerDay: Double? {
         switch aggregation {
         case .hitDays: return 1
-        case .average: return 12
+        case .average: return self == .recoveryAverage ? 100 : 12
         case .count:   return 3
         case .sum:     return nil
         }

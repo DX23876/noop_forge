@@ -123,6 +123,15 @@ enum GoalInputLoader {
             inputs.hydrationByDay = Dictionary(await reader.goalHydrationHistory(days: 400, now: now)
                 .map { ($0.day, $0.value) }, uniquingKeysWith: { a, _ in a })
         }
+        // The Food page's own goal; without a plan, or with one not opened for a week, there is nothing to judge.
+        if full || open.contains(where: { $0.metric == .proteinDays }),
+           let goalG = TrainingGuidanceFoodGoal.load(today: StoreReader.localDayKey(now))?.proteinG,
+           let store = await reader.goalStore() {
+            inputs.proteinGoalG = goalG
+            inputs.proteinByDay = await NutritionReads.nutritionByDay(
+                store: store, from: StoreReader.localDayKey(now.addingTimeInterval(-400 * 86_400)),
+                to: StoreReader.localDayKey(now)).compactMapValues(\.proteinG)
+        }
         if full || open.contains(where: { $0.metric == .habitDays }) {
             inputs.journal = await reader.goalJournalEntries(days: 400)
         }

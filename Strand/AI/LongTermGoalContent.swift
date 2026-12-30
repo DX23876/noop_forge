@@ -175,8 +175,9 @@ enum LongTermFormat {
         case .activeEnergy: return String(localized: "\(n) kcal / week")
         case .sleepNights: return String(localized: "\(n) nights / week")
         case .restDays: return String(localized: "\(n) rest days / week")
-        case .stepDays, .hydrationDays, .habitDays: return String(localized: "\(n) days / week")
+        case .stepDays, .hydrationDays, .habitDays, .proteinDays: return String(localized: "\(n) days / week")
         case .sleepAverage: return hoursAndMinutes(value)
+        case .recoveryAverage: return "\(n)%"
         }
     }
 

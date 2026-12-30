@@ -2554,6 +2554,8 @@
     <string name="forge_goals_b_habit_days">Dni, w których trzymasz się nawyku z dziennika.</string>
     <string name="forge_goals_b_hydration_days">Dni, w których osiągasz cel nawodnienia.</string>
     <string name="forge_goals_b_moderate_minutes">Minuty przy umiarkowanym tętnie, tak jak mierzy je AgeLess.</string>
+    <string name="forge_goals_b_protein_days">Dni, w których osiągasz cel białka.</string>
+    <string name="forge_goals_b_recovery_average">Twoje średnie Recovery rano.</string>
     <string name="forge_goals_b_rest_days">Dni wolne dla ciała.</string>
     <string name="forge_goals_b_sleep_average">Twój średni sen na noc.</string>
     <string name="forge_goals_b_sleep_nights">Noce, w które śpisz wystarczająco długo.</string>
@@ -2634,6 +2636,8 @@
     <string name="forge_goals_m_habit_days">Dni nawyku</string>
     <string name="forge_goals_m_hydration_days">Dni nawodnienia</string>
     <string name="forge_goals_m_moderate_minutes">Umiarkowana aktywność</string>
+    <string name="forge_goals_m_protein_days">Dni z białkiem</string>
+    <string name="forge_goals_m_recovery_average">Średnie Recovery</string>
     <string name="forge_goals_m_rest_days">Dni odpoczynku</string>
     <string name="forge_goals_m_sleep_average">Średni sen</string>
     <string name="forge_goals_m_sleep_nights">Noce z wystarczającym snem</string>
@@ -2739,6 +2743,8 @@
     <string name="forge_goals_title_habit_no">%1$s dni bez %2$s %3$s</string>
     <string name="forge_goals_title_habit_yes">%1$s przez %2$s dni %3$s</string>
     <string name="forge_goals_title_nights">%1$s nocy po %2$s h %3$s</string>
+    <string name="forge_goals_title_protein">%1$s dni z białkiem %2$s</string>
+    <string name="forge_goals_title_recovery">%1$s Recovery średnio %2$s</string>
     <string name="forge_goals_title_rest">%1$s dni odpoczynku %2$s</string>
     <string name="forge_goals_title_sleep_average">%1$s h snu średnio %2$s</string>
     <string name="forge_goals_title_steps">%1$s dni po %2$s kroków %3$s</string>

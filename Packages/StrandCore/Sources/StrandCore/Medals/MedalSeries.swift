@@ -28,19 +28,19 @@ public struct MedalDay: Equatable, Sendable {
 
 public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     // Strength
-    case strengthWorkouts, workingSets, liftedWeight, exercises
+    case strengthWorkouts, workingSets, liftedWeight, exercises, bestLifts, strengthWeeks
     // Endurance
-    case runs, runDistance, runs5, runs10, runsHalf, runsMarathon, rideDistance, swimDistance, hikes, climb, enduranceHours
+    case runs, runDistance, runs5, runs10, runsHalf, runsMarathon, rideDistance, swimDistance, hikes, climb, enduranceHours, longSessions
     // Everyday
-    case activeDays, steps, stepDays, walkDistance, sports, mobility
+    case activeDays, activeWeeks, steps, stepDays, walkDistance, sports, mobility
     // Sleep
-    case nights, fullNights, fullWeeks
+    case nights, fullNights, fullWeeks, fullMonths
     // Recovery
-    case chargedDays, restTaken, comebacks
+    case chargedDays, restTaken, restWeeks, comebacks
     // Nutrition: what was written down and how varied it was, never how little was eaten
-    case foodDays, fullFoodDays, differentFoods, plannedMeals
+    case foodDays, foodWeeks, fullFoodDays, differentFoods, variedWeeks, plannedMeals
     // Goals and what stands on its own
-    case goals, balancedWeeks, allRoundWeeks, newYear
+    case goals, balancedWeeks, allRoundWeeks, trainingYears, newYear, midsummer, leapDay
 
     public enum Area: String, Codable, CaseIterable, Sendable { case strength, endurance, everyday, sleep, recovery, nutrition, goals, special }
     /// What the number of a medal is in. A screen writes it in the wearer's own units.
@@ -48,17 +48,21 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
 
     public var area: Area {
         switch self {
-        case .strengthWorkouts, .workingSets, .liftedWeight, .exercises: return .strength
-        case .runs, .runDistance, .runs5, .runs10, .runsHalf, .runsMarathon, .rideDistance, .swimDistance, .hikes, .climb, .enduranceHours:
+        case .strengthWorkouts, .workingSets, .liftedWeight, .exercises, .bestLifts, .strengthWeeks: return .strength
+        case .runs, .runDistance, .runs5, .runs10, .runsHalf, .runsMarathon, .rideDistance, .swimDistance, .hikes, .climb, .enduranceHours,
+             .longSessions:
             return .endurance
-        case .activeDays, .steps, .stepDays, .walkDistance, .sports, .mobility: return .everyday
-        case .nights, .fullNights, .fullWeeks: return .sleep
-        case .chargedDays, .restTaken, .comebacks: return .recovery
-        case .foodDays, .fullFoodDays, .differentFoods, .plannedMeals: return .nutrition
+        case .activeDays, .activeWeeks, .steps, .stepDays, .walkDistance, .sports, .mobility: return .everyday
+        case .nights, .fullNights, .fullWeeks, .fullMonths: return .sleep
+        case .chargedDays, .restTaken, .restWeeks, .comebacks: return .recovery
+        case .foodDays, .foodWeeks, .fullFoodDays, .differentFoods, .variedWeeks, .plannedMeals: return .nutrition
         case .goals: return .goals
-        case .balancedWeeks, .allRoundWeeks, .newYear: return .special
+        case .balancedWeeks, .allRoundWeeks, .trainingYears, .newYear, .midsummer, .leapDay: return .special
         }
     }
+
+    /// A surprise: no page names it before the first one is earned.
+    public var isHidden: Bool { self == .midsummer || self == .leapDay }
 
     public var unit: Unit {
         switch self {
@@ -78,6 +82,8 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .workingSets: return [50, 250, 500, 1_000, 2_500, 5_000, 10_000, 25_000]
         case .liftedWeight: return [1_000, 10_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000]
         case .exercises: return [5, 10, 25, 50, 75, 100]
+        case .bestLifts: return [1, 5, 10, 25, 50, 100, 250, 500]
+        case .strengthWeeks: return [1, 4, 10, 25, 52, 104, 208]
         case .runs: return [1, 5, 10, 25, 50, 100, 250, 500, 1_000]
         case .runDistance: return [10, 50, 100, 250, 500, 1_000, 2_500, 5_000, 10_000]
         case .runs5: return [1, 10, 25, 50, 100, 250]
@@ -89,6 +95,8 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .hikes: return [1, 5, 10, 25, 50, 100]
         case .climb: return [100, 500, 1_000, 2_500, 5_000, 8_849, 25_000, 50_000, 100_000]
         case .enduranceHours: return [5, 25, 50, 100, 250, 500, 1_000]
+        case .longSessions: return [1, 5, 10, 25, 50, 100, 250]
+        case .activeWeeks: return [1, 4, 10, 25, 52, 104, 208]
         case .activeDays: return [7, 30, 100, 250, 500, 1_000, 2_000]
         case .steps: return [100_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000, 25_000_000]
         case .stepDays: return [7, 30, 100, 250, 500, 1_000, 2_000]
@@ -98,10 +106,14 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .nights: return [7, 30, 90, 180, 365, 730, 1_095, 1_825]
         case .fullNights: return [7, 30, 90, 180, 365, 730, 1_095]
         case .fullWeeks: return [1, 4, 10, 25, 52, 104]
+        case .fullMonths: return [1, 3, 6, 12, 24, 36]
         case .chargedDays: return [7, 30, 100, 250, 500, 1_000]
         case .restTaken: return [1, 5, 10, 25, 50, 100]
+        case .restWeeks: return [1, 4, 10, 25, 52, 104]
         case .comebacks: return [1, 3, 5]
         case .foodDays: return [7, 30, 100, 250, 500, 1_000]
+        case .foodWeeks: return [1, 4, 10, 25, 52, 104]
+        case .variedWeeks: return [1, 4, 10, 25, 52]
         case .fullFoodDays: return [1, 7, 30, 100, 250, 500]
         case .differentFoods: return [10, 25, 50, 100, 250, 500]
         case .plannedMeals: return [1, 10, 25, 50, 100, 250, 500]
@@ -109,6 +121,9 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .balancedWeeks: return [1, 4, 10, 25, 52, 104]
         case .allRoundWeeks: return [1, 4, 10, 25, 52]
         case .newYear: return [1, 2, 3, 5, 10]
+        case .trainingYears: return [1, 2, 3, 5, 10]
+        case .midsummer: return [1, 2, 3, 5, 10]
+        case .leapDay: return [1, 2, 3]
         }
     }
 
@@ -125,6 +140,11 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     static let idPrefix = "series."
     static let fullNightMin = 420.0
     static let nightsPerFullWeek = 5
+    static let nightsPerFullMonth = 20
+    static let strengthDaysPerWeek = 2, activeDaysPerWeek = 3, restDaysPerWeek = 2
+    static let foodDaysPerWeek = 5, foodsPerVariedWeek = 20
+    static let longSessionMinutes = 60.0
+    static let trainingDaysPerYear = 100
     static let stepDay = 8_000
     /// The band "primed" begins here and "low" ends here (`ChargeBand`).
     static let chargedFrom = 70.0, lowBelow = 50.0
@@ -211,6 +231,14 @@ extension MedalSeries {
         out[.workingSets] = lifts.map { Point(id: "\($0.workoutId).\($0.exerciseKey)", day: $0.day, amount: Double($0.sets)) }
         out[.liftedWeight] = lifts.compactMap { l in l.volumeKg.flatMap { $0 > 0 ? Point(id: "\(l.workoutId).\(l.exerciseKey)", day: l.day, amount: $0) : nil } }
         out[.exercises] = firsts(lifts, \.exerciseKey, \.day)
+        // A heavier working set than ever before in one exercise. The first time only sets the mark to beat.
+        var heaviest: [String: Double] = [:]
+        out[.bestLifts] = lifts.compactMap { l in
+            guard let kg = l.weightKg, kg > 0 else { return nil }
+            let before = heaviest[l.exerciseKey]
+            heaviest[l.exerciseKey] = max(before ?? 0, kg)
+            return before.map { kg > $0 + 1e-6 } == true ? Point(id: "\(l.workoutId).\(l.exerciseKey)", day: l.day) : nil
+        }
         out[.runs] = each(runs)
         out[.runDistance] = longest
         out[.runs5] = atLeast(5)
@@ -222,6 +250,7 @@ extension MedalSeries {
         out[.hikes] = each(of(.hiking))
         out[.climb] = long.compactMap { s in facts.climbM[s.id].flatMap { $0 > 0 ? Point(id: s.id, day: s.day, amount: $0) : nil } }
         out[.enduranceHours] = long.filter { $0.kind == .endurance }.map { Point(id: $0.id, day: $0.day, amount: $0.minutes / 60) }
+        out[.longSessions] = each(long.filter { $0.kind == .endurance && $0.minutes >= longSessionMinutes })
         out[.activeDays] = training.map { Point(id: $0, day: $0) }
         out[.steps] = days.compactMap { d in d.steps.flatMap { $0 > 0 ? Point(id: d.day, day: d.day, amount: Double($0)) : nil } }
         out[.stepDays] = dayPoints { ($0.steps ?? 0) >= stepDay }
@@ -242,14 +271,38 @@ extension MedalSeries {
         out[.fullFoodDays] = facts.food.fullDays.sorted().map { Point(id: $0, day: $0) }
         out[.differentFoods] = firsts(eaten, \.food, \.day)
         out[.plannedMeals] = facts.food.planned.sorted { ($0.day, $0.id) < ($1.day, $1.id) }.map { Point(id: $0.id, day: $0.day) }
-        out[.newYear] = training.filter { $0.hasSuffix("-01-01") }.map { Point(id: $0, day: $0) }
+        func onDay(_ suffix: String) -> [Point] { training.filter { $0.hasSuffix(suffix) }.map { Point(id: $0, day: $0) } }
+        out[.newYear] = onDay("-01-01")
+        out[.midsummer] = onDay("-06-21")
+        out[.leapDay] = onDay("-02-29")
 
         // Weeks, always Monday to Sunday, as the weeks of training.
         func monday(_ day: String) -> String { TrainingFacts.weekStart(day, firstWeekday: 2) }
         let full = Dictionary(grouping: (out[.fullNights] ?? []).map(\.day), by: monday)
         out[.fullWeeks] = full.compactMap { week, d in d.count >= nightsPerFullWeek ? Point(id: week, day: d.sorted()[nightsPerFullWeek - 1]) : nil }
             .sorted { $0.day < $1.day }
+        /// A stretch counts on the day that completes it: the `need`th of its days.
+        func stretches(_ days: [String], need: Int, by key: (String) -> String) -> [Point] {
+            Dictionary(grouping: Set(days), by: key).compactMap { k, d in d.count >= need ? Point(id: k, day: d.sorted()[need - 1]) : nil }
+                .sorted { $0.day < $1.day }
+        }
+        out[.fullMonths] = stretches((out[.fullNights] ?? []).map(\.day), need: nightsPerFullMonth) { String($0.prefix(7)) }
+        out[.strengthWeeks] = stretches(strength.map(\.day), need: strengthDaysPerWeek, by: monday)
+        out[.activeWeeks] = stretches(training, need: activeDaysPerWeek, by: monday)
+        out[.foodWeeks] = stretches(eaten.map(\.day), need: foodDaysPerWeek, by: monday)
+        out[.trainingYears] = stretches(training, need: trainingDaysPerYear) { String($0.prefix(4)) }
+        out[.variedWeeks] = Dictionary(grouping: eaten, by: { monday($0.day) }).compactMap { week, e in
+            // `eaten` is in order, so the day the last food needed came in is the day the week counts.
+            let new = firsts(e, \.food, \.day)
+            return new.count >= foodsPerVariedWeek ? Point(id: week, day: new[foodsPerVariedWeek - 1].day) : nil
+        }.sorted { $0.day < $1.day }
         let active = Dictionary(grouping: training, by: monday)
+        let recorded = Dictionary(grouping: days.map(\.day), by: monday)
+        out[.restWeeks] = active.compactMap { week, d in
+            // Rest beside training, on days the app knows of: a week with the strap in a drawer is no rest.
+            let last = WallClock.shift(week, by: 6), rested = Set(recorded[week] ?? []).subtracting(trained)
+            return last < today && d.count >= restDaysPerWeek && rested.count >= restDaysPerWeek ? Point(id: week, day: last) : nil
+        }.sorted { $0.day < $1.day }
         out[.balancedWeeks] = active.compactMap { week, d in
             let last = WallClock.shift(week, by: 6)
             return last < today && (3...5).contains(d.count) && (full[week]?.count ?? 0) >= nightsPerFullWeek ? Point(id: week, day: last) : nil

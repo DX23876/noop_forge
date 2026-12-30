@@ -28,6 +28,10 @@ struct PeriodGoalInputs {
         default: return nil
         }
     }
+    /// Protein eaten per logged day, and the plan's daily protein goal as the Food page last resolved it. A day
+    /// without a food entry is absent, so it is a gap and not a day under the goal.
+    var proteinByDay: [String: Double] = [:]
+    var proteinGoalG: Double?
     var hydrationEnabled = false
     var profileSex = ""
     var journal: [JournalEntry] = []
@@ -327,6 +331,16 @@ enum PeriodGoalTracker {
                 let hit = goalML > 0 && ml >= goalML
                 if hit { counted.append(dayItem(day, ml)) }
                 return hit ? 1 : 0
+            case .proteinDays:
+                guard !isFuture else { return 0 }
+                guard let goalG = inputs.proteinGoalG, goalG > 0, let eaten = inputs.proteinByDay[day] else { return nil }
+                let hit = eaten >= goalG * FoodGoalState.proteinMetShare
+                if hit { counted.append(dayItem(day, eaten)) }
+                return hit ? 1 : 0
+            case .recoveryAverage:
+                guard !isFuture, let score = index.dailyByDay[day]?.recovery else { return nil }
+                counted.append(dayItem(day, score))
+                return score
             case .habitDays:
                 guard !isFuture else { return 0 }
                 guard let key = goal.habitKey,
@@ -531,6 +545,10 @@ enum PeriodGoalTracker {
             return inputs.hydrationEnabled ? .available : .unavailable("Turn on hydration tracking first")
         case .habitDays:
             return .available
+        case .proteinDays:
+            return inputs.proteinGoalG == nil ? .unavailable("Needs a protein goal from your eating plan") : .available
+        case .recoveryAverage:
+            return recentDays.contains { $0.recovery != nil } ? .available : .unavailable("Needs a recovery score")
         case .strengthMinutes:
             return .available
         case .moderateMinutes, .vigorousMinutes:

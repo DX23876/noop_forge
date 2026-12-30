@@ -2527,6 +2527,8 @@
     <string name="forge_goals_b_habit_days">坚持日志习惯的天数。</string>
     <string name="forge_goals_b_hydration_days">达到饮水目标的天数。</string>
     <string name="forge_goals_b_moderate_minutes">中等心率分钟数，按 AgeLess 的方式计算。</string>
+    <string name="forge_goals_b_protein_days">达到蛋白质目标的天数。</string>
+    <string name="forge_goals_b_recovery_average">你早晨的平均 Recovery。</string>
     <string name="forge_goals_b_rest_days">让身体休息的日子。</string>
     <string name="forge_goals_b_sleep_average">你的平均每晚睡眠。</string>
     <string name="forge_goals_b_sleep_nights">睡够时长的夜晚。</string>
@@ -2595,6 +2597,8 @@
     <string name="forge_goals_m_habit_days">习惯日</string>
     <string name="forge_goals_m_hydration_days">饮水达标日</string>
     <string name="forge_goals_m_moderate_minutes">中等强度活动</string>
+    <string name="forge_goals_m_protein_days">蛋白质达标日</string>
+    <string name="forge_goals_m_recovery_average">平均 Recovery</string>
     <string name="forge_goals_m_rest_days">休息日</string>
     <string name="forge_goals_m_sleep_average">平均睡眠</string>
     <string name="forge_goals_m_sleep_nights">睡眠充足的夜晚</string>
@@ -2688,6 +2692,8 @@
     <string name="forge_goals_title_habit_no">%3$s %1$s 天不%2$s</string>
     <string name="forge_goals_title_habit_yes">%3$s %2$s 天做到 %1$s</string>
     <string name="forge_goals_title_nights">%3$s %1$s 晚睡满 %2$s 小时</string>
+    <string name="forge_goals_title_protein">%2$s %1$s 个蛋白质达标日</string>
+    <string name="forge_goals_title_recovery">%2$s平均 Recovery %1$s</string>
     <string name="forge_goals_title_rest">%1$s 个休息日 %2$s</string>
     <string name="forge_goals_title_sleep_average">%2$s平均睡眠 %1$s 小时</string>
     <string name="forge_goals_title_steps">%3$s %1$s 天达到 %2$s 步</string>

@@ -279,6 +279,9 @@ private fun medalSymbol(id: String): ImageVector = when (id) {
     "workingSets" -> Icons.Rounded.Layers
     "liftedWeight" -> Icons.Rounded.Scale
     "exercises" -> Icons.Rounded.FormatListBulleted
+    "bestLifts" -> Icons.Rounded.TrendingUp
+    "strengthWeeks", "activeWeeks" -> Icons.Rounded.EventAvailable
+    "longSessions" -> Icons.Rounded.HourglassBottom
     "runs", "runDistance", "runs5", "runs10", "runsHalf", "runsMarathon" -> Icons.Rounded.DirectionsRun
     "rideDistance" -> Icons.Rounded.DirectionsBike
     "swimDistance" -> Icons.Rounded.Pool
@@ -292,6 +295,13 @@ private fun medalSymbol(id: String): ImageVector = when (id) {
     "nights" -> Icons.Rounded.DarkMode
     "fullNights" -> Icons.Rounded.Bedtime
     "fullWeeks" -> Icons.Rounded.Hotel
+    "fullMonths" -> Icons.Rounded.Bedtime
+    "restWeeks" -> Icons.Rounded.LocalCafe
+    "foodWeeks" -> Icons.Rounded.CalendarMonth
+    "variedWeeks" -> Icons.Rounded.ShoppingBasket
+    "trainingYears" -> Icons.Rounded.MilitaryTech
+    "midsummer" -> Icons.Rounded.WbSunny
+    "leapDay" -> Icons.Rounded.Event
     "chargedDays" -> Icons.Rounded.Bolt
     "restTaken" -> Icons.Rounded.Spa
     "comebacks" -> Icons.Rounded.Replay

@@ -2536,6 +2536,8 @@
     <string name="forge_goals_b_habit_days">Days you keep a journal habit.</string>
     <string name="forge_goals_b_hydration_days">Days you reach your drinking goal.</string>
     <string name="forge_goals_b_moderate_minutes">Minutes at a moderate heart rate, as AgeLess measures them.</string>
+    <string name="forge_goals_b_protein_days">Days you reach your protein goal.</string>
+    <string name="forge_goals_b_recovery_average">Your mean recovery in the morning.</string>
     <string name="forge_goals_b_rest_days">Days you give your body off.</string>
     <string name="forge_goals_b_sleep_average">Your mean nightly sleep.</string>
     <string name="forge_goals_b_sleep_nights">Nights you sleep long enough.</string>
@@ -2608,6 +2610,8 @@
     <string name="forge_goals_m_habit_days">Habit days</string>
     <string name="forge_goals_m_hydration_days">Hydration days</string>
     <string name="forge_goals_m_moderate_minutes">Moderate activity</string>
+    <string name="forge_goals_m_protein_days">Protein days</string>
+    <string name="forge_goals_m_recovery_average">Average recovery</string>
     <string name="forge_goals_m_rest_days">Rest days</string>
     <string name="forge_goals_m_sleep_average">Average sleep</string>
     <string name="forge_goals_m_sleep_nights">Nights of enough sleep</string>
@@ -2705,6 +2709,8 @@
     <string name="forge_goals_title_habit_no">%1$s days without %2$s %3$s</string>
     <string name="forge_goals_title_habit_yes">%1$s on %2$s days %3$s</string>
     <string name="forge_goals_title_nights">%1$s nights of %2$s h %3$s</string>
+    <string name="forge_goals_title_protein">%1$s protein days %2$s</string>
+    <string name="forge_goals_title_recovery">%1$s average recovery %2$s</string>
     <string name="forge_goals_title_rest">%1$s rest days %2$s</string>
     <string name="forge_goals_title_sleep_average">%1$s h average sleep %2$s</string>
     <string name="forge_goals_title_steps">%1$s days of %2$s steps %3$s</string>

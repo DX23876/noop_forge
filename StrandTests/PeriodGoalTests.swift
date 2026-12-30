@@ -37,9 +37,10 @@ final class PeriodGoalTests: XCTestCase {
                           distanceM: km.map { $0 * 1000 }, zonesJSON: nil, notes: nil, steps: nil)
     }
 
-    private func day(_ key: String, sleepMin: Double? = nil, steps: Int? = nil) -> DailyMetric {
+    private func day(_ key: String, sleepMin: Double? = nil, steps: Int? = nil,
+                     recovery: Double? = nil) -> DailyMetric {
         DailyMetric(day: key, totalSleepMin: sleepMin, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil,
-                    disturbances: nil, restingHr: nil, avgHrv: nil, recovery: nil, strain: nil,
+                    disturbances: nil, restingHr: nil, avgHrv: nil, recovery: recovery, strain: nil,
                     exerciseCount: nil, steps: steps)
     }
 
@@ -220,6 +221,28 @@ final class PeriodGoalTests: XCTestCase {
         XCTAssertEqual(s.result.current, 2)
         XCTAssertEqual(s.dayValues[2], nil, "a night without data is missing, not a miss")
         XCTAssertEqual(s.dayValues[1], 0)
+    }
+
+    /// The Food page's rule decides (nine tenths of the goal), and a day nobody logged is a gap.
+    func testProteinDaysFollowTheFoodPagesRule() {
+        var inputs = PeriodGoalInputs()
+        inputs.proteinByDay = ["2026-10-05": 150, "2026-10-06": 136, "2026-10-07": 134]
+        let goal = PeriodGoal(metric: .proteinDays, period: .week, target: 5, createdAt: date("2026-09-01"))
+        XCTAssertEqual(snapshot(goal, inputs: inputs, now: "2026-10-08").dayValues[0], nil, "no plan, nothing to judge")
+        inputs.proteinGoalG = 150
+        let s = snapshot(goal, inputs: inputs, now: "2026-10-08")
+        XCTAssertEqual(s.dayValues.prefix(4), [1, 1, 0, nil])
+        XCTAssertEqual(s.result.current, 2)
+        XCTAssertEqual(s.counted.map(\.value), [150, 136])
+    }
+
+    func testAverageRecoveryLeavesDaysWithoutAScoreOut() {
+        var inputs = PeriodGoalInputs()
+        inputs.days = [day("2026-10-05", recovery: 80), day("2026-10-06", recovery: 40), day("2026-10-07", sleepMin: 400)]
+        let goal = PeriodGoal(metric: .recoveryAverage, period: .week, target: 60, createdAt: date("2026-09-01"))
+        let s = snapshot(goal, inputs: inputs, now: "2026-10-08")
+        XCTAssertEqual(s.result.current, 60, accuracy: 1e-9)
+        XCTAssertNotEqual(s.state, .outOfReach, "a score runs to 100, not to the 12 hours of a night")
     }
 
     /// A day without a workout is a rest day only when something was recorded that day: three days with

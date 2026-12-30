@@ -603,9 +603,11 @@ internal fun PeriodCountedCard(goal: CoreGoals.Period) {
         }
         goal.counted.forEachIndexed { i, item ->
             Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1)) {
-                Text(goalDayLabel(item.day) + " · " + item.title, style = Forge.type.footnote, color = colors.text,
+                // A day-based goal's item is titled with its own day key; the day is already named in front.
+                Text(goalDayLabel(item.day) + if (item.title == item.day) "" else " · " + item.title,
+                     style = Forge.type.footnote, color = colors.text,
                      modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(goalNumber(context, item.value, goal.metric), style = Forge.type.footnote, color = colors.textSecondary)
+                Text(countedValue(context, item.value, goal.metric), style = Forge.type.footnote, color = colors.textSecondary)
             }
             if (i < goal.counted.lastIndex) RowDivider()
         }
@@ -627,6 +629,16 @@ internal fun PeriodCountedCard(goal: CoreGoals.Period) {
             }
         }
     }
+}
+
+/** What one counted entry held (`PeriodGoalDetailView.rowTitle`): the day's own reading in its own unit. */
+private fun countedValue(context: Context, value: Double, metric: String): String = when (metric) {
+    "sleepNights", "sleepAverage" -> readingText(context, "sleepNights", value)
+    "proteinDays" -> "${goalNumber(context, value, metric)} g"
+    "recoveryAverage" -> "${goalNumber(context, value, metric)} %"
+    "hydrationDays" -> com.noop.core.CoreWater.total(value, com.noop.ui.UnitPrefs.system(context)).text
+    "restDays", "habitDays" -> ""
+    else -> goalNumber(context, value, metric)
 }
 
 private fun dayNames(days: List<String>): String {

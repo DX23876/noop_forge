@@ -11,8 +11,8 @@ final class MedalSeriesTests: XCTestCase {
                          minutes: Double = 40) -> Training.Session {
         .init(id: "\(sport)\(day)", day: day, startTs: ts(day), sport: sport, kind: kind, minutes: minutes, distanceKm: km)
     }
-    private func lift(_ day: String, key: String = "bench", sets: Int = 3, volume: Double? = nil) -> Training.Lift {
-        .init(workoutId: "w\(day)", day: day, startTs: ts(day), exerciseKey: key, title: key, weightKg: nil, reps: nil, sets: sets, volumeKg: volume)
+    private func lift(_ day: String, key: String = "bench", sets: Int = 3, volume: Double? = nil, kg: Double? = nil) -> Training.Lift {
+        .init(workoutId: "w\(day)", day: day, startTs: ts(day), exerciseKey: key, title: key, weightKg: kg, reps: nil, sets: sets, volumeKg: volume)
     }
     private func change(_ facts: MedalFacts, _ rows: [MedalRow] = [], today: String = "2026-03-31", quiet: Bool = false) -> MedalSeries.Change {
         MedalSeries.reconcile(facts, awarded: rows, today: today, now: 99, quiet: quiet)
@@ -41,6 +41,44 @@ final class MedalSeriesTests: XCTestCase {
             XCTAssertEqual(stages.last, 5, s.rawValue)
         }
         XCTAssertEqual(Set(MedalSeries.allCases.map(\.area)), Set(MedalSeries.Area.allCases))
+    }
+
+    func testAPersonalBestNeedsSomethingToBeat() throws {
+        let lifts = [lift("2026-01-05", kg: 80), lift("2026-01-08", kg: 80), lift("2026-01-12", kg: 82.5), lift("2026-01-19", key: "squat", kg: 100),
+                     lift("2026-01-26", kg: 75)]
+        let best = try standing(.bestLifts, MedalFacts(training: Training(lifts: lifts)))
+        XCTAssertEqual(best.have, 1)
+        XCTAssertEqual(best.medals.map(\.earnedDay), ["2026-01-12"])
+    }
+
+    func testWeeksMonthsAndYearsAreDatedToTheDayThatCompletesThem() throws {
+        // Monday to Thursday, 2 to 5 March 2026.
+        let week = ["2026-03-02", "2026-03-03", "2026-03-05"]
+        let facts = MedalFacts(training: Training(sessions: week.map { session($0, minutes: 60) }),
+                               days: days("2026-03-01", 25) { MedalDay(day: $0, sleepMin: 450) })
+        XCTAssertEqual(try standing(.activeWeeks, facts).medals.map(\.earnedDay), ["2026-03-05"])
+        XCTAssertEqual(try standing(.longSessions, facts).have, 3)
+        XCTAssertEqual(try standing(.fullMonths, facts).medals.map(\.earnedDay), ["2026-03-20"])
+        XCTAssertEqual(try standing(.restWeeks, facts).medals.map(\.earnedDay), ["2026-03-08"])
+        XCTAssertEqual(try standing(.restWeeks, facts, today: "2026-03-08").have, 0, "the week is still running")
+        XCTAssertEqual(try standing(.restWeeks, MedalFacts(training: facts.training)).have, 0, "days nobody recorded are no rest")
+        let year = MedalFacts(training: Training(sessions: (0..<100).map { session(WallClock.shift("2026-01-01", by: $0 * 2)) }))
+        XCTAssertEqual(try standing(.trainingYears, year, today: "2026-12-31").medals.map(\.earnedDay), ["2026-07-18"])
+    }
+
+    func testAVariedWeekCountsDifferentFoodsAndNotPortions() throws {
+        let many = (0..<20).map { MedalFood.Eaten(day: WallClock.shift("2026-03-02", by: $0 / 5), food: "food\($0)") }
+        XCTAssertEqual(try standing(.variedWeeks, MedalFacts(food: MedalFood(eaten: many))).medals.map(\.earnedDay), ["2026-03-05"])
+        let same = (0..<20).map { MedalFood.Eaten(day: WallClock.shift("2026-03-02", by: $0 / 5), food: "oats") }
+        XCTAssertEqual(try standing(.variedWeeks, MedalFacts(food: MedalFood(eaten: same))).have, 0)
+        XCTAssertEqual(try standing(.foodWeeks, MedalFacts(food: MedalFood(eaten: many))).have, 0, "four days are not five")
+    }
+
+    func testTheSurprisesFallOnTheirDay() throws {
+        let facts = MedalFacts(training: Training(sessions: [session("2028-02-29"), session("2028-06-21")]))
+        XCTAssertEqual(try standing(.leapDay, facts, today: "2028-12-31").have, 1)
+        XCTAssertEqual(try standing(.midsummer, facts, today: "2028-12-31").have, 1)
+        XCTAssertEqual(MedalSeries.allCases.filter(\.isHidden), [.midsummer, .leapDay])
     }
 
     func testDistancesAddUpAndEachStepIsDatedToTheDayThatReachedIt() throws {

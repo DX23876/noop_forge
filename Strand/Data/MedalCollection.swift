@@ -47,6 +47,8 @@ struct MedalCollection: Equatable, Encodable {
     let newIds: [String]
 
     init(_ standings: [MedalSeries.Standing]) {
+        // A surprise is not named before it is earned.
+        let standings = standings.filter { !$0.series.isHidden || !$0.medals.isEmpty }
         let all = standings.map(Self.series)
         areas = MedalSeries.Area.allCases.map { a in Area(id: a.rawValue, title: MedalSeriesText.area(a).words, series: all.filter { $0.area == a.rawValue }) }
         near = Array(zip(standings, all).filter { $0.0.have > 0 && $0.1.ahead != nil }.map(\.1)

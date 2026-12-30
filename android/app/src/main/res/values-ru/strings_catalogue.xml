@@ -2554,6 +2554,8 @@
     <string name="forge_goals_b_habit_days">Дни, когда вы соблюдаете привычку из дневника.</string>
     <string name="forge_goals_b_hydration_days">Дни, когда вы выполняете цель по воде.</string>
     <string name="forge_goals_b_moderate_minutes">Минуты с умеренным пульсом, как их считает AgeLess.</string>
+    <string name="forge_goals_b_protein_days">Дни, когда вы выполняете цель по белку.</string>
+    <string name="forge_goals_b_recovery_average">Ваше среднее Recovery по утрам.</string>
     <string name="forge_goals_b_rest_days">Дни, когда тело отдыхает.</string>
     <string name="forge_goals_b_sleep_average">Ваш средний ночной сон.</string>
     <string name="forge_goals_b_sleep_nights">Ночи, когда вы спите достаточно.</string>
@@ -2634,6 +2636,8 @@
     <string name="forge_goals_m_habit_days">Дни привычки</string>
     <string name="forge_goals_m_hydration_days">Дни гидратации</string>
     <string name="forge_goals_m_moderate_minutes">Умеренная нагрузка</string>
+    <string name="forge_goals_m_protein_days">Дни с белком</string>
+    <string name="forge_goals_m_recovery_average">Среднее Recovery</string>
     <string name="forge_goals_m_rest_days">Дни отдыха</string>
     <string name="forge_goals_m_sleep_average">Средний сон</string>
     <string name="forge_goals_m_sleep_nights">Ночи с достаточным сном</string>
@@ -2739,6 +2743,8 @@
     <string name="forge_goals_title_habit_no">%1$s дней без %2$s %3$s</string>
     <string name="forge_goals_title_habit_yes">%1$s в %2$s дней %3$s</string>
     <string name="forge_goals_title_nights">%1$s ночей от %2$s ч %3$s</string>
+    <string name="forge_goals_title_protein">%1$s дн. с белком %2$s</string>
+    <string name="forge_goals_title_recovery">%1$s Recovery в среднем %2$s</string>
     <string name="forge_goals_title_rest">%1$s дн. отдыха %2$s</string>
     <string name="forge_goals_title_sleep_average">%1$s ч сна в среднем %2$s</string>
     <string name="forge_goals_title_steps">%1$s дней по %2$s шагов %3$s</string>

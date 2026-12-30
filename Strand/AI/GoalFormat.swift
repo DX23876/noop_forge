@@ -44,9 +44,10 @@ enum GoalFormat {
             return String(localized: "min")
         case .distance:        return UnitFormatter.distanceUnit(distanceSystem)
         case .sleepNights:     return one ? String(localized: "night") : String(localized: "nights")
-        case .stepDays, .restDays, .hydrationDays, .habitDays:
+        case .stepDays, .restDays, .hydrationDays, .habitDays, .proteinDays:
             return one ? String(localized: "day") : String(localized: "days")
         case .sleepAverage:    return String(localized: "h")
+        case .recoveryAverage: return "%"
         case .workingSets:     return one ? String(localized: "set") : String(localized: "sets")
         case .activeEnergy:    return String(localized: "kcal")
         }
@@ -78,6 +79,10 @@ enum GoalFormat {
             return String(localized: "\(target) nights of \(hours) h \(perPeriod)")
         case .sleepAverage:
             return String(localized: "\(target) h average sleep \(perPeriod)")
+        case .recoveryAverage:
+            return String(localized: "\(amount(goal.target, goal.metric)) average recovery \(perPeriod)")
+        case .proteinDays:
+            return String(localized: "\(target) protein days \(perPeriod)")
         case .restDays:
             return String(localized: "\(target) rest days \(perPeriod)")
         case .habitDays:

@@ -2545,6 +2545,8 @@
     <string name="forge_goals_b_habit_days">Giorni in cui mantieni un’abitudine del diario.</string>
     <string name="forge_goals_b_hydration_days">Giorni in cui raggiungi l’obiettivo di idratazione.</string>
     <string name="forge_goals_b_moderate_minutes">Minuti a frequenza cardiaca moderata, come li misura AgeLess.</string>
+    <string name="forge_goals_b_protein_days">Giorni in cui raggiungi il tuo obiettivo di proteine.</string>
+    <string name="forge_goals_b_recovery_average">La tua Recovery media al mattino.</string>
     <string name="forge_goals_b_rest_days">Giorni di riposo per il corpo.</string>
     <string name="forge_goals_b_sleep_average">Il tuo sonno medio per notte.</string>
     <string name="forge_goals_b_sleep_nights">Notti in cui dormi abbastanza.</string>
@@ -2621,6 +2623,8 @@
     <string name="forge_goals_m_habit_days">Giorni di abitudine</string>
     <string name="forge_goals_m_hydration_days">Giorni di idratazione</string>
     <string name="forge_goals_m_moderate_minutes">Attività moderata</string>
+    <string name="forge_goals_m_protein_days">Giorni di proteine</string>
+    <string name="forge_goals_m_recovery_average">Recovery media</string>
     <string name="forge_goals_m_rest_days">Giorni di riposo</string>
     <string name="forge_goals_m_sleep_average">Sonno medio</string>
     <string name="forge_goals_m_sleep_nights">Notti di sonno sufficiente</string>
@@ -2722,6 +2726,8 @@
     <string name="forge_goals_title_habit_no">%1$s giorni senza %2$s %3$s</string>
     <string name="forge_goals_title_habit_yes">%1$s per %2$s giorni %3$s</string>
     <string name="forge_goals_title_nights">%1$s notti da %2$s h %3$s</string>
+    <string name="forge_goals_title_protein">%1$s giorni di proteine %2$s</string>
+    <string name="forge_goals_title_recovery">%1$s di Recovery media %2$s</string>
     <string name="forge_goals_title_rest">%1$s giorni di riposo %2$s</string>
     <string name="forge_goals_title_sleep_average">%1$s h di sonno in media %2$s</string>
     <string name="forge_goals_title_steps">%1$s giorni da %2$s passi %3$s</string>

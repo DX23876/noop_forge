@@ -2545,6 +2545,8 @@
     <string name="forge_goals_b_habit_days">Días en que mantienes un hábito del diario.</string>
     <string name="forge_goals_b_hydration_days">Días en que alcanzas tu objetivo de agua.</string>
     <string name="forge_goals_b_moderate_minutes">Minutos con frecuencia cardíaca moderada, como los mide AgeLess.</string>
+    <string name="forge_goals_b_protein_days">Días en que alcanzas tu objetivo de proteína.</string>
+    <string name="forge_goals_b_recovery_average">Tu Recovery media por la mañana.</string>
     <string name="forge_goals_b_rest_days">Días en que das descanso al cuerpo.</string>
     <string name="forge_goals_b_sleep_average">Tu sueño medio por noche.</string>
     <string name="forge_goals_b_sleep_nights">Noches en que duermes lo suficiente.</string>
@@ -2621,6 +2623,8 @@
     <string name="forge_goals_m_habit_days">Días de hábito</string>
     <string name="forge_goals_m_hydration_days">Días de hidratación</string>
     <string name="forge_goals_m_moderate_minutes">Actividad moderada</string>
+    <string name="forge_goals_m_protein_days">Días de proteína</string>
+    <string name="forge_goals_m_recovery_average">Recovery media</string>
     <string name="forge_goals_m_rest_days">Días de descanso</string>
     <string name="forge_goals_m_sleep_average">Sueño medio</string>
     <string name="forge_goals_m_sleep_nights">Noches de sueño suficiente</string>
@@ -2722,6 +2726,8 @@
     <string name="forge_goals_title_habit_no">%1$s días sin %2$s %3$s</string>
     <string name="forge_goals_title_habit_yes">%1$s en %2$s días %3$s</string>
     <string name="forge_goals_title_nights">%1$s noches de %2$s h %3$s</string>
+    <string name="forge_goals_title_protein">%1$s días de proteína %2$s</string>
+    <string name="forge_goals_title_recovery">%1$s de Recovery media %2$s</string>
     <string name="forge_goals_title_rest">%1$s días de descanso %2$s</string>
     <string name="forge_goals_title_sleep_average">%1$s h de sueño de media %2$s</string>
     <string name="forge_goals_title_steps">%1$s días de %2$s pasos %3$s</string>

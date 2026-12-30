@@ -69,7 +69,7 @@ struct ForgePlaceView: View {
         let lift = ForgePlace.lift(tab)
         ZStack(alignment: .top) {
             ThemeBackdrop()
-                .environment(\.themeScenePage, ThemeScenePage(date: state.date, quietWater: tab == .sleep || tab == .nutrition || tab == .health))
+                .environment(\.themeScenePage, ThemeScenePage(date: state.date, quietWater: tab != .today))
             if let way = state.way, let scene = ThemeBackdropKind.active.scene {
                 TarnWay(place: scene.id, share: way).opacity(1 - state.dim)
             }
