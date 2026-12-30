@@ -155,4 +155,46 @@ final class BackfillerStaleSessionTests: XCTestCase {
         await r.backfiller.ingest(historyEnd(trim: 3))
         XCTAssertEqual(r.acked(), [1, 3])
     }
+
+    /// An END whose chunk this session never saw begin frees records that never came: held, and only for so long.
+    func testAnEndWithoutItsChunkIsHeldOnAFive() {
+        func holds(_ family: DeviceFamily, _ sawStart: Bool, _ trim: UInt32, _ held: Int) -> Bool {
+            Backfiller.holdsStartlessEnd(family: family, sawStart: sawStart, trim: trim, heldSessions: held)
+        }
+        XCTAssertTrue(holds(.whoop5, false, 7, 0))
+        XCTAssertTrue(holds(.whoop5, false, 7, Backfiller.startlessLimit - 1))
+        XCTAssertFalse(holds(.whoop5, false, 7, Backfiller.startlessLimit))
+        XCTAssertFalse(holds(.whoop5, true, 7, 0))
+        XCTAssertFalse(holds(.whoop5, false, 0xFFFFFFFF, 0))
+        XCTAssertFalse(holds(.whoop4, false, 7, 0))
+    }
+
+    /// The same with real 5.0 frames: only the END after a quick restart is held, the whole chunk is acked.
+    func testAFiveAcksOnlyAChunkItSawBegin() async {
+        func bytes(_ hex: String) -> [UInt8] {
+            stride(from: 0, to: hex.count, by: 2).map { at in
+                let start = hex.index(hex.startIndex, offsetBy: at)
+                return UInt8(hex[start..<hex.index(start, offsetBy: 2)], radix: 16)!
+            }
+        }
+        let end = bytes("aa011c00010023d1316a0284a3266a0a373d00000041b601001000000000000044d21e3d")
+        let start = bytes("aa012c0001002cd1312c0184a3266ad7230d0000005200000000000000320000002600000001000000000000000b010034497926")
+        let r = rig()
+        r.backfiller.begin(family: .whoop5)
+        await r.backfiller.ingest(end)
+        await r.backfiller.ingest(end)
+        XCTAssertEqual(r.acked(), [])
+        await r.backfiller.ingest(start)
+        await r.backfiller.ingest(end)
+        XCTAssertEqual(r.acked(), [112_193])
+        // Never a START: the third session in a row still holds, the fourth moves on.
+        for _ in 0..<Backfiller.startlessLimit {
+            r.backfiller.begin(family: .whoop5)
+            await r.backfiller.ingest(end)
+        }
+        XCTAssertEqual(r.acked().count, 1)
+        r.backfiller.begin(family: .whoop5)
+        await r.backfiller.ingest(end)
+        XCTAssertEqual(r.acked().count, 2)
+    }
 }

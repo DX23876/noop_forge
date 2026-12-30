@@ -360,6 +360,19 @@ public final class Backfiller {
     private var leavingStrap: String?
     /// Whether this session has seen a HISTORY_START, and whether an END without one was already named.
     private var sawStart = false
+    /// Sessions in a row that held an END because nothing of its chunk had begun, and where that is no longer held.
+    private var startlessSessions = 0
+    private var heldThisSession = false
+    public static let startlessLimit = 3
+
+    /// Whether an END is held because this session never saw its chunk begin. Right after an interrupted offload a
+    /// 5.0/MG can send only the END of the chunk it was sending, or the rest of it (measured on two straps by
+    /// github.com/59n/gosling, 2026-12-30). Acking that frees records that never arrived. A later session brings the
+    /// whole chunk; after `startlessLimit` sessions in a row it is acked, so a strap that never says START still
+    /// moves on. A 4.0 is only named in the log: nobody has seen it there.
+    public nonisolated static func holdsStartlessEnd(family: DeviceFamily, sawStart: Bool, trim: UInt32, heldSessions: Int) -> Bool {
+        family == .whoop5 && !sawStart && trim != 0xFFFFFFFF && heldSessions < startlessLimit
+    }
     private var loggedNoStart = false
 
     /// Another strap becomes the active one. A chunk still being written belongs to the strap that sent it, and that
@@ -380,6 +393,7 @@ public final class Backfiller {
         leavingStrap = nil
         sawStart = false
         loggedNoStart = false
+        heldThisSession = false
         persistStalled = false   // #57: fresh session starts un-stalled
         chunk.removeAll(keepingCapacity: true)
         chunkOpen = true
@@ -423,14 +437,23 @@ public final class Backfiller {
         case .start:
             isBackfilling = true
             sawStart = true
+            startlessSessions = 0
             chunk.removeAll(keepingCapacity: true)
             chunkOpen = true
         case .end(let unix, let trim):
-            // Whether a strap ever sends the rest of an older chunk after a quick restart is not known. Acking it
-            // would free records whose beginning never arrived, so a log must show it if it happens.
             if !sawStart, !loggedNoStart {
                 loggedNoStart = true
                 log?("Backfill: a chunk ended (trim=\(trim), \(chunk.count) frames) before this session saw a HISTORY_START")
+            }
+            if !sawStart, heldThisSession || Backfiller.holdsStartlessEnd(family: family, sawStart: sawStart, trim: trim,
+                                                                          heldSessions: startlessSessions) {
+                if !heldThisSession {
+                    heldThisSession = true
+                    startlessSessions += 1
+                    log?("Backfill: not acking trim=\(trim): its chunk began before this session, so the strap sends it again")
+                }
+                chunk.removeAll(keepingCapacity: true)
+                return
             }
             await finishChunk(unix: unix, trim: trim, endFrame: frame)
         case .complete:

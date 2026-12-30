@@ -4217,3 +4217,18 @@ Refs DX23876/noop_forge#140, #141, #142.
   the wearer's own nights on both scales. Several wearers' lines nearer 0 on the logarithm would be the reason to switch.
 
 Analysis migration required: yes, on AI-43, which has not shipped.
+
+## 2026-12-30: A history chunk is acknowledged only when this session saw it begin (5.0/MG)
+
+- **What was wrong.** Both platforms acknowledged every HISTORY_END, also one that came first in a session. Right after an
+  interrupted offload a 5.0/MG can send only the END of the chunk it was sending, without its records. The acknowledgement
+  frees them on the strap, so a chunk (about 50 seconds) could be lost whenever the app was closed in the middle of a sync.
+- **Where the fact comes from.** [59n/gosling](https://github.com/59n/gosling) reports it for an MG (1 of 667 downloads) and
+  a 5.0 (2 of 2 tries, 2026-12-30). Its rule was written anew here; no code was taken. NOOP has not measured it itself.
+- **The rule.** Such an END is held for the session. A later session brings the whole chunk. After three sessions in a row
+  it is acknowledged, so a strap that never says START does not stop for good.
+- **Only 5.0/MG.** Nobody has seen it on a 4.0, whose log names it now if it happens.
+- **Not taken:** sending an older bookmark to get the strap going at once. That order is untried on a strap, by its own
+  author's words, and it writes to the strap.
+
+Analysis migration required: no.

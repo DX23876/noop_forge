@@ -373,6 +373,9 @@ class Backfiller(
 
     /** Whether this session has seen a HISTORY_START, and whether an END without one was already named. */
     private var sawStart = false
+    /** Twin of Swift: sessions in a row that held an END whose chunk this side never saw begin. */
+    private var startlessSessions = 0
+    private var heldThisSession = false
     private var loggedNoStart = false
 
     /**
@@ -389,6 +392,7 @@ class Backfiller(
         session += 1
         sawStart = false
         loggedNoStart = false
+        heldThisSession = false
         sessionRowsPersisted = 0
         sessionPpgWindows = 0
         sessionPpgWithBase = 0
@@ -440,19 +444,26 @@ class Backfiller(
                 is HistoricalMeta.Start -> {
                     isBackfilling = true
                     sawStart = true
+                    startlessSessions = 0
                     synchronized(chunkLock) {
                         chunk.clear()
                         chunkOpen = true
                     }
                 }
                 is HistoricalMeta.End -> {
-                    // Twin of Swift: a log must show it if a strap ever sends the rest of an older chunk.
                     if (!sawStart && !loggedNoStart) {
                         loggedNoStart = true
                         val held = synchronized(chunkLock) { chunk.size }
                         log("Backfill: a chunk ended (trim=${meta.trim}, $held frames) before this session saw a HISTORY_START")
                     }
-                    finishChunk(meta.unix, meta.trim, frame)
+                    if (!sawStart && (heldThisSession || holdsStartlessEnd(family, sawStart, meta.trim, startlessSessions))) {
+                        if (!heldThisSession) {
+                            heldThisSession = true
+                            startlessSessions += 1
+                            log("Backfill: not acking trim=${meta.trim}: its chunk began before this session, so the strap sends it again")
+                        }
+                        synchronized(chunkLock) { chunk.clear() }
+                    } else finishChunk(meta.unix, meta.trim, frame)
                 }
                 is HistoricalMeta.Complete -> {
                     isBackfilling = false
@@ -939,6 +950,12 @@ class Backfiller(
     }
 
     companion object {
+        const val STARTLESS_LIMIT = 3
+
+        /** Whether an END is held because this session never saw its chunk begin; the reasons are at the Swift twin. */
+        fun holdsStartlessEnd(family: DeviceFamily, sawStart: Boolean, trim: Long, heldSessions: Int): Boolean =
+            family == DeviceFamily.WHOOP5 && !sawStart && trim != 0xFFFFFFFFL && heldSessions < STARTLESS_LIMIT
+
         /**
          * Reject frames one connection may hex-dump (#1992). Three chunks worth at the per-chunk
          * cap: enough distinct records to triangulate field offsets (v25 was mapped from 45, spread

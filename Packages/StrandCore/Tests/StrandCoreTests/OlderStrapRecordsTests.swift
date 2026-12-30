@@ -171,6 +171,10 @@ final class OlderStrapRecordsTests: XCTestCase {
             let b = Backfiller(store: store, deviceId: strap, ackTrim: { trim, _ in log.acked.append(trim) },
                                log: { log.lines.append($0) })
             b.begin(family: .whoop5)
+            // A real 5.0 HISTORY_START: an END whose chunk never began is held.
+            let start = "aa012c0001002cd1312c0184a3266ad7230d0000005200000000000000320000002600000001000000000000000b010034497926"
+            let hex = Array(start)
+            await b.ingest(stride(from: 0, to: hex.count, by: 2).compactMap { UInt8(String(hex[$0...$0 + 1]), radix: 16) })
             for i in 0..<5 { await b.ingest(syntheticV18Frame(unix: day(back) + i * 60)) }
             await b.ingest(historyEnd5(trim: trim))
         }
