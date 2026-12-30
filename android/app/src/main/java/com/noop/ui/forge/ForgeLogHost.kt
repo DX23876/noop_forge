@@ -29,6 +29,8 @@ internal object ForgeLogRequest {
     /** The plus sheet itself. */
     var pending by mutableStateOf(false)
     var startWorkout by mutableStateOf(false)
+    /** The form for a workout that already happened. */
+    var addWorkout by mutableStateOf(false)
     var status by mutableStateOf(false)
 }
 
@@ -63,6 +65,9 @@ internal fun ForgeLogHost(viewModel: AppViewModel, covers: ForgeCovers, onOpenSe
     LaunchedEffect(ForgeLogRequest.pending) { if (ForgeLogRequest.pending) ForgeTour.mark(scope, "logEntry") }
     LaunchedEffect(ForgeLogRequest.startWorkout) {
         if (ForgeLogRequest.startWorkout) { ForgeLogRequest.startWorkout = false; startOrReturn() }
+    }
+    LaunchedEffect(ForgeLogRequest.addWorkout) {
+        if (ForgeLogRequest.addWorkout) { ForgeLogRequest.addWorkout = false; covers.addingWorkout = true }
     }
     LaunchedEffect(covers.pickingWorkout) { if (covers.pickingWorkout) ForgeTour.mark(scope, "startWorkout") }
 

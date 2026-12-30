@@ -109,6 +109,54 @@ public enum CoreLongTermGoals {
         return Catalog(areas: areas, templates: templates)
     }
 
+    /// A start pack as the setup's first step offers it: a goal sized from the last weeks and the weekly goals under it.
+    public struct Pack: Encodable {
+        public struct Extra: Encodable { public var title: String, exists: Bool }
+        public var id: String, title: String, goalTitle: String, line: String
+        /// The goal already measuring the same thing, which keeps the pack from being added.
+        public var sameAs: String?
+        public var measuring: String?, extras: [Extra]
+    }
+
+    @MainActor
+    public static func packs(reader: StoreReader, settings: CoreGoals.Settings, profileWeightKg: Double,
+                             now: Date = Date()) async throws -> [Pack] {
+        let (inputs, _, weight) = try await context(reader: reader, settings: settings, now: now)
+        let made = LongTermStartPack.packs(inputs: inputs, weight: weight ?? (profileWeightKg > 0 ? profileWeightKg : nil), now: now)
+        return try await CoreGoalState.read(store: reader.store) { context -> [Pack] in
+            made.map { pack -> Pack in
+                let extras = pack.extraWeekly.map { goal -> Pack.Extra in
+                    Pack.Extra(title: GoalFormat.title(goal), exists: context.periods.canAdd(goal) != nil)
+                }
+                return Pack(id: pack.id, title: pack.title, goalTitle: pack.goal.title, line: LongTermStartPack.goalLine(pack.goal),
+                            sameAs: pack.sameGoal(in: context.goals)?.title, measuring: pack.measuringWeekly.map { GoalFormat.title($0) },
+                            extras: extras)
+            }
+        }
+    }
+
+    /// Adds a pack with the weekly goals at `extras`. The pack is made again from the same weeks, so nothing but its name crosses.
+    @MainActor
+    public static func addPack(reader: StoreReader, settings: CoreGoals.Settings, profileWeightKg: Double, id: String,
+                               extras: [Int], now: Date = Date()) async -> CoreGoals.Change {
+        do {
+            let (inputs, _, weight) = try await context(reader: reader, settings: settings, now: now)
+            let made = LongTermStartPack.packs(inputs: inputs, weight: weight ?? (profileWeightKg > 0 ? profileWeightKg : nil), now: now)
+            guard let pack = made.first(where: { $0.id == id }) else { return CoreGoals.Change(ok: false, error: "invalid") }
+            let chosen = Set(extras.filter { pack.extraWeekly.indices.contains($0) }.map { pack.extraWeekly[$0].id })
+            return try await CoreGoalState.change(store: reader.store) { context -> CoreGoals.Change in
+                if pack.sameGoal(in: context.goals) != nil { return CoreGoals.Change(ok: false, error: "sameMeasure") }
+                switch pack.add(chosen: chosen, goals: context.goals, periods: context.periods, today: StoreReader.localDayKey(now)) {
+                case .goalLimit?: return CoreGoals.Change(ok: false, error: "limitReached")
+                case .periodLimit?: return CoreGoals.Change(ok: false, error: "periodLimit")
+                case nil: return CoreGoals.Change(ok: true, error: nil)
+                }
+            }
+        } catch {
+            return CoreGoals.Change(ok: false, error: "conflict")
+        }
+    }
+
     /// Applies one setup action to the state: "suggest" (a template was picked or its sport changed), "sum" (the end
     /// date of a sum goal moved), "weekly" (the weekly goal is suggested again), "date" (a goal gets a
     /// day the pace allows) or "none" (only read).
@@ -282,9 +330,10 @@ public enum CoreLongTermGoals {
 
     /// A goal's journey page as Apple's `JourneyView` shows a catalog goal (its catalog page already carries the
     /// measure): how it ended or whether its date passed or its target appears reached, the countdown, the
-    /// workouts confirmed toward it and the changes to it. The coach's plans are not on Android.
+    /// workouts confirmed toward it and the changes to it. The planned sessions and a goal without a catalog page
+    /// come from `CoreGoalJourney`.
     public struct Journey: Encodable {
-        public struct Activity: Encodable { public var sport: String, startTs: Int }
+        public struct Activity: Encodable { public var key: String, sport: String, startTs: Int }
         public struct Change: Encodable { public var ts: Double, what: String }
         public var id: String, title: String, status: String
         public var timeSummary: String?, acknowledgedReason: String?
@@ -303,7 +352,7 @@ public enum CoreLongTermGoals {
             let current = model.snapshot(for: uuid)?.measurement?.value
             let activities = context.contributions.contributions.filter { $0.goalIds.contains(uuid) }
                 .sorted { $0.workout.startTs > $1.workout.startTs }.prefix(8)
-                .map { Journey.Activity(sport: $0.workout.sport, startTs: $0.workout.startTs) }
+                .map { Journey.Activity(key: $0.id, sport: WorkoutSource.localizedDisplaySport($0.workout.sport), startTs: $0.workout.startTs) }
             return Journey(id: id, title: goal.title.isEmpty ? goal.kind.label.localizedCatalogValue : goal.title,
                            status: goal.status.rawValue, timeSummary: GoalJourney.timeSummary(goal, now: now),
                            acknowledgedReason: goal.acknowledgedRisk?.reason,

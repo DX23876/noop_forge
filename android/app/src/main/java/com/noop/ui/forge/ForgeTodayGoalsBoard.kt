@@ -52,6 +52,10 @@ import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -134,6 +138,12 @@ internal fun ForgeBoardGoalsCard(output: CoreGoals.Output, onOpen: () -> Unit, o
                     }
                 }
             }
+            if (spot.rows.isEmpty() && output.today.isEmpty() && spot.weekTotal + spot.monthTotal == 0) {
+                // Only goals measured by kind are left and they are fine; say where they are instead of drawing nothing.
+                Text(StudioText.t("Your long-term goals are on course. Add a daily goal to see your day here."),
+                     style = Forge.type.footnote, color = colors.textSecondary,
+                     modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(vertical = 6.dp))
+            }
             if (output.today.isNotEmpty()) {
                 if (spot.rows.isNotEmpty()) hairline()
                 DailyGoals(output, onOpen, onToggle)
@@ -153,6 +163,14 @@ internal fun ForgeBoardGoalsCard(output: CoreGoals.Output, onOpen: () -> Unit, o
             if (foot.isNotEmpty()) {
                 Text(foot.joinToString(" · "), style = Forge.type.caption, color = colors.textSecondary,
                      modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(vertical = 6.dp))
+            }
+            output.board?.question?.let { question ->
+                var placing by remember(question.key) { mutableStateOf(false) }
+                Text(question.text, style = Forge.type.caption, color = colors.textSecondary,
+                     modifier = Modifier.fillMaxWidth()
+                         .clickable(role = Role.Button, onClickLabel = StudioText.t("Review a suggested multi-goal link")) { placing = true }
+                         .padding(vertical = 6.dp))
+                if (placing) WorkoutPlacementDialog(question.key, onDismiss = { placing = false }, onChanged = onMissedAnswered)
             }
         }
     }

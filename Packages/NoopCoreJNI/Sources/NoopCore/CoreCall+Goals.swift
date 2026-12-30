@@ -47,7 +47,27 @@ extension CoreCall {
             return CoreRead.json(await CoreGoals.addPeriodGoal(store: store, metric: string("metric"),
                 period: string("period"), target: (args["target"] as? NSNumber)?.doubleValue ?? 0,
                 threshold: (args["threshold"] as? NSNumber)?.doubleValue, habitKey: args["habitKey"] as? String,
-                habitWantsYes: args["habitWantsYes"] as? Bool ?? true, sports: args["sports"] as? [String] ?? []))
+                habitWantsYes: args["habitWantsYes"] as? Bool ?? true, sports: args["sports"] as? [String] ?? [],
+                once: args["once"] as? Bool ?? false))
+        case "goals.periodNotes":
+            do {
+                return CoreRead.json(try await CoreGoals.periodNotes(store: store, metric: string("metric"),
+                    period: string("period"), target: double("target", 0), threshold: (args["threshold"] as? NSNumber)?.doubleValue,
+                    sports: args["sports"] as? [String] ?? [], usual: (args["usual"] as? NSNumber)?.doubleValue))
+            } catch {
+                return #"{"error":"goalState"}"#
+            }
+        case "goals.longTermPacks":
+            do {
+                return CoreRead.json(try await CoreLongTermGoals.packs(reader: reader, settings: CoreGoalEnergy.settings(args),
+                                                                       profileWeightKg: double("profileWeightKg", 0)))
+            } catch {
+                return #"{"error":"goalState"}"#
+            }
+        case "goals.addLongTermPack":
+            return CoreRead.json(await CoreLongTermGoals.addPack(reader: reader, settings: CoreGoalEnergy.settings(args),
+                profileWeightKg: double("profileWeightKg", 0), id: string("id"),
+                extras: (args["extras"] as? [NSNumber])?.map(\.intValue) ?? []))
         case "goals.changePeriod":
             return CoreRead.json(await CoreGoals.changePeriodGoal(store: store, id: string("id"), action: string("action"),
                 target: (args["target"] as? NSNumber)?.doubleValue, reason: args["reason"] as? String,
@@ -168,6 +188,9 @@ extension CoreCall {
             // "Still open from the last days": Yes or No for one goal's day (`GoalMissedQuestions.answer` on the iPhone).
             return CoreRead.json(await CoreGoals.answerMissed(store: store, actionId: string("actionId"), day: string("day"),
                                                               yes: args["yes"] as? Bool ?? false))
+        case "goals.action.edit", "goals.action.suggest", "goals.action.save", "goals.action.delete", "goals.action.start",
+             "goals.placement", "goals.place":
+            return await CoreGoalActionEditor.run(op, args: args, reader: reader)
         case "goals.answerOffer":
             return CoreRead.json(await CoreGoals.answerOffer(store: store, kind: string("kind"), goalId: string("goalId"),
                                                              yes: args["yes"] as? Bool ?? false))

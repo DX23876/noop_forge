@@ -31,7 +31,7 @@ enum CoreCoach {
         "coach.send", "coach.sendPhoto", "coach.brief", "coach.regenerate", "coach.deeper", "coach.card",
         "coach.morning", "coach.morning.set", "coach.morning.confirmWake", "coach.morning.decide",
         "coach.plan.compare", "coach.messages.compose", "coach.notes.run", "coach.notes.speaks", "coach.note.answer", "coach.note.rewrite",
-        "coach.explain", "coach.foodCart",
+        "coach.explain", "coach.foodCart", "coach.goalJourney",
     ]
 
     /// The engine for this store and strap, made on first use and kept for the process, so the transcript and a
@@ -311,6 +311,13 @@ enum CoreCoach {
             return CoreRead.json(Tip(text: tip.text, heading: String(localized: "Coach tip"),
                                      action: String(localized: "Ask the coach about this goal"),
                                      title: card.title, summary: card.summary, suggestions: card.suggestions))
+        case "coach.goalJourney":
+            // The journey page's plan, route, weeks and readiness (`CoreGoalJourney`).
+            guard let id = (args["goalId"] as? String).flatMap(UUID.init(uuidString:)) else { return "null" }
+            return CoreRead.json(await CoreGoalJourney.page(id: id, args: args, reader: reader, settings: hostSettings(args), coach: coach))
+        case "coach.goalWaypoint", "coach.goalLog":
+            guard let id = (args["goalId"] as? String).flatMap(UUID.init(uuidString:)) else { return #"{"ok":false}"# }
+            return CoreRead.json(await CoreGoalJourney.change(op, id: id, args: args, reader: reader))
         case "coach.momentumWords":
             // The day's Momentum rows in the coach's words (`MomentumWords`), as Today does on iOS after its notes.
             // Blocking for the length of one cheap call; the screen reads the feed again when this wrote.

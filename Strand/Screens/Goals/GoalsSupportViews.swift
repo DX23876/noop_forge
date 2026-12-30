@@ -389,12 +389,10 @@ struct GoalsArchiveView: View {
                         Text("Weekly and monthly").strandOverline()
                         ForEach(ended) { goal in
                             let results = store.results(for: goal.id)
-                            let achieved = results.filter { $0.outcome == .achieved }.count
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(GoalFormat.title(goal)).font(StrandFont.footnote)
                                     .foregroundStyle(StrandPalette.textPrimary)
-                                Text(results.isEmpty ? String(localized: "No finished period")
-                                                     : String(localized: "Reached \(achieved) of \(results.count)"))
+                                Text(GoalReviewText.reachedLine(results))
                                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                             }
                             .contextMenu {
@@ -411,7 +409,7 @@ struct GoalsArchiveView: View {
                         ForEach(endedDaily) { action in
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(action.title).font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
-                                Text(endedLine(action))
+                                Text(GoalReviewText.endedLine(action))
                                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                             }
                             .contextMenu {
@@ -430,15 +428,6 @@ struct GoalsArchiveView: View {
             }
         }
         .pagePicture("archivebox.fill", accent: "flag.fill", tint: .gray)
-    }
-
-    private func endedLine(_ action: GoalAction) -> String {
-        let label = action.requirement.displayLabel
-        guard let endsOn = action.endsOn, let date = PeriodGoalTracker.date(endsOn, calendar: .autoupdatingCurrent) else {
-            return label
-        }
-        if label.isEmpty { return String(localized: "Ended \(date.formatted(.dateTime.day().month(.abbreviated).year()))") }
-        return String(localized: "\(label) · ended \(date.formatted(.dateTime.day().month(.abbreviated).year()))")
     }
 }
 
@@ -508,9 +497,7 @@ struct GoalsReviewBlock: View {
                         Spacer()
                         if items.contains(where: { $0.previous != nil }) {
                             let delta = achieved - previousAchieved
-                            Text(delta == 0 ? String(localized: "same as before")
-                                 : (delta > 0 ? String(localized: "+\(delta) on the period before")
-                                              : String(localized: "\(delta) on the period before")))
+                            Text(GoalReviewText.delta(delta))
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                         }
                     }
@@ -530,7 +517,7 @@ struct GoalsReviewBlock: View {
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                         }
                     }
-                    if let sentence = summarySentence(items) {
+                    if let sentence = GoalReviewText.sentence(items.map { (goal: $0.goal, entry: $0.entry) }) {
                         Text(sentence).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -538,17 +525,6 @@ struct GoalsReviewBlock: View {
                 }
             }
         }
-    }
-
-    /// One rule-based sentence on what went well (the coach can say more in its own words).
-    private func summarySentence(_ items: [Line]) -> String? {
-        if let best = items.filter({ $0.entry.outcome == .achieved }).max(by: { $0.entry.fraction < $1.entry.fraction }) {
-            return String(localized: "\(GoalFormat.shortName(best.goal)) went best: \(Int((best.entry.fraction * 100).rounded())) % of the target.")
-        }
-        if let closest = items.max(by: { $0.entry.fraction < $1.entry.fraction }), closest.entry.fraction > 0 {
-            return String(localized: "Closest: \(GoalFormat.shortName(closest.goal)) at \(Int((closest.entry.fraction * 100).rounded())) %.")
-        }
-        return nil
     }
 
     @ViewBuilder

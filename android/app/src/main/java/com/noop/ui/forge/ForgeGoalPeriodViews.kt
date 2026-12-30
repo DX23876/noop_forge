@@ -438,6 +438,8 @@ internal fun PeriodStageCard(goal: CoreGoals.Period) {
                          style = Forge.type.subhead, color = colors.textSecondary, modifier = Modifier.padding(bottom = ForgeMetrics.space1))
                 }
                 Text(goalRemainingLine(goal), style = Forge.type.footnote, color = colors.textSecondary)
+                if (goal.isOneOff) Text(StudioText.t(if (goal.period == "week") "only this week" else "only this month"),
+                                        style = Forge.type.caption, color = colors.textTertiary)
             }
             Spacer(Modifier.width(ForgeMetrics.space2))
             GoalStatePill(stateWord(goal.state), stateColor(goal.state))

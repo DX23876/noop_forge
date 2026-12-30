@@ -454,47 +454,8 @@ struct GoalsOverviewView: View {
         return notes.first { $0.goalId == id }?.text
     }
 
-    /// How long a daily goal runs, and on which days: "Ongoing · every day", "Until 31 Dec · Mon, Wed".
-    private func runsLine(_ action: GoalAction) -> String {
-        var parts: [String] = []
-        // "Ongoing" is the normal case; only a run that ends says so (plan §17g).
-        if let endsOn = action.endsOn {
-            if endsOn == today { parts.append(String(localized: "Today only")) }
-            else if let date = PeriodGoalTracker.date(endsOn, calendar: .autoupdatingCurrent) {
-                parts.append(String(localized: "Until \(date.formatted(.dateTime.day().month(.abbreviated)))"))
-            }
-        }
-        if endsOnIsNotToday(action) {
-            switch action.schedule {
-            case .daily: break   // every day is the default; saying it on every row is noise
-            case .weekdays(let days):
-                let symbols = Calendar.autoupdatingCurrent.shortStandaloneWeekdaySymbols
-                parts.append(days.compactMap { symbols.indices.contains($0 - 1) ? symbols[$0 - 1] : nil }
-                    .joined(separator: ", "))
-            }
-        }
-        if let streak = tracking.motivation?.streaks[action.id]?.current, streak >= 2 {
-            parts.append(String(localized: "\(streak) days in a row"))
-        }
-        return parts.joined(separator: " · ")
-    }
-
-    private func endsOnIsNotToday(_ action: GoalAction) -> Bool { action.endsOn != today }
-
-    /// Where a daily goal stands today, then how long it runs: "7,328 of 10,000 steps · Ongoing · every day".
-    /// A goal not due today says so instead of a reading.
     private func dailySubtitle(_ action: GoalAction, _ occurrence: GoalActionOccurrence?) -> String {
-        // Today's state in words the target on the right does not repeat.
-        let state: String
-        if let occurrence {
-            if occurrence.isCompleted { state = String(localized: "Done today") }
-            else if occurrence.measured != nil { state = occurrence.detailLine }
-            else { state = String(localized: "Not done yet") }
-        } else {
-            state = String(localized: "Not due today")
-        }
-        let runs = runsLine(action)
-        return runs.isEmpty ? state : "\(state) · \(runs)"
+        action.dailySubtitle(occurrence, today: today, streak: tracking.motivation?.streaks[action.id]?.current)
     }
 
     private func isTick(_ requirement: GoalAction.Requirement) -> Bool {
@@ -542,7 +503,7 @@ struct GoalsOverviewView: View {
                                 tint: GoalActionOccurrence(action: action, day: today, isCompleted: false,
                                                            isAutomatic: false).identityColor(appleColors: appleColors),
                                 title: action.title, subtitle: dailySubtitle(action, occurrence),
-                                value: rowValue(action.requirement),
+                                value: action.rowValue,
                                 iconFraction: occurrence?.fraction ?? (occurrence?.isCompleted == true ? 1 : nil),
                                 isDone: occurrence?.isCompleted ?? false,
                                 warning: warning(action.id, in: notes),
@@ -562,15 +523,6 @@ struct GoalsOverviewView: View {
             }
             Button { sheet = .dailyGoal(nil) } label: { addRow(String(localized: "Add another daily goal")) }
                 .buttonStyle(.plain)
-        }
-    }
-
-    /// The short value on the right of a daily goal row; the subtitle carries the detail.
-    private func rowValue(_ requirement: GoalAction.Requirement) -> String {
-        switch requirement {
-        case .journal: return String(localized: "Journal")
-        case .manual: return ""
-        default: return requirement.displayLabel
         }
     }
 
