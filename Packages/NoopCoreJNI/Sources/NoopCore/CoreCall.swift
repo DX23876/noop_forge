@@ -601,6 +601,9 @@ public enum CoreCall {
             return CoreRead.json(["seeded": wrote])
         }
         // The Training Studio (`CoreStudio`): the shared `StudioController` and every Studio page.
+        // The words beside a record run, asked every few seconds, and the quick counter with its widget.
+        if op.hasPrefix("records.") { return await CoreRecords.live(op, args) }
+        if op.hasPrefix("counter.") { return await CoreRepCounter.run(op, args, store: store) }
         if op.hasPrefix("studio.") { return await CoreStudio.run(op, args, reader: reader) }
         if op.hasPrefix("input.") || op.hasPrefix("lanes.") { return await CoreUserInputs.run(op, json: argsJSON, store: store) }
         if op.hasPrefix("journal.") { return await CoreJournal.run(op, args: args, json: argsJSON, reader: reader) }

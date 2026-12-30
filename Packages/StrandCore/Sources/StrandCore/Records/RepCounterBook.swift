@@ -107,7 +107,7 @@ public enum RepCounterBook {
     // MARK: Reading
 
     /// The logical day of a moment: it turns at four in the morning.
-    static func day(_ ts: Int, timeZone: TimeZone) -> String {
+    public static func day(_ ts: Int, timeZone: TimeZone) -> String {
         let r = WallClock.reading(ts, timeZone: timeZone)
         return r.minute < LogicalDay.rolloverHour * 60 ? WallClock.shift(r.day, by: -1) : r.day
     }
