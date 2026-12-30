@@ -227,12 +227,14 @@ object CoreTrainingGuidance {
             o.optString("skip"), o.optString("unratedTitle"), o.optString("unratedNote"))
     }
 
-    /** Keeps how the week felt ("skip" for no answer) or the wish not to have the amount rated. Off the main thread. */
-    fun changeLoadBook(feeling: String? = null, unrated: Boolean? = null) {
-        if (!SwiftCore.available) return
+    /** Keeps how the week felt ("skip" for no answer) or the wish not to have the amount rated. Off the main thread. True when
+     *  it was kept. */
+    fun changeLoadBook(feeling: String? = null, unrated: Boolean? = null): Boolean {
+        if (!SwiftCore.available) return false
         val args = JSONObject().apply { feeling?.let { put("feeling", it) }; unrated?.let { put("unrated", it) } }
-        SwiftCore.call("training.loadBook", args.toString())
+        val answer = SwiftCore.call("training.loadBook", args.toString())
         CoreShadow.noteDataChanged()
+        return runCatching { JSONObject(answer ?: return false).optBoolean("saved") }.getOrDefault(false)
     }
 }
 

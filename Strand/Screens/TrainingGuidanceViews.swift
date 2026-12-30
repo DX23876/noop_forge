@@ -157,6 +157,9 @@ struct TrainingSettingsSheet: View {
     @AppStorage(TrainingGuidancePrefs.labInstrumentsKey) private var labInstruments = false
     @AppStorage(TrainingDetailMode.settingKey) private var modeRaw = ""
     @State private var safety = TrainingSafetyPrefs.load()
+    /// "Don't rate my amount" as it is stored: the guidance is not there yet on a new install.
+    @State private var unrated: Bool?
+    @State private var unratedFailed = false
 
     var body: some View {
         NavigationStack {
@@ -189,8 +192,20 @@ struct TrainingSettingsSheet: View {
                 }
                 Section {
                     Toggle(TrainingLoadScaleText.unratedTitle, isOn: Binding(
-                        get: { repo.trainingGuidance?.scale.unrated ?? false },
-                        set: { on in Task { await repo.changeLoadBook { $0.unrated = on } } }))
+                        get: { unrated ?? repo.trainingGuidance?.scale.unrated ?? false },
+                        set: { on in
+                            let before = unrated
+                            unrated = on
+                            Task {
+                                unratedFailed = !(await repo.changeLoadBook { $0.unrated = on })
+                                if unratedFailed { unrated = before }
+                            }
+                        }))
+                        .task {
+                            guard unrated == nil, let store = await repo.storeHandle(), let book = await LoadBook.stored(store) else { return }
+                            if unrated == nil { unrated = book.unrated }
+                        }
+                    if unratedFailed { Text("Not saved. Try again.").foregroundStyle(StrandPalette.statusCritical) }
                 } footer: {
                     Text(TrainingLoadScaleText.unratedNote)
                 }

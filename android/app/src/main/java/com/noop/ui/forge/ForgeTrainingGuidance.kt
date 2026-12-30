@@ -381,7 +381,8 @@ internal fun ForgeGuidanceSettings(onChanged: () -> Unit, afterFocus: @Composabl
             rememberTrainingGuidance()?.scale?.let { scale ->
                 SettingSwitch(scale.unratedTitle, scale.unratedNote, scale.unrated) { on ->
                     scope.launch {
-                        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CoreTrainingGuidance.changeLoadBook(unrated = on) }
+                        val kept = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { CoreTrainingGuidance.changeLoadBook(unrated = on) }
+                        if (!kept) sayNotSaved(context)
                         onChanged()
                     }
                 }

@@ -33,12 +33,12 @@ actor CoreTrainingExchange {
                                  exercises: try await store.trainingExercises(), generatedOn: generatedOn)
     }
 
-    /// "ok", "openGym" for a file the routine review takes, "invalid" for anything else.
+    /// "ok", "openGym" for a file the routine review takes, "notSaved" for a good plan the store refused, "invalid" for anything else.
     static func importPlan(store: WhoopStore, data: Data) async -> String {
         if (try? JSONSerialization.jsonObject(with: data) as? [String: Any])?["opengym_plan"] != nil { return "openGym" }
-        guard let archive = try? TrainingPlanArchive.decode(data),
-              (try? await store.mergeTrainingPlan(archive, nowTs: Int(Date().timeIntervalSince1970))) != nil else { return "invalid" }
-        return "ok"
+        guard let archive = try? TrainingPlanArchive.decode(data) else { return "invalid" }
+        let merged: Void? = try? await store.mergeTrainingPlan(archive, nowTs: Int(Date().timeIntervalSince1970))
+        return merged == nil ? "notSaved" : "ok"
     }
 
     func previewHistory(store: WhoopStore, data: Data) async throws -> HistoryPreview {

@@ -15,6 +15,7 @@ struct TrainingLoadView: View {
     @State private var openSummary: SummaryDetail?
     @State private var adviceBounce = 0
     @State private var confirmRecompute = false
+    @State private var feelingFailed = false
     @State private var settingsOpen = false
     /// "With your rating from yesterday" under the session load, only when that rating fed it (wave 3,
     /// `AnswerEchoText.trainingLoadNote`; Android asks `learned.answerNote`).
@@ -144,8 +145,8 @@ struct TrainingLoadView: View {
     @ViewBuilder private var forgeBody: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
             if let guidance = repo.trainingGuidance {
-                TrainingLoadScaleSection(scale: guidance.scale, nights: guidance.recovery, onFeeling: { feeling in
-                    Task { await repo.changeLoadBook { $0.answer(feeling, on: guidance.today) } }
+                TrainingLoadScaleSection(scale: guidance.scale, nights: guidance.recovery, answerFailed: feelingFailed, onFeeling: { feeling in
+                    Task { feelingFailed = !(await repo.changeLoadBook { $0.answer(feeling, on: guidance.today) }) }
                 }, link: { kind, card in laneLink(to: kind == .strength ? .strength : .cardio) { card } })
             } else {
                 forgeWeekSummary

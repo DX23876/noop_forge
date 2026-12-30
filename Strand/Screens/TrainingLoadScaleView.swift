@@ -10,6 +10,8 @@ import SwiftUI
 struct TrainingLoadScaleSection<Link: View>: View {
     let scale: TrainingLoadScale
     let nights: RecoveryState
+    /// The last answer was not kept.
+    let answerFailed: Bool
     let onFeeling: (WeekFeeling?) -> Void
     /// Wraps a lane's card in the way to its own page.
     @ViewBuilder let link: (TrainingLaneKind, TrainingLoadScaleCard) -> Link
@@ -100,6 +102,9 @@ struct TrainingLoadScaleSection<Link: View>: View {
                         }
                         .buttonStyle(.plain)
                     }
+                }
+                if answerFailed {
+                    Text("Not saved. Try again.").font(StrandFont.caption).foregroundStyle(StrandPalette.statusCritical)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

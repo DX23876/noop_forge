@@ -29,6 +29,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -220,14 +221,16 @@ private fun oneDigit(value: Double): String = NumberFormat.getNumberInstance(Loc
 @OptIn(kotlinx.coroutines.FlowPreview::class)
 @Composable
 internal fun StrengthTitleCard(s: CoreTrainingSession.Output, onRenamed: (String) -> Unit) {
+    val context = LocalContext.current
     var title by rememberSaveable(s.id) { mutableStateOf(s.title) }
     var saved by remember(s.id) { mutableStateOf(s.title) }
     // Every key would write the whole session again: it is stored once the typing rests, and when the page goes.
     LaunchedEffect(s.id) {
         snapshotFlow { title }.debounce(600).collect { typed ->
-            if (typed != saved && withContext(Dispatchers.IO) { CoreTrainingSession.rename(s.id, s.startTs, typed) }) {
+            if (typed == saved) return@collect
+            if (withContext(Dispatchers.IO) { CoreTrainingSession.rename(s.id, s.startTs, typed) }) {
                 saved = typed; onRenamed(typed)
-            }
+            } else sayNotSaved(context)
         }
     }
     DisposableEffect(s.id) {

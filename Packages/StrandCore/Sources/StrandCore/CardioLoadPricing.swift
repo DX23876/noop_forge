@@ -45,6 +45,8 @@ public struct TrainingCardioLoadResolution: Sendable {
     /// Sessions without a usable trace, estimated from their average heart rate. Kept apart from `loads`
     /// so nothing that compares or classifies load can read an estimate by accident.
     public var estimates: [String: TrainingCardioLoad] = [:]
+    /// The pass had rows for the ledger and the store refused them: what is shown is right, but not kept.
+    public var ledgerRefused = false
 
     /// Files a load where it belongs: a measured one in `loads`, an estimate in `estimates`.
     public init() {}
@@ -339,7 +341,14 @@ public enum CardioLoadPricing {
             await cache.remember(load, for: memoKey)
             priced.append((start, end))
         }
-        if !written.isEmpty { try? await store?.upsertTrainingSessionLoads(written) }
+        if !written.isEmpty {
+            do {
+                guard let store else { throw CancellationError() }
+                try await store.upsertTrainingSessionLoads(written)
+            } catch {
+                resolution.ledgerRefused = true
+            }
+        }
         return (resolution, computed)
     }
 

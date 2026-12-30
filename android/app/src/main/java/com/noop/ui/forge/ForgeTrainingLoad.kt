@@ -199,14 +199,14 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
             if (scale == null) ForgeWeekSummary(o, onStrength, onCardio)
             else ForgeLoadScaleSection(scale, onStrength, onCardio) { feeling ->
                 scope.launch {
-                    withContext(Dispatchers.IO) { com.noop.core.CoreTrainingGuidance.changeLoadBook(feeling = feeling) }
+                    if (!withContext(Dispatchers.IO) { com.noop.core.CoreTrainingGuidance.changeLoadBook(feeling = feeling) }) sayNotSaved(context)
                     reload++
                 }
             }
             ForgeLoadCalendar(reload)
             SameSessionCard(o.ambiguous) { merge ->
                 scope.launch {
-                    withContext(Dispatchers.IO) { com.noop.core.CoreTrainingLoad.decidePair(o.ambiguous.map { it.id }, merge) }
+                    if (!withContext(Dispatchers.IO) { com.noop.core.CoreTrainingLoad.decidePair(o.ambiguous.map { it.id }, merge) }) sayNotSaved(context)
                     com.noop.core.CoreShadow.noteDataChanged()
                     reload++
                 }
@@ -260,7 +260,7 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
         MaturityLine(o)
         SameSessionCard(o.ambiguous) { merge ->
             scope.launch {
-                withContext(Dispatchers.IO) { com.noop.core.CoreTrainingLoad.decidePair(o.ambiguous.map { it.id }, merge) }
+                if (!withContext(Dispatchers.IO) { com.noop.core.CoreTrainingLoad.decidePair(o.ambiguous.map { it.id }, merge) }) sayNotSaved(context)
                 com.noop.core.CoreShadow.noteDataChanged()
                 reload++
             }
@@ -1169,10 +1169,11 @@ private fun RecomputeCardioHistory(sessions: Int, onDone: () -> Unit) {
             TextButton(onClick = {
                 asking = false; running = true
                 scope.launch {
-                    withContext(Dispatchers.IO) {
+                    val kept = withContext(Dispatchers.IO) {
                         val profile = ProfileStore.from(context)
                         CoreTrainingLoad.recomputeCardio(profile.hrMax.toDouble(), profile.sex, dismissedTrainingWorkouts(context))
                     }
+                    if (!kept) sayNotSaved(context)
                     com.noop.core.CoreShadow.noteDataChanged()
                     running = false
                     onDone()
