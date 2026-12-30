@@ -15,9 +15,6 @@ final class TrainingProgressModel: ObservableObject {
     @Published private(set) var names: [String: String] = [:]
     @Published private(set) var loaded = false
 
-    /// The chosen tracks, one id per line. Empty means the app chooses.
-    static let chosenKey = "trainingProgress.tracks"
-
     func load(repo: Repository) async {
         let days = ResolvedStrengthHistory.allHistoryDays
         async let strengthRead = repo.resolvedStrengthHistory(days: days)
@@ -37,30 +34,11 @@ final class TrainingProgressModel: ObservableObject {
         loaded = true
     }
 
-    func name(_ track: ProgressTrack) -> String {
-        switch track.subject {
-        case .lift(let id): return names[id].map { ExerciseNameText.title(id: id, fallback: $0) } ?? String(localized: "Exercise")
-        case .sport(let label, _): return WorkoutSource.localizedDisplaySport(label)
-        }
-    }
+    func name(_ track: ProgressTrack) -> String { ProgressTrackText.name(track, titles: names) }
 }
 
-/// The words and units of a progress track.
-struct ProgressTrackText {
-    let track: ProgressTrack
-    let weightUnit: TrainingWeightUnit
-    let distanceSystem: UnitSystem
-
-    var verdict: String {
-        switch track.direction {
-        case .better: return String(localized: "Better")
-        case .worse: return String(localized: "Worse")
-        case .unclear: return String(localized: "No clear trend yet")
-        case .tooFew: return String(localized: "Too few sessions")
-        case .none: return ""
-        }
-    }
-
+/// How a track looks; its words are the shared `ProgressTrackText`.
+extension ProgressTrackText {
     var verdictColor: Color {
         switch track.direction {
         case .better: return StrandPalette.statusPositive.legibleText
@@ -79,72 +57,13 @@ struct ProgressTrackText {
         case .sport(_, let modality): return CardioView.symbol(for: modality)
         }
     }
-
-    /// The change behind the verdict, only while there is a verdict; else how often it was trained.
-    var detail: String {
-        switch track.direction {
-        case .better, .worse:
-            if let change = track.weeklyChange {
-                if track.measure == .repetitions {
-                    let reps = change.formatted(.number.precision(.fractionLength(0...1)).sign(strategy: .always()))
-                    return String(localized: "\(reps) repetitions a week")
-                }
-                let value = TrainingPreferences.displayWeight(change, unit: weightUnit)
-                    .formatted(.number.precision(.fractionLength(1)).sign(strategy: .always()))
-                let weight = "\(value) \(weightUnit.symbol)"
-                return String(localized: "\(weight) a week")
-            }
-            if let percent = track.changePercent {
-                let n = Int(abs(percent).rounded())
-                return percent < 0 ? String(localized: "\(n) % fewer heartbeats for the same distance")
-                    : String(localized: "\(n) % more heartbeats for the same distance")
-            }
-            return sessions
-        case .unclear, .tooFew, .none:
-            return sessions
-        }
-    }
-
-    private var sessions: String { String(localized: "Sessions in eight weeks: \(track.recentSessions)") }
-
-    /// What the curve shows, in one sentence.
-    var measureTitle: String {
-        switch track.measure {
-        case .oneRepMaxKg: return String(localized: "Estimated most you could lift once (\(weightUnit.symbol))")
-        case .repetitions: return String(localized: "Repetitions in your best set")
-        case .beatsPerKm:
-            return distanceSystem == .imperial ? String(localized: "Heartbeats per mile, fewer is better")
-                : String(localized: "Heartbeats per kilometre, fewer is better")
-        case .minutes: return String(localized: "Minutes per session")
-        }
-    }
-
-    func display(_ value: Double) -> Double {
-        switch track.measure {
-        case .oneRepMaxKg: return TrainingPreferences.displayWeight(value, unit: weightUnit)
-        case .beatsPerKm: return distanceSystem == .imperial ? value * 1.609344 : value
-        case .repetitions, .minutes: return value
-        }
-    }
-
-    func format(_ value: Double) -> String {
-        let shown = display(value)
-        switch track.measure {
-        case .oneRepMaxKg: return shown.formatted(.number.precision(.fractionLength(0...1))) + " " + weightUnit.symbol
-        case .repetitions, .beatsPerKm: return shown.formatted(.number.precision(.fractionLength(0)))
-        case .minutes: return shown.formatted(.number.precision(.fractionLength(0))) + " min"
-        }
-    }
-
-    /// The last points for the small curve, turned so that up is always better.
-    var curve: [Double] { track.points.suffix(12).map { track.measure.lowerIsBetter ? -$0.value : $0.value } }
 }
 
 /// "Your progress": the few tracks the wearer chose, each with its verdict and a small curve.
 struct TrainingProgressSection: View {
     @EnvironmentObject private var repo: Repository
     @StateObject private var model = TrainingProgressModel()
-    @AppStorage(TrainingProgressModel.chosenKey) private var chosenRaw = ""
+    @AppStorage(ProgressTrackText.chosenKey) private var chosenRaw = ""
 
     private var shown: [ProgressTrack] {
         ProgressTracks.shown(model.tracks, stored: chosenRaw.split(separator: "\n").map(String.init))
@@ -244,7 +163,7 @@ private struct ProgressTrackLink: View {
 /// Every track, with a star for the ones shown on the page before.
 struct TrainingProgressListView: View {
     @ObservedObject var model: TrainingProgressModel
-    @AppStorage(TrainingProgressModel.chosenKey) private var chosenRaw = ""
+    @AppStorage(ProgressTrackText.chosenKey) private var chosenRaw = ""
 
     private var shownIds: [String] {
         ProgressTracks.shown(model.tracks, stored: chosenRaw.split(separator: "\n").map(String.init)).map(\.id)
@@ -350,19 +269,8 @@ struct TrainingProgressDetailView: View {
                     }
                 }
             }
-            Text(explanation).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+            Text(text.explanation).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private var explanation: String {
-        switch track.measure {
-        case .oneRepMaxKg, .repetitions:
-            return String(localized: "Better or worse is read from the last six weeks and only when your sessions agree on it.")
-        case .beatsPerKm:
-            return String(localized: "Better or worse is read from the last eight weeks. Heat, hills and poor sleep can also cost heartbeats.")
-        case .minutes:
-            return String(localized: "This sport has no distance to compare, so there is no better or worse.")
         }
     }
 

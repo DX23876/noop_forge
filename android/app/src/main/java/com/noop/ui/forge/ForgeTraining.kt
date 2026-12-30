@@ -715,11 +715,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                                                                onCardio = { page = TrainingPage.Cardio })
                     TrainingPage.Strength -> ForgeStrengthHub(onClose = close, onStart = { start(listOf(it)) },
                                                               onOpenPlan = { page = TrainingPage.PlanLibrary })
-                    TrainingPage.Fitness -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                            .statusBarsPadding().navigationBarsPadding().padding(ForgeMetrics.screenPadding),
-                        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                    TrainingPage.Fitness -> ForgeFitnessPage(flagshipKey, onClose = close) {
                         // Your fitness with the self tests, then what works for you, compact until opened.
-                        PageTitle(com.noop.core.StudioText.t("Fitness and progress"), close)
                         ForgeFitnessProfileCard(flagshipKey, workoutRunning = runningSport != null,
                                                 onStartWalk = { pendingTest = "sixMinuteWalk"; close(); startWithGps() })
                         ForgeWhatWorksCard(flagshipKey)

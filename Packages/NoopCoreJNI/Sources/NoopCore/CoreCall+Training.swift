@@ -302,6 +302,11 @@ extension CoreCall {
             return CoreRead.json(await CoreTrainingReports.cardio(reader: reader, maxHR: maxHR, sex: string("sex"),
                 days: int("days", 120), weekOffset: (args["weekOffset"] as? NSNumber)?.intValue, sport: args["sport"] as? String,
                 zoneSet: zones, dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? []))
+        case "training.progress":
+            return CoreRead.json(await CoreTrainingProgress.read(reader: reader, chosen: args["chosen"] as? [String] ?? [],
+                miles: CoreRunning.miles(args), dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? []))
+        case "training.progressToggle":
+            return CoreRead.json(["shown": ProgressTracks.toggled(string("id"), shown: args["shown"] as? [String] ?? [])])
         case "training.hybridWeek":
             return CoreRead.json(await CoreFitness.hybridWeek(store: store, today: StoreReader.localDayKey(Date()),
                                                               firstWeekday: int("firstWeekday", 2)))
