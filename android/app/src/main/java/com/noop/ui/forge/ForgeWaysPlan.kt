@@ -363,7 +363,7 @@ private fun PlanMap(state: PlanRouteState, here: LatLng?, onLocate: () -> Unit, 
                 }, over = over)
             // Said where it is missed: this app has no map of its own.
             if (streets.isEmpty() && ground != null && points.size < 2) Text(
-                StudioText.t(if (own?.first.isNullOrEmpty()) "There is no map behind it here yet. A GPX file from another app shows a route best for now." else "There is no map behind it here yet. The grey lines are ways you have recorded."),
+                if (own?.first.isNullOrEmpty()) StudioText.t("There is no map behind it here yet. A GPX file from another app shows a route best for now.") else StudioText.t("There is no map behind it here yet. The grey lines are ways you have recorded."),
                 Modifier.align(Alignment.BottomStart).padding(ForgeMetrics.space3).background(colors.surface, RoundedCornerShape(ForgeMetrics.innerRadius)).padding(ForgeMetrics.space3),
                 style = Forge.type.footnote, color = colors.text)
         } else if (own != null) Column(Modifier.align(Alignment.Center).padding(ForgeMetrics.space6), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -401,7 +401,7 @@ private fun PlanFigures(state: PlanRouteState, wire: PlanWire) {
     val units = UnitPrefs.distanceSystem(LocalContext.current)
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         if (wire.points.size < 2) {
-            Text(StudioText.t(if (wire.points.isEmpty()) "Tap the map to set your start." else "Tap where you want to go next."), style = Forge.type.headline, color = Forge.sceneInk.text)
+            Text(if (wire.points.isEmpty()) StudioText.t("Tap the map to set your start.") else StudioText.t("Tap where you want to go next."), style = Forge.type.headline, color = Forge.sceneInk.text)
             Text(StudioText.t("Tap a point to move or delete it."), style = Forge.type.body, color = Forge.sceneInk.secondary)
             return@Column
         }
@@ -444,7 +444,7 @@ private fun PlanPoint(state: PlanRouteState, wire: PlanWire, index: Int) {
         Text(StudioText.t("Point %lld", index + 1), Modifier.weight(1f).semantics { heading() }, style = Forge.type.headline, color = Forge.sceneInk.text)
         ForgeTextAction(StudioText.t("Done")) { state.choose(null) }
     }
-    if (state.tap != PlanRouteState.Tap.Add) Text(StudioText.t(if (state.tap == PlanRouteState.Tap.Move) "Tap the new place on the map." else "Tap where the new point goes."),
+    if (state.tap != PlanRouteState.Tap.Add) Text(if (state.tap == PlanRouteState.Tap.Move) StudioText.t("Tap the new place on the map.") else StudioText.t("Tap where the new point goes."),
                                                   style = Forge.type.body, color = Forge.sceneInk.text)
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
         HubRow(if (state.tap == PlanRouteState.Tap.Move) Icons.Rounded.TouchApp else Icons.Rounded.OpenWith, tint, StudioText.t("Move"), "") { state.wait(PlanRouteState.Tap.Move) }
