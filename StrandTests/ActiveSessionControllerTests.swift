@@ -2,6 +2,7 @@ import XCTest
 import StrandTraining
 import WhoopProtocol
 import WhoopStore
+import StrandAnalytics
 import StrandCore
 @testable import Strand
 

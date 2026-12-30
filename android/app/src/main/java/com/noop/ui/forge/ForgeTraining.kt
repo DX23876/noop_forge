@@ -98,9 +98,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -168,6 +172,8 @@ private sealed interface TrainingPage {
     data object Session : TrainingPage
     data class Routine(val routine: CoreTraining.Routine?) : TrainingPage
     data object Schedule : TrainingPage
+    /** One date of this week, changed without the weekly schedule (iOS `TrainingDayEditorView`). */
+    data class Day(val day: CoreTraining.PlannedDay) : TrainingPage
     data object Starters : TrainingPage
     data class Detail(val session: CoreTraining.Session) : TrainingPage
     /** The page of a workout just saved in the logger, as iOS shows its summary after the finish. */
@@ -282,9 +288,12 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         if (test != null) { if (granted) viewModel.startFitnessTest(test) { showLive = true } }
         else pendingSport?.let { viewModel.startWorkout(it, gpsEnabled = granted) { showLive = true } }
     }
-    fun startCardio(sport: Sport, gps: Boolean) {
+    fun startCardio(sport: Sport, gps: Boolean, zone: Int? = QuickStartPrefs.targetZone(context, sport.name)) {
         RecentSportsPrefs.record(context, sport.name)
         QuickStartPrefs.setRoute(context, sport.name, gps)
+        QuickStartPrefs.setTargetZone(context, sport.name, zone)
+        // What the workout starts with, whichever way it starts: here, or with a double tap on the strap.
+        com.noop.ui.WorkoutVoicePrefs.setTargetZone(context, zone)
         if (gps) { pendingSport = sport; startWithGps() } else viewModel.startWorkout(sport, gpsEnabled = false) { showLive = true }
     }
 
@@ -499,7 +508,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         // The planned week (the schedule), after starting; the new design opens it from Tools, as iOS does.
         if (!ForgeDesign.preview) Section(stringResource(R.string.forge_th_this_week), stringResource(R.string.forge_th_schedule),
                 trailing = { TintButton(stringResource(R.string.forge_th_edit)) { page = TrainingPage.Schedule } }) {
-            WeekStrip(s.week) { page = TrainingPage.Schedule }
+            WeekStrip(s.week) { page = TrainingPage.Day(it) }
         }
 
         Section(stringResource(R.string.forge_th_routines), stringResource(R.string.forge_th_your_training), trailing = {
@@ -547,7 +556,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         // The new design lists every recent activity with its Effort, as iOS's `recentActivities`.
         if (showH) Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
             // As iOS: "All" opens the Workouts page, a session opens itself.
-            TrainingSectionHead(com.noop.core.StudioText.t("Last 30 days"), stringResource(R.string.forge_tr_all_link)) {
+            TrainingSectionHead(StudioText.t("Last 30 days"), stringResource(R.string.forge_tr_all_link)) {
                 page = TrainingPage.Workouts
             }
             YearInSportRow()
@@ -679,6 +688,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                     is TrainingPage.Routine -> ForgeRoutineEditorPage(
                         routineId = open.routine?.id, planId = null, onClose = close)
                     TrainingPage.Schedule -> ScheduleEditor(s?.routines.orEmpty(), onClose = close)
+                    is TrainingPage.Day -> DayEditor(open.day, s?.routines.orEmpty(), onClose = close)
                     TrainingPage.Starters -> StarterPlans(onClose = close)
                     TrainingPage.Plans -> ForgePlanLibrary(
                         onBack = close, onOpen = { page = TrainingPage.PlanDetail(it) },
@@ -761,23 +771,30 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         onSave = { row, replacing -> viewModel.saveManualWorkout(row, replacing); addingWorkout = false; reload() })
     configuring?.let { sport ->
         var route by remember(sport) { mutableStateOf(QuickStartPrefs.route(context, sport)) }
+        var zone by remember(sport) { mutableStateOf(QuickStartPrefs.targetZone(context, sport.name)) }
+        val shown = com.noop.ui.WorkoutEditing.shownSport(sport.name)
         AlertDialog(
             onDismissRequest = { configuring = null },
-            title = { Text(sport.name) },
+            title = { Text(shown) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                    com.noop.ui.TargetZoneRow(zone) { zone = it }
                     if (sport.isDistanceSport) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(stringResource(R.string.forge_th_route), style = Forge.type.body, modifier = Modifier.weight(1f))
                             Switch(checked = route, onCheckedChange = { route = it }, colors = forgeSwitchColors())
                         }
                     }
-                    com.noop.ui.StrapReadyButton(viewModel, sport, route && sport.isDistanceSport, onReady = { configuring = null })
+                    com.noop.ui.StrapReadyButton(viewModel, sport, route && sport.isDistanceSport, onReady = {
+                        QuickStartPrefs.setTargetZone(context, sport.name, zone)
+                        com.noop.ui.WorkoutVoicePrefs.setTargetZone(context, zone)
+                        configuring = null
+                    })
                 }
             },
             confirmButton = {
-                TextButton(onClick = { configuring = null; startCardio(sport, route && sport.isDistanceSport) }) {
-                    Text(stringResource(R.string.forge_training_start_routine, sport.name))
+                TextButton(onClick = { configuring = null; startCardio(sport, route && sport.isDistanceSport, zone) }) {
+                    Text(stringResource(R.string.forge_training_start_routine, shown))
                 }
             },
             dismissButton = { TextButton(onClick = { configuring = null }) { Text(stringResource(R.string.forge_th_cancel)) } },
@@ -790,7 +807,11 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             confirmButton = {
                 TextButton(onClick = {
                     deleting = null
-                    scope.launch { core(context) { CoreTraining.deleteRoutine(routine.id) }; reload() }
+                    scope.launch {
+                        if (core(context) { CoreTraining.deleteRoutine(routine.id) } != true)
+                            sayFailed(context, "The routine could not be deleted.")
+                        reload()
+                    }
                 }) { Text(stringResource(R.string.forge_th_delete), color = ForgeTokens.Color.systemRed.resolve()) }
             },
             dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.forge_th_cancel)) } },
@@ -808,6 +829,12 @@ internal object QuickStartPrefs {
         context.getSharedPreferences(NoopPrefs.NAME, android.content.Context.MODE_PRIVATE).edit()
             .putBoolean(key(name), on).apply()
     }
+
+    /** The zone the coach holds this activity to, null until the wearer picks one, so nothing buzzes unasked. */
+    fun targetZone(context: android.content.Context, name: String): Int? = NoopPrefs.of(context)
+        .getInt("training.quickStart.zone.$name", 0).takeIf { it in 1..5 }
+    fun setTargetZone(context: android.content.Context, name: String, zone: Int?) =
+        NoopPrefs.of(context).edit().putInt("training.quickStart.zone.$name", zone ?: 0).apply()
 }
 
 /** A section as iOS heads it (`SectionHeader(title, overline:)`): small caps over a title, an action on the right. */
@@ -1041,10 +1068,12 @@ private fun QuickStartCard(todayTitles: List<String>, onStrength: () -> Unit, on
         }
         QuickStartDivider()
         activities.forEach { sport ->
-            val detail = if (!sport.isDistanceSport) null
-                         else stringResource(if (QuickStartPrefs.route(context, sport)) R.string.forge_th_route
-                                             else R.string.forge_th_no_route)
-            QuickStartRow(sport.name, detail, onStart = { onSport(sport) }, onSettings = { onSettings(sport) }) {
+            val route = if (!sport.isDistanceSport) null
+                        else stringResource(if (QuickStartPrefs.route(context, sport)) R.string.forge_th_route
+                                            else R.string.forge_th_no_route)
+            val zone = QuickStartPrefs.targetZone(context, sport.name)
+            val detail = listOfNotNull(route, zone?.let { StudioText.t("Zone %lld", it) } ?: StudioText.t("No zone coach")).joinToString(" · ")
+            QuickStartRow(com.noop.ui.WorkoutEditing.shownSport(sport.name), detail, onStart = { onSport(sport) }, onSettings = { onSettings(sport) }) {
                 Box(Modifier.size(ICON_SIZE).background(effort.copy(alpha = 0.12f), CircleShape),
                     contentAlignment = Alignment.Center) {
                     Icon(sportIcon(sport.name), contentDescription = null, tint = effort.legibleOnWash(0.12f), modifier = Modifier.size(20.dp))
@@ -1115,17 +1144,21 @@ private fun QuickStartRow(title: String, detail: String?, onStart: () -> Unit, o
 }
 
 @Composable
-private fun WeekStrip(week: List<CoreTraining.PlannedDay>, onDay: () -> Unit) {
+private fun WeekStrip(week: List<CoreTraining.PlannedDay>, onDay: (CoreTraining.PlannedDay) -> Unit) {
     val locale = Locale.getDefault()
     ForgeCard(Modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             week.forEach { d ->
                 val date = LocalDate.parse(d.day)
+                val spoken = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)) + ", " +
+                    StudioText.t("%lld routines", d.routineIds.size)
                 Column(
                     Modifier.weight(1f)
                         .background(if (d.isToday) Forge.colors.accent.copy(alpha = 0.10f) else Color.Transparent,
                                     RoundedCornerShape(12.dp))
-                        .clickable(role = Role.Button, onClick = onDay).padding(vertical = 8.dp),
+                        .clickable(role = Role.Button) { onDay(d) }.clearAndSetSemantics {
+                            contentDescription = spoken; role = Role.Button; onClick(action = { onDay(d); true })
+                        }.padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
@@ -1215,7 +1248,11 @@ internal fun ActivityHeatmap(days: List<CoreTraining.ActivityDay>) {
     val columns = maxOf(1, (days.size + 6) / 7)
     val accent = Forge.colors.accent
     val empty = Forge.colors.border.copy(alpha = Forge.colors.border.alpha * 0.55f)
-    Canvas(Modifier.fillMaxWidth().aspectRatio(columns / 7f)) {
+    val trained = days.count { it.minutes > 0 }
+    val minutes = days.sumOf { it.minutes }.toInt()
+    val time = StudioText.t("%lld h %lld min", minutes / 60, minutes % 60)
+    val spoken = StudioText.t("Training days in the past year: %lld. Time logged: %@.", trained, time)
+    Canvas(Modifier.fillMaxWidth().aspectRatio(columns / 7f).semantics { contentDescription = spoken }) {
         val pitch = size.width / columns
         val gap = maxOf(1f, pitch * 0.22f)
         val cell = pitch - gap
@@ -1245,7 +1282,11 @@ private fun ScheduleEditor(routines: List<CoreTraining.Routine>, onClose: () -> 
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_th_weekly_schedule), onClose, trailing = {
             TextButton(enabled = routines.isNotEmpty(), onClick = {
-                scope.launch { core(context) { CoreTraining.setSchedule(schedule.toMap()) }; onClose() }
+                scope.launch {
+                    val saved = core(context) { CoreTraining.setSchedule(schedule.toMap()) }
+                    if (saved != true) sayFailed(context, "The schedule could not be saved.")
+                    onClose()
+                }
             }) { Text(stringResource(R.string.forge_th_save), color = Forge.colors.charge,
                       style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold)) }
         })
@@ -1280,6 +1321,57 @@ private fun ScheduleEditor(routines: List<CoreTraining.Routine>, onClose: () -> 
                     }
                 }
             }
+        }
+    }
+}
+
+/** A write the store refused, said where the wearer stands. [key]: the English catalogue key. */
+internal fun sayFailed(context: android.content.Context, key: String) =
+    android.widget.Toast.makeText(context, StudioText.t(key), android.widget.Toast.LENGTH_LONG).show()
+
+/** One date's training: a rest day or other routines, without touching the weekly schedule. */
+@Composable
+private fun DayEditor(day: CoreTraining.PlannedDay, routines: List<CoreTraining.Routine>, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var rest by remember { mutableStateOf(day.change == "rest") }
+    var chosen by remember { mutableStateOf(day.routineIds.toSet()) }
+    fun write(failure: String, change: () -> Boolean) {
+        scope.launch {
+            if (core(context) { change() } != true) sayFailed(context, failure)
+            onClose()
+        }
+    }
+    BackHandler { onClose() }
+    SettingsColumn {
+        PageTitle(LocalDate.parse(day.day).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)), onClose, trailing = {
+            TextButton(onClick = {
+                val ids = routines.map { it.id }.filter { it in chosen }
+                write("The day could not be changed.") { CoreTraining.setDay(day.day, ids, rest) }
+            }) { Text(stringResource(R.string.forge_th_save), color = Forge.colors.charge,
+                      style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold)) }
+        })
+        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space2) {
+            Box(Modifier.padding(horizontal = ForgeMetrics.space2)) {
+                ForgeToggleRow(StudioText.t("Rest day"),
+                               StudioText.t("A day change affects this date only. Your weekly schedule stays intact."), rest) { rest = it }
+            }
+        }
+        if (!rest && routines.isNotEmpty()) Column {
+            SectionHeader(stringResource(R.string.forge_th_routines), Modifier.padding(bottom = ForgeMetrics.space1))
+            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space2) {
+                routines.forEachIndexed { i, routine ->
+                    Box(Modifier.padding(horizontal = ForgeMetrics.space2)) {
+                        ForgeToggleRow(routine.title, null, routine.id in chosen) { on ->
+                            chosen = if (on) chosen + routine.id else chosen - routine.id
+                        }
+                    }
+                    if (i < routines.lastIndex) RowDivider()
+                }
+            }
+        }
+        if (day.change != null) TintButton(StudioText.t("Use weekly schedule")) {
+            write("The day could not be reset.") { CoreTraining.resetDay(day.day) }
         }
     }
 }
@@ -1930,7 +2022,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                      change { CoreTraining.setKind(exercise.id, set.id, phase, intensifier) } },
                                  onTechnique = if (!full) null else { intensifier ->
                                      change { CoreTraining.technique(exercise.id, set.id, intensifier) } },
-                                 allKinds = full,
+                                 allKinds = full, assisted = mode == "assisted_bodyweight",
                                  onDuplicate = { change { CoreTraining.duplicateSet(exercise.id, set.id) } },
                                  // A set held for time runs on the clock instead of being typed in afterwards.
                                  onStartTimed = if (set.done || TrainingSetInput.Seconds !in columns
@@ -1992,6 +2084,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 DropdownMenuItem(text = { Text(stringResource(R.string.forge_lg_add_exercise)) },
                                  leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null) },
                                  onClick = { dismiss(); picking = true })
+                DropdownMenuItem(text = { Text(StudioText.t("Add routine")) },
+                                 leadingIcon = { Icon(Icons.Rounded.Add, contentDescription = null) },
+                                 onClick = { dismiss(); strengthSheet = LoggerSheet.AddRoutine })
                 HorizontalDivider()
                 detail?.levels?.forEach { option ->
                     DropdownMenuItem(text = { Text(option.title) }, onClick = { dismiss(); setLevel(option.key) },
@@ -2018,7 +2113,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     }
                 }
                 if (guides) guidedStep?.let { Guided(d, it) }
-                LoggerHeaderCard(figures, massUnits) { change { CoreTraining.togglePause() } }
+                LoggerHeaderCard(figures, massUnits, heartRate) { change { CoreTraining.togglePause() } }
                 strapNotice?.let { notice ->
                     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button) { strapNotice = null }, radius = ForgeMetrics.groupedRadius) {
                         Text(notice, style = Forge.type.subhead, color = Forge.colors.text)
@@ -2092,6 +2187,14 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         val open = d
         fun title(id: String) = open?.exercises?.firstOrNull { it.id == id }?.let { definitions[it.exerciseId]?.title ?: it.exerciseId }.orEmpty()
         if (open != null) when (sheet) {
+            // Joins the running session, prefilled like a fresh start (iOS `routinePicker`).
+            LoggerSheet.AddRoutine -> AddRoutineSheet(onDismiss = { strengthSheet = null }) { id ->
+                strengthSheet = null
+                scope.launch {
+                    val dismissed = withContext(Dispatchers.IO) { dismissedTrainingWorkouts(context) }
+                    change { CoreTraining.addRoutine(id, dismissed) }
+                }
+            }
             is LoggerSheet.Superset -> SupersetPickerSheet(open.exercises.map { it.id to title(it.id) }, sheet.exercise,
                 onForm = { ids -> change { CoreTraining.formSuperset(ids) } }, onDismiss = { strengthSheet = null })
             is LoggerSheet.Circuit -> CircuitSetupSheet(sheet.group, open.circuit(sheet.group),
@@ -2203,6 +2306,35 @@ private sealed interface LoggerSheet {
     data class Superset(val exercise: String) : LoggerSheet
     data class Circuit(val group: String) : LoggerSheet
     data class Hold(val exercise: String) : LoggerSheet
+    data object AddRoutine : LoggerSheet
+}
+
+/** The routines of the plan, one of which joins the running session. */
+@Composable
+private fun AddRoutineSheet(onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    val context = LocalContext.current
+    val routines by produceState<List<CoreTraining.Routine>?>(null) {
+        value = core(context) { CoreTraining.snapshot(days = 14)?.routines.orEmpty() }
+    }
+    ForgeBottomSheet(onDismissRequest = onDismiss, containerColor = Forge.colors.canvas) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = ForgeMetrics.screenPadding)
+                   .padding(bottom = ForgeMetrics.space4)) {
+            Text(StudioText.t("Add routine"), style = Forge.type.headline, color = Forge.colors.text,
+                 modifier = Modifier.padding(bottom = ForgeMetrics.space2))
+            val list = routines
+            if (list == null) ForgePageLoading(cards = 1)
+            else if (list.isEmpty()) Text(StudioText.t("No routines yet"), style = Forge.type.subhead, color = Forge.colors.textSecondary)
+            else list.forEach { routine ->
+                Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { onPick(routine.id) }
+                           .padding(vertical = ForgeMetrics.space2)) {
+                    Text(routine.title, style = Forge.type.body, color = Forge.colors.text)
+                    Text(pluralStringResource(R.plurals.forge_nx_exercises, routine.exerciseCount, routine.exerciseCount),
+                         style = Forge.type.caption, color = Forge.colors.textSecondary)
+                }
+                HubDivider()
+            }
+        }
+    }
 }
 
 /** What the strength session needs from the app for the strap double-tap: claiming the gesture, the confirming
@@ -2230,11 +2362,13 @@ private fun PlanAndLibrary(s: CoreTraining.Snapshot?, onBack: () -> Unit, onOpen
                            onStart: (CoreTraining.Routine) -> Unit, onDelete: (CoreTraining.Routine) -> Unit,
                            onDuplicate: (CoreTraining.Routine, String) -> Unit) {
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_tr_plan_library), onBack)
+        // "Ask coach" about the whole plan (iOS `TrainingHubView.coachContext`).
+        PageTitle(stringResource(R.string.forge_tr_plan_library), onBack,
+                  trailing = askCoachButton(s?.planCoach, rememberMayAskCoach("planning", "workouts"), LocalForgeTabSelect.current))
         if (s != null) {
             Section(stringResource(R.string.forge_th_this_week), null,
                     trailing = { TintButton(stringResource(R.string.forge_th_edit)) { onOpen(TrainingPage.Schedule) } }) {
-                WeekStrip(s.week) { onOpen(TrainingPage.Schedule) }
+                WeekStrip(s.week) { onOpen(TrainingPage.Day(it)) }
             }
             Section(stringResource(R.string.forge_th_routines), null,
                     trailing = { TintButton(stringResource(R.string.forge_th_add), Icons.Rounded.Add) { onOpen(TrainingPage.Routine(null)) } }) {
@@ -2281,12 +2415,12 @@ private fun NoRoutinesCard(onBuild: () -> Unit, onNew: () -> Unit) {
     ForgeCard(Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.forge_th_build_plan), style = Forge.type.headline, color = Forge.colors.text)
         Spacer(Modifier.height(ForgeMetrics.space2))
-        Text(com.noop.core.StudioText.t("Start from scratch or from a template, then change exercises, sets, rest and progression to fit you."),
+        Text(StudioText.t("Start from scratch or from a template, then change exercises, sets, rest and progression to fit you."),
              style = Forge.type.subhead, color = Forge.colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space3))
         PanelButton(stringResource(R.string.forge_training_new_routine), Icons.Rounded.Add, onNew)
         Spacer(Modifier.height(ForgeMetrics.space2))
-        PanelButton(com.noop.core.StudioText.t("Build a plan"), Icons.Rounded.Dumbbell, onBuild)
+        PanelButton(StudioText.t("Build a plan"), Icons.Rounded.Dumbbell, onBuild)
     }
 }
 
@@ -2302,7 +2436,7 @@ private fun TrainingSettingsSheet(detailMode: String, onChanged: () -> Unit, onD
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
             val words = rememberCoreWords("training") { com.noop.core.CoreTrainingFlagship.texts() }
             Box(Modifier.fillMaxWidth()) {
-                Text(com.noop.core.StudioText.t("Training settings"), style = Forge.type.headline, color = Forge.colors.text,
+                Text(StudioText.t("Training settings"), style = Forge.type.headline, color = Forge.colors.text,
                      modifier = Modifier.align(Alignment.Center))
                 Box(Modifier.align(Alignment.CenterEnd)) { TintButton(words?.more?.done.orEmpty(), onClick = onDismiss) }
             }

@@ -1,6 +1,7 @@
 package com.noop.ui.forge
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -9,12 +10,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.CalendarMonth
@@ -81,6 +84,7 @@ internal fun StrengthMuscleSets(r: CoreTrainingReports.Strength, onMuscle: (Stri
                 r.unattributedSets))
             if (r.weekDay != null) ReportNote(StudioText.t("This week is still running, and the band beside each muscle is made of your COMPLETE weeks — so a bar sitting below it today is not yet a shortfall."))
             VolumeRange(r)
+            ReportNote(StudioText.t("Counted sets: each one counts once, on its exercise's primary muscle. The map above is a different figure — an estimate that also weighs how heavy the set was for you and credits indirect work, so its totals are larger than the sets you did."))
         }
     }
 }
@@ -322,11 +326,30 @@ private fun strengthDuration(seconds: Int): String {
 
 // MARK: - Nothing yet, and how it works
 
-/** The page before the first strength session (iOS `emptyState`). */
+/** The page without a strength session in the range (iOS `emptyState`): with Hevy connected they only have to arrive. */
 @Composable
-internal fun StrengthNothingYet() = ForgeCard(Modifier.fillMaxWidth()) {
-    ReportHeading(StudioText.t("Add a strength workout to see your training here."))
-    ReportNote(StudioText.t("Connect Hevy or import a supported file. Forge then shows sets, weights, effort and muscle load together."))
+internal fun StrengthNothingYet(hasHevy: Boolean, days: Int) = ForgeCard(Modifier.fillMaxWidth()) {
+    if (hasHevy) {
+        ReportHeading(StudioText.t("No strength sessions in the last %lld days.", days))
+        ReportNote(StudioText.t("Hevy is connected. Sessions appear here after the next sync."))
+    } else {
+        ReportHeading(StudioText.t("Add a strength workout to see your training here."))
+        ReportNote(StudioText.t("Connect Hevy or import a supported file. Forge then shows sets, weights, effort and muscle load together."))
+    }
+}
+
+/** One quiet line about the Hevy account above the page (iOS `syncStatusBar`); it leads to the account. */
+@Composable
+internal fun HevySyncLine(runs: Boolean, onOpen: () -> Unit) {
+    val text = if (runs) StudioText.t("Hevy sync active") else StudioText.t("Hevy sync needs attention")
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        androidx.compose.foundation.layout.Box(Modifier.size(7.dp).background(
+            if (runs) com.noop.ui.Palette.statusPositive else com.noop.ui.Palette.statusWarning, androidx.compose.foundation.shape.CircleShape))
+        Text(text, style = Forge.type.footnote, color = Forge.sceneInk.secondary)
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null,
+             tint = Forge.sceneInk.secondary, modifier = Modifier.size(16.dp))
+    }
 }
 
 /** Where each figure of the page comes from (iOS `explainers`). */

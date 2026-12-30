@@ -90,6 +90,47 @@ final class CoreTrainingLibraryTests: XCTestCase {
         XCTAssertNil(workout.exercises[1].sets.first?.reps)
     }
 
+    func testARoutineJoinsTheRunningSessionOnce() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "strap-a", registeredWhoopIds: [])
+        let created = await CoreTrainingLibrary.create(store: store, title: "Bench press", mode: "weight_reps",
+            primary: "chest", equipment: "", instruction: "", unilateral: false)
+        let id = try XCTUnwrap(created)
+        let routine = UUID().uuidString
+        let saved = await CoreTraining.createRoutine(store: store, id: routine, title: "Push", exerciseIds: [id], weekdays: nil)
+        XCTAssertTrue(saved)
+        _ = await CoreTraining.startDraft(reader: reader, routineIds: [], dismissedWorkoutSpans: [])
+        let grown = await CoreTraining.changeDraft(store: store, args: ["change": "addRoutine", "routineId": routine], reader: reader)
+        XCTAssertEqual(grown?.exercises.map(\.exerciseId), [id])
+        XCTAssertEqual(grown?.routineIds.map(\.uuidString), [routine])
+        let unknown = await CoreTraining.changeDraft(store: store,
+            args: ["change": "addRoutine", "routineId": UUID().uuidString], reader: reader)
+        XCTAssertEqual(unknown?.exercises.count, 1, "a routine that is gone adds nothing")
+    }
+
+    func testOneDateChangesWithoutTheWeeklySchedule() async throws {
+        let store = try await WhoopStore.inMemory()
+        let routine = UUID().uuidString
+        let saved = await CoreTraining.createRoutine(store: store, id: routine, title: "Push", exerciseIds: [], weekdays: [1, 2, 3, 4, 5, 6, 7])
+        XCTAssertTrue(saved)
+        func today() async throws -> CoreTraining.PlannedDay {
+            let plan = try await store.trainingPlan(weekStartsOn: .monday)
+            return try XCTUnwrap(CoreTraining.week(plan: plan).first(where: \.isToday))
+        }
+        let before = try await today()
+        XCTAssertNil(before.change)
+        let rested = await CoreTraining.setDay(store: store, day: before.day, routineIds: [routine], isRest: true)
+        XCTAssertTrue(rested)
+        let resting = try await today()
+        XCTAssertEqual(resting.change, "rest")
+        XCTAssertEqual(resting.routineIds, [])
+        let reset = await CoreTraining.resetDay(store: store, day: before.day)
+        XCTAssertTrue(reset)
+        let after = try await today()
+        XCTAssertNil(after.change)
+        XCTAssertEqual(after.routineIds, before.routineIds)
+    }
+
     func testInvalidCustomDefinitionsAreNotStored() async throws {
         let store = try await WhoopStore.inMemory()
         let blank = await CoreTrainingLibrary.create(store: store, title: " \n ", mode: "weight_reps",

@@ -1482,6 +1482,15 @@
   ],
   "bodyweightKg" : 0,
   "bodyweightSets" : 0,
+  "coach" : {
+    "questions" : [
+      "Is my volume where it should be?",
+      "Which muscle group am I neglecting?",
+      "How is my strength progressing?"
+    ],
+    "summary" : "This week: 1 sessions",
+    "title" : "Strength"
+  },
   "exercise" : {
     "choices" : [
       {
@@ -1499,9 +1508,7 @@
         "value" : 0
       }
     ],
-    "repRecords" : {
-
-    },
+    "repRecords" : {},
     "selectedId" : "manual.chest.benchpress"
   },
   "genericSessions" : [
@@ -1535,6 +1542,146 @@
     "readingDay" : "2026-10-26",
     "sevenDayTotal" : 3.8,
     "sevenDayWorkingSets" : 5
+  },
+  "loadBars" : {
+    "fourWeeks" : [
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-05",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-12",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-19",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : true,
+        "start" : "2026-10-26",
+        "value" : 3.8
+      }
+    ],
+    "twelveWeeks" : [
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-08-10",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-08-17",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-08-24",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-08-31",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-09-07",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-09-14",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-09-21",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-09-28",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-05",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-12",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-19",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : true,
+        "start" : "2026-10-26",
+        "value" : 3.8
+      }
+    ],
+    "week" : [
+      {
+        "containsUnknown" : false,
+        "isSelected" : true,
+        "start" : "2026-10-26",
+        "value" : 3.8
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-27"
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-28"
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-29"
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-30"
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-31"
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-11-01"
+      }
+    ]
   },
   "muscles" : [
     {
@@ -1687,7 +1834,7 @@
   "offAxis" : {
     "groups" : [
 
-    ],
+  ],
     "sets" : 0
   },
   "overview" : {
@@ -1700,7 +1847,7 @@
     "ratedSets" : 5,
     "records" : [
 
-    ],
+  ],
     "sessions" : 1,
     "sessionsPerWeek" : 0.05833332770704787,
     "trainingDays" : 1,
@@ -1918,6 +2065,9 @@
       "startTs" : 1793005200,
       "title" : "Functional strength training"
     }
+  ],
+  "routineQuestions" : [
+    "Draft me a routine that fixes my weak spots"
   ],
   "selection" : {
     "days" : 120,

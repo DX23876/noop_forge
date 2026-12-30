@@ -1,4 +1,5 @@
 import Foundation
+import StrandAnalytics
 import StrandCore
 import StrandDesign
 import StrandTraining

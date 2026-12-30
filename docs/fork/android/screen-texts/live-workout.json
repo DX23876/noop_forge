@@ -1,4 +1,4 @@
-{"open_at_most": 61, "texts": [
+{"open_at_most": 57, "texts": [
   {"text": "Choose optional haptic target-zone guidance before this session starts.", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Start session", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Below target · increase intensity", "file": "LiveSessionView.swift", "why": "open"},
@@ -35,8 +35,6 @@
   {"text": "Recording saved", "file": "WorkoutCompletionView.swift", "why": "open"},
   {"text": "Notifications unavailable. Check system settings.", "file": "WorkoutFeedbackSettingsView.swift", "why": "open"},
   {"text": "Enter value", "file": "GuidedLogViews.swift", "why": "open"},
-  {"text": "Shows heart rate full screen", "file": "WorkoutLoggerComponents.swift", "why": "open"},
-  {"text": "Effort so far", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "Opens the rest page", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "Rest is over.", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "of {} · next: {}", "file": "WorkoutLoggerComponents.swift", "why": "open"},
@@ -51,12 +49,11 @@
   {"text": "No workouts found", "file": "WorkoutSelectionScreen.swift", "why": "open"},
   {"text": "Try a different activity name.", "file": "WorkoutSelectionScreen.swift", "why": "open"},
   {"text": "Loading routines", "file": "WorkoutSelectionScreen.swift", "why": "open"},
-  {"text": "Double tap to start", "file": "WorkoutSelectionScreen.swift", "why": "open"},
+  {"text": "Double tap to start", "file": "WorkoutSelectionScreen.swift", "why": "unshown: the code is there, no iPhone page draws StrengthStartSection.routineList"},
   {"text": "Haptic zone coach", "file": "WorkoutSelectionScreen.swift", "why": "open"},
   {"text": "Choose a target from the heart-rate zones in your profile.", "file": "WorkoutSelectionScreen.swift", "why": "open"},
   {"text": "Zone {} · {}–{} BPM", "file": "WorkoutSelectionScreen.swift", "why": "open"},
   {"text": "No training buzzes will be sent.", "file": "WorkoutSelectionScreen.swift", "why": "open"},
-  {"text": "No zone coach", "file": "WorkoutSelectionScreen.swift", "why": "open"},
   {"text": "Search workouts", "file": "WorkoutSelectionScreen.swift", "why": "open"},
   {"text": "Double tap to select", "file": "WorkoutSelectionScreen.swift", "why": "open"},
   {"text": "Indoor", "file": "WorkoutSelectionScreen.swift", "why": "open"},

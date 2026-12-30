@@ -1136,28 +1136,9 @@ struct CardioView: View {
 
     private var coachContext: CoachCardContext? {
         guard model.loaded, !model.sessions.isEmpty else { return nil }
-        var parts: [String] = []
-        parts.append("This week: \(model.week.sessionCount) cardio sessions, \(Int(model.week.minutes.rounded())) minutes")
-        if model.week.distanceM > 0 {
-            parts.append(UnitFormatter.localizedMark(String(format: "%.1f", model.week.distanceM / 1000)) + " km")
-        }
-        if let load = model.lane?.trend {
-            parts.append(String(format: "cardio load %+.0f%% vs own 28-day level", load.percentChange))
-        }
-        if let sport = model.selectedSport, let line = model.paceTrend {
-            parts.append(String(format: "%@ pace trend %+.0f s/km per week%@", sport,
-                                line.slopePerWeek,
-                                line.directionIsUnclear ? " (direction unclear)" : ""))
-        }
-        return CoachCardContext(
-            title: String(localized: "Cardio"),
-            summary: parts.joined(separator: " · "),
-            suggestions: [
-                String(localized: "Is my endurance volume sensible right now?"),
-                String(localized: "Am I getting faster, or just training more?"),
-                String(localized: "How should I split easy and hard sessions?"),
-            ],
-            requiredPurposes: [.workouts])
+        return TrainingCoachCards.cardio(
+            sessions: model.week.sessionCount, minutes: model.week.minutes, distanceM: model.week.distanceM,
+            loadPercent: model.lane?.trend?.percentChange, sport: model.selectedSport, paceTrend: model.paceTrend)
     }
 }
 

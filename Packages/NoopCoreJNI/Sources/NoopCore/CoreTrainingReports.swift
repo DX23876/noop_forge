@@ -110,6 +110,27 @@ public enum CoreTrainingReports {
         public var effortTrend: String?, daysSinceHeaviest: Int?
     }
 
+    /// The load chart's bars in its three spans (`LoadHistoryBuckets`) and the usual week, nil before eight complete weeks.
+    public struct LoadBars: Encodable {
+        public var week: [LoadHistoryBuckets.Bar], fourWeeks: [LoadHistoryBuckets.Bar], twelveWeeks: [LoadHistoryBuckets.Bar]
+        public var usual: Range?
+        init(byDay: [String: Double], unknownDays: Set<String> = [], readingDay: String, usual: PersonalLoadRange?) {
+            func bars(_ span: LoadHistorySpan) -> [LoadHistoryBuckets.Bar] {
+                LoadHistoryBuckets.bars(byDay: byDay, unknownDays: unknownDays, span: span, readingDay: readingDay)
+            }
+            week = bars(.week); fourWeeks = bars(.fourWeeks); twelveWeeks = bars(.twelveWeeks)
+            self.usual = usual.map { Range($0.usualLowerBound...$0.usualUpperBound) }
+        }
+    }
+
+    /// What "Ask coach" hands over (`TrainingCoachCards`), nil while the page has nothing to talk about.
+    public struct CoachCard: Encodable {
+        public var title: String, summary: String, questions: [String]
+        init(_ context: CoachCardContext) {
+            title = context.title; summary = context.summary; questions = context.suggestions
+        }
+    }
+
     /// The week's trained muscles against the researched span of weekly sets (`StrengthVolume`).
     public struct VolumeRange: Encodable { public var below: Int, inside: Int, above: Int, trained: Int }
     /// Sets on no side of any balance axis, with their muscle groups.
@@ -158,6 +179,10 @@ public enum CoreTrainingReports {
         public var thinlyRated: Bool
         public var volumeRange: VolumeRange, offAxis: OffAxis
         public var recentSessions: [LoggedSession], genericSessions: [GenericSession], unmappedExercises: [String]
+        public var loadBars: LoadBars
+        public var coach: CoachCard?
+        /// The one wish "Adjust routine" asks with the same figures.
+        public var routineQuestions: [String] = []
     }
 
     public struct EntryDraft: Encodable {
@@ -242,6 +267,8 @@ public enum CoreTrainingReports {
         public var loadReadsLow: Bool = false
         /// The fitness test row (`CoreFitness.testRow`).
         public var fitnessTest: CoreFitness.TestRow?
+        public var loadBars: LoadBars
+        public var coach: CoachCard?
     }
 
     /// Reads the same Strength inputs as `StrengthModel.load`, with one supplied clock per request.
@@ -309,6 +336,7 @@ public enum CoreTrainingReports {
         let elapsed = StrengthSession.daysBetween(selection.monday, and: today) + 1
         let volume = StrengthVolume.summary(setsByMuscle: week.week.setsByMuscle)
         let off = StrengthBalance.setsOffAxis(setsByMuscle: week.week.setsByMuscle)
+        let coach = strengthCoach(week: week, summaries: prepared.summaries, exercise: exercise, templates: history.templates)
         return Strength(selection: selection, lane: CoreTrainingLoad.Lane(week.lane),
             ratios: week.laneRatios.map { .init(day: $0.day, strength: $0.strength, cardio: $0.cardio) },
             sessions: week.week.sessionCount, workingSets: week.week.workingSetCount,
@@ -340,7 +368,44 @@ public enum CoreTrainingReports {
             genericSessions: StrengthDetails.genericSessions(fusion, workouts: history.workouts)
                 .sorted { $0.session.row.startTs > $1.session.row.startTs }
                 .map { GenericSession($0, templates: history.templates) },
-            unmappedExercises: prepared.unmapped)
+            unmappedExercises: prepared.unmapped,
+            loadBars: LoadBars(byDay: prepared.laneByDay, readingDay: selection.readingDay, usual: week.lane.relative.personalRange),
+            coach: coach.map(CoachCard.init),
+            routineQuestions: coach.map { TrainingCoachCards.routine(from: $0).suggestions } ?? [])
+    }
+
+    /// The Strength page's figures for "Ask coach", as `StrengthView.coachContext` hands them over on the iPhone.
+    private static func strengthCoach(week: StrengthPreparation.WeekBundle, summaries: [StrengthSessionSummary],
+                                      exercise: Exercise, templates: [String: HevyExerciseTemplate]) -> CoachCardContext? {
+        guard let latest = summaries.first else { return nil }
+        let groups = Set(week.week.setsByMuscle.keys).union(week.bands.keys)
+        let ordered: [HevyMuscleGroup] = groups.sorted { a, b in
+            let left = week.week.setsByMuscle[a] ?? 0, right = week.week.setsByMuscle[b] ?? 0
+            return left == right ? a.rawValue < b.rawValue : left > right
+        }
+        let muscles: [TrainingCoachCards.MuscleSets] = ordered.prefix(4).map { group in
+            TrainingCoachCards.MuscleSets(name: group.label, sets: week.week.setsByMuscle[group] ?? 0,
+                                          usual: week.bands[group].map(usualText))
+        }
+        var movement: TrainingCoachCards.Movement?
+        if let trend = exercise.trend, let id = exercise.selectedId {
+            movement = TrainingCoachCards.Movement(title: templates[id]?.title ?? id,
+                                                   perWeek: TrainingPreferences.displayWeight(trend.slopePerWeek),
+                                                   unit: TrainingPreferences.weightUnit.symbol,
+                                                   unclear: trend.directionIsUnclear)
+        }
+        let volume = week.week.volumeLoadKg, bodyweight = week.bodyweightKg
+        return TrainingCoachCards.strength(
+            sessions: week.week.sessionCount, workingSets: week.week.workingSetCount,
+            volume: volume > 0 ? TrainingPreferences.formattedWeight(volume) : nil, muscles: muscles,
+            loadPercent: week.lane.trend?.percentChange, movement: movement,
+            bodyweightVolume: bodyweight > 0 ? TrainingPreferences.formattedWeight(bodyweight) : nil,
+            lastMeanRpe: latest.meanRpe)
+    }
+
+    private static func usualText(_ band: ClosedRange<Double>) -> String {
+        let low = Int(band.lowerBound.rounded()), high = Int(band.upperBound.rounded())
+        return low == high ? String(localized: "usual \(low)") : String(localized: "usual \(low)–\(high)")
     }
 
     /// Reads the same Cardio inputs as `CardioModel.load`, including all sport families and the
@@ -415,6 +480,9 @@ public enum CoreTrainingReports {
         }
         let readsLow: Bool
         if case .comparison(_, _, let low) = readout { readsLow = low } else { readsLow = false }
+        let coach: CoachCard? = sessions.isEmpty ? nil : CoachCard(TrainingCoachCards.cardio(
+            sessions: week.week.sessionCount, minutes: week.week.minutes, distanceM: week.week.distanceM,
+            loadPercent: week.lane?.trend?.percentChange, sport: selected, paceTrend: progress?.pace))
         return Cardio(selection: selection, lane: week.lane.map(CoreTrainingLoad.Lane.init),
             ratios: week.laneRatios.map { .init(day: $0.day, strength: $0.strength, cardio: $0.cardio) },
             sessions: sessions.map { metric in
@@ -435,7 +503,10 @@ public enum CoreTrainingReports {
                 SportShare(sport: $0.sport, modality: $0.modality.rawValue, load: $0.load, share: $0.share)
             }, zones: week.zones.map(Zones.init), progress: sportProgress,
             loadReadout: readout?.kind, loadReadsLow: readsLow,
-            fitnessTest: CoreFitness.testRow(today: today))
+            fitnessTest: CoreFitness.testRow(today: today),
+            loadBars: LoadBars(byDay: laneSeries.byDay, unknownDays: laneSeries.unknownDays, readingDay: selection.readingDay,
+                               usual: week.lane?.relative.personalRange),
+            coach: coach)
     }
 
     public static func session(reader: StoreReader, id: String,

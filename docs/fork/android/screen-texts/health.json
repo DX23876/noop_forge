@@ -1,4 +1,4 @@
-{"open_at_most": 23, "texts": [
+{"open_at_most": 22, "texts": [
   {"text": "HRV reading not started", "file": "HRVSnapshotView.swift", "why": "open"},
   {"text": "Capturing. {} seconds remaining, {} beats collected.", "file": "HRVSnapshotView.swift", "why": "open"},
   {"text": "HRV {} milliseconds", "file": "HRVSnapshotView.swift", "why": "open"},
@@ -28,7 +28,7 @@
   {"text": "Optional. Stored only on this device.", "file": "SkinTempCardsView.swift", "why": "unshown: no iPhone page opens CycleAwarenessCard"},
   {"text": "Cycle phase: {}. About day {}.", "file": "SkinTempCardsView.swift", "why": "unshown: no iPhone page opens CycleAwarenessCard"},
   {"text": "Cycle phase: {}. About day {} to {}.", "file": "SkinTempCardsView.swift", "why": "unshown: no iPhone page opens CycleAwarenessCard"},
-  {"text": "Preparing cycle tracker…", "file": "SkinTempCardsView.swift", "why": "open"},
+  {"text": "Preparing cycle tracker…", "file": "SkinTempCardsView.swift", "why": "unshown: no iPhone page opens MenstrualCycleHomeCard"},
   {"text": "Period-start history", "file": "SkinTempCardsView.swift", "why": "open"},
   {"text": "Delete all period history", "file": "SkinTempCardsView.swift", "why": "open"},
   {"text": "Period started on", "file": "SkinTempCardsView.swift", "why": "open"},

@@ -88,7 +88,7 @@ struct TrainingPlanSheet: Encodable {
         return [sunday] + mondayFirst.dropLast()
     }
 
-    private static func name(of day: TrainingWeekday) -> String {
+    static func name(of day: TrainingWeekday) -> String {
         switch day {
         case .monday: return String(localized: "Monday")
         case .tuesday: return String(localized: "Tuesday")

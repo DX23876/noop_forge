@@ -456,6 +456,10 @@ extension CoreCall {
         case "training.addStarter": return ok(await CoreTraining.addStarter(store: store, index: int("index", -1)))
         case "training.setSchedule":
             return ok(await CoreTraining.setSchedule(store: store, days: args["days"] as? [String: [String]] ?? [:]))
+        case "training.setDay":
+            return ok(await CoreTraining.setDay(store: store, day: string("day"), routineIds: args["routineIds"] as? [String] ?? [],
+                                                isRest: args["isRest"] as? Bool ?? false))
+        case "training.resetDay": return ok(await CoreTraining.resetDay(store: store, day: string("day")))
         case "training.deleteRoutine": return ok(await CoreTraining.deleteRoutine(store: store, id: string("id")))
         case "training.saveSchedule": return ok(await CoreTraining.saveSchedule(store: store, json: string("schedule")))
         case "training.saveExercise": return ok(await CoreTraining.saveExercise(store: store, json: string("exercise")))
@@ -489,6 +493,9 @@ extension CoreCall {
         case "training.guidedAdjust":
             return CoreRead.json(await CoreWorkoutDetail.adjust(store: store, set: string("set"), field: string("field"),
                                                                 up: args["up"] as? Bool ?? true, prefs: .from(args)))
+        case "training.draftHeart":
+            let maxHR = (args["maxHR"] as? NSNumber)?.doubleValue ?? Double(StrainScorer.defaultMaxHR())
+            return CoreRead.json(await CoreTraining.draftHeart(reader: reader, maxHR: maxHR))
         case "training.draftFigures":
             return CoreRead.json(await CoreTraining.draftFigures(store: store))
         case "training.strapStep":
