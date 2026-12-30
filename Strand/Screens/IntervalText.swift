@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 import StrandAnalytics
 import WhoopStore
 
@@ -69,6 +70,10 @@ enum IntervalText {
     // MARK: Laps
 
     static var lapsTitle: String { String(localized: "Intervals") }
+    /// Over a list of laps: what a plan ran are its intervals, what was counted or marked are laps.
+    static func lapsTitle(_ laps: [StoredWorkoutLap]) -> String {
+        !laps.isEmpty && laps.allSatisfy { $0.kind == IntervalLibrary.trackLap } ? String(localized: "Laps") : lapsTitle
+    }
     static func lapTitle(_ kind: String) -> String {
         // The laps of track mode stand in the same record (`IntervalLibrary.trackLap`).
         if kind == "lap" { return String(localized: "Lap") }

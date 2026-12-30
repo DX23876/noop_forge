@@ -150,6 +150,27 @@ public enum IntervalLibrary {
     /// What a lap on a running track is called in the record both phones read, beside the phases of a guided workout.
     public static let trackLap = "lap"
 
+    /// The sections between the laps marked by hand, each mark being the active seconds and the metres so far, and the stretch after the last
+    /// one (`WorkoutRecordingTimeline.manualSections`). Nothing without a mark.
+    public static func markedLaps(_ marks: [(seconds: Double, meters: Double)], seconds: Double, meters: Double) -> [StoredWorkoutLap] {
+        var laps: [StoredWorkoutLap] = [], from = (seconds: 0.0, meters: 0.0)
+        for mark in marks where mark.seconds.isFinite && mark.meters.isFinite && mark.seconds > from.seconds {
+            laps.append(StoredWorkoutLap(index: laps.count, kind: trackLap, seconds: mark.seconds - from.seconds,
+                                         meters: max(0, mark.meters - from.meters), skipped: false, targetZone: nil))
+            from = mark
+        }
+        guard !laps.isEmpty, seconds - from.seconds >= 1 else { return laps }
+        return laps + [StoredWorkoutLap(index: laps.count, kind: trackLap, seconds: seconds - from.seconds,
+                                        meters: max(0, meters - from.meters), skipped: false, targetZone: nil)]
+    }
+
+    /// Stores the laps marked by hand. Phases of a guided workout that are there already stay.
+    @discardableResult
+    public static func recordMarkedLaps(_ laps: [StoredWorkoutLap], key: WorkoutKey, store: WhoopStore) async -> Bool {
+        guard !laps.isEmpty, let there = try? await store.workoutLaps(key: key), there.allSatisfy({ $0.kind == trackLap }) else { return false }
+        return (try? await store.replaceWorkoutLaps(laps, key: key)) != nil
+    }
+
     /// The laps of track mode, each as long as its lane. A guided workout has its phases there already and keeps them.
     @discardableResult
     public static func recordTrackLaps(_ laps: [TrackLaps.Lap], key: WorkoutKey, store: WhoopStore) async -> Bool {

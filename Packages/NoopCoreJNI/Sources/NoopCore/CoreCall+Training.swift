@@ -326,7 +326,8 @@ extension CoreCall {
                 p.count >= 2 ? (seconds: p[0].doubleValue, bpm: p[1].intValue) : nil
             }
             return CoreRead.json(CoreWorkoutSplits.splits(fixes: fixes, heartRate: hr, sport: string("sport"),
-                                                          imperial: args["imperial"] as? Bool ?? false))
+                                                          imperial: args["imperial"] as? Bool ?? false,
+                                                          isLive: args["live"] as? Bool ?? false))
         case "workout.personalBest":
             func route(_ raw: Any?) -> [(ms: Double, lat: Double, lon: Double)] {
                 (raw as? [[NSNumber]] ?? []).compactMap { p in
@@ -353,7 +354,7 @@ extension CoreCall {
                 heartRate: (args["heartRate"] as? NSNumber)?.intValue, extend: args["extend"] as? Bool ?? false))
         case "intervals.list", "intervals.save", "intervals.delete", "intervals.phases", "intervals.laps",
              "intervals.saveLaps", "intervals.blank", "intervals.words", "intervals.describe",
-             "intervals.offered", "intervals.moveLaps", "intervals.deleteLaps":
+             "intervals.offered", "intervals.moveLaps", "intervals.deleteLaps", "intervals.marked":
             return await CoreIntervals.run(op, args, store: store) ?? #"{"error":"unknown"}"#
         case "training.sessionDetail":
             let maxHR = (args["maxHR"] as? NSNumber)?.doubleValue ?? Double(StrainScorer.defaultMaxHR())

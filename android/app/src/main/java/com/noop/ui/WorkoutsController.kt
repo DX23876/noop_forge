@@ -506,7 +506,8 @@ internal class WorkoutsController(
         interrupted = null
         val found = kotlinx.coroutines.runBlocking { reading.await() } ?: return
         if (_activeWorkout.value != null) return
-        val restored = found.runningAgain(runCatching { activeWorkoutStore.targetZone() }.getOrNull(), trail) ?: return
+        val restored = found.runningAgain(runCatching { activeWorkoutStore.targetZone() }.getOrNull(), trail)
+            ?.copy(marks = runCatching { activeWorkoutStore.marks() }.getOrNull()) ?: return
         _activeWorkout.value = restored
         com.noop.ble.TrainingSensorHub.restoreRecording(restored.startMs / 1000, paused = restored.pausedAtMs != null)
         if (restored.gpsEnabled) {
@@ -516,6 +517,16 @@ internal class WorkoutsController(
             _asksAboutInterrupted.value = true
         }
         startWorkoutVoice()
+    }
+
+    /** "Mark lap" (iOS `markWorkoutLap`): a mark is the active time and the metres so far. Not while paused, nor in a workout that follows a plan. */
+    fun markWorkoutLap() {
+        val w = _activeWorkout.value ?: return
+        if (w.pausedAtMs != null || w.guidance != null) return
+        val seconds = (System.currentTimeMillis() - w.startMs - w.pausedDurationMs) / 1000.0
+        val marks = org.json.JSONArray(w.marks ?: "[]").put(org.json.JSONArray(listOf(seconds, w.distanceM))).toString()
+        _activeWorkout.update { it?.copy(marks = marks) }
+        runCatching { activeWorkoutStore.saveMarks(marks) }
     }
 
     fun toggleWorkoutPause() = setWorkoutPaused(_activeWorkout.value?.pausedAtMs == null, automatically = false)
@@ -655,7 +666,7 @@ internal class WorkoutsController(
                 routePolyline = if (track.size >= 2) RouteMath.encode(track) else null,
             ),
             samples = samples, points = routePoints, guidance = w.guidance,
-            track = if (w.guidance == null) LiveExtras.track(appContext, w.startMs / 1000) else null,
+            track = if (w.guidance == null) LiveExtras.track(appContext, w.startMs / 1000) else null, marks = w.marks,
         )
         // On disk before the running one is let go, and gone again only once the database holds it: a save that fails or a
         // phone that kills the app in between loses nothing (iOS `PendingWorkoutCompletionStore`). When it cannot be
@@ -739,6 +750,8 @@ internal class WorkoutsController(
         if (finished.guidance != null) withContext(Dispatchers.Default) {
             IntervalCore.saveLaps(finished.guidance, row, row.durationS ?: 0.0, row.distanceM ?: 0.0)
         }
+        // Laps marked by hand, unless the running track counted them.
+        if (finished.track == null) finished.marks?.let { marks -> withContext(Dispatchers.Default) { IntervalCore.saveMarked(marks, row) } }
         // On a running track the laps counted there, never beside the phases of a plan.
         finished.track?.let { track ->
             runCatching { LiveExtras.saveLaps(appContext, track, com.noop.core.CoreWorkoutKey(row.deviceId, row.startTs, row.sport), finished.points, row.endTs.toDouble()) }

@@ -79,6 +79,14 @@ object IntervalCore {
             .put("startTs", row.startTs).put("sport", row.sport).put("seconds", seconds).put("meters", meters))
     }
 
+    /** The laps marked by hand (`[[active seconds, metres], ...]`) as rows, while the workout runs. */
+    fun marked(marks: String, seconds: Double, meters: Double, imperial: Boolean): JSONObject? =
+        call("intervals.marked", JSONObject().put("marks", org.json.JSONArray(marks)).put("seconds", seconds).put("meters", meters).put("imperial", imperial))
+
+    fun saveMarked(marks: String, row: com.noop.data.WorkoutRow) {
+        call("intervals.marked", key(row).put("marks", org.json.JSONArray(marks)).put("seconds", row.durationS ?: 0.0).put("meters", row.distanceM ?: 0.0))
+    }
+
     private fun key(row: com.noop.data.WorkoutRow) =
         JSONObject().put("deviceId", row.deviceId).put("startTs", row.startTs).put("sport", row.sport)
 

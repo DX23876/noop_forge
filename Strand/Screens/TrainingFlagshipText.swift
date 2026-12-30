@@ -812,6 +812,7 @@ enum GuidedWorkoutText {
     static var splitsTitle: String { String(localized: "Distance splits") }
     static var measurementGap: String { String(localized: "Measurement gap") }
     static var lastSection: String { String(localized: "Last section") }
+    static var currentSection: String { String(localized: "Current section") }
     static func bpm(_ value: Int) -> String { String(localized: "\(value) bpm") }
 
     /// The pace coach's words.

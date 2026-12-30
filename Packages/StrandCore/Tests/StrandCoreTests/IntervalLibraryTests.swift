@@ -136,6 +136,22 @@ final class IntervalLibraryTests: XCTestCase {
         XCTAssertEqual(kept.map(\.kind), ["work"])
     }
 
+    func testLapsMarkedByHandAreTheStretchesBetweenTheMarks() async throws {
+        let laps = IntervalLibrary.markedLaps([(60, 200), (60, 200), (150, 500)], seconds: 200, meters: 640)
+        XCTAssertEqual(laps.map(\.seconds), [60, 90, 50], "a second tap at the same moment is no lap; the rest counts too")
+        XCTAssertEqual(laps.map(\.meters), [200, 300, 140])
+        XCTAssertEqual(laps.map(\.index), [0, 1, 2])
+        XCTAssertTrue(IntervalLibrary.markedLaps([], seconds: 200, meters: 640).isEmpty)
+        let store = try await store(), key = WorkoutKey(deviceId: "phone", startTs: 9_000, sport: "Running")
+        let saved = await IntervalLibrary.recordMarkedLaps(laps, key: key, store: store)
+        XCTAssertTrue(saved)
+        let kept = try await store.workoutLaps(key: key)
+        XCTAssertEqual(kept, laps)
+        try await store.replaceWorkoutLaps([StoredWorkoutLap(index: 0, kind: "work", seconds: 60, meters: 300, skipped: false, targetZone: nil)], key: key)
+        let refused = await IntervalLibrary.recordMarkedLaps(laps, key: key, store: store)
+        XCTAssertFalse(refused, "the phases of a plan stay")
+    }
+
     func testAStudioSessionBecomesPhases() {
         let session = StudioSession(family: .running, effort: .hard, title: "Hill repeats", weekday: .monday, minutes: 40,
                                     content: .endurance(StudioEndurance(steps: [

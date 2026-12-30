@@ -109,8 +109,19 @@ enum CoreIntervals {
                                  sport: args["sport"] as? String ?? "")
             let laps = (try? await store.workoutLaps(key: key)) ?? []
             let imperial = args["imperial"] as? Bool ?? false
-            return CoreStudio.object(["title": IntervalText.lapsTitle,
+            return CoreStudio.object(["title": IntervalText.lapsTitle(laps),
                                           "laps": laps.map { lapJSON($0, imperial: imperial) }])
+        case "intervals.marked":
+            // Laps marked by hand: read while the workout runs, and stored under its key once it is over.
+            func n(_ v: Any?) -> Double { (v as? NSNumber)?.doubleValue ?? 0 }
+            let marks = (args["marks"] as? [[Any]] ?? []).filter { $0.count >= 2 }.map { (seconds: n($0[0]), meters: n($0[1])) }
+            let laps = IntervalLibrary.markedLaps(marks, seconds: n(args["seconds"]), meters: n(args["meters"]))
+            if let device = args["deviceId"] as? String {
+                let key = WorkoutKey(deviceId: device, startTs: (args["startTs"] as? NSNumber)?.intValue ?? 0, sport: args["sport"] as? String ?? "")
+                await IntervalLibrary.recordMarkedLaps(laps, key: key, store: store)
+            }
+            let imperial = args["imperial"] as? Bool ?? false
+            return CoreStudio.object(["title": IntervalText.lapsTitle(laps), "laps": laps.map { lapJSON($0, imperial: imperial) }])
         default:
             return nil
         }
@@ -151,7 +162,7 @@ enum CoreIntervals {
     static func lapJSON(_ l: StoredWorkoutLap, imperial: Bool) -> [String: Any] {
         var out: [String: Any] = ["index": l.index, "kind": l.kind, "seconds": l.seconds, "meters": l.meters,
                                   "skipped": l.skipped,
-                                  "title": IntervalText.lapTitle(l.kind), "line": IntervalText.lapLine(l, imperial: imperial)]
+                                  "title": IntervalText.lapTitle(l.kind) + (l.kind == IntervalLibrary.trackLap ? " \(l.index + 1)" : ""), "line": IntervalText.lapLine(l, imperial: imperial)]
         out["targetZone"] = l.targetZone
         return out
     }

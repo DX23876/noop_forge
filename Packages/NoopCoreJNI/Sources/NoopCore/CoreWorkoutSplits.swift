@@ -18,35 +18,43 @@ enum CoreWorkoutSplits {
     struct Elevation: Encodable {
         var climbed: String, descended: String, steepest: String?, steepestGrade: Double?, flat: String?
         var low: String, high: String, distance: String, points: [[Double]], said: [String]
+        /// The grade at the newest point, for the running workout (iOS `LiveWorkoutElevationPage`).
+        var currentGrade: String? = nil, currentSlope: Double? = nil
     }
-    struct Output: Encodable { var title: String, rows: [Row], elevation: Elevation? = nil }
+    struct Output: Encodable {
+        var title: String, rows: [Row], elevation: Elevation? = nil
+        /// Of a running workout: its pace or speed over the last 30 seconds, as the iPhone's route rows show it.
+        var recent: String? = nil
+    }
 
     /// `heartRate` (seconds, bpm). `sport` decides between pace and speed.
     static func splits(fixes: [WorkoutRecordingTimeline.RouteFix], heartRate: [(seconds: Double, bpm: Int)],
-                       sport: String = "", imperial: Bool) -> Output {
+                       sport: String = "", imperial: Bool, isLive: Bool = false) -> Output {
         let length = imperial ? 1609.344 : 1000
         let units: UnitSystem = imperial ? .imperial : .metric
         let name = WorkoutCatalog.sport(named: sport)?.name ?? sport
         let gait = RouteElevationSeries.gait(forSport: name)
         let built = WorkoutRecordingTimeline.fromRoute(fixes: fixes, heartRate: heartRate, splitLengthM: length)
         let series = RouteElevationSeries.make(samples: built.heights)
+        func motionText(_ speed: Double) -> String? {
+            WorkoutCatalog.usesSpeedReadout(for: name)
+                ? UnitFormatter.speedFromKilometersPerHour(speed * 3.6, system: units)
+                : RunTimesText.time(length / speed) + (imperial ? " /mi" : " /km")
+        }
         let rows = built.timeline.sections(at: built.activeSeconds).map { s -> Row in
             let distance = (s.distanceM ?? 0) / length
             let d = distance.formatted(.number.precision(.fractionLength(0...2))) + (imperial ? " mi" : " km")
-            let motion = s.speedMps.flatMap { speed -> String? in
-                WorkoutCatalog.usesSpeedReadout(for: name)
-                    ? UnitFormatter.speedFromKilometersPerHour(speed * 3.6, system: units)
-                    : RunTimesText.time(length / speed) + (imperial ? " /mi" : " /km")
-            }
+            let motion = s.speedMps.flatMap(motionText)
             let flat = gait.flatMap { series?.gradeAdjustedPace(gait: $0, from: s.startSeconds, to: s.endSeconds) }
             return Row(index: s.index, distance: d, time: RunTimesText.time(s.duration),
                        pace: s.interrupted ? nil : motion, bpm: built.timeline.averageBpm(in: s).map(GuidedWorkoutText.bpm),
-                       note: s.interrupted ? GuidedWorkoutText.measurementGap : (s.partial ? GuidedWorkoutText.lastSection : nil),
+                       note: s.interrupted ? GuidedWorkoutText.measurementGap : (s.partial ? (isLive ? GuidedWorkoutText.currentSection : GuidedWorkoutText.lastSection) : nil),
                        flat: s.interrupted ? nil : flat.map { UnitFormatter.paceFromSecPerKm($0, system: units) },
                        climb: s.ascentM.map { "↑ " + UnitFormatter.elevationFromMeters($0, system: units) })
         }
         return Output(title: GuidedWorkoutText.splitsTitle, rows: rows,
-                      elevation: series.flatMap { elevation($0, timeline: built.timeline, gait: gait, units: units) })
+                      elevation: series.flatMap { elevation($0, timeline: built.timeline, gait: gait, units: units) },
+                      recent: isLive ? built.timeline.currentSpeedMps(at: built.activeSeconds, lastFixAge: 0).flatMap(motionText) : nil)
     }
 
     private static func elevation(_ series: RouteElevationSeries, timeline: WorkoutRecordingTimeline,
@@ -65,7 +73,9 @@ enum CoreWorkoutSplits {
                          said: samples.map {
                              [UnitFormatter.distanceFromMeters($0.distanceM, system: units), height($0.heightM),
                               UnitFormatter.gradePercent($0.grade)].joined(separator: " · ")
-                         })
+                         },
+                         currentGrade: series.currentGrade.map(UnitFormatter.gradePercent),
+                         currentSlope: series.currentGrade)
     }
 
     /// `workout.personalBest`: a recorded route against the earlier routes of the same sport, as iOS compares a

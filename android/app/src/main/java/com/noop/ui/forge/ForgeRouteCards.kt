@@ -1,5 +1,27 @@
 package com.noop.ui.forge
 
+import com.noop.location.GpsSession
+import androidx.core.content.ContextCompat
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.LocationOff
+import androidx.compose.material.icons.Icons
+import android.provider.Settings
+import android.net.Uri
+import android.location.LocationManager
+import android.content.Intent
+import android.Manifest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import com.noop.ui.UnitFormatter
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
+import android.content.pm.PackageManager
 import com.noop.ui.Palette
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -99,6 +121,94 @@ internal fun RouteElevationCard(e: CoreTrainingSession.Elevation) {
                                e.flat?.let { StudioText.t("On the flat: the pace this effort equals on level ground (Minetti 2002).") })
                      .joinToString(" "),
                  style = Forge.type.footnote, color = Forge.colors.textTertiary)
+        }
+    }
+}
+
+/**
+ * What the route of the running workout says, read again every few seconds: the state of the GPS, the pace now, the height and the
+ * kilometres so far (iOS `LiveWorkoutRouteCard`, `LiveWorkoutElevationPage`, `LiveWorkoutSectionsPage`).
+ */
+@Composable
+internal fun LiveRouteCards(sport: String, isPaused: Boolean) {
+    val c = LocalContext.current
+    val imperial = UnitPrefs.distanceSystem(c) == UnitSystem.IMPERIAL
+    var height by remember { mutableStateOf<Double?>(null) }
+    val read by produceState<CoreTrainingSession.Splits?>(null, sport, imperial) {
+        while (true) {
+            value = withContext(Dispatchers.Default) {
+                CoreTrainingSession.splits(GpsSession.state.value.points, emptyList(), sport, imperial, live = true)
+            } ?: value
+            height = GpsSession.seaLevelHeightM()
+            delay(5_000)
+        }
+    }
+    GpsStatusLine(isPaused)
+    read?.recent?.let { now ->
+        ForgeCard(Modifier.fillMaxWidth()) { FigureGrid(listOf(WorkoutFigure(StudioText.t("Current · last 30 seconds"), now)), columns = 1) }
+    }
+    LiveElevationCard(read?.elevation, height, imperial)
+    read?.let { RouteSplitsCard(it) }
+}
+
+/** One line on the GPS, there while paused and when the permission or the signal is missing, so a start with GPS never fails in silence. */
+@Composable
+private fun GpsStatusLine(isPaused: Boolean) {
+    val c = LocalContext.current
+    val s by GpsSession.state.collectAsState()
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { delay(1_000); now = System.currentTimeMillis() } }
+    val isAllowed = remember(now / 5_000) { ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED }
+    val isOn = remember(now / 5_000) { c.getSystemService(LocationManager::class.java)?.isProviderEnabled(LocationManager.GPS_PROVIDER) == true }
+    val last = GpsSession.motion
+    val kept = if (s.points.size > 1) "Only the captured route will be saved." else "The workout will be saved without a route."
+    val isResting = isAllowed && isOn && (isPaused || s.paused)
+    val (title, detail) = when {
+        !isAllowed -> "Location access is off" to kept
+        !isOn -> "GPS unavailable" to kept
+        isResting -> "Route paused" to "No new route points are recorded while paused."
+        s.points.isEmpty() -> "Finding GPS" to "Workout time is already recording."
+        last?.stationary != true && (last == null || now - last.tMs > 10_000) -> "GPS interrupted" to "Waiting for location updates to resume."
+        else -> "Route recording" to "Distance and pace update as you move."
+    }
+    val isFine = title == "Route recording" || title == "Finding GPS"
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(if (isFine) Icons.Rounded.LocationOn else if (isResting) Icons.Rounded.Pause else Icons.Rounded.LocationOff, contentDescription = null,
+             tint = if (isFine) Forge.colors.textSecondary else Palette.statusWarningForeground)
+        Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+            Text(StudioText.t(title), style = Forge.type.footnote, color = Forge.colors.text)
+            Text(StudioText.t(detail), style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        }
+        if (!isAllowed) TextButton(onClick = {
+            runCatching { c.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", c.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }) { Text(StudioText.t("Open Settings")) }
+    }
+}
+
+/** The height so far; a phone without a barometer says so instead of guessing it from GPS. */
+@Composable
+private fun LiveElevationCard(e: CoreTrainingSession.Elevation?, height: Double?, imperial: Boolean) {
+    val c = LocalContext.current
+    val hasBarometer = remember { c.packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_BAROMETER) }
+    val colour = gradeColours()
+    val none = if (imperial) "— ft" else "— m"
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (!hasBarometer) {
+                CardTitle(StudioText.t("No barometer"))
+                Text(StudioText.t("This device has no barometer, so Forge shows no elevation rather than guessing it from GPS."),
+                     style = Forge.type.footnote, color = Forge.colors.textSecondary)
+            } else {
+                CardTitle(StudioText.t("Elevation"))
+                FigureGrid(listOf(
+                    WorkoutFigure(StudioText.t("Elevation gain"), e?.climbed ?: none),
+                    WorkoutFigure(StudioText.t("Elevation loss"), e?.descended ?: none),
+                    WorkoutFigure(StudioText.t("Current elevation"),
+                                  height?.let { UnitFormatter.elevationFromMeters(it, if (imperial) UnitSystem.IMPERIAL else UnitSystem.METRIC) } ?: none),
+                    WorkoutFigure(StudioText.t("Grade · last 50 m"), e?.currentGrade ?: "— %", tint = e?.currentSlope?.takeIf { it >= 0.03 }?.let(colour)),
+                ), columns = 2)
+                e?.let { ElevationProfile(it, colour) }
+            }
         }
     }
 }

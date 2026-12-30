@@ -1584,6 +1584,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val guide: GuideView? = null,
         /** The last moment known of a workout the phone had ended with the app; null once the wearer continued it. */
         val interruptedAtMs: Long? = null,
+        /** Laps marked by hand, `[[active seconds, metres], ...]`; null without one. */
+        val marks: String? = null,
     )
 
     /** What the live screen shows of the guided plan, all from the core. */
@@ -1624,6 +1626,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun skipWorkoutPhase() = workoutsController.skipWorkoutPhase()
     fun extendWorkoutPhase() = workoutsController.extendWorkoutPhase()
     fun toggleWorkoutPause() = workoutsController.toggleWorkoutPause()
+    fun markWorkoutLap() = workoutsController.markWorkoutLap()
     /** True once after a launch that found a workout with a way still running: continue it, or save what is there. */
     val asksAboutInterrupted: StateFlow<Boolean> get() = workoutsController.asksAboutInterrupted
     fun interruptedWorkoutAsked() = workoutsController.interruptedWorkoutAsked()

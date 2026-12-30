@@ -25,7 +25,7 @@ import java.util.concurrent.Executors
  * SharedPreferences on every sample; a snapshot still under that key is moved into the journal on the first
  * load and the key removed once the core says the journal holds it.
  *
- * The target zone stays in SharedPreferences, beside the journal.
+ * The target zone and the laps marked by hand stay in SharedPreferences, beside the journal.
  */
 class ActiveWorkoutStore(private val prefs: SharedPreferences, private val journal: ActiveWorkoutJournal? = null) {
 
@@ -67,10 +67,15 @@ class ActiveWorkoutStore(private val prefs: SharedPreferences, private val journ
 
     fun targetZone(): Int? = prefs.getInt(KEY_TARGET_ZONE, 0).takeIf { it in 1..5 }
 
+    /** The laps marked by hand so far, `[[active seconds, metres], ...]`; null without one. */
+    fun saveMarks(marks: String?) { prefs.edit().apply { if (marks != null) putString(KEY_MARKS, marks) else remove(KEY_MARKS) }.apply() }
+
+    fun marks(): String? = prefs.getString(KEY_MARKS, null)
+
     /** Clear the snapshot — called the instant a session ends (saved or discarded). */
     fun clear() {
         journal?.clear()
-        prefs.edit().remove(KEY_SNAPSHOT).remove(KEY_TARGET_ZONE).apply()
+        prefs.edit().remove(KEY_SNAPSHOT).remove(KEY_TARGET_ZONE).remove(KEY_MARKS).apply()
     }
 
     companion object {
@@ -78,6 +83,7 @@ class ActiveWorkoutStore(private val prefs: SharedPreferences, private val journ
         /** Where older builds kept the whole snapshot; only read to move it into the journal, then removed. */
         internal const val KEY_SNAPSHOT = "activeWorkout.snapshot"
         private const val KEY_TARGET_ZONE = "activeWorkout.targetZone"
+        private const val KEY_MARKS = "activeWorkout.marks"
 
         fun from(context: Context): ActiveWorkoutStore =
             ActiveWorkoutStore(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE),

@@ -144,6 +144,9 @@ object GpsSession {
         )
     }
 
+    /** The height above the sea at the newest point; null while the phone does not know how its barometer's scale lies to it. */
+    fun seaLevelHeightM(): Double? = seaLevelM?.let { shift -> _state.value.points.lastOrNull()?.altitudeM?.plus(shift) }
+
     /** End the route and clear it. Returns the final accumulated track for the saved WorkoutRow. */
     fun stop(): List<LatLng> = stopWithPoints().first
 

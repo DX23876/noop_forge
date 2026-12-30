@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material3.Icon
 
 import androidx.compose.material.icons.rounded.Timer
@@ -173,6 +174,8 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                     )
                 }
             }
+            if (w.autoPaused && w.pausedAtMs != null) Text(com.noop.core.StudioText.t("Automatically paused · move to resume"),
+                style = NoopType.footnote, color = Palette.textSecondary)
             // The fitness test inside this workout (Q78), as iOS's `FitnessTestBanner`: what is left, then the result.
             val test by vm.fitnessTest.collectAsStateWithLifecycle()
             test?.takeIf { it.startMs == w.startMs && it.line.isNotEmpty() }?.let { t ->
@@ -287,11 +290,16 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                 }
             }
 
+            if (w.gpsEnabled) com.noop.ui.forge.LiveRouteCards(w.sport.name, isPaused = w.pausedAtMs != null)
+
             // Additive sensor readout — only renders when a connected standard fitness sensor is feeding.
             SensorRow(sensor)
 
             // Laps on a running track and the route that is followed, once chosen (the iPhone's pages Laps and Metrics).
             LiveTrackSection(isPaused = w.pausedAtMs != null, hasPositions = w.gpsEnabled)
+            // On a track the lap button above counts, and a plan has its phases; two buttons for one thing would leave the laps apart.
+            if (w.guidance == null && LiveExtras.shown.collectAsStateWithLifecycle().value.track == null)
+                LiveMarkedLaps(w, elapsedS, isImperial = unitSystem == UnitSystem.IMPERIAL) { vm.markWorkoutLap() }
             LiveFollowCard()
 
             // #845: a fixed gap before End instead of a weighted Spacer. A weight needs a bounded height to
@@ -543,3 +551,20 @@ private fun zoneName(zone: Int): String = androidx.compose.ui.res.stringResource
     4 -> R.string.lw_zn_threshold
     else -> R.string.lw_zn_max
 })
+
+/** "Mark lap" and the stretches between the marks (iOS `LiveWorkoutSectionsPage`). */
+@Composable
+private fun LiveMarkedLaps(w: AppViewModel.ActiveWorkout, elapsedS: Long, isImperial: Boolean, onMark: () -> Unit) {
+    val laps by androidx.compose.runtime.produceState<org.json.JSONObject?>(null, w.marks, elapsedS, isImperial) {
+        val marks = w.marks
+        value = if (marks == null) null else withContext(Dispatchers.Default) { IntervalCore.marked(marks, elapsedS.toDouble(), w.distanceM, isImperial) }
+    }
+    laps?.let { com.noop.ui.forge.LapsCard(it) }
+    Button(onClick = onMark, enabled = w.pausedAtMs == null, modifier = Modifier.fillMaxWidth(),
+           contentPadding = PaddingValues(vertical = 14.dp),
+           colors = ButtonDefaults.buttonColors(containerColor = Palette.surfaceInset, contentColor = Palette.textPrimary)) {
+        Icon(Icons.Rounded.Flag, contentDescription = null, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(com.noop.core.StudioText.t("Mark lap"), style = NoopType.headline)
+    }
+}

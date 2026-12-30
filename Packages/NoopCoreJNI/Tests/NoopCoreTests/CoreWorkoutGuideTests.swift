@@ -73,10 +73,20 @@ extension CoreWorkoutGuideTests {
         XCTAssertNil(out.rows[0].climb)
     }
 
+    func testARunningWorkoutReadsItsPaceNowAndNamesTheSectionItIsIn() {
+        let fixes = route(600, metresPerSecond: 3) { _ in 200 }
+        let live = CoreWorkoutSplits.splits(fixes: fixes, heartRate: [], sport: "Running", imperial: false, isLive: true)
+        XCTAssertEqual(live.recent, live.rows[0].pace, "an even run is as fast now as in its first kilometre")
+        XCTAssertEqual(live.rows.last?.note, GuidedWorkoutText.currentSection)
+        XCTAssertNil(CoreWorkoutSplits.splits(fixes: fixes, heartRate: [], sport: "Running", imperial: false).recent)
+    }
+
     func testAHillyRunSaysItsClimbAndItsPaceOnTheFlat() throws {
         let out = CoreWorkoutSplits.splits(fixes: route(600, metresPerSecond: 3) { 200 + Double($0) * 0.15 },
                                            heartRate: [], sport: "Running", imperial: false)
         let e = try XCTUnwrap(out.elevation)
+        XCTAssertEqual(e.currentGrade, "5 %", "a running workout reads the grade at its newest point")
+        XCTAssertNotNil(e.currentSlope)
         XCTAssertEqual(e.steepest, "5 %")
         XCTAssertEqual(e.low, "0 m")
         XCTAssertEqual(e.high, "90 m")

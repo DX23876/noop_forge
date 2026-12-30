@@ -81,8 +81,11 @@ object CoreTrainingSession {
     data class ProfilePoint(val share: Float, val heightM: Double, val grade: Double, val said: String)
     data class Elevation(val climbed: String, val descended: String, val steepest: String?, val steepestGrade: Double,
                          val flat: String?, val low: String, val high: String, val distance: String,
-                         val points: List<ProfilePoint>)
-    data class Splits(val title: String, val rows: List<SplitRow>, val elevation: Elevation? = null)
+                         val points: List<ProfilePoint>,
+                         /** The grade at the newest point, for the running workout. */
+                         val currentGrade: String? = null, val currentSlope: Double = 0.0)
+    /** [recent] is the pace or speed over the last 30 seconds of a running workout. */
+    data class Splits(val title: String, val rows: List<SplitRow>, val elevation: Elevation? = null, val recent: String? = null)
 
     /** The best split note of a finished recording (`workout.personalBest`): kind, id and figures, null when none. */
     data class PersonalBest(val kind: String, val id: String, val numbers: Map<String, Double>)
@@ -104,12 +107,13 @@ object CoreTrainingSession {
      * Distance splits and the height profile of a stored GPS workout, from the core (`workout.splits`), as iOS's
      * recorded sections and elevation card. [sport] decides between pace and speed. Null when the route has neither.
      */
-    fun splits(points: List<com.noop.location.RoutePoint>, heartRate: List<HeartPoint>, sport: String, imperial: Boolean): Splits? {
+    fun splits(points: List<com.noop.location.RoutePoint>, heartRate: List<HeartPoint>, sport: String, imperial: Boolean,
+               live: Boolean = false): Splits? {
         if (points.size < 2) return null
         val args = JSONObject()
             .put("points", JSONArray(points.map { JSONArray(listOf(it.tMs.toDouble(), it.lat, it.lon, it.altitudeM ?: JSONObject.NULL)) }))
             .put("heartRate", JSONArray(heartRate.map { JSONArray(listOf(it.ts.toDouble(), it.bpm.toInt())) }))
-            .put("sport", sport).put("imperial", imperial)
+            .put("sport", sport).put("imperial", imperial).put("live", live)
         return SwiftCore.call("workout.splits", args.toString())?.let(::parseSplits)
     }
 
@@ -126,9 +130,10 @@ object CoreTrainingSession {
                       e.optText("flat"), e.getString("low"), e.getString("high"), e.getString("distance"),
                       (0 until points.length()).map { i ->
                           points.getJSONArray(i).let { ProfilePoint(it.getDouble(0).toFloat(), it.getDouble(1), it.getDouble(2), said.getString(i)) }
-                      })
+                      },
+                      e.optText("currentGrade"), e.optDouble("currentSlope", 0.0))
         }
-        if (rows.isEmpty() && elevation == null) null else Splits(o.optString("title"), rows, elevation)
+        if (rows.isEmpty() && elevation == null) null else Splits(o.optString("title"), rows, elevation, o.optText("recent"))
     }.getOrNull()
 
     private fun JSONObject.optText(key: String): String? = optString(key).takeIf { has(key) && !isNull(key) }

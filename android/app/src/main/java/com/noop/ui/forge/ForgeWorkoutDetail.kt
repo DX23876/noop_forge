@@ -304,7 +304,7 @@ private fun RouteCard(row: WorkoutRow, points: Int, seconds: Double, units: Unit
 
 /** The phases of a guided workout, one line each, from the core. */
 @Composable
-private fun LapsCard(laps: org.json.JSONObject) {
+internal fun LapsCard(laps: org.json.JSONObject) {
     val list = laps.optJSONArray("laps")?.takeIf { it.length() > 0 } ?: return
     ForgeCard(Modifier.fillMaxWidth()) {
         CardTitle(laps.optString("title"))
