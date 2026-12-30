@@ -57,26 +57,37 @@ struct ForgePageSection {
     let symbol: String
 
     static func of(_ page: ArrangeablePage, _ id: String) -> ForgePageSection {
-        switch (page, id) {
-        case (.sleep, "week"): return .init(title: String(localized: "Your week"), symbol: "calendar.day.timeline.left")
-        case (.sleep, "stages"): return .init(title: String(localized: "Stages"), symbol: "chart.bar.doc.horizontal")
-        case (.sleep, "night"): return .init(title: String(localized: "Last night"), symbol: "moon.stars")
-        case (.sleep, "details"): return .init(title: String(localized: "What shaped the night"), symbol: "chart.bar.xaxis")
-        case (.sleep, "tonight"): return .init(title: String(localized: "Tonight"), symbol: "bed.double")
-        case (.sleep, "history"): return .init(title: String(localized: "History"), symbol: "calendar")
-        case (.training, "advice"): return .init(title: String(localized: "Today's advice"), symbol: "lightbulb")
-        case (.training, "plans"): return .init(title: String(localized: "Your plans"), symbol: "calendar")
-        case (.training, "library"): return .init(title: String(localized: "Plans and routines"), symbol: "list.bullet")
-        case (.training, "muscles"): return .init(title: String(localized: "Muscles"),
-                                                  symbol: "figure.strengthtraining.traditional")
-        case (.training, "body"): return .init(title: String(localized: "Your body"), symbol: "cross.case")
-        case (.training, "week"): return .init(title: String(localized: "Your week"), symbol: "calendar.day.timeline.left")
-        case (.health, "vitals"): return .init(title: String(localized: "Vitals"), symbol: "heart.text.square")
-        case (.health, "cycle"): return .init(title: String(localized: "Cycle"), symbol: "drop")
-        case (.health, "longTerm"): return .init(title: String(localized: "Long term"), symbol: "chart.line.uptrend.xyaxis")
-        case (.health, "areas"): return .init(title: String(localized: "All in Health"), symbol: "list.bullet")
-        default: return .init(title: id, symbol: "rectangle")
+        switch page {
+        case .sleep:
+            switch SleepPageBlock(rawValue: id) {
+            case .week?: return .init(title: String(localized: "Your week"), symbol: "calendar.day.timeline.left")
+            case .stages?: return .init(title: String(localized: "Stages"), symbol: "chart.bar.doc.horizontal")
+            case .night?: return .init(title: String(localized: "Last night"), symbol: "moon.stars")
+            case .details?: return .init(title: String(localized: "What shaped the night"), symbol: "chart.bar.xaxis")
+            case .tonight?: return .init(title: String(localized: "Tonight"), symbol: "bed.double")
+            case .history?: return .init(title: String(localized: "History"), symbol: "calendar")
+            case nil: break
+            }
+        case .training:
+            switch TrainingPageBlock(rawValue: id) {
+            case .advice?: return .init(title: String(localized: "Today's advice"), symbol: "lightbulb")
+            case .plans?: return .init(title: String(localized: "Your plans"), symbol: "calendar")
+            case .library?: return .init(title: String(localized: "Plans and routines"), symbol: "list.bullet")
+            case .muscles?: return .init(title: String(localized: "Muscles"), symbol: "figure.strengthtraining.traditional")
+            case .body?: return .init(title: String(localized: "Your body"), symbol: "cross.case")
+            case .week?: return .init(title: String(localized: "Your week"), symbol: "calendar.day.timeline.left")
+            case nil: break
+            }
+        case .health:
+            switch HealthPageBlock(rawValue: id) {
+            case .vitals?: return .init(title: String(localized: "Vitals"), symbol: "heart.text.square")
+            case .cycle?: return .init(title: String(localized: "Cycle"), symbol: "drop")
+            case .longTerm?: return .init(title: String(localized: "Long term"), symbol: "chart.line.uptrend.xyaxis")
+            case .areas?: return .init(title: String(localized: "All in Health"), symbol: "list.bullet")
+            case nil: break
+            }
         }
+        return .init(title: id, symbol: "rectangle")
     }
 }
 

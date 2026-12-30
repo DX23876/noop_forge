@@ -698,18 +698,18 @@ struct ForgeSleepView: View {
 
     /// One arrangeable section of the page, by the name `PageSectionLayout` stores.
     @ViewBuilder private func sleepSection(_ section: String) -> some View {
-        switch section {
-        case "week":
+        switch SleepPageBlock(rawValue: section) {
+        case .week?:
             if let wakeKey, let night {
                 // The shown night's own need, so the line and the head's "short of your need" name one figure.
                 ForgeSleepWeekStrip(wakeDay: wakeKey, days: repo.days, needMin: ForgeNightNeed.needMin(night, repo: repo),
                                     shownAsleepMin: night.stages.asleep)
             }
-        case "stages":
+        case .stages?:
             if let night, night.stages.total > 0 { ForgeStageLanes(night: night, typicalMin: model.map { m in
                 [.deep: m.typicalDeepMin, .rem: m.typicalRemMin, .light: m.typicalLightMin].compactMapValues { $0 }
             } ?? [:]) }
-        case "night":
+        case .night?:
             if let night {
                 VStack(alignment: .leading, spacing: 14) {
                     nightCard(night)
@@ -717,7 +717,7 @@ struct ForgeSleepView: View {
                     addSleepRow(endTs: night.session.endTs)
                 }
             }
-        case "details":
+        case .details?:
             if let model, let night {
                 VStack(alignment: .leading, spacing: 14) {
                     if night.stages.total > 0 { ForgeNightBreakdown(model: model, night: night,
@@ -726,9 +726,9 @@ struct ForgeSleepView: View {
                     nightHeartRate(night)
                 }
             }
-        case "tonight": tonight
-        case "history": history
-        default: EmptyView()
+        case .tonight?: tonight
+        case .history?: history
+        case nil: EmptyView()
         }
     }
 

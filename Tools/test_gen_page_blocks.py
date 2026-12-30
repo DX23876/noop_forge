@@ -32,7 +32,8 @@ KOTLIN = """TryPageBlock.entries.forEach { block ->
 class PageBlockTests(unittest.TestCase):
     def test_cases_keep_their_order(self):
         self.assertEqual(g.pages(CORE), [("TryPageBlock", "A page.", ["header", "week", "actions"])])
-        self.assertIn("internal enum class TryPageBlock { Header, Week, Actions }", g.kotlin(g.pages(CORE)))
+        kotlin = g.kotlin(g.pages(CORE))
+        self.assertIn('    Header("header"),\n    Week("week"),\n    Actions("actions");', kotlin)
 
     def test_a_choice_inside_a_block_may_have_a_default(self):
         self.assertEqual(g.problems("TryPageBlock", {"a": SWIFT}, {"b": KOTLIN}), [])
@@ -42,6 +43,13 @@ class PageBlockTests(unittest.TestCase):
         kotlin = KOTLIN.replace("TryPageBlock.Actions -> C()", "else -> C()")
         self.assertEqual(len(g.problems("TryPageBlock", {"a": swift}, {"b": KOTLIN})), 1)
         self.assertEqual(len(g.problems("TryPageBlock", {"a": SWIFT}, {"b": kotlin})), 1)
+
+    def test_a_page_in_the_wearers_order_switches_over_the_stored_name(self):
+        swift = "switch TryPageBlock(rawValue: section) {\ncase .header?: A()\ncase nil: B()\n}"
+        kotlin = "when (TryPageBlock.of(section)) {\n    TryPageBlock.Header -> A()\n    null -> {}\n}"
+        self.assertEqual(g.problems("TryPageBlock", {"a": swift}, {"b": kotlin}), [])
+        self.assertEqual(len(g.problems("TryPageBlock", {"a": swift.replace("case nil", "default")},
+                                        {"b": kotlin.replace("null ->", "else ->")})), 2)
 
     def test_a_page_nobody_walks_is_named(self):
         self.assertEqual(len(g.problems("TryPageBlock", {"a": SWIFT}, {})), 1)

@@ -446,29 +446,30 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             // The advice card shows here only with a plan to move (`ForgeAdviceCard`, showAdvice false).
             arrange.shown.filterNot { (it == com.noop.core.CorePageLayout.ADVICE && guidance?.movablePlan == null) }.forEach { section ->
                 androidx.compose.foundation.layout.Box(Modifier.arrangeHold(arrange)) {
-                when (section) {
+                when (TrainingPageBlock.of(section)) {
+                    null -> {}
                     // As iOS's `TrainingAdviceCard(showYesterday: false)`: yesterday's check is asked on Today, not here.
-                    com.noop.core.CorePageLayout.ADVICE -> guidance?.let {
+                    TrainingPageBlock.Advice -> guidance?.let {
                         ForgeAdviceCard(it, showPlanned = false, showAdvice = false, showYesterday = false)
                     }
-                    com.noop.core.CorePageLayout.PLANS -> flagship(true, false, true)
+                    TrainingPageBlock.Plans -> flagship(true, false, true)
                     // "Plan and library" as one row, as iOS: the routines, plans and library sit on that page.
                     // Always, also with no routine in a followed plan: it is the way to the resting plans and to a first one.
-                    com.noop.core.CorePageLayout.LIBRARY -> ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                    TrainingPageBlock.Library -> ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                         TrainingGroupRow(Icons.AutoMirrored.Rounded.FormatListBulleted, Forge.colors.effort,
                                          stringResource(R.string.forge_tr_plan_library), "", false) { page = TrainingPage.PlanLibrary }
                     }
                     // The muscles' state as one card, opening on the load each muscle took (owner 2026-12-09), as iOS.
-                    com.noop.core.CorePageLayout.MUSCLES -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
+                    TrainingPageBlock.Muscles -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                         TrainingSectionHead(stringResource(R.string.forge_report_muscles), null)
                         ForgeCard(Modifier.fillMaxWidth()) {
                             MuscleAnalyticsSurface(s.muscles, compact = true) { _, _ -> page = TrainingPage.Muscles }
                         }
                     }
-                    com.noop.core.CorePageLayout.BODY -> flagship(false, true, plansHidden)
+                    TrainingPageBlock.Body -> flagship(false, true, plansHidden)
                     // "Enough this week?" alone, as iOS's `yourWeek`: the days and hours lead the page. The week's
                     // single goals live on the Goals page behind the heading's link.
-                    com.noop.core.CorePageLayout.WEEK -> if (guidance?.thisWeek != null) {
+                    TrainingPageBlock.Week -> if (guidance?.thisWeek != null) {
                         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
                             TrainingSectionHead(stringResource(R.string.forge_tr_your_week), stringResource(R.string.forge_tr_goals)) {
                                 more.push(MoreRoute.Dest(MoreDest.Goals))

@@ -487,22 +487,22 @@ struct ForgeTrainingView: View {
     // MARK: Sections
 
     @ViewBuilder private func workoutsSection(_ section: String) -> some View {
-        switch section {
-        case "advice":
+        switch TrainingPageBlock(rawValue: section) {
+        case .advice?:
             if let guidance = repo.trainingGuidance {
                 TrainingAdviceCard(guidance: guidance, showPlanned: false, showAdvice: false, showYesterday: false)
             }
-        case "plans":
+        case .plans?:
             ForgeTrainingFlagship(guidance: repo.trainingGuidance, hub: hub,
                                   onStartRoutine: { session.requestStrength(routines: [$0]) },
                                   onStartRoutineFromSheet: { session.requestStrength(routines: [$0], closingSheet: true) },
                                   onAsk: coachFeatureEnabled ? onAsk : nil,
                                   daySuggested: PageReady.daySession && daySession.line != nil)
-        case "library": routines
-        case "muscles": bodyCard
-        case "body": ForgeTrainingBodySection(guidance: repo.trainingGuidance)
-        case "week": yourWeek
-        default: EmptyView()
+        case .library?: routines
+        case .muscles?: bodyCard
+        case .body?: ForgeTrainingBodySection(guidance: repo.trainingGuidance)
+        case .week?: yourWeek
+        case nil: EmptyView()
         }
     }
 

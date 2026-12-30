@@ -2,6 +2,9 @@ package com.noop.core
 
 import android.content.Context
 import com.noop.ui.NoopPrefs
+import com.noop.ui.forge.HealthPageBlock
+import com.noop.ui.forge.SleepPageBlock
+import com.noop.ui.forge.TrainingPageBlock
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -35,9 +38,9 @@ object CorePageLayout {
 
     /** Each page's sections in their default order, as `ArrangeablePage.sections`; used only while the core cannot answer. */
     private fun sections(page: String): List<String> = when (page) {
-        SLEEP -> listOf("night", "details", "tonight", "history")
-        TRAINING -> listOf(ADVICE, PLANS, LIBRARY, MUSCLES, BODY, WEEK)
-        else -> listOf("vitals", "cycle", "longTerm", "areas")
+        SLEEP -> SleepPageBlock.entries.map { it.id }
+        TRAINING -> TrainingPageBlock.entries.map { it.id }
+        else -> HealthPageBlock.entries.map { it.id }
     }
 
     /** The layout before the core answers, and when it cannot: every section, in the default order. */

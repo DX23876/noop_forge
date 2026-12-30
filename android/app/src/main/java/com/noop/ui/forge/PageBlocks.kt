@@ -2,7 +2,65 @@
 package com.noop.ui.forge
 
 /** The diet plan under Nutrition (iPhone `DietPlanView`, Android `ForgeDietPlanPage`). */
-internal enum class DietPlanPageBlock { Header, Progress, Week, Change, Advice, Coach, Forecast, Burn, Numbers, Foods, Notes, Actions }
+internal enum class DietPlanPageBlock(val id: String) {
+    Header("header"),
+    Progress("progress"),
+    Week("week"),
+    Change("change"),
+    Advice("advice"),
+    Coach("coach"),
+    Forecast("forecast"),
+    Burn("burn"),
+    Numbers("numbers"),
+    Foods("foods"),
+    Notes("notes"),
+    Actions("actions");
+
+    companion object { fun of(id: String): DietPlanPageBlock? = entries.firstOrNull { it.id == id } }
+}
 
 /** Daily rhythm under Health (iPhone `RhythmAgeDetailView`, Android `ForgeRhythmAgePage`). */
-internal enum class RhythmAgePageBlock { Age, Day, Facts, Lever, Trend, About }
+internal enum class RhythmAgePageBlock(val id: String) {
+    Age("age"),
+    Day("day"),
+    Facts("facts"),
+    Lever("lever"),
+    Trend("trend"),
+    About("about");
+
+    companion object { fun of(id: String): RhythmAgePageBlock? = entries.firstOrNull { it.id == id } }
+}
+
+/** Sleep under its head: the stages chart, the week strip, the night card with naps, the night in detail, tonight, the weeks. */
+internal enum class SleepPageBlock(val id: String) {
+    Stages("stages"),
+    Week("week"),
+    Night("night"),
+    Details("details"),
+    Tonight("tonight"),
+    History("history");
+
+    companion object { fun of(id: String): SleepPageBlock? = entries.firstOrNull { it.id == id } }
+}
+
+/** Training under its start button: today's advice, the plans, routines and exercises, the muscle map, the body, the week. */
+internal enum class TrainingPageBlock(val id: String) {
+    Advice("advice"),
+    Plans("plans"),
+    Library("library"),
+    Muscles("muscles"),
+    Body("body"),
+    Week("week");
+
+    companion object { fun of(id: String): TrainingPageBlock? = entries.firstOrNull { it.id == id } }
+}
+
+/** Health: the vitals with their tiles, the cycle, the long term, the areas. */
+internal enum class HealthPageBlock(val id: String) {
+    Vitals("vitals"),
+    Cycle("cycle"),
+    LongTerm("longTerm"),
+    Areas("areas");
+
+    companion object { fun of(id: String): HealthPageBlock? = entries.firstOrNull { it.id == id } }
+}

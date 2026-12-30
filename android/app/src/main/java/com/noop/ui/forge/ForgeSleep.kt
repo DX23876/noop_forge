@@ -1047,13 +1047,14 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                 else -> Modifier
             }
             Column(anchor.fillMaxWidth().arrangeHold(arrange), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
-                when (section) {
-                    "week" -> if (night != null && wakeDay != null) ForgeSleepWeekStrip(wakeDay.toString(), days, needOf(wakeDay.toString()),
+                when (SleepPageBlock.of(section)) {
+                    null -> {}
+                    SleepPageBlock.Week -> if (night != null && wakeDay != null) ForgeSleepWeekStrip(wakeDay.toString(), days, needOf(wakeDay.toString()),
                                                                                          shownAsleepMin = SleepSummary.of(night).asleepMin)
-                    "stages" -> if (night != null && hasStageMinutes(night) && night.stages.isNotEmpty()) {
+                    SleepPageBlock.Stages -> if (night != null && hasStageMinutes(night) && night.stages.isNotEmpty()) {
                         ForgeStageLanes(night, zone, viewModel, days, tiles)
                     }
-                    "night" -> if (night != null && wakeDay != null) {
+                    SleepPageBlock.Night -> if (night != null && wakeDay != null) {
                         SleepNightCard(night, zone, days,
                                        isOura = com.noop.data.DeviceBrandCatalog.isOura(viewModel.activeStrapId),
                                        onEdit = { editing = night }, showMakeUp = false, showLanes = false)
@@ -1074,7 +1075,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                         LargeRow(Icons.Rounded.Add, Forge.colors.rest, stringResource(R.string.forge_sl_add_row), "",
                                  onClick = { scope.launch { adding = seedForAdd(true) } })
                     }
-                    "details" -> if (night != null && key != null) {
+                    SleepPageBlock.Details -> if (night != null && key != null) {
                         if (hasStageMinutes(night)) {
                             // The lanes above state each stage's length and its usual; the page lists the stages once.
                             if ("stages" !in shown || night.stages.isEmpty()) SleepStagesVsTypical(night, tiles)
@@ -1088,7 +1089,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                         SleepThisNight(days, key, hasStageMinutes(night))
                         SleepNightHeartRateCard(night.startTs, night.endTs)
                     }
-                    "tonight" -> {
+                    SleepPageBlock.Tonight -> {
                         // Tonight: when to go to bed, the balance behind it, the alarm and the night's marks.
                         // The title sits with its card as every section title on the page does, not a section gap above it.
                         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -1101,7 +1102,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                         notificationsCard()
                         ForgeSleepMarkCard(viewModel)
                     }
-                    "history" -> {
+                    SleepPageBlock.History -> {
                         // The weeks: the history, the body clock, the week's sleep goal and the nights deleted by mistake.
                         SleepHistory(viewModel, days, need, traits.consistencyPctByDay)
                         if (night != null && bodyClock != null &&

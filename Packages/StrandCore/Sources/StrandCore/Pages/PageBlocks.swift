@@ -14,3 +14,21 @@ public enum DietPlanPageBlock: String, CaseIterable, Sendable {
 public enum RhythmAgePageBlock: String, CaseIterable, Sendable {
     case age, day, facts, lever, trend, about
 }
+
+// The three tabs the wearer arranges (`ArrangeablePage`): the cases stand in the default order and their names are what
+// both phones store, so a case is never renamed. The pages switch over the stored name read back as a case.
+
+/// Sleep under its head: the stages chart, the week strip, the night card with naps, the night in detail, tonight, the weeks.
+public enum SleepPageBlock: String, CaseIterable, Sendable {
+    case stages, week, night, details, tonight, history
+}
+
+/// Training under its start button: today's advice, the plans, routines and exercises, the muscle map, the body, the week.
+public enum TrainingPageBlock: String, CaseIterable, Sendable {
+    case advice, plans, library, muscles, body, week
+}
+
+/// Health: the vitals with their tiles, the cycle, the long term, the areas.
+public enum HealthPageBlock: String, CaseIterable, Sendable {
+    case vitals, cycle, longTerm, areas
+}

@@ -145,8 +145,8 @@ struct ForgeHealthView: View {
     /// One arrangeable section of the page, by the name `PageSectionLayout` stores.
     @ViewBuilder private func healthSection(_ section: String, readings: [BodyVitalReading], scored: [BodyVitalReading],
                                             all: [BodyVitalReading]) -> some View {
-        switch section {
-        case "vitals":
+        switch HealthPageBlock(rawValue: section) {
+        case .vitals?:
             // One head for the vitals (owner, 2026-12-05): how many sit in the wearer's range, and the tiles straight
             // under it. The chip list that named each vital a second time is gone, as is "last night": the tiles
             // carry their own state, and the night itself lives on Sleep.
@@ -158,10 +158,10 @@ struct ForgeHealthView: View {
                 // The daily body and mind measures on the tab itself (stress, weight, mood, breathing).
                 ForgeHealthEverydayTiles().padding(.top, 8)
             }
-        case "cycle":
+        case .cycle?:
             // The cycle at a glance, only while cycle tracking is on.
             ForgeCycleSummaryCard().forgeArrangeHold(layoutStore)
-        case "longTerm":
+        case .longTerm?:
             // Where the body stands over months: AgeLess when it is on, then the last week as rings (the way into
             // Trends), then the read-backs.
             VStack(alignment: .leading, spacing: 14) {
@@ -171,12 +171,11 @@ struct ForgeHealthView: View {
                 // The weekly report and Daily rhythm are listed under "All in Health" below.
             }
             .forgeArrangeHold(layoutStore)
-        case "areas":
+        case .areas?:
             // "All in Health": one list of everything the tab holds, in place of the three area pages. It keeps the
             // stored section name, so a wearer's arranged order still finds it.
             ForgeHealthAllIn(without: pagesAbove)
-        default:
-            EmptyView()
+        case nil: EmptyView()
         }
     }
 

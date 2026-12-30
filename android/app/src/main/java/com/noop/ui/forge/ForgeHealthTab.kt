@@ -164,8 +164,9 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
             if ("vitals" !in sections) HealthLiveReadingsRow { open(MoreDest.Live) }
             // The cycle leaves no gap behind its hold while it has nothing to show.
             sections.filter { it != "cycle" || (cycleOn && periodStarts.isNotEmpty()) }.forEach { section ->
-                when (section) {
-                    "vitals" -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                when (HealthPageBlock.of(section)) {
+                    null -> {}
+                    HealthPageBlock.Vitals -> Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                         Column(Modifier.fillMaxWidth().arrangeHold(arrange),
                                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -295,14 +296,14 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                             onStress = { openMeasure("stress") }, onMood = { openMeasure("mood") },
                             onBreathe = { open(MoreDest.Breathe) })
                     }
-                    "cycle" -> Column(Modifier.fillMaxWidth().arrangeHold(arrange)) {
+                    HealthPageBlock.Cycle -> Column(Modifier.fillMaxWidth().arrangeHold(arrange)) {
                         // The cycle at a glance, only while cycle tracking is on and a period is logged (iOS `ForgeCycleSummaryCard`).
                         run {
                             if (ForgeDesign.preview) ForgeCycleSummaryCard(viewModel, onOpen = { cycleOpen = true }, onLog = { cycleLogFirst = true; cycleOpen = true })
                             else TodayCycleForge(viewModel)
                         }
                     }
-                    "longTerm" -> Column(Modifier.fillMaxWidth().arrangeHold(arrange),
+                    HealthPageBlock.LongTerm -> Column(Modifier.fillMaxWidth().arrangeHold(arrange),
                                          verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                         // Where the body stands over months, as iOS: AgeLess when it is on, then the last week as rings (the way into
                         // Trends), then the read-backs.
@@ -310,7 +311,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                         if (MoreDest.AgeLess.shown(context)) AgeLessHealthCard { open(MoreDest.AgeLess) }
                         HealthWeekInRings(days) { trendsOpen = true }
                     }
-                    "areas" -> Column(Modifier.fillMaxWidth().arrangeHold(arrange)) {
+                    HealthPageBlock.Areas -> Column(Modifier.fillMaxWidth().arrangeHold(arrange)) {
                         // "All in Health" (navigation round 2026-12-17, as iOS's `ForgeHealthAllIn`): everything the tab
                         // holds, in place of the Vitals, Body and Mind area pages. Trends, the weekly report and the
                         // measures side by side stand on "History and comparison" (usability round, 2026-12-26).

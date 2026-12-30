@@ -312,24 +312,32 @@ private fun ArrangeRow(page: String, id: String, hidden: Boolean, tint: Color, m
 
 /** A section's name and icon on the board, the same words as its heading on the page and as iOS's board. */
 @Composable
-private fun sectionLabel(page: String, id: String): Pair<String, ImageVector> = when (page to id) {
-    CorePageLayout.SLEEP to "week" -> stringResource(R.string.forge_tr_your_week) to Icons.Rounded.CalendarMonth
-    CorePageLayout.SLEEP to "stages" -> stringResource(R.string.forge_sl_stages) to Icons.Rounded.Insights
-    CorePageLayout.SLEEP to "night" -> stringResource(R.string.forge_last_night) to Icons.Rounded.Nightlight
-    CorePageLayout.SLEEP to "details" -> stringResource(R.string.forge_sl_shaped) to Icons.Rounded.Insights
-    CorePageLayout.SLEEP to "tonight" -> stringResource(R.string.forge_sl_tonight) to Icons.Rounded.Bedtime
-    CorePageLayout.SLEEP to "history" -> stringResource(R.string.forge_sl_history) to Icons.Rounded.CalendarMonth
-    CorePageLayout.TRAINING to CorePageLayout.ADVICE -> stringResource(R.string.forge_tg_overline) to Icons.Rounded.Lightbulb
-    CorePageLayout.TRAINING to CorePageLayout.PLANS -> stringResource(R.string.forge_tr_your_plans) to Icons.Rounded.CalendarMonth
-    CorePageLayout.TRAINING to CorePageLayout.LIBRARY ->
-        stringResource(R.string.forge_tr_plan_library) to Icons.AutoMirrored.Rounded.FormatListBulleted
-    CorePageLayout.TRAINING to CorePageLayout.MUSCLES -> stringResource(R.string.forge_report_muscles) to Icons.Rounded.Dumbbell
-    CorePageLayout.TRAINING to CorePageLayout.BODY -> stringResource(R.string.forge_tr_section_body) to Icons.Rounded.LocalHospital
-    CorePageLayout.TRAINING to CorePageLayout.WEEK -> stringResource(R.string.forge_tr_your_week) to Icons.Rounded.ViewWeek
-    CorePageLayout.HEALTH to "vitals" -> stringResource(R.string.forge_health_vitals) to Icons.Rounded.MonitorHeart
-    CorePageLayout.HEALTH to "cycle" -> stringResource(R.string.forge_w_cycle) to Icons.Rounded.WaterDrop
-    CorePageLayout.HEALTH to "longTerm" -> stringResource(R.string.forge_health_long_term) to Icons.Rounded.ShowChart
-    CorePageLayout.HEALTH to "areas" -> stringResource(R.string.forge_hh_areas) to Icons.Rounded.GridView
+private fun sectionLabel(page: String, id: String): Pair<String, ImageVector> = when (page) {
+    CorePageLayout.SLEEP -> when (SleepPageBlock.of(id)) {
+        SleepPageBlock.Week -> stringResource(R.string.forge_tr_your_week) to Icons.Rounded.CalendarMonth
+        SleepPageBlock.Stages -> stringResource(R.string.forge_sl_stages) to Icons.Rounded.Insights
+        SleepPageBlock.Night -> stringResource(R.string.forge_last_night) to Icons.Rounded.Nightlight
+        SleepPageBlock.Details -> stringResource(R.string.forge_sl_shaped) to Icons.Rounded.Insights
+        SleepPageBlock.Tonight -> stringResource(R.string.forge_sl_tonight) to Icons.Rounded.Bedtime
+        SleepPageBlock.History -> stringResource(R.string.forge_sl_history) to Icons.Rounded.CalendarMonth
+        null -> id to Icons.Rounded.GridView
+    }
+    CorePageLayout.TRAINING -> when (TrainingPageBlock.of(id)) {
+        TrainingPageBlock.Advice -> stringResource(R.string.forge_tg_overline) to Icons.Rounded.Lightbulb
+        TrainingPageBlock.Plans -> stringResource(R.string.forge_tr_your_plans) to Icons.Rounded.CalendarMonth
+        TrainingPageBlock.Library -> stringResource(R.string.forge_tr_plan_library) to Icons.AutoMirrored.Rounded.FormatListBulleted
+        TrainingPageBlock.Muscles -> stringResource(R.string.forge_report_muscles) to Icons.Rounded.Dumbbell
+        TrainingPageBlock.Body -> stringResource(R.string.forge_tr_section_body) to Icons.Rounded.LocalHospital
+        TrainingPageBlock.Week -> stringResource(R.string.forge_tr_your_week) to Icons.Rounded.ViewWeek
+        null -> id to Icons.Rounded.GridView
+    }
+    CorePageLayout.HEALTH -> when (HealthPageBlock.of(id)) {
+        HealthPageBlock.Vitals -> stringResource(R.string.forge_health_vitals) to Icons.Rounded.MonitorHeart
+        HealthPageBlock.Cycle -> stringResource(R.string.forge_w_cycle) to Icons.Rounded.WaterDrop
+        HealthPageBlock.LongTerm -> stringResource(R.string.forge_health_long_term) to Icons.Rounded.ShowChart
+        HealthPageBlock.Areas -> stringResource(R.string.forge_hh_areas) to Icons.Rounded.GridView
+        null -> id to Icons.Rounded.GridView
+    }
     else -> id to Icons.Rounded.GridView
 }
 
