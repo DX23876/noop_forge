@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -473,8 +474,7 @@ internal class WorkoutsController(
         gpsJob?.cancel()
         gpsJob = scope.launch {
             GpsSession.state.collect { s ->
-                val w = _activeWorkout.value ?: return@collect
-                _activeWorkout.value = w.copy(track = s.track, distanceM = s.distanceM, paceSecPerKm = s.paceSecPerKm)
+                _activeWorkout.update { it?.copy(track = s.track, distanceM = s.distanceM, paceSecPerKm = s.paceSecPerKm) }
             }
         }
     }
@@ -554,18 +554,25 @@ internal class WorkoutsController(
     private fun setWorkoutPaused(pause: Boolean, automatically: Boolean, now: Long = System.currentTimeMillis()) {
         val w = _activeWorkout.value ?: return
         if (pause == (w.pausedAtMs != null)) return
-        val updated = if (pause) {
+        if (pause) {
             if (w.gpsEnabled) GpsSession.pause(now)
             workoutVoice.paused()
-            w.copy(pausedAtMs = now, autoPaused = automatically)
         } else {
             if (w.gpsEnabled) GpsSession.resume()
             // After a restart nothing collects the way yet.
             if (w.interruptedAtMs != null) { interruptedWorkoutAsked(); WhoopConnectionService.start(appContext) }
             workoutVoice.resumed()
-            w.copy(pausedAtMs = null, pausedDurationMs = w.pausedDurationMs + (now - (w.pausedAtMs ?: now)), autoPaused = false, interruptedAtMs = null)
         }
-        _activeWorkout.value = updated
+        // Only its own fields: the way and the pulse are written into the same workout from elsewhere meanwhile.
+        val updated = _activeWorkout.updateAndGet { cur ->
+            when {
+                cur == null || cur.startMs != w.startMs -> cur
+                pause -> cur.copy(pausedAtMs = now, autoPaused = automatically)
+                else -> cur.copy(pausedAtMs = null, pausedDurationMs = cur.pausedDurationMs + (now - (cur.pausedAtMs ?: now)),
+                                 autoPaused = false, interruptedAtMs = null)
+            }
+        }
+        if (updated == null || updated.startMs != w.startMs) return
         com.noop.ble.TrainingSensorHub.pauseRecording(pause)
         persistWorkout(updated)
     }
@@ -850,15 +857,17 @@ internal class WorkoutsController(
         // with no rescore and no snapshot. Twin of iOS `ActiveWorkout.recordSample`.
         val ts = System.currentTimeMillis() / 1000
         if (w.samples.lastOrNull()?.ts == ts) {
-            if (bpm > w.peakHr) _activeWorkout.value = w.copy(peakHr = bpm)
+            _activeWorkout.update { cur -> if (cur != null && cur.startMs == w.startMs && bpm > cur.peakHr) cur.copy(peakHr = bpm) else cur }
             return
         }
         val s = w.samples + HrSample(deviceId = deviceId, ts = ts, bpm = bpm)
-        val updated = w.copy(
+        val average = s.sumOf { it.bpm } / s.size
+        val updated = _activeWorkout.updateAndGet { cur ->
+            if (cur == null || cur.startMs != w.startMs || cur.pausedAtMs != null) cur
             // Grown by comparison, not recomputed from `s`, so a peak folded in from a repeated second is kept.
-            samples = s, avgHr = s.sumOf { it.bpm } / s.size, peakHr = maxOf(w.peakHr, bpm),
-        )
-        _activeWorkout.value = updated
+            else cur.copy(samples = s, avgHr = average, peakHr = maxOf(cur.peakHr, bpm))
+        }
+        if (updated == null || updated.samples !== s) return
         scoreLiveStrain(updated)
         // Hand the durable session its latest state (#529): the journal appends the new samples every
         // ten seconds and when the app leaves, instead of rewriting the whole snapshot each second.
