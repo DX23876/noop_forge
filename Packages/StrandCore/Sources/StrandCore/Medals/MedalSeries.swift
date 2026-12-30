@@ -30,7 +30,7 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     // Strength
     case strengthWorkouts, workingSets, liftedWeight, exercises, bestLifts, strengthWeeks
     // Endurance
-    case runs, runDistance, runs5, runs10, runsHalf, runsMarathon, rideDistance, swimDistance, hikes, climb, enduranceHours, longSessions
+    case runs, runDistance, runs5, runs10, runsHalf, runsMarathon, rideDistance, swimDistance, hikes, climb, enduranceHours, longSessions, farthest
     // Everyday
     case workouts, activeDays, activeWeeks, steps, bestStepDay, stepDays, walkDistance, sports, mobility
     // Sleep
@@ -50,7 +50,7 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         switch self {
         case .strengthWorkouts, .workingSets, .liftedWeight, .exercises, .bestLifts, .strengthWeeks: return .strength
         case .runs, .runDistance, .runs5, .runs10, .runsHalf, .runsMarathon, .rideDistance, .swimDistance, .hikes, .climb, .enduranceHours,
-             .longSessions:
+             .longSessions, .farthest:
             return .endurance
         case .workouts, .activeDays, .activeWeeks, .steps, .bestStepDay, .stepDays, .walkDistance, .sports, .mobility: return .everyday
         case .nights, .fullNights, .fullWeeks, .fullMonths: return .sleep
@@ -58,6 +58,14 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .foodDays, .foodWeeks, .fullFoodDays, .differentFoods, .variedWeeks, .plannedMeals: return .nutrition
         case .goals, .weekGoals: return .goals
         case .balancedWeeks, .allRoundWeeks, .trainingYears, .newYear, .midsummer, .leapDay: return .special
+        }
+    }
+
+    /// A workout can bring it, so the closing page of one may announce it. Nights, food and steps are told elsewhere.
+    public var comesFromTraining: Bool {
+        switch self {
+        case .steps, .bestStepDay, .stepDays, .chargedDays, .restTaken, .restWeeks, .balancedWeeks, .goals: return false
+        default: return area != .sleep && area != .nutrition
         }
     }
 
@@ -96,6 +104,7 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .climb: return [100, 500, 1_000, 2_500, 5_000, 8_849, 25_000, 50_000, 100_000]
         case .enduranceHours: return [5, 25, 50, 100, 250, 500, 1_000]
         case .longSessions: return [1, 5, 10, 25, 50, 100, 250]
+        case .farthest: return [1, 5, 10, 25, 50, 100]
         case .activeWeeks: return Medals.weekCounts
         case .activeDays: return [7, 30, 100, 250, 500, 1_000, 2_000]
         case .workouts: return [1, 10, 25, 50, 100, 250, 500, 1_000, 2_500]
@@ -275,6 +284,8 @@ extension MedalSeries {
         out[.climb] = long.compactMap { s in facts.climbM[s.id].flatMap { $0 > 0 ? Point(id: s.id, day: s.day, amount: $0) : nil } }
         out[.enduranceHours] = long.filter { $0.kind == .endurance }.map { Point(id: $0.id, day: $0.day, amount: $0.minutes / 60) }
         out[.longSessions] = each(long.filter { $0.kind == .endurance && $0.minutes >= longSessionMinutes })
+        // Farther than ever before in one sport, by the rule of the records (`Medals.rises`).
+        out[.farthest] = Medals.rises(facts.training).filter { $0.kind == .distance }.map { Point(id: "\($0.id)@\($0.workoutId)", day: $0.day) }
         out[.workouts] = (each(long.filter { $0.kind != .strength }) + strength).sorted { ($0.day, $0.id) < ($1.day, $1.id) }
         out[.activeDays] = training.map { Point(id: $0, day: $0) }
         out[.steps] = days.compactMap { d in d.steps.flatMap { $0 > 0 ? Point(id: d.day, day: d.day, amount: Double($0)) : nil } }
@@ -360,6 +371,8 @@ extension MedalSeries {
         public var earnedDay: String
         /// Awarded and not shown yet.
         public var isNew: Bool
+        /// When it was written down, unix seconds.
+        public var awardedTs = 0
     }
 
     /// One series as a page shows it.
@@ -404,7 +417,8 @@ extension MedalSeries {
                 newer = newer || row.seenTs == nil
                 if row != stored[id] { change.write.append(row) }
                 standing.insert(id)
-                medals.append(Medal(id: id, series: series, mark: mark, stage: series.stage(mark), earnedDay: row.earnedDay, isNew: row.seenTs == nil))
+                medals.append(Medal(id: id, series: series, mark: mark, stage: series.stage(mark), earnedDay: row.earnedDay, isNew: row.seenTs == nil,
+                                    awardedTs: row.awardedTs))
             }
             let next = series.marks.first { Double($0) > total + 1e-6 }, last = Double(medals.first?.mark ?? 0)
             change.standings.append(Standing(series: series, have: total, next: next,
@@ -416,17 +430,20 @@ extension MedalSeries {
 
     public enum ReadError: Error { case daysMissing }
 
-    /// Works the series out, writes what changed and returns them. A throw means the history could not be read, and then nothing is
+    /// Works the series out, writes what changed and returns them with the single bests and reached goals (`Medals`) that stand behind
+    /// them, from one read of the history. A throw means the history could not be read, and then nothing is
     /// taken back.
     public static func sync(reader: StoreReader, goals: [TrainingFacts.Goal], weekGoals: [TrainingFacts.Goal], dismissedDetectedSpans: [String], now: Int,
-                            timeZone: TimeZone, quiet: Bool) async throws -> [Standing] {
+                            timeZone: TimeZone, quiet: Bool) async throws -> (standings: [Standing], records: [Medals.Medal]) {
         let store = reader.store, from = now - TrainingHistoryWindow.allDays * 86_400
         var facts = try await read(reader: reader, goals: goals, dismissedDetectedSpans: dismissedDetectedSpans, from: from, now: now, timeZone: timeZone)
         facts.weekGoals = weekGoals
         let today = WallClock.reading(now, timeZone: timeZone).day
-        let change = reconcile(facts, awarded: try await store.medals(), today: today, now: now, quiet: quiet)
-        try await store.saveMedals(change.write, removing: change.remove)
-        return change.standings
+        let awarded = try await store.medals()
+        let change = reconcile(facts, awarded: awarded, today: today, now: now, quiet: quiet)
+        let records = Medals.reconcile(facts.training, awarded: awarded, today: today, now: now, quiet: quiet)
+        try await store.saveMedals(change.write + records.write, removing: change.remove + records.remove)
+        return (change.standings, records.medals)
     }
 
     /// The days with their measured steps: the strap's own count, else the phone's health data. A strap without a step counter has

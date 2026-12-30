@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 
 /// What the goal notifications say and when (plan §17h, Q25), without delivering anything: a daily goal reached and
 /// new badges in one notice, the evening reminder for a streak still doable or a box still open, and a long-term
@@ -39,6 +40,8 @@ enum GoalEventPlan {
         /// The minute of the day the evening reminder may go from (`eveningMinute` on Apple).
         var eveningMinute = 19 * 60
         var seenBadgeIds: Set<String> = []
+        /// The achievements page shows the growing medals (`MedalCollection`); on the Mac it still shows the badges.
+        var showsMedals = true
     }
 
     /// One notification to post. `tickGoalId` and `tickDay` let it tick the one open box; `evening` picks the
@@ -67,6 +70,8 @@ enum GoalEventPlan {
             !told.contains($0.id) && !context.seenBadgeIds.contains($0.id)
         }
         told.formUnion(freshBadges.map(\.id))
+        // Where the page shows the growing medals, the news names them; what has none there is no news.
+        let badgeWords = freshBadges.compactMap { context.showsMedals ? $0.medalWords : $0.title }
         state.toldBadges = told.sorted()
 
         guard !context.kinds.isEmpty, !context.workoutInProgress, !context.appIsActive else { return (nil, state) }
@@ -85,12 +90,15 @@ enum GoalEventPlan {
                 }
             }
         }
-        if context.kinds.contains(.badge), !freshBadges.isEmpty {
+        if context.kinds.contains(.badge), !badgeWords.isEmpty {
             if title == nil {
-                title = freshBadges.count == 1 ? String(localized: "New badge")
-                                               : String(localized: "\(freshBadges.count) new badges")
+                if context.showsMedals {
+                    title = badgeWords.count == 1 ? String(localized: "New medal") : String(localized: "\(badgeWords.count) new medals")
+                } else {
+                    title = badgeWords.count == 1 ? String(localized: "New badge") : String(localized: "\(badgeWords.count) new badges")
+                }
             }
-            lines.append(freshBadges.prefix(2).map(\.title).joined(separator: " · "))
+            lines.append(badgeWords.prefix(2).joined(separator: " · "))
         }
         if let title {
             let message = Message(id: "goal-event-\(day)-\(state.sent)", title: title, body: lines.joined(separator: " "))
@@ -280,6 +288,20 @@ enum GoalEventPlan {
 // MARK: - Badges, in words (shared with the Android core)
 
 extension GoalMotivation.Badge {
+    /// The growing medal with the same step (`MedalSeries.marks`). A run of days has none, because no medal asks for one, and workouts
+    /// are told on their own closing page.
+    var medal: MedalSeries? {
+        switch family {
+        case .dailySteps: return .bestStepDay
+        case .lifetimeSteps: return .steps
+        case .weeksReached: return .weekGoals
+        case .stepStreak, .workouts: return nil
+        }
+    }
+
+    /// "Big Day Out: 20,000 steps in a day", nil where no medal has this step.
+    var medalWords: String? { medal.map { "\(MedalSeriesText.name($0).words): \(title)" } }
+
     var title: String {
         switch family {
         case .dailySteps: return String(localized: "\(threshold.formatted()) steps in a day")

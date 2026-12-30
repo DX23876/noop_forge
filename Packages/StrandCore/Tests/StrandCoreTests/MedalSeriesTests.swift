@@ -90,7 +90,7 @@ final class MedalSeriesTests: XCTestCase {
         }
         try await store.upsertAppleDaily([health("2026-03-07", 12_000), health("2026-03-08", 21_000)], deviceId: "apple-health")
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: ["my-whoop"])
-        let read = try await MedalSeries.sync(reader: reader, goals: [], weekGoals: [], dismissedDetectedSpans: [], now: now, timeZone: zone, quiet: false)
+        let read = try await MedalSeries.sync(reader: reader, goals: [], weekGoals: [], dismissedDetectedSpans: [], now: now, timeZone: zone, quiet: false).standings
         XCTAssertEqual(read.first { $0.series == .bestStepDay }?.have, 21_000)
         XCTAssertEqual(read.first { $0.series == .steps }?.have, 33_000)
         XCTAssertEqual(read.first { $0.series == .stepDays }?.have, 2)
@@ -131,6 +131,20 @@ final class MedalSeriesTests: XCTestCase {
         XCTAssertEqual(try standing(.strengthWorkouts, facts).have, 2)
         XCTAssertEqual(try standing(.exercises, facts).have, 2)
         XCTAssertEqual(try standing(.liftedWeight, facts).medals.map(\.mark), [1_000])
+    }
+
+    func testOnlyALongerDistanceThanBeforeCountsForNewHorizons() throws {
+        let km = [5.0, 5, 5, 8, 6, 12]
+        let runs = km.enumerated().map { session(WallClock.shift("2026-01-05", by: $0.offset * 7), km: $0.element) }
+        let far = try standing(.farthest, MedalFacts(training: Training(sessions: runs)))
+        XCTAssertEqual(far.have, 2, "8 km and 12 km; the first three find the level, 6 km is no best")
+        XCTAssertEqual(far.medals.map(\.earnedDay), ["2026-01-26"])
+    }
+
+    func testEveryMedalHasANameOfItsOwn() {
+        let names = MedalSeries.allCases.map { MedalSeriesText.name($0).key }
+        XCTAssertEqual(Set(names).count, names.count)
+        XCTAssertFalse(names.contains(""))
     }
 
     func testABreakTakesNothingAndComingBackCounts() throws {

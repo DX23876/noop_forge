@@ -2518,13 +2518,13 @@
     <string name="forge_gm_records">Récords personales</string>
     <string name="forge_gm_records_empty">Los récords aparecen cuando haya pasos o entrenamientos registrados.</string>
     <string name="forge_gm_steps">%1$s pasos</string>
-    <string name="forge_gm_toggle">Insignias, rachas y récords</string>
-    <string name="forge_gm_toggle_detail">Insignias por pasos, rachas y objetivos logrados, tus récords personales y una frase de ánimo cerca del objetivo. Calculado en este dispositivo con tus propios datos.</string>
-    <string name="forge_gn_badge">Una nueva insignia</string>
+    <string name="forge_gm_toggle">Medallas, rachas y récords</string>
+    <string name="forge_gm_toggle_detail">Medallas por entrenamientos, pasos, noches y objetivos logrados, tus récords personales y una frase de ánimo cerca del objetivo. Calculado en este dispositivo con tus propios datos.</string>
+    <string name="forge_gn_badge">Una medalla nueva</string>
     <string name="forge_gn_channel">Objetivos</string>
     <string name="forge_gn_footer">Desactivado por defecto. Como máximo dos avisos de objetivos al día, nunca después de las 21:00 ni durante un entreno. Los avisos y resúmenes siempre aparecen en la app. Se aplican las horas de silencio de los ajustes de notificaciones.</string>
     <string name="forge_gn_milestone">Un hito a largo plazo alcanzado</string>
-    <string name="forge_gn_offer_body">Forge puede avisarte cuando cierres un anillo, ganes una insignia o una racha esté en peligro por la tarde. Como máximo dos veces al día, nunca en tus horas de silencio.</string>
+    <string name="forge_gn_offer_body">Forge puede avisarte cuando cierres un anillo, ganes una medalla o una racha esté en peligro por la tarde. Como máximo dos veces al día, nunca en tus horas de silencio.</string>
     <string name="forge_gn_offer_no">No, gracias</string>
     <string name="forge_gn_offer_title">¿Quieres un aviso cuando logres un objetivo?</string>
     <string name="forge_gn_offer_yes">Sí, por favor</string>
@@ -4041,8 +4041,8 @@
     <string name="forge_sg_longest_n">Máxima: %1$d días</string>
     <string name="forge_sg_longest_one">Máxima: 1 día</string>
     <string name="forge_sg_motivation">Motivación</string>
-    <string name="forge_sg_motivation_note">Insignias por pasos, rachas y objetivos logrados, tus récords personales y una frase de ánimo cerca del objetivo. Calculado en este dispositivo con tus propios datos.</string>
-    <string name="forge_sg_motivation_switch">Insignias, rachas y récords</string>
+    <string name="forge_sg_motivation_note">Medallas por entrenamientos, pasos, noches y objetivos logrados, tus récords personales y una frase de ánimo cerca del objetivo. Calculado en este dispositivo con tus propios datos.</string>
+    <string name="forge_sg_motivation_switch">Medallas, rachas y récords</string>
     <string name="forge_sg_not_set">Sin definir</string>
     <string name="forge_sg_period_limit">Objetivos semanales y mensuales: hasta %1$d</string>
     <string name="forge_sg_rest_days">Mis días de descanso</string>
@@ -5034,7 +5034,7 @@
     <string name="forge_you_my_goals">Mis objetivos</string>
     <string name="forge_you_profile">Tu perfil</string>
     <string name="forge_you_sleep_need">Necesidad de sueño</string>
-    <string name="forge_you_sub_badges">Insignias y récords</string>
+    <string name="forge_you_sub_badges">Medallas y récords</string>
     <string name="forge_you_sub_body">Peso y medidas</string>
     <string name="forge_you_sub_breathe">Respiración pautada</string>
     <string name="forge_you_sub_compare">Medidas lado a lado</string>

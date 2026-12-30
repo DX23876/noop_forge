@@ -8,7 +8,6 @@ import WhoopStore
 ///
 /// Analysis migration required: no.
 struct MedalLine: View {
-    @FollowsSettings("profile.sex") private var followed
     let row: WorkoutRow
     /// The recording is in the store; before that nothing can be read or written for it.
     let saved: Bool
@@ -21,9 +20,12 @@ struct MedalLine: View {
             if let news {
                 NavigationLink { GoalBadgesView() } label: {
                     HStack(spacing: 12) {
-                        Image(YearSportReader.sex == "male" ? "msg_medal_hook_m" : "msg_medal_hook_f").resizable().scaledToFill()
-                            .frame(width: 72, height: 56, alignment: .trailing)
-                            .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.s, style: .continuous)).accessibilityHidden(true)
+                        if let medal = news.medal, let step = medal.steps.first {
+                            MedalFace(series: medal, step: step).frame(width: 72, height: 72)
+                        } else {
+                            Image(systemName: "stopwatch.fill").font(ForgeFont.section).foregroundStyle(ForgeColor.trainingAccent)
+                                .frame(width: 40).accessibilityHidden(true)
+                        }
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: news.title).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                             Text(verbatim: news.detail).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

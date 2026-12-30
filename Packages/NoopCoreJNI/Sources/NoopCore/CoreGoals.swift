@@ -231,7 +231,10 @@ public enum CoreGoals {
             public var earned: Bool, earnedOn: String?
         }
         public struct Next: Encodable { public var id: String, fraction: Double }
-        public var badges: [Badge], earnedIds: [String], unseenIds: [String], next: Next?
+        public var badges: [Badge], earnedIds: [String], unseenIds: [String]
+        /// The newest medal not looked at yet, in words ("Big Day Out: 20,000 steps in a day").
+        public var medalNews: String?
+        public var next: Next?
         public var bestStepDay: Int?, bestStepDayOn: String?, bestStepWeek: Int?, bestStepWeekStart: String?
         public var mostWorkoutsWeek: Int?, mostWorkoutsWeekStart: String?, longestStepStreak: Int
         /// Days in a row per measured daily goal, keyed by the goal action's id.
@@ -248,7 +251,7 @@ public enum CoreGoals {
                 Motivation.Badge(id: $0.id, family: "\($0.family)", familyTitle: $0.family.title, title: $0.title,
                                  shortValue: $0.shortValue, earned: $0.isEarned, earnedOn: $0.earnedOn)
             },
-            earnedIds: m.earned.map(\.id), unseenIds: m.unseen.map(\.id),
+            earnedIds: m.earned.map(\.id), unseenIds: m.unseen.map(\.id), medalNews: m.medalNews,
             next: next.map { Motivation.Next(id: $0.badge.id, fraction: $0.fraction) },
             bestStepDay: r.bestStepDay?.steps, bestStepDayOn: r.bestStepDay?.day,
             bestStepWeek: r.bestStepWeek?.steps, bestStepWeekStart: r.bestStepWeek?.start,
@@ -464,6 +467,36 @@ public enum CoreGoals {
         return Setup(metrics: choices, openCount: state.0.filter(\.isOpen).count, periodLimit: GoalPrefs.periodLimit,
                      invite: Invite(target: draft.target, usual: rec?.usual), suggestions: offers.0, limitLine: offers.1,
                      packs: offers.2)
+    }
+
+    /// What the setup shows for one goal still being made: the last finished weeks or months, the usual and three levels
+    /// (`PeriodRecommendation`), and the sports to choose from. The levels are missing while there is too little history.
+    public struct Amount: Encodable {
+        public struct Sport: Encodable { public var id: String, title: String }
+        public var history: [Double], usual: Double?, easy: Double?, recommended: Double?, ambitious: Double?, sports: [Sport]
+        /// The advice of the health authorities for this metric and its source, where there is one.
+        public var guideline: String?, guidelineSource: String?
+    }
+
+    @MainActor
+    public static func amount(reader: StoreReader, settings: Settings, metric: String, period: String, threshold: Double?, sports: [String],
+                              now: Date = Date()) async throws -> Amount? {
+        guard let metric = PeriodMetric(rawValue: metric), let period = PeriodGoal.Period(rawValue: period) else { return nil }
+        let state = try await CoreGoalState.read(store: reader.store) { ($0.periods.goals, GoalPrefs.motivationEnabled) }
+        let host = Host(reader: reader, settings: settings, motivationEnabled: state.1, now: now)
+        let inputs = await GoalInputLoader.fullPeriodInputs(reader: host, goals: state.0, now: now)
+        let calendar = TrainingPreferences.weekCalendar
+        let draft = PeriodGoal(metric: metric, period: period, target: metric.defaultTarget(for: period),
+                               threshold: metric.hasThreshold ? (threshold ?? metric.defaultThreshold) : nil,
+                               sportFilter: metric.hasSportFilter ? sports : [])
+        let rec = PeriodGoalTracker.recommendation(for: draft, inputs: inputs, now: now, calendar: calendar)
+        let recent = Array(Set(inputs.workouts.suffix(80).map(\.sport))).sorted().prefix(6)
+        let guideline = metric.guideline(for: period)
+        return Amount(history: PeriodGoalTracker.historyTotals(for: draft, inputs: inputs, now: now, calendar: calendar), usual: rec?.usual,
+                      easy: rec?.easy.value, recommended: rec?.recommended.value, ambitious: rec?.ambitious.value,
+                      sports: metric.hasSportFilter ? (recent + sports.filter { !recent.contains($0) }).map {
+                          Amount.Sport(id: $0, title: WorkoutSource.localizedDisplaySport($0))
+                      } : [], guideline: guideline.map { $0.text.localizedCatalogValue }, guidelineSource: guideline?.source)
     }
 
     /// Yes or No to one of the goals page's questions: "link" (yes adds the weekly goal), "chain" (yes keeps the goal running) or

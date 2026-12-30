@@ -2509,13 +2509,13 @@
     <string name="forge_gm_records">Persönliche Rekorde</string>
     <string name="forge_gm_records_empty">Rekorde erscheinen, sobald Schritte oder Workouts vorliegen.</string>
     <string name="forge_gm_steps">%1$s Schritte</string>
-    <string name="forge_gm_toggle">Abzeichen, Serien und Rekorde</string>
-    <string name="forge_gm_toggle_detail">Abzeichen für Schritte, Serien und erreichte Ziele, deine persönlichen Rekorde und ein anfeuernder Satz kurz vor dem Ziel. Berechnet auf diesem Gerät aus deinen eigenen Daten.</string>
-    <string name="forge_gn_badge">Ein neues Abzeichen</string>
+    <string name="forge_gm_toggle">Medaillen, Serien und Rekorde</string>
+    <string name="forge_gm_toggle_detail">Medaillen für Training, Schritte, Nächte und erreichte Ziele, deine persönlichen Rekorde und ein anfeuernder Satz kurz vor dem Ziel. Berechnet auf diesem Gerät aus deinen eigenen Daten.</string>
+    <string name="forge_gn_badge">Eine neue Medaille</string>
     <string name="forge_gn_channel">Ziele</string>
     <string name="forge_gn_footer">Standardmäßig aus. Höchstens zwei Ziel-Mitteilungen am Tag, nie nach 21:00 Uhr oder während eines Workouts. Hinweise und Rückblicke erscheinen immer in der App. Die Ruhezeiten aus den Mitteilungseinstellungen gelten.</string>
     <string name="forge_gn_milestone">Ein Meilenstein eines Langzeitziels erreicht</string>
-    <string name="forge_gn_offer_body">Forge kann dir sagen, wenn du einen Ring schließt, ein Abzeichen bekommst oder abends eine Serie in Gefahr ist. Höchstens zweimal am Tag, nie in deinen Ruhezeiten.</string>
+    <string name="forge_gn_offer_body">Forge kann dir sagen, wenn du einen Ring schließt, eine Medaille bekommst oder abends eine Serie in Gefahr ist. Höchstens zweimal am Tag, nie in deinen Ruhezeiten.</string>
     <string name="forge_gn_offer_no">Nein, danke</string>
     <string name="forge_gn_offer_title">Möchtest du eine Nachricht, wenn du ein Ziel erreichst?</string>
     <string name="forge_gn_offer_yes">Ja, gern</string>
@@ -4017,8 +4017,8 @@
     <string name="forge_sg_longest_n">Längste: %1$d Tage</string>
     <string name="forge_sg_longest_one">Längste: 1 Tag</string>
     <string name="forge_sg_motivation">Motivation</string>
-    <string name="forge_sg_motivation_note">Abzeichen für Schritte, Serien und erreichte Ziele, deine persönlichen Rekorde und ein anfeuernder Satz kurz vor dem Ziel. Berechnet auf diesem Gerät aus deinen eigenen Daten.</string>
-    <string name="forge_sg_motivation_switch">Abzeichen, Serien und Rekorde</string>
+    <string name="forge_sg_motivation_note">Medaillen für Training, Schritte, Nächte und erreichte Ziele, deine persönlichen Rekorde und ein anfeuernder Satz kurz vor dem Ziel. Berechnet auf diesem Gerät aus deinen eigenen Daten.</string>
+    <string name="forge_sg_motivation_switch">Medaillen, Serien und Rekorde</string>
     <string name="forge_sg_not_set">Nicht festgelegt</string>
     <string name="forge_sg_period_limit">Wochen- und Monatsziele: bis zu %1$d</string>
     <string name="forge_sg_rest_days">Meine Ruhetage</string>
@@ -5005,7 +5005,7 @@
     <string name="forge_you_my_goals">Meine Ziele</string>
     <string name="forge_you_profile">Dein Profil</string>
     <string name="forge_you_sleep_need">Schlafbedarf</string>
-    <string name="forge_you_sub_badges">Abzeichen und Rekorde</string>
+    <string name="forge_you_sub_badges">Medaillen und Rekorde</string>
     <string name="forge_you_sub_body">Gewicht und Körpermaße</string>
     <string name="forge_you_sub_breathe">Getaktetes Atmen</string>
     <string name="forge_you_sub_compare">Maße nebeneinander</string>

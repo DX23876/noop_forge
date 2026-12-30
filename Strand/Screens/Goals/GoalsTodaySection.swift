@@ -194,7 +194,7 @@ struct GoalsTodaySection: View {
     /// They share one line while they fit and stand under each other when they do not.
     @ViewBuilder
     private func forgeFoot(_ spot: GoalSpotlight) -> some View {
-        let badge = tracking.motivation?.unseen.first.map { String(localized: "New badge: \($0.title)") }
+        let badge = tracking.motivation?.medalNews.map { String(localized: "New medal: \($0)") }
         let said = [spot.summary, badge].compactMap { $0 }.joined(separator: " · ")
         let suggestion = tracking.pendingWorkoutAttributions.first
         if !said.isEmpty || suggestion != nil {

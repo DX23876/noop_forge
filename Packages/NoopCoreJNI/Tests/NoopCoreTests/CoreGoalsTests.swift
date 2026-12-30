@@ -100,6 +100,44 @@ final class CoreGoalsTests: XCTestCase {
         return output
     }
 
+    func testATypedTargetTakesCommaAndPointAndRefusesTheRest() {
+        XCTAssertEqual(GoalFormat.typed("137", .trainingMinutes), 137)
+        XCTAssertEqual(GoalFormat.typed("42,25", .distance), 42.3)
+        XCTAssertEqual(GoalFormat.typed(" 7.5", .sleepAverage), 7.5)
+        for text in ["", "0", "-3", "abc", "1.2.3"] { XCTAssertNil(GoalFormat.typed(text, .trainingMinutes), text) }
+    }
+
+    /// "How much?" shows the last finished weeks, three rising levels and the sports, and narrows all of it to the sport chosen.
+    func testTheAmountPageReadsTheWeeksTheLevelsAndTheSports() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let now = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12)))
+        let rows = (1...6).flatMap { week in
+            [("Running", 0, 30.0 + Double(week) * 5), ("Cycling", 1, 60.0)].map { sport, day, minutes -> WorkoutRow in
+                let start = Int(now.timeIntervalSince1970) - (week * 7 - day) * 86_400
+                return WorkoutRow(startTs: start, endTs: start + Int(minutes) * 60, sport: sport, source: "manual", durationS: minutes * 60,
+                                  energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)
+            }
+        }
+        try await store.upsertWorkouts(rows, deviceId: "my-whoop")
+        func read(_ sports: [String]) async throws -> CoreGoals.Amount {
+            let read = try await CoreGoals.amount(reader: reader, settings: CoreGoalEnergy.settings([:]), metric: "trainingMinutes", period: "week",
+                                                  threshold: nil, sports: sports, now: now)
+            return try XCTUnwrap(read)
+        }
+        let all = try await read([])
+        XCTAssertEqual(all.sports.map(\.id), ["Cycling", "Running"])
+        XCTAssertEqual(all.history.suffix(6).reduce(0, +), 6 * 60 + 285, accuracy: 0.01)
+        let levels = try [XCTUnwrap(all.easy), XCTUnwrap(all.recommended), XCTUnwrap(all.ambitious)]
+        XCTAssertEqual(levels, levels.sorted())
+        let runs = try await read(["Running"])
+        XCTAssertEqual(runs.history.suffix(6).reduce(0, +), 285, accuracy: 0.01)
+        XCTAssertEqual(runs.sports.map(\.id), ["Cycling", "Running"], "the others stay there to choose")
+        let unknown = try await CoreGoals.amount(reader: reader, settings: CoreGoalEnergy.settings([:]), metric: "x", period: "week", threshold: nil,
+                                                 sports: [], now: now)
+        XCTAssertNil(unknown)
+    }
+
     /// The "New goal" page offers what the store can measure: one tap adds it, and it then stands at the end as a goal already set.
     func testSuggestionsAreOfferedOnceAndSinkWhenTheyAreGoals() async throws {
         let store = try await WhoopStore.inMemory()

@@ -172,6 +172,13 @@ struct GuidedPeriodGoalSetup: View {
     @State private var draft = PeriodGoal(metric: .workouts, period: .week, target: 3)
     @State private var level: Int = 1          // 0 easy, 1 recommended, 2 ambitious, 3 own value
     @State private var sportText = ""
+    @State private var typesSport = false
+    /// The large number is a field while it is being typed.
+    @State private var typing = false
+    @State private var typed = ""
+    private enum Field: Hashable { case target }
+    @FocusState private var focus: Field?
+    @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var appleColors = AppleInspiredColorsPrefs.defaultEnabled
     @State private var restDays: Set<Int> = Set(TrainingPreferences.restWeekdays)
     @State private var onlyThisPeriod = false
     @State private var showLongTerm = false
@@ -195,6 +202,7 @@ struct GuidedPeriodGoalSetup: View {
         .navigationDestination(isPresented: $showLongTerm) { LongTermGoalSetupView(onDone: onDone, dismissesItself: false) }
         .onAppear(perform: configure)
         .task { habits = await repo.journalHabitChoices() }
+        .scrollDismissesKeyboard(.interactively)
     }
 
     private func configure() {
@@ -341,19 +349,21 @@ struct GuidedPeriodGoalSetup: View {
 
     /// Which minutes the goal adds up.
     private var minuteKindControl: some View {
-        NoopCard(padding: 14) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Which minutes count?").strandOverline()
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 12) {
+                Text("Which minutes count?").font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
                 Picker("Which minutes count?", selection: Binding(get: { draft.metric }, set: { select($0) })) {
                     ForEach(availableMinuteKinds) { Text($0.label.localizedCatalogValue).tag($0) }
                 }
                 .labelsHidden()
-                // The menu's own inset would set it in from the words around it.
-                .padding(.horizontal, -NoopMetrics.space3)
-                Text(draft.metric.blurb.localizedCatalogValue)
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
+                .fixedSize()
+                .noopTint(identity)
             }
+            Text(draft.metric.blurb.localizedCatalogValue)
+                .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -385,7 +395,6 @@ struct GuidedPeriodGoalSetup: View {
         draft.metric = metric
         draft.threshold = metric.defaultThreshold
         draft.sportFilter = metric == .distance ? ["Running"] : []
-        sportText = draft.sportFilter.joined(separator: ", ")
         draft.target = recommendation?.recommended.value ?? metric.defaultTarget(for: draft.period)
         level = recommendation == nil ? 3 : 1
     }
@@ -400,50 +409,137 @@ struct GuidedPeriodGoalSetup: View {
         PeriodGoalTracker.historyTotals(for: draft, inputs: inputs, now: Date(), calendar: calendar)
     }
 
+    private var identity: Color { goalIdentityColor(draft.metric, appleColors: appleColors) }
+
+    /// One question, one picture: the target large, the last weeks with the target as a line through them, the three levels, and below
+    /// it what counts.
     private var amountStep: some View {
-        let rec = recommendation
-        let metric = draft.metric
-        return VStack(alignment: .leading, spacing: 10) {
-            if metric.isMinuteKind, availableMinuteKinds.count > 1 { minuteKindControl }
-            if metric.hasThreshold { thresholdControl }
-            if metric.hasSportFilter { sportControl }
-            if let rec {
-                Text("Your last \(rec.easy.periods) \(draft.period == .week ? String(localized: "weeks") : String(localized: "months")): usually \(GoalFormat.amount(rec.usual, metric))")
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                levelCard(0, title: "Easy", value: rec.easy, note: nil)
-                levelCard(1, title: "Recommended", value: rec.recommended,
-                          note: String(localized: "A little above your usual"))
-                levelCard(2, title: "Ambitious", value: rec.ambitious, note: nil)
-            } else {
-                Text("Not enough history yet to recommend a value. After two \(draft.period == .week ? String(localized: "weeks") : String(localized: "months")) Forge will suggest one.")
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            NoopCard(padding: 14) {
-                Stepper(value: Binding(get: { GoalFormat.display(draft.target, metric) },
-                                       set: { draft.target = GoalFormat.stored($0, metric); level = 3 }),
-                        in: displayRange, step: metric.step(for: draft.period)) {
-                    HStack {
-                        Text(level == 3 ? "Your own value" : "Or set your own")
-                        Spacer()
-                        Text(GoalFormat.amount(draft.target, metric)).monospacedDigit()
-                            .foregroundStyle(StrandPalette.textSecondary)
+        let rec = recommendation, totals = history, metric = draft.metric
+        return VStack(alignment: .leading, spacing: 16) {
+            NoopCard(padding: 20) {
+                VStack(spacing: 20) {
+                    targetControl
+                    if !totals.isEmpty { AmountHistory(values: totals, target: draft.target, usual: rec?.usual, metric: metric, period: draft.period, tint: identity) }
+                    if let rec {
+                        HStack(alignment: .top, spacing: 8) {
+                            levelButton(0, "Easy", rec.easy)
+                            levelButton(1, "Recommended", rec.recommended)
+                            levelButton(2, "Ambitious", rec.ambitious)
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text("Not enough history yet to recommend a value. After two \(draft.period == .week ? String(localized: "weeks") : String(localized: "months")) Forge will suggest one.")
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     }
-                    .font(StrandFont.footnote)
+                }
+                .frame(maxWidth: .infinity)
+            }
+            let kinds = metric.isMinuteKind && availableMinuteKinds.count > 1
+            if kinds || metric.hasThreshold || metric.hasSportFilter {
+                NoopCard(padding: 16) {
+                    VStack(alignment: .leading, spacing: 16) {
+                        if kinds { minuteKindControl }
+                        if metric.hasThreshold { thresholdControl }
+                        if kinds, metric.hasSportFilter { Divider() }
+                        if metric.hasSportFilter { sportControl }
+                    }
                 }
             }
             if let guideline = metric.guideline(for: draft.period) {
                 HStack(alignment: .top, spacing: 8) {
                     Image(systemName: "book.closed").foregroundStyle(StrandPalette.textSecondary).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text(guideline.text.localizedCatalogValue)
                             .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
                         Text(guideline.source).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                     }
                 }
-                .padding(.horizontal, 2)
+                .padding(.horizontal, 4)
             }
         }
+    }
+
+    /// The target with minus and plus beside it.
+    private var targetControl: some View {
+        let shown = GoalFormat.display(draft.target, draft.metric)
+        return HStack(spacing: 12) {
+            stepButton("minus", up: false).disabled(shown <= displayRange.lowerBound + 1e-6)
+            VStack(spacing: 0) {
+                Group {
+                    if typing {
+                        TextField("Target value", text: $typed, prompt: Text(GoalFormat.number(draft.target, draft.metric)).foregroundColor(StrandPalette.textTertiary))
+                            .textFieldStyle(.plain).multilineTextAlignment(.center)
+                            #if os(iOS)
+                            .keyboardType(GoalFormat.takesDecimals(draft.metric) ? .decimalPad : .numberPad)
+                            #endif
+                            .focused($focus, equals: .target)
+                            .onSubmit { focus = nil }
+                            .onChange(of: typed) { takeTyped($0, final: false) }
+                            .onAppear { focus = .target }
+                            // On the field alone: on the row, the tap that opens it would close it again.
+                            .dismissesKeyboardOnTap($focus)
+                    } else {
+                        Button { typed = ""; typing = true } label: {
+                            Text(GoalFormat.number(draft.target, draft.metric)).contentTransition(.numericText()).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Target value"))
+                        .accessibilityValue(Text(GoalFormat.amount(draft.target, draft.metric)))
+                        .accessibilityAdjustableAction { nudge(up: $0 == .increment) }
+                    }
+                }
+                .font(StrandFont.rounded(56, weight: .bold)).monospacedDigit()
+                .foregroundStyle(StrandPalette.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.5)
+                Text("\(GoalFormat.unit(draft.metric, count: draft.target)) \(draft.period == .week ? String(localized: "a week") : String(localized: "a month"))")
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity)
+            stepButton("plus", up: true).disabled(shown >= displayRange.upperBound - 1e-6)
+        }
+        .onChange(of: focus) { now in
+            guard now == nil, typing else { return }
+            takeTyped(typed, final: true)
+            typing = false
+        }
+    }
+
+    /// The number as it is typed: the line in the chart follows as soon as it is a possible target; what lies outside is moved to the
+    /// nearest possible one at the end.
+    private func takeTyped(_ text: String, final: Bool) {
+        guard let shown = GoalFormat.typed(text, draft.metric), final || displayRange.contains(shown) else { return }
+        withAnimation(.snappy(duration: 0.2)) {
+            draft.target = GoalFormat.stored(min(max(shown, displayRange.lowerBound), displayRange.upperBound), draft.metric)
+            level = 3
+        }
+    }
+
+    private func stepButton(_ symbol: String, up: Bool) -> some View {
+        Button { nudge(up: up) } label: {
+            Image(systemName: symbol).font(.title3.weight(.semibold)).foregroundStyle(identity)
+                .frame(width: 52, height: 52)
+                .background(Circle().fill(identity.opacity(0.15)))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHidden(true)
+        #if os(iOS)
+        .buttonRepeatBehavior(.enabled)
+        #endif
+    }
+
+    /// To the next round step above or below, in the unit shown.
+    private func nudge(up: Bool) {
+        if typing { focus = nil }
+        let step = draft.metric.step(for: draft.period), shown = GoalFormat.display(draft.target, draft.metric)
+        let next = up ? ((shown / step + 1e-6).rounded(.down) + 1) * step : ((shown / step - 1e-6).rounded(.up) - 1) * step
+        withAnimation(.snappy(duration: 0.2)) {
+            draft.target = GoalFormat.stored(min(max(next, displayRange.lowerBound), displayRange.upperBound), draft.metric)
+            level = 3
+        }
+        StrandHaptic.selection.play()
     }
 
     private var displayRange: ClosedRange<Double> {
@@ -451,56 +547,74 @@ struct GuidedPeriodGoalSetup: View {
         return GoalFormat.display(r.lowerBound, draft.metric)...GoalFormat.display(r.upperBound, draft.metric)
     }
 
+    @ViewBuilder
     private var thresholdControl: some View {
-        NoopCard(padding: 14) {
-            if draft.metric == .stepDays {
-                Stepper(value: Binding(get: { draft.threshold ?? 8_000 }, set: { draft.threshold = $0; refreshLevels() }),
-                        in: 2_000...30_000, step: 500) {
-                    Text("A day counts from \(Int(draft.threshold ?? 8_000).formatted()) steps").font(StrandFont.footnote)
-                }
-            } else {
-                Stepper(value: Binding(get: { draft.threshold ?? 7 }, set: { draft.threshold = $0; refreshLevels() }),
-                        in: 4...11, step: 0.5) {
-                    Text("A night counts from \((draft.threshold ?? 7).formatted(.number.precision(.fractionLength(0...1)))) h")
-                        .font(StrandFont.footnote)
-                }
+        if draft.metric == .stepDays {
+            Stepper(value: Binding(get: { draft.threshold ?? 8_000 }, set: { draft.threshold = $0; refreshLevels() }),
+                    in: 2_000...30_000, step: 500) {
+                Text("A day counts from \(Int(draft.threshold ?? 8_000).formatted()) steps").font(StrandFont.footnote)
+            }
+        } else {
+            Stepper(value: Binding(get: { draft.threshold ?? 7 }, set: { draft.threshold = $0; refreshLevels() }),
+                    in: 4...11, step: 0.5) {
+                Text("A night counts from \((draft.threshold ?? 7).formatted(.number.precision(.fractionLength(0...1)))) h")
+                    .font(StrandFont.footnote)
             }
         }
     }
 
+    /// The sports trained lately and those chosen already.
+    private var sportChoices: [String] {
+        let recent = Array(Set(inputs.workouts.suffix(80).map(\.sport))).sorted().prefix(6)
+        return Array(recent) + draft.sportFilter.filter { !recent.contains($0) }
+    }
+
     private var sportControl: some View {
-        NoopCard(padding: 14) {
-            VStack(alignment: .leading, spacing: 8) {
-                TextField("Sports, e.g. Running (empty = all)", text: $sportText)
-                    .onSubmit(applySports)
-                    .onChange(of: sportText) { _ in applySports() }
-                let recent = Array(Set(inputs.workouts.suffix(80).map(\.sport))).sorted().prefix(6)
-                if !recent.isEmpty {
-                    ScrollView(.horizontal) {
-                        HStack(spacing: 6) {
-                            ForEach(Array(recent), id: \.self) { sport in
-                                Button(sport) {
-                                    var parts = draft.sportFilter
-                                    if let i = parts.firstIndex(of: sport) { parts.remove(at: i) } else { parts.append(sport) }
-                                    sportText = parts.joined(separator: ", ")
-                                    applySports()
-                                }
-                                .font(StrandFont.caption)
-                                .buttonStyle(.noopBordered)
-                                .noopTint(draft.sportFilter.contains(sport) ? StrandPalette.accent : StrandPalette.textTertiary)
-                            }
-                        }
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Which sports count?").font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
+            ForgeFlowLayout(spacing: 8) {
+                sportChip(String(localized: "All sports"), on: draft.sportFilter.isEmpty) { setSports([]) }
+                ForEach(sportChoices, id: \.self) { sport in
+                    let on = draft.sportFilter.contains(sport)
+                    sportChip(WorkoutSource.localizedDisplaySport(sport), on: on) {
+                        setSports(on ? draft.sportFilter.filter { $0 != sport } : draft.sportFilter + [sport])
                     }
-                    .scrollIndicators(.hidden)
                 }
+                sportChip(String(localized: "Other…"), on: false) { typesSport = true }
             }
+            if typesSport {
+                TextField("Sport, e.g. Running", text: $sportText).onSubmit(applySports).noopTint(identity)
+            }
+        }
+    }
+
+    private func sportChip(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            StrandHaptic.selection.play()
+        } label: {
+            Text(verbatim: title).font(StrandFont.footnote.weight(on ? .semibold : .regular))
+                .foregroundStyle(on ? StrandPalette.textPrimary : StrandPalette.textSecondary)
+                .padding(.horizontal, 12).padding(.vertical, 8)
+                .background(Capsule().fill(on ? identity.opacity(0.2) : StrandPalette.textTertiary.opacity(0.12)))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func setSports(_ sports: [String]) {
+        withAnimation(.snappy(duration: 0.2)) {
+            draft.sportFilter = sports
+            refreshLevels()
         }
     }
 
     private func applySports() {
-        draft.sportFilter = sportText.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { !$0.isEmpty }
-        refreshLevels()
+        let typed = sportText.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        setSports(draft.sportFilter + typed.filter { !draft.sportFilter.contains($0) })
+        sportText = ""
+        typesSport = false
     }
 
     private func refreshLevels() {
@@ -508,39 +622,32 @@ struct GuidedPeriodGoalSetup: View {
         draft.target = [rec.easy, rec.recommended, rec.ambitious][level].value
     }
 
-    private func levelCard(_ index: Int, title: LocalizedStringKey, value: PeriodRecommendation.Level,
-                           note: String?) -> some View {
+    private func levelButton(_ index: Int, _ title: LocalizedStringKey, _ value: PeriodRecommendation.Level) -> some View {
         let selected = level == index
         return Button {
-            level = index
-            draft.target = value.value
+            withAnimation(.snappy(duration: 0.2)) {
+                level = index
+                draft.target = value.value
+            }
             StrandHaptic.selection.play()
         } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text(title).font(StrandFont.subhead.weight(selected ? .semibold : .regular))
-                    Text(GoalFormat.amount(value.value, draft.metric)).font(StrandFont.subhead).monospacedDigit()
-                    Spacer()
-                    Text("\(value.hits) of \(value.periods)")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(value.hits * 3 < value.periods ? StrandPalette.statusWarningForeground
-                                                                          : StrandPalette.textSecondary)
-                }
-                .foregroundStyle(StrandPalette.textPrimary)
-                LevelHistoryColumns(values: history, line: value.value)
-                Text(note ?? String(localized: "Reached in \(value.hits) of your last \(value.periods)"))
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+            VStack(spacing: 4) {
+                Text(title).font(StrandFont.caption).foregroundStyle(selected ? StrandPalette.textPrimary : StrandPalette.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Text(GoalFormat.number(value.value, draft.metric)).font(StrandFont.headline).monospacedDigit()
+                    .foregroundStyle(StrandPalette.textPrimary)
             }
-            .padding(12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.vertical, 12).padding(.horizontal, 4)
             .background(RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
-                .fill(StrandPalette.surfaceRaised))
-            .overlay(RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
-                .strokeBorder(selected ? StrandPalette.accent : StrandPalette.hairline, lineWidth: selected ? 2 : 1))
+                .fill(selected ? identity.opacity(0.2) : StrandPalette.textTertiary.opacity(0.12)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(title))
+        .accessibilityValue(Text(GoalFormat.amount(value.value, draft.metric)))
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
     // MARK: Step 4
@@ -674,34 +781,47 @@ struct GuidedPeriodGoalSetup: View {
     }
 }
 
-/// The wearer's recent periods as small columns with a line at a level: how often that level would
-/// have been reached, without reading a number.
-struct LevelHistoryColumns: View {
+/// The last finished weeks or months as columns, the target as a line through them: how often it would have been reached.
+struct AmountHistory: View {
+    @FollowsSettings(UnitPrefs.distanceSystemKey, UnitPrefs.systemKey) private var followed
     let values: [Double]
-    let line: Double
+    let target: Double
+    let usual: Double?
+    let metric: PeriodMetric
+    let period: PeriodGoal.Period
+    let tint: Color
 
     var body: some View {
-        let top = max(line * 1.3, values.max() ?? 0, 0.0001)
-        GeometryReader { geo in
-            ZStack(alignment: .bottomLeading) {
-                HStack(alignment: .bottom, spacing: 3) {
-                    ForEach(values.indices, id: \.self) { i in
-                        RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .fill(values[i] >= line - 1e-9 ? StrandPalette.statusPositive : StrandPalette.textTertiary.opacity(0.45))
-                            .frame(height: max(2, geo.size.height * CGFloat(values[i] / top)))
-                            .frame(maxWidth: .infinity)
+        let top = max(target * 1.2, values.max() ?? 0, 0.0001)
+        let hits = values.filter { $0 >= target - 1e-9 }.count
+        VStack(spacing: 12) {
+            GeometryReader { geo in
+                ZStack(alignment: .bottomLeading) {
+                    HStack(alignment: .bottom, spacing: 8) {
+                        ForEach(values.indices, id: \.self) { i in
+                            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                                .fill(values[i] >= target - 1e-9 ? tint : StrandPalette.textTertiary.opacity(0.3))
+                                .frame(height: max(4, geo.size.height * CGFloat(values[i] / top)))
+                                .frame(maxWidth: .infinity)
+                        }
                     }
+                    Rectangle().fill(StrandPalette.textPrimary).frame(height: 1.5)
+                        .offset(y: -geo.size.height * CGFloat(target / top))
                 }
-                Path { p in
-                    let y = geo.size.height * CGFloat(1 - line / top)
-                    p.move(to: CGPoint(x: 0, y: y))
-                    p.addLine(to: CGPoint(x: geo.size.width, y: y))
-                }
-                .stroke(StrandPalette.textSecondary, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                .frame(maxHeight: .infinity, alignment: .bottom)
             }
+            .frame(height: 104)
+            VStack(spacing: 4) {
+                Text("Reached in \(hits) of your last \(values.count)")
+                    .font(StrandFont.footnote.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
+                if let usual {
+                    Text("Your last \(values.count) \(period == .week ? String(localized: "weeks") : String(localized: "months")): usually \(GoalFormat.amount(usual, metric))")
+                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                }
+            }
+            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
-        .frame(height: 30)
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .combine)
     }
 }
 

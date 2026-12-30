@@ -52,19 +52,11 @@ enum YearSportReader {
 
     // MARK: Medals
 
-    static func shelf(_ repo: Repository) async throws -> MedalShelf? {
-        guard let reader = await reader(repo) else { return nil }
-        let read = try await medals(repo, reader)
-        return MedalShelf(read.medals, ahead: read.ahead, sex: sex)
-    }
-
     /// The growing medals (`MedalSeries`) with their steps and what comes next.
     static func collection(_ repo: Repository) async throws -> MedalCollection? {
         guard let reader = await reader(repo) else { return nil }
-        let quiet = await guidance(repo)?.safety.noCelebrations ?? false
-        return MedalCollection(try await MedalSeries.sync(reader: reader, goals: reachedGoals, weekGoals: PeriodGoalStore.shared.reachedWeeks,
-                                                          dismissedDetectedSpans: repo.dismissedDetectedWorkoutSpans,
-                                                          now: now, timeZone: .current, quiet: quiet))
+        let read = try await medals(repo, reader)
+        return MedalCollection(read.standings, records: read.records)
     }
 
     static func seen(_ ids: [String], repo: Repository) async {
@@ -73,20 +65,22 @@ enum YearSportReader {
         try? await store.markMedalsSeen(ids, at: now)
     }
 
-    private static func medals(_ repo: Repository, _ reader: StoreReader) async throws -> (medals: [Medals.Medal], ahead: [Medals.Ahead]) {
+    private static func medals(_ repo: Repository, _ reader: StoreReader) async throws -> (standings: [MedalSeries.Standing], records: [Medals.Medal]) {
         let quiet = await guidance(repo)?.safety.noCelebrations ?? false
-        return try await Medals.sync(reader: reader, goals: reachedGoals, dismissedDetectedSpans: repo.dismissedDetectedWorkoutSpans, now: now,
-                                     timeZone: .current, quiet: quiet)
+        return try await MedalSeries.sync(reader: reader, goals: reachedGoals, weekGoals: PeriodGoalStore.shared.reachedWeeks,
+                                          dismissedDetectedSpans: repo.dismissedDetectedWorkoutSpans, now: now, timeZone: .current, quiet: quiet)
     }
 
     /// What a workout just saved brought, as one line.
     static func news(_ repo: Repository, row: WorkoutRow) async throws -> AfterWorkoutNews? {
         guard let reader = await reader(repo), let key = await SessionMeasures.key(startTs: row.startTs, sport: row.sport, store: reader.store) else { return nil }
         let quiet = await guidance(repo)?.safety.noCelebrations ?? false
-        let read = try await medals(repo, reader).medals
-        return AfterWorkoutNews(try await AfterWorkout.read(
-            key, source: row.source, medals: read, quiet: quiet,
-            reader: reader, dismissed: repo.dismissedDetectedWorkoutSpans, timeZone: .current))
+        let read = try await medals(repo, reader)
+        let answer = try await AfterWorkout.read(
+            key, source: row.source, medals: read.records, quiet: quiet,
+            reader: reader, dismissed: repo.dismissedDetectedWorkoutSpans, timeZone: .current)
+        let day = WallClock.reading(key.startTs, timeZone: .current).day
+        return AfterWorkoutNews(answer, earned: quiet ? nil : MedalCollection.earned(read.standings, on: day, start: key.startTs))
     }
 
     // MARK: The week

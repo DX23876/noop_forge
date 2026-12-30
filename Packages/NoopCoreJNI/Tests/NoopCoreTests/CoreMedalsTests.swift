@@ -29,28 +29,25 @@ final class CoreMedalsTests: XCTestCase {
         }
 
         let args: [String: Any] = ["now": now, "timeZone": "UTC"]
-        let read = try await dict { await CoreMedals.run("medals.read", args, store: store, reader: reader) }
-        let ids = try XCTUnwrap(read["newIds"] as? [String])
-        XCTAssertEqual(Set(ids), ["goal.\(goal.id.uuidString)", "record.distance.running"])
-        let groups = try XCTUnwrap(read["groups"] as? [[String: Any]])
-        XCTAssertEqual(groups.map { $0["group"] as? String }, ["records", "goals", "weeks"])
-        let record = try XCTUnwrap((groups[0]["medals"] as? [[String: Any]])?.first)
-        XCTAssertEqual((record["medal"] as? [String: Any])?["value"] as? Double, 9)
-        XCTAssertEqual(record["subjectText"] as? String, "Running")
-
-        let shelf = try XCTUnwrap(read["shelf"] as? [String: Any])
-        XCTAssertEqual(shelf["count"] as? Int, 2)
-        let shelves = try XCTUnwrap(shelf["shelves"] as? [[String: Any]])
-        XCTAssertEqual(shelves.map { $0["id"] as? String }, ["records", "goals"], "the weeks stand among the growing medals")
-        XCTAssertTrue(shelves.allSatisfy { ($0["empty"] as? String)?.isEmpty == false }, "every group says what it is for while it is empty")
-        let best = try XCTUnwrap((shelves[0]["medals"] as? [[String: Any]])?.first)
-        XCTAssertEqual(best["title"] as? String, "Running")
-        XCTAssertEqual((best["value"] as? String)?.replacingOccurrences(of: ",", with: "."), "9.0 km", "the decimal sign follows the machine's region")
-        XCTAssertEqual(best["isNew"] as? Bool, true)
+        let read = try await dict { await CoreMedals.run("medals.series", args, store: store, reader: reader) }
+        let all = try XCTUnwrap(read["areas"] as? [[String: Any]]).flatMap { $0["series"] as? [[String: Any]] ?? [] }
+        func moments(_ id: String) throws -> [[String: Any]] {
+            try XCTUnwrap(XCTUnwrap(all.first { $0["id"] as? String == id })["moments"] as? [[String: Any]])
+        }
+        // What used to be a medal of its own stands behind the growing one that counts it.
+        let farthest = try XCTUnwrap(moments("farthest").first)
+        XCTAssertEqual(farthest["title"] as? String, "Running")
+        XCTAssertEqual((farthest["value"] as? String)?.replacingOccurrences(of: ",", with: "."), "9.0 km", "the decimal sign follows the machine's region")
+        XCTAssertEqual(try moments("goals").map { $0["title"] as? String }, ["First race"])
+        XCTAssertEqual(try moments("runs").count, 0)
+        XCTAssertTrue(all.allSatisfy { ($0["name"] as? String)?.isEmpty == false }, "every medal has a name")
+        let ids = try XCTUnwrap(read["seenIds"] as? [String])
+        XCTAssertTrue(Set(ids).isSuperset(of: ["goal.\(goal.id.uuidString)", "record.distance.running", "series.farthest.1", "series.goals.1"]))
 
         let news = try await dict { await CoreAfterWorkout.read((["deviceId": "my-whoop", "startTs": rows[4].startTs, "sport": "Running", "source": "manual"] as [String: Any])
             .merging(args) { $1 }, store: store, reader: reader) }
         XCTAssertNotNil((news["news"] as? [String: Any])?["title"] as? String, "\(news)")
+        XCTAssertNotNil((news["news"] as? [String: Any])?["medal"] as? [String: Any], "the line shows the medal itself")
 
         let bare = try await dict { await CoreAfterWorkout.read((["startTs": rows[4].startTs] as [String: Any]).merging(args) { $1 }, store: store, reader: reader) }
         XCTAssertEqual((bare["news"] as? [String: Any])?["title"] as? String, (news["news"] as? [String: Any])?["title"] as? String,
@@ -58,8 +55,8 @@ final class CoreMedalsTests: XCTestCase {
 
         let seen = await CoreMedals.run("medals.seen", ["ids": ids], store: store, reader: reader)
         XCTAssertEqual(seen, #"{"ok":true}"#)
-        let again = try await dict { await CoreMedals.run("medals.read", args, store: store, reader: reader) }
-        XCTAssertEqual(again["newIds"] as? [String], [])
+        let again = try await dict { await CoreMedals.run("medals.series", args, store: store, reader: reader) }
+        XCTAssertEqual(again["seenIds"] as? [String], [])
 
         let board = try await dict { await CoreMedals.run("quests.read", args, store: store, reader: reader) }
         XCTAssertNotNil(board["weekStart"])
@@ -91,8 +88,6 @@ final class CoreMedalsTests: XCTestCase {
         XCTAssertEqual((far["steps"] as? [[String: Any]])?.map { $0["figure"] as? String }, ["10"])
         XCTAssertEqual((far["ahead"] as? [String: Any])?["figure"] as? String, "50")
         XCTAssertEqual(far["share"] as? Double ?? 0, 0.1, accuracy: 1e-9)
-        // The other medals of the same table stay out of it, and it stays out of theirs.
-        _ = await CoreMedals.run("medals.read", args, store: store, reader: reader)
         let stored = try await store.medals().map(\.id)
         XCTAssertTrue(stored.contains("series.runDistance.10"))
     }

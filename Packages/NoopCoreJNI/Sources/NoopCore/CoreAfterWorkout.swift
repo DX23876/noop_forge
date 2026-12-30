@@ -36,13 +36,14 @@ enum CoreAfterWorkout {
         do {
             let guidance = await CoreTrainingGuidance.snapshot(args, store: store, reader: reader, now: clock.now)
             let quiet = guidance.safety.noCelebrations
-            let medals = try await Medals.sync(reader: reader, goals: try await CoreMedals.reachedGoals(store: store, timeZone: clock.timeZone), dismissedDetectedSpans: dismissed,
-                                               now: clock.now, timeZone: clock.timeZone, quiet: quiet).medals
-            let a = try await AfterWorkout.read(key, source: source, lastActionTs: (args["lastActionTs"] as? NSNumber)?.intValue, medals: medals, quiet: quiet,
+            let read = try await CoreMedals.sync(clock, dismissed: dismissed, quiet: quiet, store: store, reader: reader)
+            let a = try await AfterWorkout.read(key, source: source, lastActionTs: (args["lastActionTs"] as? NSNumber)?.intValue, medals: read.records, quiet: quiet,
                                                 reader: reader, dismissed: dismissed, timeZone: clock.timeZone)
+            let day = WallClock.reading(key.startTs, timeZone: clock.timeZone).day
+            let earned = quiet ? nil : MedalCollection.earned(read.standings, on: day, start: key.startTs)
             // The wearer's switch for badges and records holds for this line too.
             let wanted = (try? await CoreGoalState.read(store: store) { _ in GoalPrefs.motivationEnabled }) ?? true
-            return CoreRead.json(CardWire(card: a.card?.rawValue, also: a.also.map(\.rawValue), stop: a.stop.map(stop), bests: a.bests, medals: a.medals, news: wanted ? AfterWorkoutNews(a) : nil, voiceId: a.voiceId))
+            return CoreRead.json(CardWire(card: a.card?.rawValue, also: a.also.map(\.rawValue), stop: a.stop.map(stop), bests: a.bests, medals: a.medals, news: wanted ? AfterWorkoutNews(a, earned: earned) : nil, voiceId: a.voiceId))
         } catch { return #"{"error":"read"}"# }
     }
 

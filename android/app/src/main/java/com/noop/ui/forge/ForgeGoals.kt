@@ -700,6 +700,9 @@ internal fun GoalAction(label: String, color: Color, onClick: () -> Unit) {
 
 // MARK: - Setup
 
+/** The metrics that can be narrowed to sports (`PeriodMetric.hasSportFilter`). */
+private val SPORT_METRICS = setOf("workouts", "trainingMinutes", "distance")
+
 @Composable
 private fun GoalSetupPage(initialPeriod: String, onBack: () -> Unit, onCreated: () -> Unit, onLongTerm: () -> Unit,
                           onChanged: () -> Unit) {
@@ -709,9 +712,28 @@ private fun GoalSetupPage(initialPeriod: String, onBack: () -> Unit, onCreated: 
     var period by rememberSaveable { mutableStateOf(initialPeriod) }
     // Step by step: opened from the suggestions, and at once while the wearer has no goal yet (iOS `GuidedPeriodGoalSetup`).
     var guided by rememberSaveable { mutableStateOf(false) }
-    BackHandler(enabled = guided) { guided = false }
+    // Opened from a suggestion, back leads to the suggestions and not to the list of everything.
+    var fromSuggestion by rememberSaveable { mutableStateOf(false) }
     var metric by rememberSaveable { mutableStateOf<String?>(null) }
     var target by rememberSaveable { mutableStateOf<Double?>(null) }
+    // 0 easy, 1 recommended, 2 ambitious, 3 a value of one's own (iOS `level`).
+    var level by rememberSaveable { mutableStateOf(1) }
+    var threshold by rememberSaveable { mutableStateOf<Double?>(null) }
+    var sports by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var amount by remember { mutableStateOf<CoreGoals.Amount?>(null) }
+    fun pick(to: String) {
+        metric = to; target = null; level = 1; threshold = null; amount = null
+        sports = if (to == "distance") listOf("Running") else emptyList()
+    }
+    // "How much?" is a step of its own after "what" (iOS `GuidedPeriodGoalSetup`).
+    fun back() {
+        when {
+            metric != null && !fromSuggestion -> metric = null
+            guided -> { guided = false; metric = null; fromSuggestion = false }
+            else -> onBack()
+        }
+    }
+    BackHandler(enabled = guided || metric != null) { back() }
     var habitKey by rememberSaveable { mutableStateOf<String?>(null) }
     var habitWantsYes by rememberSaveable { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -723,7 +745,7 @@ private fun GoalSetupPage(initialPeriod: String, onBack: () -> Unit, onCreated: 
         }
     }
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_goals_new), { if (guided) guided = false else onBack() })
+        PageTitle(if (metric == null) stringResource(R.string.forge_goals_new) else StudioText.t("How much?"), ::back)
         val s = setup
         if (s == null) {
             Text(stringResource(R.string.forge_goals_loading), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
@@ -731,29 +753,29 @@ private fun GoalSetupPage(initialPeriod: String, onBack: () -> Unit, onCreated: 
         }
         val quick = !guided && s.openCount > 0 && s.suggestions.isNotEmpty()
         ForgeTitledCard(title = null, blurb = if (quick) StudioText.t("Suggestions from your own data. One tap adds one.")
+                                              else if (metric != null) StudioText.t("Read from your last weeks. The recommended level sits a little above your usual.")
                                               else stringResource(R.string.forge_goals_setup_blurb)) {
             SettingRow(stringResource(R.string.forge_goals_period)) {
                 Segmented(listOf("week", "month"), period,
                           label = { stringResource(if (it == "week") R.string.forge_goals_weekly else R.string.forge_goals_monthly) },
-                          onSelect = { period = it; target = null })
+                          onSelect = { period = it; target = null; level = 1; amount = null })
             }
         }
         if (quick) {
             GoalQuickList(s, period, onLongTerm = onLongTerm, onChanged = onChanged, onPick = { item ->
-                metric = item?.metric; target = item?.target; guided = true
+                item?.metric?.let(::pick); fromSuggestion = item != null; guided = true
             })
             return@SettingsColumn
         }
-        ForgeTitledCard(title = stringResource(R.string.forge_goals_what), blurb = null) {
+        if (metric == null) ForgeTitledCard(title = stringResource(R.string.forge_goals_what), blurb = null) {
             // The minutes stand once for all their kinds: the first kind that can be read, or the plain one.
             val kinds = s.metrics.filter { it.isMinuteKind }
             val minutes = kinds.firstOrNull { it.available } ?: kinds.firstOrNull()
             val shown = s.metrics.filter { !it.isMinuteKind || it.metric == "trainingMinutes" }
                 .map { if (it.isMinuteKind) minutes ?: it else it }
             shown.forEachIndexed { i, choice ->
-                val chosen = choice.metric == metric || (choice.isMinuteKind && kinds.any { it.metric == metric })
                 Row(Modifier.fillMaxWidth()
-                        .clickable(enabled = choice.available, role = Role.RadioButton) { if (!chosen) { metric = choice.metric; target = null } }
+                        .clickable(enabled = choice.available, role = Role.Button) { pick(choice.metric) }
                         .padding(vertical = ForgeMetrics.space2),
                     verticalAlignment = Alignment.CenterVertically) {
                     MetricTile(choice.metric)
@@ -766,30 +788,13 @@ private fun GoalSetupPage(initialPeriod: String, onBack: () -> Unit, onCreated: 
                                  ?: stringResource(R.string.forge_goals_no_data_yet),
                              style = Forge.type.caption, color = Forge.colors.textTertiary)
                     }
-                    if (chosen) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Forge.colors.accent)
+                    if (choice.available) Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textTertiary)
                 }
                 if (i < shown.lastIndex) RowDivider()
             }
         }
         val choice = s.metrics.firstOrNull { it.metric == metric }
         val minuteKinds = s.metrics.filter { it.isMinuteKind && it.available }
-        if (choice?.isMinuteKind == true && minuteKinds.size > 1) {
-            ForgeTitledCard(title = stringResource(R.string.forge_goals_minutes_which), blurb = null) {
-                minuteKinds.forEachIndexed { i, kind ->
-                    Row(Modifier.fillMaxWidth()
-                            .clickable(role = Role.RadioButton) { if (kind.metric != metric) { metric = kind.metric; target = null } }
-                            .padding(vertical = ForgeMetrics.space2),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(metricLabel(kind.metric), style = Forge.type.body, color = Forge.colors.text)
-                            Text(metricBlurb(kind.metric), style = Forge.type.caption, color = Forge.colors.textTertiary)
-                        }
-                        if (kind.metric == metric) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Forge.colors.accent)
-                    }
-                    if (i < minuteKinds.lastIndex) RowDivider()
-                }
-            }
-        }
         if (choice?.metric == "habitDays") {
             ForgeTitledCard(title = stringResource(R.string.forge_goals_habit_which), blurb = null) {
                 HabitPicker(habits, habitKey, habitWantsYes, onKey = { habitKey = it }, onWantsYes = { habitWantsYes = it })
@@ -803,14 +808,55 @@ private fun GoalSetupPage(initialPeriod: String, onBack: () -> Unit, onCreated: 
             val step = if (week) choice.weekStep else choice.monthStep
             val low = if (week) choice.weekLow else choice.monthLow
             val high = if (week) choice.weekHigh else choice.monthHigh
-            val value = target ?: (if (week) choice.weekDefault else choice.monthDefault)
-            ForgeTitledCard(title = stringResource(R.string.forge_goals_target), blurb = null) {
-                SettingRow(com.noop.core.StudioText.t("Target value"),
-                           stringResource(if (week) R.string.forge_goals_a_week else R.string.forge_goals_a_month)) {
-                    Stepper(amount(value, choice.metric),
-                            onMinus = { target = (value - step).coerceAtLeast(low) },
-                            onPlus = { target = (value + step).coerceAtMost(high) })
+            val hasSports = choice.metric in SPORT_METRICS
+            LaunchedEffect(choice.metric, period, threshold, sports) {
+                amount = withContext(Dispatchers.IO) {
+                    CoreGoals.amount(context, dismissedTrainingWorkouts(context), choice.metric, period, threshold ?: choice.threshold, sports)
                 }
+                if (level < 3) target = listOf(amount?.easy, amount?.recommended, amount?.ambitious)[level]
+            }
+            val value = target ?: (if (week) choice.weekDefault else choice.monthDefault)
+            val tint = metricColor(choice.metric)
+            val miles = if (choice.metric == "distance" && imperialDistance(context)) 1.609344 else 1.0
+            val per = stringResource(if (week) R.string.forge_goals_a_week else R.string.forge_goals_a_month)
+            val unitLine = "${unit(choice.metric)} $per"
+            GoalAmountCard(value, unitLine, amount, week, level, tint, canDown = value > low + 1e-6, canUp = value < high - 1e-6,
+                           shown = { number(context, it, choice.metric) }, words = { amount(context, it, choice.metric) },
+                           onStep = { up -> level = 3; target = (nextStep(value / miles, step, up) * miles).coerceIn(low, high) },
+                           onLevel = { i, to -> level = i; target = to },
+                           decimals = choice.metric == "distance" || choice.metric == "sleepAverage",
+                           onType = { typed, done ->
+                               val stored = typed * miles
+                               // What lies outside is moved to the nearest possible target once the typing is over.
+                               if (done || stored in low..high) { level = 3; target = stored.coerceIn(low, high) }
+                           })
+            val kinds = if (choice.isMinuteKind && minuteKinds.size > 1) minuteKinds.map { Triple(it.metric, metricLabel(it.metric), metricBlurb(it.metric)) }
+                        else emptyList()
+            if (kinds.isNotEmpty() || hasSports || choice.threshold != null) ForgeCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    if (kinds.isNotEmpty()) MinuteKindRow(kinds, choice.metric, tint) { pick(it) }
+                    choice.threshold?.let { usual ->
+                        val from = threshold ?: usual
+                        if (choice.metric == "stepDays") {
+                            val steps = whole(from)
+                            StepperRow(StudioText.t("A day counts from %@ steps", steps), from > 2_000, from < 30_000,
+                                       { threshold = from - 500 }, { threshold = from + 500 })
+                        } else {
+                            val hours = hours(from)
+                            StepperRow(StudioText.t("A night counts from %@ h", hours), from > 4, from < 11, { threshold = from - 0.5 }, { threshold = from + 0.5 })
+                        }
+                    }
+                    if (kinds.isNotEmpty() && hasSports) RowDivider()
+                    if (hasSports) GoalSportChips(amount?.sports.orEmpty(), sports, tint) { sports = it }
+                }
+            }
+            amount?.guideline?.let { text ->
+                Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+                    Text(text, style = Forge.type.footnote, color = Forge.sceneInk.text)
+                    amount?.guidelineSource?.let { Text(it, style = Forge.type.caption, color = Forge.sceneInk.secondary) }
+                }
+            }
+            Column(Modifier.fillMaxWidth()) {
                 error?.let { Text(it, style = Forge.type.caption, color = ForgeTokens.Color.systemRed.resolve()) }
                 Spacer(Modifier.height(ForgeMetrics.space2))
                 val limitText = com.noop.core.StudioText.t("You have reached your limit of %lld weekly and monthly goals. Raise it in goal settings or end one.", s.periodLimit)
@@ -821,8 +867,9 @@ private fun GoalSetupPage(initialPeriod: String, onBack: () -> Unit, onCreated: 
                          .clickable(enabled = ready, role = Role.Button) {
                              scope.launch {
                                  val result = withContext(Dispatchers.IO) {
-                                     CoreGoals.addPeriodGoal(choice.metric, period, value, choice.threshold,
-                                                             habitKey.takeIf { choice.metric == "habitDays" }, habitWantsYes)
+                                     CoreGoals.addPeriodGoal(choice.metric, period, value, threshold ?: choice.threshold,
+                                                             habitKey.takeIf { choice.metric == "habitDays" }, habitWantsYes,
+                                                             if (hasSports) sports else emptyList())
                                  }
                                  when {
                                      result.ok -> onCreated()

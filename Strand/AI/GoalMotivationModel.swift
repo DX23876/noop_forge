@@ -29,6 +29,9 @@ struct GoalMotivationSnapshot: Equatable {
         return earned.filter { !seen.contains($0.id) }
     }
 
+    /// The newest medal not looked at yet, in words ("Big Day Out: 20,000 steps in a day").
+    var medalNews: String? { unseen.lazy.compactMap(\.medalWords).first }
+
     /// The progress value a family's next badge is measured against.
     func progressValue(for family: GoalMotivation.BadgeFamily) -> Double {
         switch family {

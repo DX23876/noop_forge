@@ -2518,13 +2518,13 @@
     <string name="forge_gm_records">Record personali</string>
     <string name="forge_gm_records_empty">I record compaiono quando ci sono passi o allenamenti registrati.</string>
     <string name="forge_gm_steps">%1$s passi</string>
-    <string name="forge_gm_toggle">Badge, serie e record</string>
-    <string name="forge_gm_toggle_detail">Badge per passi, serie e obiettivi raggiunti, i tuoi record personali e una frase di incoraggiamento vicino all’obiettivo. Calcolato su questo dispositivo dai tuoi dati.</string>
-    <string name="forge_gn_badge">Un nuovo badge</string>
+    <string name="forge_gm_toggle">Medaglie, serie e record</string>
+    <string name="forge_gm_toggle_detail">Medaglie per allenamenti, passi, notti e obiettivi raggiunti, i tuoi record personali e una frase di incoraggiamento vicino all’obiettivo. Calcolato su questo dispositivo dai tuoi dati.</string>
+    <string name="forge_gn_badge">Una nuova medaglia</string>
     <string name="forge_gn_channel">Obiettivi</string>
     <string name="forge_gn_footer">Disattivato per impostazione predefinita. Al massimo due notifiche sugli obiettivi al giorno, mai dopo le 21:00 o durante un allenamento. Suggerimenti e riepiloghi compaiono sempre nell’app. Valgono le ore di silenzio delle impostazioni notifiche.</string>
     <string name="forge_gn_milestone">Un traguardo a lungo termine raggiunto</string>
-    <string name="forge_gn_offer_body">Forge può avvisarti quando chiudi un anello, ottieni un badge o una serie è a rischio la sera. Al massimo due volte al giorno, mai nelle ore di silenzio.</string>
+    <string name="forge_gn_offer_body">Forge può avvisarti quando chiudi un anello, ottieni una medaglia o una serie è a rischio la sera. Al massimo due volte al giorno, mai nelle ore di silenzio.</string>
     <string name="forge_gn_offer_no">No, grazie</string>
     <string name="forge_gn_offer_title">Vuoi un avviso quando raggiungi un obiettivo?</string>
     <string name="forge_gn_offer_yes">Sì, grazie</string>
@@ -4041,8 +4041,8 @@
     <string name="forge_sg_longest_n">Record: %1$d giorni</string>
     <string name="forge_sg_longest_one">Record: 1 giorno</string>
     <string name="forge_sg_motivation">Motivazione</string>
-    <string name="forge_sg_motivation_note">Badge per passi, serie e obiettivi raggiunti, i tuoi record personali e una frase di incoraggiamento vicino all’obiettivo. Calcolato su questo dispositivo dai tuoi dati.</string>
-    <string name="forge_sg_motivation_switch">Badge, serie e record</string>
+    <string name="forge_sg_motivation_note">Medaglie per allenamenti, passi, notti e obiettivi raggiunti, i tuoi record personali e una frase di incoraggiamento vicino all’obiettivo. Calcolato su questo dispositivo dai tuoi dati.</string>
+    <string name="forge_sg_motivation_switch">Medaglie, serie e record</string>
     <string name="forge_sg_not_set">Non impostato</string>
     <string name="forge_sg_period_limit">Obiettivi settimanali e mensili: fino a %1$d</string>
     <string name="forge_sg_rest_days">I miei giorni di riposo</string>
@@ -5034,7 +5034,7 @@
     <string name="forge_you_my_goals">I miei obiettivi</string>
     <string name="forge_you_profile">Il tuo profilo</string>
     <string name="forge_you_sleep_need">Fabbisogno di sonno</string>
-    <string name="forge_you_sub_badges">Badge e record</string>
+    <string name="forge_you_sub_badges">Medaglie e record</string>
     <string name="forge_you_sub_body">Peso e misure</string>
     <string name="forge_you_sub_breathe">Respirazione guidata</string>
     <string name="forge_you_sub_compare">Misure affiancate</string>

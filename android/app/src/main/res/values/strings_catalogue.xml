@@ -2509,13 +2509,13 @@
     <string name="forge_gm_records">Personal records</string>
     <string name="forge_gm_records_empty">Records appear once there are steps or workouts on record.</string>
     <string name="forge_gm_steps">%1$s steps</string>
-    <string name="forge_gm_toggle">Badges, streaks and records</string>
-    <string name="forge_gm_toggle_detail">Badges for steps, streaks and reached goals, your personal records and a cheering line near the goal. Worked out on this device from your own data.</string>
-    <string name="forge_gn_badge">A new badge</string>
+    <string name="forge_gm_toggle">Medals, streaks and records</string>
+    <string name="forge_gm_toggle_detail">Medals for training, steps, nights and reached goals, your personal records and a cheering line near the goal. Worked out on this device from your own data.</string>
+    <string name="forge_gn_badge">A new medal</string>
     <string name="forge_gn_channel">Goals</string>
     <string name="forge_gn_footer">Off by default. At most two goal notifications a day, never after 21:00 or during a workout. Hints and reviews always appear in the app. Quiet hours from the notification settings apply.</string>
     <string name="forge_gn_milestone">A long-term milestone reached</string>
-    <string name="forge_gn_offer_body">Forge can tell you when you close a ring, earn a badge or a streak is in danger in the evening. At most two a day, never in your quiet hours.</string>
+    <string name="forge_gn_offer_body">Forge can tell you when you close a ring, earn a medal or a streak is in danger in the evening. At most two a day, never in your quiet hours.</string>
     <string name="forge_gn_offer_no">No thanks</string>
     <string name="forge_gn_offer_title">Want a note when you reach a goal?</string>
     <string name="forge_gn_offer_yes">Yes, please</string>
@@ -4017,8 +4017,8 @@
     <string name="forge_sg_longest_n">Longest: %1$d days</string>
     <string name="forge_sg_longest_one">Longest: 1 day</string>
     <string name="forge_sg_motivation">Motivation</string>
-    <string name="forge_sg_motivation_note">Badges for steps, streaks and reached goals, your personal records and a cheering line near the goal. Worked out on this device from your own data.</string>
-    <string name="forge_sg_motivation_switch">Badges, streaks and records</string>
+    <string name="forge_sg_motivation_note">Medals for training, steps, nights and reached goals, your personal records and a cheering line near the goal. Worked out on this device from your own data.</string>
+    <string name="forge_sg_motivation_switch">Medals, streaks and records</string>
     <string name="forge_sg_not_set">Not set</string>
     <string name="forge_sg_period_limit">Weekly and monthly goals: up to %1$d</string>
     <string name="forge_sg_rest_days">My rest days</string>
@@ -5005,7 +5005,7 @@
     <string name="forge_you_my_goals">My goals</string>
     <string name="forge_you_profile">Your profile</string>
     <string name="forge_you_sleep_need">Sleep need</string>
-    <string name="forge_you_sub_badges">Badges and records</string>
+    <string name="forge_you_sub_badges">Medals and records</string>
     <string name="forge_you_sub_body">Weight and measurements</string>
     <string name="forge_you_sub_breathe">Paced breathing</string>
     <string name="forge_you_sub_compare">Measures side by side</string>

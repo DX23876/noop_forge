@@ -711,12 +711,12 @@ struct GoalsSettingsView: View {
                     }
                 }
                 SettingsSection(icon: "rosette", title: "Motivation",
-                                blurb: "Badges for steps, streaks and reached goals, your personal records and a cheering line near the goal. Worked out on this device from your own data.") {
+                                blurb: "Medals for training, steps, nights and reached goals, your personal records and a cheering line near the goal. Worked out on this device from your own data.") {
                     Toggle(isOn: Binding(
                         get: { motivationOn },
                         set: { motivationOn = $0; UserDefaults.standard.set($0, forKey: GoalPrefs.motivationEnabledKey)
                             Task { await GoalTrackingStore.shared.refresh(repo: repo) } })) {
-                        settingLabel(Text("Badges, streaks and records"), "trophy")
+                        settingLabel(Text("Medals, streaks and records"), "trophy")
                     }
                     let streak = streak
                     HStack(alignment: .firstTextBaseline) {

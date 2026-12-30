@@ -9,63 +9,16 @@ import StrandCore
 //
 // Analysis migration required: no.
 
-struct MedalShelf: Equatable, Encodable {
-    struct Entry: Equatable, Encodable, Identifiable {
+/// The words of one best or one reached goal. `MedalCollection` puts them behind the growing medal that counts them.
+enum MedalShelf {
+    struct Entry: Equatable, Identifiable {
         let id: String
-        /// What it is about where it is about something ("Bench press"), else the medal's own name ("25 weeks of training").
+        /// What it is about where it is about something ("Bench press"), else its own name.
         let title: String
         /// The best itself, in the wearer's units ("100 kg").
         let value: String?
         /// "New best weight", its day, the best before it.
         let detail: String
-        /// How it is earned.
-        let line: String
-        let isNew: Bool
-    }
-    /// The next count with a medal. Never a date and never a deadline.
-    struct Next: Equatable, Encodable, Identifiable { let id: String, title: String, progress: String, have: Int, need: Int }
-    struct Shelf: Equatable, Encodable, Identifiable {
-        let id: String
-        let title: String
-        /// While it holds nothing: what will stand there.
-        let empty: String
-        let medals: [Entry]
-        let ahead: [Next]
-    }
-
-    let shelves: [Shelf]
-    /// The latest one, for the head of the page; nil before the first medal.
-    let newest: Entry?
-    let count: Int
-    let countText: String
-    /// Not seen yet: marked as seen once they were shown.
-    let newIds: [String]
-    /// The picture at the head, by the name both phones have it under.
-    let photo: String
-
-    /// `medals` newest first, as `Medals.sync` gives them.
-    init(_ medals: [Medals.Medal], ahead: [Medals.Ahead], sex: String?) {
-        // The weeks stand among the growing medals of the page (`MedalSeries.activeWeeks`, `.strengthWeeks`), counted the same way.
-        // Shown there counts as seen, so theirs are among the new ones too.
-        newIds = medals.filter(\.isNew).map(\.id)
-        let medals = medals.filter { $0.group != .weeks }
-        shelves = Medals.Group.allCases.filter { $0 != .weeks }.map { group in
-            Shelf(id: group.rawValue, title: MedalText.group(group).words, empty: Self.empty(group),
-                  medals: medals.filter { $0.group == group }.map(Self.entry),
-                  ahead: ahead.filter { $0.group == group }.map(Self.next))
-        }.filter { !$0.medals.isEmpty || !$0.ahead.isEmpty }
-        newest = (medals.first(where: \.isNew) ?? medals.first).map(Self.entry)
-        count = medals.count
-        countText = medals.count == 1 ? String(localized: "One medal") : String(localized: "\(medals.count) medals")
-        photo = sex == "male" ? "msg_medal_hook_m" : "msg_medal_hook_f"
-    }
-
-    static func empty(_ group: Medals.Group) -> String {
-        switch group {
-        case .records: return String(localized: "A medal comes with a weight or a distance you never reached before. The first three workouts of each kind only find your level.")
-        case .goals: return String(localized: "Every goal you reach leaves a medal here.")
-        case .weeks: return String(localized: "The first medal comes with a week that has training on two days.")
-        }
     }
 
     static func entry(_ m: Medals.Medal) -> Entry {
@@ -74,8 +27,7 @@ struct MedalShelf: Equatable, Encodable {
         detail.append(DayWords.full(m.latestDay ?? m.earnedDay))
         if let reps = m.reps, m.kind == .weight { detail.append(String(localized: "\(reps) reps")) }
         if let before = m.before.flatMap({ amount($0, m.kind) }) { detail.append(String(localized: "Before: \(before)")) }
-        return Entry(id: m.id, title: subject ?? name, value: m.value.flatMap { amount($0, m.kind) }, detail: detail.joined(separator: " · "),
-                     line: MedalText.line(m.kind).words, isNew: m.isNew)
+        return Entry(id: m.id, title: subject ?? name, value: m.value.flatMap { amount($0, m.kind) }, detail: detail.joined(separator: " · "))
     }
 
     static func subject(_ m: Medals.Medal) -> String? {
@@ -95,10 +47,6 @@ struct MedalShelf: Equatable, Encodable {
         default: return nil
         }
     }
-
-    private static func next(_ a: Medals.Ahead) -> Next {
-        Next(id: a.id, title: MedalText.title(a.kind, count: a.need).words, progress: String(localized: "\(a.have) of \(a.need)"), have: a.have, need: a.need)
-    }
 }
 
 /// The good news of a workout just saved, as one line on its closing page (`AfterWorkout`). Nil without news, and while the app
@@ -106,20 +54,26 @@ struct MedalShelf: Equatable, Encodable {
 struct AfterWorkoutNews: Equatable, Encodable {
     let title: String
     let detail: String
+    /// The medal it brought, drawn beside the words.
+    let medal: MedalCollection.Series?
 
-    init?(_ a: AfterWorkout.Answer) {
-        let medal = a.medals.first
-        switch a.card {
-        case .bestTime:
-            guard let best = a.bests.first else { return nil }
+    init?(_ a: AfterWorkout.Answer, earned: MedalCollection.Series?) {
+        guard a.card != .stop else { return nil }
+        let record = a.medals.first { $0.kind == .weight || $0.kind == .distance }
+        let named = earned.map { String(localized: "New medal: \($0.name)") }
+        medal = earned
+        if a.card == .bestTime, let best = a.bests.first {
             title = String(localized: "Best time: \(RouteText.distance(best.distanceM).words) in \(RaceUnits.clock(best.seconds))")
             // A best time that is a medal too is one piece of news.
-            detail = medal.map(Self.words) ?? String(localized: "Your fastest so far.")
-        case .medal:
-            guard let medal else { return nil }
-            title = Self.words(medal)
-            detail = MedalText.line(medal.kind).words
-        case .stop, nil: return nil
+            detail = named ?? record.map(Self.words) ?? String(localized: "Your fastest so far.")
+        } else if let earned, let named {
+            title = named
+            detail = record.map(Self.words) ?? "\(earned.title): \(earned.have)"
+        } else if let record {
+            title = Self.words(record)
+            detail = MedalText.line(record.kind).words
+        } else {
+            return nil
         }
     }
 

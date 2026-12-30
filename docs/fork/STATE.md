@@ -27,6 +27,12 @@ goals, medals, meal plan, library and the running workout seen on the iPhone sim
 screen. Waiting on the owner: the look of the medals' glass and the licence of the movements, before the branch may go public.
 The repair for 13.3.0 is apart from this on `fix/release-old-compiler` (c18d76c9e, full local run passed) and waits for the push.
 
+**2026-12-30, morning, same branch.** Every growing medal has a name of its own beside what it counts, names, bars and numbers stand level,
+and the older medals (best lifts, longest distances, reached goals) stand behind the growing one that counts them instead of in a list of
+their own; a new series counts longer distances, so there are 50. The page that asks how much a weekly or monthly goal should be is new on
+both phones: one number with minus and plus, the last weeks with the target as a line, three levels, and what counts below
+(`goals.amount` in the core). Android's goals pages follow the iPhone's. No analysis migration.
+
 **2026-12-30, same branch.** Two more themes that stand on a place, Alpine and Old Town, each one view photographed in six lights
 (`Scenery/<id>`, `PhotoPlaceLight` in the core, renderer `photo`, painter `Scenery/photo.metal` and its twin in `ThemeBackdrop.kt`).
 Checked: the Tools suite, a render of the moving water on the Mac, and Android compiled before this merge. Not checked: neither app

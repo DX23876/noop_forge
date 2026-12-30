@@ -1,49 +1,23 @@
 package com.noop.ui.forge
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.DirectionsRun
-import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.EventAvailable
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.noop.R
 import com.noop.core.CoreGoals
 import com.noop.core.StudioText
@@ -54,53 +28,16 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-/**
- * Fork (DX23876), Android parity plan 2.3: badges, streaks and records as the iOS goals page shows them
- * (`AchievementsCard`, `GoalBadgesView`, `RecordsCard`, `BadgeMedal`). The core works them out
- * from the wearer's own data and words them (`CoreGoals.Motivation`); these only draw.
- */
-
-/** The SF Symbol of a badge family, as its Material counterpart. */
-private fun familyIcon(family: String): ImageVector = when (family) {
-    "dailySteps" -> Icons.Rounded.DirectionsWalk
-    "lifetimeSteps" -> Icons.Rounded.Map
-    "stepStreak" -> Icons.Rounded.LocalFireDepartment
-    "weeksReached" -> Icons.Rounded.EventAvailable
-    else -> Icons.Rounded.DirectionsRun
-}
-
-/** A badge as a medal: filled once earned, an outline with the figure while ahead. */
-@Composable
-internal fun BadgeMedal(badge: CoreGoals.Badge, diameter: Dp = 58.dp, showsCaption: Boolean = true) {
-    val colors = Forge.colors
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Box(Modifier.size(diameter).clip(CircleShape)
-                .then(if (badge.earned) Modifier.background(colors.accent)
-                      else Modifier.border(BorderStroke(2.dp, colors.textTertiary.copy(alpha = 0.5f)), CircleShape)),
-            contentAlignment = Alignment.Center) {
-            val tint = if (badge.earned) Color.White else colors.textTertiary
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Icon(familyIcon(badge.family), contentDescription = null, tint = tint,
-                     modifier = Modifier.size(diameter * 0.32f))
-                Text(badge.shortValue, color = tint, maxLines = 1, fontWeight = FontWeight.Bold,
-                     fontSize = (diameter.value * 0.17f).sp)
-            }
-        }
-        if (showsCaption) {
-            Text(badge.title, style = Forge.type.caption, textAlign = TextAlign.Center, maxLines = 2,
-                 color = if (badge.earned) colors.text else colors.textTertiary)
-            badge.earnedOn?.let { Text(badgeDate(it), style = Forge.type.caption, color = colors.textTertiary) }
-        }
-    }
-}
-
 private fun badgeDate(day: String): String = runCatching {
     LocalDate.parse(day).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault()))
 }.getOrDefault(day)
 
 private fun steps(value: Int): String = java.text.NumberFormat.getIntegerInstance(Locale.getDefault()).format(value)
 
-/** Every badge, by family: earned ones filled with their date, the rest as outlines; records first. */
+/**
+ * The growing medals and the personal records (iOS `GoalBadgesView`). The core works both out from the wearer's own data and words
+ * them; this only draws.
+ */
 @Composable
 internal fun GoalBadgesPage(motivation: CoreGoals.Motivation?, read: Boolean, onBack: () -> Unit) {
     // Opening the page counts as seeing every earned badge, as on iOS.
@@ -113,14 +50,10 @@ internal fun GoalBadgesPage(motivation: CoreGoals.Motivation?, read: Boolean, on
         Text(stringResource(R.string.forge_gm_page_subtitle), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
         val m = motivation ?: run {
             if (!read) ForgePageLoading()
-            else Text(StudioText.t("Badges are switched off in the goal settings."), style = Forge.type.footnote, color = Forge.sceneInk.secondary)
+            else Text(StudioText.t("Medals are switched off in the goal settings."), style = Forge.type.footnote, color = Forge.sceneInk.secondary)
             return@SettingsColumn
         }
-        // What training earned comes before the badges counted from steps and weeks.
-        if (pageReady("medals")) {
-            MedalCollection()
-            MedalShelves()
-        }
+        MedalCollection()
         GoalSectionHeader(stringResource(R.string.forge_gm_records))
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
             m.bestStepDay?.let { RecordLine(stringResource(R.string.forge_gm_best_day),
@@ -133,49 +66,6 @@ internal fun GoalBadgesPage(motivation: CoreGoals.Motivation?, read: Boolean, on
             }
             if (m.bestStepDay == null && m.mostWorkoutsWeek == null) {
                 Text(stringResource(R.string.forge_gm_records_empty), style = Forge.type.footnote, color = Forge.colors.textSecondary)
-            }
-        }
-        // The growing medals count everything these did: one system on a page, not two.
-        if (pageReady("medals")) return@SettingsColumn
-        GoalSectionHeader(stringResource(R.string.forge_gm_badges) + " · ${m.earned.size}/${m.badges.size}")
-        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-            if (m.earned.isEmpty()) {
-                Text(stringResource(R.string.forge_gm_first_badge), style = Forge.type.footnote, color = Forge.colors.textSecondary)
-            } else {
-                Row(Modifier.fillMaxWidth()) {
-                    m.earned.take(3).forEach { badge ->
-                        Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { BadgeMedal(badge, 56.dp) }
-                    }
-                }
-            }
-            val next = m.nextId?.let { id -> m.badges.firstOrNull { it.id == id } }
-            if (next != null) {
-                RowDivider()
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    BadgeMedal(next, 40.dp, showsCaption = false)
-                    Spacer(Modifier.width(ForgeMetrics.space3))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(stringResource(R.string.forge_gm_next, next.title),
-                             style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-                        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Forge.colors.inset)) {
-                            Box(Modifier.fillMaxWidth((m.nextFraction ?: 0.0).coerceIn(0.0, 1.0).toFloat()).height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)).background(Forge.colors.accent))
-                        }
-                    }
-                }
-            }
-        }
-        m.badges.groupBy { it.family }.forEach { (_, items) ->
-            GoalSectionHeader(items.first().familyTitle + " · ${items.count { it.earned }}/${items.size}")
-            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-                items.chunked(3).forEach { row ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space2)) {
-                        row.forEach { badge ->
-                            Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) { BadgeMedal(badge, 60.dp) }
-                        }
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                    }
-                }
             }
         }
     }

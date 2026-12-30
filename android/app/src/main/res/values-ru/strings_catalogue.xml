@@ -2527,13 +2527,13 @@
     <string name="forge_gm_records">Личные рекорды</string>
     <string name="forge_gm_records_empty">Рекорды появятся, когда будут записаны шаги или тренировки.</string>
     <string name="forge_gm_steps">%1$s шагов</string>
-    <string name="forge_gm_toggle">Значки, серии и рекорды</string>
-    <string name="forge_gm_toggle_detail">Значки за шаги, серии и достигнутые цели, личные рекорды и подбадривание у самой цели. Считается на этом устройстве по вашим данным.</string>
-    <string name="forge_gn_badge">Новый значок</string>
+    <string name="forge_gm_toggle">Медали, серии и рекорды</string>
+    <string name="forge_gm_toggle_detail">Медали за тренировки, шаги, ночи и достигнутые цели, личные рекорды и подбадривание у самой цели. Считается на этом устройстве по вашим данным.</string>
+    <string name="forge_gn_badge">Получена новая медаль</string>
     <string name="forge_gn_channel">Цели</string>
     <string name="forge_gn_footer">По умолчанию выключено. Не более двух уведомлений о целях в день, никогда после 21:00 и во время тренировки. Подсказки и обзоры всегда видны в приложении. Действуют тихие часы из настроек уведомлений.</string>
     <string name="forge_gn_milestone">Достигнута веха долгосрочной цели</string>
-    <string name="forge_gn_offer_body">Forge может сообщать, когда вы закрываете кольцо, получаете значок или вечером серия под угрозой. Не чаще двух раз в день и никогда в тихие часы.</string>
+    <string name="forge_gn_offer_body">Forge может сообщать, когда вы закрываете кольцо, получаете медаль или вечером серия под угрозой. Не чаще двух раз в день и никогда в тихие часы.</string>
     <string name="forge_gn_offer_no">Нет, спасибо</string>
     <string name="forge_gn_offer_title">Получать уведомление, когда вы достигаете цели?</string>
     <string name="forge_gn_offer_yes">Да, пожалуйста</string>
@@ -4065,8 +4065,8 @@
     <string name="forge_sg_longest_n">Самая продолжительность: %1$d дней…</string>
     <string name="forge_sg_longest_one">Самая продолжительность: 1 день…</string>
     <string name="forge_sg_motivation">Мотивация</string>
-    <string name="forge_sg_motivation_note">Значки за шаги, серии и достигнутые цели, личные рекорды и подбадривание у самой цели. Считается на этом устройстве по вашим данным.</string>
-    <string name="forge_sg_motivation_switch">Значки, серии и рекорды</string>
+    <string name="forge_sg_motivation_note">Медали за тренировки, шаги, ночи и достигнутые цели, личные рекорды и подбадривание у самой цели. Считается на этом устройстве по вашим данным.</string>
+    <string name="forge_sg_motivation_switch">Медали, серии и рекорды</string>
     <string name="forge_sg_not_set">Не задано</string>
     <string name="forge_sg_period_limit">Недельные и месячные цели: до %1$d</string>
     <string name="forge_sg_rest_days">Мои дни отдыха</string>
@@ -5063,7 +5063,7 @@
     <string name="forge_you_my_goals">Мои цели</string>
     <string name="forge_you_profile">Твой профиль</string>
     <string name="forge_you_sleep_need">Потребность во сне</string>
-    <string name="forge_you_sub_badges">Значки и рекорды</string>
+    <string name="forge_you_sub_badges">Медали и рекорды</string>
     <string name="forge_you_sub_body">Вес и замеры</string>
     <string name="forge_you_sub_breathe">Ритмичное дыхание</string>
     <string name="forge_you_sub_compare">Показатели рядом</string>

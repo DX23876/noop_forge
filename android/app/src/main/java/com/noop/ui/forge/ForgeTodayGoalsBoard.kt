@@ -148,7 +148,7 @@ internal fun ForgeBoardGoalsCard(output: CoreGoals.Output, onOpen: () -> Unit, o
                     val month = LocalDate.now().month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault())
                     add(stringResource(R.string.forge_goals_month_on_course, month, spot.monthOnCourse, spot.monthTotal))
                 }
-                output.motivation?.unseen?.firstOrNull()?.let { add(StudioText.t("New badge: %@", it.title)) }
+                output.motivation?.medalNews?.let { add(StudioText.t("New medal: %@", it)) }
             }
             if (foot.isNotEmpty()) {
                 Text(foot.joinToString(" · "), style = Forge.type.caption, color = colors.textSecondary,

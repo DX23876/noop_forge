@@ -21,15 +21,21 @@ struct MedalCollection: Equatable, Encodable {
         let day: String
         let isNew: Bool
     }
+    /// One best or one reached goal that stands behind a medal ("Bench press", "100 kg", "New best weight · 3 Mar 2026").
+    struct Moment: Equatable, Encodable, Identifiable { let id: String, title: String, value: String?, detail: String }
     struct Series: Equatable, Encodable, Identifiable {
         let id: String
         let area: String
-        /// "Running distance".
+        /// What the medal is called ("Ever Further").
+        let name: String
+        /// What it counts: "Running distance".
         let title: String
         /// What counts, one sentence.
         let line: String
         /// "340 km" so far.
         let have: String
+        /// "340 of 500 km" on the way to the next one, else `have`.
+        let progress: String
         /// "Next at 500 km", nil after the last step.
         let next: String?
         let share: Double
@@ -37,6 +43,8 @@ struct MedalCollection: Equatable, Encodable {
         let steps: [Step]
         /// What the first or next medal will look like while there is none: its number and look.
         let ahead: Step?
+        /// What it was earned with, the newest first; empty where only a total counts.
+        var moments: [Moment] = []
     }
     struct Area: Equatable, Encodable, Identifiable { let id: String, title: String, series: [Series] }
 
@@ -47,31 +55,72 @@ struct MedalCollection: Equatable, Encodable {
     let near: [Series]
     /// Not seen yet: marked as seen once they were shown.
     let newIds: [String]
+    /// What to mark as seen once the page was open: the new ones and what stands behind them.
+    let seenIds: [String]
 
-    init(_ standings: [MedalSeries.Standing]) {
+    /// `records` are the single bests and reached goals (`Medals`): each stands behind the medal that counts its kind.
+    init(_ standings: [MedalSeries.Standing], records: [Medals.Medal] = []) {
         // A surprise is not named before it is earned.
         let standings = standings.filter { !$0.series.isHidden || !$0.medals.isEmpty }
-        let all = standings.map(Self.series)
+        let behind = Dictionary(grouping: records) { Self.home($0.kind) }
+        let all = standings.map { s -> Series in
+            var one = Self.series(s)
+            one.moments = (behind[s.series] ?? []).sorted { ($0.latestDay ?? $0.earnedDay, $1.id) > ($1.latestDay ?? $1.earnedDay, $0.id) }
+                .map(MedalShelf.entry).map { Moment(id: $0.id, title: $0.title, value: $0.value, detail: $0.detail) }
+            return one
+        }
         areas = MedalSeries.Area.allCases.map { a in Area(id: a.rawValue, title: MedalSeriesText.area(a).words, series: all.filter { $0.area == a.rawValue }) }
         near = Array(zip(standings, all).filter { $0.0.have > 0 && $0.1.ahead != nil }.map(\.1)
             .enumerated().sorted { ($0.element.share, -$0.offset) > ($1.element.share, -$1.offset) }.map(\.element).prefix(3))
         count = standings.reduce(0) { $0 + $1.medals.count }
         newIds = standings.flatMap(\.medals).filter(\.isNew).map(\.id)
+        seenIds = newIds + records.filter(\.isNew).map(\.id)
     }
 
-    private static func series(_ s: MedalSeries.Standing) -> Series {
+    /// The medal a single best or a goal counts towards. The counts of records and weeks have no lines of their own: the medals show
+    /// those numbers themselves.
+    private static func home(_ kind: Medals.Kind) -> MedalSeries? {
+        switch kind {
+        case .weight: return .bestLifts
+        case .distance: return .farthest
+        case .goal: return .goals
+        case .recordCount, .trainingWeeks, .strengthWeeks: return nil
+        }
+    }
+
+    private static func series(_ s: MedalSeries.Standing, medals: [MedalSeries.Medal]? = nil) -> Series {
         let ahead = s.next.map { mark -> Step in
             let (figure, unit) = onTheMedal(Double(mark), s.series.unit)
             return Step(id: s.series.medalId(mark), figure: figure, unit: unit, stage: s.series.stage(mark), rarity: MedalSeriesText.rarity(s.series.rarity(mark)).words, day: "", isNew: false)
         }
-        return Series(id: s.series.rawValue, area: s.series.area.rawValue, title: MedalSeriesText.title(s.series).words,
+        return Series(id: s.series.rawValue, area: s.series.area.rawValue, name: MedalSeriesText.name(s.series).words,
+                      title: MedalSeriesText.title(s.series).words,
                       line: MedalSeriesText.line(s.series).words, have: words(s.have, s.series.unit),
+                      progress: progress(s),
                       next: s.next.map { String(localized: "Next at \(words(Double($0), s.series.unit))") }, share: s.share,
-                      steps: s.medals.map { m in
+                      steps: (medals ?? s.medals).map { m in
                           let (figure, unit) = onTheMedal(Double(m.mark), s.series.unit)
                           return Step(id: m.id, figure: figure, unit: unit, stage: m.stage, rarity: MedalSeriesText.rarity(s.series.rarity(m.mark)).words,
                                       day: DayWords.full(m.earnedDay), isNew: m.isNew)
                       }, ahead: ahead)
+    }
+
+    /// The unit once, unless the two amounts are written in different ones (900 kg of 5 t).
+    private static func progress(_ s: MedalSeries.Standing) -> String {
+        guard let next = s.next else { return words(s.have, s.series.unit) }
+        let have = amount(s.have, s.series.unit), need = amount(Double(next), s.series.unit)
+        let sofar = have.unit == need.unit ? have.figure : words(s.have, s.series.unit)
+        return String(localized: "\(sofar) of \(words(Double(next), s.series.unit))")
+    }
+
+    /// The medal the workout that began at `start` on `day` brought: the hardest one not looked at yet, with the step it earned in front.
+    /// What was written down before it began belongs to an earlier one.
+    static func earned(_ standings: [MedalSeries.Standing], on day: String, start: Int) -> Series? {
+        let fresh = standings.filter(\.series.comesFromTraining)
+            .compactMap { s in s.medals.first { $0.isNew && $0.earnedDay == day && $0.awardedTs >= start }.map { (s, $0) } }
+        guard let (s, medal) = fresh.max(by: { ($0.0.series.rarity($0.1.mark).rawValue, $0.1.stage) < ($1.0.series.rarity($1.1.mark).rawValue, $1.1.stage) })
+        else { return nil }
+        return series(s, medals: [medal])
     }
 
     static func words(_ v: Double, _ unit: MedalSeries.Unit) -> String {

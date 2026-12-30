@@ -115,6 +115,8 @@ object CoreGoals {
                      val shortValue: String, val earned: Boolean, val earnedOn: String?)
     data class Motivation(
         val badges: List<Badge>, val earnedIds: List<String>, val unseenIds: List<String>,
+        /** The newest medal not looked at yet, in words. */
+        val medalNews: String?,
         val nextId: String?, val nextFraction: Double?,
         val bestStepDay: Int?, val bestStepDayOn: String?, val bestStepWeek: Int?, val bestStepWeekStart: String?,
         val mostWorkoutsWeek: Int?, val mostWorkoutsWeekStart: String?, val longestStepStreak: Int,
@@ -217,6 +219,28 @@ object CoreGoals {
                 })
             },
         )
+    }
+
+    /** What the setup shows for a goal still being made (`goals.amount`): the last finished weeks or months, the usual and three levels. */
+    data class Amount(val history: List<Double>, val usual: Double?, val easy: Double?, val recommended: Double?, val ambitious: Double?,
+                      /** Id and name in the wearer's language of the sports to choose from. */
+                      val sports: List<Pair<String, String>>, val guideline: String?, val guidelineSource: String?)
+
+    fun amount(context: Context, dismissedWorkouts: List<String>, metric: String, period: String, threshold: Double?, sports: List<String>): Amount? {
+        if (!SwiftCore.available) return null
+        if (!CoreUserInputs.ensure(context)) return null
+        val args = JSONObject(settings(context, dismissedWorkouts)).put("metric", metric).put("period", period).put("sports", JSONArray(sports))
+            .apply { if (threshold != null) put("threshold", threshold) }
+        return SwiftCore.call("goals.amount", args.toString())?.let(::parseAmount)
+    }
+
+    internal fun parseAmount(json: String): Amount? {
+        if (json == "null" || json.contains("\"error\"")) return null
+        val o = JSONObject(json)
+        val history = o.optJSONArray("history")
+        return Amount((0 until (history?.length() ?: 0)).map { history!!.getDouble(it) }, o.dbl("usual"), o.dbl("easy"), o.dbl("recommended"),
+                      o.dbl("ambitious"), o.optJSONArray("sports").objects().map { it.getString("id") to it.getString("title") },
+                      o.str("guideline"), o.str("guidelineSource"))
     }
 
     fun addPeriodGoal(metric: String, period: String, target: Double, threshold: Double?,
@@ -453,7 +477,7 @@ object CoreGoals {
                 Badge(it.getString("id"), it.getString("family"), it.getString("familyTitle"), it.getString("title"),
                       it.getString("shortValue"), it.optBoolean("earned"), it.str("earnedOn"))
             },
-            earnedIds = m.optJSONArray("earnedIds").strings(), unseenIds = m.optJSONArray("unseenIds").strings(),
+            earnedIds = m.optJSONArray("earnedIds").strings(), unseenIds = m.optJSONArray("unseenIds").strings(), medalNews = m.str("medalNews"),
             nextId = next?.str("id"), nextFraction = next?.dbl("fraction"),
             bestStepDay = m.int("bestStepDay"), bestStepDayOn = m.str("bestStepDayOn"),
             bestStepWeek = m.int("bestStepWeek"), bestStepWeekStart = m.str("bestStepWeekStart"),

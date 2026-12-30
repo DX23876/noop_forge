@@ -36,6 +36,13 @@ extension CoreCall {
             } catch {
                 return #"{"error":"goalState"}"#
             }
+        case "goals.amount":
+            do {
+                return CoreRead.json(try await CoreGoals.amount(reader: reader, settings: CoreGoalEnergy.settings(args), metric: string("metric"),
+                    period: string("period"), threshold: (args["threshold"] as? NSNumber)?.doubleValue, sports: args["sports"] as? [String] ?? []))
+            } catch {
+                return #"{"error":"goalState"}"#
+            }
         case "goals.addPeriod":
             return CoreRead.json(await CoreGoals.addPeriodGoal(store: store, metric: string("metric"),
                 period: string("period"), target: (args["target"] as? NSNumber)?.doubleValue ?? 0,

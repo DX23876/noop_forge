@@ -4,21 +4,10 @@ import StrandCore
 import WhoopStore
 
 /// Medals and weekly suggestions on Android: every `medals.*` and `quests.*` operation over the shared `Medals` and
-/// `Quests`. `medals.read` and the `quests.*` operations take the arguments of `training.guidance`, because the advice of
+/// `Quests`. `medals.series` and the `quests.*` operations take the arguments of `training.guidance`, because the advice of
 /// the day and the safety layer decide what may be celebrated and suggested, and that has one reader.
 @MainActor
 enum CoreMedals {
-    struct MedalWire: Encodable {
-        var medal: Medals.Medal
-        /// The exercise, the sport in the app's language or the goal's title.
-        var subjectText: String?
-        var title: String
-        var line: String
-    }
-    struct AheadWire: Encodable { var ahead: Medals.Ahead; var title: String; var line: String }
-    struct GroupWire: Encodable { var group: String; var title: String; var medals: [MedalWire]; var ahead: [AheadWire] }
-    /// `shelf` is what the page draws, words and units written (`MedalShelf`, the same on the iPhone).
-    struct State: Encodable { var groups: [GroupWire]; var newIds: [String]; var shelf: MedalShelf }
     struct QuestWire: Encodable { var quest: Quests.Quest; var subjectText: String?; var title: String }
     struct BoardWire: Encodable {
         var weekStart: String, weekEnd: String, quests: [QuestWire], rest: String?, restText: String?, scopeText: String
@@ -33,18 +22,10 @@ enum CoreMedals {
         let dismissed = args["dismissedWorkouts"] as? [String] ?? []
         do {
             switch op {
-            case "medals.read":
-                let guidance = await CoreTrainingGuidance.snapshot(args, store: store, reader: reader, now: clock.now)
-                let goals = try await reachedGoals(store: store, timeZone: clock.timeZone)
-                let read = try await Medals.sync(reader: reader, goals: goals, dismissedDetectedSpans: dismissed, now: clock.now,
-                                                 timeZone: clock.timeZone, quiet: guidance.safety.noCelebrations)
-                return CoreRead.json(state(read.medals, ahead: read.ahead, sex: args["sex"] as? String))
             case "medals.series":
                 let guidance = await CoreTrainingGuidance.snapshot(args, store: store, reader: reader, now: clock.now)
-                return CoreRead.json(MedalCollection(try await MedalSeries.sync(
-                    reader: reader, goals: try await reachedGoals(store: store, timeZone: clock.timeZone),
-                    weekGoals: try await CoreGoalState.read(store: store) { $0.periods.reachedWeeks }, dismissedDetectedSpans: dismissed,
-                    now: clock.now, timeZone: clock.timeZone, quiet: guidance.safety.noCelebrations)))
+                let read = try await sync(clock, dismissed: dismissed, quiet: guidance.safety.noCelebrations, store: store, reader: reader)
+                return CoreRead.json(MedalCollection(read.standings, records: read.records))
             case "medals.seen":
                 guard let ids = args["ids"] as? [String] else { return #"{"error":"args"}"# }
                 try await store.markMedalsSeen(ids, at: clock.now)
@@ -73,6 +54,13 @@ enum CoreMedals {
         }
     }
 
+    static func sync(_ clock: CoreClock, dismissed: [String], quiet: Bool, store: WhoopStore,
+                     reader: StoreReader) async throws -> (standings: [MedalSeries.Standing], records: [Medals.Medal]) {
+        try await MedalSeries.sync(reader: reader, goals: try await reachedGoals(store: store, timeZone: clock.timeZone),
+                                   weekGoals: try await CoreGoalState.read(store: store) { $0.periods.reachedWeeks }, dismissedDetectedSpans: dismissed,
+                                   now: clock.now, timeZone: clock.timeZone, quiet: quiet)
+    }
+
     private static func board(_ args: [String: Any], _ clock: CoreClock, store: WhoopStore, reader: StoreReader) async throws -> Quests.Board {
         let s = await CoreTrainingGuidance.snapshot(args, store: store, reader: reader, now: clock.now)
         return try await Quests.read(
@@ -92,20 +80,6 @@ enum CoreMedals {
                                           target: goal.target, unit: goal.kind.unit.isEmpty ? nil : goal.kind.unit)
             }
         }
-    }
-
-    static func state(_ medals: [Medals.Medal], ahead: [Medals.Ahead], sex: String?) -> State {
-        State(groups: Medals.Group.allCases.map { group in
-            GroupWire(group: group.rawValue, title: CorePhrase.text(MedalText.group(group)),
-                      medals: medals.filter { $0.group == group }.map { m in
-                          MedalWire(medal: m, subjectText: m.kind == .distance ? m.subject.map(WorkoutSource.localizedDisplaySport) : m.subject,
-                                    title: CorePhrase.text(MedalText.title(m)), line: CorePhrase.text(MedalText.line(m.kind)))
-                      },
-                      ahead: ahead.filter { $0.group == group }.map {
-                          AheadWire(ahead: $0, title: CorePhrase.text(MedalText.title($0.kind, count: $0.need)),
-                                    line: CorePhrase.text(MedalText.line($0.kind)))
-                      })
-        }, newIds: medals.filter(\.isNew).map(\.id), shelf: MedalShelf(medals, ahead: ahead, sex: sex))
     }
 
     static func wire(_ b: Quests.Board) -> BoardWire {

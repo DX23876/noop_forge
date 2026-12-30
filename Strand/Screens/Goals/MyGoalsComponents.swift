@@ -192,7 +192,7 @@ struct GoalNotifyOffer: View {
             VStack(alignment: .leading, spacing: 8) {
                 Label("Want a note when you reach a goal?", systemImage: "bell.badge")
                     .font(StrandFont.footnote.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
-                Text("Forge can tell you when you close a ring, earn a badge or a streak is in danger in the evening. At most two a day, never in your quiet hours.")
+                Text("Forge can tell you when you close a ring, earn a medal or a streak is in danger in the evening. At most two a day, never in your quiet hours.")
                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 10) {
@@ -823,11 +823,7 @@ struct GoalBadgesView: View {
                        topBackground: liquidScaffoldSky()) {
             if let motivation = tracking.motivation {
                 #if os(iOS)
-                // What training earned comes before the badges counted from steps and weeks.
-                if PageReady.medals {
-                    MedalCollectionView()
-                    MedalShelvesView()
-                }
+                if PageReady.medals { MedalCollectionView() }
                 #endif
                 RecordsCard(motivation: motivation)
                 // The growing medals count everything these did: one system on a page, not two.
@@ -852,7 +848,7 @@ struct GoalBadgesView: View {
                     }
                 }
             } else {
-                Text("Badges are switched off in the goal settings.")
+                Text("Medals are switched off in the goal settings.")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
             }
         }

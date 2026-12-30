@@ -24,7 +24,7 @@ enum GoalEventNotifier {
             switch self {
             case .reached: return String(localized: "A daily goal reached")
             case .streak:  return String(localized: "A streak in danger, in the evening")
-            case .badge:   return String(localized: "A new badge")
+            case .badge:   return String(localized: "A new medal")
             case .milestone: return String(localized: "A long-term milestone reached")
             }
         }
@@ -121,11 +121,16 @@ enum GoalEventNotifier {
     }
 
     private static func context(now: Date, calendar: Calendar) -> GoalEventPlan.Context {
-        GoalEventPlan.Context(kinds: Set(Kind.allCases.filter(isOn).compactMap { GoalEventPlan.Kind(rawValue: $0.rawValue) }),
+        #if os(iOS)
+        let showsMedals = PageReady.medals
+        #else
+        let showsMedals = false
+        #endif
+        return GoalEventPlan.Context(kinds: Set(Kind.allCases.filter(isOn).compactMap { GoalEventPlan.Kind(rawValue: $0.rawValue) }),
                               workoutInProgress: workoutInProgress, appIsActive: appIsActive,
                               quiet: GoalNotifier.isQuiet(now, calendar: calendar),
                               eveningMinute: eveningMinute(now: now, calendar: calendar),
-                              seenBadgeIds: GoalPrefs.seenBadgeIds)
+                              seenBadgeIds: GoalPrefs.seenBadgeIds, showsMedals: showsMedals)
     }
 
     static func evaluate(todayActions: [GoalActionOccurrence], motivation: GoalMotivationSnapshot?,

@@ -36,14 +36,16 @@ object CoreSpan {
 }
 
 /** A best time or a medal in words (`AfterWorkoutNews`). */
-data class CoreWorkoutNews(val title: String, val detail: String)
+data class CoreWorkoutNews(val title: String, val detail: String, val medal: CoreMedals.Series?)
 
 /** The one card after a workout (`afterWorkout.read`; core-gaps.md, 2). */
 object CoreAfterWorkout {
     /** The good news of the workout that began at [startTs] as one line (`AfterWorkoutNews`), or null without any. */
     suspend fun news(context: Context, startTs: Long): CoreWorkoutNews? =
         CoreAsk.ask(context, "afterWorkout.read", args("startTs" to startTs), Needs.Guidance)
-            .takeIf { it.ok }?.json?.optJSONObject("news")?.let { CoreWorkoutNews(it.optString("title"), it.optString("detail")) }
+            .takeIf { it.ok }?.json?.optJSONObject("news")?.let { 
+                CoreWorkoutNews(it.optString("title"), it.optString("detail"), it.optJSONObject("medal")?.let(CoreMedals::seriesOf))
+            }
 
     suspend fun read(context: Context, workout: CoreWorkoutKey, source: String, lastActionTs: Long? = null): CoreAnswer =
         CoreAsk.ask(context, "afterWorkout.read", workout.into(args("source" to source, "lastActionTs" to lastActionTs)), Needs.Guidance)

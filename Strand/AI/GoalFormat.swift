@@ -34,6 +34,15 @@ enum GoalFormat {
         }
     }
 
+    static func takesDecimals(_ metric: PeriodMetric) -> Bool { metric == .distance || metric == .sleepAverage }
+
+    /// A typed number in the unit shown, with comma or point; nil while it is none.
+    static func typed(_ text: String, _ metric: PeriodMetric) -> Double? {
+        let clean = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        guard let value = Double(clean), value.isFinite, value > 0 else { return nil }
+        return takesDecimals(metric) ? (value * 10).rounded() / 10 : value.rounded()
+    }
+
     /// The unit word after a number, catalog-resolved.
     /// The unit after a number; `count` 1 takes the singular ("1 workout to go", not "1 workouts").
     static func unit(_ metric: PeriodMetric, count: Double? = nil) -> String {

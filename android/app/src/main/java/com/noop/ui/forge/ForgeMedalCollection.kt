@@ -10,11 +10,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -97,7 +100,7 @@ internal fun MedalCollection() {
         if (read == null) return@LaunchedEffect
         medals = read
         // They stay marked as new for as long as this page is open.
-        if (read.newIds.isNotEmpty()) CoreMedals.seen(context, read.newIds)
+        if (read.seenIds.isNotEmpty()) CoreMedals.seen(context, read.seenIds)
     }
     val shown = medals
     if (shown == null) {
@@ -107,10 +110,11 @@ internal fun MedalCollection() {
     shown.areas.forEach { area ->
         GoalSectionHeader(area.title)
         ForgeCard(Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
                 area.series.chunked(3).forEach { line ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        line.forEach { MedalTile(it, Modifier.weight(1f)) { open = it } }
+                    // As tall as the tallest: names of one and of two lines leave the lines below them level.
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        line.forEach { MedalTile(it, Modifier.weight(1f).fillMaxHeight()) { open = it } }
                         repeat(3 - line.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
@@ -129,14 +133,14 @@ internal fun MedalsWithinReach(onOpen: () -> Unit) {
     val shown = medals ?: return
     GoalSectionHeader(StudioText.t("Next medals"))
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
-        if (shown.near.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (shown.near.isNotEmpty()) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             shown.near.forEach { s ->
-                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally,
+                Column(Modifier.weight(1f).fillMaxHeight().semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally,
                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     s.ahead?.let { MedalFace(s, it, earned = true, Modifier.widthIn(max = 88.dp)) }
-                    Text(s.title, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, textAlign = TextAlign.Center)
+                    MedalWords(s, Modifier.weight(1f))
                     Box(Modifier.widthIn(max = 80.dp)) { ForgeShareBar(s.share, Forge.colors.trainingAccent, 4.dp) }
-                    Text(s.have, style = Forge.type.footnote, color = Forge.colors.textSecondary, textAlign = TextAlign.Center)
+                    Text(s.progress, style = Forge.type.footnote, color = Forge.colors.text, textAlign = TextAlign.Center, maxLines = 1)
                 }
             }
         }
@@ -155,7 +159,7 @@ private fun MedalTile(series: CoreMedals.Series, modifier: Modifier, onOpen: () 
     Column(modifier.clickable(role = Role.Button, onClick = onOpen).semantics(mergeDescendants = true) {},
            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         (series.steps.firstOrNull() ?: series.ahead)?.let { MedalFace(series, it, earned, Modifier.widthIn(max = 104.dp)) }
-        Text(series.title, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, textAlign = TextAlign.Center)
+        MedalWords(series, Modifier.weight(1f))
         if (series.steps.firstOrNull()?.isNew == true) {
             Text(StudioText.t("New"), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.trainingAccent.legibleText())
         } else {
@@ -165,9 +169,18 @@ private fun MedalTile(series: CoreMedals.Series, modifier: Modifier, onOpen: () 
     }
 }
 
+/** The medal's name and what it counts. With a weight it takes the height left over in its row. */
+@Composable
+private fun MedalWords(series: CoreMedals.Series, modifier: Modifier) {
+    Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(series.name, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, textAlign = TextAlign.Center)
+        Text(series.title, style = Forge.type.footnote, color = Forge.colors.textSecondary, textAlign = TextAlign.Center)
+    }
+}
+
 /** The front of a medal: the rendered frame, with symbol, number and unit written on it. Grey while it is still ahead. */
 @Composable
-private fun MedalFace(series: CoreMedals.Series, step: CoreMedals.Step, earned: Boolean, modifier: Modifier = Modifier) {
+internal fun MedalFace(series: CoreMedals.Series, step: CoreMedals.Step, earned: Boolean, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.fillMaxWidth().aspectRatio(1f).alpha(if (earned) 1f else 0.45f), contentAlignment = Alignment.Center) {
         val side = maxWidth
         Image(painterResource(frame(series.area, step.stage, back = false)), contentDescription = null, modifier = Modifier.fillMaxSize(),
@@ -202,8 +215,9 @@ private fun MedalSheet(series: CoreMedals.Series, onDismiss: () -> Unit) {
                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
             step?.let { TurningMedal(series, it, earned) }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(series.title, style = Forge.type.title2, color = Forge.colors.text, textAlign = TextAlign.Center)
-                step?.let { Text(it.rarity, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text) }
+                Text(series.name, style = Forge.type.title2, color = Forge.colors.text, textAlign = TextAlign.Center)
+                step?.let { Text(it.rarity, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary) }
+                Text(series.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, textAlign = TextAlign.Center)
                 Text(series.line, style = Forge.type.subhead, color = Forge.colors.textSecondary, textAlign = TextAlign.Center)
             }
             ForgeCard(Modifier.fillMaxWidth()) {
@@ -226,6 +240,21 @@ private fun MedalSheet(series: CoreMedals.Series, onDismiss: () -> Unit) {
                                 }
                             }
                             repeat(3 - line.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
+                }
+            }
+            // The bests and goals it was earned with, each with its day.
+            if (series.moments.isNotEmpty()) ForgeCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(StudioText.t("What stands behind it"), style = Forge.type.headline, color = Forge.colors.text)
+                    series.moments.forEach { m ->
+                        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Column(Modifier.weight(1f)) {
+                                Text(m.title, style = Forge.type.body, color = Forge.colors.text)
+                                Text(m.detail, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                            }
+                            m.value?.let { Text(it, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text) }
                         }
                     }
                 }
@@ -267,7 +296,7 @@ private fun TurningMedal(series: CoreMedals.Series, step: CoreMedals.Step, earne
             Image(painterResource(frame(series.area, step.stage, back = true)), contentDescription = null, modifier = Modifier.fillMaxSize(),
                   alpha = if (earned) 1f else 0.45f)
             Column(Modifier.width(124.dp).offset(y = 34.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(series.title, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.onDark,
+                Text(series.name, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.onDark,
                      textAlign = TextAlign.Center, maxLines = 2)
                 Text(step.day, style = Forge.type.footnote, color = Forge.colors.onDarkSecondary, textAlign = TextAlign.Center, maxLines = 1)
             }
@@ -283,6 +312,7 @@ private fun medalSymbol(id: String): ImageVector = when (id) {
     "bestLifts" -> Icons.Rounded.TrendingUp
     "strengthWeeks", "activeWeeks" -> Icons.Rounded.EventAvailable
     "longSessions" -> Icons.Rounded.HourglassBottom
+    "farthest" -> Icons.Rounded.SportsScore
     "runs", "runDistance", "runs5", "runs10", "runsHalf", "runsMarathon" -> Icons.Rounded.DirectionsRun
     "rideDistance" -> Icons.Rounded.DirectionsBike
     "swimDistance" -> Icons.Rounded.Pool

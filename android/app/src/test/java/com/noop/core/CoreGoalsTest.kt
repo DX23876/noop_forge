@@ -86,6 +86,30 @@ class CoreGoalsTest {
         assertTrue(setup.packs.single().goals.single().exists)
     }
 
+    @Test fun theAmountPageKeepsTheWeeksAndTheLevels() {
+        val read = CoreGoals.parseAmount(
+            """{"history":[90,120.5],"usual":105,"easy":90,"recommended":120,"ambitious":150,"sports":[{"id":"Running","title":"Laufen"}]}""")!!
+        assertEquals(listOf(90.0, 120.5), read.history)
+        assertEquals(120.0, read.recommended!!, 0.0)
+        assertEquals(listOf("Running" to "Laufen"), read.sports)
+        assertNull(read.guideline)
+        assertNull(CoreGoals.parseAmount("""{"history":[],"sports":[]}""")!!.easy)
+        assertNull(CoreGoals.parseAmount("null"))
+    }
+
+    @Test fun aTypedTargetTakesCommaAndPointAndRefusesTheRest() {
+        assertEquals(137.0, com.noop.ui.forge.typedAmount("137", false)!!, 0.0)
+        assertEquals(42.3, com.noop.ui.forge.typedAmount("42,25", true)!!, 1e-9)
+        for (text in listOf("", "0", "-3", "abc", "1.2.3")) assertNull(com.noop.ui.forge.typedAmount(text, true))
+    }
+
+    @Test fun minusAndPlusLandOnRoundSteps() {
+        assertEquals(150.0, com.noop.ui.forge.nextStep(137.0, 15.0, true), 1e-9)
+        assertEquals(135.0, com.noop.ui.forge.nextStep(137.0, 15.0, false), 1e-9)
+        assertEquals(165.0, com.noop.ui.forge.nextStep(150.0, 15.0, true), 1e-9)
+        assertEquals(135.0, com.noop.ui.forge.nextStep(150.0, 15.0, false), 1e-9)
+    }
+
     @Test fun thePagesQuestionsKeepTheirKindAndWords() {
         val sample = org.json.JSONObject(javaClass.getResource("/goals/snapshot.json")!!.readText())
         sample.put("crowded", true).put("offers", org.json.JSONArray("""[{"kind":"link","goalId":"A","text":"Add one?"}]"""))
