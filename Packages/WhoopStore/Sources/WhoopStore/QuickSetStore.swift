@@ -7,7 +7,8 @@ import GRDB
 // tap, a widget that delivers again) stays one row. What the taps count for is StrandTraining's `RepCounter`; the targets
 // and the calls of the record day are documents in `raceRecord`.
 //
-// Analysis migration required: no. The rows are the wearer's own input and no analysis reads them.
+// Analysis migration required: no. The rows are the wearer's own input; the muscle pictures read them as they are drawn and no stored value
+// depends on them.
 
 public struct QuickSetRow: Equatable, Codable, Sendable, Identifiable {
     public let id: String

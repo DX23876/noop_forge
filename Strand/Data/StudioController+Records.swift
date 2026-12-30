@@ -19,7 +19,7 @@ struct RecordDayAnswer {
 }
 
 extension StudioController {
-    private static let recordRunDays = 28, recordSetDays = 365
+    private static let recordRunDays = 28
 
     /// `load(repo:)` ran before. With `final` the answer stands without the weather and a call is kept.
     func recordDay(guidance: TrainingGuidanceReader.Snapshot?, maxHeartRate: Double?, painReports: String?, final: Bool,
@@ -121,7 +121,7 @@ extension StudioController {
 
     private func readHistory(_ rows: [WorkoutRow], painReports: String?, maxHeartRate: Double?, into i: inout RecordDay.Input, store: WhoopStore, now: Int,
                              timeZone: TimeZone) async {
-        i.sets = RecordDayBook.lifts(await LoggedReps.read(store, from: now - Self.recordSetDays * 86_400, to: now), timeZone: timeZone)
+        i.sets = RecordDayBook.lifts(await LoggedReps.read(store, from: 0, to: now), timeZone: timeZone)
         i.heldExercises.formUnion(ExerciseSwap.held(ExerciseSwap.decode(painReports), today: today))
         guard !i.noFullSpeed, !i.legsSpared else { return }
         i.runDays = Array(Set(rows.filter { AthleteModelPass.family(sport: $0.sport, kind: .other) == .running }

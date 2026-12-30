@@ -161,7 +161,7 @@ public enum RecordDay {
         /// Today's conditions at the usual training place, only when the wearer allowed the weather.
         public var weather: RaceConditions?
         public var usedToHeat = false
-        /// Working sets of the last year, warm-ups left out.
+        /// Every working set, warm-ups left out: "your best so far" has no start date.
         public var sets: [LoggedSet] = []
         /// Exercises a joint report keeps out, and body parts spared (nothing with legs).
         public var heldExercises: Set<String> = []
@@ -287,14 +287,15 @@ public enum RecordDay {
         func sd(_ r: TimeRange) -> Double { max(r.valueS * 0.01, (r.highS - r.lowS) / 2 / 1.28) }
         func chance(under t: Double) -> RecordCall.Chance? { word((t - f.time.valueS) / sd(f.time)) }
         // The best itself, or the hardest round time that is more likely than not.
-        let step = step(best.distanceM)
-        var target = best.seconds
-        var next = (best.seconds / step).rounded(.up) * step - step
-        while next >= best.seconds * (1 - mostGain), let c = chance(under: next), c >= .good { target = next; next -= step }
+        // In whole seconds, as it is shown and judged: 25:07.4 is beaten by 25:06, never by 25:07.
+        let step = step(best.distanceM), record = best.seconds.rounded()
+        var target = record
+        var next = (record / step).rounded(.up) * step - step
+        while next >= record * (1 - mostGain), let c = chance(under: next), c >= .good { target = next; next -= step }
         guard let c = chance(under: target) else { return nil }
         var why: [RecordCall.Why] = [.recentRun]
         if let w = i.weather, HeatClass.of(w) == .cool { why.append(.coolAir) } else { why.append(body(i)) }
-        return RecordCall(day: i.today, goal: .run(meters: best.distanceM, under: target), best: best.seconds, bestDay: best.day,
+        return RecordCall(day: i.today, goal: .run(meters: best.distanceM, under: target), best: record, bestDay: best.day,
                           chance: c, why: why, evidenceDay: f.day, madeAt: i.now)
     }
 

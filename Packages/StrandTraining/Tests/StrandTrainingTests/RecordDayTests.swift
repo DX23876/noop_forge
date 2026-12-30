@@ -44,6 +44,22 @@ final class RecordDayTests: XCTestCase {
         XCTAssertEqual(c.best, 1_507)
     }
 
+    /// 25:07.4 shows as 25:07, so a 25:07 is no record over it.
+    func testTheGoalIsInWholeSeconds() {
+        var seen = 0
+        for seconds in stride(from: 820.0, through: 900.0, by: 5.0) {
+            let i = runner {
+                $0.runBests[0].seconds = 1_507.4
+                $0.shown[0].seconds = seconds
+            }
+            guard case .call(let c) = RecordDay.day(i), case .run(_, let under) = c.goal else { continue }
+            seen += 1
+            XCTAssertEqual(under, under.rounded(), "\(seconds)")
+            XCTAssertNotEqual(RecordDay.outcome(c, runs: [1_507.2], sets: [], today: today)?.0, .reached, "\(seconds)")
+        }
+        XCTAssertGreaterThan(seen, 0)
+    }
+
     func testTheDayIsAskedFirst() {
         let cases: [(RecordDay.Quiet, (inout RecordDay.Input) -> Void)] = [
             (.stop, { $0.stop = true }), (.unwell, { $0.unwell = true }), (.held, { $0.held = true }),
