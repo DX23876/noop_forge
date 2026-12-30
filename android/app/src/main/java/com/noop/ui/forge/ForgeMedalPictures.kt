@@ -76,6 +76,14 @@ private val PICTURES = mapOf(
     "medal_art_new_year" to (R.drawable.medal_art_new_year to R.drawable.medal_art_new_year_glass),
     "medal_art_midsummer" to (R.drawable.medal_art_midsummer to R.drawable.medal_art_midsummer_glass),
     "medal_art_leap_day" to (R.drawable.medal_art_leap_day to R.drawable.medal_art_leap_day_glass),
+    "medal_art_rides" to (R.drawable.medal_art_rides to R.drawable.medal_art_rides_glass),
+    "medal_art_walks" to (R.drawable.medal_art_walks to R.drawable.medal_art_walks_glass),
+    "medal_art_weekends" to (R.drawable.medal_art_weekends to R.drawable.medal_art_weekends_glass),
+    "medal_art_all_seasons" to (R.drawable.medal_art_all_seasons to R.drawable.medal_art_all_seasons_glass),
+    "medal_art_year_end" to (R.drawable.medal_art_year_end to R.drawable.medal_art_year_end_glass),
+    "medal_art_friday_thirteenth" to (R.drawable.medal_art_friday_thirteenth to R.drawable.medal_art_friday_thirteenth_glass),
+    "medal_art_halloween" to (R.drawable.medal_art_halloween to R.drawable.medal_art_halloween_glass),
+    "medal_art_valentines" to (R.drawable.medal_art_valentines to R.drawable.medal_art_valentines_glass),
 )
 
 internal fun medalPicture(name: String): Int? = PICTURES[name]?.first

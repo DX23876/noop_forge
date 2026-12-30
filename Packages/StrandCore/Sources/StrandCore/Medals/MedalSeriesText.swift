@@ -59,6 +59,14 @@ public enum MedalSeriesText {
         case .newYear: return CatalogPhrase("medal.series.newYear.name", "First Light")
         case .midsummer: return CatalogPhrase("medal.series.midsummer.name", "Midnight Sun")
         case .leapDay: return CatalogPhrase("medal.series.leapDay.name", "The Gifted Day")
+        case .rides: return CatalogPhrase("medal.series.rides.name", "Two Wheels")
+        case .walks: return CatalogPhrase("medal.series.walks.name", "Fresh Air")
+        case .weekends: return CatalogPhrase("medal.series.weekends.name", "Weekend Magic")
+        case .allSeasons: return CatalogPhrase("medal.series.allSeasons.name", "Four Seasons")
+        case .yearEnd: return CatalogPhrase("medal.series.yearEnd.name", "Strong Finish")
+        case .fridayThirteenth: return CatalogPhrase("medal.series.fridayThirteenth.name", "Lucky Anyway")
+        case .halloween: return CatalogPhrase("medal.series.halloween.name", "Trick or Lift")
+        case .valentines: return CatalogPhrase("medal.series.valentines.name", "Heart Day")
         }
     }
 
@@ -78,7 +86,7 @@ public enum MedalSeriesText {
         case .rideDistance: return CatalogPhrase("medal.series.rideDistance.title", "Cycling distance")
         case .swimDistance: return CatalogPhrase("medal.series.swimDistance.title", "Swimming distance")
         case .hikes: return CatalogPhrase("medal.series.hikes.title", "Hikes")
-        case .climb: return CatalogPhrase("medal.series.climb.title", "Metres climbed")
+        case .climb: return CatalogPhrase("medal.series.climb.title", "Climb in total")
         case .enduranceHours: return CatalogPhrase("medal.series.enduranceHours.title", "Endurance hours")
         case .workouts: return CatalogPhrase("medal.series.workouts.title", "Workouts")
         case .bestStepDay: return CatalogPhrase("medal.series.bestStepDay.title", "Steps in a day")
@@ -116,6 +124,14 @@ public enum MedalSeriesText {
         case .trainingYears: return CatalogPhrase("medal.series.trainingYears.title", "Years of training")
         case .midsummer: return CatalogPhrase("medal.series.midsummer.title", "Midsummer")
         case .leapDay: return CatalogPhrase("medal.series.leapDay.title", "Leap day")
+        case .rides: return CatalogPhrase("medal.series.rides.title", "Bike rides")
+        case .walks: return CatalogPhrase("medal.series.walks.title", "Recorded walks")
+        case .weekends: return CatalogPhrase("medal.series.weekends.title", "Active weekends")
+        case .allSeasons: return CatalogPhrase("medal.series.allSeasons.title", "Years without a gap")
+        case .yearEnd: return CatalogPhrase("medal.series.yearEnd.title", "New Year's Eve")
+        case .fridayThirteenth: return CatalogPhrase("medal.series.fridayThirteenth.title", "Friday the 13th")
+        case .halloween: return CatalogPhrase("medal.series.halloween.title", "Halloween")
+        case .valentines: return CatalogPhrase("medal.series.valentines.title", "Valentine's Day")
         case .newYear: return CatalogPhrase("medal.series.newYear.title", "Into the new year")
         }
     }
@@ -174,6 +190,14 @@ public enum MedalSeriesText {
         case .trainingYears: return CatalogPhrase("medal.series.trainingYears.line", "Years with at least a hundred training days.")
         case .midsummer: return CatalogPhrase("medal.series.midsummer.line", "Training on the twenty-first of June.")
         case .leapDay: return CatalogPhrase("medal.series.leapDay.line", "Training on the twenty-ninth of February.")
+        case .rides: return CatalogPhrase("medal.series.rides.line", "Every ride of ten minutes or more.")
+        case .walks: return CatalogPhrase("medal.series.walks.line", "Every walk of ten minutes or more.")
+        case .weekends: return CatalogPhrase("medal.series.weekends.line", "A weekend with training on Saturday or Sunday. One day is enough.")
+        case .allSeasons: return CatalogPhrase("medal.series.allSeasons.line", "A calendar year with training in each of its twelve months.")
+        case .yearEnd: return CatalogPhrase("medal.series.yearEnd.line", "Training on the last day of the year.")
+        case .fridayThirteenth: return CatalogPhrase("medal.series.fridayThirteenth.line", "Training on a Friday the thirteenth.")
+        case .halloween: return CatalogPhrase("medal.series.halloween.line", "Training on the thirty-first of October.")
+        case .valentines: return CatalogPhrase("medal.series.valentines.line", "Training on the fourteenth of February.")
         case .newYear: return CatalogPhrase("medal.series.newYear.line", "Training on the first of January.")
         }
     }

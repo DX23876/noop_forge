@@ -14,12 +14,13 @@ struct MedalBar: View {
     /// Whether it fills on appearing and the light runs.
     var runs = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ObservedObject private var motion = NoopMotionState.shared
     /// 0 empty to 1 filled as far as it goes, and where the running light is (0 to 1, then again).
     @State private var filled = 0.0
     @State private var light = 0.0
 
     var body: some View {
-        let still = !runs || reduceMotion
+        let still = !runs || motion.poseStill(reduceMotion)
         MedalGlass(colours: colours, height: height, margin: runs ? 12 : 0, now: min(max(share, 0), 1) * (still ? 1 : filled), light: still ? 0 : light)
             // Room for the glow around the tube.
             .frame(height: height + (runs ? 24 : 0)).padding(.horizontal, runs ? -12 : 0).padding(.vertical, runs ? -12 : 0)

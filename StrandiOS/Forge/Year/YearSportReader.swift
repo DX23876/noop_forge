@@ -74,7 +74,8 @@ enum YearSportReader {
     private static func medals(_ repo: Repository, _ reader: StoreReader) async throws -> (standings: [MedalSeries.Standing], records: [Medals.Medal]) {
         let quiet = await guidance(repo)?.safety.noCelebrations ?? false
         return try await MedalSeries.sync(reader: reader, goals: reachedGoals, weekGoals: PeriodGoalStore.shared.reachedWeeks,
-                                          dismissedDetectedSpans: repo.dismissedDetectedWorkoutSpans, now: now, timeZone: .current, quiet: quiet)
+                                          dismissedDetectedSpans: repo.dismissedDetectedWorkoutSpans, now: now, timeZone: .current, quiet: quiet,
+                                          units: MedalCollection.units)
     }
 
     /// What a workout just saved brought, as one line.

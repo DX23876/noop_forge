@@ -98,16 +98,16 @@ struct MedalCollection: Equatable, Encodable {
 
     private static func series(_ s: MedalSeries.Standing, medals: [MedalSeries.Medal]? = nil, person: MedalSeries.Person?) -> Series {
         let ahead = s.next.map { mark -> Step in
-            let (figure, unit) = onTheMedal(Double(mark), s.series.unit)
+            let (figure, unit) = onTheMedal(s.series.reach(mark, units), s.series.unit)
             return Step(id: s.series.medalId(mark), figure: figure, unit: unit, stage: s.series.stage(mark), glass: s.series.glass(stage: s.series.stage(mark)), rarity: MedalSeriesText.rarity(s.series.rarity(mark)).words, day: "", isNew: false)
         }
         return Series(id: s.series.rawValue, area: s.series.area.rawValue, frame: s.series.frame, colours: s.series.colours, picture: s.series.picture(person), name: MedalSeriesText.name(s.series).words,
                       title: MedalSeriesText.title(s.series).words,
                       line: MedalSeriesText.line(s.series).words, have: words(s.have, s.series.unit),
                       progress: progress(s),
-                      next: s.next.map { String(localized: "Next at \(words(Double($0), s.series.unit))") }, share: s.share,
+                      next: s.next.map { String(localized: "Next at \(words(s.series.reach($0, units), s.series.unit))") }, share: s.share,
                       steps: (medals ?? s.medals).map { m in
-                          let (figure, unit) = onTheMedal(Double(m.mark), s.series.unit)
+                          let (figure, unit) = onTheMedal(s.series.reach(m.mark, units), s.series.unit)
                           return Step(id: m.id, figure: figure, unit: unit, stage: m.stage, glass: s.series.glass(stage: m.stage), rarity: MedalSeriesText.rarity(s.series.rarity(m.mark)).words,
                                       day: DayWords.full(m.earnedDay), isNew: m.isNew)
                       }, ahead: ahead)
@@ -116,9 +116,9 @@ struct MedalCollection: Equatable, Encodable {
     /// The unit once, unless the two amounts are written in different ones (900 kg of 5 t).
     private static func progress(_ s: MedalSeries.Standing) -> String {
         guard let next = s.next else { return words(s.have, s.series.unit) }
-        let have = amount(s.have, s.series.unit), need = amount(Double(next), s.series.unit)
+        let have = amount(s.have, s.series.unit), need = amount(s.series.reach(next, units), s.series.unit)
         let sofar = have.unit == need.unit ? have.figure : words(s.have, s.series.unit)
-        return String(localized: "\(sofar) of \(words(Double(next), s.series.unit))")
+        return String(localized: "\(sofar) of \(words(s.series.reach(next, units), s.series.unit))")
     }
 
     /// The medal the workout that began at `start` on `day` brought: the hardest one not looked at yet, with the step it earned in front.
@@ -130,6 +130,9 @@ struct MedalCollection: Equatable, Encodable {
         else { return nil }
         return series(s, medals: [medal], person: person)
     }
+
+    /// What the wearer measures in: the steps stand at round numbers of it (`MedalSeries.reach`).
+    static var units: MedalSeries.Units { .init(pounds: TrainingPreferences.weightUnit.system == .imperial, miles: RaceUnits.imperial) }
 
     static func words(_ v: Double, _ unit: MedalSeries.Unit) -> String {
         let (figure, unit) = amount(v, unit)
@@ -155,9 +158,10 @@ struct MedalCollection: Equatable, Encodable {
 
     /// The number as it stands on the medal itself: seven digits do not fit there, so a million is written short.
     static func onTheMedal(_ v: Double, _ unit: MedalSeries.Unit) -> (figure: String, unit: String?) {
-        guard unit == .count, v >= 1_000_000 else { return amount(v, unit) }
+        let pounds = unit == .kilograms && units.pounds, shown = pounds ? v * UnitFormatter.poundsPerKilogram : v
+        guard unit == .count || pounds, shown >= 1_000_000 - 1e-3 else { return amount(v, unit) }
         let style = FloatingPointFormatStyle<Double>.number.notation(.compactName).precision(.fractionLength(0...1)).rounded(rule: .down)
-        return (v.formatted(style.locale(AppLanguage.activeLocale)), nil)
+        return ((shown + 1e-3).formatted(style.locale(AppLanguage.activeLocale)), pounds ? "lb" : nil)
     }
 
     private static func figure(_ v: Double, _ decimals: Int) -> String {

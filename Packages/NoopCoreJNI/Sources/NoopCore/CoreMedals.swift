@@ -63,7 +63,7 @@ enum CoreMedals {
                      reader: StoreReader) async throws -> (standings: [MedalSeries.Standing], records: [Medals.Medal]) {
         try await MedalSeries.sync(reader: reader, goals: try await reachedGoals(store: store, timeZone: clock.timeZone),
                                    weekGoals: try await CoreGoalState.read(store: store) { $0.periods.reachedWeeks }, dismissedDetectedSpans: dismissed,
-                                   now: clock.now, timeZone: clock.timeZone, quiet: quiet)
+                                   now: clock.now, timeZone: clock.timeZone, quiet: quiet, units: MedalCollection.units)
     }
 
     private static func board(_ args: [String: Any], _ clock: CoreClock, store: WhoopStore, reader: StoreReader) async throws -> Quests.Board {

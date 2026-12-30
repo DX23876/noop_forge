@@ -26,7 +26,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.noop.ui.rememberReduceMotion
+import com.noop.ui.rememberPoseStill
 import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.pow
@@ -38,7 +38,7 @@ import kotlin.math.sin
  */
 @Composable
 internal fun MedalBar(share: Double, colours: List<String>, height: Dp, modifier: Modifier = Modifier, runs: Boolean = false) {
-    val moves = runs && !rememberReduceMotion()
+    val moves = runs && !rememberPoseStill()
     val full = share.toFloat().coerceIn(0f, 1f)
     val ink = Forge.colors.text
     val tones = remember(colours) { colours.map { Color(0xFF000000 or it.toLong(16)) } }   // theme-ok: the medal's own glass

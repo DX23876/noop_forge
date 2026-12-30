@@ -112,7 +112,7 @@ final class MedalSeriesTests: XCTestCase {
         }
         try await store.upsertAppleDaily([health("2026-03-07", 12_000), health("2026-03-08", 21_000)], deviceId: "apple-health")
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: ["my-whoop"])
-        let read = try await MedalSeries.sync(reader: reader, goals: [], weekGoals: [], dismissedDetectedSpans: [], now: now, timeZone: zone, quiet: false).standings
+        let read = try await MedalSeries.sync(reader: reader, goals: [], weekGoals: [], dismissedDetectedSpans: [], now: now, timeZone: zone, quiet: false, units: .metric).standings
         XCTAssertEqual(read.first { $0.series == .bestStepDay }?.have, 21_000)
         XCTAssertEqual(read.first { $0.series == .steps }?.have, 33_000)
         XCTAssertEqual(read.first { $0.series == .stepDays }?.have, 2)
@@ -130,7 +130,48 @@ final class MedalSeriesTests: XCTestCase {
         let facts = MedalFacts(training: Training(sessions: [session("2028-02-29"), session("2028-06-21")]))
         XCTAssertEqual(try standing(.leapDay, facts, today: "2028-12-31").have, 1)
         XCTAssertEqual(try standing(.midsummer, facts, today: "2028-12-31").have, 1)
-        XCTAssertEqual(MedalSeries.allCases.filter(\.isHidden), [.midsummer, .leapDay])
+        XCTAssertEqual(MedalSeries.allCases.filter(\.isHidden), [.midsummer, .leapDay, .fridayThirteenth, .halloween, .valentines])
+    }
+
+    func testOnlyAFridayTheThirteenthIsOne() throws {
+        // 13 November 2026 is a Friday, 13 October 2026 a Tuesday, 6 November 2026 a Friday.
+        let facts = MedalFacts(training: Training(sessions: ["2026-10-13", "2026-11-06", "2026-11-13", "2026-10-31", "2026-02-14", "2026-12-31"].map { session($0) }))
+        XCTAssertEqual(try standing(.fridayThirteenth, facts, today: "2026-12-31").have, 1)
+        for series in [MedalSeries.halloween, .valentines, .yearEnd] { XCTAssertEqual(try standing(series, facts, today: "2026-12-31").have, 1) }
+    }
+
+    func testAWeekendCountsOnceAndNeedsSaturdayOrSunday() throws {
+        // Friday, Saturday and Sunday of one week, the Monday after, a Sunday later.
+        let facts = MedalFacts(training: Training(sessions: ["2026-11-06", "2026-11-07", "2026-11-08", "2026-11-09", "2026-11-15"].map { session($0) }))
+        XCTAssertEqual(try standing(.weekends, facts, today: "2026-12-31").have, 2)
+    }
+
+    func testAYearWithoutAGapNeedsAllTwelveMonths() throws {
+        let year = (1...12).map { session(String(format: "2025-%02d-09", $0)) }
+        let whole = try standing(.allSeasons, MedalFacts(training: Training(sessions: year + [session("2025-12-20")])), today: "2026-12-31")
+        XCTAssertEqual(whole.have, 1)
+        XCTAssertEqual(whole.medals.last?.earnedDay, "2025-12-09")
+        XCTAssertEqual(try standing(.allSeasons, MedalFacts(training: Training(sessions: Array(year.dropFirst()))), today: "2026-12-31").have, 0)
+    }
+
+    func testPoundsAndMilesHaveRoundStepsOfTheirOwn() throws {
+        let miles = MedalSeries.Units(pounds: true, miles: true)
+        for series in MedalSeries.allCases {
+            let reach = series.marks.map { series.reach($0, miles) }
+            XCTAssertEqual(reach, reach.sorted(), series.rawValue)
+            XCTAssertEqual(Set(reach).count, series.marks.count, series.rawValue)
+            if let own = series.imperialMarks { XCTAssertEqual(own.count, series.marks.count, series.rawValue) }
+            // Whoever sums a unit that has an imperial one needs steps for it.
+            XCTAssertEqual(series.imperialMarks != nil, [.kilograms, .kilometres, .metres].contains(series.unit), series.rawValue)
+            XCTAssertEqual(series.marks.map { series.reach($0, .metric) }, series.marks.map(Double.init))
+        }
+        // 805 km are 500 miles and a hair: the step of a thousand kilometres there, and not one here.
+        let facts = MedalFacts(training: Training(sessions: [session("2026-03-01", km: 805)]))
+        func best(_ units: MedalSeries.Units) -> Int? {
+            MedalSeries.reconcile(facts, awarded: [], today: "2026-03-31", now: 99, quiet: false, units: units).standings.first { $0.series == .runDistance }?.medals.first?.mark
+        }
+        XCTAssertEqual(best(miles), 1_000)
+        XCTAssertEqual(best(.metric), 500)
     }
 
     func testDistancesAddUpAndEachStepIsDatedToTheDayThatReachedIt() throws {

@@ -11,6 +11,23 @@ final class CoreMedalsTests: XCTestCase {
         return try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any], out)
     }
 
+    /// The screen rounds down, so a step a hair under its round number would read "149 mi".
+    func testEveryStepInPoundsAndMilesReadsAsARoundNumber() {
+        let units = MedalSeries.Units(pounds: true, miles: true)
+        for series in MedalSeries.allCases {
+            for mark in series.marks {
+                let reach = series.reach(mark, units), shown: Double
+                switch series.unit {
+                case .kilograms: shown = reach * UnitFormatter.poundsPerKilogram
+                case .kilometres: shown = UnitFormatter.kmToMiles(reach)
+                case .metres: shown = reach * UnitFormatter.feetPerMeter
+                default: continue
+                }
+                XCTAssertEqual(shown, shown.rounded(), accuracy: 1e-7, "\(series) \(mark)")
+            }
+        }
+    }
+
     func testAReachedGoalAndARecordAreMedalsAndSeenOnce() async throws {
         let store = try await WhoopStore.inMemory()
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: ["my-whoop"])

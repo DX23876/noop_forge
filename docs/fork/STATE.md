@@ -39,7 +39,9 @@ woman and follow the wearer's profile. Two series more, 52 in all: "Make Gainz G
 Weight, Baby!" (workouts with a set from 100 kg), each in a frame of its own (`MedalSeries.frame`), their names not translated. The lake
 of the Tarn theme moves on Android too, and its picture follows the hour there. The progress of a medal is a tube of cut glass in the
 medal's own colours with the next medal at its end (`MedalBar`, `ForgeMedalBar`). Seen in the iPhone simulator and the Android emulator
-with demo data. No analysis migration. **Not checked:** the full
+with demo data. Eight series more after that, 60 in all (bike rides, walks, weekends, a year without a gap, New Year's Eve and three
+surprises). For pounds and miles the steps stand at round numbers of their own (`MedalSeries.reach`, same ids). The Android app carries
+arm64 libraries only, as the core does. No analysis migration. **Not checked:** the full
 `Tools/local-tests.sh` on this newer tree, and a real phone.
 
 **2026-12-30, same branch.** Two more themes that stand on a place, Alpine and Old Town, each one view photographed in six lights

@@ -30,9 +30,9 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     // Strength
     case strengthWorkouts, workingSets, liftedWeight, exercises, bestLifts, lightWeight, gainz, strengthWeeks
     // Endurance
-    case runs, runDistance, runs5, runs10, runsHalf, runsMarathon, rideDistance, swimDistance, hikes, climb, enduranceHours, longSessions, farthest
+    case runs, runDistance, runs5, runs10, runsHalf, runsMarathon, rides, rideDistance, swimDistance, hikes, climb, enduranceHours, longSessions, farthest
     // Everyday
-    case workouts, activeDays, activeWeeks, steps, bestStepDay, stepDays, walkDistance, sports, mobility
+    case workouts, activeDays, activeWeeks, steps, bestStepDay, stepDays, walks, walkDistance, sports, mobility, weekends
     // Sleep
     case nights, fullNights, fullWeeks, fullMonths
     // Recovery
@@ -40,7 +40,8 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     // Nutrition: what was written down and how varied it was, never how little was eaten
     case foodDays, foodWeeks, fullFoodDays, differentFoods, variedWeeks, plannedMeals
     // Goals and what stands on its own
-    case goals, weekGoals, balancedWeeks, allRoundWeeks, trainingYears, newYear, midsummer, leapDay
+    case goals, weekGoals, balancedWeeks, allRoundWeeks, trainingYears, allSeasons, newYear, yearEnd, midsummer, leapDay, fridayThirteenth, halloween,
+         valentines
 
     public enum Area: String, Codable, CaseIterable, Sendable { case strength, endurance, everyday, sleep, recovery, nutrition, goals, special }
     /// What the number of a medal is in. A screen writes it in the wearer's own units.
@@ -49,15 +50,17 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     public var area: Area {
         switch self {
         case .strengthWorkouts, .workingSets, .liftedWeight, .exercises, .bestLifts, .lightWeight, .gainz, .strengthWeeks: return .strength
-        case .runs, .runDistance, .runs5, .runs10, .runsHalf, .runsMarathon, .rideDistance, .swimDistance, .hikes, .climb, .enduranceHours,
+        case .runs, .runDistance, .runs5, .runs10, .runsHalf, .runsMarathon, .rides, .rideDistance, .swimDistance, .hikes, .climb, .enduranceHours,
              .longSessions, .farthest:
             return .endurance
-        case .workouts, .activeDays, .activeWeeks, .steps, .bestStepDay, .stepDays, .walkDistance, .sports, .mobility: return .everyday
+        case .workouts, .activeDays, .activeWeeks, .steps, .bestStepDay, .stepDays, .walks, .walkDistance, .sports, .mobility, .weekends: return .everyday
         case .nights, .fullNights, .fullWeeks, .fullMonths: return .sleep
         case .chargedDays, .restTaken, .restWeeks, .comebacks: return .recovery
         case .foodDays, .foodWeeks, .fullFoodDays, .differentFoods, .variedWeeks, .plannedMeals: return .nutrition
         case .goals, .weekGoals: return .goals
-        case .balancedWeeks, .allRoundWeeks, .trainingYears, .newYear, .midsummer, .leapDay: return .special
+        case .balancedWeeks, .allRoundWeeks, .trainingYears, .allSeasons, .newYear, .yearEnd, .midsummer, .leapDay, .fridayThirteenth, .halloween,
+             .valentines:
+            return .special
         }
     }
 
@@ -70,7 +73,7 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     }
 
     /// A surprise: no page names it before the first one is earned.
-    public var isHidden: Bool { self == .midsummer || self == .leapDay }
+    public var isHidden: Bool { [.midsummer, .leapDay, .fridayThirteenth, .halloween, .valentines].contains(self) }
 
     public var unit: Unit {
         switch self {
@@ -100,6 +103,7 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .runs10: return [1, 5, 10, 25, 50, 100]
         case .runsHalf: return [1, 3, 5, 10, 25]
         case .runsMarathon: return [1, 2, 3, 5, 10]
+        case .rides: return [1, 5, 10, 25, 50, 100, 250, 500, 1_000]
         case .rideDistance: return [25, 100, 250, 500, 1_000, 2_500, 5_000, 10_000, 25_000]
         case .swimDistance: return [1, 5, 10, 25, 50, 100, 250]
         case .hikes: return [1, 5, 10, 25, 50, 100]
@@ -114,9 +118,11 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .weekGoals: return [1, 5, 10, 25, 52, 100, 250]
         case .steps: return [100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000, 25_000_000]
         case .stepDays: return [7, 30, 100, 250, 500, 1_000, 2_000]
+        case .walks: return [1, 5, 10, 25, 50, 100, 250, 500, 1_000]
         case .walkDistance: return [10, 50, 100, 250, 500, 1_000, 2_500]
         case .sports: return [2, 3, 5, 8, 12, 20]
         case .mobility: return [1, 5, 10, 25, 50, 100, 250]
+        case .weekends: return [1, 4, 10, 25, 52, 104, 260]
         case .nights: return [7, 30, 90, 180, 365, 730, 1_095, 1_825]
         case .fullNights: return [7, 30, 90, 180, 365, 730, 1_095]
         case .fullWeeks: return [1, 4, 10, 25, 52, 104]
@@ -136,7 +142,11 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .allRoundWeeks: return [1, 4, 10, 25, 52]
         case .newYear: return [1, 2, 3, 5, 10]
         case .trainingYears: return [1, 2, 3, 5, 10]
+        case .allSeasons: return [1, 2, 3, 5, 10]
+        case .yearEnd: return [1, 2, 3, 5, 10]
         case .midsummer: return [1, 2, 3, 5, 10]
+        case .fridayThirteenth: return [1, 2, 3, 5, 10]
+        case .halloween, .valentines: return [1, 2, 3, 5, 10]
         case .leapDay: return [1, 2, 3]
         }
     }
@@ -154,8 +164,9 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     public func rarity(_ mark: Int) -> Rarity {
         let start: Int
         switch self {
-        case .gainz, .lightWeight, .runs10, .bestStepDay, .fullMonths, .goals, .midsummer, .newYear: start = 1
-        case .runsHalf, .trainingYears: start = 2
+        case .gainz, .lightWeight, .runs10, .bestStepDay, .fullMonths, .goals, .midsummer, .newYear, .yearEnd, .halloween, .valentines, .fridayThirteenth:
+            start = 1
+        case .runsHalf, .trainingYears, .allSeasons: start = 2
         case .runsMarathon: start = 3
         case .leapDay: start = 4
         // Being away is nothing to collect.
@@ -284,6 +295,7 @@ extension MedalSeries {
         out[.runs10] = atLeast(10)
         out[.runsHalf] = atLeast(21.0975)
         out[.runsMarathon] = atLeast(42.195)
+        out[.rides] = each(of(.cycling))
         out[.rideDistance] = far(of(.cycling))
         out[.swimDistance] = far(of(.swimming))
         out[.hikes] = each(of(.hiking))
@@ -303,6 +315,7 @@ extension MedalSeries {
             return Point(id: d.day, day: d.day, amount: Double(steps - mostSteps))
         }
         out[.stepDays] = dayPoints { ($0.steps ?? 0) >= stepDay }
+        out[.walks] = each(of(.walking))
         out[.walkDistance] = far(of(.walking))
         out[.sports] = firsts(long, { Medals.sportKey($0.sport) }, \.day)
         out[.mobility] = each(of(.mobility))
@@ -325,9 +338,17 @@ extension MedalSeries {
         out[.newYear] = onDay("-01-01")
         out[.midsummer] = onDay("-06-21")
         out[.leapDay] = onDay("-02-29")
+        out[.yearEnd] = onDay("-12-31")
+        out[.halloween] = onDay("-10-31")
+        out[.valentines] = onDay("-02-14")
+        // A year counts on the first training day of the last month it still lacked, so in December.
+        out[.allSeasons] = Dictionary(grouping: training) { String($0.prefix(4)) }.compactMap { year, d in
+            Set(d.map { $0.prefix(7) }).count == 12 ? d.first { $0.hasPrefix("\(year)-12") }.map { Point(id: year, day: $0) } : nil
+        }.sorted { $0.day < $1.day }
 
         // Weeks, always Monday to Sunday, as the weeks of training.
         func monday(_ day: String) -> String { TrainingFacts.weekStart(day, firstWeekday: 2) }
+        out[.fridayThirteenth] = onDay("-13").filter { WallClock.shift(monday($0.day), by: 4) == $0.day }
         let full = Dictionary(grouping: (out[.fullNights] ?? []).map(\.day), by: monday)
         out[.fullWeeks] = full.compactMap { week, d in d.count >= nightsPerFullWeek ? Point(id: week, day: d.sorted()[nightsPerFullWeek - 1]) : nil }
             .sorted { $0.day < $1.day }
@@ -339,6 +360,7 @@ extension MedalSeries {
         out[.fullMonths] = stretches((out[.fullNights] ?? []).map(\.day), need: nightsPerFullMonth) { String($0.prefix(7)) }
         out[.strengthWeeks] = stretches(strength.map(\.day), need: strengthDaysPerWeek, by: monday)
         out[.gainz] = stretches(strength.map(\.day), need: gainzDaysPerWeek, by: monday)
+        out[.weekends] = stretches(training.filter { $0 >= WallClock.shift(monday($0), by: 5) }, need: 1, by: monday)
         out[.activeWeeks] = stretches(training, need: activeDaysPerWeek, by: monday)
         out[.foodWeeks] = stretches(eaten.map(\.day), need: foodDaysPerWeek, by: monday)
         out[.trainingYears] = stretches(training, need: trainingDaysPerYear) { String($0.prefix(4)) }
@@ -405,7 +427,7 @@ extension MedalSeries {
 
     /// Puts what is reached beside what was awarded, by the rules of `Medals.reconcile`. Of several steps reached at once only the
     /// highest is new: one look at the news, not four.
-    public static func reconcile(_ facts: MedalFacts, awarded: [MedalRow], today: String, now: Int, quiet: Bool) -> Change {
+    public static func reconcile(_ facts: MedalFacts, awarded: [MedalRow], today: String, now: Int, quiet: Bool, units: Units = .metric) -> Change {
         let mine = awarded.filter { $0.id.hasPrefix(idPrefix) }
         let stored = Dictionary(mine.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let counted = points(facts, today: today)
@@ -417,7 +439,7 @@ extension MedalSeries {
             var medals: [Medal] = [], newer = false
             for mark in series.marks.reversed() {
                 // A sum of many decimals may end a hair under a round number.
-                guard let at = sums.firstIndex(where: { $0 >= Double(mark) - 1e-6 }) else { continue }
+                guard let at = sums.firstIndex(where: { $0 >= series.reach(mark, units) - 1e-6 }) else { continue }
                 let id = series.medalId(mark)
                 let row = Medals.settled(id: id, group: series.area.rawValue, evidence: p[at...].map { ($0.id, $0.day) }, stored: stored[id],
                                      today: today, now: now, quiet: quiet || newer)
@@ -427,9 +449,9 @@ extension MedalSeries {
                 medals.append(Medal(id: id, series: series, mark: mark, stage: series.stage(mark), earnedDay: row.earnedDay, isNew: row.seenTs == nil,
                                     awardedTs: row.awardedTs))
             }
-            let next = series.marks.first { Double($0) > total + 1e-6 }, last = Double(medals.first?.mark ?? 0)
+            let next = series.marks.first { series.reach($0, units) > total + 1e-6 }, last = medals.first.map { series.reach($0.mark, units) } ?? 0
             change.standings.append(Standing(series: series, have: total, next: next,
-                                             share: next.map { min(1, max(0, (total - last) / (Double($0) - last))) } ?? 1, medals: medals))
+                                             share: next.map { min(1, max(0, (total - last) / (series.reach($0, units) - last))) } ?? 1, medals: medals))
         }
         change.remove = mine.map(\.id).filter { !standing.contains($0) }
         return change
@@ -441,13 +463,13 @@ extension MedalSeries {
     /// them, from one read of the history. A throw means the history could not be read, and then nothing is
     /// taken back.
     public static func sync(reader: StoreReader, goals: [TrainingFacts.Goal], weekGoals: [TrainingFacts.Goal], dismissedDetectedSpans: [String], now: Int,
-                            timeZone: TimeZone, quiet: Bool) async throws -> (standings: [Standing], records: [Medals.Medal]) {
+                            timeZone: TimeZone, quiet: Bool, units: Units) async throws -> (standings: [Standing], records: [Medals.Medal]) {
         let store = reader.store, from = now - TrainingHistoryWindow.allDays * 86_400
         var facts = try await read(reader: reader, goals: goals, dismissedDetectedSpans: dismissedDetectedSpans, from: from, now: now, timeZone: timeZone)
         facts.weekGoals = weekGoals
         let today = WallClock.reading(now, timeZone: timeZone).day
         let awarded = try await store.medals()
-        let change = reconcile(facts, awarded: awarded, today: today, now: now, quiet: quiet)
+        let change = reconcile(facts, awarded: awarded, today: today, now: now, quiet: quiet, units: units)
         let records = Medals.reconcile(facts.training, awarded: awarded, today: today, now: now, quiet: quiet)
         try await store.saveMedals(change.write + records.write, removing: change.remove + records.remove)
         return (change.standings, records.medals)

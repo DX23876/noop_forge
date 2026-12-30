@@ -78,6 +78,9 @@ android {
         // same build, and two readouts of one fact that can be composed separately are how they stop doing so.
         buildConfigField("String", "BUILD_STAMP", "\"$forkBuildStamp\"")
 
+        // The shared core exists for arm64 alone (docs/BUILD.md); libraries for other processors only made the download larger.
+        ndk { abiFilters += "arm64-v8a" }
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
