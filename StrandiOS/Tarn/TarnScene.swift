@@ -40,11 +40,11 @@ enum TarnScene {
         return points
     }
 
-    private static var renderers: [String: TarnRenderer] = [:]
+    private static var renderers: [String: Task<TarnRenderer?, Never>] = [:]
 
-    /// Unpacks the place once, away from the main thread.
+    /// Unpacks the place once, away from the main thread; two pages that ask at the same time wait for the same one.
     static func renderer(_ place: String) async -> TarnRenderer? {
-        if let made = renderers[place] { return made }
+        if let running = renderers[place] { return await running.value }
         let folder = Bundle.main.bundleURL.appendingPathComponent(place)
         #if targetEnvironment(simulator)
         let name = "tarn-sim"
@@ -52,32 +52,44 @@ enum TarnScene {
         let name = "tarn-ios"
         #endif
         guard let library = Bundle.main.url(forResource: name, withExtension: "metallib") else { return nil }
-        let made = await Task.detached(priority: .userInitiated) { TarnRenderer(folder: folder, library: library) }.value
-        renderers[place] = made
+        let unpacking = Task<TarnRenderer?, Never>.detached(priority: .userInitiated) { TarnRenderer(folder: folder, library: library) }
+        renderers[place] = unpacking
+        let made = await unpacking.value
+        // Unpacked in vain, the next page tries again.
+        if made == nil { renderers[place] = nil }
         return made
     }
 }
 
-/// The bundled picture for the hour, for a phone that keeps the place still and until the painter is ready.
+/// The bundled picture for the hour, for a phone that keeps the place still and until the painter is ready. It looks once
+/// a minute whether the hour or the recovery asks for another one, and unpacks it away from the main thread.
 private struct TarnStill: View {
     let place: String
     @Environment(\.themeScenePage) private var page
+    @State private var shown: UIImage?
 
     var body: some View {
-        GeometryReader { geo in
-            if let picture = self.picture() {
-                Image(uiImage: picture)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
-                    .clipped()
+        TimelineView(.periodic(from: .now, by: 60)) { time in
+            let file: String = path(at: page.date ?? time.date)
+            GeometryReader { geo in
+                if let image = PlacePictures.known(file) ?? shown {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+                        .clipped()
+                }
+            }
+            .task(id: file) {
+                let read = await Task.detached(priority: .userInitiated) { PlacePictures.picture(file) }.value
+                if let read, !Task.isCancelled { shown = read }
             }
         }
     }
 
-    private func picture() -> UIImage? {
-        let name = TarnPlace.still(date: page.date ?? Date(), recovery: TarnScene.weather.recovery)
-        return PlacePictures.picture(Bundle.main.bundleURL.appendingPathComponent("\(place)/stills/\(name).heic").path)
+    private func path(at date: Date) -> String {
+        let name = TarnPlace.still(date: date, recovery: TarnScene.weather.recovery)
+        return Bundle.main.bundleURL.appendingPathComponent("\(place)/stills/\(name).heic").path
     }
 }
 
