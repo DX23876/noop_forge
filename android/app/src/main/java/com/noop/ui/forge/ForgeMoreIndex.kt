@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Alarm
@@ -268,6 +270,8 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     // Round B ([ForgeNewPage]). The core's table names a page only once it has its content (`PageReady`); until then it is
     // in no list and no search ([shown]).
     Extras(null, 0, Icons.Rounded.Extension, page = "extras", searchOnly = true, english = "Extras"),
+    Programmes(MoreCategory.HealthBody, 0, Icons.Rounded.SelfImprovement, page = "programmes", searchOnly = true, english = "Ready programmes"),
+    MovementCheck(MoreCategory.HealthBody, 0, Icons.Rounded.Straighten, page = "movementCheck", searchOnly = true, english = "Movement check"),
     DaySession(MoreCategory.HealthBody, 0, Icons.Rounded.Today, page = "daySession", searchOnly = true, english = "Your session for today"),
     RunWalk(MoreCategory.HealthBody, 0, Icons.Rounded.DirectionsWalk, page = "runWalk", searchOnly = true, english = "Run with walking breaks"),
     PlanPause(MoreCategory.HealthBody, 0, Icons.Rounded.PauseCircleOutline, page = "planPause", searchOnly = true, english = "Pause the plan"),
@@ -604,6 +608,7 @@ internal val MoreDest.menuHue: MenuHue
         MoreDest.Extras -> MenuTopic.mind.hue
         MoreDest.DaySession, MoreDest.RunWalk, MoreDest.PlanPause, MoreDest.Speed,
         MoreDest.Heat, MoreDest.StrengthTest, MoreDest.PlanRoute, MoreDest.NewRoutes, MoreDest.YearInSport -> MenuTopic.training.hue
+        MoreDest.Programmes, MoreDest.MovementCheck -> MenuHue.indigo
         MoreDest.Ways, MoreDest.Sober -> MenuHue.teal
         MoreDest.PrivatePlaces -> MenuHue.pink
         MoreDest.MealPlan, MoreDest.ShoppingList -> MenuTopic.food.hue
@@ -836,7 +841,7 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
             MoreDest.YourData, MoreDest.PowerSaving, MoreDest.IntervalsICU, MoreDest.SelfHostedPush, MoreDest.TestCentre, MoreDest.WhatIsRead,
             MoreDest.ArrangeToday, MoreDest.AddSleep, MoreDest.StartWorkout, MoreDest.Status, MoreDest.AddDevice, MoreDest.Biomarkers,
             // Opened above ([ForgeNewPage]).
-            MoreDest.Extras, MoreDest.DaySession, MoreDest.RunWalk, MoreDest.PlanPause, MoreDest.Speed, MoreDest.Heat, MoreDest.StrengthTest,
+            MoreDest.Programmes, MoreDest.MovementCheck, MoreDest.Extras, MoreDest.DaySession, MoreDest.RunWalk, MoreDest.PlanPause, MoreDest.Speed, MoreDest.Heat, MoreDest.StrengthTest,
             MoreDest.Ways, MoreDest.PlanRoute, MoreDest.PrivatePlaces, MoreDest.NewRoutes, MoreDest.YearInSport, MoreDest.MealPlan, MoreDest.ShoppingList, MoreDest.LabReport,
             MoreDest.Sober, MoreDest.Medication, MoreDest.AgeSliders, MoreDest.StrapHelp, MoreDest.Forgecore, MoreDest.BodyScan -> Unit
         }

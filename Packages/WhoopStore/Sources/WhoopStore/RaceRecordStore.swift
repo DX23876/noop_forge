@@ -49,6 +49,10 @@ public enum RaceRecordKind: String, CaseIterable, Sendable {
     case plannedRoute
     /// Whether files of a workout leave out the private places (`RouteFiles` in StrandCore): one row, and none means they do.
     case filePrivacy
+    /// One movement check, the id being its day (`MovementBook` in StrandCore).
+    case movementCheck
+    /// The weekdays the wearer keeps for ready programmes (`MovementBook` in StrandCore): one row.
+    case movementWeek
 }
 
 public struct RaceRecord: Equatable, Sendable {

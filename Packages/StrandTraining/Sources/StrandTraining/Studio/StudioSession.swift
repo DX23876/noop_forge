@@ -230,11 +230,14 @@ public struct StudioDrill: Codable, Equatable, Hashable, Sendable {
     /// A fixed cue key the screens word ("one-hand", "eyes"), for the balance levels (round-2 plan E slice 6). Nil for
     /// every drill from before.
     public var cue: String?
+    /// Seconds before each side and round to get into position, change sides or catch a breath; the guided player counts
+    /// them down. Nil for every drill from before: its steps follow one another without a break.
+    public var ready: Int?
 
     public init(exerciseId: String? = nil, key: String? = nil, seconds: Int, perSide: Bool = false, rounds: Int = 1,
-                cue: String? = nil) {
+                cue: String? = nil, ready: Int? = nil) {
         self.exerciseId = exerciseId; self.key = key; self.seconds = max(5, seconds); self.perSide = perSide
-        self.rounds = max(1, rounds); self.cue = cue
+        self.rounds = max(1, rounds); self.cue = cue; self.ready = ready.map { max(0, $0) }
     }
 }
 

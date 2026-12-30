@@ -192,6 +192,8 @@ extension AppPages.ID {
         case .status: return "bandage"
         case .addDevice: return "plus.circle"
         case .extras: return "square.stack.3d.up.badge.automatic"
+        case .programmes: return "figure.flexibility"
+        case .movementCheck: return "ruler"
         case .daySession: return "figure.run"
         case .runWalk: return "figure.walk"
         case .planPause: return "pause.circle"
@@ -288,6 +290,8 @@ extension AppPages.ID {
         case .deleteAll: return .forge(.deleteAll)
         case .yourData: return .forge(.yourData)
         case .extras: return .forge(.extras)
+        case .programmes: return .forge(.programmes)
+        case .movementCheck: return .forge(.movementCheck)
         case .daySession: return .forge(.daySession)
         case .runWalk: return .forge(.runWalk)
         case .planPause: return .forge(.planPause)

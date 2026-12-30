@@ -53,7 +53,27 @@ public struct GuidedPlayer: Equatable, Sendable {
     }
 
     /// Steps the session has, the closing `done` marker left out.
-    public var stepCount: Int { steps.filter { $0.startCue != .done }.count }
+    public var stepCount: Int { steps.filter { $0.startCue != .done && !$0.isReady }.count }
+
+    /// The running step's place from 1, the seconds before a drill counting as the drill.
+    public var position: Int { steps.prefix(current).filter { !$0.isReady }.count + 1 }
+
+    /// Which drill of a mobility session runs and how many there are, from 1; nil in every other session.
+    public var drill: (number: Int, count: Int)? {
+        guard let now = step, now.isDrill else { return nil }
+        var count = 0, number = 0
+        for (i, s) in steps.enumerated() where s.isDrill {
+            if i == 0 || steps[i - 1].exerciseId != s.exerciseId { count += 1 }
+            if i == current { number = count }
+        }
+        return (number, count)
+    }
+
+    /// The drill after the running one, whatever sides and rounds are still to come.
+    public var nextDrill: GuidedStep? {
+        guard let now = step, now.isDrill, current < steps.count else { return nil }
+        return steps[current...].first { $0.isDrill && $0.exerciseId != now.exerciseId }
+    }
 
     /// Share of the pulse-range seconds spent inside the range, nil when no pulse was read in a step that has one.
     public var inBandShare: Double? {
@@ -124,7 +144,7 @@ public struct GuidedPlayer: Equatable, Sendable {
     public mutating func skip() -> [Event] {
         guard !isFinished, let now = step else { return [] }
         switch now.length {
-        case .seconds, .meters: skippedSteps += 1
+        case .seconds, .meters: skippedSteps += now.isReady ? 0 : 1
         case .untilHeartRateBelow, .open: break
         }
         return advance()

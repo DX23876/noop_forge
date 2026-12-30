@@ -195,6 +195,11 @@ enum CoreStudioBuilder {
             // Goals card
             case "addsStrength": b.setup.addsStrength = bool(value)
             case "addsBalance": b.setup.addsBalance = bool(value)
+            case "movementKind":
+                b.setup.movementExtra = MovementProgramme.Kind(rawValue: value as? String ?? "")
+                    .map { StudioMovementExtra(kind: $0, minutes: b.setup.movementExtra?.minutes ?? 10) }
+            case "movementMinutes":
+                if let kind = b.setup.movementExtra?.kind, let n = int(value) { b.setup.movementExtra = StudioMovementExtra(kind: kind, minutes: n) }
             case "quickDays": if let n = int(value) { b.quickDays = n }
             case "quickMinutes": if let n = int(value) { b.quickMinutes = n }
             case "quickPlace": if let p = PlanIntent.Place(rawValue: value as? String ?? "") { b.quickPlace = p }
@@ -295,6 +300,18 @@ enum CoreStudioBuilder {
             "balanceOffer": ["shown": b.offersBalance(age: studio.age), "tint": StudioKind.tint(.mobility).token,
                              "answer": b.setup.addsBalance as Any],
         ]
+        if b.offersMovement {
+            let extra = b.setup.movementExtra
+            var kinds: [[String: Any]] = [["id": "", "title": CorePhrase.text(MovementText.offerNo), "picked": extra == nil]]
+            for kind in MovementProgramme.Kind.allCases {
+                kinds.append(["id": kind.rawValue, "title": CorePhrase.text(MovementText.kind(kind)), "picked": extra?.kind == kind])
+            }
+            let minutes: [[String: Any]] = extra == nil ? [] : StudioMovementExtra.minuteChoices.map { n in
+                ["minutes": n, "title": CorePhrase.text(MovementText.minutes(n)), "picked": extra?.minutes == n]
+            }
+            out["movementOffer"] = ["title": CorePhrase.text(MovementText.offerTitle), "line": CorePhrase.text(MovementText.offerLine),
+                                    "tint": StudioKind.tint(.mobility).token, "kinds": kinds, "minutes": minutes] as [String: Any]
+        }
         if b.isQuick {
             out["quick"] = ["days": b.quickDays, "minutes": b.quickMinutes, "place": b.quickPlace.rawValue,
                             "dayOptions": StudioBuilderState.quickDayOptions,

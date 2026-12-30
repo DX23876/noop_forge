@@ -1,4 +1,8 @@
 {
+ "exdb:0006": [
+  "Deita-te de costas com os joelhos dobrados e os pés no chão. Levanta um pouco os ombros.",
+  "Toca num calcanhar e depois no outro. O pescoço fica comprido e a zona lombar no chão."
+ ],
  "exdb:0017": [
   "Escolhe o peso de ajuda, apoia-te na almofada e agarra as pegas. Mais peso torna mais fácil.",
   "Sobe até o queixo ficar à altura das mãos e desce devagar.",
@@ -116,6 +120,10 @@
   "Empurra com esse pé, fica bem direito em cima e desce com controlo.",
   "Acaba primeiro uma perna e depois a outra."
  ],
+ "exdb:0464": [
+  "Apoia-te nos antebraços e nas pontas dos pés, com o corpo em linha.",
+  "Roda a anca devagar para um lado e depois para o outro. Continua a respirar. Demasiado difícil? Pousa os joelhos."
+ ],
  "exdb:0472": [
   "Pendura-te na barra com os braços esticados e contrai a barriga.",
   "Levanta as pernas até à altura da anca e desce-as devagar.",
@@ -149,6 +157,10 @@
   "Deita-te de lado, dobra a perna de cima e agarra o tornozelo.",
   "Puxa o calcanhar com suavidade para o rabo até sentires puxar à frente da coxa. Respira com calma e troca de lado."
  ],
+ "exdb:0643": [
+  "Estica um braço para cima e dobra-o até a mão ficar atrás da cabeça.",
+  "Puxa o cotovelo com cuidado com a outra mão até sentires a parte de trás do braço. Depois muda de lado."
+ ],
  "exdb:0651": [
   "Pendura-te nas pegas com as palmas viradas uma para a outra e os braços esticados.",
   "Sobe até o queixo passar as mãos e desce devagar.",
@@ -164,14 +176,30 @@
   "Desce o peito até quase ao chão e volta a subir.",
   "Não deixes cair a anca. Muito difícil? Apoia as mãos num banco ou numa mesa."
  ],
+ "exdb:0669": [
+  "Leva um braço esticado à frente do peito.",
+  "Aproxima-o com o outro braço até sentires a parte de trás do ombro. O ombro fica em baixo. Depois muda de lado."
+ ],
+ "exdb:0705": [
+  "Deita-te de lado com a mão por baixo do ombro e os pés juntos.",
+  "Levanta a anca até o corpo ficar em linha e continua a respirar. Demasiado difícil? Pousa o joelho de baixo."
+ ],
  "exdb:0710": [
   "Fica direito numa perna e apoia-te em algo se quiseres.",
   "Levanta a outra perna esticada para o lado, aguenta um momento e desce-a devagar. O tronco fica direito."
+ ],
+ "exdb:0721": [
+  "Estica um braço à tua frente com o cotovelo direito.",
+  "Puxa a mão com cuidado para ti com a outra até sentires o antebraço. Depois muda de lado."
  ],
  "exdb:0739": [
   "Senta-te com as costas encostadas e os pés na placa à largura da anca.",
   "Solta o travão, dobra os joelhos devagar e volta a empurrar a placa.",
   "O fundo das costas fica encostado. Não bloqueies os joelhos em cima."
+ ],
+ "exdb:0794": [
+  "De pé, com os pés à largura da anca, leva um braço por cima da cabeça.",
+  "Inclina-te devagar para o lado até sentires o flanco. Não tombes para a frente. Depois muda de lado."
  ],
  "exdb:0841": [
   "Prende o peso ao cinto e pendura-te na barra com as palmas para a frente.",
@@ -182,6 +210,10 @@
   "Senta-te com os pés na placa, os joelhos um pouco dobrados e as costas direitas, e agarra a pega.",
   "Puxa a pega até à barriga, junta as omoplatas e deixa-a voltar devagar.",
   "O tronco quase não se mexe. Não curves as costas à frente."
+ ],
+ "exdb:0872": [
+  "Deita-te de costas com os braços ao lado do corpo e levanta as pernas dobradas.",
+  "Descola a anca devagar do chão e baixa-a com a mesma calma. Sem balanço."
  ],
  "exdb:0970": [
   "Passa a banda pela barra e coloca nela um pé ou um joelho. Uma banda mais grossa ajuda mais.",
@@ -210,22 +242,46 @@
   "Sobe até o queixo passar a barra e desce devagar.",
   "Não balances e mantém os ombros longe das orelhas."
  ],
+ "exdb:1346": [
+  "Ajoelha-te e pousa as mãos bem à tua frente.",
+  "Leva a anca para trás e deixa descer o peito até sentires os lados das costas. Respira com calma."
+ ],
  "exdb:1353": [
   "Segura a bola com as duas mãos no peito e desce a meio agachamento.",
   "Levanta-te depressa e atira a bola a direito para cima. Apanha-a com os joelhos dobrados. Precisas de espaço livre por cima."
+ ],
+ "exdb:1365": [
+  "De pé, junta as mãos e estica os braços à tua frente.",
+  "Empurra as mãos para longe e arredonda a parte de cima das costas até sentires esticar entre as omoplatas."
+ ],
+ "exdb:1366": [
+  "Deita-te de barriga para baixo com as mãos ao lado do peito.",
+  "Sobe devagar e abre o peito, só até onde a zona lombar se sentir bem. Desce e repete."
+ ],
+ "exdb:1368": [
+  "Fica numa perna e pousa a ponta do outro pé. Segura-te se quiseres.",
+  "Faz círculos lentos e grandes com o tornozelo, primeiro num sentido e depois no outro. Depois muda de lado."
  ],
  "exdb:1372": [
   "Apoia a parte da frente dos pés no degrau e deixa descer os calcanhares.",
   "Sobe em pontas o mais alto que puderes, aguenta um momento e desce os calcanhares devagar.",
   "Mantém os joelhos quase esticados e não saltites."
  ],
+ "exdb:1373": [
+  "Fica de pé com os pés à largura da anca. Segura-te se quiseres.",
+  "Sobe devagar para a ponta dos pés e baixa os calcanhares com a mesma calma."
+ ],
  "exdb:1387": [
   "Apoia-te numa parede e fica só numa perna.",
   "Sobe em ponta o mais alto que puderes, aguenta um momento e desce o calcanhar devagar. Depois a outra perna."
  ],
+ "exdb:1403": [
+  "De pé ou sentado, com as costas direitas e os ombros soltos.",
+  "Leva uma orelha em direção ao ombro até sentires ligeiramente o outro lado do pescoço. Não puxes. Depois muda de lado."
+ ],
  "exdb:1405": [
-  "Entrelaça os dedos à frente do peito e vira as palmas para fora.",
-  "Sobe devagar os braços esticados até sentires puxar um pouco. Respira com calma."
+  "Pousa as mãos numa mesa ou nas costas de uma cadeira que não escorregue e dá um passo atrás.",
+  "Baixa o peito entre os braços esticados até sentires um alongamento suave. Respira com calma."
  ],
  "exdb:1407": [
   "Apoia as mãos na parede e dá um passo atrás com uma perna.",
@@ -236,9 +292,17 @@
   "Empurra para voltar e faz o outro lado. A perna esticada fica esticada.",
   "Muito difícil? Faz sem barra."
  ],
+ "exdb:1422": [
+  "Deita-te de costas com os joelhos dobrados e pressiona a zona lombar contra o chão.",
+  "Sobe a anca vértebra a vértebra até ombros e joelhos ficarem em linha e desce devagar."
+ ],
  "exdb:1424": [
-  "Senta-te no chão e apoia um tornozelo na coxa contrária, com uma mão atrás.",
-  "Empurra com suavidade o joelho dobrado para fora até sentires puxar o glúteo. Depois troca de lado."
+  "Senta-te no chão com uma perna esticada e põe o outro pé por fora desse joelho.",
+  "Segura o joelho dobrado e roda o tronco para ele até sentires o glúteo. Depois muda de lado."
+ ],
+ "exdb:1428": [
+  "Mantém os antebraços à tua frente com os ombros soltos.",
+  "Faz círculos lentos com os dois pulsos, primeiro num sentido e depois no outro."
  ],
  "exdb:1459": [
   "De pé, com os halteres à frente das coxas e os joelhos um pouco dobrados.",
@@ -255,10 +319,18 @@
   "Solta o travão, dobra os joelhos devagar e volta a empurrar a placa.",
   "O fundo das costas fica encostado. Não bloqueies os joelhos em cima."
  ],
+ "exdb:1471": [
+  "Inclina-te para a frente e pousa as mãos, com os joelhos soltos se precisares.",
+  "Caminha com as mãos para a frente até o corpo ficar em linha, volta e levanta-te."
+ ],
  "exdb:1476": [
   "Fica numa perna e estica a outra à tua frente.",
   "Desce devagar até onde tiveres controlo e sobe a empurrar com o calcanhar.",
   "Muito difícil? Senta-te numa cadeira e volta a levantar-te."
+ ],
+ "exdb:1494": [
+  "Senta-te direito, junta as plantas dos pés e deixa cair os joelhos para os lados.",
+  "Segura os pés e inclina-te a partir da anca até sentires ligeiramente o interior das coxas. Não pressiones os joelhos."
  ],
  "exdb:1548": [
   "Senta-te na beira de uma cadeira e estica uma perna, com o calcanhar no chão.",
@@ -267,6 +339,18 @@
  "exdb:1604": [
   "Dá um passo grande em frente e apoia as duas mãos ao lado do pé da frente.",
   "Roda o tronco para a perna da frente e leva esse braço ao teto. Aguenta um momento e troca de lado."
+ ],
+ "exdb:1685": [
+  "De pé, com os pés à largura dos ombros, desce em agachamento até onde for confortável.",
+  "Sobe e estica os dois braços para o teto. Passa de um para o outro sem parar."
+ ],
+ "exdb:1687": [
+  "Fica de pé e dá um passo atrás com uma perna.",
+  "Dobra um pouco os joelhos e estica os dois braços para cima. Volta e troca de perna de cada vez."
+ ],
+ "exdb:1688": [
+  "Dá um passo em frente e dobra os dois joelhos.",
+  "Roda o tronco para a perna da frente, volta e troca de perna de cada vez. O joelho da frente fica sobre o pé."
  ],
  "exdb:1757": [
   "Fica numa perna com o joelho um pouco dobrado e um haltere na mão contrária.",
@@ -297,12 +381,24 @@
   "Desce a direito até o joelho de trás ficar perto do chão e sobe pelo calcanhar da frente. Depois a outra perna."
  ],
  "exdb:2567": [
-  "Senta-te no chão e põe um pé do lado de fora do outro joelho.",
-  "Roda o tronco com suavidade para o joelho dobrado até sentires puxar o glúteo. Depois troca de lado."
+  "Senta-te na ponta de uma cadeira e põe um tornozelo sobre a coxa contrária.",
+  "Inclina-te para a frente com as costas compridas até sentires o glúteo. Depois muda de lado."
+ ],
+ "exdb:2571": [
+  "Fica de gatas e afasta bem os joelhos.",
+  "Balança a anca devagar em direção aos calcanhares e volta à frente. As costas ficam compridas."
+ ],
+ "exdb:3021": [
+  "Apoia-te nos braços esticados, com o corpo em linha. É mais fácil com os joelhos no chão.",
+  "Deixa descer o peito entre as omoplatas e depois empurra o chão. Os cotovelos ficam direitos."
  ],
  "exdb:3168": [
   "Segura-te a algo firme com os braços esticados e desce em agachamento.",
   "Sobe a puxar com os braços e as pernas, junta as omoplatas e desce devagar."
+ ],
+ "exdb:3360": [
+  "Fica de gatas e levanta os joelhos um palmo do chão.",
+  "Anda para a frente e para trás com passos pequenos, mão e pé opostos ao mesmo tempo. As costas ficam planas."
  ],
  "exdb:3561": [
   "Deita-te de costas com os joelhos dobrados e sobe a anca até o corpo ficar direito dos ombros aos joelhos.",

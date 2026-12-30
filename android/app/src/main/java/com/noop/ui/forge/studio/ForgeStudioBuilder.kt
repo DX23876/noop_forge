@@ -378,6 +378,36 @@ private fun GoalsCard(goals: JSONObject, onTap: (Int) -> Unit, onMove: (Int, Int
             set("addsBalance", it)
         }
     }
+    goals.optJSONObject("movementOffer")?.let { MovementOffer(it, set) }
+}
+
+/** A few minutes of mobility, stretching or core after training (iOS `StudioMovementOffer`). Nothing is planned without a choice. */
+@Composable
+internal fun StudioMovementOffer(offer: JSONObject, set: (String, Any?) -> Unit) {
+    BuilderCard {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BuilderSymbolTile("figure.flexibility", studioTint(offer.str("tint")))
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(offer.optString("title"), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
+                    BuilderCaption(offer.optString("line"))
+                }
+            }
+            offer.optJSONArray("kinds").objects().chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { k ->
+                        BuilderAnswer(k.optString("title"), k.optBoolean("picked"), Modifier.weight(1f)) { set("movementKind", k.optString("id")) }
+                    }
+                }
+            }
+            val minutes = offer.optJSONArray("minutes").objects()
+            if (minutes.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                minutes.forEach { m ->
+                    BuilderAnswer(m.optString("title"), m.optBoolean("picked"), Modifier.weight(1f)) { set("movementMinutes", m.optInt("minutes")) }
+                }
+            }
+        }
+    }
 }
 
 private fun JSONObject.answer(): Boolean? = if (has("answer") && !isNull("answer")) optBoolean("answer") else null

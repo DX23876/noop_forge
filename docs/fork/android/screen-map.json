@@ -234,6 +234,10 @@
       "ios": ["StrandiOS/Forge/Heat/ForgeHeat*.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeHeat*.kt"]
     },
+    "programmes": {
+      "ios": ["StrandiOS/Forge/Movement/**", "Strand/Screens/ExerciseReportButton.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeExerciseReport.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeProgrammes*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeMovement*.kt"]
+    },
     "strength-test": {
       "ios": ["StrandiOS/Forge/Strength/StrengthTest*.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeStrengthTest*.kt"]

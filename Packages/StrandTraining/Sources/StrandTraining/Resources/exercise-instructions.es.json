@@ -1,4 +1,8 @@
 {
+ "exdb:0006": [
+  "Túmbate boca arriba con las rodillas dobladas y los pies apoyados. Levanta un poco los hombros.",
+  "Alcanza un talón y luego el otro. El cuello queda largo y la zona lumbar en el suelo."
+ ],
  "exdb:0017": [
   "Elige el peso de ayuda, apóyate en la almohadilla y coge los agarres. Más peso lo hace más fácil.",
   "Sube hasta que la barbilla llegue a la altura de las manos y baja despacio.",
@@ -116,6 +120,10 @@
   "Empuja con ese pie, ponte de pie arriba y baja con control.",
   "Termina primero una pierna y luego la otra."
  ],
+ "exdb:0464": [
+  "Apóyate en los antebrazos y las puntas de los pies, con el cuerpo en línea.",
+  "Gira la cadera despacio hacia un lado y luego hacia el otro. Sigue respirando. ¿Muy difícil? Apoya las rodillas."
+ ],
  "exdb:0472": [
   "Cuélgate de la barra con los brazos estirados y aprieta el abdomen.",
   "Sube las piernas hasta la altura de la cadera y bájalas despacio.",
@@ -149,6 +157,10 @@
   "Túmbate de lado, dobla la pierna de arriba y cógete el tobillo.",
   "Lleva el talón con suavidad hacia el glúteo hasta notar tensión delante del muslo. Respira tranquilo y cambia de lado."
  ],
+ "exdb:0643": [
+  "Estira un brazo hacia arriba y dóblalo hasta que la mano quede detrás de la cabeza.",
+  "Tira suavemente del codo con la otra mano hasta notar la parte posterior del brazo. Luego cambia de lado."
+ ],
  "exdb:0651": [
   "Cuélgate de los agarres con las palmas enfrentadas y los brazos estirados.",
   "Sube hasta pasar la barbilla sobre las manos y baja despacio.",
@@ -164,14 +176,30 @@
   "Baja el pecho hasta casi tocar el suelo y vuelve a subir.",
   "No dejes caer la cadera. ¿Muy difícil? Apoya las manos en un banco o una mesa."
  ],
+ "exdb:0669": [
+  "Cruza un brazo estirado por delante del pecho.",
+  "Acércalo con el otro brazo hasta notar la parte posterior del hombro. El hombro queda bajo. Luego cambia de lado."
+ ],
+ "exdb:0705": [
+  "Túmbate de lado con la mano bajo el hombro y los pies juntos.",
+  "Levanta la cadera hasta que el cuerpo quede en línea y sigue respirando. ¿Muy difícil? Apoya la rodilla de abajo."
+ ],
  "exdb:0710": [
   "De pie sobre una pierna, apóyate en algo si quieres.",
   "Levanta la otra pierna estirada hacia un lado, aguanta un momento y bájala despacio. El tronco sigue recto."
+ ],
+ "exdb:0721": [
+  "Extiende un brazo hacia delante con el codo recto.",
+  "Tira suavemente de la mano hacia ti con la otra hasta notar el antebrazo. Luego cambia de lado."
  ],
  "exdb:0739": [
   "Siéntate con la espalda pegada al respaldo y los pies en la placa a la anchura de la cadera.",
   "Suelta el freno, dobla las rodillas despacio y vuelve a empujar la placa.",
   "La zona baja de la espalda no se despega. No bloquees las rodillas arriba."
+ ],
+ "exdb:0794": [
+  "De pie con los pies a la anchura de la cadera, lleva un brazo por encima de la cabeza.",
+  "Inclínate despacio hacia el lado hasta notar el costado. No te vayas hacia delante. Luego cambia de lado."
  ],
  "exdb:0841": [
   "Sujeta el peso al cinturón y cuélgate de la barra con las palmas hacia fuera.",
@@ -182,6 +210,10 @@
   "Siéntate con los pies en la placa, las rodillas algo dobladas y la espalda recta, y coge el agarre.",
   "Lleva el agarre al abdomen juntando los omóplatos y deja que vuelva despacio.",
   "El tronco casi no se mueve. No encorves la espalda al volver."
+ ],
+ "exdb:0872": [
+  "Túmbate boca arriba con los brazos al lado y levanta las piernas dobladas.",
+  "Despega la cadera despacio y bájala igual de despacio. Sin impulso."
  ],
  "exdb:0970": [
   "Pasa la banda por la barra y mete un pie o una rodilla. Una banda más gruesa ayuda más.",
@@ -210,22 +242,46 @@
   "Sube hasta pasar la barbilla sobre la barra y baja despacio.",
   "No te balancees y mantén los hombros lejos de las orejas."
  ],
+ "exdb:1346": [
+  "Arrodíllate y apoya las manos lejos delante de ti.",
+  "Lleva la cadera hacia atrás y deja bajar el pecho hasta notar los lados de la espalda. Respira tranquilo."
+ ],
  "exdb:1353": [
   "Sujeta el balón con las dos manos en el pecho y baja a media sentadilla.",
   "Levántate rápido, lanza el balón recto hacia arriba y recógelo con las rodillas dobladas. Necesitas espacio libre encima."
+ ],
+ "exdb:1365": [
+  "De pie, junta las manos y estira los brazos hacia delante.",
+  "Empuja las manos lejos de ti y redondea la parte alta de la espalda hasta notar tensión entre los omóplatos."
+ ],
+ "exdb:1366": [
+  "Túmbate boca abajo con las manos junto al pecho.",
+  "Sube despacio y abre el pecho, solo hasta donde la zona lumbar esté cómoda. Baja y repite."
+ ],
+ "exdb:1368": [
+  "Ponte sobre una pierna y apoya la punta del otro pie. Agárrate a algo si quieres.",
+  "Haz círculos lentos y amplios con el tobillo, primero en un sentido y luego en el otro. Luego cambia de lado."
  ],
  "exdb:1372": [
   "Apoya la parte delantera de los pies en el escalón y deja bajar los talones.",
   "Ponte de puntillas lo más alto que puedas, aguanta un momento y baja los talones despacio.",
   "Las rodillas casi estiradas y sin rebotes."
  ],
+ "exdb:1373": [
+  "Ponte de pie con los pies a la anchura de la cadera. Agárrate a algo si quieres.",
+  "Sube despacio de puntillas y baja los talones igual de despacio."
+ ],
  "exdb:1387": [
   "Apóyate en una pared y quédate sobre una pierna.",
   "Ponte de puntillas todo lo que puedas, aguanta un momento y baja el talón despacio. Luego la otra pierna."
  ],
+ "exdb:1403": [
+  "De pie o sentado, con la espalda recta y los hombros sueltos.",
+  "Lleva una oreja hacia el hombro hasta notar ligeramente el otro lado del cuello. No tires. Luego cambia de lado."
+ ],
  "exdb:1405": [
-  "Entrelaza los dedos delante del pecho y gira las palmas hacia fuera.",
-  "Sube despacio los brazos estirados hasta notar una tensión suave. Respira tranquilo."
+  "Apoya las manos en una mesa o en el respaldo de una silla que no resbale y da un paso atrás.",
+  "Baja el pecho entre los brazos estirados hasta notar un estiramiento suave. Respira tranquilo."
  ],
  "exdb:1407": [
   "Apoya las manos en una pared y da un paso atrás con una pierna.",
@@ -236,9 +292,17 @@
   "Empuja para volver y haz el otro lado. La pierna estirada sigue estirada.",
   "¿Muy difícil? Hazlo sin barra."
  ],
+ "exdb:1422": [
+  "Túmbate boca arriba con las rodillas dobladas y presiona la zona lumbar contra el suelo.",
+  "Sube la cadera vértebra a vértebra hasta que hombros y rodillas queden en línea, y baja despacio."
+ ],
  "exdb:1424": [
-  "Siéntate en el suelo y apoya un tobillo sobre el muslo contrario, con una mano detrás.",
-  "Empuja suavemente la rodilla doblada hacia fuera hasta notar tensión en el glúteo. Luego cambia de lado."
+  "Siéntate en el suelo con una pierna estirada y pon el otro pie por fuera de esa rodilla.",
+  "Sujeta la rodilla doblada y gira el tronco hacia ella hasta notar el glúteo. Luego cambia de lado."
+ ],
+ "exdb:1428": [
+  "Mantén los antebrazos delante de ti con los hombros sueltos.",
+  "Haz círculos lentos con ambas muñecas, primero en un sentido y luego en el otro."
  ],
  "exdb:1459": [
   "De pie, con las mancuernas delante de los muslos y las rodillas algo dobladas.",
@@ -255,10 +319,18 @@
   "Suelta el freno, dobla las rodillas despacio y vuelve a empujar la placa.",
   "La zona baja de la espalda no se despega. No bloquees las rodillas arriba."
  ],
+ "exdb:1471": [
+  "Inclínate hacia delante y apoya las manos, con las rodillas algo dobladas si lo necesitas.",
+  "Camina con las manos hacia delante hasta que el cuerpo quede en línea, vuelve y ponte de pie."
+ ],
  "exdb:1476": [
   "Quédate sobre una pierna y estira la otra hacia delante.",
   "Baja despacio hasta donde tengas control y sube empujando con el talón.",
   "¿Muy difícil? Siéntate en una silla y vuelve a levantarte."
+ ],
+ "exdb:1494": [
+  "Siéntate con la espalda recta, junta las plantas de los pies y deja caer las rodillas hacia los lados.",
+  "Sujeta los pies e inclínate desde la cadera hasta notar ligeramente el interior de los muslos. No presiones las rodillas."
  ],
  "exdb:1548": [
   "Siéntate en el borde de una silla y estira una pierna con el talón en el suelo.",
@@ -267,6 +339,18 @@
  "exdb:1604": [
   "Da un paso grande hacia delante y apoya las dos manos junto al pie de delante.",
   "Gira el tronco hacia la pierna de delante y lleva ese brazo al techo. Aguanta un momento y cambia de lado."
+ ],
+ "exdb:1685": [
+  "Ponte de pie con los pies a la anchura de los hombros y baja en sentadilla hasta donde estés cómodo.",
+  "Sube y estira los dos brazos hacia el techo. Pasa de uno a otro sin parar."
+ ],
+ "exdb:1687": [
+  "Ponte de pie y da un paso atrás con una pierna.",
+  "Dobla un poco las rodillas y estira los dos brazos hacia arriba. Vuelve y cambia de pierna cada vez."
+ ],
+ "exdb:1688": [
+  "Da un paso adelante y dobla las dos rodillas.",
+  "Gira el tronco hacia la pierna de delante, vuelve y cambia de pierna cada vez. La rodilla queda sobre el pie."
  ],
  "exdb:1757": [
   "Quédate sobre una pierna con la rodilla algo doblada y una mancuerna en la mano contraria.",
@@ -297,12 +381,24 @@
   "Baja recto hasta que la rodilla de atrás casi toque el suelo y sube empujando con el talón de delante. Luego la otra pierna."
  ],
  "exdb:2567": [
-  "Siéntate en el suelo y pon un pie por fuera de la otra rodilla.",
-  "Gira el tronco con suavidad hacia la rodilla doblada hasta notar tensión en el glúteo. Luego cambia de lado."
+  "Siéntate en el borde de una silla y pon un tobillo sobre el muslo contrario.",
+  "Inclínate hacia delante con la espalda larga hasta notar el glúteo. Luego cambia de lado."
+ ],
+ "exdb:2571": [
+  "Ponte a cuatro patas y separa mucho las rodillas.",
+  "Balancea la cadera despacio hacia los talones y vuelve hacia delante. La espalda queda larga."
+ ],
+ "exdb:3021": [
+  "Apóyate con los brazos estirados y el cuerpo en línea. Es más fácil con las rodillas en el suelo.",
+  "Deja bajar el pecho entre los omóplatos y luego empuja el suelo. Los codos quedan rectos."
  ],
  "exdb:3168": [
   "Agárrate a algo firme con los brazos estirados y baja a sentadilla.",
   "Sube tirando con los brazos y las piernas, junta los omóplatos y baja despacio."
+ ],
+ "exdb:3360": [
+  "Ponte a cuatro patas y levanta las rodillas un palmo del suelo.",
+  "Avanza y retrocede con pasos pequeños, mano y pie contrarios a la vez. La espalda queda plana."
  ],
  "exdb:3561": [
   "Túmbate boca arriba con las rodillas dobladas y sube la cadera hasta quedar recto de los hombros a las rodillas.",

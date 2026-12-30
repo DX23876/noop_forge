@@ -289,6 +289,9 @@ final class StudioController: ObservableObject {
             return
         }
         await repo.studioSaveManualWorkout(row)
+        if MovementProgrammes.named(session) != nil, let store = await repo.studioStore() {
+            try? await MovementBook.finished(session, on: today, store: store, now: now)
+        }
         if finish.sensors {
             if let store = await repo.studioStore(),
                let key = await SessionMeasures.key(startTs: row.startTs, sport: row.sport, store: store) {

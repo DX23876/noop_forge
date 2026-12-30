@@ -658,6 +658,7 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
             "user" -> Text(stringResource(R.string.forge_library_user_source), style = Forge.type.footnote, color = colors.textSecondary)
             "imported" -> Text(stringResource(R.string.forge_library_import_source), style = Forge.type.footnote, color = colors.textSecondary)
         }
+        ExerciseReportButton(e.id, e.title)
         Spacer(Modifier.height(ForgeMetrics.space4))
     }
 }

@@ -1,4 +1,8 @@
 {
+ "exdb:0006": [
+  "Sdraiati sulla schiena con le ginocchia piegate e i piedi a terra. Solleva un po' le spalle.",
+  "Tocca un tallone, poi l'altro. Il collo resta lungo e la zona lombare a terra."
+ ],
  "exdb:0017": [
   "Scegli il peso di aiuto, appoggiati sul cuscino e prendi le impugnature. Più peso rende più facile.",
   "Sali finché il mento è all'altezza delle mani, poi scendi lentamente.",
@@ -116,6 +120,10 @@
   "Spingi con quel piede, stai dritto in alto, poi scendi con controllo.",
   "Finisci prima una gamba, poi l'altra."
  ],
+ "exdb:0464": [
+  "Appoggiati su avambracci e punte dei piedi, con il corpo in linea.",
+  "Ruota lentamente il bacino da un lato e poi dall'altro. Continua a respirare. Troppo difficile? Appoggia le ginocchia."
+ ],
  "exdb:0472": [
   "Appenditi alla sbarra con le braccia tese e contrai l'addome.",
   "Alza le gambe fino all'altezza delle anche, poi abbassale lentamente.",
@@ -149,6 +157,10 @@
   "Sdraiati su un fianco, piega la gamba sopra e afferra la caviglia.",
   "Porta il tallone con dolcezza verso il gluteo finché tira davanti alla coscia. Respira con calma, poi cambia lato."
  ],
+ "exdb:0643": [
+  "Allunga un braccio in alto e piegalo finché la mano è dietro la testa.",
+  "Tira piano il gomito con l'altra mano finché senti il retro del braccio. Poi cambia lato."
+ ],
  "exdb:0651": [
   "Appenditi alle impugnature con i palmi uno verso l'altro e le braccia tese.",
   "Sali finché il mento supera le mani, poi scendi lentamente.",
@@ -164,14 +176,30 @@
   "Abbassa il petto fin quasi a terra, poi spingiti di nuovo su.",
   "Non far cadere i fianchi. Troppo difficile? Appoggia le mani su una panca o un tavolo."
  ],
+ "exdb:0669": [
+  "Porta un braccio teso davanti al petto.",
+  "Avvicinalo con l'altro braccio finché senti la parte posteriore della spalla. La spalla resta bassa. Poi cambia lato."
+ ],
+ "exdb:0705": [
+  "Sdraiati su un fianco con la mano sotto la spalla e i piedi uniti.",
+  "Solleva il bacino finché il corpo è in linea e continua a respirare. Troppo difficile? Appoggia il ginocchio sotto."
+ ],
  "exdb:0710": [
   "Stai dritto su una gamba e reggiti a qualcosa se vuoi.",
   "Alza l'altra gamba tesa di lato, tieni un attimo, poi abbassala lentamente. Il busto resta dritto."
+ ],
+ "exdb:0721": [
+  "Allunga un braccio davanti a te con il gomito dritto.",
+  "Tira piano la mano verso di te con l'altra finché senti l'avambraccio. Poi cambia lato."
  ],
  "exdb:0739": [
   "Siediti con la schiena aderente allo schienale e i piedi sulla pedana alla larghezza delle anche.",
   "Sblocca il freno, piega lentamente le ginocchia e spingi di nuovo la pedana.",
   "La parte bassa della schiena resta appoggiata. Non bloccare le ginocchia in alto."
+ ],
+ "exdb:0794": [
+  "In piedi con i piedi larghi quanto il bacino, porta un braccio sopra la testa.",
+  "Inclinati lentamente di lato finché senti il fianco. Non cadere in avanti. Poi cambia lato."
  ],
  "exdb:0841": [
   "Aggancia il peso alla cintura e appenditi alla sbarra con i palmi in avanti.",
@@ -182,6 +210,10 @@
   "Siediti con i piedi sulla pedana, le ginocchia un po' piegate e la schiena dritta, e prendi l'impugnatura.",
   "Tira l'impugnatura all'addome avvicinando le scapole, poi lasciala tornare lentamente.",
   "Il busto resta quasi fermo. Non curvare la schiena in avanti."
+ ],
+ "exdb:0872": [
+  "Sdraiati sulla schiena, braccia lungo i fianchi, e solleva le gambe piegate.",
+  "Stacca lentamente il bacino da terra e abbassalo altrettanto lentamente. Niente slancio."
  ],
  "exdb:0970": [
   "Passa l'elastico intorno alla sbarra e infila un piede o un ginocchio. Un elastico più spesso aiuta di più.",
@@ -210,22 +242,46 @@
   "Sali finché il mento supera la sbarra, poi scendi lentamente.",
   "Non dondolare e tieni le spalle lontane dalle orecchie."
  ],
+ "exdb:1346": [
+  "Inginocchiati e appoggia le mani lontano davanti a te.",
+  "Porta il bacino indietro e lascia scendere il petto finché senti i lati della schiena. Respira con calma."
+ ],
  "exdb:1353": [
   "Tieni la palla con due mani al petto e scendi a metà squat.",
   "Alzati veloce e lancia la palla dritta in alto, poi riprendila con le ginocchia piegate. Serve spazio libero sopra di te."
+ ],
+ "exdb:1365": [
+  "In piedi, unisci le mani e allunga le braccia davanti a te.",
+  "Spingi le mani lontano e arrotonda la parte alta della schiena finché senti tirare tra le scapole."
+ ],
+ "exdb:1366": [
+  "Sdraiati a pancia in giù con le mani accanto al petto.",
+  "Spingiti su lentamente e apri il petto, solo finché la zona lombare sta bene. Scendi e ripeti."
+ ],
+ "exdb:1368": [
+  "Stai su una gamba e appoggia la punta dell'altro piede. Tieniti a qualcosa se vuoi.",
+  "Fai cerchi lenti e ampi con la caviglia, prima in un senso e poi nell'altro. Poi cambia lato."
  ],
  "exdb:1372": [
   "Appoggia l'avampiede sul gradino e lascia scendere i talloni.",
   "Sali sulle punte più in alto che puoi, tieni un attimo, poi abbassa i talloni lentamente.",
   "Tieni le ginocchia quasi tese e non rimbalzare."
  ],
+ "exdb:1373": [
+  "Stai in piedi con i piedi larghi quanto il bacino. Tieniti a qualcosa se vuoi.",
+  "Sali lentamente sulle punte e abbassa i talloni altrettanto lentamente."
+ ],
  "exdb:1387": [
   "Reggiti a un muro e stai su una gamba.",
   "Sali sulla punta più in alto che puoi, tieni un attimo, poi abbassa il tallone lentamente. Poi l'altra gamba."
  ],
+ "exdb:1403": [
+  "In piedi o seduto, schiena dritta e spalle rilassate.",
+  "Porta un orecchio verso la spalla finché senti appena l'altro lato del collo. Non tirare. Poi cambia lato."
+ ],
  "exdb:1405": [
-  "Intreccia le dita davanti al petto e gira i palmi in fuori.",
-  "Alza lentamente le braccia tese finché senti tirare leggermente. Respira con calma."
+  "Appoggia le mani su un tavolo o sullo schienale di una sedia che non scivoli e fai un passo indietro.",
+  "Abbassa il petto tra le braccia tese finché senti un allungamento leggero. Respira con calma."
  ],
  "exdb:1407": [
   "Appoggia le mani al muro e fai un passo indietro con una gamba.",
@@ -236,9 +292,17 @@
   "Spingi per tornare e fai l'altro lato. La gamba tesa resta tesa.",
   "Troppo difficile? Fallo senza bilanciere."
  ],
+ "exdb:1422": [
+  "Sdraiati sulla schiena con le ginocchia piegate e premi la zona lombare a terra.",
+  "Solleva il bacino vertebra dopo vertebra finché spalle e ginocchia sono in linea, poi scendi lentamente."
+ ],
  "exdb:1424": [
-  "Siediti a terra e appoggia una caviglia sulla coscia opposta, una mano dietro di te.",
-  "Spingi con dolcezza il ginocchio piegato in fuori finché tira il gluteo. Poi cambia lato."
+  "Siediti a terra con una gamba tesa e metti l'altro piede all'esterno di quel ginocchio.",
+  "Tieni il ginocchio piegato e ruota il busto verso di esso finché senti il gluteo. Poi cambia lato."
+ ],
+ "exdb:1428": [
+  "Tieni gli avambracci davanti a te con le spalle rilassate.",
+  "Fai cerchi lenti con entrambi i polsi, prima in un senso e poi nell'altro."
  ],
  "exdb:1459": [
   "In piedi, i manubri davanti alle cosce e le ginocchia un po' piegate.",
@@ -255,10 +319,18 @@
   "Sblocca il freno, piega lentamente le ginocchia e spingi di nuovo la pedana.",
   "La parte bassa della schiena resta appoggiata. Non bloccare le ginocchia in alto."
  ],
+ "exdb:1471": [
+  "Piegati in avanti e appoggia le mani, con le ginocchia morbide se serve.",
+  "Cammina con le mani in avanti finché il corpo è in linea, poi torna indietro e alzati."
+ ],
  "exdb:1476": [
   "Stai su una gamba e stendi l'altra davanti a te.",
   "Scendi lentamente finché hai il controllo, poi risali spingendo sul tallone.",
   "Troppo difficile? Siediti su una sedia e rialzati."
+ ],
+ "exdb:1494": [
+  "Siediti dritto, unisci le piante dei piedi e lascia cadere le ginocchia ai lati.",
+  "Tieni i piedi e inclinati dalle anche finché senti appena l'interno delle cosce. Non premere sulle ginocchia."
  ],
  "exdb:1548": [
   "Siediti sul bordo di una sedia e stendi una gamba, tallone a terra.",
@@ -267,6 +339,18 @@
  "exdb:1604": [
   "Fai un passo lungo in avanti e appoggia le due mani accanto al piede davanti.",
   "Ruota il busto verso la gamba davanti e porta quel braccio al soffitto. Tieni un attimo, poi cambia lato."
+ ],
+ "exdb:1685": [
+  "In piedi con i piedi larghi quanto le spalle, scendi in squat fin dove è comodo.",
+  "Risali e allunga le braccia verso il soffitto. Passa dall'uno all'altro senza fermarti."
+ ],
+ "exdb:1687": [
+  "Stai in piedi e fai un passo indietro con una gamba.",
+  "Piega un po' le ginocchia e allunga le braccia in alto. Torna e cambia gamba ogni volta."
+ ],
+ "exdb:1688": [
+  "Fai un passo avanti e piega entrambe le ginocchia.",
+  "Ruota il busto verso la gamba davanti, torna e cambia gamba ogni volta. Il ginocchio resta sopra il piede."
  ],
  "exdb:1757": [
   "Stai su una gamba con il ginocchio un po' piegato e un manubrio nella mano opposta.",
@@ -297,12 +381,24 @@
   "Scendi dritto finché il ginocchio dietro è vicino a terra, poi risali spingendo sul tallone davanti. Poi l'altra gamba."
  ],
  "exdb:2567": [
-  "Siediti a terra e metti un piede all'esterno dell'altro ginocchio.",
-  "Ruota il busto con dolcezza verso il ginocchio piegato finché tira il gluteo. Poi cambia lato."
+  "Siediti sul bordo di una sedia e appoggia una caviglia sulla coscia opposta.",
+  "Inclinati in avanti con la schiena lunga finché senti il gluteo. Poi cambia lato."
+ ],
+ "exdb:2571": [
+  "Mettiti a quattro zampe e allarga bene le ginocchia.",
+  "Dondola lentamente il bacino verso i talloni e torna avanti. La schiena resta lunga."
+ ],
+ "exdb:3021": [
+  "Appoggiati sulle braccia tese, con il corpo in linea. È più facile con le ginocchia a terra.",
+  "Lascia scendere il petto tra le scapole, poi spingi via il pavimento. I gomiti restano dritti."
  ],
  "exdb:3168": [
   "Reggiti a qualcosa di solido con le braccia tese e scendi in squat.",
   "Risali tirando con braccia e gambe, avvicina le scapole, poi scendi lentamente."
+ ],
+ "exdb:3360": [
+  "Mettiti a quattro zampe e solleva le ginocchia di un palmo.",
+  "Avanza e torna indietro a piccoli passi, mano e piede opposti insieme. La schiena resta piatta."
  ],
  "exdb:3561": [
   "Sdraiati sulla schiena con le ginocchia piegate e alza le anche finché il corpo è dritto dalle spalle alle ginocchia.",

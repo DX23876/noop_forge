@@ -143,6 +143,9 @@ public struct StudioSetup: Codable, Equatable, Sendable {
     public var poolLengthM: Int?
     /// Easy and long runs are run with walking breaks (`WalkBreaks`). Optional, so older setups decode.
     public var walkBreaks: WalkBreaks?
+    /// A short block of mobility, stretching or core after training, on the wearer's yes; nil without one. Optional, so
+    /// older setups decode.
+    public var movementExtra: StudioMovementExtra?
 
     public init(place: PlanIntent.Place = .gym, equipment: Set<String> = [], experience: TrainingExperience = .beginner,
                 spare: Set<BodyCare.Part> = [], wanted: [String] = [], avoided: Set<String> = [],

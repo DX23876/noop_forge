@@ -26,4 +26,14 @@ final class StudioSessionRecordTests: XCTestCase {
         XCTAssertEqual(row.source, "manual")
         XCTAssertNil(row.strain)
     }
+
+    func testAFewMinutesOfStretchingAreNotTheDaysTraining() throws {
+        let programme = try XCTUnwrap(MovementProgrammes.programme("before-bed"))
+        let short = try XCTUnwrap(StudioSessionRecord.workout(programme.session(weekday: .monday), activeSeconds: 420, startTs: 1_000, endTs: 1_430))
+        XCTAssertEqual(short.sport, "Stretching")
+        XCTAssertNil(short.strain)
+        XCTAssertTrue(StudioSessionRecord.isShortStretch(short))
+        let long = try XCTUnwrap(StudioSessionRecord.workout(programme.session(weekday: .monday), activeSeconds: 1_500, startTs: 1_000, endTs: 2_600))
+        XCTAssertFalse(StudioSessionRecord.isShortStretch(long))
+    }
 }

@@ -106,7 +106,7 @@ private struct Exercise3DScreen: View {
 
 /// A place on the screen for the figure. There is only one drawing of it in the whole app
 /// (`Exercise3DStage`); it moves to whichever place came on the screen last.
-private struct Exercise3DFigure: UIViewRepresentable {
+struct Exercise3DFigure: UIViewRepresentable {
     let animation: String
     let isFree: Bool
     let isPlaying: Bool
@@ -126,7 +126,7 @@ private struct Exercise3DFigure: UIViewRepresentable {
     }
 }
 
-private final class Exercise3DHolder: UIView {
+final class Exercise3DHolder: UIView {
     struct Wish: Equatable {
         var animation: String
         var isFree: Bool

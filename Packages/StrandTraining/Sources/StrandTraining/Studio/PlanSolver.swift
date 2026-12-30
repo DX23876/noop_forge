@@ -63,6 +63,11 @@ public enum PlanSolver {
         guard !request.limits.stop, !request.goals.isEmpty else { return [] }
         var request = request
         request.profile = request.setup.effectiveProfile(request.profile)
+        // The short block after training takes its minutes from the day, so the week is solved without them.
+        let wholeDays = request.availability
+        // A yes given before the goals became mobility itself does not count any more.
+        if !StudioMovementExtra.offered(request.goals) { request.setup.movementExtra = nil }
+        if let extra = request.setup.movementExtra { request.availability = extra.reserved(wholeDays) }
         let ctx = SolverContext(request)
         let shapes = Periodization.season(request: request)
         let model = Periodization.resolved(request)
@@ -76,10 +81,14 @@ public enum PlanSolver {
             let season = SolverSeason(ctx: ctx, layout: layout, strategy: strategy, demands: demands, shapes: shapes,
                                       catalog: usable, cache: cache).build()
             var plan = StudioPlan(id: planId(request, strategy), title: title(request.goals), goals: request.goals,
-                                  availability: request.availability, setup: request.setup, periodization: model,
+                                  availability: wholeDays, setup: request.setup, periodization: model,
                                   startDay: request.startDay, phases: season.phases, overrides: season.overrides,
                                   origin: .engine, strategy: strategy, createdAt: now)
             plan.engine = StudioEngine.version
+            if let extra = request.setup.movementExtra {
+                let kept = Set(usable.map(\.id)), known = Set(catalog.map(\.id))
+                plan = extra.added(to: plan, spared: { known.contains($0) && !kept.contains($0) })
+            }
             var stats = SolverStats(layout.placed, fixed: ctx.fixed)
             stats.hardSets = hardSets(plan.week(0))
             // Goal coverage is the audit's, the one reader the plan check shows too, so the strategy grid and the

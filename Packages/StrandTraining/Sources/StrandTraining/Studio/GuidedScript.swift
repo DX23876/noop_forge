@@ -204,6 +204,22 @@ public enum GuidedScript {
 
     // MARK: Mobility
 
+    /// The cue keys of the seconds before a drill, its other side and its next round.
+    public static let readyKey = "get-ready"
+    public static let changeSidesKey = "change-sides"
+    public static let againKey = "again"
+    static let readyKeys: Set<String> = [readyKey, changeSidesKey, againKey]
+
+    private static func readyStep(_ drill: StudioDrill, seconds: Int, round: Int, side: Int, sides: Int) -> GuidedStep {
+        let first = round == 0 && side == 0
+        let key = first ? readyKey : side > 0 ? changeSidesKey : againKey
+        var step = GuidedStep(index: 0, role: .recover, length: .seconds(seconds),
+                              exerciseId: drill.exerciseId ?? drill.key, setIndex: round * sides + side, round: round,
+                              side: drill.perSide ? side : nil, startCue: first ? .nextExercise : .next, haptic: .double)
+        step.cueKey = key
+        return step
+    }
+
     /// One step per drill, round and side, drill by drill. `exerciseId` is the catalogue id or the drill key;
     /// `setIndex` counts the drill's steps (round x sides + side), so for a per-side drill an even index is the
     /// first side and an odd one the second.
@@ -214,6 +230,13 @@ public enum GuidedScript {
             for r in 0..<drill.rounds {
                 for side in 0..<sides {
                     let first = r == 0 && side == 0
+                    if let ready = drill.ready, ready > 0 {
+                        out.append(readyStep(drill, seconds: ready, round: r, side: side, sides: sides))
+                        out.append(GuidedStep(index: 0, length: .seconds(drill.seconds),
+                                              exerciseId: drill.exerciseId ?? drill.key, setIndex: r * sides + side,
+                                              round: r, side: drill.perSide ? side : nil, startCue: .setReady, haptic: .long))
+                        continue
+                    }
                     out.append(GuidedStep(index: 0, length: .seconds(drill.seconds),
                                           exerciseId: drill.exerciseId ?? drill.key, setIndex: r * sides + side,
                                           round: r, side: drill.perSide ? side : nil,

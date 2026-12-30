@@ -541,6 +541,7 @@ private struct TrainingExerciseDetailView: View {
                         Text(sourceExplanation).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                     }
                 }
+                ExerciseReportButton(exercise: exercise)
             }
             .padding(NoopMetrics.screenPadding)
             }
@@ -617,6 +618,7 @@ private struct TrainingExerciseDetailView: View {
                 Text(sourceExplanation).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            ExerciseReportButton(exercise: exercise)
         }
         .padding(NoopMetrics.screenPadding)
     }
