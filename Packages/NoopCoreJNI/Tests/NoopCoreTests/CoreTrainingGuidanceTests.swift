@@ -3,6 +3,7 @@ import XCTest
 import StrandAnalytics
 import StrandCore
 import StrandTraining
+import WhoopProtocol
 import WhoopStore
 @testable import NoopCore
 
@@ -86,6 +87,45 @@ final class CoreTrainingGuidanceTests: XCTestCase {
         XCTAssertEqual(out.weeks.last?.minutes, 40, "vigorous minutes count double")
     }
 
+    /// Lifting has its own scale: its pulse is taken out of the active minutes, a run at the same time stays in, and a
+    /// day nobody measured is not a day without movement.
+    func testTheMinutesLeaveLiftingOutAndKnowTheirGaps() async throws {
+        let store = try await WhoopStore.inMemory(), reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let start = 1_780_000_000 / 86_400 * 86_400 + 12 * 3_600
+        let day = AnalyticsEngine.dayString(start, offsetSec: 0), id = StoreReader.computedReadIds(activeDeviceId: "my-whoop").first!
+        let keys = ActiveMinutesDay.seriesKeys
+        // Forty hard minutes in the gym and thirty hard minutes elsewhere, as the daily pass stored them.
+        _ = try await store.upsertMetricSeries([MetricPoint(day: day, key: keys.sessionVigorous, value: 70),
+                                                MetricPoint(day: day, key: EffortRestingHR.seriesKey, value: 60)], deviceId: id)
+        _ = try await store.insert(Streams(hr: (0..<40 * 60).map { HRSample(ts: start + $0, bpm: 160) }), deviceId: "my-whoop")
+        func session(_ id: String, _ kind: TrainingActivityKind, _ from: Int, _ minutes: Int) -> UnifiedTrainingSession {
+            UnifiedTrainingSession(id: id, kind: kind, row: WorkoutRow(startTs: from, endTs: from + minutes * 60, sport: kind == .strength ? "Strength Training" : "Running",
+                                                                       source: "test", durationS: nil, energyKcal: nil, avgHr: nil, maxHr: nil,
+                                                                       strain: nil, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil), components: [], fusionOrigin: "test")
+        }
+        // The run is a twin of another record, so no rated minutes stand in for its pulse.
+        var twins = TrainingCardioLoadResolution()
+        twins.duplicateSessionIds = ["run"]
+        let resolution = twins
+        func count(_ sessions: [UnifiedTrainingSession]) async -> ActiveMinutesCount {
+            await TrainingGuidanceReader.activeMinutes(
+                reader: reader, from: WeeklyDigestEngine.addDays(day, -1), options: .init(maxHR: 190, sex: "male"),
+                today: WeeklyDigestEngine.addDays(day, 1), sessions: sessions,
+                resolution: resolution, ratings: [],
+                strengthWorkouts: [], offset: 0, days: [])
+        }
+        let lifting = session("gym", .strength, start, 40)
+        let out = await count([lifting])
+        XCTAssertEqual(out.byDay[day]?.total, 60, "only the thirty hard minutes outside the gym, counted double")
+        XCTAssertEqual(out.unmeasured, [WeeklyDigestEngine.addDays(day, -1)], "today is still running")
+        let both = await count([lifting, session("run", .endurance, start + 30 * 60, 10)])
+        XCTAssertEqual(both.byDay[day]?.total, 80, "the ten minutes of running stay in")
+
+        XCTAssertEqual(TrainingGuidanceReader.strengthAmounts(sessions: [lifting], strengthWorkouts: [], offset: 0)[day]?.isStrengthDay, true)
+        XCTAssertEqual(TrainingGuidanceReader.strengthAmounts(sessions: [session("s", .strength, start, 5)], strengthWorkouts: [], offset: 0)[day]?.isStrengthDay,
+                       false, "five minutes without a set are no strength day")
+    }
+
     /// A rested day at the end of a week behind the goal pushes, but not in the easier days after an injury the wearer trained around, and
     /// not while the pauses cannot be read.
     func testTheEasierDaysAfterAPauseNeverPush() async throws {
@@ -93,6 +133,10 @@ final class CoreTrainingGuidanceTests: XCTestCase {
         let now = Int(try XCTUnwrap(c.date(from: DateComponents(year: 2026, month: 12, day: 13, hour: 14))).timeIntervalSince1970), today = "2026-12-13"
         func stance(_ pause: PlanPause?, plannedTitle: String? = nil) async throws -> (stance: AdviceStance, figure: Figure.Facts) {
             let store = try await WhoopStore.inMemory(), reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+            // The week was measured and quiet. Days nobody measured would not count as behind the goal.
+            _ = try await store.upsertMetricSeries((0..<7).map {
+                MetricPoint(day: WeeklyDigestEngine.addDays(today, -$0), key: ActiveMinutesDay.seriesKeys.everydayModerate, value: 0)
+            }, deviceId: StoreReader.computedReadIds(activeDeviceId: "my-whoop").first!)
             if let pause { _ = try await PlanPauseBook.set(pause, store: store, today: today, now: now) }
             let defaults = try XCTUnwrap(UserDefaults(suiteName: "guidance.\(UUID().uuidString)"))
             let days = [DailyMetric(day: today, totalSleepMin: 480, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil, disturbances: nil, restingHr: 50, avgHrv: 70, recovery: 90,

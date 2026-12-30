@@ -209,8 +209,9 @@ public struct EnoughTarget: Equatable, Sendable {
                                                strengthDaysHigh: WHOGuideline.strengthDaysPerWeek)
 
     /// The target for a focus, or nil under 18, where the WHO asks for 60 minutes a day and an adult target
-    /// would be wrong (Q21). `ownWeeklyMinutes` and `ownStrengthDays` are the wearer's own weekly goal, which wins
-    /// over the focus (Q33); either may be set alone.
+    /// would be wrong (Q21). `ownWeeklyMinutes` and `ownStrengthDays` are the wearer's own weekly goal (Q33); either
+    /// may be set alone. An own goal only ever raises the target: 60 minutes do not become enough because somebody
+    /// aims for them. A smaller one is the next step instead (`LoadScale.mark`).
     public static func forFocus(_ focus: TrainingFocus, age: Int?, ownWeeklyMinutes: Int? = nil,
                                 ownStrengthDays: Int? = nil) -> EnoughTarget? {
         if let age, age < 18 { return nil }
@@ -230,12 +231,12 @@ public struct EnoughTarget: Equatable, Sendable {
             target = EnoughTarget(minutesLow: floor, minutesHigh: upper, strengthDaysLow: days, strengthDaysHigh: days,
                                   balanceHint: balance)
         }
-        if let own = ownWeeklyMinutes, own > 0 {
-            target = EnoughTarget(minutesLow: max(own, 0), minutesHigh: max(own, target.minutesHigh),
+        if let own = ownWeeklyMinutes, own > target.minutesLow {
+            target = EnoughTarget(minutesLow: own, minutesHigh: max(own, target.minutesHigh),
                                   strengthDaysLow: target.strengthDaysLow, strengthDaysHigh: target.strengthDaysHigh,
                                   balanceHint: balance, fromOwnGoal: true)
         }
-        if let days = ownStrengthDays, (0...7).contains(days) {
+        if let days = ownStrengthDays, days > target.strengthDaysLow, days <= 7 {
             target = EnoughTarget(minutesLow: target.minutesLow, minutesHigh: target.minutesHigh,
                                   strengthDaysLow: days, strengthDaysHigh: max(days, target.strengthDaysHigh),
                                   balanceHint: balance, fromOwnGoal: true)
@@ -405,12 +406,14 @@ public struct EnoughWeek: Equatable, Sendable {
     /// `equivalentMinutes` day by day, so a surface that shows each day's minutes adds up to the week's total
     /// (Training Load plan Q76). Empty when the caller did not break the week down.
     public let minutesByDay: [String: Int]
+    /// Days of the week so far without a measurement. The count is then "at least this much".
+    public let unmeasuredDays: Int
 
     public init(start: String, equivalentMinutes: Int, everydayMinutes: Int, ratedMinutes: Int, strengthDays: Int,
-                target: EnoughTarget, isComplete: Bool, minutesByDay: [String: Int] = [:]) {
+                target: EnoughTarget, isComplete: Bool, minutesByDay: [String: Int] = [:], unmeasuredDays: Int = 0) {
         self.start = start; self.equivalentMinutes = equivalentMinutes; self.everydayMinutes = everydayMinutes
         self.ratedMinutes = ratedMinutes; self.strengthDays = strengthDays; self.target = target
-        self.isComplete = isComplete; self.minutesByDay = minutesByDay
+        self.isComplete = isComplete; self.minutesByDay = minutesByDay; self.unmeasuredDays = unmeasuredDays
     }
 
     public var minutesState: State {

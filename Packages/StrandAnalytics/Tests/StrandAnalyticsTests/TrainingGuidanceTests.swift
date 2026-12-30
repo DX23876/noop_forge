@@ -61,6 +61,9 @@ final class TrainingGuidanceTests: XCTestCase {
         let own = EnoughTarget.forFocus(.health, age: 40, ownWeeklyMinutes: 200)
         XCTAssertEqual(own?.minutesLow, 200)
         XCTAssertEqual(own?.fromOwnGoal, true)
+        // A smaller own goal is a step on the way, never "enough".
+        XCTAssertEqual(EnoughTarget.forFocus(.health, age: 40, ownWeeklyMinutes: 60, ownStrengthDays: 1), EnoughTarget.guideline)
+        XCTAssertEqual(EnoughTarget.forFocus(.loseWeight, age: 40, ownWeeklyMinutes: 200)?.minutesLow, 250)
         // Own strength days alone keep the focus's minutes and replace its days.
         let days = EnoughTarget.forFocus(.loseWeight, age: 40, ownStrengthDays: 3)
         XCTAssertEqual(days?.minutesLow, 250)

@@ -397,85 +397,30 @@ enum TrainingGuidanceReader {
         let thisStart = weekStart(today, firstWeekday: options.firstWeekday)
         let starts = (0..<weeksRead).reversed().map { WeeklyDigestEngine.addDays(thisStart, -7 * $0) }
         let first = starts.first ?? thisStart
-        let stored = await reader.storedActiveMinutesByDay(fromDay: first, toDay: today)
-        let restingValues = days.suffix(14).compactMap(\.restingHr).sorted()
-        let resting = restingValues.isEmpty ? StrainScorer.defaultRestingHR : Double(restingValues[restingValues.count / 2])
-
-        let ratingByStart = Dictionary(ratings.map { ($0.startTs, $0.rpe) }, uniquingKeysWith: { a, _ in a })
-        let ratingById = Dictionary(ratings.compactMap { r in r.sessionId.map { ($0, r.rpe) } },
-                                    uniquingKeysWith: { a, _ in a })
-        // Minutes counted by a rating, minutes of a session measured by another trace than the strap's, and strap
-        // minutes inside a swim that the rating replaces: each session's minutes are counted exactly once.
-        var ratedByDay: [String: Int] = [:]
-        var traceByDay: [String: Int] = [:]
-        var replacedByDay: [String: Int] = [:]
-        for s in sessions where s.kind != .strength && !resolution.duplicateSessionIds.contains(s.id) {
-            let day = AnalyticsEngine.dayString(s.row.startTs, offsetSec: offset)
-            guard day >= first, day <= today, s.row.endTs > s.row.startTs else { continue }
-            let span = s.row.startTs..<s.row.endTs
-            let load = resolution.loads[s.id]
-            // A session the pricing budget left for later has its heart rate; it is measured, not unrated.
-            let measured = load != nil || resolution.deferredSessionIds.contains(s.id)
-            let swim = SessionRatingPolicy.family(forSport: s.row.sport) == .swimming
-            if options.pulseUnreliable || !measured || swim {
-                let minutes = max(0, (s.row.endTs - s.row.startTs) / 60)
-                let rating = ratingById[s.id] ?? ratingByStart[s.row.startTs]
-                let rated = ActiveMinutes.ratedMinutes(durationMinutes: minutes, rating: rating)
-                ratedByDay[day, default: 0] += rated.moderate + 2 * rated.vigorous
-                if swim && !options.pulseUnreliable {
-                    let strap = await strapSamples(reader: reader, span: span)
-                    let m = ActiveMinutes.day(hr: strap, steps: [], sessions: [span], restingHR: resting, maxHR: options.maxHR)
-                    replacedByDay[day, default: 0] += m.sessionModerate + 2 * m.sessionVigorous
-                }
-                continue
-            }
-            // Measured by another trace (an Apple Watch workout) while the strap was off: the daily pass, which reads
-            // the strap alone, has none of these minutes, so they are counted from the session's own trace.
-            guard let load, load.source != .noopBand else { continue }
-            let strap = await strapSamples(reader: reader, span: span)
-            guard strap.count < (span.count / 4) else { continue }
-            let trace = await reader.hrSamples(from: span.lowerBound, to: span.upperBound, limit: Int.max)
-            let m = ActiveMinutes.day(hr: trace, steps: [], sessions: [span], restingHR: resting, maxHR: options.maxHR)
-            var counted = m.sessionModerate + 2 * m.sessionVigorous
-            if counted == 0, !trace.isEmpty, options.maxHR > resting + 10 {
-                // A sparse trace (a sample every few seconds is not enough per minute): its average speaks for it.
-                let average = Double(trace.map(\.bpm).reduce(0, +)) / Double(trace.count)
-                let share = (average - resting) / (options.maxHR - resting)
-                if share >= ActiveMinutes.vigorousReserve { counted = 2 * load.coveredMinutes }
-                else if share >= ActiveMinutes.moderateReserve { counted = load.coveredMinutes }
-            }
-            traceByDay[day, default: 0] += counted
-        }
-        var strengthDays: Set<String> = []
-        for w in strengthWorkouts { strengthDays.insert(AnalyticsEngine.dayString(w.startTs, offsetSec: offset)) }
-        for s in sessions where s.kind == .strength {
-            strengthDays.insert(AnalyticsEngine.dayString(s.row.startTs, offsetSec: offset))
-        }
+        let counted = await activeMinutes(reader: reader, from: first, options: options, today: today, sessions: sessions,
+                                          resolution: resolution, ratings: ratings, strengthWorkouts: strengthWorkouts,
+                                          offset: offset, days: days)
+        let strengthDays = Set(strengthAmounts(sessions: sessions, strengthWorkouts: strengthWorkouts, offset: offset)
+            .filter(\.value.isStrengthDay).keys)
 
         return starts.map { start in
             let end = WeeklyDigestEngine.addDays(start, 6)
-            var hrMinutes = 0, everyday = 0, rated = 0, strengthCount = 0
+            var hrMinutes = 0, everyday = 0, rated = 0, strengthCount = 0, unmeasured = 0
             var byDay: [String: Int] = [:]
             var cursor = start
             while cursor <= end && cursor <= today {
-                let m = stored[cursor] ?? ActiveMinutesDay()
-                let e = m.everydayModerate + 2 * m.everydayVigorous
-                let s = m.sessionModerate + 2 * m.sessionVigorous
-                var dayMinutes = ratedByDay[cursor] ?? 0
-                if !options.pulseUnreliable {
-                    let hr = max(0, s - (replacedByDay[cursor] ?? 0)) + e + (traceByDay[cursor] ?? 0)
-                    hrMinutes += hr
-                    everyday += e
-                    dayMinutes += hr
-                }
-                rated += ratedByDay[cursor] ?? 0
-                byDay[cursor] = dayMinutes
+                let day = counted.byDay[cursor] ?? ActiveMinutesCount.Day()
+                hrMinutes += day.measured
+                everyday += day.everyday
+                rated += day.rated
+                byDay[cursor] = day.total
                 if strengthDays.contains(cursor) { strengthCount += 1 }
+                if counted.unmeasured.contains(cursor) { unmeasured += 1 }
                 cursor = WeeklyDigestEngine.addDays(cursor, 1)
             }
             return EnoughWeek(start: start, equivalentMinutes: hrMinutes + rated, everydayMinutes: everyday,
                               ratedMinutes: rated, strengthDays: strengthCount, target: target,
-                              isComplete: end < today, minutesByDay: byDay)
+                              isComplete: end < today, minutesByDay: byDay, unmeasuredDays: unmeasured)
         }
     }
 
@@ -490,7 +435,7 @@ enum TrainingGuidanceReader {
     static func isBehind(_ week: EnoughWeek?, today: String, firstWeekday: Int) -> Bool {
         guard let week, !week.isComplete else { return false }
         let elapsed = (FitnessInstruments.dayNumber(today) ?? 0) - (FitnessInstruments.dayNumber(week.start) ?? 0) + 1
-        guard elapsed >= 3 else { return false }
+        guard elapsed >= 3, week.unmeasuredDays <= LoadScale.windowDays - LoadScale.minimumMeasuredDays else { return false }
         let expected = Double(week.target.minutesLow) * Double(elapsed) / 7
         return Double(week.equivalentMinutes) < expected
     }
