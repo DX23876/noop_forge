@@ -634,6 +634,7 @@ struct SettingsPageContent: View, Equatable {
         case .motion: motionCard
         #if os(iOS)
         case .vibration: SettingsList { VibrationChoice() }
+        case .figure: if PageReady.figure { ForgeGroup { FigureExtraRow() } }
         #endif
         case .calculation: calculationCard
         case .scoreRepair:

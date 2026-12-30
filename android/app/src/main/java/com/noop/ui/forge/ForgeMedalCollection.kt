@@ -239,7 +239,13 @@ private fun MedalSheet(series: CoreMedals.Series, onDismiss: () -> Unit) = Forge
         BottomSheetDefaults.DragHandle(color = Forge.colors.onDarkSecondary)
         Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 190.dp, bottom = 32.dp),
                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            step?.let { TurningMedal(series, it, earned) }
+            step?.let {
+                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    TurningMedal(series, it, earned)
+                    // In the free corner beside the round medal, and only where there is something to cheer.
+                    if (earned) FigureCompanion("medal", Modifier.align(Alignment.BottomEnd))
+                }
+            }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(series.name, style = Forge.type.title2, color = Forge.colors.text, textAlign = TextAlign.Center)
                 step?.let { Text(it.rarity, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary) }

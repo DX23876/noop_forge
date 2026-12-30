@@ -80,7 +80,7 @@ final class CoreSharingTests: XCTestCase {
         XCTAssertNil(ask["pose"]); XCTAssertNotNil(ask["askTitle"])
         _ = try await call("figure.choose", ["person": "none"])
         let no = try await call("figure.read")
-        XCTAssertEqual(no["answer"] as? String, "no"); XCTAssertNil(no["askTitle"], "asked once"); XCTAssertNil(no["pose"])
+        XCTAssertEqual(no["answer"] as? String, "no"); XCTAssertNil(no["askTitle"], "asked once"); XCTAssertNil(no["pose"]); XCTAssertNil(no["spots"], "nobody anywhere")
         _ = try await call("figure.choose", ["person": "marv"])
         let yes = try await call("figure.read", ["poseOnly": true])
         XCTAssertNotNil(yes["pose"], "\(yes)"); XCTAssertNil(yes["text"]); XCTAssertEqual(yes["person"] as? String, "marv")
@@ -89,7 +89,17 @@ final class CoreSharingTests: XCTestCase {
         XCTAssertNotNil((yes["remarks"] as? [String: String])?["workoutMoment"], "\(yes)")
         // Clips show the usual clothes, so an outfit names none.
         XCTAssertEqual(yes["gesture"] == nil, (yes["enter"] as? [String])?.isEmpty == true)
+        let spots = yes["spots"] as? [String: [[String: Any]]]
+        XCTAssertEqual(Set((spots ?? [:]).keys), ["today", "pageEnd", "medal", "workout", "battery", "empty"])
+        let step = (spots?["medal"]?.first?["steps"] as? [[String: Any]])?.first
+        XCTAssertNotNil(step?["picture"] as? String); XCTAssertNotNil(step?["ms"] as? NSNumber); XCTAssertNotNil(step?["lift"]); XCTAssertNotNil(step?["lean"])
+        XCTAssertNotNil(spots?["medal"]?.first?["end"] as? String); XCTAssertNotNil(spots?["medal"]?.first?["gesture"] as? String)
         let choice = try await call("figure.choice")
+        XCTAssertEqual(choice["last"] as? String, "marv")
+        let first = try await call("figure.next", ["gestures": ["cheer", "proud"], "last": "cheer"])
+        XCTAssertEqual(first["at"] as? Int, 1, "never the same twice")
+        let tapped = try await call("figure.next", ["gestures": ["cheer", "proud"], "last": "proud", "tapped": true])
+        XCTAssertEqual(tapped["at"] as? Int, 0)
         XCTAssertEqual(choice["chosen"] as? String, "marv"); XCTAssertEqual((choice["people"] as? [[String: Any]])?.compactMap { $0["name"] as? String }, ["Svea", "Grist", "Marv"])
         let nobody = try await call("figure.choose", ["person": "tain"])
         XCTAssertEqual(nobody["error"] as? String, "args")

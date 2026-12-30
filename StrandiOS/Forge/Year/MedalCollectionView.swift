@@ -240,6 +240,9 @@ private struct MedalSheet: View {
                 VStack(spacing: 20) {
                     if let step {
                         medal(step)
+                            // In the free corner beside the round medal, and only where there is something to cheer.
+                            .frame(maxWidth: .infinity)
+                            .overlay(alignment: .bottomTrailing) { if earned { FigureCompanion(spot: .medal) } }
                             .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).maxY < -40 } action: { gone in
                                 withAnimation(.easeOut(duration: 0.2)) { heroGone = gone }
                             }

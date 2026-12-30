@@ -239,7 +239,7 @@ internal fun TrainingWeekHead(planned: List<CoreTraining.PlannedDay>, viewModel:
             Text(stringResource(R.string.forge_th_this_week), style = Forge.type.subhead, color = colors.textSecondary)
             when {
                 count == 0 && !read -> ForgeLinesLoading(lines = 1, modifier = Modifier.padding(vertical = 6.dp))
-                count == 0 -> Text(stringResource(R.string.forge_tw_none), style = Forge.type.title2, color = colors.text)
+                count == 0 -> FigureBesideEmpty { Text(stringResource(R.string.forge_tw_none), style = Forge.type.title2, color = colors.text) }
                 else -> {
                     ForgeFigureText(durationWords(minutes.sum()), Forge.type.heroNumber.copy(
                         fontSize = WEEK_FIGURE * forgeFigureScale, lineHeight = 52.sp), colors.text, minScale = 0.6f)
