@@ -10653,5 +10653,6 @@
   "Your strength training is more than you can take right now. An easy round of cardio keeps you moving.": "你的重訓超出了目前的承受能力。輕鬆的有氧能讓你保持活動。",
   "Your cardio is more than you can take right now. Strength training works well today.": "你的有氧超出了目前的承受能力。今天適合重訓。",
   "Your training is more than you can take right now. Take a quiet day.": "你的訓練超出了目前的承受能力。安靜地過一天吧。",
-  "More detail": "更多詳情"
+  "More detail": "更多詳情",
+  "Forge could not save the data from your strap. It is still on the strap. Check your free storage, then close Forge and open it again.": "Forge 無法儲存手環中的資料。資料仍在手環上。請檢查可用儲存空間，然後關閉並重新開啟 Forge。"
 }

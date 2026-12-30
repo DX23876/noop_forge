@@ -9,6 +9,8 @@ import StrandCore
 /// Analysis migration required: no. Presentation only.
 enum SyncProblemText {
     enum Problem: Equatable {
+        /// The device could not store what the strap handed over; the strap keeps it.
+        case notStored
         /// The strap stopped answering before it handed over anything.
         case strapQuiet
         /// The strap's newest entry is dated ahead of today, so nothing was taken over (#324/#928).
@@ -27,6 +29,8 @@ enum SyncProblemText {
 
     static func message(_ problem: Problem) -> String {
         switch problem {
+        case .notStored:
+            return String(localized: "Forge could not save the data from your strap. It is still on the strap. Check your free storage, then close Forge and open it again.")
         case .strapQuiet:
             return String(localized: "The last sync stopped early because the strap went quiet. Forge tries again on its own.")
         case .clockAhead:
@@ -66,6 +70,7 @@ enum SyncProblemText {
         switch args["problem"] as? String {
         case "strapQuiet": return .strapQuiet
         case "clockAhead": return .clockAhead
+        case "notStored": return .notStored
         case "empty":
             return emptySync(newestUnix: (args["newestSec"] as? NSNumber)?.intValue, now: now,
                              noFlashCursor: args["noFlashCursor"] as? Bool ?? false,

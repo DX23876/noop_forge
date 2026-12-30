@@ -548,7 +548,7 @@ fun AddDeviceWizard(
                                 onSelect = { strap ->
                                     pickedWhoop = strap; pickedStrap = null; pickedMachine = null; pickedHuami = null
                                     nameDraft = strap.name?.takeIf { it.isNotBlank() } ?: t.title
-                                    viewModel.stopWhoopScan()
+                                    viewModel.stopWhoopScan(picked = true)
                                     step = WizardStep.Confirm
                                 },
                                 onRescan = { viewModel.presentWhoopScan(t.whoopModel ?: WhoopModel.WHOOP4) },

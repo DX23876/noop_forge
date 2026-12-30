@@ -2320,6 +2320,10 @@ class WhoopBleClient(
     private var _preferredAddress: String? = null
     /** True from giving up a pinned strap that refuses the bond until the next strap is taken. */
     private var readoptAnyStrap = false
+    /** The strap in use when "Add device" opened, until that page closes. */
+    private var strapBeforePresentScan: Pair<String, WhoopModel>? = null
+    /** True once this sync held an acknowledgement back because the core had not stored the chunk. */
+    @Volatile private var ackHeldForCore = false
     var preferredAddress: String?
         get() = _preferredAddress
         set(value) {
@@ -4611,6 +4615,10 @@ class WhoopBleClient(
             log("Add-a-WHOOP scan: keeping the live ${selectedModel.displayName} connection (#74) - presenting nearby straps without dropping it")
             return
         }
+        // Kept for a page that is closed again without a pick: the teardown below forgets the strap in use.
+        if (strapBeforePresentScan == null) {
+            (preferredAddress ?: lastDeviceAddress)?.let { strapBeforePresentScan = it to selectedModel }
+        }
         prepareForModelSwitch()
     }
 
@@ -4865,11 +4873,19 @@ class WhoopBleClient(
      * macOS `BLEManager.stopWhoopScan`.
      */
     @SuppressLint("MissingPermission")
-    fun stopWhoopScan() {
-        if (!scanningForList) return
-        scanningForList = false
-        stopScan()
-        log("Add-a-WHOOP scan: stopped")
+    fun stopWhoopScan(picked: Boolean = false) {
+        val back = strapBeforePresentScan
+        strapBeforePresentScan = null
+        if (scanningForList) {
+            scanningForList = false
+            stopScan()
+            log("Add-a-WHOOP scan: stopped")
+        }
+        // Closed without a pick: opening the page let go of the strap in use, so it is taken up again.
+        if (picked || back == null || gatt != null || _state.value.connected) return
+        log("Add-a-WHOOP scan: closed without a pick; going back to the strap in use")
+        NoopPrefs.setLastDevice(context, back.first, back.second)
+        connectFromSystem(back.second)
     }
 
     /**
@@ -12397,6 +12413,7 @@ class WhoopBleClient(
             strapOffWrist = wristEventThisLink == false)   // family drives the +4 puffin offset for 5/MG (#78)
         backfilling = true
         lastBackfillAtMs = System.currentTimeMillis()   // the BackfillPolicy floor is measured from the last KICK
+        ackHeldForCore = false
         ackedChunksThisSession = 0
         decodedChunksThisSession = 0
         consoleChunksThisSession = 0
@@ -12792,7 +12809,9 @@ class WhoopBleClient(
         // key reported one strap's sync on another's screen — a 5/MG with zero banked rows reading
         // "Last sync: 4d ago" from its paired 4.0, which is what sent this whole investigation after a
         // regression that never existed.
-        if (reason == "HISTORY_COMPLETE") NoopPrefs.setLastSyncAtFor(context, lastDeviceAddress, nowSec)
+        // The strap still holds what could not be stored, so that was no finished sync.
+        val notStored = backfiller.persistStalled || ackHeldForCore
+        if (reason == "HISTORY_COMPLETE" && !notStored) NoopPrefs.setLastSyncAtFor(context, lastDeviceAddress, nowSec)
         // #57 debug: write-health signal for the export. "Last sync" fires even on an empty/failed offload,
         // so it can't distinguish "0 rows because the strap was empty" from "0 rows because writes FAILED".
         // Record the last time rows actually landed, and the last time an offload STALLED on a persist
@@ -12846,11 +12865,12 @@ class WhoopBleClient(
             "HISTORY_COMPLETE" -> it.copy(
                 backfilling = false,
                 syncChunksThisSession = ackedChunksThisSession,
-                lastSyncAt = nowSec,
+                lastSyncAt = if (notStored) it.lastSyncAt else nowSec,
                 // bankedNothing keeps its own sustained-empty precedence (#126/#214) — future-dated is
                 // checked ONLY on the banked-something path, matching the Swift else-if order exactly so
                 // the two platforms never disagree on which banner a given sync shows.
                 lastSyncError = when {
+                    notStored -> SyncProblem.NotStored
                     bankedNothing && sustainedEmpty ->
                         // #1683: when the strap's own newest record dates the silence, SAY it. The
                         // generic copy omits that and promises a recovery the charge advice has already
@@ -12889,7 +12909,7 @@ class WhoopBleClient(
                 // from `it`, the snapshot being copied, NOT a fresh `_state.value` read: `update` re-runs
                 // this lambda on a CAS retry, so a fresh read could answer from a different state than the
                 // one this copy is built from.
-                lastSyncError = if (isWhoop5) null
+                lastSyncError = if (notStored) SyncProblem.NotStored else if (isWhoop5) null
                     else timeoutSyncProblem(
                         clockAhead,
                         offloadBankedAnything(
@@ -13147,6 +13167,7 @@ class WhoopBleClient(
         if (!com.noop.core.CoreShadow.mayAck(confirms, com.noop.core.CoreShadow.running) {
                 com.noop.core.CoreShadow.awaitBanked(endData, CORE_ACK_WAIT_MS)
             }) {
+            ackHeldForCore = true
             log("Backfill: holding ack trim=$trim, the shared core has not banked this chunk " +
                 "(core running=${com.noop.core.CoreShadow.running}); the strap keeps it for the next sync")
             return

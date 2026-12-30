@@ -168,7 +168,7 @@ struct LiveView: View {
                     // a tap on Connect looks like it does nothing.
                     StrapChoiceCard(ble: model.ble,
                                     onPick: { model.pickHeardStrap($0) },
-                                    onDismiss: { model.ble.clearStrapChoice() })
+                                    onDismiss: { model.ble.declineStrapChoice() })
                     // The card already carries the Devices action, so no second "Manage devices" row here.
                     // A workout still works without a strap (time, GPS route), so the start stays offered.
                     WorkoutStartControl()
@@ -271,7 +271,7 @@ struct LiveView: View {
                 forgeConnectCard
                 StrapChoiceCard(ble: model.ble,
                                 onPick: { model.pickHeardStrap($0) },
-                                onDismiss: { model.ble.clearStrapChoice() })
+                                onDismiss: { model.ble.declineStrapChoice() })
                 if activeIsWhoop { StrapConnectHelpCard() }
             } else {
                 ForgeLiveHero(zoneSet: model.profile.hrZoneSet)

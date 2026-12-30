@@ -11,6 +11,9 @@ sealed interface SyncProblem {
     /** The strap stopped answering before it handed over anything. */
     data object StrapQuiet : SyncProblem
 
+    /** The phone could not store what the strap handed over; the strap keeps it. */
+    data object NotStored : SyncProblem
+
     /** The strap's newest entry is dated ahead of today. */
     data object ClockAhead : SyncProblem
 
@@ -28,6 +31,7 @@ sealed interface SyncProblem {
 
     private fun args(): JSONObject = when (this) {
         StrapQuiet -> JSONObject().put("problem", "strapQuiet")
+        NotStored -> JSONObject().put("problem", "notStored")
         ClockAhead -> JSONObject().put("problem", "clockAhead")
         is Empty -> JSONObject().put("problem", "empty").put("nowSec", nowSec).put("noFlashCursor", noFlashCursor)
             .put("clock", clock)

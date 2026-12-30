@@ -1083,6 +1083,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// Since when a scan ignores other straps without hearing the named one; nil while there is no such scan.
     private var namedStrapUnheardSince: Date?
     private var waitedForRegistry = false
+    private var declinedStrangers: Set<String> = []
 
     /// Whether `stranger` is the strap the active entry means, under a new identifier. The rule is the core's.
     private func judgeStranger(_ stranger: UUID, held: Bool, claimedPresent: Bool) -> StrapClaim.StrangerVerdict {
@@ -1091,7 +1092,8 @@ public final class BLEManager: NSObject, ObservableObject {
               active.peripheralId == claimed.uuidString else { return .other }
         let serials = Self.strapSerials
         // An entry named after its serial knows the strap it means even when none was noted here.
-        let named = active.id.hasPrefix("\(WhoopSerialIdentity.idPrefix)-") ? active.id : nil
+        let named = active.id.hasPrefix("\(WhoopSerialIdentity.idPrefix)-")
+            && !WhoopSerialIdentity.mayAdopt(currentId: active.id) ? active.id : nil
         return StrapClaim.judge(
             .init(address: stranger.uuidString, lastUsed: Self.lastConnectedPeripheralUUID == stranger,
                   serial: serials[stranger.uuidString], held: held),
@@ -1105,7 +1107,7 @@ public final class BLEManager: NSObject, ObservableObject {
     @Published public private(set) var strapChoiceIsStranger = false
 
     private func askAboutStranger(_ p: CBPeripheral, rssi: Int) {
-        guard strapChoice.isEmpty else { return }
+        guard strapChoice.isEmpty, !declinedStrangers.contains(p.identifier.uuidString) else { return }
         log("The active device's strap does not answer, another WHOOP this phone knows does; asking whether it is the wearer's")
         strapChoiceIsStranger = true
         strapChoice = [(uuid: p.identifier.uuidString, name: p.name ?? "", rssi: rssi)]
@@ -1165,6 +1167,12 @@ public final class BLEManager: NSObject, ObservableObject {
     /// Put the question away without naming a strap. Nothing connects until one is named: falling back
     /// to the loudest strap is the behaviour the question exists to end.
     public func clearStrapChoice() { strapChoice = []; strapChoiceIsStranger = false }
+
+    /// The wearer put the question away: the same strap is not asked about again until the next start.
+    public func declineStrapChoice() {
+        if strapChoiceIsStranger { declinedStrangers.formUnion(strapChoice.map(\.uuid)) }
+        clearStrapChoice()
+    }
 
     /// Whether the active registry row already names a strap. Read per scan rather than cached: between
     /// two scans the wearer can have paired, merged or forgotten one.
@@ -2038,7 +2046,21 @@ public final class BLEManager: NSObject, ObservableObject {
         // while the Devices screen showed a "Reconnecting…" toast.
         guard whoopConnectAllowed("connect-from-system") else { return }
         scanStartedByWearer = false
-        connectCore(model: model)
+        connectCore(model: namedModel() ?? model)
+    }
+
+    /// The generation the pinned entry names, when the stored selection says the other one. The selection is one for
+    /// the whole app, so making another strap active, or leaving "Add device" for the other generation, left it wrong
+    /// and the strap connected without its history service.
+    func namedModel() -> WhoopModel? {
+        guard let pin = preferredPeripheralUUID, let rows = try? registryStore?.all(),
+              let active = rows.first(where: { $0.status == .active }), active.peripheralId == pin.uuidString,
+              active.brand.uppercased() == "WHOOP" else { return nil }
+        let model: WhoopModel = DeviceFamily.forRegistryModel(active.model) == .whoop4 ? .whoop4 : .whoop5mg
+        guard model != .persisted else { return nil }
+        log("The active device is a \(model.displayName); connecting as that")
+        UserDefaults.standard.set(model.rawValue, forKey: WhoopModel.selectedKey)
+        return model
     }
 
     private func connectCore(model: WhoopModel) {
@@ -3441,8 +3463,11 @@ public final class BLEManager: NSObject, ObservableObject {
         if reason == "HISTORY_COMPLETE" || reason == "timeout" { state.historyAsked = true }
         if persistedSensorRows { consecutiveEmptyOffloads = 0 }
         else if consecutiveAutoContinues == 0 { consecutiveEmptyOffloads += 1 }
+        // The strap still holds what could not be stored, so this was no finished sync.
+        let notStored = backfiller?.persistStalled == true
         if reason == "HISTORY_COMPLETE" {
-            state.lastSyncedAt = Date().timeIntervalSince1970
+            if persistedSensorRows { inheritedLink.delivered() }
+            if !notStored { state.lastSyncedAt = Date().timeIntervalSince1970 }
             // #77 / #91: a sync that COMPLETED but discarded records must not read as a clean
             // "History synced" — the wording distinguishes bytes saved on this Mac from bytes the
             // full archive could not preserve, so "saved" is never claimed falsely.
@@ -3634,6 +3659,7 @@ public final class BLEManager: NSObject, ObservableObject {
                     .map(SyncProblemText.message)
             }
         }
+        if notStored { state.lastSyncError = SyncProblemText.message(.notStored) }
         checkStrapLiveness()         // safety-net: strap ahead of us AND our frontier frozen ⇒ stuck?
         // #364 / #25: a session that ended on the 60s IDLE cap OR on a true HISTORY_COMPLETE while still
         // connected, with more backlog to fetch and the trim still advancing, immediately re-kicks another

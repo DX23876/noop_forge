@@ -466,7 +466,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** End the WHOOP present-scan (idempotent). Call on leaving the wizard's pick step / on dismiss. */
-    fun stopWhoopScan() = ble.stopWhoopScan()
+    fun stopWhoopScan(picked: Boolean = false) = ble.stopWhoopScan(picked)
 
     /**
      * Register a paired device and (optionally) make it the active one — the Add-a-device wizard's single

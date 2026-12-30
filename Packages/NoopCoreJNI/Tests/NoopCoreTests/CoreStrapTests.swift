@@ -208,6 +208,7 @@ final class CoreStrapTests: XCTestCase {
     func testAndroidReadsTheSameSyncWords() async {
         let cases: [(String, SyncProblemText.Problem)] = [
             (#"{"problem":"strapQuiet"}"#, .strapQuiet), (#"{"problem":"clockAhead"}"#, .clockAhead),
+            (#"{"problem":"notStored"}"#, .notStored),
             (#"{"problem":"empty","nowSec":1787820941,"newestSec":1785692420,"noFlashCursor":true}"#, .silentFor(days: 24)),
             (#"{"problem":"empty","nowSec":1787820941,"noFlashCursor":true}"#, .clockLost),
             (#"{"problem":"empty","nowSec":1787820941,"noFlashCursor":false}"#, .noMeasurements),

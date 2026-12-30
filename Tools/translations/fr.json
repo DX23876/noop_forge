@@ -10513,5 +10513,6 @@
   "Your strength training is more than you can take right now. An easy round of cardio keeps you moving.": "Ta musculation dépasse ce que tu peux encaisser. Un peu de cardio facile te garde en mouvement.",
   "Your cardio is more than you can take right now. Strength training works well today.": "Ton cardio dépasse ce que tu peux encaisser. La musculation convient bien aujourd’hui.",
   "Your training is more than you can take right now. Take a quiet day.": "Ton entraînement dépasse ce que tu peux encaisser. Prends une journée calme.",
-  "More detail": "Plus de détails"
+  "More detail": "Plus de détails",
+  "Forge could not save the data from your strap. It is still on the strap. Check your free storage, then close Forge and open it again.": "Forge n'a pas pu enregistrer les données de ton strap. Elles sont toujours sur le strap. Vérifie l'espace libre, puis ferme Forge et rouvre-le."
 }

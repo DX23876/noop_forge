@@ -2163,6 +2163,7 @@ final class AppModel: ObservableObject {
     /// Live, onboarding, the menu bar, Settings , honours the same choice.
     func scan(model: WhoopModel? = nil) {
         let chosen = model
+            ?? ble.namedModel()
             ?? UserDefaults.standard.string(forKey: "selectedWhoopModel").flatMap(WhoopModel.init(rawValue:))
             ?? .whoop4
         ble.connect(model: chosen)

@@ -180,7 +180,7 @@ fun ForgePairing(viewModel: AppViewModel, onClose: () -> Unit, onOtherDevice: ()
                     }
                     found.sortedByDescending { it.rssi }.forEach { strap ->
                         StrapRow(strap) {
-                            viewModel.stopWhoopScan()
+                            viewModel.stopWhoopScan(picked = true)
                             val row = forgeWhoopRow(strap, chosen, System.currentTimeMillis() / 1000)
                             viewModel.registerWhoopInBackground(row, replaces = replaces || !hasPairedWhoop,
                                                                makeActive = true)

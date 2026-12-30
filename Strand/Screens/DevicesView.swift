@@ -228,7 +228,7 @@ private struct DevicesContent: View {
             // theirs before anything connects, because the first connect adopts that strap for good.
             StrapChoiceCard(ble: model.ble,
                             onPick: { model.pickHeardStrap($0) },
-                            onDismiss: { model.ble.clearStrapChoice() })
+                            onDismiss: { model.ble.declineStrapChoice() })
             if let moved = model.whoopFoldMoved {
                 whoopFoldBanner(moved: moved)
             } else if model.whoopFoldOffered {

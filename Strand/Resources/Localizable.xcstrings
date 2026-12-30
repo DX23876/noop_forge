@@ -1140167,6 +1140167,64 @@
         }
       }
     },
+    "Forge could not save the data from your strap. It is still on the strap. Check your free storage, then close Forge and open it again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge konnte die Daten von deinem Strap nicht speichern. Sie sind noch auf dem Strap. Prüfe deinen freien Speicher, schließe Forge dann und öffne es wieder."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge no pudo guardar los datos de tu strap. Siguen en el strap. Comprueba el espacio libre, cierra Forge y vuelve a abrirlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge n'a pas pu enregistrer les données de ton strap. Elles sont toujours sur le strap. Vérifie l'espace libre, puis ferme Forge et rouvre-le."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge non ha potuto salvare i dati del tuo strap. Sono ancora sullo strap. Controlla lo spazio libero, poi chiudi Forge e riaprilo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge nie mógł zapisać danych z twojego paska. Nadal są na pasku. Sprawdź wolne miejsce, a potem zamknij Forge i otwórz go ponownie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Forge não conseguiu guardar os dados da tua strap. Continuam na strap. Verifica o espaço livre, depois fecha o Forge e volta a abri-lo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge не смог сохранить данные с твоего ремешка. Они всё ещё на ремешке. Проверь свободное место, затем закрой Forge и открой его снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 无法保存手环中的数据。数据仍在手环上。请检查可用存储空间，然后关闭并重新打开 Forge。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 無法儲存手環中的資料。資料仍在手環上。請檢查可用儲存空間，然後關閉並重新開啟 Forge。"
+          }
+        }
+      }
+    },
     "Forge picks dishes that fill what your goal leaves. Your own dishes come first." : {
       "localizations" : {
         "de" : {
