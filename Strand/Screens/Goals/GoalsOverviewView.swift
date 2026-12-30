@@ -122,7 +122,7 @@ extension View {
 
 struct GoalsOverviewView: View {
     @FollowsSettings(
-        "profile.sex", DailyGoalStarter.doneKey, GoalPrefs.pinnedKey, GoalsOverviewView.linkOfferDismissedKey,
+        "profile.sex", DailyGoalStarter.doneKey, GoalPrefs.pinnedKey, GoalOffers.linkDismissedKey,
         PeriodGoalStore.chainQuestionKey) private var followed
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var goals = CoachGoalStore.shared
@@ -856,12 +856,10 @@ struct GoalsOverviewView: View {
 
     @ViewBuilder
     private var chainQuestions: some View {
-        let pending = PeriodGoalStore.pendingChainQuestions
-        let items = periodGoals.openGoals.filter { pending.contains($0.id) }
-        ForEach(items) { goal in
+        ForEach(GoalOffers.chainQuestions(periodGoals)) { goal in
             NoopCard(padding: 14, tint: StrandPalette.accent) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("The goal \(GoalFormat.title(goal)) served has ended.")
+                    Text(GoalOffers.chainText(goal))
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("Keep it running as a habit, or end it too?")
@@ -879,34 +877,20 @@ struct GoalsOverviewView: View {
 
     // MARK: - Q2: weekly goal under an existing rate goal
 
-    static let linkOfferDismissedKey = "goals.linkOfferDismissed"
-
-    /// Long-term goals that are a weekly RATE ("4 sessions a week by December") and have no weekly goal
-    /// serving them yet: offered once to get one that steps up with the plan.
-    private var linkCandidates: [CoachGoal] {
-        let dismissed = Set(UserDefaults.standard.stringArray(forKey: Self.linkOfferDismissedKey) ?? [])
-        let served = Set(periodGoals.openGoals.compactMap(\.parentGoalId))
-        return goals.activeGoals.filter { goal in
-            goal.status == .active && PeriodGoalTracker.rampMetric(for: goal.kind) != nil
-                && !served.contains(goal.id) && !dismissed.contains(goal.id.uuidString)
-        }
-    }
-
     @ViewBuilder
     private var linkOffers: some View {
-        ForEach(linkCandidates) { goal in
-            let name = goal.title.isEmpty ? goal.kind.label.localizedCatalogValue : goal.title
+        ForEach(GoalOffers.linkCandidates(goals: goals, periods: periodGoals)) { goal in
             NoopCard(padding: 14, tint: StrandPalette.accent) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Add a weekly goal that steps up with \(name)?")
+                    Text(GoalOffers.linkText(goal))
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("Forge suggests each step at the start of a week; you confirm it.")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 16) {
-                        Button("Add weekly goal") { addLinkedWeekly(goal) }
-                        Button("No thanks") { dismissLinkOffer(goal.id) }
+                        Button("Add weekly goal") { answerLink(goal, accept: true) }
+                        Button("No thanks") { answerLink(goal, accept: false) }
                     }
                     .font(StrandFont.footnote.weight(.semibold)).foregroundStyle(StrandPalette.controlStyle)
                     .buttonStyle(.plain)
@@ -915,46 +899,17 @@ struct GoalsOverviewView: View {
         }
     }
 
-    private func addLinkedWeekly(_ goal: CoachGoal) {
-        guard let metric = PeriodGoalTracker.rampMetric(for: goal.kind) else { return }
-        let start = goal.baseline ?? metric.defaultTarget(for: .week)
-        var target = start
-        if let end = goal.target, let date = goal.targetDate {
-            let week = 7.0 * 86_400
-            let total = max(1, Int((date.timeIntervalSince(goal.createdAt) / week).rounded()))
-            let index = max(0, Int(Date().timeIntervalSince(goal.createdAt) / week))
-            target = PeriodRampPlan.target(start: start, goal: end, totalWeeks: total, weekIndex: index,
-                                           step: metric.step(for: .week))
-        }
-        let range = metric.range(for: .week)
-        target = min(range.upperBound, max(range.lowerBound, target))
-        let draft = PeriodGoal(metric: metric, period: .week, target: target, parentGoalId: goal.id)
-        if periodGoals.canAdd(draft) == nil {
-            periodGoals.commit(draft, today: Repository.localDayKey(Date()))
+    private func answerLink(_ goal: CoachGoal, accept: Bool) {
+        let now = Date()
+        if GoalOffers.answerLink(goal, accept: accept, periods: periodGoals, today: Repository.localDayKey(now), now: now) {
             StrandHaptic.commit.play()
         }
-        dismissLinkOffer(goal.id)
+        tracking.objectWillChange.send()
         refresh()
     }
 
-    private func dismissLinkOffer(_ id: UUID) {
-        var dismissed = UserDefaults.standard.stringArray(forKey: Self.linkOfferDismissedKey) ?? []
-        dismissed.append(id.uuidString)
-        UserDefaults.standard.set(dismissed, forKey: Self.linkOfferDismissedKey)
-        tracking.objectWillChange.send()
-    }
-
     private func answerChain(_ id: UUID, keep: Bool) {
-        var pending = PeriodGoalStore.pendingChainQuestions
-        pending.remove(id)
-        PeriodGoalStore.pendingChainQuestions = pending
-        if keep {
-            if let index = periodGoals.goals.firstIndex(where: { $0.id == id }) {
-                periodGoals.goals[index].parentGoalId = nil
-            }
-        } else {
-            periodGoals.end(id)
-        }
+        GoalOffers.answerChain(id, keep: keep, periods: periodGoals, now: Date())
         refresh()
     }
 

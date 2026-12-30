@@ -96,7 +96,12 @@ object CoreGoals {
                       /** Today's one quiet goals line, worded by the core (`GoalTodayLine`); null without a goal. */
                       val todayLine: String? = null,
                       /** "Still open from the last days" (`GoalMissedQuestions`), worded by the core. */
-                      val missed: List<Missed> = emptyList())
+                      val missed: List<Missed> = emptyList(),
+                      /** The page's questions (`GoalOffers`) and whether there are more weekly goals than are easy to follow. */
+                      val offers: List<Offer> = emptyList(), val crowded: Boolean = false)
+
+    /** "link": a weekly goal that steps up under a long-term rate; "chain": a weekly goal whose long-term goal has ended. */
+    data class Offer(val kind: String, val goalId: String, val text: String)
 
     /** One next-day question (iOS `MissedGoalsBlock`): the goal, its day, "Done yesterday?" and the journal note. */
     data class Missed(val id: String, val actionId: String, val title: String, val kind: String, val day: String,
@@ -139,7 +144,15 @@ object CoreGoals {
     /** Today's goal invitation: a weekly workouts goal at the recommended [target]; [usual] when it is known. */
     data class Invite(val target: Double, val usual: Double?)
     data class Setup(val metrics: List<MetricChoice>, val openCount: Int, val periodLimit: Int,
-                     val invite: Invite? = null)
+                     val invite: Invite? = null, val suggestions: List<Suggestion> = emptyList(),
+                     /** Said while no further goal fits. */
+                     val limitLine: String? = null, val packs: List<Pack> = emptyList())
+    /** What one tap adds; [line] is worded by the core and [warns] when it names a contradiction. */
+    data class Suggestion(val period: String, val metric: String, val target: Double, val threshold: Double?, val title: String,
+                          val line: String, val goalTitle: String, val exists: Boolean, val warns: Boolean)
+    data class Pack(val id: String, val period: String, val title: String, val goals: List<PackGoal>)
+    data class PackGoal(val metric: String, val target: Double, val threshold: Double?, val sports: List<String>, val title: String,
+                        val exists: Boolean)
     data class Change(val ok: Boolean, val error: String?)
 
     /** Every goal, refreshed and evaluated as the Apple `GoalTrackingStore.refresh` does. */
@@ -175,7 +188,10 @@ object CoreGoals {
     fun setup(context: Context, dismissedWorkouts: List<String>): Setup? {
         if (!SwiftCore.available) return null
         if (!CoreUserInputs.ensure(context)) return null
-        val json = SwiftCore.call("goals.setup", settings(context, dismissedWorkouts)) ?: return null
+        return SwiftCore.call("goals.setup", settings(context, dismissedWorkouts))?.let(::parseSetup)
+    }
+
+    internal fun parseSetup(json: String): Setup? {
         if (json == "null" || json.contains("\"error\"")) return null
         val o = JSONObject(json)
         return Setup(
@@ -189,13 +205,24 @@ object CoreGoals {
             openCount = o.optInt("openCount"), periodLimit = o.optInt("periodLimit", 6),
             invite = o.optJSONObject("invite")?.let { Invite(it.getDouble("target"),
                 if (it.has("usual") && !it.isNull("usual")) it.getDouble("usual") else null) },
+            suggestions = o.optJSONArray("suggestions").objects().map {
+                Suggestion(it.getString("period"), it.getString("metric"), it.getDouble("target"), it.dbl("threshold"), it.getString("title"),
+                           it.getString("line"), it.getString("goalTitle"), it.optBoolean("exists"), it.optBoolean("warns"))
+            },
+            limitLine = o.str("limitLine"),
+            packs = o.optJSONArray("packs").objects().map { p ->
+                Pack(p.getString("id"), p.getString("period"), p.getString("title"), p.optJSONArray("goals").objects().map {
+                    PackGoal(it.getString("metric"), it.getDouble("target"), it.dbl("threshold"), it.optJSONArray("sports").strings(),
+                             it.getString("title"), it.optBoolean("exists"))
+                })
+            },
         )
     }
 
     fun addPeriodGoal(metric: String, period: String, target: Double, threshold: Double?,
-                      habitKey: String? = null, habitWantsYes: Boolean = true): Change =
+                      habitKey: String? = null, habitWantsYes: Boolean = true, sports: List<String> = emptyList()): Change =
         change("goals.addPeriod", JSONObject().put("metric", metric).put("period", period).put("target", target)
-            .put("habitWantsYes", habitWantsYes)
+            .put("habitWantsYes", habitWantsYes).put("sports", JSONArray(sports))
             .apply { if (threshold != null) put("threshold", threshold); if (habitKey != null) put("habitKey", habitKey) })
 
     /**
@@ -225,6 +252,10 @@ object CoreGoals {
     /** Yes or No to one next-day question (`goals.answerMissed`, iOS `GoalMissedQuestions.answer`). */
     fun answerMissed(actionId: String, day: String, yes: Boolean): Change =
         change("goals.answerMissed", JSONObject().put("actionId", actionId).put("day", day).put("yes", yes))
+
+    /** The answer to one of the page's questions ([Offer.kind], or "crowded" once it was read). */
+    fun answerOffer(kind: String, goalId: String, yes: Boolean): Change =
+        change("goals.answerOffer", JSONObject().put("kind", kind).put("goalId", goalId).put("yes", yes))
 
     private fun change(op: String, args: JSONObject): Change {
         if (!SwiftCore.available) return Change(false, "unavailable")
@@ -395,6 +426,8 @@ object CoreGoals {
                 Missed(it.getString("id"), it.getString("actionId"), it.getString("title"), it.optString("kind"),
                        it.getString("day"), it.optString("question"), it.str("journalNote"))
             },
+            offers = o.optJSONArray("offers").objects().map { Offer(it.getString("kind"), it.getString("goalId"), it.getString("text")) },
+            crowded = o.optBoolean("crowded"),
         )
     }
 

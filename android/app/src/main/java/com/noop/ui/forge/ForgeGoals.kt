@@ -32,7 +32,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.AddCircle
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.rounded.BatteryFull
 import androidx.compose.material.icons.rounded.Bedtime
@@ -111,6 +113,10 @@ private sealed interface GoalsPage {
     data object DailyList : GoalsPage
     /** How the last week and month went, and the ended goals (iOS `GoalsReviewScreen`). */
     data object LookBack : GoalsPage
+    /** Every weekly or monthly goal (iOS `PeriodGoalsListView`). */
+    data class PeriodList(val period: String) : GoalsPage
+    data object LongTermList : GoalsPage
+    data object Settings : GoalsPage
 }
 
 /**
@@ -128,7 +134,10 @@ fun ForgeGoalsPage(onBack: () -> Unit, initialPage: String = "") {
     var revision by remember { mutableIntStateOf(0) }
     var pageRaw by rememberSaveable { mutableStateOf(initialPage) }
     val page: GoalsPage? = when {
-        pageRaw == "setup" -> GoalsPage.Setup
+        pageRaw.startsWith("setup") -> GoalsPage.Setup
+        pageRaw.startsWith("list:") -> GoalsPage.PeriodList(pageRaw.removePrefix("list:"))
+        pageRaw == "ltlist" -> GoalsPage.LongTermList
+        pageRaw == "settings" -> GoalsPage.Settings
         pageRaw.startsWith("detail:") -> GoalsPage.Detail(pageRaw.removePrefix("detail:"))
         pageRaw.startsWith("daily:") -> GoalsPage.Daily(pageRaw.removePrefix("daily:"))
         pageRaw.startsWith("lt:") -> GoalsPage.LongTerm(pageRaw.removePrefix("lt:"))
@@ -159,7 +168,18 @@ fun ForgeGoalsPage(onBack: () -> Unit, initialPage: String = "") {
     }
     if (page == null && intro == true) { ForgeGoalsIntro(onDone = { intro = false }); return }
     when (page) {
-        GoalsPage.Setup -> GoalSetupPage(onBack = ::back, onCreated = { back(); refresh() })
+        GoalsPage.Setup -> GoalSetupPage(pageRaw.substringAfter(':', "week"), onBack = { back(); refresh() }, onCreated = { back(); refresh() },
+                                          onLongTerm = { pageRaw = "ltsetup" }, onChanged = ::refresh)
+        is GoalsPage.PeriodList -> PeriodGoalsPage(page.period, output, onBack = ::back, onOpen = { pageRaw = "detail:$it" },
+                                                   onAdd = { pageRaw = "setup:${page.period}" }, onChanged = ::refresh)
+        GoalsPage.LongTermList -> LongTermListPage(output, onBack = ::back, onOpen = { pageRaw = "lt:$it" }, onAdd = { pageRaw = "ltsetup" })
+        GoalsPage.Settings -> {
+            val scroll = androidx.compose.foundation.rememberScrollState()
+            SettingsColumn(scroll) {
+                PageTitle(StudioText.t("Goal settings"), onBack = { back(); refresh() })
+                GoalsSettingsSection(androidx.lifecycle.viewmodel.compose.viewModel(), scroll, null)
+            }
+        }
         is GoalsPage.Detail -> {
             val goal = output?.period?.firstOrNull { it.id == page.id }
             PeriodGoalPage(goal, loaded, onBack = ::back, onChanged = ::refresh,
@@ -180,15 +200,16 @@ fun ForgeGoalsPage(onBack: () -> Unit, initialPage: String = "") {
         null -> GoalsOverview(output, loaded, onBack, onOpen = { pageRaw = "detail:$it" },
                               onDailyList = { pageRaw = "dailylist" }, onLookBack = { pageRaw = "lookback" }, onLongTerm = { pageRaw = "lt:$it" },
                               onAddLongTerm = { pageRaw = "ltsetup" }, onBadges = { pageRaw = "badges" },
-                              onAdd = { pageRaw = "setup" }, onChanged = ::refresh, onGuided = { pageRaw = "guided" })
+                              onAdd = { pageRaw = "setup:$it" }, onList = { pageRaw = "list:$it" }, onLongTermList = { pageRaw = "ltlist" },
+                              onSettings = { pageRaw = "settings" }, onIntro = { intro = true }, onChanged = ::refresh, onGuided = { pageRaw = "guided" })
     }
 }
 
 @Composable
 private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: () -> Unit, onOpen: (String) -> Unit,
                           onDailyList: () -> Unit, onLookBack: () -> Unit, onLongTerm: (String) -> Unit, onAddLongTerm: () -> Unit,
-                          onBadges: () -> Unit, onAdd: () -> Unit, onChanged: () -> Unit, onGuided: () -> Unit = {}) {
-    val scope = rememberCoroutineScope()
+                          onBadges: () -> Unit, onAdd: (String) -> Unit, onList: (String) -> Unit, onLongTermList: () -> Unit,
+                          onSettings: () -> Unit, onIntro: () -> Unit, onChanged: () -> Unit, onGuided: () -> Unit = {}) {
     // The guided setup's entry (`guidedSetupButton`), worded by the shared wizard.
     var guided by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     LaunchedEffect(output) {
@@ -198,8 +219,14 @@ private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: ()
     }
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_goals_title), onBack) {
-            IconButton(onClick = onAdd) {
+            IconButton(onClick = onIntro) {
+                Icon(Icons.AutoMirrored.Rounded.HelpOutline, StudioText.t("How goals work"), tint = Forge.colors.accent)
+            }
+            IconButton(onClick = { onAdd("week") }) {
                 Icon(Icons.Rounded.AddCircle, stringResource(R.string.forge_goals_new), tint = Forge.colors.accent)
+            }
+            IconButton(onClick = onSettings) {
+                Icon(Icons.Rounded.Settings, StudioText.t("Goal settings"), tint = Forge.colors.accent)
             }
         }
         if (output == null) {
@@ -215,32 +242,26 @@ private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: ()
         // iOS `GoalsWeekHero`: the week's goals as nested rings, the reached count in the middle.
         val weekGoals = active.filter { it.period == "week" }
         if (weekGoals.isNotEmpty()) GoalsWeekHero(weekGoals)
+        GoalOfferCards(output, onPauseOne = { onList("week") }, onChanged = onChanged)
         for (period in listOf("week", "month")) {
-            val goals = active.filter { it.period == period }
-            val left = goals.firstOrNull()?.daysLeft
-            GoalSectionHeader(stringResource(if (period == "week") R.string.forge_goals_weekly else R.string.forge_goals_monthly) +
-                (left?.takeIf { period == "month" }?.let { " · " + if (it <= 1) stringResource(R.string.forge_goals_ends_today)
-                                     else stringResource(R.string.forge_goals_days_left, it) } ?: ""))
-            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-                goals.forEachIndexed { i, goal ->
-                    PeriodRow(goal) { onOpen(goal.id) }
-                    if (i < goals.lastIndex) RowDivider()
-                }
-                if (goals.isNotEmpty()) RowDivider()
-                AddRow(stringResource(if (period == "week") R.string.forge_goals_add_weekly else R.string.forge_goals_add_monthly),
-                       onAdd)
+            val goals = attentionFirst(active.filter { it.period == period })
+            // The week's days stand in the line above its section.
+            val left = goals.firstOrNull()?.daysLeft?.takeIf { period == "month" }
+            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                BoardSectionHead(stringResource(if (period == "week") R.string.forge_goals_this_week else R.string.forge_goals_this_month),
+                                 detail = left?.let { if (it <= 1) stringResource(R.string.forge_goals_ends_today)
+                                                      else stringResource(R.string.forge_goals_days_left, it) },
+                                 onAll = if (goals.isEmpty()) null else ({ onList(period) }))
+                if (goals.isEmpty()) {
+                    GoalAddRow(stringResource(if (period == "week") R.string.forge_goals_add_weekly else R.string.forge_goals_add_monthly)) { onAdd(period) }
+                } else GoalTileGrid(goals.take(6), onOpen, onChanged)
             }
             if (period == "week" && pageReady("weekSuggestion")) WeekSuggestionCard()
         }
 
-        GoalSectionHeader(stringResource(R.string.forge_goals_long_term))
-        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-            longTerm.forEach { goal ->
-                Box(Modifier.fillMaxWidth().clickable(role = Role.Button) { onLongTerm(goal.id) }) { LongTermRow(goal) }
-                RowDivider()
-            }
-            AddRow(stringResource(R.string.forge_lt_add), onAddLongTerm)
-        }
+        BoardSectionHead(stringResource(R.string.forge_goals_long_term), onAll = if (longTerm.size > LONG_TERM_SHOWN) onLongTermList else null)
+        if (longTerm.isEmpty()) GoalAddRow(stringResource(R.string.forge_lt_add), onAddLongTerm)
+        else LongTermCard(longTerm.take(LONG_TERM_SHOWN), onLongTerm)
         guided["entry"]?.let { entry ->
             ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onGuided), radius = ForgeMetrics.groupedRadius) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -284,13 +305,31 @@ private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: ()
                 }
             }
         }
-        AchievementsCard(motivation, output.motivationEnabled, onOpen = onBadges, onSwitch = { on ->
-            scope.launch {
-                withContext(Dispatchers.IO) { CoreGoals.changeMotivation(enabled = on) }
-                onChanged()
-            }
-        })
-        GoalNotificationsCard()
+    }
+}
+
+/** How many long-term goals the overview shows; the rest stand on their own page. */
+private const val LONG_TERM_SHOWN = 3
+
+@Composable
+private fun LongTermCard(goals: List<CoreGoals.LongTerm>, onOpen: (String) -> Unit) {
+    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+        goals.forEachIndexed { i, goal ->
+            Box(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(goal.id) }) { LongTermRow(goal) }
+            if (i < goals.lastIndex) RowDivider()
+        }
+    }
+}
+
+/** Every long-term goal (iOS `GoalsRoute.section(.longTerm)`). */
+@Composable
+private fun LongTermListPage(output: CoreGoals.Output?, onBack: () -> Unit, onOpen: (String) -> Unit, onAdd: () -> Unit) {
+    SettingsColumn {
+        PageTitle(stringResource(R.string.forge_goals_long_term), onBack)
+        if (output == null) { ForgePageLoading(); return@SettingsColumn }
+        val goals = output.longTerm.filter { it.status == "active" || it.status == "paused" }
+        if (goals.isNotEmpty()) LongTermCard(goals, onOpen)
+        GoalAddRow(stringResource(R.string.forge_lt_add), onAdd)
     }
 }
 
@@ -524,7 +563,7 @@ internal fun PeriodRow(goal: CoreGoals.Period, onClick: () -> Unit) {
 }
 
 @Composable
-private fun AddRow(title: String, onClick: () -> Unit) {
+internal fun GoalAddRow(title: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(20.dp))
@@ -662,11 +701,15 @@ internal fun GoalAction(label: String, color: Color, onClick: () -> Unit) {
 // MARK: - Setup
 
 @Composable
-private fun GoalSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
+private fun GoalSetupPage(initialPeriod: String, onBack: () -> Unit, onCreated: () -> Unit, onLongTerm: () -> Unit,
+                          onChanged: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var setup by remember { mutableStateOf<CoreGoals.Setup?>(null) }
-    var period by rememberSaveable { mutableStateOf("week") }
+    var period by rememberSaveable { mutableStateOf(initialPeriod) }
+    // Step by step: opened from the suggestions, and at once while the wearer has no goal yet (iOS `GuidedPeriodGoalSetup`).
+    var guided by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = guided) { guided = false }
     var metric by rememberSaveable { mutableStateOf<String?>(null) }
     var target by rememberSaveable { mutableStateOf<Double?>(null) }
     var habitKey by rememberSaveable { mutableStateOf<String?>(null) }
@@ -680,18 +723,26 @@ private fun GoalSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
         }
     }
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_goals_new), onBack)
+        PageTitle(stringResource(R.string.forge_goals_new), { if (guided) guided = false else onBack() })
         val s = setup
         if (s == null) {
             Text(stringResource(R.string.forge_goals_loading), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
             return@SettingsColumn
         }
-        ForgeTitledCard(title = null, blurb = stringResource(R.string.forge_goals_setup_blurb)) {
+        val quick = !guided && s.openCount > 0 && s.suggestions.isNotEmpty()
+        ForgeTitledCard(title = null, blurb = if (quick) StudioText.t("Suggestions from your own data. One tap adds one.")
+                                              else stringResource(R.string.forge_goals_setup_blurb)) {
             SettingRow(stringResource(R.string.forge_goals_period)) {
                 Segmented(listOf("week", "month"), period,
                           label = { stringResource(if (it == "week") R.string.forge_goals_weekly else R.string.forge_goals_monthly) },
                           onSelect = { period = it; target = null })
             }
+        }
+        if (quick) {
+            GoalQuickList(s, period, onLongTerm = onLongTerm, onChanged = onChanged, onPick = { item ->
+                metric = item?.metric; target = item?.target; guided = true
+            })
+            return@SettingsColumn
         }
         ForgeTitledCard(title = stringResource(R.string.forge_goals_what), blurb = null) {
             // The minutes stand once for all their kinds: the first kind that can be read, or the plain one.
@@ -998,8 +1049,8 @@ fun ForgeTodayGoalsCard(output: CoreGoals.Output?, onOpen: () -> Unit, onToggle:
  * as iOS's overline is over its backdrop. The Today card keeps the canvas heading.
  */
 @Composable
-internal fun GoalSectionHeader(text: String, modifier: Modifier = Modifier) {
-    ForgeSectionLabel(text, Forge.type.title2, Forge.sceneInk.text, modifier.fillMaxWidth().padding(top = 12.dp))
+internal fun GoalSectionHeader(text: String, modifier: Modifier = Modifier, wide: Boolean = true) {
+    ForgeSectionLabel(text, Forge.type.title2, Forge.sceneInk.text, (if (wide) modifier.fillMaxWidth() else modifier).padding(top = 12.dp))
 }
 
 // MARK: - Context card (`GoalsContextCard`)

@@ -147,6 +147,16 @@ public enum CoreGoals {
         /// "Still open from the last days" (`MissedGoalsBlock`, goals plan §17j): one question per daily goal NOOP could
         /// not see done, its most recent open day first (`GoalMissedQuestions`), not yet answered.
         public var missed: [Missed] = []
+        /// The goals page's questions (`GoalOffers`): a weekly goal that steps up under a long-term rate, and what becomes of a
+        /// weekly goal whose long-term goal has ended.
+        public var offers: [Offer] = []
+        /// More weekly goals than are easy to follow, not said before (`GoalPrefs.crowdThreshold`).
+        public var crowded = false
+    }
+
+    public struct Offer: Encodable {
+        /// "link" or "chain".
+        public var kind: String, goalId: String, text: String
     }
 
     /// One next-day question, worded as the iPhone block words it: "Done yesterday?" or "Done on Monday?", and for
@@ -266,6 +276,25 @@ public enum CoreGoals {
         /// Today's goal invitation (`GoalsInviteCard.suggestion`): a weekly workouts goal at the recommended
         /// target, and how often the wearer usually trains when that is known.
         public var invite: Invite
+        /// What one tap adds, for each period (`GoalOffers.suggestions`), and the line that says no further goal fits.
+        public var suggestions: [Suggestion] = [], limitLine: String?
+        /// Two goals that belong together, for each period (`GoalOffers.packs`).
+        public var packs: [Pack] = []
+    }
+
+    public struct Suggestion: Encodable {
+        public var period: String, metric: String, target: Double, threshold: Double?
+        public var title: String, line: String, goalTitle: String
+        /// Already a goal; and whether `line` names a contradiction.
+        public var exists: Bool, warns: Bool
+    }
+
+    public struct Pack: Encodable {
+        public var id: String, period: String, title: String, icon: String, goals: [PackGoal]
+    }
+
+    public struct PackGoal: Encodable {
+        public var metric: String, target: Double, threshold: Double?, sports: [String], title: String, exists: Bool
     }
 
     public struct Invite: Encodable {
@@ -313,7 +342,13 @@ public enum CoreGoals {
                                                closedOn: g.closure.map { StoreReader.localDayKey($0.date) },
                                                reason: g.closure?.reason?.isEmpty == false ? g.closure?.reason : nil) },
                           todayLine: GoalTodayLine.text(spot),
-                          missed: missed(model.recentActions, now: now, calendar: source.calendar))
+                          missed: missed(model.recentActions, now: now, calendar: source.calendar),
+                          offers: GoalOffers.chainQuestions(context.periods)
+                              .map { Offer(kind: "chain", goalId: $0.id.uuidString, text: GoalOffers.chainText($0)) }
+                              + GoalOffers.linkCandidates(goals: context.goals, periods: context.periods)
+                              .map { Offer(kind: "link", goalId: $0.id.uuidString, text: GoalOffers.linkText($0)) },
+                          crowded: !GoalPreferences.standard.bool(forKey: GoalPrefs.crowdHintShownKey)
+                              && context.periods.openGoals.filter { $0.period == .week && $0.status == .active }.count > GoalPrefs.crowdThreshold)
         }
     }
 
@@ -406,8 +441,54 @@ public enum CoreGoals {
         var draft = PeriodGoal(metric: .workouts, period: .week, target: PeriodMetric.workouts.defaultTarget(for: .week))
         let rec = PeriodGoalTracker.recommendation(for: draft, inputs: inputs, now: now, calendar: calendar)
         if let rec { draft.target = rec.recommended.value }
+        let offers = try await CoreGoalState.read(store: reader.store) { context in
+            let suggestions = PeriodGoal.Period.allCases.flatMap { period in
+                GoalOffers.suggestions(for: period, inputs: inputs, periods: context.periods, actions: context.actions.actions,
+                                       longTerm: context.goals.goals, today: StoreReader.localDayKey(now), now: now, calendar: calendar)
+                    .map { s in Suggestion(period: period.rawValue, metric: s.metric.rawValue, target: s.goal.target,
+                                           threshold: s.goal.threshold, title: s.title, line: s.line,
+                                           goalTitle: GoalFormat.title(s.goal), exists: s.existing != nil, warns: s.conflict != nil) }
+            }
+            let packs = PeriodGoal.Period.allCases.flatMap { period in
+                GoalOffers.packs(for: period, inputs: inputs, now: now, calendar: calendar).map { pack in
+                    Pack(id: pack.id, period: period.rawValue, title: pack.title, icon: pack.icon, goals: pack.goals.map { g in
+                        var exists = false
+                        if case .duplicate? = context.periods.canAdd(g) { exists = true }
+                        return PackGoal(metric: g.metric.rawValue, target: g.target, threshold: g.threshold, sports: g.sportFilter,
+                                        title: GoalFormat.title(g), exists: exists)
+                    })
+                }
+            }
+            return (suggestions, GoalOffers.limitLine(context.periods), packs)
+        }
         return Setup(metrics: choices, openCount: state.0.filter(\.isOpen).count, periodLimit: GoalPrefs.periodLimit,
-                     invite: Invite(target: draft.target, usual: rec?.usual))
+                     invite: Invite(target: draft.target, usual: rec?.usual), suggestions: offers.0, limitLine: offers.1,
+                     packs: offers.2)
+    }
+
+    /// Yes or No to one of the goals page's questions: "link" (yes adds the weekly goal), "chain" (yes keeps the goal running) or
+    /// "crowded" (read).
+    @MainActor
+    public static func answerOffer(store: WhoopStore, kind: String, goalId: String, yes: Bool, now: Date = Date()) async -> Change {
+        do {
+            return try await CoreGoalState.change(store: store) { context in
+                switch (kind, UUID(uuidString: goalId)) {
+                case ("crowded", _):
+                    GoalPreferences.standard.set(true, forKey: GoalPrefs.crowdHintShownKey)
+                case ("chain", let id?):
+                    GoalOffers.answerChain(id, keep: yes, periods: context.periods, now: now)
+                case ("link", let id?):
+                    guard let goal = context.goals.goals.first(where: { $0.id == id }) else { return Change(ok: false, error: "invalid") }
+                    let full = yes && context.periods.openGoals.count >= GoalPrefs.periodLimit
+                    if full { return Change(ok: false, error: "limitReached") }
+                    GoalOffers.answerLink(goal, accept: yes, periods: context.periods, today: StoreReader.localDayKey(now), now: now)
+                default: return Change(ok: false, error: "invalid")
+                }
+                return Change(ok: true, error: nil)
+            }
+        } catch {
+            return Change(ok: false, error: "goalState")
+        }
     }
 
     // MARK: Change
@@ -416,7 +497,7 @@ public enum CoreGoals {
     @MainActor
     public static func addPeriodGoal(store: WhoopStore, metric: String, period: String, target: Double,
                                      threshold: Double?, habitKey: String? = nil, habitWantsYes: Bool = true,
-                                     now: Date = Date()) async -> Change {
+                                     sports: [String] = [], now: Date = Date()) async -> Change {
         guard let metric = PeriodMetric(rawValue: metric), let period = PeriodGoal.Period(rawValue: period) else {
             return Change(ok: false, error: "invalid")
         }
@@ -427,6 +508,7 @@ public enum CoreGoals {
             return try await CoreGoalState.change(store: store) { context in
                 let goal = PeriodGoal(metric: metric, period: period, target: target,
                                       threshold: metric.hasThreshold ? (threshold ?? metric.defaultThreshold) : nil,
+                                      sportFilter: metric.isWorkoutBased ? sports : [],
                                       habitKey: metric == .habitDays ? habit : nil, habitWantsYes: habitWantsYes,
                                       createdAt: now)
                 switch context.periods.canAdd(goal) {
@@ -460,6 +542,14 @@ public enum CoreGoals {
                 case "resume": context.periods.resume(uuid, on: now)
                 case "end": context.periods.end(uuid, on: now)
                 case "remove": context.periods.remove(uuid)
+                // The order Today shows the goals of one period in, one place at a time.
+                case "moveUp", "moveDown":
+                    guard let goal = context.periods.goal(id: uuid) else { return Change(ok: false, error: "missing") }
+                    let order = context.periods.goals.filter { $0.period == goal.period && $0.isOpen }
+                    guard let index = order.firstIndex(where: { $0.id == uuid }) else { return Change(ok: false, error: "missing") }
+                    let up = action == "moveUp"
+                    guard up ? index > 0 : index < order.count - 1 else { break }
+                    context.periods.move(fromOffsets: IndexSet(integer: index), toOffset: up ? index - 1 : index + 2, within: goal.period)
                 // The plan's next step (`rampCard`): taking it sets the period's target, both answers close it.
                 case "takeRamp":
                     guard let target, let periodStart else { return Change(ok: false, error: "invalid") }

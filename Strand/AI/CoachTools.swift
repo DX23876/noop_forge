@@ -929,7 +929,7 @@ enum CoachTool: String, CaseIterable {
             let periodGoalProperties: [String: Any] = [
                 "metric": ["type": "string", "enum": AICoachEngine.draftablePeriodMetrics.map(\.rawValue)],
                 "period": ["type": "string", "enum": ["week", "month"]],
-                "target": ["type": "number", "description": "Count, minutes, km, sets, kcal, days or nights per period; hours for sleepAverage."],
+                "target": ["type": "number", "description": "Count, minutes, km, sets, kcal, days or nights per period; hours for sleepAverage, percent for recoveryAverage."],
                 "threshold": ["type": "number", "description": "stepDays: steps a day (default 8000). sleepNights: hours a night (default 7)."],
                 "sports": ["type": "array", "items": ["type": "string"], "description": "Workout-based metrics only: count just these activities."],
                 "goal_id": ["type": "string", "description": "Exact active long-term goal UUID this serves."],

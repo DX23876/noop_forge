@@ -100,6 +100,100 @@ final class CoreGoalsTests: XCTestCase {
         return output
     }
 
+    /// The "New goal" page offers what the store can measure: one tap adds it, and it then stands at the end as a goal already set.
+    func testSuggestionsAreOfferedOnceAndSinkWhenTheyAreGoals() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let now = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12)))
+        let rows = (0..<12).map { index -> WorkoutRow in
+            let start = Int(now.timeIntervalSince1970) - 86_400 * (index * 3 + 1)
+            return WorkoutRow(startTs: start, endTs: start + 3_600, sport: "Running", source: "my-whoop", durationS: 3_600,
+                              energyKcal: nil, avgHr: 140, maxHr: 170, strain: 10, distanceM: 8_000, zonesJSON: nil, notes: nil, steps: nil)
+        }
+        _ = try await store.upsertWorkouts(rows, deviceId: "my-whoop")
+
+        let before = try await CoreGoals.setup(reader: reader, settings: settings, now: now)
+        let week = before.suggestions.filter { $0.period == "week" }
+        XCTAssertEqual(week.first?.metric, "workouts")
+        XCTAssertEqual(Set(week.map(\.metric)).count, week.count)
+        XCTAssertTrue(week.allSatisfy { !$0.exists && !$0.title.isEmpty && !$0.line.isEmpty })
+        XCTAssertFalse(before.suggestions.filter { $0.period == "month" }.isEmpty)
+        XCTAssertNil(before.limitLine)
+
+        let first = try XCTUnwrap(week.first)
+        let added = await CoreGoals.addPeriodGoal(store: store, metric: first.metric, period: "week", target: first.target,
+                                                  threshold: first.threshold, now: now)
+        XCTAssertTrue(added.ok)
+        let after = try await CoreGoals.setup(reader: reader, settings: settings, now: now)
+        let last = try XCTUnwrap(after.suggestions.filter { $0.period == "week" }.last)
+        XCTAssertEqual(last.metric, "workouts")
+        XCTAssertTrue(last.exists)
+        XCTAssertTrue(after.suggestions.filter { $0.period == "month" && $0.metric == "workouts" }.allSatisfy { !$0.exists })
+    }
+
+    /// The order Today shows: one place up or down, and nothing past either end.
+    func testAWeeklyGoalMovesOnePlaceAndStopsAtTheEnds() async throws {
+        let store = try await WhoopStore.inMemory()
+        for metric in ["workouts", "stepDays", "restDays"] {
+            _ = await CoreGoals.addPeriodGoal(store: store, metric: metric, period: "week", target: 3, threshold: nil)
+        }
+        func order() async throws -> [String] {
+            try await CoreGoalState.read(store: store) { $0.periods.goals.map(\.metric.rawValue) }
+        }
+        func move(_ metric: String, _ action: String) async throws {
+            let id = try await CoreGoalState.read(store: store) { c in c.periods.goals.first { $0.metric.rawValue == metric }?.id.uuidString }
+            let done = await CoreGoals.changePeriodGoal(store: store, id: try XCTUnwrap(id), action: action, target: nil, reason: nil)
+            XCTAssertTrue(done.ok)
+        }
+        let start = try await order()
+        try await move(start[2], "moveUp")
+        let up = try await order()
+        XCTAssertEqual(up, [start[0], start[2], start[1]])
+        try await move(start[0], "moveUp")
+        try await move(start[1], "moveDown")
+        let ends = try await order()
+        XCTAssertEqual(ends, up)
+        try await move(start[2], "moveDown")
+        let back = try await order()
+        XCTAssertEqual(back, start)
+    }
+
+    /// A long-term weekly rate asks once for a weekly goal that steps up with it; ending it asks what becomes of that goal.
+    func testALongTermRateOffersAWeeklyGoalAndItsEndAsksOnce() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let now = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 12)))
+        let parent = CoachGoal(kind: .consistency, title: "Four a week", baseline: 2, target: 4,
+                               targetDate: now.addingTimeInterval(60 * 86_400), createdAt: now,
+                               templateId: GoalTemplateID.trainingWeekly.rawValue)
+        try await CoreGoalState.change(store: store) { $0.goals.goals.append(parent) }
+
+        // The same weekly goal set by hand: a yes could add nothing, so nothing is asked.
+        _ = await CoreGoals.addPeriodGoal(store: store, metric: "workouts", period: "week", target: 3, threshold: nil, now: now)
+        let own = try await CoreGoals.snapshot(reader: reader, settings: settings, now: now)
+        XCTAssertEqual(own.offers.count, 0)
+        _ = await CoreGoals.changePeriodGoal(store: store, id: try XCTUnwrap(own.period.first).id, action: "remove", target: nil, reason: nil)
+
+        let asked = try await CoreGoals.snapshot(reader: reader, settings: settings, now: now)
+        XCTAssertEqual(asked.offers.map(\.kind), ["link"])
+        let yes = await CoreGoals.answerOffer(store: store, kind: "link", goalId: parent.id.uuidString, yes: true, now: now)
+        XCTAssertTrue(yes.ok)
+        let linked = try await CoreGoals.snapshot(reader: reader, settings: settings, now: now)
+        XCTAssertEqual(linked.offers.count, 0)
+        XCTAssertEqual(linked.period.map(\.metric), ["workouts"])
+
+        let child = try XCTUnwrap(linked.period.first).id
+        let childId = try XCTUnwrap(UUID(uuidString: child))
+        try await CoreGoalState.change(store: store) { _ in PeriodGoalStore.pendingChainQuestions = [childId] }
+        let chained = try await CoreGoals.snapshot(reader: reader, settings: settings, now: now)
+        XCTAssertEqual(chained.offers.map(\.kind), ["chain"])
+        let end = await CoreGoals.answerOffer(store: store, kind: "chain", goalId: child, yes: false, now: now)
+        XCTAssertTrue(end.ok)
+        let done = try await CoreGoals.snapshot(reader: reader, settings: settings, now: now)
+        XCTAssertEqual(done.offers.count, 0)
+        XCTAssertEqual(done.period.count, 0)
+    }
+
     func testASavedWorkoutNamesTheGoalItCountedToward() async throws {
         let store = try await WhoopStore.inMemory()
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])

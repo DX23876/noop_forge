@@ -98,46 +98,6 @@ private fun badgeDate(day: String): String = runCatching {
     LocalDate.parse(day).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault()))
 }.getOrDefault(day)
 
-/**
- * The achievements row on the goals page (three medals, how many of all, the best day and the longest streak),
- * with the switch for badges, streaks and records iOS keeps in its goal settings.
- */
-@Composable
-internal fun AchievementsCard(motivation: CoreGoals.Motivation?, enabled: Boolean, onOpen: () -> Unit,
-                              onSwitch: (Boolean) -> Unit) {
-    GoalSectionHeader(stringResource(R.string.forge_gm_achievements))
-    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-        if (motivation != null) {
-            Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(vertical = ForgeMetrics.space2),
-                verticalAlignment = Alignment.CenterVertically) {
-                Row {
-                    motivation.earned.take(3).forEachIndexed { i, badge ->
-                        Box(Modifier.offset(x = (-10 * i).dp)) { BadgeMedal(badge, 38.dp, showsCaption = false) }
-                    }
-                }
-                Spacer(Modifier.width(ForgeMetrics.space3))
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.forge_gm_achievements),
-                         style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-                    val parts = buildList {
-                        add(stringResource(R.string.forge_gm_of_badges, motivation.earned.size, motivation.badges.size))
-                        motivation.bestStepDay?.let { add(stringResource(R.string.forge_gm_best_day_steps, steps(it))) }
-                        if (motivation.longestStepStreak > 1) {
-                            add(stringResource(R.string.forge_gm_longest_streak, motivation.longestStepStreak))
-                        }
-                    }
-                    Text(parts.joinToString(" · "), style = Forge.type.caption, color = Forge.colors.textSecondary,
-                         maxLines = 3)
-                }
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textTertiary)
-            }
-            RowDivider()
-        }
-        ForgeToggleRow(stringResource(R.string.forge_gm_toggle), detail = stringResource(R.string.forge_gm_toggle_detail),
-                  checked = enabled, onChange = onSwitch)
-    }
-}
-
 private fun steps(value: Int): String = java.text.NumberFormat.getIntegerInstance(Locale.getDefault()).format(value)
 
 /** Every badge, by family: earned ones filled with their date, the rest as outlines; records first. */

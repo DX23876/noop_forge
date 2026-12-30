@@ -22,6 +22,7 @@ struct PeriodGoalSetupView: View {
     @State private var period: PeriodGoal.Period = .week
     @State private var preset: PeriodMetric?
     @State private var addedIds: Set<String> = []
+    @FollowsSettings(GoalPrefs.periodLimitKey) private var followed
     @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var appleColors = AppleInspiredColorsPrefs.defaultEnabled
 
     var body: some View {
@@ -55,6 +56,10 @@ struct PeriodGoalSetupView: View {
             NoopCard(padding: 14) {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Suggested for you").strandOverline()
+                    if let limitLine {
+                        Text(limitLine).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     ForEach(suggestions, id: \.metric) { item in suggestionRow(item) }
                 }
             }
@@ -77,51 +82,25 @@ struct PeriodGoalSetupView: View {
         }
     }
 
-    private struct Suggestion {
-        let metric: PeriodMetric
-        let goal: PeriodGoal
-        let usual: Double?
-        let exists: Bool
-    }
+    private var limitLine: String? { GoalOffers.limitLine(store) }
 
-    /// Available metrics, most relevant first; those already tracked over this period sink to the end.
-    private var suggestions: [Suggestion] {
+    private var suggestions: [GoalOffers.Suggestion] {
         let now = Date()
-        let calendar = TrainingPreferences.weekCalendar
-        let order: [PeriodMetric] = [.workouts, .stepDays, .sleepNights, .trainingMinutes, .distance, .workingSets,
-                                     .sleepAverage, .restDays, .activeEnergy, .hydrationDays,
-                                     .proteinDays, .recoveryAverage]
-        let items: [Suggestion] = order.compactMap { listed in
-            // The minutes are suggested once, as the first kind that can be read; a tap leads to the choice.
-            let metric = listed != .trainingMinutes ? listed : PeriodMetric.minuteKinds.first {
-                PeriodGoalTracker.availability($0, inputs: effectiveInputs, now: now, calendar: calendar) == .available
-            } ?? listed
-            guard PeriodGoalTracker.availability(metric, inputs: effectiveInputs, now: now, calendar: calendar)
-                    == .available else { return nil }
-            var goal = PeriodGoal(metric: metric, period: period, target: metric.defaultTarget(for: period),
-                                  threshold: metric.defaultThreshold)
-            let rec = PeriodGoalTracker.recommendation(for: goal, inputs: effectiveInputs, now: now, calendar: calendar)
-            if let rec { goal.target = rec.recommended.value }
-            return Suggestion(metric: metric, goal: goal, usual: rec?.usual, exists: store.canAdd(goal) != nil)
-        }
-        return items.filter { !$0.exists } + items.filter(\.exists)
-    }
-
-    /// The open goal that already tracks this metric over the period, if any: its real title is shown,
-    /// not the suggestion's ("6 nights of 7 h" when the goal is 7.5 h).
-    private func existing(_ item: Suggestion) -> PeriodGoal? {
-        store.openGoals.first { $0.metric == item.metric && $0.period == period }
+        return GoalOffers.suggestions(for: period, inputs: effectiveInputs, periods: store, actions: GoalActionStore.shared.actions,
+                                      longTerm: CoachGoalStore.shared.goals, today: Repository.localDayKey(now), now: now,
+                                      calendar: TrainingPreferences.weekCalendar)
     }
 
     /// One suggestion: WHAT is measured as the title, the suggested target and the wearer's usual under
     /// it. Tapping the row opens the step-by-step setup with the metric chosen; the plus adds it as is.
-    private func suggestionRow(_ item: Suggestion) -> some View {
+    private func suggestionRow(_ item: GoalOffers.Suggestion) -> some View {
+        let exists = item.existing != nil
         let key = "\(item.metric.rawValue)-\(period.rawValue)"
         let added = addedIds.contains(key)
         let identity = goalIdentityColor(item.metric, appleColors: appleColors)
         return HStack(spacing: 12) {
             Button {
-                guard !item.exists else { return }
+                guard !exists else { return }
                 preset = item.metric
                 guided = true
             } label: {
@@ -133,20 +112,14 @@ struct PeriodGoalSetupView: View {
                         .background(Circle().fill(identity.opacity(0.14)))
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(item.metric.label.localizedCatalogValue)
+                        Text(item.title)
                             .font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
                         Group {
-                            if item.exists {
-                                Text("Already a goal: \(existing(item).map(GoalFormat.title) ?? GoalFormat.title(item.goal))")
-                            } else if let conflict = GoalConflicts.notes(adding: item.goal, actions: GoalActionStore.shared.actions,
-                                                                         period: store.goals, longTerm: CoachGoalStore.shared.goals,
-                                                                         today: Repository.localDayKey(Date())).first {
-                                Label(conflict, systemImage: "exclamationmark.triangle")
+                            if item.conflict != nil {
+                                Label(item.line, systemImage: "exclamationmark.triangle")
                                     .foregroundStyle(StrandPalette.statusWarningForeground)
-                            } else if let usual = item.usual {
-                                Text("\(GoalFormat.title(item.goal)) · usually \(GoalFormat.amount(usual, item.metric))")
                             } else {
-                                Text("\(GoalFormat.title(item.goal)) · \(item.metric.blurb.localizedCatalogValue)")
+                                Text(item.line)
                             }
                         }
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
@@ -157,9 +130,9 @@ struct PeriodGoalSetupView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .disabled(item.exists)
-            .accessibilityHint(item.exists ? Text("") : Text("Customize"))
-            if !item.exists {
+            .disabled(exists)
+            .accessibilityHint(exists ? Text("") : Text("Customize"))
+            if !exists, limitLine == nil || added {
                 Button {
                     store.commit(item.goal, today: Repository.localDayKey(Date()))
                     addedIds.insert(key)
@@ -742,40 +715,10 @@ struct StartPacksView: View {
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var store = PeriodGoalStore.shared
     @ObservedObject private var tracking = GoalTrackingStore.shared
-    @State private var openPack: Pack?
+    @State private var openPack: GoalOffers.Pack?
 
-    struct Pack: Identifiable {
-        let id: String
-        let title: String
-        let icon: String
-        let goals: [PeriodGoal]
-    }
-
-    private var packs: [Pack] {
-        let now = Date()
-        let calendar = TrainingPreferences.weekCalendar
-        func make(_ metric: PeriodMetric, sports: [String] = []) -> PeriodGoal? {
-            guard PeriodGoalTracker.availability(metric, inputs: inputs, now: now, calendar: calendar) == .available
-            else { return nil }
-            var goal = PeriodGoal(metric: metric, period: period, target: metric.defaultTarget(for: period),
-                                  threshold: metric.defaultThreshold, sportFilter: sports)
-            if let rec = PeriodGoalTracker.recommendation(for: goal, inputs: inputs, now: now, calendar: calendar) {
-                goal.target = rec.recommended.value
-            }
-            return goal
-        }
-        return [
-            Pack(id: "fit", title: String(localized: "Stay fit"), icon: "figure.mixed.cardio",
-                 goals: [make(.workouts), make(.stepDays)].compactMap { $0 }),
-            Pack(id: "run", title: String(localized: "Build running"), icon: "figure.run",
-                 goals: [make(.workouts, sports: ["Running"]), make(.distance, sports: ["Running"])].compactMap { $0 }),
-            Pack(id: "sleep", title: String(localized: "Sleep better"), icon: "moon.stars.fill",
-                 goals: [make(.sleepNights), make(.restDays)].compactMap { $0 }),
-            Pack(id: "strength", title: String(localized: "Strength"), icon: "dumbbell.fill",
-                 goals: [make(.workouts, sports: ["Strength"]), make(.workingSets)].compactMap { $0 }),
-            Pack(id: "recovery", title: String(localized: "Recovery"), icon: "leaf.fill",
-                 goals: [make(.restDays), make(.sleepNights)].compactMap { $0 }),
-        ].filter { $0.goals.count >= 2 }
+    private var packs: [GoalOffers.Pack] {
+        GoalOffers.packs(for: period, inputs: inputs, now: Date(), calendar: TrainingPreferences.weekCalendar)
     }
 
     var body: some View {
@@ -796,7 +739,7 @@ struct StartPacksView: View {
         }
     }
 
-    private func packCard(_ pack: Pack) -> some View {
+    private func packCard(_ pack: GoalOffers.Pack) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Label(pack.title, systemImage: pack.icon).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
             ForEach(pack.goals) { goal in
@@ -806,18 +749,16 @@ struct StartPacksView: View {
             Spacer(minLength: 0)
             Text("Look").font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.accent)
         }
-        .frame(width: 220, height: 120, alignment: .topLeading)
+        .frame(width: 220, height: 96, alignment: .topLeading)
         .padding(12)
         .background(RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
             .fill(StrandPalette.surfaceRaised))
-        .overlay(RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
-            .strokeBorder(StrandPalette.hairline, lineWidth: 1))
     }
 }
 
 struct StartPackSheet: View {
     @FollowsSettings private var followed
-    let pack: StartPacksView.Pack
+    let pack: GoalOffers.Pack
     @EnvironmentObject private var repo: Repository
     @ObservedObject private var store = PeriodGoalStore.shared
     @ObservedObject private var tracking = GoalTrackingStore.shared

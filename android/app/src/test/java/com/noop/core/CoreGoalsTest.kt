@@ -72,4 +72,25 @@ class CoreGoalsTest {
         assertEquals("""{"day":"2026-10-28"}""", notices.state)
         assertEquals(null, CoreGoals.parseNotices("""{"error":"goalState"}"""))
     }
+
+    @Test fun theSetupKeepsWhatOneTapAddsAndTheLimit() {
+        val setup = CoreGoals.parseSetup(
+            """{"metrics":[],"openCount":1,"periodLimit":6,"limitLine":"Full","suggestions":[{"period":"week","metric":"workouts","target":3,
+                "title":"Workouts","line":"3 workouts · usually 3","goalTitle":"3 workouts","exists":false,"warns":false}],
+                "packs":[{"id":"run","period":"week","title":"Build running","icon":"figure.run","goals":[{"metric":"distance","target":20,
+                "sports":["Running"],"title":"20 km","exists":true}]}]}""")!!
+        assertEquals("3 workouts · usually 3", setup.suggestions.single().line)
+        assertNull(setup.suggestions.single().threshold)
+        assertEquals("Full", setup.limitLine)
+        assertEquals(listOf("Running"), setup.packs.single().goals.single().sports)
+        assertTrue(setup.packs.single().goals.single().exists)
+    }
+
+    @Test fun thePagesQuestionsKeepTheirKindAndWords() {
+        val sample = org.json.JSONObject(javaClass.getResource("/goals/snapshot.json")!!.readText())
+        sample.put("crowded", true).put("offers", org.json.JSONArray("""[{"kind":"link","goalId":"A","text":"Add one?"}]"""))
+        val output = CoreGoals.parse(sample.toString())!!
+        assertEquals(listOf(CoreGoals.Offer("link", "A", "Add one?")), output.offers)
+        assertTrue(output.crowded)
+    }
 }

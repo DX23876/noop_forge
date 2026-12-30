@@ -1,4 +1,5 @@
 {
+  "crowded" : false,
   "daily" : [
     {
       "defaultValue" : 10000,
@@ -493,6 +494,9 @@
     ]
   },
   "motivationEnabled" : true,
+  "offers" : [
+
+  ],
   "past" : [
 
   ],
@@ -505,12 +509,12 @@
       ],
       "counted" : [
         {
-          "day" : "2026-12-23",
-          "id" : "1798019940|1798023540|running",
+          "day" : "2026-12-21",
+          "id" : "1797847140|1797850740|running",
           "isManual" : false,
           "kind" : "cardio",
           "minutes" : 60,
-          "startTs" : 1798019940,
+          "startTs" : 1797847140,
           "title" : "Running",
           "value" : 1
         }
@@ -527,28 +531,28 @@
         null
       ],
       "dayValues" : [
-        0,
-        0,
         1,
+        0,
+        0,
         0,
         0,
         0,
         0
       ],
-      "daysLeft" : 5,
-      "fraction" : 0.5,
+      "daysLeft" : 7,
+      "fraction" : 0.3333333333333333,
       "habitWantsYes" : true,
       "history" : [
 
       ],
-      "id" : "BAC1B2EB-1A8F-48A8-8B25-C12B41984895",
-      "isProrated" : true,
+      "id" : "561FB8BA-6A3B-426A-B3A0-6ECBC848A7BE",
+      "isProrated" : false,
       "isProtected" : false,
       "metric" : "workouts",
       "notCounted" : [
 
       ],
-      "paceFraction" : 0.075,
+      "paceFraction" : 0.053571428571428575,
       "period" : "week",
       "periodDays" : [
         "2026-12-21",
@@ -560,22 +564,22 @@
         "2026-12-27"
       ],
       "periodStart" : "2026-12-21",
-      "periodTarget" : 2,
+      "periodTarget" : 3,
       "rangeHigh" : 14,
       "rangeLow" : 1,
-      "remaining" : 1,
-      "requiredPerDay" : 0.2,
+      "remaining" : 2,
+      "requiredPerDay" : 0.2857142857142857,
       "restDays" : [
 
       ],
       "shape" : {
-        "caption" : "First week, pro-rated: 1 workout to go",
+        "caption" : "2 workouts to go · 7 days left",
         "columns" : [
 
         ],
-        "end" : "2 workouts",
+        "end" : "3 workouts",
         "figure" : "1 workout",
-        "fraction" : 0.5,
+        "fraction" : 0.3333333333333333,
         "kind" : "track",
         "labels" : [
 
@@ -586,7 +590,7 @@
         "met" : [
 
         ],
-        "segments" : 2,
+        "segments" : 3,
         "start" : "0",
         "states" : [
 
@@ -600,11 +604,12 @@
       "status" : "active",
       "step" : 1,
       "suggestedDays" : [
+        "2026-12-24",
         "2026-12-27"
       ],
       "target" : 3,
       "todayClosed" : false,
-      "todayIndex" : 2
+      "todayIndex" : 0
     }
   ],
   "periodLimit" : 6,
@@ -628,8 +633,8 @@
   "today" : [
 
   ],
-  "todayLine" : "Workouts · 1 workout / 1 workout this week",
-  "updatedAt" : 1798023600,
+  "todayLine" : "Workouts · 1 workout \/ 1 workout this week",
+  "updatedAt" : 1797850800,
   "week" : [
 
   ]

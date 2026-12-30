@@ -15,6 +15,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
@@ -1305,12 +1306,14 @@ private fun forgeAppearanceDark(): Boolean = when (AppearancePrefs.mode) {
 fun ForgeTheme(dark: Boolean = forgeDark(), content: @Composable () -> Unit) {
     val colors = forgeColors(dark)
     // No tint on raised surfaces: Material mixes the accent into every dialog and sheet otherwise, a blue no iOS sheet has.
+    // Solid, since a theme that stands on a place has see-through cards: a menu opened over text would show it through.
+    val solid = colors.surface.compositeOver(colors.canvas.copy(alpha = 1f))
     val material = if (dark) {
-        darkColorScheme(primary = colors.accent, onPrimary = colors.onAccent, background = colors.canvas, surface = colors.surface,
-                        onBackground = colors.text, onSurface = colors.text, outline = colors.border, surfaceTint = colors.surface)
+        darkColorScheme(primary = colors.accent, onPrimary = colors.onAccent, background = colors.canvas, surface = solid,
+                        onBackground = colors.text, onSurface = colors.text, outline = colors.border, surfaceTint = solid)
     } else {
-        lightColorScheme(primary = colors.accent, onPrimary = colors.onAccent, background = colors.canvas, surface = colors.surface,
-                         onBackground = colors.text, onSurface = colors.text, outline = colors.border, surfaceTint = colors.surface)
+        lightColorScheme(primary = colors.accent, onPrimary = colors.onAccent, background = colors.canvas, surface = solid,
+                         onBackground = colors.text, onSurface = colors.text, outline = colors.border, surfaceTint = solid)
     }
     CompositionLocalProvider(LocalForgeColors provides colors) {
         MaterialTheme(colorScheme = material, typography = forgeTypography, content = content)

@@ -268,7 +268,11 @@ struct PeriodGoalsListView: View {
                 arrangeList(items)
             } else {
                 group(String(localized: "Needs attention"), items.filter { GoalStatusStyle.needsAttention($0.state) })
-                group(String(localized: "On course"), items.filter { !GoalStatusStyle.needsAttention($0.state) && $0.state != .achieved })
+                group(String(localized: "On course"), items.filter { [.onTrack, .ahead].contains($0.state) })
+                // Counted as neither above: a goal of its first days has no pace to judge yet.
+                group(String(localized: "Starting"), items.filter {
+                    !GoalStatusStyle.needsAttention($0.state) && ![.onTrack, .ahead, .achieved].contains($0.state)
+                })
                 group(String(localized: "Achieved"), items.filter { $0.state == .achieved })
             }
             NavigationLink(value: GoalsRoute.setup(period)) {
