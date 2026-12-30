@@ -21,11 +21,12 @@ struct TrainingMusclePicture: View {
     /// Which face to draw when only one is shown; by default the one the work is on.
     var side: BodySide?
     var height: CGFloat = CoachPictureSize.small
+    @WearerFigure private var gender
 
     /// One gap, and the figure's own shape, so the body fills the height it is given instead of
     /// sitting small in the middle of a frame that is wider than it is.
     private static let gap = NoopMetrics.space1
-    private var figureWidth: CGFloat { height * BodyAnatomy.aspectRatio() }
+    private var figureWidth: CGFloat { height * BodyAnatomy.aspectRatio(gender: gender) }
 
     var body: some View {
         HStack(spacing: Self.gap) {
@@ -37,7 +38,7 @@ struct TrainingMusclePicture: View {
     }
 
     private func figure(_ side: BodySide) -> some View {
-        MuscleMap.BodyView(gender: .male, side: side, style: TrainingMuscleMapAppearance.style)
+        MuscleMap.BodyView(gender: gender, side: side, style: TrainingMuscleMapAppearance.style)
             .heatmap(TrainingMuscleMapAppearance.intensities(values),
                      colorScale: TrainingMuscleMapAppearance.scale)
             .showSubGroups()

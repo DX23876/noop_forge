@@ -122,7 +122,7 @@ struct ExerciseMusclePickerView: View {
     @State private var selection: ExerciseMuscleGroup?
     @State private var query = ""
     @State private var counts: [ExerciseMuscleGroup: Int] = [:]
-    @AppStorage("training.muscleMap.figure") private var figureRaw = BodyGender.male.rawValue
+    @WearerFigure private var gender
 
     var body: some View {
         List {
@@ -186,7 +186,7 @@ struct ExerciseMusclePickerView: View {
     }
 
     private func figure(_ side: BodySide) -> some View {
-        MuscleMap.BodyView(gender: BodyGender(rawValue: figureRaw) ?? .male, side: side,
+        MuscleMap.BodyView(gender: gender, side: side,
                            style: TrainingMuscleMapAppearance.style)
             .selected(selection?.renderedMuscles ?? [])
             .showSubGroups()

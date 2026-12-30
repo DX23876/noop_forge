@@ -61,7 +61,6 @@ import com.noop.core.CoreTraining
 import com.noop.core.CoreTrainingLibrary
 import com.noop.core.StudioText
 import com.noop.ui.NoopPrefs
-import com.noop.ui.ProfileStore
 import com.noop.ui.UnitFormatter
 import com.noop.ui.legibleOnWash
 import com.noop.ui.legibleText
@@ -667,7 +666,7 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
 @Composable
 private fun ExerciseMuscleFigures(e: CoreTrainingLibrary.Row, main: Color, also: Color) {
     val context = LocalContext.current
-    val gender = if (ProfileStore.from(context).sex == "female") "female" else "male"
+    val gender = wearerFigure(context)
     val fills = buildMap {
         e.secondary.mapNotNull(MuscleMapArt::muscle).forEach { put(it, also) }
         e.primary.mapNotNull(MuscleMapArt::muscle).forEach { put(it, main) }

@@ -647,6 +647,7 @@ enum WatchTrainingDemo {
             let progress = WatchStrengthProgress.build(
                 workouts: [lastPush, lastPull] + earlier, definitions: exercises,
                 exerciseIds: Set(exercises.map(\.id)), now: Date(timeIntervalSince1970: TimeInterval(start + 3 * 86_400)),
+                figure: UserDefaults.standard.string(forKey: "demoFigure"),
                 oneRepMax: LiftMetrics.estimatedOneRepMaxKg)
             let pack = WatchTrainingPack(
                 revision: "", routines: [push, pull, legs], exercises: exercises, history: [lastPush, lastPull],

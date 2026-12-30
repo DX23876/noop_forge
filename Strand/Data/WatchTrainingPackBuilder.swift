@@ -138,6 +138,7 @@ enum WatchTrainingPackBuilder {
                                      // Records and progress over the whole year, by the phone's own estimate.
                                      progress: WatchStrengthProgress.build(
                                         workouts: workouts, definitions: catalog, exerciseIds: used, now: now,
+                                        figure: WearerFigure.stored().rawValue,
                                         oneRepMax: LiftMetrics.estimatedOneRepMaxKg),
                                      studioDay: studioDay, studioSessions: studioSessions,
                                      athleteProfile: athleteProfile,

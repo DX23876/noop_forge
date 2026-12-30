@@ -20,7 +20,8 @@ struct WatchStrengthProgressView: View {
         List {
             if let progress {
                 Section {
-                    WatchMuscleWeek(values: progress.muscleWeek)
+                    WatchMuscleWeek(values: progress.muscleWeek,
+                                    gender: progress.figure.flatMap(BodyGender.init(rawValue:)) ?? .male)
                         .listRowBackground(Color.clear)
                 } header: {
                     Text("Last 7 days")
@@ -74,6 +75,8 @@ struct WatchStrengthProgressView: View {
 /// The body front and back, each muscle lit by the working sets it got in the last seven days.
 struct WatchMuscleWeek: View {
     let values: [String: Double]
+    /// As the phone draws it (`WatchStrengthProgress.figure`).
+    let gender: BodyGender
 
     var body: some View {
         VStack(spacing: 4) {
@@ -94,7 +97,7 @@ struct WatchMuscleWeek: View {
     }
 
     private func figure(_ side: BodySide) -> some View {
-        MuscleMap.BodyView(gender: .male, side: side, style: Self.style)
+        MuscleMap.BodyView(gender: gender, side: side, style: Self.style)
             .heatmap(TrainingMuscleMapIds.intensities(values), colorScale: Self.scale)
             .showSubGroups()
     }

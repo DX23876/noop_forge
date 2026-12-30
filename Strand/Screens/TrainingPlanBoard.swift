@@ -806,9 +806,7 @@ struct PlanBodyChoices: View {
         default: return nil
         }
     }
-    @AppStorage("profile.sex") private var profileSex = ""
-
-    private var figure: BodyGender { profileSex == "female" ? .female : .male }
+    @WearerFigure private var figure
 
     /// Every muscle of a focused region lit, so the figure shows the choice as a whole region.
     private var lit: [String: Double] {

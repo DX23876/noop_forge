@@ -66,10 +66,13 @@ public struct WatchStrengthProgress: Codable, Equatable, Sendable {
     /// Working sets credited to each muscle over the last seven days, as the phone's muscle map counts
     /// them (full for the primary muscles, half for the others).
     public var muscleWeek: [String: Double]
+    /// The body the phone's muscle maps draw, "female" or "male". Nil from a phone that predates it.
+    public var figure: String?
 
-    public init(exercises: [Exercise], muscleWeek: [String: Double]) {
+    public init(exercises: [Exercise], muscleWeek: [String: Double], figure: String? = nil) {
         self.exercises = exercises
         self.muscleWeek = muscleWeek
+        self.figure = figure
     }
 
     public func exercise(_ id: String) -> Exercise? { exercises.first { $0.exerciseId == id } }
@@ -77,7 +80,8 @@ public struct WatchStrengthProgress: Codable, Equatable, Sendable {
     /// Builds the summary for `exerciseIds` from finished workouts. `oneRepMax` is the app's estimate
     /// (weight, reps) so the watch shows the very figure the phone does.
     public static func build(workouts: [NativeWorkout], definitions: [TrainingExercise], exerciseIds: Set<String>,
-                             now: Date, oneRepMax: (Double?, Int?) -> Double?) -> WatchStrengthProgress {
+                             now: Date, figure: String? = nil,
+                             oneRepMax: (Double?, Int?) -> Double?) -> WatchStrengthProgress {
         let oldestFirst = workouts.sorted { $0.startedAt < $1.startedAt }
         var byExercise: [String: [Point]] = [:]
         var records: [String: (heaviest: Record?, e1rm: Record?, reps: Record?, volume: Record?)] = [:]
@@ -127,6 +131,7 @@ public struct WatchStrengthProgress: Codable, Equatable, Sendable {
                 muscles[muscle, default: 0] += credit
             }
         }
-        return WatchStrengthProgress(exercises: exercises, muscleWeek: muscles.filter { $0.value > 0 })
+        return WatchStrengthProgress(exercises: exercises, muscleWeek: muscles.filter { $0.value > 0 },
+                                     figure: figure)
     }
 }

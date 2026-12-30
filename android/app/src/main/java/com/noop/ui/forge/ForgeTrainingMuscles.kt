@@ -62,8 +62,6 @@ enum class MuscleMode(val label: Int, val question: Int, val method: Int, val em
     Strength(R.string.forge_th_strength, R.string.forge_th_q_strength, R.string.forge_th_m_strength, R.string.forge_th_e_strength),
 }
 
-/** The wearer's figure choice, the key the iOS surface stores it under (`training.bodyFigure`). */
-private const val FIGURE_KEY = "training.bodyFigure"
 
 /**
  * A segmented control as iOS draws `.pickerStyle(.segmented)`: an inset track with the chosen segment raised on a

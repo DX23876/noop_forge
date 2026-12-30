@@ -1061,7 +1061,7 @@ private fun BodyCard(a: BoardAnswers, t: Map<String, String>, path: CorePlans.In
     fun tx(key: String) = t[key] ?: ""
     var side by remember { mutableStateOf("front") }
     val context = LocalContext.current
-    val sex = remember { com.noop.ui.ProfileStore.from(context).sex }
+    val gender = wearerFigure(context)
     val fills = remember(a.focus, tint) {
         BOARD_MUSCLE_IDS.filter { path.regions[it] in a.focus }.mapNotNull { MuscleMapArt.muscle(it) }.associateWith { tint }
     }
@@ -1074,7 +1074,7 @@ private fun BodyCard(a: BoardAnswers, t: Map<String, String>, path: CorePlans.In
             Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.fillMaxSize()
                         .background(Brush.radialGradient(listOf(tint.copy(alpha = 0.22f), tint.copy(alpha = 0f)))))
-                ForgeBodyMap(if (sex == "female") "female" else "male", side, fills, Modifier.fillMaxSize()) { slug ->
+                ForgeBodyMap(gender, side, fills, Modifier.fillMaxSize()) { slug ->
                     val id = BOARD_MUSCLE_IDS.firstOrNull { MuscleMapArt.muscle(it) == slug } ?: return@ForgeBodyMap
                     path.regions[id]?.takeIf { it in REGIONS }?.let(::toggleRegion)
                 }
@@ -1255,7 +1255,7 @@ private fun workedMuscles(context: android.content.Context, entries: List<CorePl
         for (id in e.secondary) values[id] = (values[id] ?: 0.0) + 0.5
     }
     if (values.isEmpty()) return emptyMap()
-    return MuscleMapArt.intensities(MuscleMapArt.foldToDrawn(context, values))
+    return MuscleMapArt.intensities(MuscleMapArt.foldToDrawn(context, values, wearerFigure(context)))
         .filterValues { it > 0.05 }.mapValues { tint.copy(alpha = (0.35 + 0.65 * it.value).toFloat()) }
 }
 
@@ -1263,10 +1263,11 @@ private fun workedMuscles(context: android.content.Context, entries: List<CorePl
 @Composable
 private fun BodyPair(fills: Map<String, Color>, height: Dp) {
     val context = LocalContext.current
-    val aspect = remember { MuscleMapArt.aspect(context) }
+    val gender = wearerFigure(context)
+    val aspect = remember(gender) { MuscleMapArt.aspect(context, gender) }
     Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        ForgeBodyMap("male", "front", fills, Modifier.size(height * aspect, height))
-        ForgeBodyMap("male", "back", fills, Modifier.size(height * aspect, height))
+        ForgeBodyMap(gender, "front", fills, Modifier.size(height * aspect, height))
+        ForgeBodyMap(gender, "back", fills, Modifier.size(height * aspect, height))
     }
 }
 

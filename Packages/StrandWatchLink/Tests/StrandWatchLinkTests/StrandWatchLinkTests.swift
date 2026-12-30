@@ -508,6 +508,16 @@ final class StrengthProgressTests: XCTestCase {
         XCTAssertNil(p.exercise("squat"))
     }
 
+    /// The watch draws the body the phone draws; a pack from an older phone carries no figure and still reads.
+    func testTheFigureTravelsAndIsOptional() throws {
+        let p = WatchStrengthProgress.build(workouts: [], definitions: [], exerciseIds: [], now: Date(),
+                                            figure: "female", oneRepMax: { _, _ in nil })
+        let back = try JSONDecoder().decode(WatchStrengthProgress.self, from: JSONEncoder().encode(p))
+        XCTAssertEqual(back.figure, "female")
+        let old = Data(#"{"exercises":[],"muscleWeek":{"chest":3}}"#.utf8)
+        XCTAssertNil(try JSONDecoder().decode(WatchStrengthProgress.self, from: old).figure)
+    }
+
     /// A watch that spent the night away from the phone still holds yesterday's pack.
     func testRoutinesPlannedForAnotherDayAreNotTodays() {
         let id = UUID()

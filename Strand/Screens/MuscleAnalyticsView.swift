@@ -58,17 +58,7 @@ struct MuscleAnalyticsSurface: View {
     }
     @State private var side = BodySide.front
     @State private var selection: Selection?
-    @AppStorage("training.bodyFigure") private var figureRaw = BodyGender.male.rawValue
-    @AppStorage("profile.sex") private var profileSex = ""
-    /// The figure follows the profile. Only someone who is non-binary or gave no sex chooses it (owner 2026-12-05).
-    private var figure: BodyGender {
-        switch profileSex {
-        case "male": return .male
-        case "female": return .female
-        default: return BodyGender(rawValue: figureRaw) ?? .male
-        }
-    }
-    private var figureIsChosen: Bool { profileSex != "male" && profileSex != "female" }
+    @WearerFigure private var figure
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -228,10 +218,10 @@ struct MuscleAnalyticsSurface: View {
             .buttonStyle(.plain)
             .foregroundStyle(tint)
             .background(Capsule().fill(StrandPalette.surfaceRaised))
-            if figureIsChosen {
+            if $figure.isChosen {
                 Menu {
-                    Button("Male figure") { figureRaw = BodyGender.male.rawValue }
-                    Button("Female figure") { figureRaw = BodyGender.female.rawValue }
+                    Button("Male figure") { $figure.choose(.male) }
+                    Button("Female figure") { $figure.choose(.female) }
                 } label: {
                     Image(systemName: "figure.stand")
                         .frame(width: 44, height: 44)

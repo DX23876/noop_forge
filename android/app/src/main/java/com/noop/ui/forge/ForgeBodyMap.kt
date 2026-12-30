@@ -318,6 +318,20 @@ private fun android.graphics.Path.computeBoundsCompat(): android.graphics.Rect {
     return android.graphics.Rect(r.left.toInt() - 1, r.top.toInt() - 1, r.right.toInt() + 1, r.bottom.toInt() + 1)
 }
 
+/** Where the wearer's own choice of figure lies, the key the iPhone stores it under. */
+internal const val FIGURE_KEY = "training.bodyFigure"
+
+/**
+ * Whether the body is drawn as a woman or a man, for every muscle map in the app (iOS `WearerFigure`):
+ * the profile decides, and only without a sex there the choice made on the muscle page.
+ */
+internal fun wearerFigure(context: Context): String {
+    val sex = com.noop.ui.ProfileStore.from(context).sex.lowercase()
+    if (sex == "male" || sex == "female") return sex
+    val chosen = context.getSharedPreferences(com.noop.ui.NoopPrefs.NAME, Context.MODE_PRIVATE).getString(FIGURE_KEY, null)
+    return if (chosen == "female") chosen else "male"
+}
+
 /**
  * The small front and back figures on a routine card (`TrainingMusclePicture`, `showsBack`).
  *
@@ -327,15 +341,16 @@ private fun android.graphics.Path.computeBoundsCompat(): android.graphics.Rect {
 @Composable
 fun MiniMusclePreview(values: Map<String, Double>, height: Dp = 82.dp) {
     val context = LocalContext.current
+    val gender = wearerFigure(context)
     val scale = ForgeBodyStyle.scale()
-    val folded = MuscleMapArt.foldToDrawn(context, values)
+    val folded = MuscleMapArt.foldToDrawn(context, values, gender)
     val fills = MuscleMapArt.intensities(folded).mapValues { MuscleMapArt.scaleColor(scale, it.value) }
     val label = stringResource(R.string.forge_th_planned_muscles)
-    val width = height * MuscleMapArt.aspect(context)
+    val width = height * MuscleMapArt.aspect(context, gender)
     Row(Modifier.height(height).semantics { contentDescription = label },
         horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-        ForgeBodyMap("male", "front", fills, Modifier.size(width, height))
-        ForgeBodyMap("male", "back", fills, Modifier.size(width, height))
+        ForgeBodyMap(gender, "front", fills, Modifier.size(width, height))
+        ForgeBodyMap(gender, "back", fills, Modifier.size(width, height))
     }
 }
 
@@ -366,12 +381,13 @@ fun ExerciseMusclePicture(exerciseId: String, primary: List<String>, secondary: 
             val values = HashMap<String, Double>()
             for (id in primary) values[id] = 1.0
             for (id in secondary) values[id] = maxOf(values[id] ?: 0.0, 0.5)
-            val folded = MuscleMapArt.foldToDrawn(context, values)
+            val gender = wearerFigure(context)
+            val folded = MuscleMapArt.foldToDrawn(context, values, gender)
             val scale = ForgeBodyStyle.scale()
             val fills = MuscleMapArt.intensities(folded).mapValues { MuscleMapArt.scaleColor(scale, it.value) }
             val figureHeight = side - ForgeMetrics.space2
-            ForgeBodyMap("male", MuscleMapArt.preferredSide(context, folded), fills,
-                         Modifier.size(figureHeight * MuscleMapArt.aspect(context), figureHeight))
+            ForgeBodyMap(gender, MuscleMapArt.preferredSide(context, folded, gender), fills,
+                         Modifier.size(figureHeight * MuscleMapArt.aspect(context, gender), figureHeight))
         }
     }
 }

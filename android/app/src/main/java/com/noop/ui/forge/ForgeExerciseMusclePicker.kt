@@ -48,7 +48,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreTrainingLibrary
-import com.noop.ui.ProfileStore
 
 /**
  * "Find by muscle" (`ExerciseMusclePickerView`): the front and back figures side by side, every muscle group as a chip
@@ -63,7 +62,7 @@ internal fun ForgeExerciseMusclePicker(catalog: CoreTrainingLibrary.Catalog, onC
     val colors = Forge.colors
     var selection by rememberSaveable { mutableStateOf<String?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
-    val gender = remember { if (ProfileStore.from(context).sex == "female") "female" else "male" }
+    val gender = wearerFigure(context)
     val rows = remember(catalog) { catalog.exercises.associateBy { it.id } }
     val muscleLabels = catalog.muscles.associateWith { muscleName(it) }
     val equipmentLabels = catalog.equipment.associateWith { equipmentName(it) }

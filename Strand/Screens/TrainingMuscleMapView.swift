@@ -3,6 +3,35 @@ import MuscleMap
 import StrandDesign
 import StrandTraining
 
+/// Whether the body is drawn as a woman or a man, for every muscle map in the app.
+///
+/// It follows the profile. Only someone who is non-binary or gave no sex chooses it, on the muscle page
+/// (owner 2026-12-05); every other picture shows what was chosen there.
+@propertyWrapper
+struct WearerFigure: DynamicProperty {
+    @AppStorage("training.bodyFigure") private var chosenRaw = BodyGender.male.rawValue
+    @AppStorage("profile.sex") private var profileSex = ""
+
+    var wrappedValue: BodyGender { Self.resolve(profileSex: profileSex, chosen: chosenRaw) }
+
+    /// True when the profile settles nothing, so the wearer may choose.
+    var isChosen: Bool { !Self.settles(profileSex) }
+    func choose(_ figure: BodyGender) { chosenRaw = figure.rawValue }
+    var projectedValue: WearerFigure { self }
+
+    static func settles(_ profileSex: String) -> Bool { profileSex == "male" || profileSex == "female" }
+
+    static func resolve(profileSex: String, chosen: String) -> BodyGender {
+        BodyGender(rawValue: settles(profileSex) ? profileSex : chosen) ?? .male
+    }
+
+    /// The same answer outside a view.
+    static func stored(in defaults: UserDefaults = .standard) -> BodyGender {
+        resolve(profileSex: defaults.string(forKey: "profile.sex") ?? "",
+                chosen: defaults.string(forKey: "training.bodyFigure") ?? "")
+    }
+}
+
 enum TrainingMuscleMapAppearance {
     /// Under the redesign's chrome a share reads as one violet ramp (strength's colour there), and a selected
     /// muscle is outlined in the text colour: its ember accent drew a brown rim that read as an error.
@@ -57,6 +86,7 @@ enum TrainingMuscleMapAppearance {
 
 struct TrainingMiniMusclePreview: View {
     let values: [String: Double]
+    @WearerFigure private var gender
 
     var body: some View {
         HStack(spacing: 2) {
@@ -68,7 +98,7 @@ struct TrainingMiniMusclePreview: View {
     }
 
     private func body(_ side: BodySide) -> some View {
-        MuscleMap.BodyView(gender: .male, side: side, style: TrainingMuscleMapAppearance.style)
+        MuscleMap.BodyView(gender: gender, side: side, style: TrainingMuscleMapAppearance.style)
             .heatmap(TrainingMuscleMapAppearance.intensities(values),
                      colorScale: TrainingMuscleMapAppearance.scale)
             .showSubGroups()
