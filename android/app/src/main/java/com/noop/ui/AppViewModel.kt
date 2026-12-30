@@ -1718,6 +1718,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return answer
     }
 
+    /** Give the night on screen the stages the wearer set by hand; none gives it back to the measured ones. */
+    suspend fun saveSleepStages(blocks: List<com.noop.core.CoreRead.Night.Block>,
+                                strokes: List<com.noop.core.CoreRead.Night.Stage>): com.noop.core.CoreSleepEdit.Answer {
+        val answer = withContext(Dispatchers.IO) { com.noop.core.CoreSleepEdit.saveStages(blocks, strokes) }
+        finishSleepChange(if (strokes.isEmpty()) "Sleep stages back to measured" else "Sleep stages by hand",
+                          blocks.size, "", answer)
+        return answer
+    }
+
     /** Take the night on screen out of the store, every block of it, through the same path as the edit. */
     suspend fun deleteSleepNight(blocks: List<com.noop.core.CoreRead.Night.Block>): com.noop.core.CoreSleepEdit.Answer {
         val answer = withContext(Dispatchers.IO) { com.noop.core.CoreSleepEdit.deleteNight(blocks) }

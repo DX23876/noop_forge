@@ -9,6 +9,9 @@ import WhoopStore
 /// called from the daily pass after each backfill, re-derives the stages from the raw now available over each edited
 /// night's locked bounds and rewrites the stage breakdown only, never the wearer's bed and wake correction.
 /// Idempotent: a night already staged from raw re-derives to the same JSON and is not written.
+///
+/// Stages the wearer set by hand are never replaced: the new staging goes under them (`SleepStageCorrection.measured`)
+/// and the night keeps counting with theirs.
 public enum EditedSleepHeal {
     /// Which stager and refinement re-stage a window; both are Lab switches the wearer can flip.
     public struct Staging: Sendable, Equatable {
@@ -106,13 +109,24 @@ public enum EditedSleepHeal {
                                           tzOffsetSeconds: tzOffsetSeconds) {
             guard let newJSON = await restage(store: store, deviceId: strapId, start: row.effectiveStartTs,
                                               end: row.endTs, staging: staging),
-                  newJSON != row.stagesJSON else { continue }
+                  let write = refreshed(row, measured: newJSON) else { continue }
             let n = (try? await store.updateSleepStages(deviceId: computedId, detectedStartTs: row.startTs,
-                                                        stagesJSON: newJSON)) ?? 0
+                                                        stagesJSON: write.stagesJSON,
+                                                        correction: (was: row.stageCorrection, now: write.correction))) ?? 0
             if n > 0 { healed = true }
         }
         saveSignature(staging.signature)
         return healed ? await editedRows() : edited
+    }
+
+    /// What a new staging changes about an edited row, nil for nothing. A row with stages set by hand keeps them over it;
+    /// one whose correction cannot be read is left as it is.
+    static func refreshed(_ row: CachedSleepSession, measured: String) -> (stagesJSON: String, correction: String?)? {
+        guard row.stageCorrection != nil else { return measured == row.stagesJSON ? nil : (measured, nil) }
+        guard var correction = SleepStageCorrection(json: row.stageCorrection), correction.measured != measured else { return nil }
+        correction.measured = measured
+        guard let stages = correction.applied, let stored = correction.json else { return nil }
+        return (stages, stored)
     }
 
     /// Whether an edited night must be re-staged this pass. A night belongs to the day it ends on; it is skipped

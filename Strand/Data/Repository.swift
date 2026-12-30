@@ -128,6 +128,24 @@ enum SleepEditFailure: Error, Equatable {
     case writeFailed
     /// A backup restore replaced the database file and the app has not been relaunched; nothing was written.
     case storeReplaced
+    /// The night has minutes per stage and no times for them, so there is no stretch to change.
+    case noStages
+    /// The stages set by hand would leave no sleep in the night.
+    case allAwake
+
+    /// `noBlocks` cannot reach a caller that passes the displayed night's own blocks, and reads to the wearer as the
+    /// same thing as a row that could not be found.
+    init(_ why: SleepNightEdit.Failure) {
+        switch why {
+        case .invalidWindow: self = .invalidWindow
+        case .noOverlap: self = .noOverlap
+        case .writeFailed: self = .writeFailed
+        case .storeReplaced: self = .storeReplaced
+        case .noStages: self = .noStages
+        case .allAwake: self = .allAwake
+        case .noBlocks, .ownerUnresolved: self = .ownerUnresolved
+        }
+    }
 }
 
 /// Read model over the on-device WhoopStore. Opens its own handle (WAL + busy-timeout makes the
@@ -2154,15 +2172,7 @@ final class Repository: ObservableObject {
             logSleepChange("Sleep edit", blocks: group.count,
                            window: (start: newStartTs, end: newEndTs),
                            outcome: "refused: \(why.rawValue)" + (refusalDetail.map { " (\($0))" } ?? ""))
-            // `noBlocks` cannot reach a caller that passes the displayed night's own blocks, and reads to
-            // the wearer as the same thing as a row that could not be found.
-            switch why {
-            case .invalidWindow: return .failure(.invalidWindow)
-            case .noOverlap: return .failure(.noOverlap)
-            case .writeFailed: return .failure(.writeFailed)
-            case .storeReplaced: return .failure(.storeReplaced)
-            case .noBlocks, .ownerUnresolved: return .failure(.ownerUnresolved)
-            }
+            return .failure(SleepEditFailure(why))
         case .success(let done):
             logSleepChange("Sleep edit", blocks: group.count,
                            window: (start: newStartTs, end: newEndTs),
@@ -2174,6 +2184,45 @@ final class Repository: ObservableObject {
                 retired: done.retired.map(SleepDeletionSnapshot.init(retired:)),
                 affectedWakeDays: done.affectedWakeDays,
                 requiresLocalRescore: done.requiresLocalRescore))
+        }
+    }
+
+    /// The night `group` for the stage editor, read from the store as it is now: measured stages and what was set by hand.
+    /// Nil for a night whose stages have no times.
+    func sleepStagePicture(_ group: [CachedSleepSession]) async -> SleepStageEdit.Picture? {
+        guard let store = await ensureStore() else { return nil }
+        return SleepStageEdit.picture(await SleepNightEdit.rows(store: store, ownerIds: sleepOwnerIds,
+                                                                keys: Self.blockKeys(group)))
+    }
+
+    private static func blockKeys(_ group: [CachedSleepSession]) -> [SleepNightEdit.BlockKey] {
+        group.map { row in
+            let drawn = row.effectiveStartTs < row.endTs ? row.effectiveStartTs..<row.endTs : nil
+            return SleepNightEdit.BlockKey(deviceId: row.deviceId, startTs: row.startTs, window: drawn)
+        }
+    }
+
+    /// Give the night the stages the wearer set by hand; an empty list gives it back to the measured ones. The core's
+    /// `SleepStageEdit`, which Android calls too.
+    func saveSleepStages(_ group: [CachedSleepSession],
+                         stretches: [SleepStageEdit.Stretch]) async -> Result<SleepGroupEditResult, SleepEditFailure> {
+        guard let store = await ensureStore() else { return .failure(.storeUnavailable) }
+        let ends = group.map(\.endTs)
+        let scoresBefore = await SleepCorrectionEcho.capture(
+            reader: storeReader(store), days: SleepCorrectionEcho.days(blockEnds: ends, newEndTs: ends.max() ?? 0))
+        let result = await SleepStageEdit.save(store: store, ownerIds: sleepOwnerIds, group: group, stretches: stretches)
+        switch result {
+        case .failure(let why):
+            logSleepChange("Sleep stages", blocks: group.count, window: nil, outcome: "refused: \(why.rawValue)")
+            return .failure(SleepEditFailure(why))
+        case .success(let done):
+            logSleepChange("Sleep stages", blocks: group.count, window: nil,
+                           outcome: stretches.isEmpty ? "back to measured" : "saved, \(stretches.count) stretch(es) by hand")
+            await SleepCorrectionEcho.hold(scoresBefore, store: store, now: Int(Date().timeIntervalSince1970))
+            sleepPresentationRevision &+= 1
+            await refresh()
+            return .success(SleepGroupEditResult(retired: [], affectedWakeDays: done.affectedWakeDays,
+                                                 requiresLocalRescore: done.requiresLocalRescore))
         }
     }
 

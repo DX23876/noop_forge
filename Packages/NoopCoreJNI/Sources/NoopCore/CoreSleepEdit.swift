@@ -54,6 +54,11 @@ enum CoreSleepEdit {
                     reader: StoreReader) async -> String? {
         switch op {
         case "sleep.editTimes": return await editTimes(args, store: store, reader: reader)
+        case "sleep.stagePicture": return await stagePicture(args, store: store, reader: reader)
+        case "sleep.paintStages":
+            let painted = SleepStageEdit.paint(measured: stretches(args["measured"]), strokes: stretches(args["strokes"]))
+            return CoreRead.json(PaintedWire(painted))
+        case "sleep.saveStages": return await saveStages(args, store: store, reader: reader)
         case "sleep.deleteNight": return await deleteNight(args, store: store, reader: reader)
         case "sleep.undoRetired": return await undoRetired(args, store: store)
         case "sleep.correctionEcho":
@@ -149,6 +154,73 @@ enum CoreSleepEdit {
                                         retired: wire(done.retired), undoToken: await Held.shared.retain(done.retired),
                                         wakeDays: done.affectedWakeDays.sorted(),
                                         rescore: done.requiresLocalRescore))
+        }
+    }
+
+    // MARK: Stages set by hand
+
+    private struct StretchWire: Encodable {
+        let start: Int, end: Int, stage: String
+        init(_ one: SleepStageEdit.Stretch) {
+            start = one.start
+            end = one.end
+            stage = one.stage
+        }
+    }
+
+    private struct PaintedWire: Encodable {
+        let stages: [StretchWire], strokes: [StretchWire]
+        let wake: Double, light: Double, deep: Double, rem: Double
+        init(_ one: SleepStageEdit.Painted) {
+            stages = one.stages.map(StretchWire.init)
+            strokes = one.strokes.map(StretchWire.init)
+            wake = one.wake
+            light = one.light
+            deep = one.deep
+            rem = one.rem
+        }
+    }
+
+    private struct PictureWire: Encodable {
+        let start: Int, end: Int, measured: [StretchWire], painted: PaintedWire
+    }
+
+    private static func stretches(_ value: Any?) -> [SleepStageEdit.Stretch] {
+        ((value as? [[String: Any]]) ?? []).compactMap { one in
+            guard let start = (one["start"] as? NSNumber)?.intValue, let end = (one["end"] as? NSNumber)?.intValue,
+                  let stage = one["stage"] as? String else { return nil }
+            return SleepStageEdit.Stretch(start: start, end: end, stage: stage)
+        }
+    }
+
+    /// The night for the stage editor; `{"error":"noStages"}` for one whose stages have no times.
+    private static func stagePicture(_ args: [String: Any], store: WhoopStore, reader: StoreReader) async -> String {
+        let rows = await SleepNightEdit.rows(store: store, ownerIds: ownerIds(reader), keys: keys(args))
+        guard let picture = SleepStageEdit.picture(rows) else { return #"{"error":"noStages"}"# }
+        let painted = SleepStageEdit.paint(measured: picture.measured, strokes: picture.strokes)
+        return CoreRead.json(PictureWire(start: picture.start, end: picture.end,
+                                         measured: picture.measured.map(StretchWire.init), painted: PaintedWire(painted)))
+    }
+
+    private static func saveStages(_ args: [String: Any], store: WhoopStore, reader: StoreReader) async -> String {
+        let block = keys(args)
+        guard !block.isEmpty else {
+            return CoreRead.json(Answer(ok: false, outcome: SleepNightEdit.Failure.noBlocks.rawValue))
+        }
+        let owners = ownerIds(reader)
+        let group = await SleepNightEdit.rows(store: store, ownerIds: owners, keys: block)
+        guard !group.isEmpty else {
+            return CoreRead.json(Answer(ok: false, outcome: SleepNightEdit.Failure.ownerUnresolved.rawValue))
+        }
+        let before = await SleepCorrectionEcho.capture(
+            reader: reader, days: SleepCorrectionEcho.days(blockEnds: group.map(\.endTs), newEndTs: group.map(\.endTs).max() ?? 0))
+        switch await SleepStageEdit.save(store: store, ownerIds: owners, group: group, stretches: stretches(args["strokes"])) {
+        case .failure(let why):
+            return CoreRead.json(Answer(ok: false, outcome: why.rawValue))
+        case .success(let done):
+            await SleepCorrectionEcho.hold(before, store: store, now: Int(Date().timeIntervalSince1970))
+            return CoreRead.json(Answer(ok: true, outcome: "saved", edited: done.edited,
+                                        wakeDays: done.affectedWakeDays.sorted(), rescore: done.requiresLocalRescore))
         }
     }
 

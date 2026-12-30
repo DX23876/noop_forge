@@ -87,6 +87,8 @@ public enum CoreRead {
         /// Whether the night was staged on patchy movement; how loudly that is said needs the wearer's usual
         /// night, which `sleep.nightFacts` decides (`NightRecord.sparseNote`).
         public var stagingSparse: Bool? = nil
+        /// Whether the wearer set stages of this night by hand (`SleepStageCorrection`).
+        public var stagesEdited: Bool = false
     }
 
     /// A sleep block off a day's main night (`SleepNight.naps`), with its asleep minutes.
@@ -177,7 +179,8 @@ public enum CoreRead {
                          // says it under the night (`NightRecord`).
                          source: NightRecord.source(deviceIds: main.group.map(\.deviceId))?.rawValue,
                          partialPercent: NightRecord.partialPercent(coverage: HypnogramCoverage.groupFraction(main.group)),
-                         stagingSparse: main.group.contains { $0.stagingSparse == true })
+                         stagingSparse: main.group.contains { $0.stagingSparse == true },
+                         stagesEdited: main.group.contains { $0.stageCorrection != nil })
         }.sorted { $0.startTs < $1.startTs }
     }
 

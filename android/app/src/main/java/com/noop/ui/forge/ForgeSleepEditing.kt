@@ -122,6 +122,16 @@ internal suspend fun applySleepEdit(viewModel: AppViewModel, context: android.co
                                                  relocating, experiment.sleepStagingRecipe),
                fromEdit = true, startTs = newStartTs, endTs = newEndTs)
 
+/** Give [night] the stages the wearer set; none gives it back to the measured ones. */
+internal suspend fun applySleepStages(viewModel: AppViewModel, context: android.content.Context, night: CoreRead.Night,
+                                      strokes: List<CoreRead.Night.Stage>): SleepChange =
+    readChange(context, viewModel.saveSleepStages(night.blocks, strokes),
+               fromEdit = true, startTs = night.startTs, endTs = night.endTs)
+
+/** What a night stored as minutes per stage says in place of the stage editor. */
+internal fun noStagesText(): String =
+    StudioText.t("This night has only the minutes per stage and no times, so its stages cannot be changed.")
+
 /** Take [night] out, every block of it. */
 internal suspend fun applySleepDelete(viewModel: AppViewModel, context: android.content.Context,
                                       night: CoreRead.Night): SleepChange =
@@ -144,6 +154,9 @@ private fun readChange(context: android.content.Context, answer: com.noop.core.C
             SleepChange(context.getString(R.string.forge_sl_edit_partial), undo)
         answer.ok -> SleepChange(null, undo)
         // A deletion never saved any times, so it does not say so.
+        answer.outcome == com.noop.core.CoreSleepEdit.Outcome.NO_STAGES -> SleepChange(noStagesText())
+        answer.outcome == com.noop.core.CoreSleepEdit.Outcome.ALL_AWAKE -> SleepChange(
+            StudioText.t("The night needs some sleep in it. To remove it, use Edit sleep times and delete it."))
         !fromEdit && answer.outcome == com.noop.core.CoreSleepEdit.Outcome.WRITE_FAILED ->
             SleepChange(StudioText.t("Deleting this sleep failed. Nothing was changed."))
         else -> SleepChange(context.getString(sleepChangeMessage(answer.outcome)))

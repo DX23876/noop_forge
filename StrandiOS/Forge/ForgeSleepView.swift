@@ -188,6 +188,7 @@ struct ForgeSleepView: View {
         .refreshable { await ForgeConnectedRefresh.shared.pull(); await repo.refresh() }
         .overlay(alignment: .top) { ForgeRefreshStrips() }
         .sleepNightEditing(editor)
+        .sheet(item: $editor.stageEdit) { ForgeSleepStageEditor(edit: $0, editor: editor) }
         .forgeSleepAddRequest(editor)
         // An add refused for lying on top of a stored sleep offers that sleep. This page browses one night
         // at a time, so it moves to the night that holds the onset and opens the editor there.
@@ -463,8 +464,30 @@ struct ForgeSleepView: View {
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
             }
             recordNotes(night)
+            // A night stored as minutes per stage has no stretch to change.
+            if !night.intervals.isEmpty { stageCorrection(night) }
         }
         .forgeCard(radius: ForgeRadius.card, padding: 16)
+    }
+
+    /// The way to the stage editor, and the mark of a night whose stages the wearer set.
+    @ViewBuilder private func stageCorrection(_ night: Night) -> some View {
+        if night.editGroup.contains(where: { $0.stageCorrection != nil }) {
+            Label("Stages corrected by you", systemImage: "hand.draw")
+                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+        }
+        Button { editor.editStages(night) } label: {
+            HStack(spacing: 8) {
+                Text("Correct sleep stages").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.restInk)
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(ForgeFont.caption.weight(.semibold)).foregroundStyle(ForgeColor.tertiary)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: NoopButtonMetrics.minHitTarget)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     /// Where the night came from and how much of it was measured (`NightRecord`, which Android reads through the core's
