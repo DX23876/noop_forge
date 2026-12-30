@@ -56,7 +56,7 @@ import java.util.Locale
 
 /**
  * Fork (DX23876), Android parity plan 2.3: badges, streaks and records as the iOS goals page shows them
- * (`NewBadgeBanner`, `AchievementsCard`, `GoalBadgesView`, `RecordsCard`, `BadgeMedal`). The core works them out
+ * (`AchievementsCard`, `GoalBadgesView`, `RecordsCard`, `BadgeMedal`). The core works them out
  * from the wearer's own data and words them (`CoreGoals.Motivation`); these only draw.
  */
 
@@ -97,31 +97,6 @@ internal fun BadgeMedal(badge: CoreGoals.Badge, diameter: Dp = 58.dp, showsCapti
 private fun badgeDate(day: String): String = runCatching {
     LocalDate.parse(day).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(Locale.getDefault()))
 }.getOrDefault(day)
-
-/** "New badge" at the top of the goals page: the row opens the badges, the cross only hides it. */
-@Composable
-internal fun NewBadgeBanner(badges: List<CoreGoals.Badge>, onOpen: () -> Unit, onSeen: () -> Unit) {
-    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).clickable(role = Role.Button) { onSeen(); onOpen() },
-                verticalAlignment = Alignment.CenterVertically) {
-                badges.firstOrNull()?.let { BadgeMedal(it, 40.dp, showsCaption = false) }
-                Spacer(Modifier.width(ForgeMetrics.space3))
-                Column(Modifier.weight(1f)) {
-                    Text(if (badges.size == 1) stringResource(R.string.forge_gm_new_badge)
-                         else stringResource(R.string.forge_gm_new_badges, badges.size),
-                         style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-                    Text(badges.take(3).joinToString(" · ") { it.title }, style = Forge.type.caption,
-                         color = Forge.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textTertiary)
-            }
-            IconButton(onClick = onSeen) {
-                Icon(Icons.Rounded.Close, stringResource(R.string.forge_gm_hide), tint = Forge.colors.textTertiary)
-            }
-        }
-    }
-}
 
 /**
  * The achievements row on the goals page (three medals, how many of all, the best day and the longest streak),

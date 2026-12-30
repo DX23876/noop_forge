@@ -1,7 +1,6 @@
-{"open_at_most": 233, "texts": [
+{"open_at_most": 228, "texts": [
   {"text": "This activity supports none of these", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Link activity", "file": "GoalActionsView.swift", "why": "open"},
-  {"text": "Daily goal", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Read from your daily step total — strap or Health, whichever your source preference resolves to. An estimate, not an exact count.", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Checked against Forge's own active-energy estimate, not a measured figure.", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Tick off from the journal", "file": "GoalActionsView.swift", "why": "open"},
@@ -57,9 +56,6 @@
   {"text": "All daily goals ({})", "file": "GoalsOverviewView.swift", "why": "open"},
   {"text": "Unpin from Today", "file": "GoalsOverviewView.swift", "why": "open"},
   {"text": "Add a weekly goal for it", "file": "GoalsOverviewView.swift", "why": "open"},
-  {"text": "Looking back", "file": "GoalsOverviewView.swift", "why": "open"},
-  {"text": "Your weekly review appears after your first full week", "file": "GoalsOverviewView.swift", "why": "open"},
-  {"text": "Last week: {} of {} achieved", "file": "GoalsOverviewView.swift", "why": "open"},
   {"text": "Ended goals", "file": "GoalsOverviewView.swift", "why": "open"},
   {"text": "The goal {} served has ended.", "file": "GoalsOverviewView.swift", "why": "open"},
   {"text": "Keep it running as a habit, or end it too?", "file": "GoalsOverviewView.swift", "why": "open"},
@@ -84,7 +80,6 @@
   {"text": "Past long-term goals: {}", "file": "GoalsSupportViews.swift", "why": "open"},
   {"text": "Ended {}", "file": "GoalsSupportViews.swift", "why": "open"},
   {"text": "{} · ended {}", "file": "GoalsSupportViews.swift", "why": "open"},
-  {"text": "{} of {} achieved", "file": "GoalsSupportViews.swift", "why": "open"},
   {"text": "same as before", "file": "GoalsSupportViews.swift", "why": "open"},
   {"text": "+{} on the period before", "file": "GoalsSupportViews.swift", "why": "open"},
   {"text": "{} went best: {} % of the target.", "file": "GoalsSupportViews.swift", "why": "open"},

@@ -625,68 +625,6 @@ public struct InsightRow: View {
     }
 }
 
-// MARK: - GoalFilterChips
-
-/// The overview's period filter: one chip per choice, the selected one filled. Scrolls sideways when
-/// the text is large.
-public struct GoalFilterChips: View {
-
-    public struct Chip: Identifiable, Equatable {
-        public let id: String
-        public let label: String
-        public init(id: String, label: String) {
-            self.id = id
-            self.label = label
-        }
-    }
-
-    let chips: [Chip]
-    @Binding var selection: String
-
-    public init(chips: [Chip], selection: Binding<String>) {
-        self.chips = chips
-        self._selection = selection
-    }
-
-    public var body: some View {
-        // All chips on one line when they fit, tighter when that is what it takes; only text too large for
-        // either scrolls. A half-cut last chip read as a missing choice.
-        ViewThatFits(in: .horizontal) {
-            row(padding: 14, spacing: 8)
-            row(padding: 10, spacing: 6)
-            ScrollView(.horizontal, showsIndicators: false) { row(padding: 14, spacing: 8) }
-        }
-        .padding(.vertical, 2)
-    }
-
-    private func row(padding: CGFloat, spacing: CGFloat) -> some View {
-        HStack(spacing: spacing) {
-            ForEach(chips) { chip in
-                let selected = chip.id == selection
-                Button {
-                    selection = chip.id
-                    StrandHaptic.selection.play()
-                } label: {
-                    Text(verbatim: chip.label)
-                        .font(StrandFont.subhead.weight(selected ? .semibold : .regular))
-                        .foregroundStyle(selected ? StrandPalette.controlStyle : AnyShapeStyle(StrandPalette.textPrimary))
-                        .lineLimit(1)
-                        .fixedSize()
-                        .padding(.horizontal, padding)
-                        .padding(.vertical, 7)
-                        .background(Capsule().fill(selected
-                                                   ? (NoopVisualStyle.skin == .forge ? AnyShapeStyle(.tint.opacity(0.16)) : AnyShapeStyle(StrandPalette.accentMuted))
-                                                   : AnyShapeStyle(StrandPalette.surfaceRaised)))
-                        .overlay(Capsule().strokeBorder(selected ? StrandPalette.accent.opacity(0.5)
-                                                                 : StrandPalette.hairline, lineWidth: 1))
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-        }
-    }
-}
-
 #Preview("Long-term goal visuals") {
     ScrollView {
         VStack(spacing: 16) {

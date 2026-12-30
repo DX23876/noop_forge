@@ -580,6 +580,18 @@ struct GoalsReviewScreen: View {
                        topBackground: liquidScaffoldSky()) {
             GoalsReviewBlock(period: .week)
             GoalsReviewBlock(period: .month)
+            NavigationLink(value: GoalsRoute.archive) {
+                NoopCard(padding: 14) {
+                    HStack {
+                        Text("Ended goals").font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.textTertiary).accessibilityHidden(true)
+                    }
+                    .contentShape(Rectangle())
+                }
+            }
+            .buttonStyle(.plain)
             Text("Earlier weeks are in Trends, in the week in review.")
                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
         }

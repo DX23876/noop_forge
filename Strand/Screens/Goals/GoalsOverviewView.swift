@@ -15,6 +15,8 @@ enum GoalsRoute: Hashable {
     case settings
     case setup(PeriodGoal.Period?)
     case badges
+    /// One section with all of its goals: today's, or the long-term ones.
+    case section(GoalsOverviewFilter)
 }
 
 /// The screen behind every "Goals" entry: Today's section head, the Today menu, More, the training hub,
@@ -28,7 +30,6 @@ struct GoalsOverviewScreen: View {
         ScreenScaffold(title: "My goals",
                        onRefresh: { await GoalTrackingStore.shared.refresh(repo: repo) },
                        topBackground: liquidScaffoldSky(),
-                       pinnedHeader: AnyView(GoalsFilterBar()),
                        trailing: {
                            HStack(spacing: 14) {
                                Button { showIntro = true } label: { Image(systemName: "questionmark.circle") }
@@ -39,6 +40,8 @@ struct GoalsOverviewScreen: View {
                                    .keyboardShortcut("n", modifiers: .command)
                                    .help(Text("New goal (⌘N)"))
                                    #endif
+                               NavigationLink(value: GoalsRoute.settings) { Image(systemName: "gearshape") }
+                                   .accessibilityLabel(Text("Goal settings"))
                            }
                            .font(.title3)
                            .foregroundStyle(StrandPalette.controlStyle)
@@ -108,6 +111,10 @@ extension View {
             case .settings: GoalsSettingsView()
             case .setup(let period): PeriodGoalSetupView(initialPeriod: period)
             case .badges: GoalBadgesView()
+            case .section(let section):
+                ScreenScaffold(title: section == .longTerm ? "Long-term goals" : "Daily goals", topBackground: liquidScaffoldSky()) {
+                    GoalsOverviewView(filter: section)
+                }
             }
         }
     }
@@ -125,8 +132,8 @@ struct GoalsOverviewView: View {
     @ObservedObject private var drafts = CoachGoalSetupProposalStore.shared
     @AppStorage(GoalPrefs.crowdHintShownKey) private var crowdHintShown = false
     @AppStorage(HydrationStore.enabledKey) private var hydrationOn = false
-    @AppStorage(GoalPrefs.overviewFilterKey) private var filterRaw = GoalsOverviewFilter.all.rawValue
-    private var filter: GoalsOverviewFilter { GoalsOverviewFilter(rawValue: filterRaw) ?? .all }
+    /// What the page shows: everything, or one section with all of its goals (`GoalsRoute.section`).
+    var filter: GoalsOverviewFilter = .all
 
     private enum Sheet: Identifiable {
         case journey(UUID), edit(UUID), dailyGoal(UUID?), slot(DailyGoalSheet.Slot), draft(UUID)
@@ -157,7 +164,8 @@ struct GoalsOverviewView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            if let motivation = tracking.motivation, !motivation.unseen.isEmpty, !badgeBannerHidden {
+            if let motivation = tracking.motivation, !motivation.unseen.isEmpty, !badgeBannerHidden,
+               filter == .all, NoopVisualStyle.skin != .forge {
                 NewBadgeBanner(badges: motivation.unseen) {
                     GoalPrefs.markBadgesSeen(motivation.unseen.map(\.id))
                     badgeBannerHidden = true
@@ -178,8 +186,7 @@ struct GoalsOverviewView: View {
                 if !crowdHintShown, snapshots(.week).count > GoalPrefs.crowdThreshold { crowdHint }
                 dailyShortcut
                 // The long-term goals are what the weeks serve, so they come first; under "All" as rows,
-                // their picture cards are one chip away.
-                longTermRows(limit: Self.allLimit)
+                        longTermRows(limit: Self.allLimit)
                 periodList(.week, limit: Self.allLimit)
                 periodList(.month, limit: Self.allLimit)
                 if let motivation = tracking.motivation {
@@ -191,22 +198,11 @@ struct GoalsOverviewView: View {
                 todayHero
                 MissedGoalsBlock(inCard: true)
                 dailyList
-            case .week:
-                chainQuestions
-                periodList(.week)
-            case .month:
-                periodList(.month)
             case .longTerm:
                 linkOffers
                 longTermList(limit: nil)
                 if !paused.isEmpty { pausedSection }
             }
-            NavigationLink(value: GoalsRoute.settings) {
-                Label("Goal settings", systemImage: "gearshape")
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.controlStyle)
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 4)
         }
         .task {
             await tracking.refresh(repo: repo)
@@ -234,9 +230,9 @@ struct GoalsOverviewView: View {
 
     // MARK: - Forge board (design round 2026-12-05)
 
-    /// The "All" page as a board: the week's rings as the one lit centrepiece, today's rings, the goals as
-    /// quiet tiles, the long-term goals as photographs. Adding lives in the header's plus; a section only
-    /// offers it while it is empty. Every block keeps its route to the detail it opened before.
+    /// The page as a board: how the week stands, then the week, the month and the long-term goals, the
+    /// medals within reach and the look back. Today's goals are Today's own; here one line leads to them. A section offers adding
+    /// only while it is empty, the header's plus does it otherwise.
     @ViewBuilder
     private var forgeBoard: some View {
         let weekly = attentionFirst(snapshots(.week))
@@ -244,30 +240,40 @@ struct GoalsOverviewView: View {
         let weekLeft = daysLeft(.week, weekly)
         if !weekly.isEmpty {
             GoalsWeekHero(snapshots: weekly, daysLeft: weekLeft)
-                .padding(.bottom, NoopMetrics.space4)
         }
-        weekSuggestion
-        if !tracking.todayActions.isEmpty {
-            VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-                BoardSectionHead<GoalsRoute>(title: String(localized: "Today"))
-                DailyGoalRingStrip(occurrences: tracking.todayActions, onToggleManual: toggleDaily)
-                GoalNotifyOffer(occurrences: tracking.todayActions)
-            }
-        } else {
-            todayHero
-        }
-        MissedGoalsBlock(inCard: true)
         chainQuestions
         linkOffers
         if !crowdHintShown, snapshots(.week).count > GoalPrefs.crowdThreshold { crowdHint }
-        boardSection(.week, weekly, left: weekLeft)
+        boardSection(.week, weekly, left: nil)
+        weekSuggestion
         boardSection(.month, monthly, left: daysLeft(.month, monthly))
         boardLongTerm
-        if let motivation = tracking.motivation {
-            AchievementsCard(motivation: motivation)
+        if tracking.todayActions.isEmpty { todayHero } else { dailyLine }
+        MissedGoalsBlock(inCard: true)
+        if tracking.motivation != nil {
+            #if os(iOS)
+            if PageReady.medals { MedalsWithinReach() }
+            #endif
         }
         reviewSection
         if !paused.isEmpty { pausedSection }
+    }
+
+    private var dailyLine: some View {
+        let done = tracking.todayActions.filter(\.isCompleted).count
+        return NavigationLink(value: GoalsRoute.section(.today)) {
+            NoopCard(padding: 14) {
+                HStack(spacing: 12) {
+                    Text("Daily goals").font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
+                    Spacer(minLength: 8)
+                    Text("\(done) of \(tracking.todayActions.count) done").font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                    Image(systemName: "chevron.right").font(StrandFont.caption)
+                        .foregroundStyle(StrandPalette.textTertiary).accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(.top, NoopMetrics.space3)
     }
 
     private func toggleDaily(_ occurrence: GoalActionOccurrence) {
@@ -282,11 +288,12 @@ struct GoalsOverviewView: View {
             .filter { $0 >= today }.count
     }
 
-    private func boardSection(_ period: PeriodGoal.Period, _ items: [PeriodGoalSnapshot], left: Int) -> some View {
+    private func boardSection(_ period: PeriodGoal.Period, _ items: [PeriodGoalSnapshot], left: Int?) -> some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
             BoardSectionHead(title: period == .week ? String(localized: "This week") : String(localized: "This month"),
+                             // The week's days stand in the line above its section.
                              detail: items.isEmpty ? nil
-                                 : (left == 1 ? String(localized: "ends today") : String(localized: "\(left) days left")),
+                                 : left.map { $0 == 1 ? String(localized: "ends today") : String(localized: "\($0) days left") },
                              route: items.isEmpty ? nil : GoalsRoute.list(period))
             if items.isEmpty {
                 NavigationLink(value: GoalsRoute.setup(period)) {
@@ -307,7 +314,7 @@ struct GoalsOverviewView: View {
         let ordered = longTermOrdered()
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
             BoardSectionHead(title: String(localized: "Long-term"),
-                             route: ordered.count > 2 ? GoalsRoute.longTerm : nil)
+                             route: ordered.count > 3 ? GoalsRoute.section(.longTerm) : nil)
             if ordered.isEmpty {
                 NavigationLink { LongTermGoalSetupView(onDone: refresh) } label: {
                     addRow(String(localized: "Add a long-term goal"))
@@ -315,23 +322,22 @@ struct GoalsOverviewView: View {
                 .buttonStyle(.plain)
                 .padding(.horizontal, NoopMetrics.space1)
             }
-            ForEach(ordered.prefix(2)) { snapshot in
-                Group {
-                    if let content = LongTermGoalContent(snapshot) {
-                        NavigationLink(value: GoalsRoute.longTermDetail(snapshot.id)) {
-                            GoalPhotoCard(photo: GoalPhoto.name(for: snapshot.goal), title: content.title,
-                                          value: content.heroValue, caption: content.heroCaption,
-                                          stateWord: content.style.wordText, stateColor: content.style.tone.color,
-                                          fraction: content.stats.first { $0.fraction != nil }?.fraction)
-                        }
-                    } else {
-                        NoopCard(padding: 12) {
-                            Button { sheet = .journey(snapshot.id) } label: { legacyLongTermRow(snapshot) }
+            if !ordered.isEmpty {
+                NoopCard(padding: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(ordered.prefix(3)) { snapshot in
+                            Group {
+                                if let content = LongTermGoalContent(snapshot) {
+                                    NavigationLink(value: GoalsRoute.longTermDetail(snapshot.id)) { catalogRow(snapshot, content) }
+                                } else {
+                                    Button { sheet = .journey(snapshot.id) } label: { legacyLongTermRow(snapshot) }
+                                }
+                            }
+                            .buttonStyle(.plain)
+                            .contextMenu { longTermMenu(snapshot) }
                         }
                     }
                 }
-                .buttonStyle(.plain)
-                .contextMenu { longTermMenu(snapshot) }
             }
         }
         .padding(.top, NoopMetrics.space3)
@@ -579,7 +585,7 @@ struct GoalsOverviewView: View {
         }
     }
 
-    /// How many goals "All" shows per section (plan Q2, Q31); the rest is one chip away.
+    /// How many goals "All" shows per section (plan Q2, Q31); the rest is one tap away.
     static let allLimit = 2
 
     /// Under "All" the daily goals are summed up by the rings; this line leads to the full list.
@@ -587,16 +593,13 @@ struct GoalsOverviewView: View {
     private var dailyShortcut: some View {
         let count = actions.actions.filter { $0.isActive && !$0.hasEnded(today: today) }.count
         if count > 0 {
-            moreRow(String(localized: "All daily goals (\(count))"), filter: .today)
+            moreRow(String(localized: "All daily goals (\(count))"), route: .section(.today))
         }
     }
 
-    /// "+2 more" under a section shortened by "All": switches the chip to that section.
-    private func moreRow(_ title: String, filter target: GoalsOverviewFilter) -> some View {
-        Button {
-            filterRaw = target.rawValue
-            StrandHaptic.selection.play()
-        } label: {
+    /// "+2 more" under a shortened section: the page with all of them.
+    private func moreRow(_ title: String, route: GoalsRoute) -> some View {
+        NavigationLink(value: route) {
             HStack(spacing: 6) {
                 Text(title).font(StrandFont.footnote.weight(.semibold))
                 Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
@@ -645,7 +648,7 @@ struct GoalsOverviewView: View {
                 .contextMenu { periodMenu(snapshot) }
             }
             if hidden > 0 {
-                moreRow(String(localized: "\(hidden) more"), filter: period == .week ? .week : .month)
+                moreRow(String(localized: "\(hidden) more"), route: .list(period))
             }
             NavigationLink(value: GoalsRoute.setup(period)) {
                 addRow(period == .week ? String(localized: "Add a weekly goal") : String(localized: "Add a monthly goal"))
@@ -701,7 +704,7 @@ struct GoalsOverviewView: View {
                 .contextMenu { longTermMenu(snapshot) }
             }
             if hidden > 0 {
-                moreRow(String(localized: "\(hidden) more"), filter: .longTerm)
+                moreRow(String(localized: "\(hidden) more"), route: .section(.longTerm))
             }
             NavigationLink { LongTermGoalSetupView(onDone: refresh) } label: {
                 addRow(String(localized: "Add a long-term goal"))
@@ -760,7 +763,7 @@ struct GoalsOverviewView: View {
                 .contextMenu { longTermMenu(snapshot) }
             }
             if hidden > 0 {
-                moreRow(String(localized: "\(hidden) more"), filter: .longTerm)
+                moreRow(String(localized: "\(hidden) more"), route: .section(.longTerm))
             }
             NavigationLink { LongTermGoalSetupView(onDone: refresh) } label: {
                 addRow(String(localized: "Add a long-term goal"))
@@ -795,33 +798,21 @@ struct GoalsOverviewView: View {
         let achieved = lastWeek.filter { $0.outcome == .achieved }.count
         return VStack(alignment: .leading, spacing: 8) {
             sectionHeader(String(localized: "Looking back"))
-            NoopCard(padding: 14) {
-                VStack(alignment: .leading, spacing: 10) {
-                    NavigationLink(value: GoalsRoute.review) {
-                        HStack {
-                            Text(lastWeek.isEmpty ? String(localized: "Your weekly review appears after your first full week")
-                                                  : String(localized: "Last week: \(achieved) of \(lastWeek.count) achieved"))
-                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
-                            Spacer()
-                            Image(systemName: "chevron.right").font(StrandFont.caption)
-                                .foregroundStyle(StrandPalette.textTertiary).accessibilityHidden(true)
-                        }
-                        .contentShape(Rectangle())
+            // One line: the page behind it also leads to the ended goals (owner, D3).
+            NavigationLink(value: GoalsRoute.review) {
+                NoopCard(padding: 14) {
+                    HStack {
+                        Text(lastWeek.isEmpty ? String(localized: "Your weekly review appears after your first full week")
+                                              : String(localized: "Last week: \(achieved) of \(lastWeek.count) achieved"))
+                            .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.textTertiary).accessibilityHidden(true)
                     }
-                    .buttonStyle(.plain)
-                    Divider().overlay(StrandPalette.hairline)
-                    NavigationLink(value: GoalsRoute.archive) {
-                        HStack {
-                            Text("Ended goals").font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
-                            Spacer()
-                            Image(systemName: "chevron.right").font(StrandFont.caption)
-                                .foregroundStyle(StrandPalette.textTertiary).accessibilityHidden(true)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                    .contentShape(Rectangle())
                 }
             }
+            .buttonStyle(.plain)
         }
     }
 
@@ -1002,51 +993,6 @@ struct GoalsOverviewView: View {
     }
 }
 
-/// The goals overview's filter chips (plan Q2): everything, or one period at a time.
-enum GoalsOverviewFilter: String, CaseIterable {
-    case all, today, week, month, longTerm
-
-    var label: String {
-        switch self {
-        case .all:      return String(localized: "All")
-        case .today:    return String(localized: "Today")
-        case .week:     return String(localized: "Week")
-        case .month:    return String(localized: "Month")
-        case .longTerm: return String(localized: "Long-term")
-        }
-    }
-}
-
-/// The chips as the overview pins them above its content, on a soft material so the cards scrolling
-/// under them stay legible without a solid slab. At rest there is nothing under them, so on iOS the material comes in
-/// only as the bar leaves its place: it showed as a grey band over a theme's page glow.
-struct GoalsFilterBar: View {
-    @AppStorage(GoalPrefs.overviewFilterKey) private var raw = GoalsOverviewFilter.all.rawValue
-    @State private var restY: CGFloat?
-
-    var body: some View {
-        GoalFilterChips(chips: GoalsOverviewFilter.allCases.map { .init(id: $0.rawValue, label: $0.label) },
-                        selection: $raw)
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                #if os(iOS)
-                GeometryReader { proxy in
-                    let y = proxy.frame(in: .scrollView).minY
-                    band.opacity(restY.map { min(1, max(0, ($0 - y) / 24)) } ?? 0)
-                        .onAppear { if restY == nil { restY = y } }
-                }
-                #else
-                band
-                #endif
-            }
-    }
-
-    /// A material faded out downward instead of a solid page-colour slab: over the sky backdrop the slab showed as a
-    /// black bar behind the chips.
-    private var band: some View {
-        Rectangle().fill(.ultraThinMaterial)
-            .mask(LinearGradient(colors: [.black, .black, .clear], startPoint: .top, endPoint: .bottom))
-            .padding(.horizontal, -NoopMetrics.pageMargin)
-    }
-}
+/// What a goals page shows: everything, or one section with all of its goals. The chips that switched it went on
+/// 2026-12-05 (owner, D1); each section leads to its own page.
+enum GoalsOverviewFilter: Hashable { case all, today, longTerm }

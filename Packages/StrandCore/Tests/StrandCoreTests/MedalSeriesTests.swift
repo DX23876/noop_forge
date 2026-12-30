@@ -22,6 +22,16 @@ final class MedalSeriesTests: XCTestCase {
     }
     private func days(_ from: String, _ n: Int, _ make: (String) -> MedalDay) -> [MedalDay] { (0..<n).map { make(WallClock.shift(from, by: $0)) } }
 
+    func testFoodCountsDaysVarietyAndPlannedMealsOnce() throws {
+        let facts = MedalFacts(food: MedalFood(eaten: [.init(day: "2026-03-01", food: "oats"), .init(day: "2026-03-01", food: "milk"),
+                                                       .init(day: "2026-03-02", food: "oats")],
+                                               fullDays: ["2026-03-02"], planned: [.init(id: "a", day: "2026-03-02")]))
+        XCTAssertEqual(try standing(.foodDays, facts).have, 2)
+        XCTAssertEqual(try standing(.differentFoods, facts).have, 2)
+        XCTAssertEqual(try standing(.fullFoodDays, facts).medals.first?.earnedDay, "2026-03-02")
+        XCTAssertEqual(try standing(.plannedMeals, facts).medals.map(\.mark), [1])
+    }
+
     func testEverySeriesRisesAndItsLookGoesFromTheFirstStageToTheLast() {
         for s in MedalSeries.allCases {
             XCTAssertEqual(s.marks, Array(Set(s.marks)).sorted(), s.rawValue)

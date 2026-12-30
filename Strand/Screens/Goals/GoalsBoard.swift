@@ -42,7 +42,7 @@ struct BoardSectionHead<Destination: Hashable>: View {
     }
 }
 
-/// The week's goals: how many are reached as the page's figure, then one line per goal, all in one tone.
+/// The week in one line: how many of its goals are reached and how long it still runs. The goals themselves follow as tiles.
 struct GoalsWeekHero: View {
     @FollowsSettings private var followed
     let snapshots: [PeriodGoalSnapshot]
@@ -50,9 +50,7 @@ struct GoalsWeekHero: View {
     let daysLeft: Int
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var shown: [PeriodGoalSnapshot] { Array(snapshots.prefix(4)) }
     private var reached: Int { snapshots.filter { $0.state == .achieved }.count }
-    private var tone: Color { ThemeArea.training.accent(or: StrandPalette.forgeEmber) }
 
     var body: some View {
         NoopCard {
@@ -77,39 +75,9 @@ struct GoalsWeekHero: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(String(localized: "\(reached) of \(snapshots.count) reached")))
                 .accessibilityValue(Text(daysLeft == 1 ? String(localized: "ends today") : String(localized: "\(daysLeft) days left")))
-                ForEach(shown) { row($0) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-    }
-
-    private func row(_ s: PeriodGoalSnapshot) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            LargeTextRow(spacing: NoopMetrics.space2, stackedSpacing: 2) {
-                Text(GoalFormat.shortName(s.goal))
-                    .foregroundStyle(StrandPalette.textPrimary).lineLimit(typeSize.isLargeText ? nil : 1)
-                LargeTextSpacer(minLength: NoopMetrics.space2)
-                HStack(spacing: NoopMetrics.space2) {
-                    Text(GoalFormat.progress(s)).monospacedDigit()
-                        .foregroundStyle(StrandPalette.textSecondary).lineLimit(1)
-                    if s.state == .achieved {
-                        Image(systemName: "checkmark").font(StrandFont.footnote.weight(.semibold)).foregroundStyle(tone.legibleText)
-                            .accessibilityHidden(true)
-                    }
-                }
-            }
-            .font(StrandFont.subhead)
-            GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(tone.opacity(0.2))
-                    if s.result.fraction >= 0.01 {
-                        Capsule().fill(tone).frame(width: proxy.size.width * min(1, s.result.fraction))
-                    }
-                }
-            }
-            .frame(height: 4)
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -336,64 +304,5 @@ struct GoalPeriodTileGrid<Destination: Hashable, Menu: View>: View {
                     .contextMenu { menu(s) }
             }
         }
-    }
-}
-
-/// A long-term goal as its photograph: the picture full bleed, darkened toward the bottom, the name and
-/// the figure in white over it, one line of state and a hairline of progress. Nothing else on the image.
-struct GoalPhotoCard: View {
-    let photo: String
-    let title: String
-    let value: String
-    let caption: String?
-    let stateWord: String
-    let stateColor: Color
-    let fraction: Double?
-
-    var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            GoalHeroImage(name: photo)
-            LinearGradient(colors: [.black.opacity(0.0), .black.opacity(0.15), .black.opacity(0.72)],
-                           startPoint: .top, endPoint: .bottom)
-            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                HStack(spacing: NoopMetrics.space2) {
-                    Circle().fill(stateColor).frame(width: 7, height: 7)
-                    Text(stateWord.labelCase)
-                        .font(StrandFont.caption.weight(.semibold))
-                        .foregroundStyle(StrandPalette.onDarkPrimary.opacity(0.85))
-                }
-                Text(title)
-                    .font(StrandFont.headline).foregroundStyle(StrandPalette.onDarkPrimary)
-                    .lineLimit(1)
-                HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
-                    Text(value)
-                        .font(StrandFont.rounded(40, weight: .ultraLight)).monospacedDigit()
-                        .foregroundStyle(StrandPalette.onDarkPrimary)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                    if let caption {
-                        Text(caption)
-                            .font(StrandFont.caption).foregroundStyle(StrandPalette.onDarkPrimary.opacity(0.75))
-                            .lineLimit(1)
-                    }
-                }
-                if let fraction {
-                    GeometryReader { proxy in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(StrandPalette.onDarkPrimary.opacity(0.22))
-                            Capsule().fill(StrandPalette.onDarkPrimary)
-                                .frame(width: proxy.size.width * min(1, max(0.015, fraction)))
-                        }
-                    }
-                    .frame(height: 3)
-                    .padding(.top, NoopMetrics.space2)
-                }
-            }
-            .padding(NoopMetrics.space5)
-        }
-        .frame(height: 236)
-        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: [title, stateWord, value, caption ?? ""].joined(separator: ". ")))
     }
 }

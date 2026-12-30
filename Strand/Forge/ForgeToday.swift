@@ -77,6 +77,9 @@ enum ForgeToday {
         }
     }
 
+    /// Whether the scene of this hour is too dark at its top for a light page's black title: dawn and sunset are.
+    static func lightPageNeedsVeil(_ sceneHour: Int) -> Bool { sceneHour <= 6 || sceneHour >= 18 }
+
     /// A value and a range on one 0 to 100 track (`DriverUsualRange.place`, shared with Android's core).
     static func place(_ value: Double, low: Double, high: Double) -> (position: Double, band: ClosedRange<Double>) {
         DriverUsualRange.place(value, low: low, high: high)

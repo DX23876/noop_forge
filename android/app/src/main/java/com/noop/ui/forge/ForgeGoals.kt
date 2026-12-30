@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noop.R
 import com.noop.core.CoreGoals
+import com.noop.core.StudioText
 import com.noop.core.CoreRead
 import com.noop.ui.UnitPrefs
 import com.noop.ui.UnitSystem
@@ -104,6 +105,10 @@ private sealed interface GoalsPage {
     data object Setup : GoalsPage
     data object Badges : GoalsPage
     data object Guided : GoalsPage
+    /** Today's goals and the measured daily ones (iOS `GoalsRoute.section(.today)`). */
+    data object DailyList : GoalsPage
+    /** How the last week and month went, and the ended goals (iOS `GoalsReviewScreen`). */
+    data object LookBack : GoalsPage
 }
 
 /**
@@ -128,6 +133,8 @@ fun ForgeGoalsPage(onBack: () -> Unit, initialPage: String = "") {
         pageRaw == "ltsetup" -> GoalsPage.LongTermSetup
         pageRaw == "badges" -> GoalsPage.Badges
         pageRaw == "guided" -> GoalsPage.Guided
+        pageRaw == "dailylist" -> GoalsPage.DailyList
+        pageRaw == "lookback" -> GoalsPage.LookBack
         else -> null
     }
     LaunchedEffect(revision) {
@@ -164,10 +171,12 @@ fun ForgeGoalsPage(onBack: () -> Unit, initialPage: String = "") {
                                                   onRemoved = { back(); refresh() },
                                                   onAskCoach = { onBack(); selectTab(ForgeTab.Coach) })
         GoalsPage.LongTermSetup -> LongTermSetupPage(onBack = ::back, onCreated = { back(); refresh() })
+        GoalsPage.DailyList -> DailyGoalsPage(output, onBack = { back(); refresh() }, onDaily = { pageRaw = "daily:$it" }, onChanged = ::refresh)
+        GoalsPage.LookBack -> GoalsLookBackPage(output, ::back)
         GoalsPage.Guided -> GoalOnboardingPage(onClose = { back(); refresh() })
         GoalsPage.Badges -> GoalBadgesPage(output?.motivation, loaded, onBack = { back(); refresh() })
         null -> GoalsOverview(output, loaded, onBack, onOpen = { pageRaw = "detail:$it" },
-                              onDaily = { pageRaw = "daily:$it" }, onLongTerm = { pageRaw = "lt:$it" },
+                              onDailyList = { pageRaw = "dailylist" }, onLookBack = { pageRaw = "lookback" }, onLongTerm = { pageRaw = "lt:$it" },
                               onAddLongTerm = { pageRaw = "ltsetup" }, onBadges = { pageRaw = "badges" },
                               onAdd = { pageRaw = "setup" }, onChanged = ::refresh, onGuided = { pageRaw = "guided" })
     }
@@ -175,7 +184,7 @@ fun ForgeGoalsPage(onBack: () -> Unit, initialPage: String = "") {
 
 @Composable
 private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: () -> Unit, onOpen: (String) -> Unit,
-                          onDaily: (String) -> Unit, onLongTerm: (String) -> Unit, onAddLongTerm: () -> Unit,
+                          onDailyList: () -> Unit, onLookBack: () -> Unit, onLongTerm: (String) -> Unit, onAddLongTerm: () -> Unit,
                           onBadges: () -> Unit, onAdd: () -> Unit, onChanged: () -> Unit, onGuided: () -> Unit = {}) {
     val scope = rememberCoroutineScope()
     // The guided setup's entry (`guidedSetupButton`), worded by the shared wizard.
@@ -200,22 +209,97 @@ private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: ()
         val paused = output.period.filter { it.status == "paused" }
         val longTerm = output.longTerm.filter { it.status == "active" || it.status == "paused" }
         val motivation = output.motivation
-        var bannerHidden by remember { mutableStateOf(false) }
-        if (motivation != null && motivation.unseen.isNotEmpty() && !bannerHidden) {
-            NewBadgeBanner(motivation.unseen, onOpen = onBadges, onSeen = {
-                bannerHidden = true
-                scope.launch {
-                    withContext(Dispatchers.IO) { CoreGoals.changeMotivation(seen = motivation.unseenIds) }
-                    onChanged()
-                }
-            })
-        }
 
         // iOS `GoalsWeekHero`: the week's goals as nested rings, the reached count in the middle.
         val weekGoals = active.filter { it.period == "week" }
         if (weekGoals.isNotEmpty()) GoalsWeekHero(weekGoals)
-        if (pageReady("weekSuggestion")) WeekSuggestionCard()
+        for (period in listOf("week", "month")) {
+            val goals = active.filter { it.period == period }
+            val left = goals.firstOrNull()?.daysLeft
+            GoalSectionHeader(stringResource(if (period == "week") R.string.forge_goals_weekly else R.string.forge_goals_monthly) +
+                (left?.takeIf { period == "month" }?.let { " · " + if (it <= 1) stringResource(R.string.forge_goals_ends_today)
+                                     else stringResource(R.string.forge_goals_days_left, it) } ?: ""))
+            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+                goals.forEachIndexed { i, goal ->
+                    PeriodRow(goal) { onOpen(goal.id) }
+                    if (i < goals.lastIndex) RowDivider()
+                }
+                if (goals.isNotEmpty()) RowDivider()
+                AddRow(stringResource(if (period == "week") R.string.forge_goals_add_weekly else R.string.forge_goals_add_monthly),
+                       onAdd)
+            }
+            if (period == "week" && pageReady("weekSuggestion")) WeekSuggestionCard()
+        }
 
+        GoalSectionHeader(stringResource(R.string.forge_goals_long_term))
+        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+            longTerm.forEach { goal ->
+                Box(Modifier.fillMaxWidth().clickable(role = Role.Button) { onLongTerm(goal.id) }) { LongTermRow(goal) }
+                RowDivider()
+            }
+            AddRow(stringResource(R.string.forge_lt_add), onAddLongTerm)
+        }
+        guided["entry"]?.let { entry ->
+            ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onGuided), radius = ForgeMetrics.groupedRadius) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(20.dp))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text(entry, style = Forge.type.subhead, color = Forge.colors.text)
+                        Text(guided["entryNote"].orEmpty(), style = Forge.type.footnote, color = Forge.colors.textTertiary)
+                    }
+                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textTertiary, modifier = Modifier.size(18.dp))
+                }
+            }
+        }
+
+        // Today's goals are Today's own; here one line leads to them (owner, D2).
+        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+            ForgeLinkRow(StudioText.t("Daily goals"),
+                         if (output.today.isEmpty()) null else StudioText.t("%lld of %lld done", output.today.count { it.isCompleted }, output.today.size),
+                         onClick = onDailyList)
+        }
+        // "Still open from the last days" under today's goals, in a card of its own (iOS `MissedGoalsBlock(inCard:)`).
+        if (output.missed.isNotEmpty()) {
+            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+                ForgeMissedGoalsBlock(output.missed, onAnswered = onChanged)
+            }
+        }
+
+        if (motivation != null && pageReady("medals")) MedalsWithinReach(onBadges)
+        // One line: the page behind it also holds the ended goals.
+        GoalSectionHeader(StudioText.t("Looking back"))
+        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+            val last = weekGoals.mapNotNull { it.history.lastOrNull() }
+            ForgeLinkRow(if (last.isEmpty()) StudioText.t("Your weekly review appears after your first full week")
+                         else StudioText.t("Last week: %lld of %lld achieved", last.count { it.outcome == "achieved" }, last.size), null, onClick = onLookBack)
+        }
+        if (paused.isNotEmpty()) {
+            GoalSectionHeader(stringResource(R.string.forge_goals_paused))
+            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+                paused.forEachIndexed { i, goal ->
+                    PeriodRow(goal) { onOpen(goal.id) }
+                    if (i < paused.lastIndex) RowDivider()
+                }
+            }
+        }
+        AchievementsCard(motivation, output.motivationEnabled, onOpen = onBadges, onSwitch = { on ->
+            scope.launch {
+                withContext(Dispatchers.IO) { CoreGoals.changeMotivation(enabled = on) }
+                onChanged()
+            }
+        })
+        GoalNotificationsCard()
+    }
+}
+
+/** Today's goals and the measured daily ones, on a page of their own (iOS `GoalsRoute.section(.today)`). */
+@Composable
+private fun DailyGoalsPage(output: CoreGoals.Output?, onBack: () -> Unit, onDaily: (String) -> Unit, onChanged: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    SettingsColumn {
+        PageTitle(StudioText.t("Daily goals"), onBack)
+        if (output == null) return@SettingsColumn
+        val motivation = output.motivation
         GoalNotifyOffer(output.today)
         if (output.today.isNotEmpty()) {
             GoalSectionHeader(stringResource(R.string.forge_goals_today))
@@ -231,13 +315,6 @@ private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: ()
                 }
             }
         }
-        // "Still open from the last days" under today's goals, in a card of its own (iOS `MissedGoalsBlock(inCard:)`).
-        if (output.missed.isNotEmpty()) {
-            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-                ForgeMissedGoalsBlock(output.missed, onAnswered = onChanged)
-            }
-        }
-
         // The measured daily goals, one slot each, as the iOS "Daily" list offers them (`DailyGoalSheet`).
         GoalSectionHeader(stringResource(R.string.forge_goals_daily))
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
@@ -258,60 +335,36 @@ private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: ()
                 if (i < output.daily.lastIndex) RowDivider()
             }
         }
+    }
+}
 
-        GoalSectionHeader(stringResource(R.string.forge_goals_long_term))
-        // iOS `GoalPhotoCard`: each long-term goal as its photograph with the state and a hairline of progress.
-        longTerm.forEach { goal -> LongTermPhotoCard(goal) { onLongTerm(goal.id) } }
-        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-            AddRow(stringResource(R.string.forge_lt_add), onAddLongTerm)
-        }
-        guided["entry"]?.let { entry ->
-            ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onGuided), radius = ForgeMetrics.groupedRadius) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(20.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        Text(entry, style = Forge.type.subhead, color = Forge.colors.text)
-                        Text(guided["entryNote"].orEmpty(), style = Forge.type.footnote, color = Forge.colors.textTertiary)
-                    }
-                    Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textTertiary, modifier = Modifier.size(18.dp))
-                }
-            }
-        }
-
+/** How the last finished week and month went, goal by goal, with the ended goals below (iOS `GoalsReviewScreen`). */
+@Composable
+private fun GoalsLookBackPage(output: CoreGoals.Output?, onBack: () -> Unit) {
+    SettingsColumn {
+        PageTitle(StudioText.t("Looking back"), onBack)
+        if (output == null) return@SettingsColumn
         for (period in listOf("week", "month")) {
-            val goals = active.filter { it.period == period }
-            val left = goals.firstOrNull()?.daysLeft
-            GoalSectionHeader(stringResource(if (period == "week") R.string.forge_goals_weekly else R.string.forge_goals_monthly) +
-                (left?.let { " · " + if (it <= 1) stringResource(R.string.forge_goals_ends_today)
-                                     else stringResource(R.string.forge_goals_days_left, it) } ?: ""))
+            val lines = output.period.filter { it.period == period }.mapNotNull { g -> g.history.lastOrNull()?.let { g to it } }
+            if (lines.isEmpty()) continue
+            GoalSectionHeader(stringResource(if (period == "week") R.string.forge_goals_weekly else R.string.forge_goals_monthly))
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-                goals.forEachIndexed { i, goal ->
-                    PeriodRow(goal) { onOpen(goal.id) }
-                    if (i < goals.lastIndex) RowDivider()
-                }
-                if (goals.isNotEmpty()) RowDivider()
-                AddRow(stringResource(if (period == "week") R.string.forge_goals_add_weekly else R.string.forge_goals_add_monthly),
-                       onAdd)
-            }
-        }
-
-        if (paused.isNotEmpty()) {
-            GoalSectionHeader(stringResource(R.string.forge_goals_paused))
-            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-                paused.forEachIndexed { i, goal ->
-                    PeriodRow(goal) { onOpen(goal.id) }
-                    if (i < paused.lastIndex) RowDivider()
+                Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                    Text(StudioText.t("%lld of %lld achieved", lines.count { it.second.outcome == "achieved" }, lines.size),
+                         style = Forge.type.headline, color = Forge.colors.text)
+                    lines.forEach { (goal, entry) ->
+                        Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                            LargeTextPair(leading = { Text(shortName(goal), style = Forge.type.subhead, color = Forge.colors.text) },
+                                          trailing = { Text(outcomeWord(entry.outcome), style = Forge.type.footnote, color = Forge.colors.textSecondary) })
+                            ProgressBar(if (entry.target > 0) (entry.value / entry.target).coerceIn(0.0, 1.0) else 0.0, metricColor(goal.metric), null)
+                            Text(StudioText.t("%@ of %@", amount(entry.value, goal.metric), amount(entry.target, goal.metric)),
+                                 style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                        }
+                    }
                 }
             }
         }
         if (output.past.isNotEmpty()) PastGoalsCard(output.past)
-        AchievementsCard(motivation, output.motivationEnabled, onOpen = onBadges, onSwitch = { on ->
-            scope.launch {
-                withContext(Dispatchers.IO) { CoreGoals.changeMotivation(enabled = on) }
-                onChanged()
-            }
-        })
-        GoalNotificationsCard()
     }
 }
 
@@ -1397,10 +1450,9 @@ internal fun HabitPicker(items: List<com.noop.core.CoreJournal.Entry>?, key: Str
               onSelect = onWantsYes)
 }
 
-/** The week's goals: how many are reached as the page's figure, then one line per goal in one tone (iOS `GoalsWeekHero`). */
+/** The week's goals: how many are reached and how long the week still runs (iOS `GoalsWeekHero`). */
 @Composable
 private fun GoalsWeekHero(goals: List<CoreGoals.Period>) {
-    val shown = goals.take(4)
     val reached = goals.count { it.state == "achieved" }
     val colors = Forge.colors
     val left = goals.firstOrNull()?.daysLeft ?: 0
@@ -1420,67 +1472,6 @@ private fun GoalsWeekHero(goals: List<CoreGoals.Period>) {
                          style = Forge.type.footnote, color = colors.textSecondary)
                 }
             })
-            shown.forEach { g ->
-                Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    LargeTextPair(stackedGap = 2.dp, leading = {
-                        Text(shortName(g), style = Forge.type.subhead, color = colors.text, maxLines = if (large) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis)
-                    }, trailing = { Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(progressText(g), style = Forge.type.subhead, color = colors.textSecondary, maxLines = 1)
-                        if (g.state == "achieved") {
-                            Spacer(Modifier.width(4.dp))
-                            Icon(Icons.Rounded.Check, contentDescription = null, tint = colors.accent.legibleOnWash(0.2f), modifier = Modifier.size(16.dp))
-                        }
-                    } })
-                    Box(Modifier.fillMaxWidth().height(4.dp).background(colors.accent.copy(alpha = 0.2f), CircleShape)) {
-                        val share = g.fraction.coerceIn(0.0, 1.0).toFloat()
-                        if (share >= 0.01f) Box(Modifier.fillMaxWidth(share).fillMaxHeight().background(colors.accent, CircleShape))
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** The fixed photograph behind a long-term goal, by its kind (iOS `GoalPhoto.name(for:)`, the sport-less part). */
-private fun goalPhotoRes(kind: String): Int = when (kind) {
-    "run", "endurance" -> R.drawable.goal_photo_run
-    "consistency", "strength", "hardSets" -> R.drawable.goal_photo_strength
-    "sleep", "recovery", "stress" -> R.drawable.goal_photo_sleep
-    "weight", "body" -> R.drawable.goal_photo_body
-    "fitness" -> R.drawable.goal_photo_fitness
-    "activity" -> R.drawable.goal_photo_daily
-    "habit" -> R.drawable.goal_photo_habits
-    else -> R.drawable.goal_photo_other
-}
-
-/** A long-term goal as its photograph: darkened toward the bottom, the state, the name and a hairline of progress in white. */
-@Composable
-private fun LongTermPhotoCard(goal: CoreGoals.LongTerm, onClick: () -> Unit) {
-    val state = goal.statusText ?: healthWord(goal.health)
-    val tint = if (goal.statusText != null) toneColor(goal.statusTone) else healthColor(goal.health)
-    Box(Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(ForgeMetrics.xxlRadius)).clickable(role = Role.Button, onClick = onClick)) {
-        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(goalPhotoRes(goal.kind)), contentDescription = null,
-            contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.matchParentSize())
-        Box(Modifier.matchParentSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
-            listOf(Color.Transparent, Color.Black.copy(alpha = 0.15f), Color.Black.copy(alpha = 0.72f)))))  // theme-ok: scrim over picture
-        Column(Modifier.align(Alignment.BottomStart).padding(ForgeMetrics.space5), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(7.dp).background(tint, CircleShape))
-                Spacer(Modifier.width(ForgeMetrics.space2))
-                Text(state, style = Forge.type.caption, color = ForgePhoto.ink.copy(alpha = 0.85f))
-            }
-            Text(goal.title, style = Forge.type.headline, color = ForgePhoto.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            goal.targetDate?.let { day ->
-                Text(stringResource(R.string.forge_goals_by_date, longDate(day)), style = Forge.type.caption,
-                     color = ForgePhoto.ink.copy(alpha = 0.75f))
-            }
-            goal.progress?.let { p ->
-                Box(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space2).height(3.dp)
-                        .background(ForgePhoto.ink.copy(alpha = 0.22f), RoundedCornerShape(percent = 50))) {
-                    Box(Modifier.fillMaxWidth(p.coerceIn(0.015, 1.0).toFloat()).fillMaxHeight()
-                            .background(ForgePhoto.ink, RoundedCornerShape(percent = 50)))
-                }
-            }
         }
     }
 }

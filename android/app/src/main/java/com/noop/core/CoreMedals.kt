@@ -34,16 +34,18 @@ object CoreMedals {
     data class Series(val id: String, val area: String, val title: String, val line: String, val have: String, val next: String?, val share: Double,
                       val steps: List<Step>, val ahead: Step?)
     data class Area(val id: String, val title: String, val series: List<Series>)
-    data class Collection(val areas: List<Area>, val newIds: List<String>)
+    /** [near]: the next medals within reach, at most three. */
+    data class Collection(val areas: List<Area>, val near: List<Series>, val newIds: List<String>)
 
     fun collection(answer: CoreAnswer): Collection? = answer.json?.takeIf { it.has("areas") }?.let { c ->
         Collection(c.optJSONArray("areas").jsonObjects().map { a ->
-            Area(a.optString("id"), a.optString("title"), a.optJSONArray("series").jsonObjects().map { s ->
-                Series(s.optString("id"), s.optString("area"), s.optString("title"), s.optString("line"), s.optString("have"), s.str("next"),
-                       s.dbl("share") ?: 0.0, s.optJSONArray("steps").jsonObjects().map(::step), s.optJSONObject("ahead")?.let(::step))
-            })
-        }, c.optJSONArray("newIds").jsonStrings())
+            Area(a.optString("id"), a.optString("title"), a.optJSONArray("series").jsonObjects().map(::seriesOf))
+        }, c.optJSONArray("near").jsonObjects().map(::seriesOf), c.optJSONArray("newIds").jsonStrings())
     }
+
+    private fun seriesOf(s: JSONObject) =
+        Series(s.optString("id"), s.optString("area"), s.optString("title"), s.optString("line"), s.optString("have"), s.str("next"),
+               s.dbl("share") ?: 0.0, s.optJSONArray("steps").jsonObjects().map(::step), s.optJSONObject("ahead")?.let(::step))
 
     private fun step(o: JSONObject) =
         Step(o.optString("id"), o.optString("figure"), o.str("unit"), o.optInt("stage", 1).coerceIn(1, 5), o.optString("day"), o.optBoolean("isNew"))

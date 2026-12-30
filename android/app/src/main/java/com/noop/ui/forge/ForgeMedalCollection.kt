@@ -70,6 +70,7 @@ private val FRAMES = mapOf(
     "everyday" to intArrayOf(R.drawable.medal_everyday_1, R.drawable.medal_everyday_2, R.drawable.medal_everyday_3, R.drawable.medal_everyday_4, R.drawable.medal_everyday_5, R.drawable.medal_everyday_1_back, R.drawable.medal_everyday_2_back, R.drawable.medal_everyday_3_back, R.drawable.medal_everyday_4_back, R.drawable.medal_everyday_5_back),
     "sleep" to intArrayOf(R.drawable.medal_sleep_1, R.drawable.medal_sleep_2, R.drawable.medal_sleep_3, R.drawable.medal_sleep_4, R.drawable.medal_sleep_5, R.drawable.medal_sleep_1_back, R.drawable.medal_sleep_2_back, R.drawable.medal_sleep_3_back, R.drawable.medal_sleep_4_back, R.drawable.medal_sleep_5_back),
     "recovery" to intArrayOf(R.drawable.medal_recovery_1, R.drawable.medal_recovery_2, R.drawable.medal_recovery_3, R.drawable.medal_recovery_4, R.drawable.medal_recovery_5, R.drawable.medal_recovery_1_back, R.drawable.medal_recovery_2_back, R.drawable.medal_recovery_3_back, R.drawable.medal_recovery_4_back, R.drawable.medal_recovery_5_back),
+    "nutrition" to intArrayOf(R.drawable.medal_nutrition_1, R.drawable.medal_nutrition_2, R.drawable.medal_nutrition_3, R.drawable.medal_nutrition_4, R.drawable.medal_nutrition_5, R.drawable.medal_nutrition_1_back, R.drawable.medal_nutrition_2_back, R.drawable.medal_nutrition_3_back, R.drawable.medal_nutrition_4_back, R.drawable.medal_nutrition_5_back),
     "goals" to intArrayOf(R.drawable.medal_goals_1, R.drawable.medal_goals_2, R.drawable.medal_goals_3, R.drawable.medal_goals_4, R.drawable.medal_goals_5, R.drawable.medal_goals_1_back, R.drawable.medal_goals_2_back, R.drawable.medal_goals_3_back, R.drawable.medal_goals_4_back, R.drawable.medal_goals_5_back),
     "special" to intArrayOf(R.drawable.medal_special_1, R.drawable.medal_special_2, R.drawable.medal_special_3, R.drawable.medal_special_4, R.drawable.medal_special_5, R.drawable.medal_special_1_back, R.drawable.medal_special_2_back, R.drawable.medal_special_3_back, R.drawable.medal_special_4_back, R.drawable.medal_special_5_back),
 )
@@ -117,6 +118,35 @@ internal fun MedalCollection() {
         }
     }
     open?.let { MedalSheet(it) { open = null } }
+}
+
+/** The next three medals on My goals (iOS `MedalsWithinReach`): how far each is, and the way to all of them. */
+@Composable
+internal fun MedalsWithinReach(onOpen: () -> Unit) {
+    val context = LocalContext.current
+    var medals by remember { mutableStateOf<CoreMedals.Collection?>(null) }
+    LaunchedEffect(rememberDataKey("workouts", "strength")) { CoreMedals.collection(CoreMedals.series(context))?.let { medals = it } }
+    val shown = medals ?: return
+    GoalSectionHeader(StudioText.t("Next medals"))
+    ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
+        if (shown.near.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            shown.near.forEach { s ->
+                Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally,
+                       verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    s.ahead?.let { MedalFace(s, it, earned = true, Modifier.widthIn(max = 88.dp)) }
+                    Text(s.title, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, textAlign = TextAlign.Center)
+                    Box(Modifier.widthIn(max = 80.dp)) { ForgeShareBar(s.share, Forge.colors.trainingAccent, 4.dp) }
+                    Text(s.have, style = Forge.type.footnote, color = Forge.colors.textSecondary, textAlign = TextAlign.Center)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(StudioText.t("All medals"), Modifier.weight(1f), style = Forge.type.subhead, color = Forge.colors.text)
+            if (shown.newIds.isNotEmpty()) Text(StudioText.t("%lld new", shown.newIds.size), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
+                                                color = Forge.colors.trainingAccent.legibleText())
+            Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textTertiary, modifier = Modifier.size(18.dp))
+        }
+    }
 }
 
 @Composable
@@ -265,6 +295,10 @@ private fun medalSymbol(id: String): ImageVector = when (id) {
     "chargedDays" -> Icons.Rounded.Bolt
     "restTaken" -> Icons.Rounded.Spa
     "comebacks" -> Icons.Rounded.Replay
+    "foodDays" -> Icons.Rounded.Restaurant
+    "fullFoodDays" -> Icons.Rounded.CheckCircle
+    "differentFoods" -> Icons.Rounded.Egg
+    "plannedMeals" -> Icons.Rounded.Checklist
     "goals" -> Icons.Rounded.Flag
     "balancedWeeks" -> Icons.Rounded.Balance
     "allRoundWeeks" -> Icons.Rounded.Hub

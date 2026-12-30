@@ -78,6 +78,61 @@ struct MedalCollectionView: View {
     }
 }
 
+/// The next three medals on My goals: how far each is, and the way to all of them. Nothing at all before the first training.
+///
+/// Analysis migration required: no.
+struct MedalsWithinReach: View {
+    @WatchedRepository(.data(.workouts), .data(.strength)) private var repo: Repository
+    @State private var medals: MedalCollection?
+
+    var body: some View {
+        // Always there, however small: an empty view would never start the reading.
+        VStack(alignment: .leading, spacing: 8) {
+            if let medals {
+                Text("Next medals").themedSectionLabel(otherwise: ForgeFont.section, color: ForgeColor.text).legibleOnPhoto()
+                    .accessibilityAddTraits(.isHeader)
+                NavigationLink(value: GoalsRoute.badges) {
+                    VStack(spacing: 14) {
+                        if !medals.near.isEmpty {
+                            HStack(alignment: .top, spacing: 8) { ForEach(medals.near) { near($0) } }
+                        }
+                        HStack(spacing: 8) {
+                            Text("All medals").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
+                            Spacer(minLength: 0)
+                            if !medals.newIds.isEmpty {
+                                Text("\(medals.newIds.count) new").font(ForgeFont.captionStrong).foregroundStyle(ForgeColor.trainingAccent.legibleText)
+                            }
+                            Image(systemName: "chevron.right").font(ForgeFont.captionStrong).foregroundStyle(ForgeColor.tertiary)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .forgeCard()
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.top, medals == nil ? 0 : 12)
+        .task(id: repo.reloadKey(.workouts, .strength)) {
+            guard let read = try? await YearSportReader.collection(repo), !Task.isCancelled else { return }
+            medals = read
+        }
+    }
+
+    private func near(_ s: MedalCollection.Series) -> some View {
+        VStack(spacing: 6) {
+            if let ahead = s.ahead { MedalFace(series: s, step: ahead).frame(maxWidth: 88) }
+            Text(verbatim: s.title).font(ForgeFont.captionStrong).foregroundStyle(ForgeColor.text)
+            ProgressView(value: min(max(s.share, 0), 1)).tint(ForgeColor.trainingAccent).frame(maxWidth: 80).accessibilityHidden(true)
+            Text(verbatim: s.have).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// The front of a medal: the rendered frame, with symbol, number and unit written on it.
 struct MedalFace: View {
     let series: MedalCollection.Series
@@ -126,6 +181,10 @@ struct MedalFace: View {
         case "chargedDays": return "bolt.heart.fill"
         case "restTaken": return "leaf.fill"
         case "comebacks": return "arrow.uturn.up"
+        case "foodDays": return "fork.knife"
+        case "fullFoodDays": return "checkmark.circle.fill"
+        case "differentFoods": return "carrot.fill"
+        case "plannedMeals": return "list.clipboard.fill"
         case "goals": return "flag.fill"
         case "balancedWeeks": return "circle.lefthalf.filled"
         case "allRoundWeeks": return "circle.hexagongrid.fill"

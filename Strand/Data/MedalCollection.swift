@@ -41,12 +41,16 @@ struct MedalCollection: Equatable, Encodable {
     let areas: [Area]
     /// Medals in all, every step counted.
     let count: Int
+    /// The next medals within reach: the furthest along first, at most three, and only where something counts already.
+    let near: [Series]
     /// Not seen yet: marked as seen once they were shown.
     let newIds: [String]
 
     init(_ standings: [MedalSeries.Standing]) {
         let all = standings.map(Self.series)
         areas = MedalSeries.Area.allCases.map { a in Area(id: a.rawValue, title: MedalSeriesText.area(a).words, series: all.filter { $0.area == a.rawValue }) }
+        near = Array(zip(standings, all).filter { $0.0.have > 0 && $0.1.ahead != nil }.map(\.1)
+            .enumerated().sorted { ($0.element.share, -$0.offset) > ($1.element.share, -$1.offset) }.map(\.element).prefix(3))
         count = standings.reduce(0) { $0 + $1.medals.count }
         newIds = standings.flatMap(\.medals).filter(\.isNew).map(\.id)
     }

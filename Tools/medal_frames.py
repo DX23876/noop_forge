@@ -5,7 +5,7 @@ import json, pathlib, subprocess, sys, tempfile
 
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-AREAS = ("strength", "endurance", "everyday", "sleep", "recovery", "goals", "special")
+AREAS = ("strength", "endurance", "everyday", "sleep", "recovery", "nutrition", "goals", "special")
 # The middle of the picture that every frame fits into, as shares of its side.
 CROP = (.18, .82)
 SIZE = 640

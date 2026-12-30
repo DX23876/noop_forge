@@ -37,10 +37,12 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     case nights, fullNights, fullWeeks
     // Recovery
     case chargedDays, restTaken, comebacks
+    // Nutrition: what was written down and how varied it was, never how little was eaten
+    case foodDays, fullFoodDays, differentFoods, plannedMeals
     // Goals and what stands on its own
     case goals, balancedWeeks, allRoundWeeks, newYear
 
-    public enum Area: String, Codable, CaseIterable, Sendable { case strength, endurance, everyday, sleep, recovery, goals, special }
+    public enum Area: String, Codable, CaseIterable, Sendable { case strength, endurance, everyday, sleep, recovery, nutrition, goals, special }
     /// What the number of a medal is in. A screen writes it in the wearer's own units.
     public enum Unit: String, Codable, Sendable { case count, kilograms, kilometres, metres, hours }
 
@@ -52,6 +54,7 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .activeDays, .steps, .stepDays, .walkDistance, .sports, .mobility: return .everyday
         case .nights, .fullNights, .fullWeeks: return .sleep
         case .chargedDays, .restTaken, .comebacks: return .recovery
+        case .foodDays, .fullFoodDays, .differentFoods, .plannedMeals: return .nutrition
         case .goals: return .goals
         case .balancedWeeks, .allRoundWeeks, .newYear: return .special
         }
@@ -98,6 +101,10 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .chargedDays: return [7, 30, 100, 250, 500, 1_000]
         case .restTaken: return [1, 5, 10, 25, 50, 100]
         case .comebacks: return [1, 3, 5]
+        case .foodDays: return [7, 30, 100, 250, 500, 1_000]
+        case .fullFoodDays: return [1, 7, 30, 100, 250, 500]
+        case .differentFoods: return [10, 25, 50, 100, 250, 500]
+        case .plannedMeals: return [1, 10, 25, 50, 100, 250, 500]
         case .goals: return [1, 3, 5, 10, 25, 50]
         case .balancedWeeks: return [1, 4, 10, 25, 52, 104]
         case .allRoundWeeks: return [1, 4, 10, 25, 52]
@@ -129,15 +136,46 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     struct Point: Equatable { let id: String; let day: String; var amount = 1.0 }
 }
 
+/// What the series read of the food diary and the meal plan.
+public struct MedalFood: Equatable, Sendable {
+    /// One food on one day, known by its catalogue id or its name.
+    public struct Eaten: Equatable, Sendable {
+        public let day: String
+        public let food: String
+        public init(day: String, food: String) { self.day = day; self.food = food }
+    }
+    /// A planned meal that was eaten.
+    public struct Planned: Equatable, Sendable {
+        public let id: String
+        public let day: String
+        public init(id: String, day: String) { self.id = id; self.day = day }
+    }
+
+    public var eaten: [Eaten]
+    /// The days the wearer marked as completely logged.
+    public var fullDays: Set<String>
+    public var planned: [Planned]
+
+    public init(eaten: [Eaten] = [], fullDays: Set<String> = [], planned: [Planned] = []) {
+        self.eaten = eaten; self.fullDays = fullDays; self.planned = planned
+    }
+
+    public init(entries: [FoodLogEntry], fullDays: Set<String>, plan: [MealPlanRow]) {
+        self.init(eaten: entries.map { Eaten(day: $0.day, food: $0.foodId ?? $0.name.lowercased()) }, fullDays: fullDays,
+                  planned: plan.filter { !$0.entryIds.isEmpty }.map { Planned(id: $0.id, day: $0.day) })
+    }
+}
+
 /// Everything the series are worked out from.
 public struct MedalFacts: Equatable, Sendable {
     public var training: TrainingFacts
     public var days: [MedalDay]
     /// Metres climbed, by the id of the session.
     public var climbM: [String: Double]
+    public var food: MedalFood
 
-    public init(training: TrainingFacts = TrainingFacts(), days: [MedalDay] = [], climbM: [String: Double] = [:]) {
-        self.training = training; self.days = days; self.climbM = climbM
+    public init(training: TrainingFacts = TrainingFacts(), days: [MedalDay] = [], climbM: [String: Double] = [:], food: MedalFood = MedalFood()) {
+        self.training = training; self.days = days; self.climbM = climbM; self.food = food
     }
 }
 
@@ -199,6 +237,11 @@ extension MedalSeries {
             WallClock.shift(before, by: awayDays) < day ? Point(id: day, day: day) : nil
         }
         out[.goals] = facts.training.goals.sorted { ($0.day, $0.id) < ($1.day, $1.id) }.map { Point(id: $0.id, day: $0.day) }
+        let eaten = facts.food.eaten.sorted { ($0.day, $0.food) < ($1.day, $1.food) }
+        out[.foodDays] = firsts(eaten, \.day, \.day)
+        out[.fullFoodDays] = facts.food.fullDays.sorted().map { Point(id: $0, day: $0) }
+        out[.differentFoods] = firsts(eaten, \.food, \.day)
+        out[.plannedMeals] = facts.food.planned.sorted { ($0.day, $0.id) < ($1.day, $1.id) }.map { Point(id: $0.id, day: $0.day) }
         out[.newYear] = training.filter { $0.hasSuffix("-01-01") }.map { Point(id: $0, day: $0) }
 
         // Weeks, always Monday to Sunday, as the weeks of training.
@@ -320,8 +363,11 @@ extension MedalSeries {
         // The read of the days does not throw; an empty answer beside stored days is a failed one.
         if rows.isEmpty, known.values.contains(where: { $0.contains { $0 >= first && $0 <= today } }) { throw ReadError.daysMissing }
         let charge = await SimilarDaysRead.resolvedCharge(reader: reader, from: first, to: today, rows: rows)
+        let food = MedalFood(entries: try await store.foodLogEntries(from: first, to: today),
+                             fullDays: try await store.foodCompleteDays(from: first, to: today),
+                             plan: try await store.mealPlan(from: first, to: today))
         return MedalFacts(training: training,
                           days: rows.map { MedalDay(day: $0.day, sleepMin: $0.totalSleepMin, charge: charge[$0.day], steps: $0.steps) },
-                          climbM: Dictionary(climbs, uniquingKeysWith: { a, _ in a }))
+                          climbM: Dictionary(climbs, uniquingKeysWith: { a, _ in a }), food: food)
     }
 }

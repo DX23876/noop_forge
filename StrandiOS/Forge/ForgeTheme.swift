@@ -527,7 +527,16 @@ private struct ForgeTodayMotif: View {
         let height = behindCards ? Self.height : Self.heroHeight
         let fades = !behindCards
         if colorScheme == .light {
-            SceneScreenBackground(hour: ForgeToday.lightPageSceneHour(hour), height: height + raise, fades: fades)
+            let shown = ForgeToday.lightPageSceneHour(hour)
+            SceneScreenBackground(hour: shown, height: height + raise, fades: fades)
+                .overlay(alignment: .top) {
+                    // Dawn and sunset are dark up there, and a light page writes its title and day in black.
+                    if ForgeToday.lightPageNeedsVeil(shown) {
+                        LinearGradient(colors: [ForgeColor.canvas.opacity(0.55), ForgeColor.canvas.opacity(0.45), .clear],
+                                       startPoint: .top, endPoint: .bottom)
+                            .frame(height: 130 + raise)
+                    }
+                }
                 .offset(y: -raise)
         } else if hour >= 21 || hour <= 4 {
             // The night is raised past the title already, further than any status bar is tall.

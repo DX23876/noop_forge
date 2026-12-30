@@ -190,6 +190,7 @@ HANDS_ON = {
     "StudioActiveCard": "read in a task or a button, or handed to a child view that follows it itself",
     "ForgeYearInSportPage": "read in a task that runs again with new workouts and sets",
     "MedalCollectionView": "read in a task that runs again with new workouts and sets",
+    "MedalsWithinReach": "read in a task that runs again with new workouts and sets",
     "MedalShelvesView": "read in a task that runs again with new workouts and sets",
     "WeekSuggestionCard": "read in a task that runs again with new workouts and sets",
     "YearInSportRow": "read in a task that runs again with new workouts and sets",
