@@ -76,6 +76,10 @@ if [ -f "$ROOT/Tools/gen_android_strings.py" ]; then python3 "$ROOT/Tools/gen_an
 #     link still compiles and still shows in a photo round. Returns at once when no screen is staged; seconds otherwise.
 if [ -f "$ROOT/Tools/page_doors.py" ]; then python3 "$ROOT/Tools/page_doors.py" --staged; fi
 
+# 4e. The blocks of a page are named once in the core and drawn by both phones, none left to a default
+#     (Tools/gen_page_blocks.py). Instant.
+if [ -f "$ROOT/Tools/gen_page_blocks.py" ]; then python3 "$ROOT/Tools/gen_page_blocks.py" --check; fi
+
 # 5. Theme tokens: a staged Forge screen may not add hardcoded colours, fonts or radii beyond its allowance
 #    (Tools/check_theme_tokens.py; it returns at once when no scanned path is staged). Skipped without python3.
 if command -v python3 >/dev/null 2>&1 && [ -f "$ROOT/Tools/check_theme_tokens.py" ]; then python3 "$ROOT/Tools/check_theme_tokens.py" --staged; fi

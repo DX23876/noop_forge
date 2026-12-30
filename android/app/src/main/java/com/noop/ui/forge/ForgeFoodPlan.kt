@@ -841,116 +841,153 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
     BackHandler(onBack = onBack)
     SettingsColumn {
         PageTitle(stringResource(R.string.diet_plan), onBack)
-        // As iOS's header: the goal's picture without a veil and the words under it, so a daylight picture keeps
-        // them as readable as the night one (white words on the light plate were barely legible).
-        val goal = resolved?.goal ?: plan.goal
-        val sex = com.noop.ui.ProfileStore.from(context).sex.lowercase()
-        val goalArt = dietArt(context, "diet_goal_$goal" + when (sex) { "male" -> "_m"; "female" -> "_f"; else -> "" },
-                              dietArt(context, "diet_goal_$goal", dietFormArt(context, plan.form)))
-        Image(painterResource(goalArt), null, contentScale = ContentScale.Crop,
-              modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(ForgeMetrics.cardRadius)))
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(goalName(goal), style = Forge.type.title1, color = colors.text)
-            Text(listOfNotNull(formName(plan.form), plan.addon?.let { addonName(it) },
-                               resolved?.takeIf { goal != "maintain" && goal != "recomp" && !plan.hideNumbers }
-                                   ?.let { stringResource(R.string.diet_pace_a_week, pct(it.pacePercent)) },
-                               stringResource(if (plan.mode == "simple") R.string.diet_mode_simple else R.string.diet_mode_advanced))
-                     .joinToString(" · "), style = Forge.type.subhead, color = colors.textSecondary)
-        }
-        // iOS's `DietProgressCard` under the header: the way to the goal from the same core reading Today's card uses.
-        val progress by androidx.compose.runtime.produceState<CoreDietPlan.Progress?>(null, plan) {
-            value = if (plan.hideNumbers) null else withContext(Dispatchers.IO) {
-                com.noop.core.CoreRead.open(context)
-                runCatching { CoreDietPlan.progress(plan, dietPerson(context), body = true) }.getOrNull()
-            }
-        }
-        progress?.let { p ->
-            val sex = com.noop.ui.ProfileStore.from(context).sex.lowercase()
-            ForgeDietProgressCard(p, compact = false, male = if (sex == "male") true else if (sex == "female") false else null,
-                                  forecastLine = resolved?.takeIf { it.goal != "maintain" && it.goal != "recomp" }?.let { forecastLine(it) })
-        }
-        week?.let { w ->
-            ForgeCard(Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.diet_this_week), style = Forge.type.subhead, color = colors.textSecondary)
-                if (w.hold != null) Text(holdText(w.hold), style = Forge.type.body, color = colors.text)
-                else {
-                    ForgePagePhoto(R.drawable.diet_photo_weekly, height = 72.dp)
-                    val amount = kcalText(abs(w.changeKcal))
-                    Text(stringResource(if (weekApplied) (if (w.changeKcal < 0) R.string.diet_week_lowered else R.string.diet_week_raised)
-                                        else (if (w.changeKcal < 0) R.string.diet_week_lower_q else R.string.diet_week_raise_q), amount),
-                         style = Forge.type.body, color = colors.text)
-                    Row {
-                        if (weekApplied) TextButton(onClick = onWeekDecline) { Text(stringResource(R.string.diet_undo)) }
-                        else { TextButton(onClick = onWeekAccept) { Text(stringResource(R.string.diet_change_it)) }
-                               TextButton(onClick = onWeekDecline) { Text(stringResource(R.string.diet_keep_goal)) } }
+        // The page's blocks stand in the core for both phones (`DietPlanPageBlock`): no else here, so that none is left out.
+        DietPlanPageBlock.entries.forEach { block ->
+            when (block) {
+                DietPlanPageBlock.Header -> {
+                    // As iOS's header: the goal's picture without a veil and the words under it, so a daylight picture keeps
+                    // them as readable as the night one (white words on the light plate were barely legible).
+                    val goal = resolved?.goal ?: plan.goal
+                    val sex = com.noop.ui.ProfileStore.from(context).sex.lowercase()
+                    val goalArt = dietArt(context, "diet_goal_$goal" + when (sex) { "male" -> "_m"; "female" -> "_f"; else -> "" },
+                                          dietArt(context, "diet_goal_$goal", dietFormArt(context, plan.form)))
+                    Image(painterResource(goalArt), null, contentScale = ContentScale.Crop,
+                          modifier = Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(ForgeMetrics.cardRadius)))
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(goalName(goal), style = Forge.type.title1, color = colors.text)
+                        Text(listOfNotNull(formName(plan.form), plan.addon?.let { addonName(it) },
+                                           resolved?.takeIf { goal != "maintain" && goal != "recomp" && !plan.hideNumbers }
+                                               ?.let { stringResource(R.string.diet_pace_a_week, pct(it.pacePercent)) },
+                                           stringResource(if (plan.mode == "simple") R.string.diet_mode_simple else R.string.diet_mode_advanced))
+                                 .joinToString(" · "), style = Forge.type.subhead, color = colors.textSecondary)
                     }
                 }
-                w.trendKgPerWeek?.takeIf { !plan.hideNumbers }?.let {
-                    Text(StudioText.t("Trend %@ a week, planned %@.", kg(it), kg(w.plannedKgPerWeek)), style = Forge.type.footnote, color = colors.textSecondary)
-                }
-            }
-        }
-        change?.let { DietChangeCard(it, onApply = { it.next?.let(onChangeApply) ?: onChangeDismiss() }, onDismiss = onChangeDismiss) }
-        advice?.takeIf { it.suggestions.isNotEmpty() }?.let { DietAdviceCard(it.suggestions, onAdvice, onAdviceDismiss) }
-        // While the coach is on, the plan can be talked through with it, as on iOS.
-        onAskCoach?.let { ask ->
-            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(CircleShape).background(colors.accent.copy(alpha = 0.14f))
-                .clickable(role = Role.Button, onClick = ask).padding(horizontal = 14.dp),
-                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Forum, null, tint = colors.accent.legibleOnWash(0.14f), modifier = Modifier.size(18.dp))
-                Text(stringResource(R.string.diet_talk_coach), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                     color = colors.accent.legibleOnWash(0.14f), modifier = Modifier.padding(start = 8.dp))
-            }
-        }
-        resolved?.let { r ->
-            if (!plan.hideNumbers && r.goal != "maintain" && r.goal != "recomp") {
-                FoodSectionHeader(stringResource(R.string.diet_heading))
-                ForgeCard(Modifier.fillMaxWidth()) {
-                    ForecastChart(r.weeks, r.goalWeightKg, r.goalWeeks?.second)
-                    Text(forecastLine(r), style = Forge.type.body, color = colors.text)
-                    Text(stringResource(R.string.diet_band_note), style = Forge.type.footnote, color = colors.textSecondary)
-                }
-            }
-            // The real burn beside the strap's, and the choice to base the plan on it, as iOS's `DietBurnCard`.
-            if (!plan.hideNumbers && plan.steering != "manual") planDay?.let { d ->
-                ForgeDietBurnCard(d, onScale = plan.burnSource == "scale") { scale ->
-                    onPlanChange(plan.copy(burnSource = if (scale) "scale" else "strap", adjustmentKcal = 0.0))
-                }
-            }
-            FoodSectionHeader(stringResource(R.string.diet_every_day))
-            NumbersCard(planDay?.inForce ?: r, plan.hideNumbers, planDay) { showsBurn = true }
-            planDay?.takeIf { it.often.isNotEmpty() }?.let {
-                FoodSectionHeader(StudioText.t("Foods that suit it"))
-                SuitsCard(it.often, it.seldom, plan.addon != null)
-            }
-            r.notes.forEach { n -> foodNoteText(n)?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) } }
-        }
-        if (plan.steering != "manual") {
-            CheckRow(stringResource(R.string.diet_active_days), plan.activeDays == true) {
-                onPlanChange(plan.copy(activeDays = plan.activeDays != true))
-            }
-            Text(stringResource(R.string.diet_active_days_note), style = Forge.type.footnote, color = colors.textSecondary)
-        }
-        CheckRow(stringResource(R.string.diet_hide_numbers), plan.hideNumbers) { onPlanChange(plan.copy(hideNumbers = !plan.hideNumbers)) }
-        Box(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accentFill).clickable(role = Role.Button, onClick = onEdit).padding(14.dp),
-            contentAlignment = Alignment.Center) { Text(stringResource(R.string.diet_change_plan), style = Forge.type.headline, color = colors.onAccent) }
-        var ending by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-        TextButton(onClick = { ending = true }, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.diet_end_plan), color = colors.effort.legibleText())
-        }
-        // As iOS's end dialog: the plan's average day can stay as the wearer's own goal, or the goals from before act again.
-        if (ending) androidx.compose.material3.AlertDialog(onDismissRequest = { ending = false },
-            title = { Text(stringResource(R.string.diet_end_question)) },
-            text = { Text(stringResource(R.string.diet_end_message)) },
-            confirmButton = {
-                Column(horizontalAlignment = Alignment.End) {
-                    TextButton(onClick = { ending = false; onEnd(true) }) { Text(stringResource(R.string.diet_end_keep)) }
-                    TextButton(onClick = { ending = false; onEnd(false) }) {
-                        Text(stringResource(R.string.diet_end_back), color = colors.effort.legibleText())
+                DietPlanPageBlock.Progress -> {
+                    // iOS's `DietProgressCard` under the header: the way to the goal from the same core reading Today's card uses.
+                    val progress by androidx.compose.runtime.produceState<CoreDietPlan.Progress?>(null, plan) {
+                        value = if (plan.hideNumbers) null else withContext(Dispatchers.IO) {
+                            com.noop.core.CoreRead.open(context)
+                            runCatching { CoreDietPlan.progress(plan, dietPerson(context), body = true) }.getOrNull()
+                        }
                     }
-                    TextButton(onClick = { ending = false }) { Text(stringResource(R.string.forge_cancel)) }
+                    progress?.let { p ->
+                        val sex = com.noop.ui.ProfileStore.from(context).sex.lowercase()
+                        ForgeDietProgressCard(p, compact = false, male = if (sex == "male") true else if (sex == "female") false else null,
+                                              forecastLine = resolved?.takeIf { it.goal != "maintain" && it.goal != "recomp" }?.let { forecastLine(it) })
+                    }
                 }
-            })
+                DietPlanPageBlock.Week -> {
+                    week?.let { w ->
+                        ForgeCard(Modifier.fillMaxWidth()) {
+                            Text(stringResource(R.string.diet_this_week), style = Forge.type.subhead, color = colors.textSecondary)
+                            if (w.hold != null) Text(holdText(w.hold), style = Forge.type.body, color = colors.text)
+                            else {
+                                ForgePagePhoto(R.drawable.diet_photo_weekly, height = 72.dp)
+                                val amount = kcalText(abs(w.changeKcal))
+                                Text(stringResource(if (weekApplied) (if (w.changeKcal < 0) R.string.diet_week_lowered else R.string.diet_week_raised)
+                                                    else (if (w.changeKcal < 0) R.string.diet_week_lower_q else R.string.diet_week_raise_q), amount),
+                                     style = Forge.type.body, color = colors.text)
+                                Row {
+                                    if (weekApplied) TextButton(onClick = onWeekDecline) { Text(stringResource(R.string.diet_undo)) }
+                                    else { TextButton(onClick = onWeekAccept) { Text(stringResource(R.string.diet_change_it)) }
+                                           TextButton(onClick = onWeekDecline) { Text(stringResource(R.string.diet_keep_goal)) } }
+                                }
+                            }
+                            w.trendKgPerWeek?.takeIf { !plan.hideNumbers }?.let {
+                                Text(StudioText.t("Trend %@ a week, planned %@.", kg(it), kg(w.plannedKgPerWeek)), style = Forge.type.footnote, color = colors.textSecondary)
+                            }
+                        }
+                    }
+                }
+                DietPlanPageBlock.Change -> {
+                    change?.let { DietChangeCard(it, onApply = { it.next?.let(onChangeApply) ?: onChangeDismiss() }, onDismiss = onChangeDismiss) }
+                }
+                DietPlanPageBlock.Advice -> {
+                    advice?.takeIf { it.suggestions.isNotEmpty() }?.let { DietAdviceCard(it.suggestions, onAdvice, onAdviceDismiss) }
+                }
+                DietPlanPageBlock.Coach -> {
+                    // While the coach is on, the plan can be talked through with it, as on iOS.
+                    onAskCoach?.let { ask ->
+                        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(CircleShape).background(colors.accent.copy(alpha = 0.14f))
+                            .clickable(role = Role.Button, onClick = ask).padding(horizontal = 14.dp),
+                            horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Rounded.Forum, null, tint = colors.accent.legibleOnWash(0.14f), modifier = Modifier.size(18.dp))
+                            Text(stringResource(R.string.diet_talk_coach), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                                 color = colors.accent.legibleOnWash(0.14f), modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+                DietPlanPageBlock.Forecast -> {
+                    resolved?.let { r ->
+                        if (!plan.hideNumbers && r.goal != "maintain" && r.goal != "recomp") {
+                            FoodSectionHeader(stringResource(R.string.diet_heading))
+                            ForgeCard(Modifier.fillMaxWidth()) {
+                                ForecastChart(r.weeks, r.goalWeightKg, r.goalWeeks?.second)
+                                Text(forecastLine(r), style = Forge.type.body, color = colors.text)
+                                Text(stringResource(R.string.diet_band_note), style = Forge.type.footnote, color = colors.textSecondary)
+                            }
+                        }
+                    }
+                }
+                DietPlanPageBlock.Burn -> {
+                    resolved?.let { r ->
+                        // The real burn beside the strap's, and the choice to base the plan on it, as iOS's `DietBurnCard`.
+                        if (!plan.hideNumbers && plan.steering != "manual") planDay?.let { d ->
+                            ForgeDietBurnCard(d, onScale = plan.burnSource == "scale") { scale ->
+                                onPlanChange(plan.copy(burnSource = if (scale) "scale" else "strap", adjustmentKcal = 0.0))
+                            }
+                        }
+                    }
+                }
+                DietPlanPageBlock.Numbers -> {
+                    resolved?.let { r ->
+                        FoodSectionHeader(stringResource(R.string.diet_every_day))
+                        NumbersCard(planDay?.inForce ?: r, plan.hideNumbers, planDay) { showsBurn = true }
+                    }
+                }
+                DietPlanPageBlock.Foods -> {
+                    resolved?.let { r ->
+                        planDay?.takeIf { it.often.isNotEmpty() }?.let {
+                            FoodSectionHeader(StudioText.t("Foods that suit it"))
+                            SuitsCard(it.often, it.seldom, plan.addon != null)
+                        }
+                    }
+                }
+                DietPlanPageBlock.Notes -> {
+                    resolved?.let { r ->
+                        r.notes.forEach { n -> foodNoteText(n)?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) } }
+                    }
+                }
+                DietPlanPageBlock.Actions -> {
+                    if (plan.steering != "manual") {
+                        CheckRow(stringResource(R.string.diet_active_days), plan.activeDays == true) {
+                            onPlanChange(plan.copy(activeDays = plan.activeDays != true))
+                        }
+                        Text(stringResource(R.string.diet_active_days_note), style = Forge.type.footnote, color = colors.textSecondary)
+                    }
+                    CheckRow(stringResource(R.string.diet_hide_numbers), plan.hideNumbers) { onPlanChange(plan.copy(hideNumbers = !plan.hideNumbers)) }
+                    Box(Modifier.fillMaxWidth().clip(CircleShape).background(colors.accentFill).clickable(role = Role.Button, onClick = onEdit).padding(14.dp),
+                        contentAlignment = Alignment.Center) { Text(stringResource(R.string.diet_change_plan), style = Forge.type.headline, color = colors.onAccent) }
+                    var ending by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+                    TextButton(onClick = { ending = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.diet_end_plan), color = colors.effort.legibleText())
+                    }
+                    // As iOS's end dialog: the plan's average day can stay as the wearer's own goal, or the goals from before act again.
+                    if (ending) androidx.compose.material3.AlertDialog(onDismissRequest = { ending = false },
+                        title = { Text(stringResource(R.string.diet_end_question)) },
+                        text = { Text(stringResource(R.string.diet_end_message)) },
+                        confirmButton = {
+                            Column(horizontalAlignment = Alignment.End) {
+                                TextButton(onClick = { ending = false; onEnd(true) }) { Text(stringResource(R.string.diet_end_keep)) }
+                                TextButton(onClick = { ending = false; onEnd(false) }) {
+                                    Text(stringResource(R.string.diet_end_back), color = colors.effort.legibleText())
+                                }
+                                TextButton(onClick = { ending = false }) { Text(stringResource(R.string.forge_cancel)) }
+                            }
+                        })
+                }
+            }
+        }
     }
 }
 

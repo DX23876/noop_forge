@@ -28,14 +28,14 @@ themselves and no line in a message silences it.
 
 Limits, said here so the person holding a failure can tell whose it is: the gate sees file paths only, so it
 cannot tell whether the Android file got the SAME change, and it knows only the files the map names (a new
-iOS screen outside every group is listed by `--unmapped`, not blocked). Merge commits are not checked; their
+iOS screen outside every group is refused by the commit hook; `--unmapped` lists the older ones). Merge commits are not checked; their
 parents are. One exception: a commit somebody else wrote, merged from their pull request as submitted, cannot get
 a line of ours, so the merge that brings it in may carry it. Commits committed before the map's `enforced_from` are not checked.
 
 Usage:
     check_platform_parity.py --commit-msg FILE    # commit-msg hook: staged files + the message
     check_platform_parity.py --range A..B         # CI: every non-merge commit in the range
-    check_platform_parity.py --debt [--since REF] [--strict]
+    check_platform_parity.py --debt [--since REF] [--tip REF] [--strict]
     check_platform_parity.py --claims [--since REF]
     check_platform_parity.py --check-map          # every glob matches a tracked file
     check_platform_parity.py --unmapped           # iOS screen files in no group
@@ -156,7 +156,19 @@ def check_commit_msg(msg_file: str, screen_map: dict) -> int:
     if missing:
         print(failure_text(missing, screen_map, "this commit"), file=sys.stderr)
         return 1
+    new = [f for f in git("diff", "--cached", "--name-only", "--diff-filter=A").splitlines() if f]
+    homeless = unmapped_ios(screen_map, new)
+    if homeless:
+        print(homeless_text(homeless), file=sys.stderr)
+        return 1
     return 0
+
+
+def homeless_text(files: list[str]) -> str:
+    """A new screen file outside every group is seen by no other parity check, so it is stopped where it is born."""
+    return "\n".join(["platform parity: new iOS screen file(s) in no group of docs/fork/android/screen-map.json:"]
+                     + [f"  - {f}" for f in files]
+                     + ["", "Add each to the group of its page, with the Android files that carry it. No line in the message settles this."])
 
 
 def commits_in(rev_range: str) -> list[tuple[str, int, int]]:
@@ -239,9 +251,9 @@ def open_debt(rev_range: str) -> list[tuple[str, str]]:
     return result
 
 
-def check_debt(since: str | None, strict: bool) -> int:
+def check_debt(since: str | None, strict: bool, tip: str = "HEAD") -> int:
     since = since or last_release_tag()
-    rev_range = f"{since}..HEAD" if since else "HEAD"
+    rev_range = f"{since}..{tip}" if since else tip
     debt = open_debt(rev_range)
     if not debt:
         print(f"platform parity: no open Android follow-ups in {rev_range}")
@@ -314,14 +326,18 @@ def main(argv=None) -> int:
     mode.add_argument("--unmapped", action="store_true")
     p.add_argument("--since", metavar="REF")
     p.add_argument("--strict", action="store_true")
+    p.add_argument("--tip", metavar="REF", default="HEAD", help="with --debt: the commit that is about to be pushed")
+    p.add_argument("--root", metavar="DIR", help="with --debt: another repository (the push hook names the one it runs in)")
     args = p.parse_args(argv)
+    if args.debt:
+        global ROOT
+        ROOT = Path(args.root) if args.root else ROOT
+        return check_debt(args.since, args.strict, args.tip)
     screen_map = load_map()
     if args.commit_msg:
         return check_commit_msg(args.commit_msg, screen_map)
     if args.range:
         return check_range(args.range, screen_map)
-    if args.debt:
-        return check_debt(args.since, args.strict)
     if args.claims:
         return list_claims(args.since, screen_map)
     files = tracked_files()

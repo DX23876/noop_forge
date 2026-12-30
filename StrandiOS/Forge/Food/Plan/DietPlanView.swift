@@ -22,45 +22,7 @@ struct DietPlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if let plan = model.plan, let r = model.planResult {
-                    header(plan, r)
-                    if !plan.hideNumbers, let progress = model.progress {
-                        DietProgressCard(progress: progress,
-                                         forecastLine: model.forecast().flatMap { DietForecastText.goal($0, hasGoal: r.goalWeightKg != nil) },
-                                         male: model.person?.male)
-                    }
-                    DietWeekCard(model: model)
-                    if let change = DietPlanChange.decode(proposalRaw), !change.isEmpty {
-                        DietChangeCard(model: model, change: change, onDone: { proposalRaw = "" })
-                    }
-                    DietAdviceCard(model: model, proteinFoods: { showProteinFoods = true })
-                    if coachFeatureEnabled {
-                        Button { onAsk(coachPrompt(plan, r)) } label: {
-                            Label("Talk it through with your coach", systemImage: "bubble.left.and.text.bubble.right.fill")
-                                .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 44)
-                        }
-                        .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
-                    }
-                    if !plan.hideNumbers, r.goal != .maintain, r.goal != .recomp, let forecast = model.forecast() {
-                        FoodSectionHeader(title: String(localized: "Where it is heading"))
-                        VStack(alignment: .leading, spacing: 8) {
-                            DietForecastChart(forecast: forecast, goalKg: r.goalWeightKg)
-                            if let line = DietForecastText.goal(forecast, hasGoal: r.goalWeightKg != nil) { Text(line).font(ForgeFont.text(.subheadline)) }
-                            Text("A band, not a promise. Forge redraws it every week with your real weight.")
-                                .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
-                        }
-                        .forgeCard(padding: 14)
-                    }
-                    if !plan.hideNumbers, plan.steering != .manual { DietBurnCard(model: model) }
-                    FoodSectionHeader(title: String(localized: "Every day"))
-                    // The numbers in force today: a break week or the step down to holding changes them for a while.
-                    numbers(plan, model.result(for: Repository.logicalDayKey(.now)) ?? r)
-                    FoodSectionHeader(title: String(localized: "Foods that suit it"))
-                    fits(plan)
-                    ForEach(r.notes, id: \.self) { n in
-                        Label(DietText.note(n), systemImage: "info.circle").font(.footnote).foregroundStyle(ForgeColor.secondary)
-                            .frame(maxWidth: .infinity, alignment: .leading).forgeCard(padding: 12)
-                    }
-                    actions(plan)
+                    ForEach(DietPlanPageBlock.allCases, id: \.self) { block($0, plan, r) }
                 } else if model.plan != nil, !model.loaded {
                     // The plan is there, its figures are still being read: never the invitation to make one.
                     ForgePageLoading(cards: 3)
@@ -105,6 +67,63 @@ struct DietPlanView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Your plan is still running. Try again in a moment.")
+        }
+    }
+
+    /// The page's blocks stand in the core for both phones (`DietPlanPageBlock`): no default here, so that none is left out.
+    @ViewBuilder private func block(_ block: DietPlanPageBlock, _ plan: DietPlan, _ r: DietTargets.Result) -> some View {
+        switch block {
+        case .header:
+            header(plan, r)
+        case .progress:
+            if !plan.hideNumbers, let progress = model.progress {
+                DietProgressCard(progress: progress,
+                                 forecastLine: model.forecast().flatMap { DietForecastText.goal($0, hasGoal: r.goalWeightKg != nil) },
+                                 male: model.person?.male)
+            }
+        case .week:
+            DietWeekCard(model: model)
+        case .change:
+            if let change = DietPlanChange.decode(proposalRaw), !change.isEmpty {
+                DietChangeCard(model: model, change: change, onDone: { proposalRaw = "" })
+            }
+        case .advice:
+            DietAdviceCard(model: model, proteinFoods: { showProteinFoods = true })
+        case .coach:
+            if coachFeatureEnabled {
+                Button { onAsk(coachPrompt(plan, r)) } label: {
+                    Label("Talk it through with your coach", systemImage: "bubble.left.and.text.bubble.right.fill")
+                        .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
+            }
+        case .forecast:
+            if !plan.hideNumbers, r.goal != .maintain, r.goal != .recomp, let forecast = model.forecast() {
+                FoodSectionHeader(title: String(localized: "Where it is heading"))
+                VStack(alignment: .leading, spacing: 8) {
+                    DietForecastChart(forecast: forecast, goalKg: r.goalWeightKg)
+                    if let line = DietForecastText.goal(forecast, hasGoal: r.goalWeightKg != nil) { Text(line).font(ForgeFont.text(.subheadline)) }
+                    Text("A band, not a promise. Forge redraws it every week with your real weight.")
+                        .font(ForgeFont.text(.footnote)).foregroundStyle(ForgeColor.secondary)
+                }
+                .forgeCard(padding: 14)
+            }
+        case .burn:
+            if !plan.hideNumbers, plan.steering != .manual { DietBurnCard(model: model) }
+        case .numbers:
+            FoodSectionHeader(title: String(localized: "Every day"))
+            // The numbers in force today: a break week or the step down to holding changes them for a while.
+            numbers(plan, model.result(for: Repository.logicalDayKey(.now)) ?? r)
+        case .foods:
+            FoodSectionHeader(title: String(localized: "Foods that suit it"))
+            fits(plan)
+        case .notes:
+            ForEach(r.notes, id: \.self) { n in
+                Label(DietText.note(n), systemImage: "info.circle").font(.footnote).foregroundStyle(ForgeColor.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading).forgeCard(padding: 12)
+            }
+        case .actions:
+            actions(plan)
         }
     }
 

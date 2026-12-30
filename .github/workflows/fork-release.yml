@@ -68,6 +68,10 @@ jobs:
           fetch-depth: 0
       - name: Full translation audit
         run: python3 Tools/i18n_audit.py --strict
+      - name: Android owes nothing
+        run: |
+          git fetch --tags --quiet
+          python3 Tools/check_platform_parity.py --debt --strict
       - name: Tools Python suites
         run: |
           set -o pipefail

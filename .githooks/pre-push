@@ -111,6 +111,14 @@ if [ -n "$LEGS" ]; then
   fi
 fi
 
+# --- (1b) Android -------------------------------------------------------------------------------------
+# A feature may be tried on the iPhone alone in commits of its own; it reaches main once Android has it too.
+if [ -f "$TOOLS/check_platform_parity.py" ] && ! python3 "$TOOLS/check_platform_parity.py" --debt --strict \
+    --root "$(git rev-parse --show-toplevel)" --tip "$LOCAL_SHA" >&2; then
+  echo "  ✖ push rejected: Android still owes what the lines above name." >&2
+  exit 1
+fi
+
 # --- (2) CI on main -----------------------------------------------------------------------------------
 python3 "$TOOLS/pre_push_ci.py" --repo "$REPO" --sha "$TARGET_SHA"
 [ $? -eq 0 ] && exit 0

@@ -202,7 +202,15 @@ changed an iOS screen without its Android side. So:
   one, `Android-for: <sha> <why nothing>`, after reading what Android has; history is not rewritten for it.
 - Follow-ups are debt. A commit closes one with `Android-closes: <sha>`. `--debt --strict` lists the open
   ones since the last release tag and must pass before a release.
-- A new iOS screen gets its map entry in the same commit (`--unmapped` lists files in no group).
+- **The blocks of a page stand once, in the core** (`Packages/StrandCore/Sources/StrandCore/Pages/PageBlocks.swift`),
+  and both apps draw them with a `switch` / `when` that has no default (decided 2026-12-30). A block added for the iPhone
+  then stops Android's build until Android draws it, in seconds and without photos. `python3 Tools/gen_page_blocks.py`
+  writes the Kotlin twin, `--check` runs in the commit hook. A new page starts this way; an existing one is moved over
+  the next time a block of it is added, removed or reordered. The first is the diet plan page.
+- Trying something on the iPhone alone is fine in commits with `Android-follow-up:`. `.githooks/pre-push` refuses `main`
+  and `fork-release.yml` refuses a release while one is open.
+- A new iOS screen gets its map entry in the same commit; the commit hook refuses a new screen file in no group
+  (`--unmapped` lists the older ones).
 - Every page follows the theme, sub-pages and older pages too. `Tools/check_theme_tokens.py` runs in the commit-msg hook
   and in `tools-python.yml`: it reads every folder that draws pages, refuses new fixed colours, fonts and radii, and
   refuses a page in a folder it does not know. `Tools/test_theme_palette_reach.py` holds that Android's older pages take

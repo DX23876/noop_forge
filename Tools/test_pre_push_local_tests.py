@@ -195,6 +195,15 @@ class PrePushTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("git fetch", result.stderr)
 
+    def test_an_open_android_follow_up_keeps_a_feature_off_main_until_it_is_closed(self):
+        owing = self.commit({"docs/x.md": "a\n"}, "feat: x\n\nAndroid-follow-up: the new card")
+        result = self.push(owing, self.base)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("the new card", result.stderr)
+        paid = self.commit({"docs/x.md": "b\n"}, f"feat: y\n\nAndroid-closes: {owing}")
+        result = self.push(paid, self.base)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     # --- (2) CI on main -----------------------------------------------------------------------------------
 
     def push_docs(self, **extra_env: str) -> subprocess.CompletedProcess:

@@ -1,4 +1,6 @@
 """Tests for check_platform_parity.py, the per-commit iOS/Android gate (docs/fork/AGENT_RULES.md)."""
+import contextlib
+import io
 import json
 import os
 import subprocess
@@ -127,6 +129,21 @@ class GitRangeTests(unittest.TestCase):
             self._git("add", name)
         self._git("commit", "-q", "-m", message)
         return self._git("rev-parse", "HEAD").strip()
+
+    def test_a_new_ios_screen_in_no_group_is_refused_whatever_the_message_says(self):
+        for name in ("StrandiOS/Forge/Elsewhere.swift", "StrandiOS/Forge/Food/New.swift"):
+            path = self.repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("x", encoding="utf-8")
+            self._git("add", name)
+        message = self.repo / "msg"
+        message.write_text("feat: x\n\nAndroid: nothing\n", encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            self.assertEqual(cpp.check_commit_msg(str(message), self.map), 1)
+        self.assertIn("Elsewhere.swift", said.getvalue())
+        self.assertNotIn("Food/New.swift", said.getvalue())
+        self._git("rm", "-q", "--cached", "StrandiOS/Forge/Elsewhere.swift")
+        self.assertEqual(cpp.check_commit_msg(str(message), self.map), 0)
 
     def test_range_fails_on_ios_only_commit(self):
         self._commit({"StrandiOS/Forge/ForgeTodayView.swift": "a"}, "feat: today")
