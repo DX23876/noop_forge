@@ -69,6 +69,7 @@ import com.noop.R
 import com.noop.core.CoreRead
 import com.noop.core.CoreTrainingLoad
 import com.noop.core.CoreTrainingReports
+import com.noop.core.StudioText
 import com.noop.ui.NoopPrefs
 import com.noop.ui.ProfileStore
 import com.noop.ui.UnitFormatter
@@ -143,101 +144,62 @@ fun ForgeStrengthPage(onClose: () -> Unit) {
         if (!loaded) LinearProgressIndicator(Modifier.fillMaxWidth())
         val r = report ?: run { ReportUnavailable { revision++ }; return@SettingsColumn }
         ReportWeek(r.selection) { weekOffset = it }
+        if (r.recentSessions.isEmpty() && r.genericSessions.isEmpty()) { StrengthNothingYet(); return@SettingsColumn }
         val lane = r.lane
         LoadHeroCard(TrainingLane.Strength, lane.percent, LoadPill.of(lane.band, lane.guardState),
-            stringResource(R.string.forge_tl_working_sets, lane.sevenDayWorkingSets),
+            strengthLoadFigure(lane.sevenDayWorkingSets, lane.sevenDayTotal),
             r.ratios.mapNotNull { it.strength }, strengthEvidence(lane),
             if (lane.possibleCount > lane.measuredCount) stringResource(R.string.forge_tl_caveat_rpe,
                 lane.measuredCount, lane.possibleCount) else null, capNote(lane),
             stringResource(R.string.forge_tl_strength_load))
-        ReportNote(stringResource(R.string.forge_report_rolling_through, shortDate(r.selection.readingDay)))
-        ReportFacts(listOf(
-            stringResource(R.string.forge_report_sessions) to integer(r.sessions),
-            stringResource(R.string.forge_report_working_sets) to integer(r.workingSets),
-            stringResource(R.string.forge_report_volume) to if (r.volumeSets > 0) mass(r.volumeKg, massUnits) else "—"))
-        if (r.volumeSets < r.workingSets) ReportNote(stringResource(R.string.forge_report_volume_coverage, r.volumeSets, r.workingSets))
-        if (r.charge != null || r.effort != null) ForgeCard(Modifier.fillMaxWidth()) {
+        ForgeCard(Modifier.fillMaxWidth()) {
+            ReportFact(StudioText.t("Sessions"), integer(r.sessions))
+            ReportFact(StudioText.t("Working sets"), integer(r.workingSets))
+            ReportFact(StudioText.t("Volume"), if (r.volumeSets > 0) mass(r.volumeKg, massUnits) else "—")
+            if (r.volumeSets < r.workingSets) ReportNote(stringResource(R.string.forge_report_volume_coverage, r.volumeSets, r.workingSets))
+            if (r.bodyweightSets > 0 || r.unpricedBodyweightSets > 0) {
+                ReportFact(StudioText.t("Bodyweight volume"), if (r.bodyweightKg > 0) mass(r.bodyweightKg, massUnits) else "—")
+                ReportNote(if (r.unpricedBodyweightSets > 0) StudioText.t("%lld sets unpriced", r.unpricedBodyweightSets)
+                           else StudioText.t("%lld sets", r.bodyweightSets))
+            }
+            r.effort?.let { ReportFact(stringResource(R.string.forge_effort), decimal(it, 0)) }
             r.charge?.let { ReportFact(stringResource(R.string.forge_report_charge), integer(it.roundToInt())) }
-            r.effort?.let { ReportFact(stringResource(R.string.forge_effort), decimal(it, 1)) }
+            r.weekDay?.let { ReportNote(StudioText.t("day %lld of 7 — the week is still running", it)) }
         }
-        if (r.bodyweightSets > 0 || r.unpricedBodyweightSets > 0) ForgeCard(Modifier.fillMaxWidth()) {
-            ReportFact(stringResource(R.string.forge_report_bodyweight_volume), mass(r.bodyweightKg, massUnits))
-            ReportNote(stringResource(R.string.forge_report_bodyweight_coverage, r.bodyweightSets, r.unpricedBodyweightSets))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) { OverlineHeader(StudioText.t("Working sets"), weekLabel(r.selection)) }
+            Text(StudioText.t("Counted / your usual"), style = Forge.type.caption, color = Forge.sceneInk.secondary)
+            ExplainerInfoButton(StudioText.t("Working sets / your usual"), strengthExplanation("muscles")) { }
+        }
+        StrengthMuscleSets(r) { feedback = it }
+        if (r.unmappedExercises.isNotEmpty()) ForgeCard(Modifier.fillMaxWidth()) {
+            ReportHeading(StudioText.t("Assign imported exercises"))
+            ReportNote(StudioText.t("Choose muscles once for exercises the file could not match to the Hevy catalogue."))
+            r.unmappedExercises.forEach { title -> ReportRow(title, stringResource(R.string.forge_report_map_exercise)) { mapping = title } }
         }
         ReportLoadChart(r.ratios, TrainingLane.Strength)
         TrainingHistoryButton { history = true }
-        OverlineHeader(stringResource(R.string.forge_report_muscles), weekLabel(r.selection))
-        ForgeCard(Modifier.fillMaxWidth()) {
-            ReportNote(stringResource(R.string.forge_report_muscle_method))
-            r.muscles.filter { it.primarySets > 0 || it.secondarySets > 0 || (it.fatigue ?: 0.0) > 0.01 }
-                .sortedByDescending { it.primarySets }.forEach { muscle ->
-                    Column(Modifier.fillMaxWidth().clickable { feedback = muscle.id }.padding(vertical = ForgeMetrics.space2)) {
-                        ReportFact(hevyMuscleName(muscle.id),
-                            stringResource(R.string.forge_report_primary_secondary, muscle.primarySets, muscle.secondarySets))
-                        muscle.usualSets?.let { ReportNote(stringResource(R.string.forge_report_usual_sets,
-                            decimal(it.lower, 0), decimal(it.upper, 0))) }
-                        muscle.band?.let { ReportNote(bandLabel(it)) }
-                        ReportNote(stringResource(R.string.forge_report_feedback_prompt))
-                    }
-                }
-            if (r.muscles.none { it.primarySets > 0 || it.secondarySets > 0 }) ReportNote(stringResource(R.string.forge_no_data))
-            if (r.unattributedSets > 0) ReportFact(stringResource(R.string.forge_report_unattributed), integer(r.unattributedSets))
-            r.unmappedExercises.forEach { title -> ReportRow(title, stringResource(R.string.forge_report_map_exercise)) { mapping = title } }
-        }
-        if (r.balance.isNotEmpty()) {
-            OverlineHeader(stringResource(R.string.forge_report_balance), stringResource(R.string.forge_report_muscles))
-            ForgeCard(Modifier.fillMaxWidth()) {
-                r.balance.forEach { axis ->
-                    val names = balanceNames(axis.axis)
-                    ReportFact(names, "${integer(axis.setsA)} : ${integer(axis.setsB)}")
-                }
-                ReportNote(stringResource(R.string.forge_report_balance_method))
+        if (r.balance.any { it.setsA + it.setsB > 0 }) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) { OverlineHeader(StudioText.t("Balance"), StudioText.t("Counted sets")) }
+                ExplainerInfoButton(StudioText.t("Balance"), strengthExplanation("balance")) { }
             }
+            StrengthBalanceCard(r)
         }
         OverlineHeader(stringResource(R.string.forge_report_strength_history), rangeLabel(r.selection.days))
-        ForgeCard(Modifier.fillMaxWidth()) {
-            ReportFact(stringResource(R.string.forge_report_sessions), integer(r.overview.sessions))
-            ReportFact(stringResource(R.string.forge_report_working_sets), integer(r.overview.workingSets))
-            ReportFact(stringResource(R.string.forge_report_active_weeks), "${integer(r.overview.activeWeeks)} / ${integer(r.overview.observedWeeks)}")
-            ReportFact(stringResource(R.string.forge_report_duration),
-                if (r.overview.durationSessions > 0) minutes(r.overview.durationSeconds / 60.0) else "—")
-            if (r.overview.durationSessions < r.overview.sessions) ReportNote(stringResource(R.string.forge_report_duration_coverage,
-                r.overview.durationSessions, r.overview.sessions))
-            r.overview.averageRPE?.let {
-                ReportFact(stringResource(R.string.forge_report_average_rpe), decimal(it, 1))
-                ReportNote(stringResource(R.string.forge_report_rated_sets, r.overview.ratedSets, r.overview.workingSets))
-            }
-            if (r.overview.records.isNotEmpty()) {
-                ReportDivider()
-                ReportHeading(stringResource(R.string.forge_report_personal_records))
-                r.overview.records.take(6).forEach { record ->
-                    ReportRow(record.exerciseTitle,
-                        "${stringResource(R.string.forge_report_best_e1rm)}: ${mass(record.estimatedOneRepMaxKg, massUnits)} · ${sessionDate(record.timestamp)}") { openSession(record.workoutId) }
-                }
-            }
-        }
-        OverlineHeader(stringResource(R.string.forge_report_exercise_progress), rangeLabel(r.selection.days))
+        StrengthSpanCard(r.overview, massUnits, ::openSession)
+        OverlineHeader(stringResource(R.string.forge_report_exercise_progress), StudioText.t("Per movement"))
         ForgeCard(Modifier.fillMaxWidth()) {
             ReportPicker(r.exercise.choices.firstOrNull { it.id == r.exercise.selectedId }?.title
-                ?: stringResource(R.string.forge_report_exercise), r.exercise.choices.map { it.title }) {
+                ?: StudioText.t("Pick an exercise"), r.exercise.choices.map { "${it.title} · ${integer(it.sessions)}×" }) {
                 exerciseId = r.exercise.choices[it].id
             }
-            val format: (Double) -> String = { mass(it, massUnits) }
-            ReportChart(r.exercise.points, TrainingLane.Strength.color,
-                stringResource(if (r.exercise.isVolume) R.string.forge_report_volume else R.string.forge_report_best_e1rm),
-                ChartFigure.Mass(massUnits == UnitSystem.IMPERIAL), format = format)
-            r.exercise.trend?.let { trend ->
-                ReportFact(stringResource(R.string.forge_report_progress),
-                    if (trend.unclear) stringResource(R.string.forge_tl_unclear)
-                    else stringResource(R.string.forge_report_per_week, signed(trend.slopePerWeek, format)))
-            }
-            listOf(R.string.forge_report_best_e1rm to r.exercise.bestEstimatedOneRepMax,
-                R.string.forge_report_heaviest_set to r.exercise.heaviestSet,
-                R.string.forge_report_best_volume to r.exercise.bestSessionVolume).forEach { (label, record) ->
-                record?.let { ReportRow(stringResource(label), "${format(it.value)} · ${shortDate(it.day)}") { openSession(it.workoutId) } }
-            }
-            r.exercise.repRecords.toSortedMap().forEach { (band, record) ->
-                ReportRow(repBandName(band), "${format(record.value)} · ${shortDate(record.day)}") { openSession(record.workoutId) }
+            if (r.exercise.points.count { it.value != null } < 2) ReportNote(strengthNoLine(r.exercise))
+            else {
+                ReportChart(r.exercise.points, TrainingLane.Strength.color,
+                    if (r.exercise.isVolume) StudioText.t("Volume per session trend") else StudioText.t("Estimated one-rep max trend"),
+                    ChartFigure.Mass(massUnits == UnitSystem.IMPERIAL), format = { mass(it, massUnits) })
+                StrengthMovementFacts(r.exercise, massUnits, ::openSession)
             }
         }
         OverlineHeader(stringResource(R.string.forge_th_consistency), stringResource(R.string.forge_th_past_year))
@@ -251,8 +213,10 @@ fun ForgeStrengthPage(onClose: () -> Unit) {
             r.genericSessions.take(6).forEach { session ->
                 ReportRow(session.title, "${sessionDate(session.startTs)} · ${stringResource(R.string.forge_report_add_details)}") { editor = session }
             }
-            r.recentSessions.filter { session -> r.genericSessions.none { it.manualWorkoutId == session.id } }.take(10).forEach { session -> ReportRow(session.title, sessionDate(session.startTs)) { detail = session.id } }
+            r.recentSessions.filter { session -> r.genericSessions.none { it.manualWorkoutId == session.id } }.take(10).forEach { session ->
+                ReportRow(session.title.ifEmpty { StudioText.t("Strength session") }, sessionDate(session.startTs)) { detail = session.id } }
         }
+        StrengthExplainers()
         Spacer(Modifier.height(ForgeMetrics.space4))
     }
 }

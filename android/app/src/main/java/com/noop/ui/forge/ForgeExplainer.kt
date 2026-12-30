@@ -92,7 +92,7 @@ internal fun ExplainerInfoButton(title: String, text: String, picture: @Composab
 /** iOS `ExplainerSheet`: the picture, its title and its text, with Done. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ExplainerSheet(title: String, text: String, onDismiss: () -> Unit, picture: @Composable () -> Unit) {
+internal fun ExplainerSheet(title: String, text: String, onDismiss: () -> Unit, picture: @Composable () -> Unit) {
     val colors = Forge.colors
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = colors.canvas) {
         Column(Modifier.fillMaxWidth().forgeSheetGlow().verticalScroll(rememberScrollState()).navigationBarsPadding()

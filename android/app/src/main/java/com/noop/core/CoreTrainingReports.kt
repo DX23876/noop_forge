@@ -29,7 +29,12 @@ object CoreTrainingReports {
     data class Exercise(val selectedId: String?, val choices: List<ExerciseChoice>,
                         val points: List<Point>, val trend: Trend?, val isVolume: Boolean,
                         val heaviestSet: Record?, val bestSessionVolume: Record?,
-                        val bestEstimatedOneRepMax: Record?, val repRecords: Map<String, Record>)
+                        val bestEstimatedOneRepMax: Record?, val repRecords: Map<String, Record>,
+                        /** "rarelyRated", "steady", "rising" or "easing" (`StrengthPreparation.EffortTrend`). */
+                        val effortTrend: String? = null, val daysSinceHeaviest: Int? = null)
+    /** The week's trained muscles against the researched span of weekly sets. */
+    data class VolumeRange(val below: Int, val inside: Int, val above: Int, val trained: Int)
+    data class OffAxis(val sets: Int, val groups: List<String>)
     data class LoggedSet(val type: String, val countsAsWork: Boolean, val weightKg: Double?, val reps: Int?, val rpe: Double?,
                          val durationS: Double?, val distanceM: Double?)
     data class LoggedExercise(val title: String, val sets: List<LoggedSet>)
@@ -41,7 +46,9 @@ object CoreTrainingReports {
                         val unpricedBodyweightSets: Int, val unattributedSets: Int,
                         val charge: Double?, val effort: Double?, val activity: List<CoreTraining.ActivityDay>, val overview: StrengthOverview,
                         val muscles: List<Muscle>, val balance: List<Balance>, val exercise: Exercise,
-                        val recentSessions: List<LoggedSession>, val genericSessions: List<GenericSession>, val unmappedExercises: List<String>)
+                        val recentSessions: List<LoggedSession>, val genericSessions: List<GenericSession>, val unmappedExercises: List<String>,
+                        /** The running week's day, 1 to 6; null for a finished week. */
+                        val weekDay: Int? = null, val volumeRange: VolumeRange? = null, val offAxis: OffAxis? = null)
     data class EntryDraft(val title: String = "", val workSets: Int = 3, val muscle: String = "other",
                           val effort: String = "", val usesRIR: Boolean = true) {
         fun json(): JSONObject = JSONObject().put("title", title).put("workSets", workSets)
@@ -158,12 +165,16 @@ object CoreTrainingReports {
                 e.objectOrNull("bestSessionVolume")?.let(::record),
                 e.objectOrNull("bestEstimatedOneRepMax")?.let(::record),
                 e.objectOrNull("repRecords")?.let { records -> records.keys().asSequence()
-                    .associateWith { key -> record(records.getJSONObject(key)) } }.orEmpty()),
+                    .associateWith { key -> record(records.getJSONObject(key)) } }.orEmpty(),
+                e.string("effortTrend"), if (e.isNull("daysSinceHeaviest")) null else e.getInt("daysSinceHeaviest")),
             o.array("recentSessions").map(::loggedSession), o.array("genericSessions").map { session -> GenericSession(session.getString("id"),
                 session.getString("title"), session.getLong("startTs"), session.getLong("endTs"),
                 session.getString("source"), session.array("drafts").map { draft -> EntryDraft(
                     draft.getString("title"), draft.getInt("workSets"), draft.getString("muscle"),
-                    draft.getString("effort"), draft.getBoolean("usesRIR")) }, session.string("manualWorkoutId")) }, o.strings("unmappedExercises"))
+                    draft.getString("effort"), draft.getBoolean("usesRIR")) }, session.string("manualWorkoutId")) }, o.strings("unmappedExercises"),
+            if (o.isNull("weekDay")) null else o.getInt("weekDay"),
+            o.objectOrNull("volumeRange")?.let { VolumeRange(it.getInt("below"), it.getInt("inside"), it.getInt("above"), it.getInt("trained")) },
+            o.objectOrNull("offAxis")?.let { OffAxis(it.getInt("sets"), it.strings("groups")) })
     }
 
     internal fun parseCardio(json: String): Cardio? = parse(json) { o ->

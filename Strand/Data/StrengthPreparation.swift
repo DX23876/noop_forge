@@ -139,6 +139,22 @@ enum StrengthPreparation {
                                               tzOffsetSeconds: offset))
     }
 
+    /// How the rating of a movement's sets moved over its sessions: the mean RPE of the first third against the last.
+    /// Under three rated sessions there is nothing to compare.
+    enum EffortTrend: String {
+        case rarelyRated, steady, rising, easing
+
+        static func of(_ points: [ExercisePerformancePoint]) -> EffortTrend {
+            let rated = points.compactMap(\.meanRpe)
+            guard rated.count >= 3 else { return .rarelyRated }
+            let third = max(1, rated.count / 3)
+            let early = rated.prefix(third).reduce(0, +) / Double(third)
+            let late = rated.suffix(third).reduce(0, +) / Double(third)
+            if abs(late - early) < 0.5 { return .steady }
+            return late > early ? .rising : .easing
+        }
+    }
+
     static func exercise(id: String, sessions: [HevyWorkout], catalogue: [String: HevyExerciseTemplate],
                          offset: Int) -> (points: [ExercisePerformancePoint], records: ExerciseRecords,
                                           line: StrengthTrendLine?, isVolume: Bool) {

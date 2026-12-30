@@ -1560,18 +1560,14 @@ struct StrengthView: View {
         return "\(weight) × \(point.totalReps / point.workingSetCount)"
     }
 
-    /// Rising / steady / easing, or an honest note when RPE was rarely logged. Compares the mean RPE of
-    /// the first and last third of the window.
+    /// Rising, steady or easing, or an honest note when RPE was rarely logged.
     private var rpeTrendText: String {
-        let rated = trend.filter { $0.meanRpe != nil }
-        guard rated.count >= 3 else { return String(localized: "rarely rated") }
-        let third = max(1, rated.count / 3)
-        let early = rated.prefix(third).compactMap(\.meanRpe)
-        let late = rated.suffix(third).compactMap(\.meanRpe)
-        guard !early.isEmpty, !late.isEmpty else { return String(localized: "rarely rated") }
-        let delta = (late.reduce(0, +) / Double(late.count)) - (early.reduce(0, +) / Double(early.count))
-        if abs(delta) < 0.5 { return String(localized: "steady") }
-        return delta > 0 ? String(localized: "rising") : String(localized: "easing")
+        switch StrengthPreparation.EffortTrend.of(trend) {
+        case .rarelyRated: return String(localized: "rarely rated")
+        case .steady: return String(localized: "steady")
+        case .rising: return String(localized: "rising")
+        case .easing: return String(localized: "easing")
+        }
     }
 
     // MARK: - Wording

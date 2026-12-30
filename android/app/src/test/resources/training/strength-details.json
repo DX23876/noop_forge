@@ -1490,6 +1490,7 @@
         "title" : "Bench press"
       }
     ],
+    "effortTrend" : "rarelyRated",
     "isVolume" : true,
     "points" : [
       {
@@ -1683,6 +1684,12 @@
       "stimulus" : 0
     }
   ],
+  "offAxis" : {
+    "groups" : [
+
+    ],
+    "sets" : 0
+  },
   "overview" : {
     "activeWeeks" : 1,
     "averageRPE" : 8.5,
@@ -1927,6 +1934,13 @@
   ],
   "unpricedBodyweightSets" : 0,
   "volumeKg" : 0,
+  "volumeRange" : {
+    "above" : 0,
+    "below" : 1,
+    "inside" : 0,
+    "trained" : 1
+  },
   "volumeSets" : 0,
+  "weekDay" : 1,
   "workingSets" : 5
 }

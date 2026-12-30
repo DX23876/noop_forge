@@ -106,7 +106,14 @@ public enum CoreTrainingReports {
         public var choices: [Choice], points: [Point], trend: Trend?, isVolume: Bool
         public var heaviestSet: Record?, bestSessionVolume: Record?, bestEstimatedOneRepMax: Record?
         public var repRecords: [String: Record]
+        /// `StrengthPreparation.EffortTrend`, and how long the heaviest set has stood.
+        public var effortTrend: String?, daysSinceHeaviest: Int?
     }
+
+    /// The week's trained muscles against the researched span of weekly sets (`StrengthVolume`).
+    public struct VolumeRange: Encodable { public var below: Int, inside: Int, above: Int, trained: Int }
+    /// Sets on no side of any balance axis, with their muscle groups.
+    public struct OffAxis: Encodable { public var sets: Int, groups: [String] }
 
     public struct Strength: Encodable {
         public struct LoggedSet: Encodable {
@@ -145,6 +152,9 @@ public enum CoreTrainingReports {
         public var charge: Double?, effort: Double?, overview: Overview, muscles: [Muscle], balance: [Balance]
         public var activity: [CoreTraining.ActivityDay]
         public var exercise: Exercise
+        /// The running week's day, 1 to 6; nil for a finished one, whose sets may be judged.
+        public var weekDay: Int?
+        public var volumeRange: VolumeRange, offAxis: OffAxis
         public var recentSessions: [LoggedSession], genericSessions: [GenericSession], unmappedExercises: [String]
     }
 
@@ -291,7 +301,12 @@ public enum CoreTrainingReports {
             heaviestSet: progress?.records.heaviestSet.map(Exercise.Record.init),
             bestSessionVolume: progress?.records.bestSessionVolume.map(Exercise.Record.init),
             bestEstimatedOneRepMax: progress?.records.bestE1RM.map(Exercise.Record.init),
-            repRecords: progress?.records.bestByRepBand.reduce(into: [:]) { $0[$1.key.rawValue] = Exercise.Record($1.value) } ?? [:])
+            repRecords: progress?.records.bestByRepBand.reduce(into: [:]) { $0[$1.key.rawValue] = Exercise.Record($1.value) } ?? [:],
+            effortTrend: progress.map { StrengthPreparation.EffortTrend.of($0.points).rawValue },
+            daysSinceHeaviest: progress.flatMap { StrengthProgress.daysSinceHeaviestSet($0.records, today: today) })
+        let elapsed = StrengthSession.daysBetween(selection.monday, and: today) + 1
+        let volume = StrengthVolume.summary(setsByMuscle: week.week.setsByMuscle)
+        let off = StrengthBalance.setsOffAxis(setsByMuscle: week.week.setsByMuscle)
         return Strength(selection: selection, lane: CoreTrainingLoad.Lane(week.lane),
             ratios: week.laneRatios.map { .init(day: $0.day, strength: $0.strength, cardio: $0.cardio) },
             sessions: week.week.sessionCount, workingSets: week.week.workingSetCount,
@@ -314,6 +329,9 @@ public enum CoreTrainingReports {
                 weekStart: firstWeekday == 1 ? .sunday : .monday,
                 now: Date(timeIntervalSince1970: TimeInterval(now))).map { .init(day: $0.day, minutes: $0.minutes) },
             exercise: exercise,
+            weekDay: selection.weekOffset == 0 && (1...6).contains(elapsed) ? elapsed : nil,
+            volumeRange: VolumeRange(below: volume.below, inside: volume.inside, above: volume.above, trained: volume.trained),
+            offAxis: OffAxis(sets: off.sets, groups: off.groups.map(\.rawValue)),
             recentSessions: history.sessions.sorted { $0.startTs > $1.startTs }.prefix(30).map(Strength.LoggedSession.init),
             genericSessions: StrengthDetails.genericSessions(fusion, workouts: history.workouts)
                 .sorted { $0.session.row.startTs > $1.session.row.startTs }

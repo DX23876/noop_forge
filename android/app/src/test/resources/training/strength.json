@@ -1503,6 +1503,8 @@
         "title" : "Bench press"
       }
     ],
+    "daysSinceHeaviest" : 0,
+    "effortTrend" : "steady",
     "heaviestSet" : {
       "day" : "2026-10-26",
       "reps" : 8,
@@ -1735,6 +1737,12 @@
       "stimulus" : 0
     }
   ],
+  "offAxis" : {
+    "groups" : [
+
+    ],
+    "sets" : 0
+  },
   "overview" : {
     "activeWeeks" : 5,
     "averageRPE" : 8,
@@ -2109,6 +2117,13 @@
   ],
   "unpricedBodyweightSets" : 0,
   "volumeKg" : 640,
+  "volumeRange" : {
+    "above" : 0,
+    "below" : 1,
+    "inside" : 0,
+    "trained" : 1
+  },
   "volumeSets" : 1,
+  "weekDay" : 1,
   "workingSets" : 1
 }

@@ -200,6 +200,14 @@ final class CoreTrainingReportsTests: XCTestCase {
         XCTAssertEqual(report.recentSessions.first?.exercises.first?.sets.map(\.countsAsWork), [false, true])
         XCTAssertNotNil(report.exercise.trend)
         XCTAssertEqual(report.exercise.choices.first?.sessions, 5)
+        XCTAssertEqual(report.weekDay, 1, "a Monday is the running week's first day")
+        XCTAssertEqual(report.volumeRange.trained, 1)
+        XCTAssertEqual(report.volumeRange.below, 1)
+        XCTAssertEqual(report.offAxis.sets, 0, "chest is a push muscle")
+        XCTAssertEqual(report.exercise.effortTrend, "steady")
+        XCTAssertEqual(report.exercise.daysSinceHeaviest, 0)
+        let finished = await CoreTrainingReports.strength(reader: reader, weekOffset: -1, now: now)
+        XCTAssertNil(finished.weekDay, "a finished week may be judged")
         try contract(report, name: "strength")
     }
 
