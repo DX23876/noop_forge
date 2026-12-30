@@ -52397,7 +52397,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Usual level (chart line)"
+            "value" : "Usual"
           }
         },
         "es" : {
@@ -100607,7 +100607,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "× usual (after a ratio)"
+            "value" : "× usual"
           }
         },
         "es" : {
