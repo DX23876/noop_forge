@@ -75,7 +75,6 @@ fun ForgeRoot(viewModel: AppViewModel) {
             LocalForgeOpenSettings provides (if (ForgeDesign.preview) ({ covers.settings = true }) else null),
             LocalForgeOpenCoach provides openCoach,
             LocalForgeOpenBattery provides { covers.battery = true },
-            LocalForgeOpenStrap provides { covers.strap = true },
             LocalForgeOpenDest provides { dest -> covers.tapped.push(MoreRoute.Dest(dest)) },
             // The tabs lie under the search while it is open.
             LocalForgeCovered provides (LocalForgeCovered.current || (covers.search && ForgeDesign.preview))) {
@@ -217,6 +216,7 @@ fun ForgeRoot(viewModel: AppViewModel) {
             covers.close()
             askedTab = t
         }) {
+        if (ForgeDesign.preview) ForgeSyncLight(viewModel)
         // Debug builds only: the start route a screenshot comparison asks for (`ForgeDemoStart`).
         ForgeDemoStart.Host(viewModel, onOpenSettings = { covers.settings = true })
         androidx.compose.animation.AnimatedVisibility(covers.search && ForgeDesign.preview,

@@ -63,6 +63,11 @@ object ForgeDemoStart {
     @Volatile
     var mealPlan: String? = null
         private set
+    /** Boolean extra, iOS `--demo-sync`: the light of a running sync, without a strap. */
+    const val EXTRA_SYNC = "demo_sync"
+    @Volatile
+    var syncing = false
+        private set
     private const val TAG = "ForgeDemoStart"
 
     /**
@@ -85,6 +90,7 @@ object ForgeDemoStart {
         figure = intent?.getStringExtra(EXTRA_FIGURE)
         locked = intent?.getBooleanExtra(EXTRA_LOCKED, false) == true
         mealPlan = intent?.getStringExtra(EXTRA_MEAL_PLAN)
+        syncing = intent?.getBooleanExtra(EXTRA_SYNC, false) == true
         // A stack photographed twice must start whole: what was wiped away last time is remembered under this key.
         if (messagesKind != null) com.noop.ui.NoopPrefs.of(context).edit().remove(com.noop.core.CoreTodayMessages.STATE_KEY).apply()
         if (intent?.getBooleanExtra(EXTRA_FRESH, false) != true) return

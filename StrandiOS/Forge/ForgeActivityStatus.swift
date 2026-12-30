@@ -38,6 +38,8 @@ struct ActivityStatusQuickSheet: View {
 ///
 /// A status nobody can see is a status nobody remembers setting, and it quietly suppresses the training suggestions.
 struct ForgeStatusChip: View {
+    /// Where the words have no room beside the date.
+    var symbolOnly = false
     /// Observed, not read once: the sheet and the "Unwell" chip both write this key.
     @AppStorage(ActivityStatusStore.key) private var stored: Data?
     @State private var editing = false
@@ -48,16 +50,17 @@ struct ForgeStatusChip: View {
         Button { editing = true } label: {
             HStack(spacing: 4) {
                 Image(systemName: status.state.symbolName).font(.system(size: 11, weight: .semibold))
-                Text(active ? status.state.displayName : status.state.displayName + " · " + Self.holdsUntil(status))
-                    .lineLimit(1)
+                if !symbolOnly {
+                    Text(active ? status.state.displayName : status.state.displayName + " · " + Self.holdsUntil(status))
+                        .lineLimit(1)
+                }
             }
             .font(ForgeFont.roundedText(.caption, .semibold))
             .foregroundStyle(active ? ForgeColor.text.opacity(0.75) : ForgeColor.onAccent)
             .padding(.horizontal, 8)
             .frame(minHeight: 22)
             .background(Capsule().fill(active ? ForgeColor.fill : ForgeColor.effort))
-            .frame(minHeight: 32)
-            .tapArea(6)
+            .tapArea(8)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(status.state.displayName))

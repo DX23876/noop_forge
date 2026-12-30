@@ -179,7 +179,7 @@ internal fun ForgeFreeTabButtons() {
             ForgeLogRequest.pending = true
         }
         ForgeHeaderButton(Icons.Rounded.Person, stringResource(R.string.forge_you_title),
-                          Modifier.offset(x = (ForgeMetrics.minHitTarget - HEADER_CIRCLE) / 2),
+                          Modifier.offset(x = (HEADER_TARGET - HEADER_CIRCLE) / 2),
                           hint = StudioText.t("Your strap, your data, goals and settings")) { openYou?.invoke() }
     }
 }

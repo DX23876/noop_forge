@@ -81,7 +81,7 @@ struct ForgeYouView: View {
                         Text(profile.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                              ? String(localized: "Your profile") : profile.name)
                             .font(ForgeFont.text(.title3, .semibold)).foregroundStyle(ForgeColor.text)
-                        ForgeYouStrapOffline()
+                        ForgeYouStrapLine()
                     }
                     Spacer(minLength: NoopMetrics.space2)
                 }
@@ -115,14 +115,23 @@ private struct ForgeYouStrapRuntime: View {
     }
 }
 
-/// Says why the battery beside the name is empty: an empty battery alone read as 0 %. Nothing while connected.
-private struct ForgeYouStrapOffline: View {
-    @WatchedStrap(.battery, .link) private var live: LiveState
+/// The strap in words under the name: not connected, fetching its data, or when it last did. The header on the tabs only
+/// marks a strap that needs the wearer and lights up while it fetches; here it is written out.
+private struct ForgeYouStrapLine: View {
+    @WatchedStrap(.battery, .link, .sync) private var live: LiveState
 
     var body: some View {
-        if case .offline = DashboardBatteryButton.state(live) {
-            Text("Strap not connected").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-        }
+        if let text { Text(verbatim: text).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
+    }
+
+    private var text: String? {
+        let state = DashboardBatteryButton.state(live)
+        if state == .notActiveDevice { return nil }
+        if live.backfilling { return String(localized: "Fetching data") }
+        let synced = live.lastSyncedAt.map { String(localized: "Synced \(StrapBatteryCopy.shortAgo($0)) ago") }
+        let offline = state == .offline ? String(localized: "Strap not connected") : nil
+        let said = [offline, synced].compactMap { $0 }
+        return said.isEmpty ? nil : said.joined(separator: " · ")
     }
 }
 

@@ -17,19 +17,11 @@ struct ForgeCoachButton: View {
                 HelpTour.mark(.coach)
                 openCoach(CoachEntryPage(kind: page, day: day, suggestions: Self.suggestions(for: page)))
             }) {
-                // The coach's own face with its name beside it (usability round, 2026-12-26): a portrait alone among
-                // the header's symbols did not say what it opens.
-                HStack(spacing: 6) {
-                    CoachAvatarView(size: 22)
-                        .overlay(alignment: .topTrailing) { ForgeCoachUnseenDot().offset(x: 3, y: -3) }
-                    Text("Coach").font(ForgeFont.roundedText(.footnote, .semibold)).foregroundStyle(ForgeColor.text).lineLimit(1)
-                }
-                .padding(.leading, 4)
-                .padding(.trailing, 10)
-                .frame(minHeight: 30)
-                .forgeGlassCapsule()
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                // The coach's own face as one of the header's round buttons (owner, 2026-12-30: one row).
+                CoachAvatarView(size: ForgeHeaderIcon.circle)
+                    .overlay(alignment: .topTrailing) { ForgeCoachUnseenDot().offset(x: 1, y: -1) }
+                    .frame(width: ForgeHeaderIcon.target, height: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Coach"))

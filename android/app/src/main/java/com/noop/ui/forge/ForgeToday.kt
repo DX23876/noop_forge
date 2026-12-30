@@ -443,7 +443,6 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                     days = ForgeHeaderContent.Days(isToday = shown == today, unread = unreadUpdates, onInbox = { updatesOpen = true },
                         onPick = { dayPicker = true }, onPrevious = { date -= 1 }, onNext = if (shown < today) ({ date += 1 }) else null),
                     onProfile = { openSettings?.invoke() ?: run { settingsOpen = true } }), viewModel)
-                ForgeSyncLine(rememberLive(viewModel) { it.backfilling })
                 if (shown == today) {
                     OlderStrapRecordsTicker(viewModel)
                     ForgeMorningBrief()

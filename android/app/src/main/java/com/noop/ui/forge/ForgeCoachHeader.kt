@@ -76,6 +76,8 @@ internal fun HeaderCircle(prominent: Boolean = false, content: @Composable () ->
 
 /** A header button's round ground and its glyph (iOS `ForgeHeaderIcon`: 34 points, the symbol at 15). */
 internal val HEADER_CIRCLE = 34.dp
+/** How wide the place of each is: five of them and the date share one row (iOS `ForgeHeaderIcon.target`). */
+internal val HEADER_TARGET = 40.dp
 internal val HEADER_GLYPH = 17.dp
 
 /** The bell of Today's header (owner 2026-11-28): the notifications, with a small amber dot while something is unread
@@ -83,7 +85,7 @@ internal val HEADER_GLYPH = 17.dp
 @Composable
 internal fun ForgeHeaderBellButton(unread: Int, onOpen: () -> Unit) {
     val label = stringResource(R.string.forge_db_updates)
-    Box(Modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClickLabel = label, onClick = onOpen),
+    Box(Modifier.size(width = HEADER_TARGET, height = ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClickLabel = label, onClick = onOpen),
         contentAlignment = Alignment.Center) {
         HeaderCircle {
             Icon(Icons.Rounded.Notifications, contentDescription = label, tint = Forge.colors.text, modifier = Modifier.size(HEADER_GLYPH))

@@ -43,26 +43,18 @@ struct ForgeTodayDate: View {
     var body: some View {
         let today = Repository.logicalDayKey(Date())
         let yesterday = ForgeDayStep.shifted(today, by: -1)
-        HStack(spacing: 0) {
-            NavigationLink(value: ForgeRoute.day(yesterday)) {
-                Image(systemName: "chevron.left").font(.system(.footnote, weight: .semibold))
-                    .frame(width: 32, height: 36, alignment: .leading)
-                    .contentShape(Rectangle())
+        Button { picking = true } label: {
+            HStack(spacing: 4) {
+                Text(verbatim: text).font(ForgeFont.roundedText(.footnote, .medium)).lineLimit(1)
+                Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold)).accessibilityHidden(true)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(verbatim: ScoreDayText.previous))
-            Button { picking = true } label: {
-                HStack(spacing: 4) {
-                    Text(verbatim: text).font(ForgeFont.roundedText(.footnote, .medium)).lineLimit(1)
-                    Image(systemName: "calendar").font(.system(.caption2, weight: .semibold)).accessibilityHidden(true)
-                }
-                .frame(minHeight: 36)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text(verbatim: ScoreDayText.pick))
-            .accessibilityValue(Text(verbatim: text))
+            .frame(minHeight: 24)
+            .tapArea(8)
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(verbatim: ScoreDayText.pick))
+        .accessibilityValue(Text(verbatim: text))
+        .accessibilityAction(named: Text(verbatim: ScoreDayText.previous)) { open?(ForgeRoute.day(yesterday)) }
         .foregroundStyle(ForgeColor.text.opacity(0.75))
         // Beside the page's scroll, never instead of it: a drag up that starts on the date still scrolls Today.
         .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { drag in

@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.core.StudioText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -118,9 +119,7 @@ private fun YouContent(viewModel: AppViewModel, onClose: () -> Unit, onProfile: 
                 Column(Modifier.weight(1f)) {
                     Text(ProfileStore.from(LocalContext.current).name.ifBlank { stringResource(R.string.forge_you_profile) }, style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold),
                          color = colors.text)
-                    // Says why the battery beside the name is empty: alone it read as 0 % (iOS `ForgeYouStrapOffline`).
-                    if (rememberHeaderBattery(viewModel)?.row == StrapRow.Disconnected)
-                        Text(com.noop.core.StudioText.t("Strap not connected"), style = Forge.type.footnote, color = colors.textSecondary)
+                    YouStrapLine(viewModel)
                 }
                 // The strap's runtime left beside its ring, as iOS's `ForgeYouStrapRuntime`: the battery page's own
                 // estimate and wording, hidden while charging or before an estimate can be trusted.
@@ -234,6 +233,22 @@ private fun YouTile(item: YouItem, modifier: Modifier, onClick: () -> Unit) {
                  minLines = if (large) 1 else 2, maxLines = if (large) Int.MAX_VALUE else 2)
         }
     }
+}
+
+/**
+ * The strap in words under the name (iOS `ForgeYouStrapLine`): not connected, fetching its data, or when it last did. The
+ * tabs' header only marks a strap that needs the wearer and lights up while it fetches; here it is written out.
+ */
+@Composable
+private fun YouStrapLine(viewModel: AppViewModel) {
+    val battery = rememberHeaderBattery(viewModel) ?: return
+    val now by androidx.compose.runtime.produceState(System.currentTimeMillis() / 1000) {
+        while (true) { kotlinx.coroutines.delay(60_000); value = System.currentTimeMillis() / 1000 }
+    }
+    val said = if (battery.syncing) StudioText.t("Fetching data") else listOfNotNull(
+        if (battery.row == StrapRow.Disconnected) StudioText.t("Strap not connected") else null,
+        battery.syncedAt?.let { StudioText.t("Synced %@ ago", shortAgo(maxOf(now, it) - it)) }).joinToString(" · ")
+    if (said.isNotEmpty()) Text(said, style = Forge.type.footnote, color = Forge.colors.textSecondary)
 }
 
 @Composable

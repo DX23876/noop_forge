@@ -81,7 +81,7 @@ internal object ActivityStatusRevision {
  * be found, a quiet "Active" or the status in its colour with how long it holds. A tap opens the status sheet.
  */
 @Composable
-internal fun ForgeStatusChip() {
+internal fun ForgeStatusChip(symbolOnly: Boolean = false) {
     val context = LocalContext.current
     val revision by ActivityStatusRevision.flow.collectAsState()
     var status by remember { mutableStateOf<CoreTodayStatus.Activity?>(null) }
@@ -97,9 +97,10 @@ internal fun ForgeStatusChip() {
             .clickable(onClickLabel = com.noop.core.StudioText.t("Change your status"), role = Role.Button) { editing = true }
             .padding(horizontal = 8.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Icon(choice.icon, null, tint = if (active) Forge.colors.textSecondary else Color.White, modifier = Modifier.size(12.dp))
-        Spacer(Modifier.width(4.dp))
-        Text(text, style = Forge.type.caption, color = if (active) Forge.colors.textSecondary else Color.White, maxLines = 1)
+        // Without its words beside the date the symbol says them to a screen reader.
+        Icon(choice.icon, if (symbolOnly) text else null, tint = if (active) Forge.colors.textSecondary else Color.White, modifier = Modifier.size(12.dp))
+        if (!symbolOnly) Spacer(Modifier.width(4.dp))
+        if (!symbolOnly) Text(text, style = Forge.type.caption, color = if (active) Forge.colors.textSecondary else Color.White, maxLines = 1)
     }
     if (editing) {
         ActivityStatusSheet(s?.state ?: "active", onDismiss = { editing = false; ActivityStatusRevision.bump() }) { ActivityStatusRevision.bump() }

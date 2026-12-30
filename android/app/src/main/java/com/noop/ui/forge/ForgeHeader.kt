@@ -3,6 +3,13 @@ package com.noop.ui.forge
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.PriorityHigh
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,16 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Battery2Bar
-import androidx.compose.material.icons.rounded.Battery4Bar
-import androidx.compose.material.icons.rounded.BatteryFull
-import androidx.compose.material.icons.rounded.BluetoothDisabled
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Icon
@@ -41,7 +40,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
@@ -58,7 +56,6 @@ import com.noop.ui.CoachIdentityAvatar
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -70,14 +67,14 @@ import kotlinx.coroutines.withContext
  */
 
 /**
- * What a tab's header says and does. The buttons are the same on every tab: the bell while something is new, search, plus
- * and the person; the coach stands in the second row under its name.
+ * What a tab's header says and does. The buttons are the same on every tab: the bell while something is new, search, plus,
+ * the coach and the person.
  */
 internal class ForgeHeaderContent(
     val title: String,
     /** The page and the day the coach is asked about; null hides the coach. */
     val page: CoachPage?,
-    /** The date of the second row; null where the page names it itself (Nutrition's day row on an earlier day). */
+    /** The date under the title; null where the page names it itself (Nutrition's day row on an earlier day). */
     val date: LocalDate? = com.noop.ui.logicalDayNow(),
     /** Only Today's header: the days before and after, the wearer's status and the bell. */
     val days: Days? = null,
@@ -90,70 +87,57 @@ internal class ForgeHeaderContent(
 /** Opens the strap's battery page over whatever is open. Provided by `ForgeRoot`. */
 internal val LocalForgeOpenBattery = androidx.compose.runtime.staticCompositionLocalOf<() -> Unit> { {} }
 
-/** Opens the strap's page over the tabs, from the battery in a header. Provided by `ForgeRoot`. */
-internal val LocalForgeOpenStrap = androidx.compose.runtime.staticCompositionLocalOf<() -> Unit> { {} }
-
 /**
- * How a tab's header is drawn: the title with the buttons, then a quiet line with the date, the status, the strap's battery
- * in words and the coach. Nothing is cut at large text: the title takes a second line and the coach a line of its own.
+ * How a tab's header is drawn (owner, 2026-12-30): one row. The title with the date under it, and on Today the wearer's
+ * status beside the date, always there so it is not forgotten; then the round buttons, the coach among them. The strap
+ * marks the person's button only when it needs the wearer, and its page has the battery in words. Nothing is cut at large
+ * text: the status keeps its symbol, then takes a line of its own.
  */
 @Composable
 internal fun ForgeTabHeader(content: ForgeHeaderContent, viewModel: AppViewModel?) {
     val shadow = if (Forge.sceneInk.dark) Shadow(Color.Black.copy(alpha = 0.55f), Offset(0f, 1f), 8f) else null  // theme-ok: drop shadow
-    Column(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space4, bottom = ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
             Text(content.title, style = forgeHeaderTitleStyle().copy(shadow = shadow), color = Forge.sceneInk.text,
-                 maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).semantics { heading() })
-            // The bell only while something is unread (calm round, 2026-12-18, as iOS); the inbox stays in "All in Today".
-            content.days?.takeIf { it.unread > 0 }?.let { ForgeHeaderBellButton(it.unread, it.onInbox) }
-            rememberOpenSearch()?.let { ForgeHeaderButton(Icons.Rounded.Search, stringResource(R.string.forge_more_search), onClick = it) }
-            ForgeHeaderButton(Icons.Rounded.Add, stringResource(R.string.forge_log_add_entry), prominent = true) {
-                com.noop.NoopTrace.plusSheetBegan()
-                ForgeLogRequest.pending = true
-            }
-            // A person, not a gear (owner, 2026-12-26): the page behind it is about the wearer, and the gear stands on that
-            // page. Moved out by the touch target's own margin, so the circle ends on the cards' edge.
-            ForgeHeaderButton(Icons.Rounded.Person, stringResource(R.string.forge_you_title),
-                              Modifier.offset(x = (ForgeMetrics.minHitTarget - HEADER_CIRCLE) / 2),
-                              hint = StudioText.t("Your strap, your data, goals and settings"), onClick = content.onProfile)
+                 maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+            if (content.days?.isToday == true) ForgeFirstThatFits(Modifier.fillMaxWidth(), listOf(
+                { HeaderFacts { HeaderDate(content, shadow); ForgeStatusChip() } },
+                { HeaderFacts { HeaderDate(content, shadow); ForgeStatusChip(symbolOnly = true) } },
+                { Column { HeaderDate(content, shadow); ForgeStatusChip() } },
+            )) else HeaderDate(content, shadow)
         }
-        val coach: @Composable () -> Unit = { content.page?.let { ForgeHeaderCoach(it) } }
-        val facts: @Composable (Boolean) -> Unit = { runtime -> HeaderFacts(content, shadow, viewModel, runtime) }
-        ForgeFirstThatFits(Modifier.fillMaxWidth().heightIn(min = 40.dp), listOf(
-            { HeaderLine(facts = { facts(true) }, coach) },
-            { HeaderLine(facts = { facts(false) }, coach) },
-            { Column { HeaderLine(facts = { facts(false) }) {}; coach() } },
-            // The largest text sizes: the date, then the rest, each on a line of its own.
-            {
-                Column {
-                    HeaderDate(content, shadow)
-                    HeaderLine(facts = {
-                        if (content.days?.isToday == true) ForgeStatusChip()
-                        viewModel?.let { ForgeHeaderBattery(it, showsRuntime = false, shadow, alone = content.date == null) }
-                    }) {}
-                    coach()
-                }
-            },
-        ))
+        // The bell only while something is unread (calm round, 2026-12-18, as iOS); the inbox stays in "All in Today".
+        content.days?.takeIf { it.unread > 0 }?.let { ForgeHeaderBellButton(it.unread, it.onInbox) }
+        rememberOpenSearch()?.let { ForgeHeaderButton(Icons.Rounded.Search, stringResource(R.string.forge_more_search), onClick = it) }
+        ForgeHeaderButton(Icons.Rounded.Add, stringResource(R.string.forge_log_add_entry), prominent = true) {
+            com.noop.NoopTrace.plusSheetBegan()
+            ForgeLogRequest.pending = true
+        }
+        content.page?.let { ForgeHeaderCoach(it) }
+        // A person, not a gear (owner, 2026-12-26): the page behind it is about the wearer, and the gear stands on that
+        // page. Moved out by the touch target's own margin, so the circle ends on the cards' edge.
+        val battery = viewModel?.let { rememberHeaderBattery(it) }
+        val marked = battery != null && (battery.row == StrapRow.Disconnected || (battery.pct != null && battery.pct <= 20.0 && !battery.charging))
+        val you = stringResource(R.string.forge_you_title)
+        Box(Modifier.offset(x = (HEADER_TARGET - HEADER_CIRCLE) / 2)) {
+            ForgeHeaderButton(Icons.Rounded.Person, if (marked) you + ". " + battery!!.label else you,
+                              hint = StudioText.t("Your strap, your data, goals and settings"), onClick = content.onProfile)
+            // An exclamation mark, so the colour is not what says it.
+            if (marked) Box(Modifier.align(Alignment.TopEnd).offset(x = 0.dp, y = 3.dp).size(15.dp)
+                                .background(forgeWarning(or = com.noop.ui.Palette.metricAmber), CircleShape)
+                                .border(1.5.dp, Forge.colors.canvas, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.PriorityHigh, contentDescription = null, tint = Forge.colors.canvas, modifier = Modifier.size(10.dp))
+            }
+        }
     }
 }
 
 @Composable
-private fun HeaderLine(facts: @Composable () -> Unit, coach: @Composable () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { facts() }
-        coach()
-    }
+private fun HeaderFacts(facts: @Composable () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { facts() }
 }
 
-@Composable
-private fun HeaderFacts(content: ForgeHeaderContent, shadow: Shadow?, viewModel: AppViewModel?, runtime: Boolean) {
-    HeaderDate(content, shadow)
-    if (content.days?.isToday == true) ForgeStatusChip()
-    viewModel?.let { ForgeHeaderBattery(it, runtime, shadow, alone = content.date == null) }
-}
-
-/** The day: on Today the arrows turn it and the date opens the calendar, as iOS's `ForgeTodayDate`. */
+/** The day: on Today it opens the calendar and a swipe to the right the day before, as iOS's `ForgeTodayDate`. */
 @Composable
 private fun HeaderDate(content: ForgeHeaderContent, shadow: Shadow?) {
     val date = content.date ?: return
@@ -165,59 +149,26 @@ private fun HeaderDate(content: ForgeHeaderContent, shadow: Shadow?) {
         Text(text, style = style, color = Forge.sceneInk.secondary, maxLines = 1)
         return
     }
+    val previous = stringResource(R.string.forge_previous_day)
+    val onPrevious by rememberUpdatedState(days.onPrevious)
     Row(verticalAlignment = Alignment.CenterVertically) {
-        DayArrow(Icons.AutoMirrored.Rounded.KeyboardArrowLeft, stringResource(R.string.forge_previous_day), days.onPrevious)
-        Row(Modifier.clickable(role = Role.Button, onClick = days.onPick).heightIn(min = 40.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.clickable(role = Role.Button, onClick = days.onPick)
+                .pointerInput(Unit) {
+                    var moved = 0f
+                    detectHorizontalDragGestures(onDragStart = { moved = 0f }, onDragEnd = { if (moved > 40.dp.toPx()) onPrevious() }) { _, by -> moved += by }
+                }
+                .semantics { customActions = listOf(CustomAccessibilityAction(previous) { days.onPrevious(); true }) }
+                .heightIn(min = 28.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(text, style = style, color = Forge.sceneInk.secondary, maxLines = 1)
-            Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Forge.sceneInk.secondary, modifier = Modifier.size(14.dp))
+            Icon(Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = Forge.sceneInk.secondary, modifier = Modifier.size(16.dp))
         }
-        days.onNext?.let { DayArrow(Icons.AutoMirrored.Rounded.KeyboardArrowRight, stringResource(R.string.forge_next_day), it) }
-    }
-}
-
-@Composable
-private fun DayArrow(icon: ImageVector, label: String, onClick: () -> Unit) {
-    Box(Modifier.size(width = 32.dp, height = 40.dp).clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.CenterStart) {
-        Icon(icon, contentDescription = label, tint = Forge.sceneInk.secondary, modifier = Modifier.size(22.dp))
-    }
-}
-
-/**
- * The strap in a few quiet words (owner, 2026-12-26), in place of the ring that stood in the header: the level with its
- * bolt while it charges, what is left in days or hours, whether data is being fetched and when it last was. A low battery
- * takes the warning colour, but nothing is said by colour alone. A tap opens the strap's page. Nothing for a device whose charge the app does not know. Which arm is drawn is [StrapRowStatus]'s, so a
- * level that outlived the link is not shown. [alone]: nothing stands beside it, so a strap without a link is said in
- * words, not by its symbol alone.
- */
-@Composable
-private fun ForgeHeaderBattery(viewModel: AppViewModel, showsRuntime: Boolean, shadow: Shadow?, alone: Boolean) {
-    val battery = rememberHeaderBattery(viewModel) ?: return
-    val open = LocalForgeOpenStrap.current
-    val pct = battery.pct
-    val hours = if (showsRuntime) rememberStrapHoursLeft(viewModel, rememberBatterySamples(viewModel)) else null
-    // The minutes count on while nothing else changes.
-    val now by produceState(System.currentTimeMillis() / 1000) { while (true) { delay(60_000); value = System.currentTimeMillis() / 1000 } }
-    val sync = if (battery.syncing) StudioText.t("Fetching data")
-               else battery.syncedAt?.let { StudioText.t("Synced %@ ago", shortAgo(maxOf(now, it) - it)) }
-    val text = listOfNotNull(pct?.let { stringResource(R.string.forge_percent, it.roundToInt()) },
-                             if (showsRuntime && pct != null) runtimeLeftText(battery.charging, hours) else null, sync)
-        .joinToString(" · ").ifEmpty { if (alone && battery.row == StrapRow.Disconnected) StudioText.t("Not connected") else null }
-    val low = pct != null && pct <= 20.0 && !battery.charging
-    val tint = if (low) ForgeTokens.StrandPalette.statusWarningForeground.resolve() else Forge.sceneInk.secondary
-    val icon = when {
-        battery.charging -> Icons.Rounded.Bolt
-        battery.row == StrapRow.Disconnected -> Icons.Rounded.BluetoothDisabled
-        pct == null -> Icons.Rounded.MoreHoriz
-        pct <= 20 -> Icons.Rounded.Battery2Bar
-        pct <= 60 -> Icons.Rounded.Battery4Bar
-        else -> Icons.Rounded.BatteryFull
-    }
-    Row(Modifier.clickable(role = Role.Button, onClick = open).heightIn(min = 40.dp)
-            .clearAndSetSemantics { role = Role.Button; contentDescription = listOfNotNull(battery.label, sync).joinToString(". ") },
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(14.dp))
-        text?.let { Text(it, style = Forge.type.footnote.copy(fontWeight = FontWeight.Medium, shadow = shadow), color = tint, maxLines = 1) }
+        days.onNext?.let { next ->
+            Box(Modifier.size(width = 36.dp, height = 28.dp).clickable(role = Role.Button, onClick = next), contentAlignment = Alignment.Center) {
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = stringResource(R.string.forge_next_day),
+                     tint = Forge.sceneInk.secondary, modifier = Modifier.size(20.dp))
+            }
+        }
     }
 }
 
@@ -227,7 +178,7 @@ internal fun shortAgo(seconds: Long): String {
     return when { minutes < 1 -> "<1m"; minutes < 60 -> "${minutes}m"; minutes < 1440 -> "${minutes / 60}h"; else -> "${minutes / 1440}d" }
 }
 
-/** The coach's own face with its name beside it: a portrait alone among the symbols did not say what it opens (iOS). */
+/** The coach's own face as one of the header's round buttons (iOS `ForgeCoachButton`). */
 @Composable
 private fun ForgeHeaderCoach(page: CoachPage) {
     val open = LocalForgeOpenCoach.current ?: return
@@ -240,17 +191,13 @@ private fun ForgeHeaderCoach(page: CoachPage) {
     }
     // The coach's identity (Svea, Marv, a symbol or the wearer's own photo), read once; Svea until it is known.
     val identity by produceState<CoreCoach.Identity?>(null) { value = withContext(Dispatchers.IO) { CoreCoach.identity() } }
-    val colors = Forge.colors
-    Box(Modifier.heightIn(min = 44.dp).clickable(role = Role.Button) { open(page) }, contentAlignment = Alignment.CenterEnd) {
-        Row(Modifier.background(colors.heroFill, CircleShape).border(1.dp, colors.heroBorder, CircleShape)
-                .padding(start = 4.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box {
-                CoachIdentityAvatar(identity, 22.dp)
-                if (unseen) Box(Modifier.align(Alignment.TopEnd).offset(x = 3.dp, y = (-3).dp).size(9.dp)
-                                    .border(1.5.dp, colors.canvas, CircleShape).background(colors.accent, CircleShape))
-            }
-            Text(stringResource(R.string.nav_coach), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.text, maxLines = 1)
+    val name = stringResource(R.string.nav_coach)
+    Box(Modifier.size(width = HEADER_TARGET, height = ForgeMetrics.minHitTarget).clickable(role = Role.Button) { open(page) }
+            .semantics { contentDescription = name }, contentAlignment = Alignment.Center) {
+        Box {
+            CoachIdentityAvatar(identity, HEADER_CIRCLE)
+            if (unseen) Box(Modifier.align(Alignment.TopEnd).offset(x = 1.dp, y = (-1).dp).size(9.dp)
+                                .border(1.5.dp, Forge.colors.canvas, CircleShape).background(Forge.colors.accent, CircleShape))
         }
     }
 }
@@ -259,7 +206,7 @@ private fun ForgeHeaderCoach(page: CoachPage) {
 @Composable
 internal fun ForgeHeaderButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, prominent: Boolean = false,
                                hint: String? = null, onClick: () -> Unit) {
-    Box(modifier.size(ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClickLabel = hint, onClick = onClick)
+    Box(modifier.size(width = HEADER_TARGET, height = ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClickLabel = hint, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center) {
         HeaderCircle {

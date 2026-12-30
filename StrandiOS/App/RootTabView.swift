@@ -452,6 +452,8 @@ struct RootTabView: View {
             // The minimized running workout, above the tab bar on every tab.
             .activeSessionMiniBar()
 
+            if forgeDesign { ForgeSyncLight() }
+
             // Draggable floating Coach button — an alternative entry to the Today banner, honouring the
             // user's Coach-entry preference. Floats over every tab; a tap opens the chat. The redesign has
             // the coach in every main page's header instead (`ForgeCoachButton`), so it is not shown there.

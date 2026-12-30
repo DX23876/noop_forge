@@ -271,7 +271,7 @@ enum ForgeSpacing {
     static var gutterToday: CGFloat { gutter }
     /// Where a page's header controls end: the circle sits in a 44 pt target, so the target reaches past the margin and
     /// the circle ends on the cards' edge.
-    static var headerTrailing: CGFloat { max(0, gutter - (44 - ForgeHeaderIcon.circle) / 2) }
+    static var headerTrailing: CGFloat { max(0, gutter - (ForgeHeaderIcon.target - ForgeHeaderIcon.circle) / 2) }
     /// A pushed page's side margin; a shared screen takes the same one (`NoopMetrics.pageMargin`).
     static var gutterDetail: CGFloat { CGFloat(ThemeStore.current.spacing.gutterDetail) }
     /// The gap between the cards of a page's stack where it was 14 (the tabs, Trends).

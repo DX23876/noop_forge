@@ -6,10 +6,10 @@ import StrandDesign
 // it is drawn (`ForgeLargeHeader`), so a theme can draw the same content its own way. Android's twin is `ForgeTabHeader`.
 
 /// What a tab's header says and does. The buttons are the same on every tab: the bell while something is new, search,
-/// plus and the person; the coach stands in the second row under its name.
+/// plus, the coach and the person.
 struct ForgeHeaderContent {
     let title: LocalizedStringKey
-    /// The date of the second row; nil where the page names it itself (Nutrition's day row on an earlier day).
+    /// The date under the title; nil where the page names it itself (Nutrition's day row on an earlier day).
     var date: String? = ForgeHeaderContent.dateLine()
     /// Today's header: the date opens other days, the wearer's status stands beside it, and the bell can appear.
     var isToday = false
@@ -24,14 +24,15 @@ struct ForgeHeaderContent {
     }
 }
 
-/// How a tab's header is drawn: the title with the buttons, then a quiet line with the date, the status, the strap's
-/// battery in words and the coach.
+/// How a tab's header is drawn (owner, 2026-12-30): one row. The title with the date under it, and on Today the wearer's
+/// status beside the date, always there so it is not forgotten; then the round buttons, the coach among them. The strap
+/// marks the person's button only when it needs the wearer (`ForgeStrapMark`), and its page has the battery in words.
 struct ForgeLargeHeader: View {
     let content: ForgeHeaderContent
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 0) {
+        HStack(alignment: .center, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(content.title)
                     .font(ForgeFont.headerTitle)
                     .foregroundStyle(ForgeColor.text)
@@ -40,124 +41,77 @@ struct ForgeLargeHeader: View {
                     .minimumScaleFactor(0.6)
                     .accessibilityAddTraits(.isHeader)
                     .legibleOnPhoto()
-                Spacer(minLength: 8)
-                ForgeTabActions(showsBell: content.isToday)
-                // A person, not a gear (owner, 2026-12-26): the page behind it is about the wearer, and the gear stands
-                // on that page.
-                Button(action: content.onProfile) { ForgeHeaderIcon(symbol: "person") }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(Text("You"))
-                    .accessibilityHint(Text("Your strap, your data, goals and settings"))
+                underTitle
             }
-            secondRow.padding(.top, -6)
+            Spacer(minLength: 8)
+            ForgeTabActions(showsBell: content.isToday)
+            ForgeCoachButton(page: content.page, day: content.day)
+            // A person, not a gear (owner, 2026-12-26): the page behind it is about the wearer, and the gear stands on
+            // that page.
+            ForgePersonButton(onProfile: content.onProfile)
         }
         .padding(.leading, ForgeSpacing.gutter)
         .padding(.trailing, ForgeSpacing.headerTrailing)
+        .padding(.bottom, 8)
     }
 
-    /// One line; at a text size where it does not fit, the coach takes a line of its own instead of anything being cut.
-    private var secondRow: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { facts(runtime: true); Spacer(minLength: 8); coach }
-            HStack(spacing: 8) { facts(runtime: false); Spacer(minLength: 8); coach }
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 8) { facts(runtime: false); Spacer(minLength: 0) }
-                coach
+    /// One line; where it does not fit, the status keeps its symbol, and at the largest text it takes a line of its own.
+    @ViewBuilder private var underTitle: some View {
+        if content.isToday, let date = content.date {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { ForgeTodayDate(text: date).legibleOnPhoto(); ForgeStatusChip() }.fixedSize()
+                HStack(spacing: 8) { ForgeTodayDate(text: date).legibleOnPhoto(); ForgeStatusChip(symbolOnly: true) }.fixedSize()
+                VStack(alignment: .leading, spacing: 0) { ForgeTodayDate(text: date).legibleOnPhoto(); ForgeStatusChip() }
             }
-            VStack(alignment: .leading, spacing: 0) { facts(runtime: false); coach }
+        } else if let date = content.date {
+            Text(verbatim: date)
+                .font(ForgeFont.roundedText(.footnote, .medium))
+                .foregroundStyle(ForgeColor.text.opacity(0.75))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .legibleOnPhoto()
         }
-        .frame(minHeight: 36)
-    }
-
-    @ViewBuilder private func facts(runtime: Bool) -> some View {
-        if let date = content.date {
-            if content.isToday {
-                ForgeTodayDate(text: date).fixedSize().legibleOnPhoto()
-            } else {
-                Text(verbatim: date)
-                    .font(ForgeFont.roundedText(.footnote, .medium))
-                    .foregroundStyle(ForgeColor.text.opacity(0.75))
-                    .fixedSize()
-                    .legibleOnPhoto()
-            }
-        }
-        if content.isToday { ForgeStatusChip().fixedSize() }
-        ForgeHeaderBattery(showsRuntime: runtime, alone: content.date == nil).fixedSize().legibleOnPhoto()
-    }
-
-    private var coach: some View {
-        // The coach ends on the cards' edge, as the circles above it.
-        ForgeCoachButton(page: content.page, day: content.day).fixedSize()
-            .padding(.trailing, (44 - ForgeHeaderIcon.circle) / 2)
     }
 }
 
-/// The strap in a few quiet words (owner, 2026-12-26), in place of the ring that stood in the header: the battery's level
-/// with its bolt while it charges, what is left in days or hours, and whether data is being fetched or when it last was. A
-/// low battery takes the warning colour, but nothing is said by colour alone. A tap opens the strap's page. Nothing for a
-/// device whose charge the app does not know.
-struct ForgeHeaderBattery: View {
-    var showsRuntime = true
-    /// Nothing stands beside it: a strap without a link is then said in words, not by its symbol alone.
-    var alone = false
-    @WatchedStrap(.battery, .link, .sync) private var live: LiveState
+/// The person at the end of every header, with the strap's mark on it.
+private struct ForgePersonButton: View {
+    let onProfile: () -> Void
+    @WatchedStrap(.battery, .link) private var live: LiveState
 
     var body: some View {
-        let state = DashboardBatteryButton.state(live)
-        if state != .notActiveDevice {
-            NavigationLink(value: MoreDestination.settingsPage(.strap)) {
-                HStack(spacing: 4) {
-                    Image(systemName: symbol(state)).font(.system(.caption2, weight: .semibold))
-                    if let text = text(state) {
-                        Text(verbatim: text).font(ForgeFont.roundedText(.footnote, .medium)).monospacedDigit().lineLimit(1)
-                    }
+        let mark = ForgeStrapMark.of(DashboardBatteryButton.state(live))
+        Button(action: onProfile) {
+            ForgeHeaderIcon(symbol: "person").overlay(alignment: .topTrailing) {
+                if mark != nil {
+                    // An exclamation mark, so the colour is not what says it.
+                    Image(systemName: "exclamationmark").font(.system(size: 9, weight: .heavy))
+                        .foregroundStyle(ForgeColor.canvas)
+                        .frame(width: 15, height: 15)
+                        .background(Circle().fill(ForgeHeaderIcon.glow))
+                        .overlay(Circle().strokeBorder(ForgeColor.canvas, lineWidth: 1.5))
+                        .offset(x: 0, y: 3)
                 }
-                .foregroundStyle(warns(state) ? StrandPalette.statusWarningForeground : ForgeColor.text.opacity(0.75))
-                .frame(minHeight: 36)
-                .contentShape(Rectangle())
-                .tapArea(4)
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: [DashboardBatteryButton.accessibilityText(live), sync].compactMap { $0 }.joined(separator: ". ")))
-            .accessibilityAddTraits(.isButton)
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("You"))
+        .accessibilityValue(Text(verbatim: mark == nil ? "" : DashboardBatteryButton.accessibilityText(live)))
+        .accessibilityHint(Text("Your strap, your data, goals and settings"))
     }
+}
 
-    private func symbol(_ state: StrapBatteryDisplayState) -> String {
+/// Whether the strap needs the wearer: it is not connected, or its battery is low and it does not charge. Nothing for a
+/// device whose charge the app does not know.
+enum ForgeStrapMark {
+    case offline, low
+
+    static func of(_ state: StrapBatteryDisplayState) -> ForgeStrapMark? {
         switch state {
-        case .offline, .notActiveDevice: return "antenna.radiowaves.left.and.right.slash"
-        case .pending(let charging): return charging ? "bolt.fill" : "ellipsis"
-        case .charge(let pct, let charging, _):
-            if charging { return "bolt.fill" }
-            return pct <= 20 ? "battery.25percent" : pct <= 60 ? "battery.50percent" : "battery.100percent"
+        case .offline: return .offline
+        case .charge(let pct, let charging, _): return pct <= 20 && !charging ? .low : nil
+        case .notActiveDevice, .pending: return nil
         }
-    }
-
-    private func text(_ state: StrapBatteryDisplayState) -> String? {
-        var parts: [String?] = []
-        if case .charge(let pct, let charging, _) = state {
-            parts.append(StrapBatteryCopy.percentText(pct))
-            if showsRuntime {
-                parts.append(StrapBatteryCopy.runtimeBadge(hoursRemaining: live.batteryEstimate?.hoursRemaining, charging: charging))
-            }
-        }
-        parts.append(sync)
-        let said = parts.compactMap { $0 }
-        if said.isEmpty { return alone && state == .offline ? String(localized: "Not connected") : nil }
-        return said.joined(separator: " · ")
-    }
-
-    /// Whether the strap's data is being fetched right now, else when it last was.
-    private var sync: String? {
-        if live.backfilling { return String(localized: "Fetching data") }
-        return live.lastSyncedAt.map { String(localized: "Synced \(StrapBatteryCopy.shortAgo($0)) ago") }
-    }
-
-    /// Charging needs no warning colour; an offline strap is said by its symbol.
-    private func warns(_ state: StrapBatteryDisplayState) -> Bool {
-        guard case .charge(_, false, _) = state else { return false }
-        return state.needsAttention(hoursRemaining: live.batteryEstimate?.hoursRemaining)
     }
 }
 
@@ -220,6 +174,8 @@ struct ForgeFreeTabBar: ViewModifier {
 struct ForgeHeaderIcon: View {
     /// Every round control of a header is this wide, the strap's ring too.
     static let circle: CGFloat = 34
+    /// How wide the place of each is: five of them and the date share one row on the smallest phone.
+    static let target: CGFloat = 40
 
     let symbol: String
     var prominent = false
@@ -243,7 +199,7 @@ struct ForgeHeaderIcon: View {
                         .accessibilityHidden(true)
                 }
             }
-            .frame(width: 44, height: 44)
+            .frame(width: Self.target, height: 44)
             .contentShape(Rectangle())
     }
 
