@@ -421,7 +421,7 @@ internal fun SetupDonePage(page: CoreSetup.Page, end: CoreSetup.End?, guide: Cor
                 ForgeCard(Modifier.fillMaxWidth().toggleable(takesGoal, role = Role.Switch, onValueChange = onTakesGoal)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(end.goalTitle, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
+                            Text(end?.goalTitle.orEmpty(), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
                             Text(goal, style = Forge.type.body, color = Forge.colors.textSecondary)
                         }
                         Switch(checked = takesGoal, onCheckedChange = null)
