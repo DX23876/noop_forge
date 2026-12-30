@@ -110,7 +110,7 @@ public enum Acknowledgements {
         Contributor(handle: "@goodgord", work: "No sleep merge across a data gap"),
         Contributor(handle: "@spidervirus", work: "No startup zero heart rate"),
         Contributor(handle: "@rome6", work: "Health Connect import runner, steps without swims and rides, Effort of confirmed activities, food search fallback, AgeLess with Health Connect workouts, an Android start without waiting on the main thread, Today opening on its last figures, AgeLess with the exact age, \"No by default\" for journal entries, edit and delete for every workout on Android"),  // i18n: ignore credit summaries are not translated
-        Contributor(handle: "@59n", work: "One HRV value per night when the history is rebuilt in Apple Health"),
+        Contributor(handle: "@59n", work: "One HRV value per night when the history is rebuilt in Apple Health, 5/MG history chunks kept until they arrive whole (finding, gosling)"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@sondrealf", work: "The whole day's heart rate as a Today card, an Apple Health sync that no longer hangs on an unanswered query"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "@pilleuspulcher-blip", work: "Widgets that show today's Rest and Effort"),
         Contributor(handle: "@magnetarQ", work: "WHOOP 4.0 strap condition report, R11 lanes, per-second fields, beatless heart rate kept out of scores, Linux package tests, the v24 @68 and @70 fields documented, the @79, @86 and wear detector decodes, the HRV dacf1 line, the day boundary across daylight-saving changes, a faster daily analysis, unread days kept, restores swapped in one step, the Deep Timeline by calendar day, faster strap history storage, WHOOP 4.0 readings named for what they are, workout files that replace their old readings, the body clock at the right hour, the WHOOP 4.0 battery record, Deep Timeline tracks by device, the refused alarm warning on Android, strap history bounded by what the WHOOP 4.0 still holds, a problem report without a crash, pages that stay open after a restart"),  // i18n: ignore credit summaries are not translated
@@ -143,7 +143,6 @@ public enum Acknowledgements {
         Contributor(handle: "@bartmuskala", work: "Maximum heart rate resolver"),
         Contributor(handle: "bogaczcyprien-svg, aansun, denismanulov", work: "Respiratory-rate grid, off-wrist sleep cut, an offload data-loss path"),
         Contributor(handle: "Pilleus", work: "German wording corrected across both catalogues"),
-        Contributor(handle: "@59n", work: "5/MG history chunks kept until they arrive whole (finding, gosling)"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "meta1971, OpenStrap", work: "5/MG SET_CLOCK sub-seconds, MG ECG reading"),
     ]
 
