@@ -1307,7 +1307,7 @@ private fun cardioCoverage(l: CoreTrainingLoad.Lane): String = when {
  * wearer's answer. The start time is what makes it answerable: two records of one ride begin minutes apart.
  */
 @Composable
-private fun SameSessionCard(candidates: List<com.noop.core.CoreTrainingLoad.Candidate>, onAnswer: (Boolean) -> Unit) {
+internal fun SameSessionCard(candidates: List<com.noop.core.CoreTrainingLoad.Candidate>, onAnswer: (Boolean) -> Unit) {
     if (candidates.size < 2) return
     val colors = Forge.colors
     val warning = ForgeTokens.Color.systemOrange.resolve()
@@ -1343,7 +1343,7 @@ private fun SameSessionCard(candidates: List<com.noop.core.CoreTrainingLoad.Cand
 
 /** The source's name as iOS's `sourceName` gives it; Android's phone store is Health Connect. */
 @Composable
-private fun sourceName(kind: String): String = when (kind) {
+internal fun sourceName(kind: String): String = when (kind) {
     "apple" -> stringResource(R.string.today_source_health_connect)
     "hevy" -> "Hevy"
     "lifting" -> stringResource(R.string.tl_src_imported)

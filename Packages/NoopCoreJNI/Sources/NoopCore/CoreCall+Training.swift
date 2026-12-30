@@ -278,6 +278,11 @@ extension CoreCall {
                                                              dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? [],
                                                              exerciseVO2max: args["exerciseVO2max"] as? Bool ?? false,
                                                              manualVO2: manualVO2(args)))
+        case "training.doubtful":
+            return CoreRead.json(await CoreTrainingLoad.doubtful(
+                reader: reader, from: (args["from"] as? NSNumber)?.intValue ?? 0, to: (args["to"] as? NSNumber)?.intValue ?? 0,
+                counted: Set((args["counted"] as? [NSNumber] ?? []).map(\.intValue)),
+                dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? []))
         case "training.decidePair":
             return ok(await CoreTrainingLoad.decidePair(store: store, ids: args["ids"] as? [String] ?? [],
                                                         merge: args["merge"] as? Bool ?? false))

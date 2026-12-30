@@ -123,6 +123,21 @@ public enum CoreTrainingLoad {
         public var id: String, sport: String, startTs: Int, source: String
     }
 
+    private static func candidate(_ c: TrainingSessionComponent) -> Candidate {
+        Candidate(id: c.id, sport: WorkoutSource.localizedDisplaySport(c.row.sport), startTs: c.row.startTs,
+                  source: String(describing: WorkoutSource.classify(c.row.source)))
+    }
+
+    /// The groups in doubt among the workouts a goal counted in `[from, to)` (iOS `PeriodGoalDetailView.loadPendingPairs`).
+    static func doubtful(reader: StoreReader, from: Int, to: Int, counted: Set<Int>, dismissedWorkoutSpans: [String]) async -> [[Candidate]] {
+        guard !counted.isEmpty, from < to else { return [] }
+        let fusion = await TrainingSessionResolver.read(reader: reader, from: from - 86_400, to: to + 86_400,
+                                                        dismissedDetectedSpans: dismissedWorkoutSpans)
+        return fusion.ambiguous
+            .filter { group in group.count >= 2 && group.contains { $0.row.startTs >= from && $0.row.startTs < to && counted.contains($0.row.startTs) } }
+            .map { $0.map(candidate) }
+    }
+
     /// The wearer's answer to the card, as iOS's `Repository.decideTrainingSessionPair`: the pair decision for each
     /// record against the first, and on merge the user links that join them into one session.
     static func decidePair(store: WhoopStore, ids: [String], merge: Bool, now: Int = Int(Date().timeIntervalSince1970)) async -> Bool {
@@ -230,10 +245,7 @@ public enum CoreTrainingLoad {
         let from = r.from, today = r.today, offset = r.offset
         var out = output(prepared)
         if let group = fusion.ambiguous.first, group.count >= 2 {
-            out.ambiguous = group.map {
-                Candidate(id: $0.id, sport: WorkoutSource.localizedDisplaySport($0.row.sport), startTs: $0.row.startTs,
-                          source: String(describing: WorkoutSource.classify($0.row.source)))
-            }
+            out.ambiguous = group.map(candidate)
         }
         if exerciseVO2max {
             // As `TrainingLoadModel.snapshot`: the cardio load's resting rates and maximum, measured climbs, and

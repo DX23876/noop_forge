@@ -128,7 +128,7 @@ internal fun GoalsSettingsSection(viewModel: com.noop.ui.AppViewModel, scroll: S
 
 /** The seven weekdays as round toggles (iOS `RestDaysPicker`), in the week order set under Language & Units. */
 @Composable
-private fun RestDaysPicker(context: Context, selected: Set<Int>, onChange: (Set<Int>) -> Unit) {
+internal fun RestDaysPicker(context: Context, selected: Set<Int>, onChange: (Set<Int>) -> Unit) {
     val sundayFirst = NoopPrefs.of(context).getString("training.weekStartsOn", null) == "sunday"
     // Calendar weekday numbers as Apple stores them: 1 = Sunday … 7 = Saturday.
     val order = if (sundayFirst) listOf(1, 2, 3, 4, 5, 6, 7) else listOf(2, 3, 4, 5, 6, 7, 1)

@@ -49,6 +49,22 @@ object CoreTrainingLoad {
     /** One record of a possibly doubled session: its sport as named on screen, its start and its source kind. */
     data class Candidate(val id: String, val sport: String, val startTs: Long, val source: String)
 
+    /** The workouts among [counted] (their starts) from [from] to [to] that may be one session, group by group. Blocking. */
+    fun doubtful(from: Long, to: Long, counted: List<Long>, dismissed: List<String>): List<List<Candidate>> {
+        if (!SwiftCore.available || counted.isEmpty()) return emptyList()
+        val text = SwiftCore.call("training.doubtful", JSONObject().put("from", from).put("to", to).put("counted", JSONArray(counted))
+            .put("dismissedWorkouts", JSONArray(dismissed)).toString()) ?: return emptyList()
+        return runCatching {
+            val groups = JSONArray(text)
+            (0 until groups.length()).map { g ->
+                val group = groups.getJSONArray(g)
+                (0 until group.length()).map(group::getJSONObject).map {
+                    Candidate(it.optString("id"), it.optString("sport"), it.optLong("startTs"), it.optString("source"))
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+
     /** The wearer's answer to the card (`training.decidePair`): one session, or two kept apart. Blocking. */
     fun decidePair(ids: List<String>, merge: Boolean): Boolean {
         if (!SwiftCore.available) return false

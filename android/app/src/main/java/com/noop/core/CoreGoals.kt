@@ -18,7 +18,9 @@ object CoreGoals {
                             /** A workout's start and length, so the week's columns stack sessions by how long they ran. */
                             val startTs: Long? = null, val minutes: Double? = null,
                             /** "strength", "cardio" or "other", as the Training Load page colours a session. */
-                            val kind: String = "other")
+                            val kind: String = "other",
+                            /** Where a workout came from, null for a day. */
+                            val source: String? = null)
     data class HistoryEntry(val periodStart: String, val target: Double, val value: Double, val outcome: String)
     data class Period(
         val id: String, val metric: String, val period: String, val status: String,
@@ -45,6 +47,10 @@ object CoreGoals {
         val projected: Double? = null,
         /** The line a days goal's readings are drawn against. */
         val weekLine: Double? = null,
+        /** Its entries are workouts, which can be counted or left out one by one. */
+        val isWorkoutBased: Boolean = false,
+        /** The weekdays without training (1 = Sunday); null when the goal knows no rest days. */
+        val restWeekdays: List<Int>? = null, val hasOwnRestDays: Boolean = false,
         /** How Today's goals card draws and words this goal, the same as on the iPhone. */
         val shape: Shape? = null,
     )
@@ -371,7 +377,7 @@ object CoreGoals {
         fun contribution(x: JSONObject) = Contribution(x.getString("id"), x.getString("day"), x.getString("title"),
             x.getDouble("value"), x.optBoolean("isManual"), x.str("reason"),
             startTs = if (x.isNull("startTs")) null else x.getLong("startTs"),
-            minutes = x.dbl("minutes"), kind = x.optString("kind", "other"))
+            minutes = x.dbl("minutes"), kind = x.optString("kind", "other"), source = x.str("source"))
         fun action(x: JSONObject) = Action(x.getString("id"), x.getString("actionId"), x.getString("title"),
             x.getString("kind"), x.getString("day"), x.optBoolean("isCompleted"), x.optBoolean("isAutomatic"),
             x.dbl("measured"), x.dbl("measuredTarget"), x.optString("chip"))
@@ -409,6 +415,9 @@ object CoreGoals {
                     },
                     todayClosed = p.optBoolean("todayClosed"), rampSuggestion = p.dbl("rampSuggestion"),
                     projected = p.dbl("projected"), weekLine = p.dbl("weekLine"),
+                    isWorkoutBased = p.optBoolean("isWorkoutBased"),
+                    restWeekdays = p.optJSONArray("restWeekdays")?.let { a -> (0 until a.length()).map(a::getInt) },
+                    hasOwnRestDays = p.optBoolean("hasOwnRestDays"),
                     shape = p.optJSONObject("shape")?.let(::shape),
                 )
             },

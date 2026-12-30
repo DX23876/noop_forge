@@ -44,6 +44,8 @@ public enum CoreGoals {
         public var startTs: Int? = nil, minutes: Double? = nil
         /// The session's kind as the Training Load page colours it (`EnergyWorkoutKind`): strength, cardio or other.
         public var kind: String = "other"
+        /// Where a workout came from (`WorkoutSource`), nil for a day.
+        public var source: String? = nil
     }
 
     public struct HistoryEntry: Encodable {
@@ -77,6 +79,12 @@ public enum CoreGoals {
         public var projected: Double? = nil
         /// The line a days goal's readings are drawn against: its own threshold or the tracker's default.
         public var weekLine: Double? = nil
+        /// Its entries are workouts, which the wearer can count or leave out one by one.
+        public var isWorkoutBased = false
+        /// The weekdays it plans no training on (1 = Sunday); nil when the goal knows no rest days.
+        public var restWeekdays: [Int]? = nil
+        /// Those days are the goal's own and not the wearer's usual ones.
+        public var hasOwnRestDays = false
         /// How Today's goals card draws and words this goal (`GoalTodayShape`), the same as on the iPhone.
         var shape: GoalTodayShape? = nil
     }
@@ -591,6 +599,22 @@ public enum CoreGoals {
                 case "stayRamp":
                     guard let periodStart else { return Change(ok: false, error: "invalid") }
                     context.periods.markRampAnswered(uuid, periodStart: periodStart)
+                // A workout counted or left out by hand; `reason` carries its key. "autoCount" gives the decision back.
+                case "count", "dontCount", "autoCount":
+                    guard let reason, !reason.isEmpty else { return Change(ok: false, error: "invalid") }
+                    context.corrections.set(goalId: uuid, workoutKey: reason, counts: action == "autoCount" ? nil : action == "count")
+                // The long-term goal it serves; without an id it serves none.
+                case "link":
+                    guard let index = context.periods.goals.firstIndex(where: { $0.id == uuid }) else { return Change(ok: false, error: "missing") }
+                    let parent = reason.flatMap(UUID.init(uuidString:))
+                    guard reason == nil || context.goals.goals.contains(where: { $0.id == parent }) else { return Change(ok: false, error: "invalid") }
+                    context.periods.goals[index].parentGoalId = parent
+                // Rest days of its own as "1,7"; without them the wearer's usual ones.
+                case "restDays":
+                    guard let index = context.periods.goals.firstIndex(where: { $0.id == uuid }) else { return Change(ok: false, error: "missing") }
+                    context.periods.goals[index].restWeekdaysOverride = reason.map {
+                        Set($0.split(separator: ",").compactMap { Int($0) }.filter { (1...7).contains($0) }).sorted()
+                    }
                 default: return Change(ok: false, error: "invalid")
                 }
                 return Change(ok: true, error: nil)
@@ -666,7 +690,8 @@ public enum CoreGoals {
             case .other: kind = "other"
             }
             return Contribution(id: c.id, day: c.day, title: c.title, value: c.value, isManual: c.isManual,
-                                reason: c.reason, startTs: c.startTs, minutes: c.minutes, kind: kind)
+                                reason: c.reason, startTs: c.startTs, minutes: c.minutes, kind: kind,
+                                source: c.source.map { String(describing: WorkoutSource.classify($0)) })
         }
         return Period(id: goal.id.uuidString, metric: goal.metric.rawValue, period: goal.period.rawValue,
             status: goal.status.rawValue, target: goal.target, threshold: goal.threshold,
@@ -687,6 +712,9 @@ public enum CoreGoals {
             dayReadings: s.dayReadings, todayClosed: s.todayClosed, rampSuggestion: s.rampSuggestion,
             projected: s.result.projected,
             weekLine: goal.metric.aggregation == .hitDays ? goal.threshold ?? goal.metric.defaultThreshold : nil,
+            isWorkoutBased: goal.metric.isWorkoutBased,
+            restWeekdays: goal.metric.usesRestDays ? goal.restWeekdaysOverride ?? GoalPrefs.restWeekdays : nil,
+            hasOwnRestDays: goal.restWeekdaysOverride != nil,
             shape: GoalTodayShape(s))
     }
 

@@ -514,6 +514,7 @@
           "isManual" : false,
           "kind" : "cardio",
           "minutes" : 60,
+          "source" : "whoop",
           "startTs" : 1797847140,
           "title" : "Running",
           "value" : 1
@@ -542,12 +543,14 @@
       "daysLeft" : 7,
       "fraction" : 0.3333333333333333,
       "habitWantsYes" : true,
+      "hasOwnRestDays" : false,
       "history" : [
 
       ],
-      "id" : "561FB8BA-6A3B-426A-B3A0-6ECBC848A7BE",
+      "id" : "BF97CE78-19AC-4769-AA21-ECC7184F9745",
       "isProrated" : false,
       "isProtected" : false,
+      "isWorkoutBased" : true,
       "metric" : "workouts",
       "notCounted" : [
 
@@ -570,6 +573,9 @@
       "remaining" : 2,
       "requiredPerDay" : 0.2857142857142857,
       "restDays" : [
+
+      ],
+      "restWeekdays" : [
 
       ],
       "shape" : {

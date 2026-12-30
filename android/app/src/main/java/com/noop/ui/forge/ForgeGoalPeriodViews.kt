@@ -1,5 +1,16 @@
 package com.noop.ui.forge
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
+import com.noop.core.StudioText
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material.icons.rounded.MoreHoriz
+import androidx.compose.material.icons.rounded.PanTool
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -581,7 +592,7 @@ internal fun PeriodHistoryCard(goal: CoreGoals.Period) {
 
 /** "What counted", folded: the count above already says how many; the list is for checking. */
 @Composable
-internal fun PeriodCountedCard(goal: CoreGoals.Period) {
+internal fun PeriodCountedCard(goal: CoreGoals.Period, onCount: (String, Boolean?) -> Unit) {
     val colors = Forge.colors
     val context = LocalContext.current
     var open by rememberSaveable(goal.id) { mutableStateOf(false) }
@@ -602,14 +613,19 @@ internal fun PeriodCountedCard(goal: CoreGoals.Period) {
                  style = Forge.type.footnote, color = colors.textSecondary)
         }
         goal.counted.forEachIndexed { i, item ->
-            Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1)) {
+            Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
                 // A day-based goal's item is titled with its own day key; the day is already named in front.
                 Text(goalDayLabel(item.day) + if (item.title == item.day) "" else " · " + item.title,
                      style = Forge.type.footnote, color = colors.text,
                      modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(countedValue(context, item.value, goal.metric), style = Forge.type.footnote, color = colors.textSecondary)
+                if (goal.isWorkoutBased) CountMenu(item, counted = true, onCount)
             }
             if (i < goal.counted.lastIndex) RowDivider()
+        }
+        if (goal.isWorkoutBased) {
+            Text(StudioText.t("Missing a workout? Add it as a manual workout and it counts here."), style = Forge.type.caption,
+                 color = colors.textTertiary, modifier = Modifier.padding(vertical = ForgeMetrics.space1))
         }
         if (goal.notCounted.isNotEmpty()) {
             RowDivider()
@@ -621,12 +637,124 @@ internal fun PeriodCountedCard(goal: CoreGoals.Period) {
                      tint = colors.textTertiary, modifier = Modifier.size(ForgeMetrics.space4))
             }
             if (showNot) goal.notCounted.forEach { item ->
-                Column(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1)) {
-                    Text(goalDayLabel(item.day) + " · " + item.title, style = Forge.type.footnote, color = colors.text,
-                         maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    item.reason?.let { Text(it, style = Forge.type.caption, color = colors.textTertiary) }
+                Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(goalDayLabel(item.day) + " · " + item.title, style = Forge.type.footnote, color = colors.text,
+                             maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        item.reason?.let { Text(it, style = Forge.type.caption, color = colors.textTertiary) }
+                    }
+                    if (goal.isWorkoutBased) CountMenu(item, counted = false, onCount)
                 }
             }
+        }
+    }
+}
+
+/** A workout's source, the mark of a correction and the menu that counts it or leaves it out (iOS `contributionRow`). */
+@Composable
+private fun CountMenu(item: CoreGoals.Contribution, counted: Boolean, onCount: (String, Boolean?) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val colors = Forge.colors
+    item.source?.let {
+        Text(sourceName(it), style = Forge.type.caption, color = colors.textTertiary, maxLines = 1,
+             modifier = Modifier.padding(start = ForgeMetrics.space2))
+    }
+    if (item.isManual) {
+        Icon(Icons.Rounded.PanTool, contentDescription = StudioText.t("Corrected by you"), tint = colors.textTertiary,
+             modifier = Modifier.padding(start = ForgeMetrics.space2).size(ForgeMetrics.space3))
+    }
+    Box {
+        IconButton(onClick = { open = true }) {
+            Icon(Icons.Rounded.MoreHoriz, contentDescription = StudioText.t("Change whether this counts"), tint = colors.textSecondary,
+                 modifier = Modifier.size(ForgeMetrics.space5))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(text = { Text(if (counted) StudioText.t("Doesn't count") else StudioText.t("Counts")) },
+                             onClick = { open = false; onCount(item.id, !counted) })
+            if (item.isManual) {
+                DropdownMenuItem(text = { Text(StudioText.t("Let Forge decide")) }, onClick = { open = false; onCount(item.id, null) })
+            }
+        }
+    }
+}
+
+/** Counted workouts that may be one session recorded twice (iOS `pendingPairsBlock`): both count until the wearer answers. */
+@Composable
+internal fun PeriodDoubtCards(goal: CoreGoals.Period, onAnswered: () -> Unit) {
+    if (!goal.isWorkoutBased) return
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var groups by remember(goal.id) { mutableStateOf<List<List<com.noop.core.CoreTrainingLoad.Candidate>>>(emptyList()) }
+    val starts = goal.counted.mapNotNull { it.startTs }
+    suspend fun read() {
+        val zone = java.time.ZoneId.systemDefault()
+        val from = goal.periodDays.firstOrNull()?.let(::goalParseDay)?.atStartOfDay(zone)?.toEpochSecond()
+        val to = goal.periodDays.lastOrNull()?.let(::goalParseDay)?.plusDays(1)?.atStartOfDay(zone)?.toEpochSecond()
+        groups = if (from == null || to == null) emptyList() else withContext(Dispatchers.IO) {
+            com.noop.core.CoreTrainingLoad.doubtful(from, to, starts, dismissedTrainingWorkouts(context))
+        }
+    }
+    LaunchedEffect(goal.id, starts) { read() }
+    groups.forEach { group ->
+        SameSessionCard(group) { merge ->
+            scope.launch {
+                withContext(Dispatchers.IO) { com.noop.core.CoreTrainingLoad.decidePair(group.map { it.id }, merge) }
+                read()
+                onAnswered()
+            }
+        }
+        Text(StudioText.t("Until you decide, both count."), style = Forge.type.caption, color = Forge.sceneInk.secondary)
+    }
+}
+
+/** The long-term goal this one serves (iOS `chainCard`). Nothing while there is none to serve. */
+@Composable
+internal fun PeriodChainCard(goal: CoreGoals.Period, longTerm: List<CoreGoals.LongTerm>, onOpen: (String) -> Unit, onLink: (String?) -> Unit) {
+    val active = longTerm.filter { it.status == "active" }
+    val parent = longTerm.firstOrNull { it.id == goal.parentGoalId }
+    if (active.isEmpty() && parent == null) return
+    var open by remember { mutableStateOf(false) }
+    val colors = Forge.colors
+    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space4) {
+        Text(StudioText.t("Belongs to"), style = Forge.type.overline, color = colors.textSecondary)
+        parent?.let {
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { onOpen(it.id) }.padding(vertical = ForgeMetrics.space2),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(it.title, style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
+                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = colors.textTertiary)
+            }
+        }
+        Box {
+            Text(if (parent == null) StudioText.t("Link to a long-term goal") else StudioText.t("Change link"), style = Forge.type.footnote,
+                 color = colors.accent, modifier = Modifier.clickable(role = Role.Button) { open = true }.padding(vertical = ForgeMetrics.space2))
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                if (parent != null) DropdownMenuItem(text = { Text(StudioText.t("No long-term goal")) }, onClick = { open = false; onLink(null) })
+                active.filter { it.id != goal.parentGoalId }.forEach { g ->
+                    DropdownMenuItem(text = { Text(g.title) }, onClick = { open = false; onLink(g.id) })
+                }
+            }
+        }
+    }
+}
+
+/** Rest days of this goal alone (iOS `settingsCard`'s "Advanced"), folded until asked for. */
+@Composable
+internal fun PeriodRestDaysCard(goal: CoreGoals.Period, onChange: (Set<Int>?) -> Unit) {
+    val days = goal.restWeekdays ?: return
+    val colors = Forge.colors
+    var open by rememberSaveable(goal.id) { mutableStateOf(goal.hasOwnRestDays) }
+    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space4) {
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }, verticalAlignment = Alignment.CenterVertically) {
+            Text(StudioText.t("Advanced: rest days for this goal"), style = Forge.type.footnote, color = colors.text, modifier = Modifier.weight(1f))
+            Icon(if (open) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null,
+                 tint = colors.textTertiary, modifier = Modifier.size(ForgeMetrics.space4))
+        }
+        if (!open) return@ForgeCard
+        Spacer(Modifier.height(ForgeMetrics.space3))
+        RestDaysPicker(LocalContext.current, days.toSet(), onChange)
+        if (goal.hasOwnRestDays) {
+            Text(StudioText.t("Use my usual rest days"), style = Forge.type.footnote, color = colors.accent,
+                 modifier = Modifier.clickable(role = Role.Button) { onChange(null) }.padding(top = ForgeMetrics.space3))
         }
     }
 }
@@ -637,7 +765,7 @@ private fun countedValue(context: Context, value: Double, metric: String): Strin
     "proteinDays" -> "${goalNumber(context, value, metric)} g"
     "recoveryAverage" -> "${goalNumber(context, value, metric)} %"
     "hydrationDays" -> com.noop.core.CoreWater.total(value, com.noop.ui.UnitPrefs.system(context)).text
-    "restDays", "habitDays" -> ""
+    "restDays", "habitDays", "workouts" -> ""
     else -> goalNumber(context, value, metric)
 }
 

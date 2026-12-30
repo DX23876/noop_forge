@@ -182,7 +182,7 @@ fun ForgeGoalsPage(onBack: () -> Unit, initialPage: String = "") {
         }
         is GoalsPage.Detail -> {
             val goal = output?.period?.firstOrNull { it.id == page.id }
-            PeriodGoalPage(goal, loaded, onBack = ::back, onChanged = ::refresh,
+            PeriodGoalPage(goal, loaded, output?.longTerm.orEmpty(), onOpenLongTerm = { pageRaw = "lt:$it" }, onBack = ::back, onChanged = ::refresh,
                            onRemoved = { back(); refresh() })
         }
         is GoalsPage.Daily -> DailyGoalPage(output?.daily?.firstOrNull { it.slot == page.slot },
@@ -602,7 +602,8 @@ private fun MetricTile(metric: String) {
 // MARK: - Detail
 
 @Composable
-private fun PeriodGoalPage(goal: CoreGoals.Period?, read: Boolean, onBack: () -> Unit, onChanged: () -> Unit, onRemoved: () -> Unit) {
+private fun PeriodGoalPage(goal: CoreGoals.Period?, read: Boolean, longTerm: List<CoreGoals.LongTerm>,
+                           onOpenLongTerm: (String) -> Unit, onBack: () -> Unit, onChanged: () -> Unit, onRemoved: () -> Unit) {
     val scope = rememberCoroutineScope()
     var confirmDelete by remember { mutableStateOf(false) }
     var choosingPause by remember { mutableStateOf(false) }
@@ -630,7 +631,12 @@ private fun PeriodGoalPage(goal: CoreGoals.Period?, read: Boolean, onBack: () ->
         PeriodPlanCard(goal)
 
         PeriodHistoryCard(goal)
-        PeriodCountedCard(goal)
+        PeriodDoubtCards(goal, onAnswered = onChanged)
+        PeriodCountedCard(goal) { key, counts ->
+            change(when (counts) { true -> "count"; false -> "dontCount"; null -> "autoCount" }, reason = key)
+        }
+        PeriodChainCard(goal, longTerm, onOpenLongTerm) { change("link", reason = it) }
+        PeriodRestDaysCard(goal) { days -> change("restDays", reason = days?.sorted()?.joinToString(",")) }
 
         ForgeTitledCard(title = stringResource(R.string.forge_goals_target), blurb = null) {
             SettingRow(com.noop.core.StudioText.t("Target value"),

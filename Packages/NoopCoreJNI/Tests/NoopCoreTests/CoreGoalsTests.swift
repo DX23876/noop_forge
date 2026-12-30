@@ -304,6 +304,39 @@ final class CoreGoalsTests: XCTestCase {
         XCTAssertFalse(line.reaches)
     }
 
+    /// The goal's page: a workout left out by hand, the long-term goal it serves and rest days of its own, each with its way back.
+    func testTheGoalsPageCorrectsLinksAndSetsRestDays() async throws {
+        let store = try await WhoopStore.inMemory()
+        _ = await CoreGoals.addPeriodGoal(store: store, metric: "workouts", period: "week", target: 3, threshold: nil)
+        let parent = CoachGoal(kind: .consistency, title: "Four a week", baseline: 2, target: 4,
+                               targetDate: Date().addingTimeInterval(60 * 86_400), createdAt: Date())
+        try await CoreGoalState.change(store: store) { $0.goals.goals.append(parent) }
+        let found = try await CoreGoalState.read(store: store) { $0.periods.goals.first?.id }
+        let id = try XCTUnwrap(found)
+        func change(_ action: String, _ value: String?) async -> Bool {
+            await CoreGoals.changePeriodGoal(store: store, id: id.uuidString, action: action, target: nil, reason: value).ok
+        }
+        func counts() async throws -> Bool? { try await CoreGoalState.read(store: store) { $0.corrections.override(goalId: id, workoutKey: "w1") } }
+        func goal() async throws -> PeriodGoal? { try await CoreGoalState.read(store: store) { $0.periods.goals.first } }
+
+        let left = await change("dontCount", "w1"), out = try await counts()
+        XCTAssertTrue(left); XCTAssertEqual(out, false)
+        let back = await change("autoCount", "w1"), auto = try await counts()
+        XCTAssertTrue(back); XCTAssertNil(auto)
+
+        let linked = await change("link", parent.id.uuidString), serving = try await goal()
+        XCTAssertTrue(linked); XCTAssertEqual(serving?.parentGoalId, parent.id)
+        let unknown = await change("link", UUID().uuidString)
+        XCTAssertFalse(unknown, "a goal that is not there cannot be served")
+        let loose = await change("link", nil), none = try await goal()
+        XCTAssertTrue(loose); XCTAssertNil(none?.parentGoalId)
+
+        let own = await change("restDays", "7,1,9"), resting = try await goal()
+        XCTAssertTrue(own); XCTAssertEqual(resting?.restWeekdaysOverride, [1, 7])
+        let usual = await change("restDays", nil), plain = try await goal()
+        XCTAssertTrue(usual); XCTAssertNil(plain?.restWeekdaysOverride)
+    }
+
     func testDetailActionsChangeThePersistedGoal() async throws {
         let store = try await WhoopStore.inMemory()
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
