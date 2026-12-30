@@ -258,7 +258,23 @@ struct RhythmAgeDetailView: View {
 
     private var forgeBody: some View {
         ScreenScaffold(title: "Daily rhythm") {
-            if case .reading(let r)? = snapshot {
+            ForEach(RhythmAgePageBlock.allCases, id: \.self) { block($0, reading) }
+        }
+        .pagePicture("sun.and.horizon.fill", accent: "moon.fill", tint: .orange)
+        .sheet(isPresented: $showsAbout) { RhythmAgeAboutSheet() }
+        .task(id: repo.refreshSeq) { (snapshot, history) = await RhythmAgeSnapshot.load(repo: repo) }
+    }
+
+    private var reading: RhythmAgeSnapshot.Reading? {
+        if case .reading(let r)? = snapshot { return r }
+        return nil
+    }
+
+    /// The page's blocks stand in the core for both phones (`RhythmAgePageBlock`): no default here, so that none is left out.
+    @ViewBuilder private func block(_ block: RhythmAgePageBlock, _ r: RhythmAgeSnapshot.Reading?) -> some View {
+        switch block {
+        case .age:
+            if let r {
                 let actual = Double(max(profile.age, 1))
                 HStack(alignment: .firstTextBaseline) {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -275,7 +291,13 @@ struct RhythmAgeDetailView: View {
                     .foregroundStyle(StrandPalette.textSecondary)
                 }
                 .accessibilityElement(children: .combine)
-                RhythmDayCard(hourly: r.hourly)
+            } else {
+                RhythmAgeHero(snapshot: snapshot).agelessCard()
+            }
+        case .day:
+            if let r { RhythmDayCard(hourly: r.hourly) }
+        case .facts:
+            if let r {
                 NoopCard {
                     VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                         ForgeFactRow(label: "Day vs night", value: Self.contrastWord(r))
@@ -286,11 +308,12 @@ struct RhythmAgeDetailView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                lever(r)
-                if history.count >= 2 { trend }
-            } else {
-                RhythmAgeHero(snapshot: snapshot).agelessCard()
             }
+        case .lever:
+            if let r { lever(r) }
+        case .trend:
+            if r != nil, history.count >= 2 { trend }
+        case .about:
             NoopCard {
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     Label("Beta, not a medical value", systemImage: "info.circle.fill")
@@ -305,9 +328,6 @@ struct RhythmAgeDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .pagePicture("sun.and.horizon.fill", accent: "moon.fill", tint: .orange)
-        .sheet(isPresented: $showsAbout) { RhythmAgeAboutSheet() }
-        .task(id: repo.refreshSeq) { (snapshot, history) = await RhythmAgeSnapshot.load(repo: repo) }
     }
 
     private static func contrastWord(_ r: RhythmAgeSnapshot.Reading) -> String {

@@ -295,7 +295,7 @@ internal fun AgeLessAboutSheet(onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun AboutSection(title: String, text: String) {
+internal fun AboutSection(title: String, text: String) {
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
         Text(StudioText.t(title), style = Forge.type.headline, color = Forge.colors.text)
         Text(StudioText.t(text), style = Forge.type.body, color = Forge.colors.textSecondary)

@@ -3,3 +3,6 @@ package com.noop.ui.forge
 
 /** The diet plan under Nutrition (iPhone `DietPlanView`, Android `ForgeDietPlanPage`). */
 internal enum class DietPlanPageBlock { Header, Progress, Week, Change, Advice, Coach, Forecast, Burn, Numbers, Foods, Notes, Actions }
+
+/** Daily rhythm under Health (iPhone `RhythmAgeDetailView`, Android `ForgeRhythmAgePage`). */
+internal enum class RhythmAgePageBlock { Age, Day, Facts, Lever, Trend, About }

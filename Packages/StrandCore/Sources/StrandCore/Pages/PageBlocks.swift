@@ -9,3 +9,8 @@
 public enum DietPlanPageBlock: String, CaseIterable, Sendable {
     case header, progress, week, change, advice, coach, forecast, burn, numbers, foods, notes, actions
 }
+
+/// Daily rhythm under Health (iPhone `RhythmAgeDetailView`, Android `ForgeRhythmAgePage`).
+public enum RhythmAgePageBlock: String, CaseIterable, Sendable {
+    case age, day, facts, lever, trend, about
+}
