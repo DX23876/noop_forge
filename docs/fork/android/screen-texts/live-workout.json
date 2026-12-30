@@ -1,4 +1,4 @@
-{"open_at_most": 67, "texts": [
+{"open_at_most": 61, "texts": [
   {"text": "Choose optional haptic target-zone guidance before this session starts.", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Start session", "file": "LiveSessionView.swift", "why": "open"},
   {"text": "Below target · increase intensity", "file": "LiveSessionView.swift", "why": "open"},
@@ -45,7 +45,6 @@
   {"text": "Bigger step", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "Lighter for a while", "file": "WorkoutLoggerComponents.swift", "why": "open"},
   {"text": "Phase target", "file": "WorkoutPhaseEditorRow.swift", "why": "words: time, distance and pulse stand as three buttons without a heading (PhaseEditor)"},
-  {"text": "Pace target", "file": "WorkoutPhaseEditorRow.swift", "why": "open"},
   {"text": "Training phases", "file": "WorkoutRecordedPhasesView.swift", "why": "open"},
   {"text": "Choose a workout", "file": "WorkoutSelectionScreen.swift", "why": "open"},
   {"text": "Choose an activity. Time is recorded first; heart rate and route are added when available.", "file": "WorkoutSelectionScreen.swift", "why": "open"},
@@ -65,10 +64,5 @@
   {"text": "Starts the selected workout", "file": "WorkoutStartConfigurationPanel.swift", "why": "open"},
   {"text": "View active workout", "file": "WorkoutStartControl.swift", "why": "open"},
   {"text": "View the active workout", "file": "WorkoutStartControl.swift", "why": "open"},
-  {"text": "Only upcoming phases change. The current phase and recorded sections stay unchanged.", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"},
-  {"text": "Add work and recovery", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"},
-  {"text": "The phase changed while editing. Reload before applying your changes.", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"},
-  {"text": "Reload upcoming phases", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"},
-  {"text": "Apply plan", "file": "WorkoutUpcomingPhasesView.swift", "why": "open"},
   {"text": "Low Power Mode is on. Your position can come late, so a wrong turn may be noticed late.", "file": "LiveWorkoutFollowCard.swift", "why": "words: Android calls it Battery Saver: 'Battery Saver is on. Your position can come late, so a wrong turn may be noticed late.'"}
 ]}

@@ -14,6 +14,27 @@ enum CoreDietPlan {
         /// The goal for the asked day (a fasting day has its own) and its macros.
         var dayKcal: Double
         var dayMacros: FoodTargets.Macros
+        /// How the plan runs through the weeks (`DietJourney`), for the planner's step before the summary.
+        var journey: [JourneyStop] = []
+    }
+
+    struct JourneyStop: Encodable {
+        var kind: String
+        var fromWeeks: Int? = nil
+        var toWeeks: Int? = nil
+
+        init(_ s: DietJourney.Stop) {
+            switch s {
+            case .start: kind = "start"
+            case .water: kind = "water"
+            case .band: kind = "band"
+            case .trend: kind = "trend"
+            case .trainingDays: kind = "trainingDays"
+            case .dietBreak(let weeks): kind = "dietBreak"; toWeeks = weeks
+            case .months: kind = "months"
+            case .goal(let weeks): kind = "goal"; fromWeeks = weeks.lowerBound; toWeeks = weeks.upperBound
+            }
+        }
     }
 
     /// `DietProgress.Progress` on the wire: `kind` is way, hold or recomp, with that case's fields beside it.
@@ -76,6 +97,12 @@ enum CoreDietPlan {
         /// What the real burn needs (`DietExpenditure.minCompleteDays`, `minWeighIns`), for the card that says so.
         var needCompleteDays = DietExpenditure.minCompleteDays
         var needWeighIns = DietExpenditure.minWeighIns
+        /// A training day's and a rest day's calories this week, when the plan shifts them (`trainingAndRestKcal`).
+        var trainingKcal: Double? = nil
+        var restKcal: Double? = nil
+        /// The food groups the plan page shows as often and as now and then.
+        var often: [String] = []
+        var seldom: [String] = []
     }
 
     /// The resolved strength history (imports and NOOP's own sessions) of the last year.
@@ -172,7 +199,8 @@ enum CoreDietPlan {
                                                 dietBreakEveryWeeks: DietProgram.dietBreakEveryWeeks(plan))
             return CoreRead.json(Resolved(result: result, forecast: forecast,
                                           dayKcal: DietTargets.kcal(on: day, plan: plan, result: result),
-                                          dayMacros: FoodTargets.macros(plan: plan, result: result, day: day)))
+                                          dayMacros: FoodTargets.macros(plan: plan, result: result, day: day),
+                                          journey: DietJourney.stops(plan: plan, result: result, forecast: forecast).map(JourneyStop.init)))
         case "food.planDay":
             guard let plan = DietPlan.decode(args["plan"] as? String) else { return "null" }
             let day = args["day"] as? String ?? today
@@ -190,6 +218,10 @@ enum CoreDietPlan {
                                showsTrainingLabel: plan.effectiveDayShift > 0
                                    && (1...6).contains(DietTargets.weekTrainingCount(day, plan: plan, training: training)),
                                showsActiveBonus: r.activeBonusKcal >= DietActiveDay.shownFromKcal)
+            let split = DietTargets.trainingAndRestKcal(plan: plan, result: r.result, training: training, day: day)
+            wire.trainingKcal = split?.training; wire.restKcal = split?.rest
+            wire.often = plan.form.often(addon: plan.addon).map(\.rawValue)
+            wire.seldom = plan.form.seldom(addon: plan.addon).map(\.rawValue)
             switch r.expenditure {
             case .estimate(let e):
                 wire.expenditure = "estimate"; wire.realBurnKcal = e.burnKcal

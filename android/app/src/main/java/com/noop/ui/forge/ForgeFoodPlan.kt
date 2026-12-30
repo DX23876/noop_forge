@@ -13,6 +13,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +31,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Landscape
+import androidx.compose.material.icons.rounded.PauseCircle
+import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Info
@@ -58,6 +67,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.IntrinsicSize
+import com.noop.core.StudioText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
@@ -228,7 +241,8 @@ private fun kg(v: Double): String = dietWeight(v, com.noop.ui.UnitPrefs.system(L
 @Composable
 private fun EffortDots(effort: Int) {
     val tint = effortTint(effort.toDouble())
-    Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+    val spoken = StudioText.t("Effort %lld of 5", effort)
+    Row(Modifier.semantics { contentDescription = spoken }, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         (1..5).forEach { i -> Box(Modifier.size(6.dp).background(if (i <= effort) tint else Forge.colors.textTertiary.copy(alpha = 0.3f), CircleShape)) }
     }
 }
@@ -287,17 +301,24 @@ private fun ExplainCard(title: String, text: String, art: String?) {
 }
 
 @Composable
-private fun ForecastChart(weeks: List<CoreDietPlan.Week>, goalKg: Double?) {
+private fun ForecastChart(weeks: List<CoreDietPlan.Week>, goalKg: Double?, goalWeek: Int?) {
     val colors = Forge.colors
-    val shown = weeks.take(53)
+    // iOS's span: a little past the goal when it is in reach, half a year without one, at most the whole forecast.
+    val all = weeks.size - 1
+    val span = when { goalKg == null -> minOf(26, all); goalWeek == null -> all; else -> minOf(all, maxOf(12, goalWeek + 6)) }
+    val shown = weeks.take(span + 1)
     if (shown.size < 2) return
     val values = shown.flatMap { listOf(it.lowKg, it.highKg) } + listOfNotNull(goalKg)
     val low = values.min() - 1; val high = values.max() + 1
     val imperial = com.noop.ui.UnitPrefs.system(LocalContext.current) == com.noop.ui.UnitSystem.IMPERIAL
     fun mass(kg: Double) = String.format(java.util.Locale.getDefault(), "%.1f", if (imperial) com.noop.ui.UnitFormatter.kgToPounds(kg) else kg)
     // The likely weight of a week and the range it may lie in; a forecast has no newest reading, so it rests on its end.
+    if (goalKg != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(Icons.Rounded.Flag, null, tint = colors.textSecondary, modifier = Modifier.size(14.dp))
+        Text(StudioText.t("Goal %@", kg(goalKg)), style = Forge.type.caption, color = colors.textSecondary)
+    }
     ReadableChart(shown.size, { i -> shown.getOrNull(i)?.let { w ->
-        ChartReading(mass(w.midKg) + if (imperial) " lb" else " kg", com.noop.core.StudioText.t("Week %lld", i + 1),
+        ChartReading(mass(w.midKg) + if (imperial) " lb" else " kg", com.noop.core.StudioText.t("Week %lld", w.week),
                      com.noop.core.StudioText.t("%@ to %@", mass(w.lowKg), mass(w.highKg)))
     } }, colors.food, shown, edges = true, y = { i -> (size.height * (1 - (shown[i].midKg - low) / (high - low))).toFloat() }) { reading ->
     Canvas(Modifier.fillMaxWidth().height(180.dp).then(reading)
@@ -315,10 +336,16 @@ private fun ForecastChart(weeks: List<CoreDietPlan.Week>, goalKg: Double?) {
                                     pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 10f))) }
     }
     }
+    // Three weeks named under the line: where it starts, its middle and its end.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        listOf(0, span / 2, span).distinct().forEach { i ->
+            Text(StudioText.t("Wk %lld", shown[i].week), style = Forge.type.caption, color = colors.textSecondary)
+        }
+    }
 }
 
 @Composable
-private fun NumbersCard(r: CoreDietPlan.Resolved, hide: Boolean) {
+private fun NumbersCard(r: CoreDietPlan.Resolved, hide: Boolean, day: CoreDietPlan.PlanDay? = null, onBurn: (() -> Unit)? = null) {
     val colors = Forge.colors
     ForgeCard(Modifier.fillMaxWidth()) {
         if (!hide) {
@@ -333,6 +360,15 @@ private fun NumbersCard(r: CoreDietPlan.Resolved, hide: Boolean) {
             }
             r.fastingDayKcal?.let { f ->
                 Text(stringResource(R.string.diet_fasting_days_line, kcalText(r.eatingDayKcal), kcalText(f)), style = Forge.type.footnote, color = colors.textSecondary)
+            }
+            if (day?.trainingKcal != null && day.restKcal != null) {
+                Text(StudioText.t("Training days %@ kcal · rest days %@ kcal", kcalText(day.trainingKcal), kcalText(day.restKcal)),
+                     style = Forge.type.footnote, color = colors.textSecondary)
+            }
+            if (day != null && r.adjustmentKcal != 0.0) {
+                Text(if (r.adjustmentKcal < 0) StudioText.t("Forge has lowered it by %@ kcal so far, from your trend.", kcalText(-r.adjustmentKcal))
+                     else StudioText.t("Forge has raised it by %@ kcal so far, from your trend.", kcalText(r.adjustmentKcal)),
+                     style = Forge.type.footnote, color = colors.textSecondary)
             }
         }
         Spacer(Modifier.height(ForgeMetrics.space2))
@@ -356,8 +392,52 @@ private fun NumbersCard(r: CoreDietPlan.Resolved, hide: Boolean) {
                 else -> stringResource(R.string.diet_burn_same, kcalText(r.burnKcal))
             }, style = Forge.type.footnote, color = colors.textSecondary)
         }
+        onBurn?.let {
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = it).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(StudioText.t("How your burn is worked out"), style = Forge.type.subhead, color = colors.accent, modifier = Modifier.weight(1f))
+                Icon(Icons.Rounded.ChevronRight, null, tint = colors.accent)
+            }
+        }
     }
 }
+
+/** What the plan has often and what now and then (iOS `DietPlanView.fits`), named by the core. */
+@Composable
+private fun SuitsCard(often: List<String>, seldom: List<String>, leavesSomethingOut: Boolean) {
+    val colors = Forge.colors
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(StudioText.t("Often"), style = Forge.type.headline, color = colors.text)
+            MotifRow(often)
+            Text(if (leavesSomethingOut) StudioText.t("Now and then, or not at all") else StudioText.t("Now and then"), style = Forge.type.headline, color = colors.text)
+            MotifRow(seldom)
+            Text(StudioText.t("Foods that suit your plan carry a small leaf when you add them. Nothing is forbidden."),
+                 style = Forge.type.footnote, color = colors.textSecondary)
+        }
+    }
+}
+
+@Composable
+private fun MotifRow(motifs: List<String>) {
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        motifs.forEach { m ->
+            val picture = foodMotifDrawable(m) ?: return@forEach
+            Column(Modifier.width(76.dp).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally,
+                   verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                FoodMotifPicture(picture, Modifier.size(72.dp, 54.dp))
+                Text(motifName(m), style = Forge.type.caption, color = Forge.colors.textSecondary, maxLines = 2,
+                     textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+        }
+    }
+}
+
+private fun motifName(motif: String): String = StudioText.t(when (motif) {
+    "bread" -> "Bread"; "grains" -> "Grains"; "fruit" -> "Fruit"; "vegetables" -> "Vegetables"
+    "legumes" -> "Pulses and nuts"; "dairy" -> "Dairy"; "eggs" -> "Eggs"; "fish" -> "Fish"; "meat" -> "Red meat"
+    "poultry" -> "Poultry"; "sweets" -> "Sweets"; "drinks" -> "Sweet drinks"; "fats" -> "Oils and fats"
+    else -> "Ready meals"
+})
 
 /** The guided planner: one question a step, pictures, a live readout of calories and effort, a forecast at the end. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -389,7 +469,7 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
     fun back() { if (step > 0) { step--; if (skipped(step)) step-- } else onClose() }
     val blocked = step == 7 && draft.goal == "recomp" && (draft.trainingWeekdays.orEmpty().size < 2) && training.plannedThisWeek.size < 2
     BackHandler { back() }
-    val steps = 10
+    val steps = 11
     val unitSystem = com.noop.ui.UnitPrefs.system(context)
     val r = resolved
     Column(Modifier.fillMaxWidth()) {
@@ -438,6 +518,7 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
                 }
                 2 -> {
                     ForgePagePhoto(R.drawable.diet_photo_baseline, height = 96.dp)
+                    StepReason("Your weight and your burn set every number that follows.")
                     title(R.string.diet_q_start)()
                     ForgeCard(Modifier.fillMaxWidth()) {
                         Row { Text(stringResource(R.string.diet_today), Modifier.weight(1f), color = colors.text); Text(kg(person.weightKg), color = colors.textSecondary) }
@@ -461,12 +542,21 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
                                        colors = SliderDefaults.colors(thumbColor = colors.food, activeTrackColor = colors.food))
                             }
                         }
+                        // Never a goal below a healthy weight; the plan already runs to this one, so the page says it.
+                        r?.goalWeightKg?.takeIf { "goalWeightRaised" in r.notes }?.let {
+                            Text(StudioText.t("The lowest healthy weight for your height is about %@. Forge plans to that.", kg(it)),
+                                 style = Forge.type.footnote, color = colors.textSecondary)
+                        }
                     }
                 }
                 3 -> if (draft.goal == "recomp") {
                     DietRecompStep(draft, bodyFat, person.sex) { draft = it }
                 } else {
-                    title(R.string.diet_q_pace)()
+                    if (draft.goal == "maintain") Text(StudioText.t("No pace needed"), style = Forge.type.title1, color = Forge.sceneInk.text)
+                    else {
+                        StepReason("A slower pace is easier to keep and keeps more muscle.")
+                        title(R.string.diet_q_pace)()
+                    }
                     if (draft.goal == "maintain") Text(stringResource(R.string.diet_no_pace), color = colors.textSecondary)
                     else if (draft.mode == "simple") {
                         val paces = if (draft.goal == "gain") listOf(R.string.diet_pace_gentle to 0.25, R.string.diet_pace_normal to 0.5)
@@ -489,6 +579,7 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
                 }
                 4 -> {
                     ForgePagePhoto(R.drawable.diet_photo_preferences, height = 96.dp)
+                    StepReason("The plan you keep up beats the strictest one. Forge suggests ways of eating around your life.")
                     title(R.string.diet_q_keep)()
                     Text(stringResource(R.string.diet_keep_note), style = Forge.type.footnote, color = colors.textSecondary)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -526,6 +617,7 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
                 }
                 7 -> DietTrainingStep(draft, training) { draft = it }
                 8 -> {
+                    StepReason("Forge works these out from your burn, your goal and your way of eating.")
                     title(R.string.diet_q_numbers)()
                     r?.let { NumbersCard(it, false) }
                     if (draft.mode == "advanced") ForgeCard(Modifier.fillMaxWidth()) {
@@ -549,13 +641,19 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
                         foodNoteText(n)?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }
                     }
                 }
+                9 -> {
+                    ForgePagePhoto(R.drawable.diet_photo_timeline, height = 96.dp)
+                    StepReason("So you know what to expect, and when.")
+                    Text(StudioText.t("How your plan runs"), style = Forge.type.title1, color = Forge.sceneInk.text)
+                    r?.let { PlanJourney(it.journey) }
+                }
                 else -> {
                     title(R.string.diet_q_summary)()
                     ForgePagePhoto(R.drawable.diet_photo_summary, height = 76.dp)
                     r?.let { res ->
                         Text(listOfNotNull(goalName(res.goal), formName(draft.form), draft.addon?.let { addonName(it) }).joinToString(" · "), style = Forge.type.headline, color = Forge.sceneInk.text)
-                        if (res.goal != "maintain") ForgeCard(Modifier.fillMaxWidth()) {
-                            ForecastChart(res.weeks, res.goalWeightKg)
+                        if (res.goal != "maintain" && res.goal != "recomp") ForgeCard(Modifier.fillMaxWidth()) {
+                            ForecastChart(res.weeks, res.goalWeightKg, res.goalWeeks?.second)
                             Text(forecastLine(res), style = Forge.type.body, color = colors.text)
                             Text(stringResource(R.string.diet_band_note), style = Forge.type.footnote, color = colors.textSecondary)
                         }
@@ -563,7 +661,9 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
                         res.notes.forEach { n -> foodNoteText(n)?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) } }
                     }
                     CheckRow(stringResource(R.string.diet_hide_numbers), draft.hideNumbers) { draft = draft.copy(hideNumbers = !draft.hideNumbers) }
-                    ExplainCard(stringResource(R.string.diet_explain_hold_title), stringResource(R.string.diet_explain_hold), "diet_photo_timeline")
+                    if (draft.goal == "recomp") ExplainCard(stringResource(R.string.diet_explain_recomp_title),
+                        stringResource(R.string.diet_explain_recomp) + "\n\n" + stringResource(R.string.diet_recomp_sources), null)
+                    else ExplainCard(stringResource(R.string.diet_explain_hold_title), stringResource(R.string.diet_explain_hold), "diet_photo_timeline")
                 }
             }
             Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
@@ -586,6 +686,62 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
     }
 }
 
+/** Why the planner asks this step (iOS `DietPlannerView.header`). */
+@Composable
+private fun StepReason(why: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(Icons.AutoMirrored.Rounded.HelpOutline, null, tint = Forge.sceneInk.secondary, modifier = Modifier.size(18.dp))
+        Text(StudioText.t(why), style = Forge.type.footnote, color = Forge.sceneInk.secondary)
+    }
+}
+
+/** The weeks of the plan as a line of stops, from the core's `DietJourney` (iOS `journeyStep`). */
+@Composable
+private fun PlanJourney(stops: List<CoreDietPlan.Stop>) {
+    val colors = Forge.colors
+    ForgeCard(Modifier.fillMaxWidth()) {
+        stops.forEachIndexed { i, stop ->
+            val (icon, at, what) = journeyWords(stop) ?: return@forEachIndexed
+            Row(Modifier.height(IntrinsicSize.Min).semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(32.dp).background(colors.inset, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(icon, null, tint = colors.accent, modifier = Modifier.size(18.dp))
+                    }
+                    if (i < stops.lastIndex) Box(Modifier.width(2.dp).weight(1f).background(colors.textTertiary.copy(alpha = 0.3f)))
+                }
+                Column(Modifier.weight(1f).padding(bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(at, style = Forge.type.headline, color = colors.text)
+                    Text(what, style = Forge.type.subhead, color = colors.textSecondary)
+                }
+            }
+        }
+    }
+}
+
+private fun journeyWords(s: CoreDietPlan.Stop): Triple<androidx.compose.ui.graphics.vector.ImageVector, String, String>? = when (s.kind) {
+    "start" -> Triple(Icons.Rounded.Flag, StudioText.t("Today"), StudioText.t("You start with your numbers and log what you eat."))
+    "water" -> Triple(Icons.Rounded.WaterDrop, StudioText.t("Weeks 1 and 2"),
+        StudioText.t("Water moves your weight up and down. Forge does not judge these weeks yet."))
+    "band" -> Triple(Icons.Rounded.CheckCircle, StudioText.t("From week 3, every week"),
+        StudioText.t("Forge checks that your weight stays in its band and moves your calories a little when it does not."))
+    "trend" -> Triple(Icons.Rounded.CheckCircle, StudioText.t("From week 3, every week"),
+        StudioText.t("Forge compares your trend with the plan and moves your calories by at most 150 kcal."))
+    "trainingDays" -> Triple(Icons.Rounded.FitnessCenter, StudioText.t("Every training day"),
+        StudioText.t("More carbohydrate on training days, a little less on rest days."))
+    "dietBreak" -> Triple(Icons.Rounded.PauseCircle, StudioText.t("Every %lld weeks", s.toWeeks ?: 0),
+        StudioText.t("A week at maintenance: you eat what you burn, your body and head get a rest."))
+    "months" -> Triple(Icons.AutoMirrored.Rounded.TrendingUp, StudioText.t("Over months"),
+        StudioText.t("Body fat or your waist goes down, your lifts go up, the scale barely moves."))
+    "goal" -> {
+        val from = s.fromWeeks ?: 0; val to = s.toWeeks ?: 0
+        Triple(Icons.Rounded.Landscape, if (to <= 1) StudioText.t("Within a week")
+               else if (from == to) StudioText.t("In about %lld weeks", to)
+               else StudioText.t("In about %lld to %lld weeks", from, to),
+               StudioText.t("You reach your goal. Forge steps down to holding over a week instead of simply lifting your calories."))
+    }
+    else -> null
+}
+
 @Composable
 private fun forecastLine(r: CoreDietPlan.Resolved): String = when {
     r.goalWeightKg == null -> stringResource(R.string.diet_band_note)
@@ -599,7 +755,13 @@ private fun forecastLine(r: CoreDietPlan.Resolved): String = when {
 @Composable
 private fun FormCard(form: String, draft: CoreDietPlan.Plan, badge: String?, onPick: (CoreDietPlan.Plan) -> Unit) {
     val context = LocalContext.current
-    ChoiceCard(dietFormArt(context, form), formName(form), formWhy(form), draft.form == form, badge, FORM_EFFORT[form]) {
+    // What to know before choosing it; the other forms carry theirs in the same sentence.
+    val watch = when (form) {
+        "lowCarb" -> StudioText.t("Bread, pasta and rice become rare.")
+        "fasting52", "alternateDay" -> StudioText.t("Fasting days are hard at first. Plan them on quiet days.")
+        else -> null
+    }
+    ChoiceCard(dietFormArt(context, form), formName(form), listOfNotNull(formWhy(form), watch).joinToString(" "), draft.form == form, badge, FORM_EFFORT[form]) {
         onPick(draft.copy(form = form, addon = if (form == "keto" && draft.addon == "vegan") null else draft.addon))
     }
 }
@@ -674,6 +836,8 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
                                onChangeDismiss: () -> Unit = {}, onAskCoach: (() -> Unit)? = null) {
     val context = LocalContext.current
     val colors = Forge.colors
+    var showsBurn by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (showsBurn) { ForgeEnergyDetailPage(onBack = { showsBurn = false }); return }
     BackHandler(onBack = onBack)
     SettingsColumn {
         PageTitle(stringResource(R.string.diet_plan), onBack)
@@ -721,6 +885,9 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
                                TextButton(onClick = onWeekDecline) { Text(stringResource(R.string.diet_keep_goal)) } }
                     }
                 }
+                w.trendKgPerWeek?.takeIf { !plan.hideNumbers }?.let {
+                    Text(StudioText.t("Trend %@ a week, planned %@.", kg(it), kg(w.plannedKgPerWeek)), style = Forge.type.footnote, color = colors.textSecondary)
+                }
             }
         }
         change?.let { DietChangeCard(it, onApply = { it.next?.let(onChangeApply) ?: onChangeDismiss() }, onDismiss = onChangeDismiss) }
@@ -736,10 +903,10 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
             }
         }
         resolved?.let { r ->
-            if (!plan.hideNumbers && r.goal != "maintain") {
+            if (!plan.hideNumbers && r.goal != "maintain" && r.goal != "recomp") {
                 FoodSectionHeader(stringResource(R.string.diet_heading))
                 ForgeCard(Modifier.fillMaxWidth()) {
-                    ForecastChart(r.weeks, r.goalWeightKg)
+                    ForecastChart(r.weeks, r.goalWeightKg, r.goalWeeks?.second)
                     Text(forecastLine(r), style = Forge.type.body, color = colors.text)
                     Text(stringResource(R.string.diet_band_note), style = Forge.type.footnote, color = colors.textSecondary)
                 }
@@ -751,7 +918,11 @@ internal fun ForgeDietPlanPage(plan: CoreDietPlan.Plan, resolved: CoreDietPlan.R
                 }
             }
             FoodSectionHeader(stringResource(R.string.diet_every_day))
-            NumbersCard(r, plan.hideNumbers)
+            NumbersCard(planDay?.inForce ?: r, plan.hideNumbers, planDay) { showsBurn = true }
+            planDay?.takeIf { it.often.isNotEmpty() }?.let {
+                FoodSectionHeader(StudioText.t("Foods that suit it"))
+                SuitsCard(it.often, it.seldom, plan.addon != null)
+            }
             r.notes.forEach { n -> foodNoteText(n)?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) } }
         }
         if (plan.steering != "manual") {

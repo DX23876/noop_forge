@@ -126,4 +126,12 @@ extension DietForm {
         if keepsRare.contains(group) { return -1 }
         return suits.contains(group) ? 1 : 0
     }
+
+    /// The groups the plan page names as "Often", without any the addon leaves out.
+    public func often(addon: DietAddon?) -> [FoodGroupMotif] { suits.filter { fit($0, addon: addon) > 0 } }
+
+    /// The groups it names as "Now and then", in one order that never changes between two looks.
+    public func seldom(addon: DietAddon?) -> [FoodGroupMotif] {
+        Set(keepsRare + (addon?.leavesOut ?? [])).sorted { $0.rawValue < $1.rawValue }
+    }
 }

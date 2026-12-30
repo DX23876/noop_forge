@@ -22,6 +22,8 @@ import androidx.compose.material.icons.rounded.PauseCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -94,12 +96,26 @@ internal fun FoodOtherIntakeNote(kcal: Double, source: String) {
 }
 
 /** The real burn from food and weight beside the strap's, as iOS's `DietBurnCard`; [onBase] switches the plan's basis. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 internal fun ForgeDietBurnCard(day: CoreDietPlan.PlanDay, onScale: Boolean, onBase: (Boolean) -> Unit) {
     val colors = Forge.colors
+    var explains by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    if (explains) ForgeBottomSheet(onDismissRequest = { explains = false }) {
+        Column(Modifier.padding(ForgeMetrics.space4), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            ForgePagePhoto(R.drawable.diet_explain_pace, height = 170.dp)
+            Text(com.noop.core.StudioText.t("How your real burn is found"), style = Forge.type.title2, color = colors.text)
+            Text(com.noop.core.StudioText.t("Forge takes what you ate on the completely logged days and what your weight trend did over the same four weeks. Energy you did not burn shows up as weight, energy you burned beyond your food as weight lost. Days with forgotten snacks would make the burn look too low, so a day counts only once it is over and you logged at least 80 % of what you usually eat. Your strap measures heart rate and movement and estimates from them, which can run high or low; the two side by side show which way."), style = Forge.type.body, color = colors.textSecondary)
+        }
+    }
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            Text(stringResource(R.string.diet_burn_title), style = Forge.type.headline, color = colors.text)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.diet_burn_title), style = Forge.type.headline, color = colors.text, modifier = Modifier.weight(1f))
+                androidx.compose.material3.IconButton(onClick = { explains = true }) {
+                    Icon(Icons.Rounded.Info, com.noop.core.StudioText.t("How this works"), tint = colors.textSecondary)
+                }
+            }
             val real = day.realBurnKcal
             if (day.expenditure == "estimate" && real != null) {
                 val top = maxOf(real, day.strapKcal ?: 0.0, 1.0)

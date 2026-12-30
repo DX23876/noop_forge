@@ -147,6 +147,32 @@ enum DietText {
         }
     }
 
+    // MARK: Journey
+
+    static func stop(_ s: DietJourney.Stop) -> (icon: String, when: String, what: String) {
+        switch s {
+        case .start:
+            ("flag.fill", String(localized: "Today"), String(localized: "You start with your numbers and log what you eat."))
+        case .water:
+            ("drop.fill", String(localized: "Weeks 1 and 2"), String(localized: "Water moves your weight up and down. Forge does not judge these weeks yet."))
+        case .band:
+            ("checkmark.circle.fill", String(localized: "From week 3, every week"), String(localized: "Forge checks that your weight stays in its band and moves your calories a little when it does not."))
+        case .trend:
+            ("checkmark.circle.fill", String(localized: "From week 3, every week"), String(localized: "Forge compares your trend with the plan and moves your calories by at most 150 kcal."))
+        case .trainingDays:
+            ("dumbbell.fill", String(localized: "Every training day"), String(localized: "More carbohydrate on training days, a little less on rest days."))
+        case .dietBreak(let weeks):
+            ("pause.circle.fill", String(localized: "Every \(weeks) weeks"), String(localized: "A week at maintenance: you eat what you burn, your body and head get a rest."))
+        case .months:
+            ("chart.line.uptrend.xyaxis", String(localized: "Over months"), String(localized: "Body fat or your waist goes down, your lifts go up, the scale barely moves."))
+        case .goal(let weeks):
+            ("mountain.2.fill", weeks.upperBound <= 1 ? String(localized: "Within a week")
+                : weeks.lowerBound == weeks.upperBound ? String(localized: "In about \(weeks.upperBound) weeks")
+                : String(localized: "In about \(weeks.lowerBound) to \(weeks.upperBound) weeks"),
+             String(localized: "You reach your goal. Forge steps down to holding over a week instead of simply lifting your calories."))
+        }
+    }
+
     // MARK: Effort and notes
 
     static func effort(_ e: DietTargets.Effort) -> String {

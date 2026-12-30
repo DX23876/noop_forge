@@ -194,8 +194,8 @@ struct DietPlanView: View {
     }
 
     private func fits(_ plan: DietPlan) -> some View {
-        let good = plan.form.suits.filter { plan.form.fit($0, addon: plan.addon) > 0 }
-        let rare = Array(Set(plan.form.keepsRare + (plan.addon?.leavesOut ?? []))).sorted { $0.rawValue < $1.rawValue }
+        let good = plan.form.often(addon: plan.addon)
+        let rare = plan.form.seldom(addon: plan.addon)
         return VStack(alignment: .leading, spacing: 10) {
             Text("Often").font(ForgeFont.text(.subheadline, .semibold))
             motifRow(good)

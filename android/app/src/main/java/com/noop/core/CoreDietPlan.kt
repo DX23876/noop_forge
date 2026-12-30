@@ -75,8 +75,10 @@ object CoreDietPlan {
         val carbsG: Double, val fatG: Double, val burnKcal: Double, val dailyDeltaKcal: Double, val pacePercent: Double,
         val paceKgPerWeek: Double, val adjustmentKcal: Double, val effortScore: Double, val effort: String, val goalWeightKg: Double?,
         val notes: List<String>, val weeks: List<Week>, val goalWeeks: Pair<Int, Int>?, val dayKcal: Double,
-        val dayProteinG: Double, val dayCarbsG: Double, val dayFatG: Double,
+        val dayProteinG: Double, val dayCarbsG: Double, val dayFatG: Double, val journey: List<Stop> = emptyList(),
     )
+    /** One stop of the plan's weeks (core `DietJourney`); the weeks are there for a diet break and for the goal. */
+    data class Stop(val kind: String, val fromWeeks: Int?, val toWeeks: Int?)
     /**
      * One day of the plan as the Food page shows it (core `food.planDay`, `DietDayResolver`): the day's goal with its
      * phase, training-day shift and active-day extra, the burn the plan starts from and the real burn from completely
@@ -89,6 +91,12 @@ object CoreDietPlan {
         val realBurnLowKcal: Double?, val realBurnHighKcal: Double?, val strapKcal: Double?, val trendKgPerWeek: Double?,
         val completeDays: Int, val weighIns: Int?, val showsTrainingLabel: Boolean, val showsActiveBonus: Boolean,
         val needCompleteDays: Int = 14, val needWeighIns: Int = 6,
+        /** The plan's numbers in force on this day: a break week or the step down to holding changes them for a while. */
+        val inForce: Resolved? = null,
+        /** A training day's and a rest day's calories this week; null when the plan shifts nothing. */
+        val trainingKcal: Double? = null, val restKcal: Double? = null,
+        /** Food groups the plan has often, and now and then. */
+        val often: List<String> = emptyList(), val seldom: List<String> = emptyList(),
     )
     data class Suggestion(val form: String, val reason: String)
     data class Outcome(val changeKcal: Double, val hold: String?, val trendKgPerWeek: Double?, val plannedKgPerWeek: Double)
@@ -208,10 +216,16 @@ object CoreDietPlan {
         return runCatching { JSONObject(text) }.getOrNull()?.takeIf { !it.has("error") }
     }
 
+    private fun JSONArray?.strings(): List<String> = this?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
+
     private fun JSONObject.num(k: String): Double? = if (has(k) && !isNull(k)) optDouble(k).takeIf { !it.isNaN() } else null
 
     fun resolve(plan: Plan, person: Person, burnKcal: Double?, kcalPerKg: Double?, day: String): Resolved? {
         val json = call("food.planResolve", base(person, burnKcal, kcalPerKg).put("plan", plan.json()).put("day", day)) ?: return null
+        return resolved(json)
+    }
+
+    private fun resolved(json: JSONObject): Resolved? {
         val r = json.optJSONObject("result") ?: return null
         val f = json.optJSONObject("forecast")
         val weeks = f?.optJSONArray("weeks") ?: JSONArray()
@@ -226,7 +240,10 @@ object CoreDietPlan {
                 Week(it.optInt("week"), it.optDouble("lowKg"), it.optDouble("midKg"), it.optDouble("highKg"), it.optBoolean("holding"))
             } },
             if (range != null && range.length() == 2) range.optInt(0) to range.optInt(1) else null,
-            json.optDouble("dayKcal"), m?.optDouble("proteinG") ?: 0.0, m?.optDouble("carbsG") ?: 0.0, m?.optDouble("fatG") ?: 0.0)
+            json.optDouble("dayKcal"), m?.optDouble("proteinG") ?: 0.0, m?.optDouble("carbsG") ?: 0.0, m?.optDouble("fatG") ?: 0.0,
+            json.optJSONArray("journey")?.let { a -> (0 until a.length()).mapNotNull { i -> a.optJSONObject(i)?.let {
+                Stop(it.optString("kind"), it.num("fromWeeks")?.toInt(), it.num("toWeeks")?.toInt())
+            } } }.orEmpty())
     }
 
     /** Blocking; call off the main thread. [burnKcal] is the strap's usual whole-day burn, [burnedByDay] each day's. */
@@ -244,7 +261,8 @@ object CoreDietPlan {
             json.num("realBurnLowKcal"), json.num("realBurnHighKcal"), json.num("strapKcal"), json.num("trendKgPerWeek"),
             json.optInt("completeDays"), if (json.has("weighIns") && !json.isNull("weighIns")) json.optInt("weighIns") else null,
             json.optBoolean("showsTrainingLabel"), json.optBoolean("showsActiveBonus"),
-            json.optInt("needCompleteDays", 14), json.optInt("needWeighIns", 6))
+            json.optInt("needCompleteDays", 14), json.optInt("needWeighIns", 6), resolved(json),
+            json.num("trainingKcal"), json.num("restKcal"), json.optJSONArray("often").strings(), json.optJSONArray("seldom").strings())
     }
 
     /**
