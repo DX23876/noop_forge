@@ -15,6 +15,49 @@ final class Whoop5RRStoreTests: XCTestCase {
         try await store.rrIntervals(deviceId: id, from: from, to: to, limit: limit)
     }
 
+    /// A device without a WHOOP 5 beat is the ordinary answer for a WHOOP 4, and it used to be found by walking every
+    /// beat the device ever recorded, on every R-R read of a device whose model is only "WHOOP". Both questions must
+    /// seek the source index down to the device, and answer what the plain condition answers.
+    func testTheSourceQuestionsSeekTheIndexDownToTheDevice() async throws {
+        let store = try await WhoopStore.inMemory()
+        let plain = [
+            "SELECT EXISTS(SELECT 1 FROM rrInterval WHERE deviceId = :d AND srcChannel IN (5, 6, 7))",
+            "SELECT MIN(ts) FROM rrInterval WHERE deviceId = :d AND srcChannel IN (5, 7) AND (tsSuspect IS NULL OR tsSuspect <> 1)",
+        ]
+        let asked = [WhoopStore.hasWhoop5RRSourceSQL, WhoopStore.firstLabelledWhoop5RRSQL]
+        try await store.dbWriter.write { db in
+            for sql in asked {
+                let plan = try Row.fetchAll(db, sql: "EXPLAIN QUERY PLAN " + sql, arguments: ["d": "a"])
+                    .map { $0["detail"] as String }.filter { $0.contains("rrInterval") }
+                XCTAssertFalse(plan.isEmpty)
+                for step in plan {
+                    XCTAssertTrue(step.contains("rrInterval_source_suspect (srcChannel=? AND tsSuspect=? AND deviceId=?"), step)
+                }
+            }
+            // One device per combination of source and mark, beside one that holds them all.
+            var devices = ["none"]
+            for source in [nil, 1, 5, 6, 7, 8] as [Int?] {
+                for mark in [nil, 0, 1] as [Int?] {
+                    let device = "\(source ?? -1)/\(mark ?? -1)"
+                    devices.append(device)
+                    for (owner, ts) in [(device, 200), (device, 100 + devices.count), ("all", 1_000 - devices.count)] {
+                        try db.execute(sql: """
+                            INSERT INTO rrInterval(deviceId, ts, rrMs, seq, synced, srcChannel, tsSuspect)
+                            VALUES (?, ?, 900, 0, 0, ?, ?)
+                            """, arguments: [owner, ts, source, mark])
+                    }
+                }
+            }
+            for device in devices + ["all"] {
+                for (new, old) in zip(asked, plain) {
+                    let got = try Int.fetchOne(db, sql: new, arguments: ["d": device])
+                    let expected = try Int.fetchOne(db, sql: old, arguments: ["d": device])
+                    XCTAssertEqual(got, expected, "\(device): \(old)")
+                }
+            }
+        }
+    }
+
     /// The diagnostic `rrTransport` line's "labelled" date: labelled v18 / standard channels only, suspect
     /// stamps excluded, and nil rather than a fabricated epoch when nothing labelled has been banked yet.
     func testFirstLabelledTimestampCountsOnlyLabelledChannels() async throws {

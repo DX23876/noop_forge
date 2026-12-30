@@ -188,11 +188,24 @@ internal const val FIRST_RECORDED_RR_SQL =
  *  Carries the same suspect-timestamp exclusion as the scoring read (#1073), so it cannot name a day
  *  that scoring would then refuse. Twin of Swift `firstScorableWhoop5RRTimestamp`. */
 internal const val FIRST_SCORABLE_WHOOP5_RR_SQL =
-    "SELECT MIN(ts) FROM rrInterval WHERE deviceId = :deviceId AND srcChannel IN " +
-    SCORABLE_WHOOP5_CHANNELS + " AND (tsSuspect IS NULL OR tsSuspect <> 1)"
+    "SELECT MIN(first) FROM (" +
+        "SELECT (SELECT MIN(ts) FROM rrInterval WHERE srcChannel = 5 AND tsSuspect IS NULL AND deviceId = :deviceId) AS first " +
+        "UNION ALL SELECT (SELECT MIN(ts) FROM rrInterval WHERE srcChannel = 5 AND tsSuspect = 0 AND deviceId = :deviceId) " +
+        "UNION ALL SELECT (SELECT MIN(ts) FROM rrInterval WHERE srcChannel = 7 AND tsSuspect IS NULL AND deviceId = :deviceId) " +
+        "UNION ALL SELECT (SELECT MIN(ts) FROM rrInterval WHERE srcChannel = 7 AND tsSuspect = 0 AND deviceId = :deviceId))"
 
+/** Whether a device holds a beat of a WHOOP 5. Naming all of `tsSuspect` (NULL, 0 or 1) lets the source index be
+ *  sought down to the device; without it SQLite walks every beat the device has to answer "none", the ordinary answer
+ *  for a WHOOP 4 (about 0.5 s over 5 million beats, on each R-R read of a device whose model is only "WHOOP").
+ *  Twin of Swift `WhoopStore.hasWhoop5RRSourceSQL`. */
 internal const val HAS_WHOOP5_RR_SOURCE_SQL =
-    "SELECT EXISTS(SELECT 1 FROM rrInterval WHERE deviceId = :deviceId AND srcChannel IN (5, 6, 7))"
+    "SELECT EXISTS(SELECT 1 FROM rrInterval WHERE srcChannel IN (5, 6, 7) AND tsSuspect IS NULL AND deviceId = :deviceId) " +
+        "OR EXISTS(SELECT 1 FROM rrInterval WHERE srcChannel IN (5, 6, 7) AND tsSuspect IN (0, 1) AND deviceId = :deviceId)"
+
+/** The same question for WHOOP 4.0 history (8). */
+internal const val HAS_WHOOP4_HISTORICAL_RR_SOURCE_SQL =
+    "SELECT EXISTS(SELECT 1 FROM rrInterval WHERE srcChannel = 8 AND tsSuspect IS NULL AND deviceId = :deviceId) " +
+        "OR EXISTS(SELECT 1 FROM rrInterval WHERE srcChannel = 8 AND tsSuspect IN (0, 1) AND deviceId = :deviceId)"
 
 internal const val LEGACY_WHOOP5_RR_WITHHELD_SQL =
     "SELECT EXISTS(SELECT 1 FROM rrInterval WHERE deviceId = :deviceId " +
@@ -744,7 +757,7 @@ interface WhoopDao : DeviceRegistryDao {
     @Query(HAS_WHOOP5_RR_SOURCE_SQL)
     suspend fun hasWhoop5RrSource(deviceId: String): Boolean
 
-    @Query("SELECT EXISTS(SELECT 1 FROM rrInterval WHERE deviceId = :deviceId AND srcChannel = 8)")
+    @Query(HAS_WHOOP4_HISTORICAL_RR_SOURCE_SQL)
     suspend fun hasWhoop4HistoricalRrSource(deviceId: String): Boolean
 
     /** Exact-window twin of Swift `legacyWhoop5RRWithheld`; source-family gating stays in Repository. */

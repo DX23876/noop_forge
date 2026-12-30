@@ -2,11 +2,6 @@ import GRDB
 import WhoopProtocol
 
 extension WhoopStore {
-    /// The WHOOP 5 channels that carry an explicit unit label on every beat, as a SQL list: labelled v18
-    /// history (5) and labelled standard 0x2A37 (7). Type-40 live (6) is a labelling channel that standard
-    /// BLE already covers beat for beat, so it does not count as the start of labelled history.
-    static let labelledWhoop5Channels = "(5, 7)"
-
     /// #2371: marks the strap's 500 ms fill beats in one device's ts window. `insert` runs it after a batch
     /// that carries a 500 ms WHOOP 5 beat, once that batch's heart rate is on disk.
     ///
@@ -27,6 +22,29 @@ extension WhoopStore {
     /// `whoop5RrFillFlagSQL` over the whole table.
     static let whoop5RrFillMigrationSQL = "UPDATE rrInterval SET tsSuspect = 1 WHERE rrMs = 500 AND srcChannel IN (5, 7) AND tsSuspect IS NULL AND EXISTS (SELECT 1 FROM hrSample h WHERE h.deviceId = rrInterval.deviceId AND h.ts = rrInterval.ts AND h.bpm < 100)"
 
+    /// Whether a device holds a beat on a WHOOP 5 channel.
+    ///
+    /// Naming all of `tsSuspect` (NULL, 0 or 1) lets `rrInterval_source_suspect` be sought down to the device. The
+    /// plain condition made SQLite walk every beat the device ever recorded to answer "none", the ordinary answer
+    /// for a WHOOP 4: 0.17 s over 5.6 million beats (60 days), on each R-R read of a device whose registry model is
+    /// only "WHOOP", a five-minute read included.
+    static let hasWhoop5RRSourceSQL = """
+        SELECT EXISTS(SELECT 1 FROM rrInterval WHERE srcChannel IN (5, 6, 7) AND tsSuspect IS NULL AND deviceId = :d)
+            OR EXISTS(SELECT 1 FROM rrInterval WHERE srcChannel IN (5, 6, 7) AND tsSuspect IN (0, 1) AND deviceId = :d)
+        """
+
+    /// The first beat on a channel that carries an explicit unit label on every beat, labelled v18 history (5) or labelled
+    /// standard 0x2A37 (7), and is not marked suspect. Type-40 live (6) is a labelling channel that standard BLE already
+    /// covers beat for beat, so it does not count as the start of labelled history. One seek for each channel and each
+    /// unmarked value of `tsSuspect`, as above.
+    static let firstLabelledWhoop5RRSQL = """
+        SELECT MIN(first) FROM (
+            SELECT (SELECT MIN(ts) FROM rrInterval WHERE srcChannel = 5 AND tsSuspect IS NULL AND deviceId = :d) AS first
+            UNION ALL SELECT (SELECT MIN(ts) FROM rrInterval WHERE srcChannel = 5 AND tsSuspect = 0 AND deviceId = :d)
+            UNION ALL SELECT (SELECT MIN(ts) FROM rrInterval WHERE srcChannel = 7 AND tsSuspect IS NULL AND deviceId = :d)
+            UNION ALL SELECT (SELECT MIN(ts) FROM rrInterval WHERE srcChannel = 7 AND tsSuspect = 0 AND deviceId = :d))
+        """
+
     /// The earliest beat this device has banked on a labelled channel, or nil when it has none.
     ///
     /// A DIAGNOSTIC fact, not a scoring gate: `rrIntervals` scores unlabelled beats too, per beat, wherever
@@ -34,11 +52,7 @@ extension WhoopStore {
     /// exclusion as the scoring read (#1073).
     public func firstLabelledWhoop5RRTimestamp(deviceId: String) async throws -> Int? {
         try syncRead { db in
-            try Int.fetchOne(db, sql: """
-                SELECT MIN(ts) FROM rrInterval
-                WHERE deviceId = ? AND srcChannel IN \(Self.labelledWhoop5Channels)
-                AND (tsSuspect IS NULL OR tsSuspect <> 1)
-                """, arguments: [deviceId])
+            try Int.fetchOne(db, sql: Self.firstLabelledWhoop5RRSQL, arguments: ["d": deviceId])
         }
     }
 
@@ -70,9 +84,7 @@ extension WhoopStore {
         let nonWhoop = brand.map { !$0.isEmpty && $0.lowercased() != "whoop" } ?? false
         var tagged = false
         if knownFamily == nil && !nonWhoop {
-            tagged = try Bool.fetchOne(db, sql: """
-                SELECT EXISTS(SELECT 1 FROM rrInterval WHERE deviceId = ? AND srcChannel IN (5, 6, 7))
-                """, arguments: [deviceId]) ?? false
+            tagged = try Bool.fetchOne(db, sql: Self.hasWhoop5RRSourceSQL, arguments: ["d": deviceId]) ?? false
             // Re-pairing can leave legacy rows under the canonical alias while callers still hold
             // that old ID. Resolve its active strap here so sleep edits and ordinary reads agree.
             // Physical owners and confirmed WHOOP 4 history never inherit another strap's policy.
