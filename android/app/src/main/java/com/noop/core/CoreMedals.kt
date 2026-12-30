@@ -15,11 +15,11 @@ object CoreMedals {
     suspend fun series(context: Context): CoreAnswer = CoreAsk.ask(context, "medals.series", JSONObject(), Needs.Guidance)
 
     /** [stage] is the look, 1 to 5; [day] is empty for a step still ahead. */
-    data class Step(val id: String, val figure: String, val unit: String?, val stage: Int, val rarity: String, val day: String, val isNew: Boolean)
+    data class Step(val id: String, val figure: String, val unit: String?, val stage: Int, val glass: Float, val rarity: String, val day: String, val isNew: Boolean)
     /** One best or one reached goal that stands behind a medal. */
     data class Moment(val title: String, val value: String?, val detail: String)
     /** [name] is what the medal is called, [title] what it counts, [progress] "340 of 500 km". */
-    data class Series(val id: String, val area: String, val name: String, val title: String, val line: String, val have: String, val progress: String,
+    data class Series(val id: String, val area: String, val frame: String, val colours: List<String>, val picture: String, val name: String, val title: String, val line: String, val have: String, val progress: String,
                       val next: String?, val share: Double, val steps: List<Step>, val ahead: Step?, val moments: List<Moment>)
     data class Area(val id: String, val title: String, val series: List<Series>)
     /** [near]: the next medals within reach, at most three. [seenIds]: what to mark as seen once the page was open. */
@@ -32,13 +32,13 @@ object CoreMedals {
     }
 
     internal fun seriesOf(s: JSONObject) =
-        Series(s.optString("id"), s.optString("area"), s.optString("name"), s.optString("title"), s.optString("line"), s.optString("have"),
+        Series(s.optString("id"), s.optString("area"), s.optString("frame"), s.optJSONArray("colours").jsonStrings(), s.optString("picture"), s.optString("name"), s.optString("title"), s.optString("line"), s.optString("have"),
                s.optString("progress"), s.str("next"),
                s.dbl("share") ?: 0.0, s.optJSONArray("steps").jsonObjects().map(::step), s.optJSONObject("ahead")?.let(::step),
                s.optJSONArray("moments").jsonObjects().map { Moment(it.optString("title"), it.str("value"), it.optString("detail")) })
 
     private fun step(o: JSONObject) =
-        Step(o.optString("id"), o.optString("figure"), o.str("unit"), o.optInt("stage", 1).coerceIn(1, 5), o.optString("rarity"), o.optString("day"), o.optBoolean("isNew"))
+        Step(o.optString("id"), o.optString("figure"), o.str("unit"), o.optInt("stage", 1).coerceIn(1, 5), o.optDouble("glass", 0.5).toFloat(), o.optString("rarity"), o.optString("day"), o.optBoolean("isNew"))
 }
 
 object CoreQuests {

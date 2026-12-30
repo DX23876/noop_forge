@@ -25,7 +25,7 @@ enum CoreMedals {
             case "medals.series":
                 let guidance = await CoreTrainingGuidance.snapshot(args, store: store, reader: reader, now: clock.now)
                 let read = try await sync(clock, dismissed: dismissed, quiet: guidance.safety.noCelebrations, store: store, reader: reader)
-                return CoreRead.json(MedalCollection(read.standings, records: read.records))
+                return CoreRead.json(MedalCollection(read.standings, records: read.records, person: person(args)))
             case "medals.seen":
                 guard let ids = args["ids"] as? [String] else { return #"{"error":"args"}"# }
                 try await store.markMedalsSeen(ids, at: clock.now)
@@ -52,6 +52,11 @@ enum CoreMedals {
         } catch {
             return #"{"error":"write"}"#
         }
+    }
+
+    /// The person the drawings show (`MedalSeries.Person`).
+    static func person(_ args: [String: Any]) -> MedalSeries.Person? {
+        MedalSeries.Person(sex: args["sex"] as? String ?? "", bodyFormulaSex: args["bodyFormulaSex"] as? String ?? "")
     }
 
     static func sync(_ clock: CoreClock, dismissed: [String], quiet: Bool, store: WhoopStore,

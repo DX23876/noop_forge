@@ -28,7 +28,7 @@ public struct MedalDay: Equatable, Sendable {
 
 public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     // Strength
-    case strengthWorkouts, workingSets, liftedWeight, exercises, bestLifts, strengthWeeks
+    case strengthWorkouts, workingSets, liftedWeight, exercises, bestLifts, lightWeight, gainz, strengthWeeks
     // Endurance
     case runs, runDistance, runs5, runs10, runsHalf, runsMarathon, rideDistance, swimDistance, hikes, climb, enduranceHours, longSessions, farthest
     // Everyday
@@ -48,7 +48,7 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
 
     public var area: Area {
         switch self {
-        case .strengthWorkouts, .workingSets, .liftedWeight, .exercises, .bestLifts, .strengthWeeks: return .strength
+        case .strengthWorkouts, .workingSets, .liftedWeight, .exercises, .bestLifts, .lightWeight, .gainz, .strengthWeeks: return .strength
         case .runs, .runDistance, .runs5, .runs10, .runsHalf, .runsMarathon, .rideDistance, .swimDistance, .hikes, .climb, .enduranceHours,
              .longSessions, .farthest:
             return .endurance
@@ -91,6 +91,8 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .liftedWeight: return [1_000, 10_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000]
         case .exercises: return [5, 10, 25, 50, 75, 100]
         case .bestLifts: return [1, 5, 10, 25, 50, 100, 250, 500]
+        case .lightWeight: return [1, 5, 10, 25, 50, 100, 250, 500]
+        case .gainz: return Medals.weekCounts
         case .strengthWeeks: return Medals.weekCounts
         case .runs: return [1, 5, 10, 25, 50, 100, 250, 500, 1_000]
         case .runDistance: return [10, 50, 100, 250, 500, 1_000, 2_500, 5_000, 10_000]
@@ -152,7 +154,7 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     public func rarity(_ mark: Int) -> Rarity {
         let start: Int
         switch self {
-        case .runs10, .bestStepDay, .fullMonths, .goals, .midsummer, .newYear: start = 1
+        case .gainz, .lightWeight, .runs10, .bestStepDay, .fullMonths, .goals, .midsummer, .newYear: start = 1
         case .runsHalf, .trainingYears: start = 2
         case .runsMarathon: start = 3
         case .leapDay: start = 4
@@ -179,6 +181,9 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     /// The band "primed" begins here and "low" ends here (`ChargeBand`).
     static let chargedFrom = 70.0, lowBelow = 50.0
     static let awayDays = 14
+    static let gainzDaysPerWeek = 4
+    /// Three digits on the bar. A hair under 100 kg, since 220 lb is.
+    static let heavySetKg = 99.7
     /// A watch measures the same course a little short now and then.
     static let distanceSlack = 0.99
 
@@ -272,6 +277,7 @@ extension MedalSeries {
             heaviest[l.exerciseKey] = max(before ?? 0, kg)
             return before.map { kg > $0 + 1e-6 } == true ? Point(id: "\(l.workoutId).\(l.exerciseKey)", day: l.day) : nil
         }
+        out[.lightWeight] = firsts(lifts.filter { ($0.weightKg ?? 0) >= heavySetKg }, \.workoutId, \.day)
         out[.runs] = each(runs)
         out[.runDistance] = longest
         out[.runs5] = atLeast(5)
@@ -332,6 +338,7 @@ extension MedalSeries {
         }
         out[.fullMonths] = stretches((out[.fullNights] ?? []).map(\.day), need: nightsPerFullMonth) { String($0.prefix(7)) }
         out[.strengthWeeks] = stretches(strength.map(\.day), need: strengthDaysPerWeek, by: monday)
+        out[.gainz] = stretches(strength.map(\.day), need: gainzDaysPerWeek, by: monday)
         out[.activeWeeks] = stretches(training, need: activeDaysPerWeek, by: monday)
         out[.foodWeeks] = stretches(eaten.map(\.day), need: foodDaysPerWeek, by: monday)
         out[.trainingYears] = stretches(training, need: trainingDaysPerYear) { String($0.prefix(4)) }

@@ -40,7 +40,7 @@ enum CoreAfterWorkout {
             let a = try await AfterWorkout.read(key, source: source, lastActionTs: (args["lastActionTs"] as? NSNumber)?.intValue, medals: read.records, quiet: quiet,
                                                 reader: reader, dismissed: dismissed, timeZone: clock.timeZone)
             let day = WallClock.reading(key.startTs, timeZone: clock.timeZone).day
-            let earned = quiet ? nil : MedalCollection.earned(read.standings, on: day, start: key.startTs)
+            let earned = quiet ? nil : MedalCollection.earned(read.standings, on: day, start: key.startTs, person: CoreMedals.person(args))
             // The wearer's switch for badges and records holds for this line too.
             let wanted = (try? await CoreGoalState.read(store: store) { _ in GoalPrefs.motivationEnabled }) ?? true
             return CoreRead.json(CardWire(card: a.card?.rawValue, also: a.also.map(\.rawValue), stop: a.stop.map(stop), bests: a.bests, medals: a.medals, news: wanted ? AfterWorkoutNews(a, earned: earned) : nil, voiceId: a.voiceId))

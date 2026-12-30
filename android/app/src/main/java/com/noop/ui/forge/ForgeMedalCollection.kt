@@ -27,6 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -43,15 +44,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -66,7 +70,7 @@ import kotlinx.coroutines.launch
 import kotlin.math.cos
 import kotlin.math.roundToInt
 
-/** The rendered frames of an area: five looks from the front, then the same five from behind. */
+/** The rendered frames by name, one per area and two of their own: five looks from the front, then the same five from behind. */
 private val FRAMES = mapOf(
     "strength" to intArrayOf(R.drawable.medal_strength_1, R.drawable.medal_strength_2, R.drawable.medal_strength_3, R.drawable.medal_strength_4, R.drawable.medal_strength_5, R.drawable.medal_strength_1_back, R.drawable.medal_strength_2_back, R.drawable.medal_strength_3_back, R.drawable.medal_strength_4_back, R.drawable.medal_strength_5_back),
     "endurance" to intArrayOf(R.drawable.medal_endurance_1, R.drawable.medal_endurance_2, R.drawable.medal_endurance_3, R.drawable.medal_endurance_4, R.drawable.medal_endurance_5, R.drawable.medal_endurance_1_back, R.drawable.medal_endurance_2_back, R.drawable.medal_endurance_3_back, R.drawable.medal_endurance_4_back, R.drawable.medal_endurance_5_back),
@@ -76,10 +80,12 @@ private val FRAMES = mapOf(
     "nutrition" to intArrayOf(R.drawable.medal_nutrition_1, R.drawable.medal_nutrition_2, R.drawable.medal_nutrition_3, R.drawable.medal_nutrition_4, R.drawable.medal_nutrition_5, R.drawable.medal_nutrition_1_back, R.drawable.medal_nutrition_2_back, R.drawable.medal_nutrition_3_back, R.drawable.medal_nutrition_4_back, R.drawable.medal_nutrition_5_back),
     "goals" to intArrayOf(R.drawable.medal_goals_1, R.drawable.medal_goals_2, R.drawable.medal_goals_3, R.drawable.medal_goals_4, R.drawable.medal_goals_5, R.drawable.medal_goals_1_back, R.drawable.medal_goals_2_back, R.drawable.medal_goals_3_back, R.drawable.medal_goals_4_back, R.drawable.medal_goals_5_back),
     "special" to intArrayOf(R.drawable.medal_special_1, R.drawable.medal_special_2, R.drawable.medal_special_3, R.drawable.medal_special_4, R.drawable.medal_special_5, R.drawable.medal_special_1_back, R.drawable.medal_special_2_back, R.drawable.medal_special_3_back, R.drawable.medal_special_4_back, R.drawable.medal_special_5_back),
+    "plate" to intArrayOf(R.drawable.medal_plate_1, R.drawable.medal_plate_2, R.drawable.medal_plate_3, R.drawable.medal_plate_4, R.drawable.medal_plate_5, R.drawable.medal_plate_1_back, R.drawable.medal_plate_2_back, R.drawable.medal_plate_3_back, R.drawable.medal_plate_4_back, R.drawable.medal_plate_5_back),
+    "star" to intArrayOf(R.drawable.medal_star_1, R.drawable.medal_star_2, R.drawable.medal_star_3, R.drawable.medal_star_4, R.drawable.medal_star_5, R.drawable.medal_star_1_back, R.drawable.medal_star_2_back, R.drawable.medal_star_3_back, R.drawable.medal_star_4_back, R.drawable.medal_star_5_back),
 )
 
-private fun frame(area: String, stage: Int, back: Boolean): Int =
-    (FRAMES[area] ?: FRAMES.getValue("special"))[stage.coerceIn(1, 5) - 1 + if (back) 5 else 0]
+private fun frame(name: String, stage: Int, back: Boolean): Int =
+    (FRAMES[name] ?: FRAMES.getValue("special"))[stage.coerceIn(1, 5) - 1 + if (back) 5 else 0]
 
 /**
  * The growing medals on Achievements (iOS `MedalCollectionView`): one per thing that adds up, by area, in the look of the highest step
@@ -114,7 +120,7 @@ internal fun MedalCollection() {
                 area.series.chunked(3).forEach { line ->
                     // As tall as the tallest: names of one and of two lines leave the lines below them level.
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        line.forEach { MedalTile(it, Modifier.weight(1f).fillMaxHeight()) { open = it } }
+                        line.forEach { MedalTile(it, line, Modifier.weight(1f).fillMaxHeight()) { open = it } }
                         repeat(3 - line.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
@@ -138,8 +144,8 @@ internal fun MedalsWithinReach(onOpen: () -> Unit) {
                 Column(Modifier.weight(1f).fillMaxHeight().semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally,
                        verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     s.ahead?.let { MedalFace(s, it, earned = true, Modifier.widthIn(max = 88.dp)) }
-                    MedalWords(s, Modifier.weight(1f))
-                    Box(Modifier.widthIn(max = 80.dp)) { ForgeShareBar(s.share, Forge.colors.trainingAccent, 4.dp) }
+                    MedalWords(s, shown.near, Modifier.weight(1f))
+                    MedalBar(s.share, s.colours, 8.dp, Modifier.widthIn(max = 80.dp).fillMaxWidth())
                     Text(s.progress, style = Forge.type.footnote, color = Forge.colors.text, textAlign = TextAlign.Center, maxLines = 1)
                 }
             }
@@ -154,12 +160,12 @@ internal fun MedalsWithinReach(onOpen: () -> Unit) {
 }
 
 @Composable
-private fun MedalTile(series: CoreMedals.Series, modifier: Modifier, onOpen: () -> Unit) {
+private fun MedalTile(series: CoreMedals.Series, line: List<CoreMedals.Series>, modifier: Modifier, onOpen: () -> Unit) {
     val earned = series.steps.isNotEmpty()
     Column(modifier.clickable(role = Role.Button, onClick = onOpen).semantics(mergeDescendants = true) {},
            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         (series.steps.firstOrNull() ?: series.ahead)?.let { MedalFace(series, it, earned, Modifier.widthIn(max = 104.dp)) }
-        MedalWords(series, Modifier.weight(1f))
+        MedalWords(series, line, Modifier.weight(1f))
         if (series.steps.firstOrNull()?.isNew == true) {
             Text(StudioText.t("New"), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.trainingAccent.legibleText())
         } else {
@@ -169,49 +175,70 @@ private fun MedalTile(series: CoreMedals.Series, modifier: Modifier, onOpen: () 
     }
 }
 
-/** The medal's name and what it counts. With a weight it takes the height left over in its row. */
+/**
+ * The medal's name and what it counts. A name is given the height of the tallest one in its row, so that the lines under it stand level.
+ * With a weight it takes the height left over in its row.
+ */
 @Composable
-private fun MedalWords(series: CoreMedals.Series, modifier: Modifier) {
+private fun MedalWords(series: CoreMedals.Series, line: List<CoreMedals.Series>, modifier: Modifier) {
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(series.name, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, textAlign = TextAlign.Center)
+        val style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold)
+        Box(contentAlignment = Alignment.TopCenter) {
+            line.forEach { Text(it.name, Modifier.alpha(0f).clearAndSetSemantics {}, style = style, textAlign = TextAlign.Center) }
+            Text(series.name, style = style, color = Forge.colors.text, textAlign = TextAlign.Center)
+        }
         Text(series.title, style = Forge.type.footnote, color = Forge.colors.textSecondary, textAlign = TextAlign.Center)
     }
 }
 
-/** The front of a medal: the rendered frame, with symbol, number and unit written on it. Grey while it is still ahead. */
+/** The front of a medal: the rendered frame, in its glass the medal's own drawing with the number on it. Grey while it is still ahead. */
 @Composable
-internal fun MedalFace(series: CoreMedals.Series, step: CoreMedals.Step, earned: Boolean, modifier: Modifier = Modifier) {
+internal fun MedalFace(series: CoreMedals.Series, step: CoreMedals.Step, earned: Boolean, modifier: Modifier = Modifier, colour: Float = if (earned) 1f else 0f) {
     BoxWithConstraints(modifier.fillMaxWidth().aspectRatio(1f).alpha(if (earned) 1f else 0.45f), contentAlignment = Alignment.Center) {
-        val side = maxWidth
-        Image(painterResource(frame(series.area, step.stage, back = false)), contentDescription = null, modifier = Modifier.fillMaxSize(),
-              colorFilter = if (earned) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }))
-        val ink = Forge.colors.onDark
-        Column(Modifier.width(side * (if (step.stage == 5) 0.42f else 0.5f)), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(medalSymbol(series.id), contentDescription = null, tint = ink, modifier = Modifier.size(side * 0.16f))
+        val glass = maxWidth * step.glass
+        val grey = if (colour >= 1f) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(colour) })
+        Image(painterResource(frame(series.frame, step.stage, back = false)), contentDescription = null, modifier = Modifier.fillMaxSize(), colorFilter = grey)
+        medalGlass(series.picture)?.let { Image(painterResource(it), contentDescription = null, modifier = Modifier.size(glass), colorFilter = grey) }
+        Column(Modifier.width(glass * 0.66f).offset(y = glass * (if (step.unit == null) 0.21f else 0.2f)), horizontalAlignment = Alignment.CenterHorizontally) {
             // A long number takes a smaller size, so that it stays on one line.
-            val size = side * (0.2f * (4.2f / step.figure.length.coerceAtLeast(4)).coerceAtMost(1f))
+            val size = glass * (0.27f * (4.2f / step.figure.length.coerceAtLeast(4)).coerceAtMost(1f))
             Text(step.figure, style = forgeFigureStyle(1f).copy(fontSize = size.asText(), lineHeight = (size * 1.1f).asText(), fontWeight = FontWeight.ExtraBold),
-                 color = ink, maxLines = 1, softWrap = false)
+                 color = Forge.colors.onDark, maxLines = 1, softWrap = false)
             step.unit?.let {
-                Text(it, style = Forge.type.footnote.copy(fontSize = (side * 0.085f).asText(), lineHeight = (side * 0.1f).asText(), fontWeight = FontWeight.Bold),
+                Text(it, style = Forge.type.footnote.copy(fontSize = (glass * 0.12f).asText(), lineHeight = (glass * 0.14f).asText(), fontWeight = FontWeight.Bold),
                      color = Forge.colors.onDarkSecondary, maxLines = 1)
             }
         }
     }
 }
 
+/** The medal's drawing large, behind the open medal; it runs out into the page below. */
+@Composable
+private fun MedalBackdrop(picture: String) {
+    val art = medalPicture(picture) ?: return
+    val page = Forge.colors.canvas
+    Image(painterResource(art), contentDescription = null, contentScale = ContentScale.FillWidth, modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).drawWithContent {
+        drawContent()
+        drawRect(Brush.verticalGradient(0.5f to page.copy(alpha = 0f), 1f to page))
+    })
+}
+
 /** A length as a text size that does not grow with the system's text size: it is written on a picture. */
 @Composable
 private fun Dp.asText() = with(LocalDensity.current) { this@asText.toSp() }
 
+/** One medal large, on its own drawing. The drawings are dark in both appearances, so the sheet is too. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun MedalSheet(series: CoreMedals.Series, onDismiss: () -> Unit) {
+private fun MedalSheet(series: CoreMedals.Series, onDismiss: () -> Unit) = ForgeTheme(dark = true) {
     val earned = series.steps.isNotEmpty()
     var step by remember(series.id) { mutableStateOf(series.steps.firstOrNull() ?: series.ahead) }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-                     containerColor = Forge.colors.canvas) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 32.dp),
+                     containerColor = Forge.colors.canvas, dragHandle = null) {
+        Box(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+        MedalBackdrop(series.picture)
+        BottomSheetDefaults.DragHandle(color = Forge.colors.onDarkSecondary)
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(top = 190.dp, bottom = 32.dp),
                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(20.dp)) {
             step?.let { TurningMedal(series, it, earned) }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -225,7 +252,13 @@ private fun MedalSheet(series: CoreMedals.Series, onDismiss: () -> Unit) {
                     Box(Modifier.weight(1f)) { ForgeFigureText(series.have, forgeFigureStyle(22f), Forge.colors.text) }
                     series.next?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary) }
                 }
-                if (series.next != null) ForgeShareBar(series.share, Forge.colors.trainingAccent, 4.dp)
+                series.ahead?.let { ahead ->
+                    Box(Modifier.fillMaxWidth().height(64.dp).clearAndSetSemantics {}, contentAlignment = Alignment.CenterEnd) {
+                        MedalBar(series.share, series.colours, 20.dp, Modifier.fillMaxWidth().padding(end = 34.dp), runs = true)
+                        // The medal it leads to gains its colour with the way there.
+                        MedalFace(series, ahead, earned = true, Modifier.size(64.dp), colour = 0.15f + 0.85f * series.share.toFloat().coerceIn(0f, 1f))
+                    }
+                }
             }
             // Every step so far; a tap shows that medal above.
             if (earned) ForgeCard(Modifier.fillMaxWidth()) {
@@ -260,6 +293,7 @@ private fun MedalSheet(series: CoreMedals.Series, onDismiss: () -> Unit) {
                 }
             }
         }
+        }
     }
 }
 
@@ -293,7 +327,7 @@ private fun TurningMedal(series: CoreMedals.Series, step: CoreMedals.Step, earne
         contentAlignment = Alignment.Center) {
         if (!behind) MedalFace(series, step, earned)
         else Box(Modifier.fillMaxSize().graphicsLayer { rotationY = 180f }, contentAlignment = Alignment.Center) {
-            Image(painterResource(frame(series.area, step.stage, back = true)), contentDescription = null, modifier = Modifier.fillMaxSize(),
+            Image(painterResource(frame(series.frame, step.stage, back = true)), contentDescription = null, modifier = Modifier.fillMaxSize(),
                   alpha = if (earned) 1f else 0.45f)
             Column(Modifier.width(124.dp).offset(y = 34.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(series.name, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.onDark,
@@ -302,49 +336,4 @@ private fun TurningMedal(series: CoreMedals.Series, step: CoreMedals.Step, earne
             }
         }
     }
-}
-
-private fun medalSymbol(id: String): ImageVector = when (id) {
-    "strengthWorkouts" -> Icons.Rounded.FitnessCenter
-    "workingSets" -> Icons.Rounded.Layers
-    "liftedWeight" -> Icons.Rounded.Scale
-    "exercises" -> Icons.Rounded.FormatListBulleted
-    "bestLifts" -> Icons.Rounded.TrendingUp
-    "strengthWeeks", "activeWeeks" -> Icons.Rounded.EventAvailable
-    "longSessions" -> Icons.Rounded.HourglassBottom
-    "farthest" -> Icons.Rounded.SportsScore
-    "runs", "runDistance", "runs5", "runs10", "runsHalf", "runsMarathon" -> Icons.Rounded.DirectionsRun
-    "rideDistance" -> Icons.Rounded.DirectionsBike
-    "swimDistance" -> Icons.Rounded.Pool
-    "hikes" -> Icons.Rounded.Hiking
-    "climb" -> Icons.Rounded.Terrain
-    "enduranceHours" -> Icons.Rounded.Timer
-    "workouts" -> Icons.Rounded.SportsGymnastics
-    "activeDays" -> Icons.Rounded.CalendarMonth
-    "bestStepDay" -> Icons.Rounded.EmojiEvents
-    "weekGoals" -> Icons.Rounded.Verified
-    "steps", "stepDays", "walkDistance" -> Icons.Rounded.DirectionsWalk
-    "sports" -> Icons.Rounded.SportsBasketball
-    "mobility" -> Icons.Rounded.SelfImprovement
-    "nights" -> Icons.Rounded.DarkMode
-    "fullNights" -> Icons.Rounded.Bedtime
-    "fullWeeks" -> Icons.Rounded.Hotel
-    "fullMonths" -> Icons.Rounded.Bedtime
-    "restWeeks" -> Icons.Rounded.LocalCafe
-    "foodWeeks" -> Icons.Rounded.CalendarMonth
-    "variedWeeks" -> Icons.Rounded.ShoppingBasket
-    "trainingYears" -> Icons.Rounded.MilitaryTech
-    "midsummer" -> Icons.Rounded.WbSunny
-    "leapDay" -> Icons.Rounded.Event
-    "chargedDays" -> Icons.Rounded.Bolt
-    "restTaken" -> Icons.Rounded.Spa
-    "comebacks" -> Icons.Rounded.Replay
-    "foodDays" -> Icons.Rounded.Restaurant
-    "fullFoodDays" -> Icons.Rounded.CheckCircle
-    "differentFoods" -> Icons.Rounded.Egg
-    "plannedMeals" -> Icons.Rounded.Checklist
-    "goals" -> Icons.Rounded.Flag
-    "balancedWeeks" -> Icons.Rounded.Balance
-    "allRoundWeeks" -> Icons.Rounded.Hub
-    else -> Icons.Rounded.AutoAwesome
 }

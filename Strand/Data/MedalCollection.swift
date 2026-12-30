@@ -15,6 +15,8 @@ struct MedalCollection: Equatable, Encodable {
         let unit: String?
         /// The look, 1 to 5.
         let stage: Int
+        /// The width of its glass, as a share of the side (`MedalSeries.glass`).
+        let glass: Double
         /// How hard it is to earn, in words ("Rare medal").
         let rarity: String
         /// The day it was reached ("12 Mar 2026").
@@ -26,6 +28,12 @@ struct MedalCollection: Equatable, Encodable {
     struct Series: Equatable, Encodable, Identifiable {
         let id: String
         let area: String
+        /// The frame it is set in (`MedalSeries.frame`).
+        let frame: String
+        /// The glass of that frame, "RRGGBB" from left to right (`MedalSeries.colours`).
+        let colours: [String]
+        /// The drawing in its glass and behind it (`MedalSeries.picture`).
+        let picture: String
         /// What the medal is called ("Ever Further").
         let name: String
         /// What it counts: "Running distance".
@@ -59,12 +67,12 @@ struct MedalCollection: Equatable, Encodable {
     let seenIds: [String]
 
     /// `records` are the single bests and reached goals (`Medals`): each stands behind the medal that counts its kind.
-    init(_ standings: [MedalSeries.Standing], records: [Medals.Medal] = []) {
+    init(_ standings: [MedalSeries.Standing], records: [Medals.Medal] = [], person: MedalSeries.Person? = nil) {
         // A surprise is not named before it is earned.
         let standings = standings.filter { !$0.series.isHidden || !$0.medals.isEmpty }
         let behind = Dictionary(grouping: records) { Self.home($0.kind) }
         let all = standings.map { s -> Series in
-            var one = Self.series(s)
+            var one = Self.series(s, person: person)
             one.moments = (behind[s.series] ?? []).sorted { ($0.latestDay ?? $0.earnedDay, $1.id) > ($1.latestDay ?? $1.earnedDay, $0.id) }
                 .map(MedalShelf.entry).map { Moment(id: $0.id, title: $0.title, value: $0.value, detail: $0.detail) }
             return one
@@ -88,19 +96,19 @@ struct MedalCollection: Equatable, Encodable {
         }
     }
 
-    private static func series(_ s: MedalSeries.Standing, medals: [MedalSeries.Medal]? = nil) -> Series {
+    private static func series(_ s: MedalSeries.Standing, medals: [MedalSeries.Medal]? = nil, person: MedalSeries.Person?) -> Series {
         let ahead = s.next.map { mark -> Step in
             let (figure, unit) = onTheMedal(Double(mark), s.series.unit)
-            return Step(id: s.series.medalId(mark), figure: figure, unit: unit, stage: s.series.stage(mark), rarity: MedalSeriesText.rarity(s.series.rarity(mark)).words, day: "", isNew: false)
+            return Step(id: s.series.medalId(mark), figure: figure, unit: unit, stage: s.series.stage(mark), glass: s.series.glass(stage: s.series.stage(mark)), rarity: MedalSeriesText.rarity(s.series.rarity(mark)).words, day: "", isNew: false)
         }
-        return Series(id: s.series.rawValue, area: s.series.area.rawValue, name: MedalSeriesText.name(s.series).words,
+        return Series(id: s.series.rawValue, area: s.series.area.rawValue, frame: s.series.frame, colours: s.series.colours, picture: s.series.picture(person), name: MedalSeriesText.name(s.series).words,
                       title: MedalSeriesText.title(s.series).words,
                       line: MedalSeriesText.line(s.series).words, have: words(s.have, s.series.unit),
                       progress: progress(s),
                       next: s.next.map { String(localized: "Next at \(words(Double($0), s.series.unit))") }, share: s.share,
                       steps: (medals ?? s.medals).map { m in
                           let (figure, unit) = onTheMedal(Double(m.mark), s.series.unit)
-                          return Step(id: m.id, figure: figure, unit: unit, stage: m.stage, rarity: MedalSeriesText.rarity(s.series.rarity(m.mark)).words,
+                          return Step(id: m.id, figure: figure, unit: unit, stage: m.stage, glass: s.series.glass(stage: m.stage), rarity: MedalSeriesText.rarity(s.series.rarity(m.mark)).words,
                                       day: DayWords.full(m.earnedDay), isNew: m.isNew)
                       }, ahead: ahead)
     }
@@ -115,12 +123,12 @@ struct MedalCollection: Equatable, Encodable {
 
     /// The medal the workout that began at `start` on `day` brought: the hardest one not looked at yet, with the step it earned in front.
     /// What was written down before it began belongs to an earlier one.
-    static func earned(_ standings: [MedalSeries.Standing], on day: String, start: Int) -> Series? {
+    static func earned(_ standings: [MedalSeries.Standing], on day: String, start: Int, person: MedalSeries.Person? = nil) -> Series? {
         let fresh = standings.filter(\.series.comesFromTraining)
             .compactMap { s in s.medals.first { $0.isNew && $0.earnedDay == day && $0.awardedTs >= start }.map { (s, $0) } }
         guard let (s, medal) = fresh.max(by: { ($0.0.series.rarity($0.1.mark).rawValue, $0.1.stage) < ($1.0.series.rarity($1.1.mark).rawValue, $1.1.stage) })
         else { return nil }
-        return series(s, medals: [medal])
+        return series(s, medals: [medal], person: person)
     }
 
     static func words(_ v: Double, _ unit: MedalSeries.Unit) -> String {

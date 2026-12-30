@@ -33,6 +33,15 @@ their own; a new series counts longer distances, so there are 50. The page that 
 both phones: one number with minus and plus, the last weeks with the target as a line, three levels, and what counts below
 (`goals.amount` in the core). Android's goals pages follow the iPhone's. No analysis migration.
 
+**2026-12-30, forenoon, same branch.** The full `Tools/local-tests.sh` passed on 97d9f4b49 (local Xcode, not the pinned one). On top of
+it: every medal has a drawing of its own, small in its glass and large behind the open medal; twenty of them exist with a man and with a
+woman and follow the wearer's profile. Two series more, 52 in all: "Make Gainz Great Again" (weeks with four strength days) and "Light
+Weight, Baby!" (workouts with a set from 100 kg), each in a frame of its own (`MedalSeries.frame`), their names not translated. The lake
+of the Tarn theme moves on Android too, and its picture follows the hour there. The progress of a medal is a tube of cut glass in the
+medal's own colours with the next medal at its end (`MedalBar`, `ForgeMedalBar`). Seen in the iPhone simulator and the Android emulator
+with demo data. No analysis migration. **Not checked:** the full
+`Tools/local-tests.sh` on this newer tree, and a real phone.
+
 **2026-12-30, same branch.** Two more themes that stand on a place, Alpine and Old Town, each one view photographed in six lights
 (`Scenery/<id>`, `PhotoPlaceLight` in the core, renderer `photo`, painter `Scenery/photo.metal` and its twin in `ThemeBackdrop.kt`).
 Checked: the Tools suite, a render of the moving water on the Mac, and Android compiled before this merge. Not checked: neither app

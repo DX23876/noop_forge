@@ -51,7 +51,7 @@ struct MedalCollectionView: View {
             VStack(spacing: 20) {
                 ForEach(rows(a.series), id: \.first?.id) { line in
                     MedalRow(series: line, columns: columns) { s in
-                        Button { open = s } label: { tile(s) }.buttonStyle(.plain)
+                        Button { open = s } label: { tile(s, in: line) }.buttonStyle(.plain)
                     }
                 }
             }
@@ -65,13 +65,13 @@ struct MedalCollectionView: View {
         stride(from: 0, to: series.count, by: columns).map { Array(series[$0..<min($0 + columns, series.count)]) }
     }
 
-    private func tile(_ s: MedalCollection.Series) -> some View {
+    private func tile(_ s: MedalCollection.Series, in line: [MedalCollection.Series]) -> some View {
         VStack(spacing: 4) {
             if let step = s.steps.first ?? s.ahead {
                 MedalFace(series: s, step: step).frame(maxWidth: 104).fixedSize(horizontal: false, vertical: true)
                     .saturation(s.steps.isEmpty ? 0 : 1).opacity(s.steps.isEmpty ? 0.4 : 1)
             }
-            MedalWords(series: s)
+            MedalWords(series: s, line: line)
             if s.steps.first?.isNew == true {
                 Text("New").font(ForgeFont.captionStrong).foregroundStyle(ForgeColor.trainingAccent.legibleText)
             } else {
@@ -103,13 +103,19 @@ private struct MedalRow<Tile: View>: View {
     }
 }
 
-/// The medal's name and what it counts. Takes the height left over in its row.
+/// The medal's name and what it counts. A name is given the height of the tallest one in its row, so that the lines under it stand level;
+/// the whole takes the height left over in its row.
 private struct MedalWords: View {
     let series: MedalCollection.Series
+    let line: [MedalCollection.Series]
 
     var body: some View {
         VStack(spacing: 0) {
-            Text(verbatim: series.name).font(ForgeFont.captionStrong).foregroundStyle(ForgeColor.text)
+            ZStack(alignment: .top) {
+                ForEach(line) { Text(verbatim: $0.name).hidden() }
+                Text(verbatim: series.name).foregroundStyle(ForgeColor.text)
+            }
+            .font(ForgeFont.captionStrong)
             Text(verbatim: series.title).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -133,7 +139,7 @@ struct MedalsWithinReach: View {
                 NavigationLink(value: GoalsRoute.badges) {
                     VStack(spacing: 14) {
                         if !medals.near.isEmpty {
-                            MedalRow(series: medals.near, columns: medals.near.count) { near($0) }
+                            MedalRow(series: medals.near, columns: medals.near.count) { near($0, in: medals.near) }
                         }
                         HStack(spacing: 8) {
                             Text("All medals").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
@@ -158,11 +164,11 @@ struct MedalsWithinReach: View {
         }
     }
 
-    private func near(_ s: MedalCollection.Series) -> some View {
+    private func near(_ s: MedalCollection.Series, in line: [MedalCollection.Series]) -> some View {
         VStack(spacing: 6) {
             if let ahead = s.ahead { MedalFace(series: s, step: ahead).frame(maxWidth: 88).fixedSize(horizontal: false, vertical: true) }
-            MedalWords(series: s)
-            ProgressView(value: min(max(s.share, 0), 1)).tint(ForgeColor.trainingAccent).frame(maxWidth: 80).accessibilityHidden(true)
+            MedalWords(series: s, line: line)
+            MedalBar(share: s.share, colours: s.colours, height: 8).frame(maxWidth: 80).accessibilityHidden(true)
             Text(verbatim: s.progress).font(ForgeFont.caption).foregroundStyle(ForgeColor.text).monospacedDigit()
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
@@ -172,77 +178,41 @@ struct MedalsWithinReach: View {
     }
 }
 
-/// The front of a medal: the rendered frame, with symbol, number and unit written on it.
+/// The front of a medal: the rendered frame, in its glass the medal's own drawing with the number on it.
 struct MedalFace: View {
     let series: MedalCollection.Series
     let step: MedalCollection.Step
 
     var body: some View {
         GeometryReader { g in
-            let w = g.size.width
-            Image("medal_\(series.area)_\(step.stage)").resizable().scaledToFit()
+            let glass = g.size.width * step.glass
+            Image("medal_\(series.frame)_\(step.stage)").resizable().scaledToFit()
+                .overlay { Image(series.picture + "_glass").resizable().scaledToFit().frame(width: glass, height: glass) }
                 .overlay {
                     VStack(spacing: 0) {
-                        Image(systemName: Self.symbol(series.id)).font(.system(size: w * 0.13, weight: .semibold))
-                        Text(verbatim: step.figure).font(ForgeFont.rounded(w * 0.2, .heavy)).monospacedDigit()
+                        Text(verbatim: step.figure).font(ForgeFont.rounded(glass * 0.27, .heavy)).monospacedDigit()
                             .lineLimit(1).minimumScaleFactor(0.4)
-                        if let unit = step.unit { Text(verbatim: unit).font(ForgeFont.rounded(w * 0.085, .bold)).opacity(0.8) }
+                        if let unit = step.unit { Text(verbatim: unit).font(ForgeFont.rounded(glass * 0.12, .bold)).opacity(0.85) }
                     }
                     .foregroundStyle(ForgeColor.onDarkPhoto)
-                    .frame(width: w * (step.stage == 5 ? 0.42 : 0.5))
+                    .frame(width: glass * 0.62)
+                    .offset(y: glass * (step.unit == nil ? 0.21 : 0.2))
                 }
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: [step.figure, step.unit].compactMap { $0 }.joined(separator: " ")))
     }
+}
 
-    static func symbol(_ id: String) -> String {
-        switch id {
-        case "strengthWorkouts": return "dumbbell.fill"
-        case "workingSets": return "square.stack.3d.up.fill"
-        case "liftedWeight": return "scalemass.fill"
-        case "exercises": return "list.bullet"
-        case "bestLifts": return "arrow.up.right"
-        case "strengthWeeks", "activeWeeks": return "calendar.badge.checkmark"
-        case "longSessions": return "hourglass"
-        case "farthest": return "flag.checkered"
-        case "runs", "runDistance", "runs5", "runs10", "runsHalf", "runsMarathon": return "figure.run"
-        case "rideDistance": return "figure.outdoor.cycle"
-        case "swimDistance": return "figure.pool.swim"
-        case "hikes": return "figure.hiking"
-        case "climb": return "mountain.2.fill"
-        case "enduranceHours": return "stopwatch.fill"
-        case "workouts": return "figure.mixed.cardio"
-        case "activeDays": return "calendar"
-        case "bestStepDay": return "trophy.fill"
-        case "weekGoals": return "checkmark.seal.fill"
-        case "steps", "stepDays": return "shoeprints.fill"
-        case "walkDistance": return "figure.walk"
-        case "sports": return "sportscourt.fill"
-        case "mobility": return "figure.flexibility"
-        case "nights": return "moon.fill"
-        case "fullNights": return "moon.stars.fill"
-        case "fullWeeks": return "bed.double.fill"
-        case "fullMonths": return "moon.zzz.fill"
-        case "restWeeks": return "cup.and.saucer.fill"
-        case "foodWeeks": return "calendar"
-        case "variedWeeks": return "basket.fill"
-        case "trainingYears": return "laurel.leading"
-        case "midsummer": return "sun.max.fill"
-        case "leapDay": return "hare.fill"
-        case "chargedDays": return "bolt.heart.fill"
-        case "restTaken": return "leaf.fill"
-        case "comebacks": return "arrow.uturn.up"
-        case "foodDays": return "fork.knife"
-        case "fullFoodDays": return "checkmark.circle.fill"
-        case "differentFoods": return "carrot.fill"
-        case "plannedMeals": return "list.clipboard.fill"
-        case "goals": return "flag.fill"
-        case "balancedWeeks": return "circle.lefthalf.filled"
-        case "allRoundWeeks": return "circle.hexagongrid.fill"
-        default: return "sparkles"
-        }
+/// The medal's drawing large, behind the open medal; it runs out into the page below.
+private struct MedalBackdrop: View {
+    let picture: String
+
+    var body: some View {
+        Image(picture).resizable().scaledToFit().frame(maxWidth: .infinity)
+            .mask(LinearGradient(stops: [.init(color: .black, location: 0.5), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+            .accessibilityHidden(true)
     }
 }
 
@@ -255,6 +225,8 @@ private struct MedalSheet: View {
     /// The angle it rests at, and what the finger adds.
     @State private var rest = 0.0
     @State private var drag = 0.0
+    /// Whether the medal is scrolled away: then the bar carries the name, so no text runs behind "Done".
+    @State private var heroGone = false
 
     private var step: MedalCollection.Step? { shown ?? series.steps.first ?? series.ahead }
     private var earned: Bool { !series.steps.isEmpty }
@@ -267,9 +239,13 @@ private struct MedalSheet: View {
                 VStack(spacing: 20) {
                     if let step {
                         medal(step)
-                        Text(verbatim: step.rarity).font(ForgeFont.captionStrong).foregroundStyle(ForgeColor.secondary)
+                            .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).maxY < -40 } action: { gone in
+                                withAnimation(.easeOut(duration: 0.2)) { heroGone = gone }
+                            }
                     }
                     VStack(spacing: 4) {
+                        Text(verbatim: series.name).font(ForgeFont.largeTitle).foregroundStyle(ForgeColor.text).accessibilityAddTraits(.isHeader)
+                        if let step { Text(verbatim: step.rarity).font(ForgeFont.captionStrong).foregroundStyle(ForgeColor.secondary).padding(.bottom, 8) }
                         Text(verbatim: series.title).font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.text)
                         Text(verbatim: series.line).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                     }
@@ -278,12 +254,22 @@ private struct MedalSheet: View {
                     if earned { steps }
                     if !series.moments.isEmpty { moments }
                 }
-                .padding(20)
+                .padding(20).padding(.top, 150)
+                .background(alignment: .top) { MedalBackdrop(picture: series.picture).padding(.top, -100) }
             }
             .background(ForgeColor.canvas.ignoresSafeArea())
-            .navigationTitle(Text(verbatim: series.name)).navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .navigationTitle(Text(verbatim: "")).navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(heroGone ? .visible : .hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(verbatim: heroGone ? series.name : "").font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.text)
+                        .accessibilityHidden(true)
+                }
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.tint(ForgeColor.onDarkPhoto) }
+            }
         }
+        // The drawings are dark in both appearances.
+        .environment(\.colorScheme, .dark)
         .onAppear {
             guard earned, !reduceMotion else { return }
             rest = -360
@@ -315,7 +301,7 @@ private struct MedalSheet: View {
     }
 
     private func back(_ step: MedalCollection.Step) -> some View {
-        Image("medal_\(series.area)_\(step.stage)_back").resizable().scaledToFit()
+        Image("medal_\(series.frame)_\(step.stage)_back").resizable().scaledToFit()
             .overlay {
                 VStack(spacing: 2) {
                     Text(verbatim: series.name).font(ForgeFont.calloutStrong)
@@ -335,7 +321,17 @@ private struct MedalSheet: View {
                 Spacer(minLength: 12)
                 if let next = series.next { Text(verbatim: next).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
             }
-            if series.next != nil { ProgressView(value: min(max(series.share, 0), 1)).tint(ForgeColor.trainingAccent).accessibilityHidden(true) }
+            if let ahead = series.ahead {
+                MedalBar(share: series.share, colours: series.colours, height: 20, runs: true)
+                    .padding(.trailing, 34)
+                    .overlay(alignment: .trailing) {
+                        // The medal it leads to gains its colour with the way there.
+                        MedalFace(series: series, step: ahead).frame(width: 64, height: 64).saturation(0.15 + 0.85 * series.share)
+                            .shadow(color: .black.opacity(0.5), radius: 6, y: 2) // theme-ok: a shadow
+                    }
+                    .frame(height: 64)
+                    .accessibilityHidden(true)
+            }
         }
         .forgeCard()
         .accessibilityElement(children: .combine)

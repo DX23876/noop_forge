@@ -56,7 +56,13 @@ enum YearSportReader {
     static func collection(_ repo: Repository) async throws -> MedalCollection? {
         guard let reader = await reader(repo) else { return nil }
         let read = try await medals(repo, reader)
-        return MedalCollection(read.standings, records: read.records)
+        return MedalCollection(read.standings, records: read.records, person: person)
+    }
+
+    /// The person the medals' drawings show, from the profile.
+    private static var person: MedalSeries.Person? {
+        let d = UserDefaults.standard
+        return MedalSeries.Person(sex: d.string(forKey: "profile.sex") ?? "", bodyFormulaSex: d.string(forKey: "profile.bodyFormulaSex") ?? "")
     }
 
     static func seen(_ ids: [String], repo: Repository) async {
@@ -80,7 +86,7 @@ enum YearSportReader {
             key, source: row.source, medals: read.records, quiet: quiet,
             reader: reader, dismissed: repo.dismissedDetectedWorkoutSpans, timeZone: .current)
         let day = WallClock.reading(key.startTs, timeZone: .current).day
-        return AfterWorkoutNews(answer, earned: quiet ? nil : MedalCollection.earned(read.standings, on: day, start: key.startTs))
+        return AfterWorkoutNews(answer, earned: quiet ? nil : MedalCollection.earned(read.standings, on: day, start: key.startTs, person: person))
     }
 
     // MARK: The week

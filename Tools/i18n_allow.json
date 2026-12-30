@@ -7,6 +7,8 @@
     "core: a package file whose English text is not UI copy (prompt, developer, data, table)."
   ],
   "echo": [
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Make Gainz Great Again", "lang": "*", "kind": "owner", "reason": "a saying of the gym as the name of a medal; the owner keeps it in English in every language (2026-12-30)"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Light Weight, Baby!", "lang": "*", "kind": "owner", "reason": "a saying of the gym as the name of a medal; the owner keeps it in English in every language (2026-12-30)"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "EST.", "lang": ["es"], "kind": "cognate", "reason": "short for estimación, the same letters"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "FW %@", "lang": ["pl"], "kind": "term", "reason": "firmware is FW in Polish too"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Sauna", "lang": ["es", "fr", "it", "pl", "pt-PT"], "kind": "cognate", "reason": "the same word in these languages"},

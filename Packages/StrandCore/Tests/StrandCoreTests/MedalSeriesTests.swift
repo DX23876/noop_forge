@@ -51,6 +51,28 @@ final class MedalSeriesTests: XCTestCase {
         XCTAssertEqual(best.medals.map(\.earnedDay), ["2026-01-12"])
     }
 
+    func testHeavyWorkoutsCountOnceAndWeeksNeedFourStrengthDays() throws {
+        let lifts = [lift("2026-03-02", kg: 100), lift("2026-03-02", key: "squat", kg: 140), lift("2026-03-03", kg: 95), lift("2026-03-05", kg: 60),
+                     lift("2026-03-07", kg: 99.79), lift("2026-03-09", kg: 60), lift("2026-03-10", kg: 60), lift("2026-03-12", kg: 60)]
+        let facts = MedalFacts(training: Training(lifts: lifts))
+        XCTAssertEqual(try standing(.lightWeight, facts).have, 2, "two lifts of one workout count once, 220 lb counts")
+        XCTAssertEqual(try standing(.gainz, facts).medals.map(\.earnedDay), ["2026-03-07"], "three days in the second week are not four")
+    }
+
+    func testThePictureFitsTheWearer() {
+        XCTAssertEqual(MedalSeries.farthest.picture(.man), "medal_art_farthest_m")
+        XCTAssertEqual(MedalSeries.farthest.picture(.woman), "medal_art_farthest_f")
+        XCTAssertEqual(MedalSeries.strengthWeeks.picture(.man), "medal_art_strength_weeks")
+        XCTAssertEqual(MedalSeries.lightWeight.frame, "plate")
+        XCTAssertTrue(MedalSeries.allCases.allSatisfy { s in s.colours.count >= 3 && s.colours.allSatisfy { $0.count == 6 && UInt32($0, radix: 16) != nil } })
+        XCTAssertEqual(MedalSeries.workingSets.frame, "strength")
+        XCTAssertEqual(MedalSeries.Person(sex: "male"), .man)
+        XCTAssertEqual(MedalSeries.Person(sex: "nonbinary", bodyFormulaSex: "female"), .woman)
+        XCTAssertNil(MedalSeries.Person(sex: "nonbinary"))
+        let open = MedalSeries.allCases.filter(\.showsPerson).map { $0.picture(nil).suffix(1) }
+        XCTAssertEqual(Set(open), ["m", "f"], "without a sex the drawings take turns")
+    }
+
     func testWeeksMonthsAndYearsAreDatedToTheDayThatCompletesThem() throws {
         // Monday to Thursday, 2 to 5 March 2026.
         let week = ["2026-03-02", "2026-03-03", "2026-03-05"]

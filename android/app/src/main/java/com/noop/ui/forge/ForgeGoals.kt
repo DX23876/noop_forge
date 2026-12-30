@@ -297,8 +297,15 @@ private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: ()
                          else StudioText.t("Last week: %lld of %lld achieved", last.count { it.outcome == "achieved" }, last.size), null, onClick = onLookBack)
         }
         if (paused.isNotEmpty()) {
-            GoalSectionHeader(stringResource(R.string.forge_goals_paused))
-            ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+            // Closed until asked for, as on iOS: what rests stands in nobody's way.
+            var showPaused by rememberSaveable { mutableStateOf(false) }
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { showPaused = !showPaused }, verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                GoalSectionHeader(stringResource(R.string.forge_goals_paused), Modifier.weight(1f), wide = false)
+                Text(paused.size.toString(), style = Forge.type.footnote, color = Forge.sceneInk.text)
+                Icon(if (showPaused) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown, contentDescription = null, tint = Forge.sceneInk.text)
+            }
+            if (showPaused) ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
                 paused.forEachIndexed { i, goal ->
                     PeriodRow(goal) { onOpen(goal.id) }
                     if (i < paused.lastIndex) RowDivider()
@@ -1318,14 +1325,14 @@ private fun metricIcon(metric: String): ImageVector = when (metric) {
 /** The metric's identity colour, the system colour its iOS colour key resolves to. */
 @Composable
 private fun metricColor(metric: String): Color = when (metric) {
-    "workouts", "trainingMinutes" -> ForgeTokens.Color.systemGreen
+    "workouts", "trainingMinutes" -> ForgeTokens.Color.systemOrange
     "distance", "proteinDays" -> ForgeTokens.Color.systemGreen
     "zoneMinutes", "moderateMinutes", "vigorousMinutes", "recoveryAverage" -> ForgeTokens.Color.systemRed
-    "stepDays" -> ForgeTokens.Color.systemOrange
-    "activeEnergy" -> ForgeTokens.Color.systemOrange
+    "stepDays" -> ForgeTokens.Color.systemTeal
+    "activeEnergy" -> ForgeTokens.Color.systemPink
     "hydrationDays" -> ForgeTokens.Color.systemCyan
     "sleepNights", "sleepAverage" -> ForgeTokens.Color.systemIndigo
-    "workingSets", "strengthMinutes" -> ForgeTokens.Color.systemBlue
+    "workingSets", "strengthMinutes" -> ForgeTokens.Color.systemRed
     "restDays" -> ForgeTokens.Color.systemMint
     else -> ForgeTokens.Color.systemPurple
 }.resolve()

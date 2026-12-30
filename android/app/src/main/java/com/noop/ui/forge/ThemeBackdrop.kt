@@ -31,7 +31,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.scale
@@ -197,33 +196,125 @@ internal fun ThemeBackdrop(modifier: Modifier = Modifier, kind: ThemeBackdropKin
 }
 
 /**
- * A baked landscape (iOS `ThemeLandscapeScene`): the place's maps and stills lie in `assets/<id>/`, copied from
- * `Scenery/<id>` when the app is built. Android shows the still for the hour; the moving painter is not ported yet.
+ * A baked landscape (iOS `ThemeLandscapeScene`): the place's stills lie in `assets/<id>/`, copied from `Scenery/<id>` when
+ * the app is built. Android shows the still for the hour and lets its water run over it (`motion.webp` says where water is,
+ * `noise.webp` is the noise its waves are read from); clouds and smoke stand still.
  * Android 8 cannot read the pictures (HEIF from Android 9 on) and keeps the theme's canvas.
  */
 internal object ThemeLandscapeScene {
     val renderer = ThemeSceneRenderer(
         name = "landscape", needs = emptyList(),
-        live = { scene, _ -> Still(scene.id) },
-        still = { scene -> Still(scene.id) },
+        live = { scene, paused -> Lake(scene.id, paused) },
+        still = { scene -> Lake(scene.id, paused = null) },
     )
 
+    /**
+     * The slope of the water of `Scenery/scene.metal`, in Android's shader language. The still already holds the slope of
+     * one moment (second 40), so the mirror is only bent by what has changed since then.
+     */
+    private const val WATER = """
+uniform shader still; uniform shader marks; uniform shader noise;
+uniform float2 size; uniform float2 whole; uniform float2 marked; uniform float2 grain; uniform float time;
+const float K = 0.00191; const float EYE = 0.030; const float H = 450.0;
+float3 rough3(float2 uv) { return float3(noise.eval(uv * grain).rgb); }
+float2 wave(float2 uv, float a, float f, float fp) {
+  float2 x = float2(0.004, 0.0); float2 y = float2(0.0, 0.004); float far = fp * f * 3.0;
+  return float2(rough3(uv + x).g - rough3(uv - x).g, rough3(uv + y).b - rough3(uv - y).b) * a / (1.0 + far * far);
+}
+float2 ripple(float2 q, float d, float t) {
+  float w = rough3(q * float2(0.0011, 0.0021) + t * 0.0006).r;
+  float a = mix(0.05, 0.55, smoothstep(0.46, 0.70, w)) / (1.0 + d * 0.55);
+  float fade = 1.0 / (1.0 + d * 2.2); float fp = d * d * K / EYE * 1000.0;
+  return a * (wave(q * float2(0.0070, 0.0100) + float2(t * 0.0040, t * 0.0024), 0.62, 0.0100, fp)
+    + wave(q * float2(0.021, 0.031) + float2(-t * 0.009, t * 0.007), 0.42 * fade * 1.6, 0.031, fp)
+    + wave(q * float2(0.060, 0.088) + float2(t * 0.017, t * 0.013), 0.26 * fade * 1.4, 0.088, fp)
+    + wave(q * float2(0.19, 0.30) + float2(-t * 0.03, t * 0.024), 0.16 * fade, 0.30, fp));
+}
+float2 bend(float2 s, float gr) { return float2(s.x * 150.0, (s.y * 500.0 - abs(s.y) * 1500.0) * (0.25 + gr * 2.0)); }
+float shine(float2 s, float3 rd) { return 0.02 + 0.98 * pow(1.0 - clamp(dot(normalize(float3(-s.x * 3.0, 1.0, -s.y * 3.0)), -rd), 0.0, 1.0), 5.0); }
+float water(float2 pt) {
+  float y = (pt.y - 250.0) / 330.0;
+  return y > 0.995 ? 1.0 : float(marks.eval(float2(pt.x / 440.0, y) * marked).r);
+}
+half4 look(float2 pt) { return still.eval(clamp(pt * whole.x / 440.0, float2(0.5), whole - 0.5)); }
+half4 main(float2 px) {
+  // The picture lies as wide as the room or as tall, whichever is more, its top at the top; sums are in the place's points.
+  float s = max(size.x / whole.x, size.y / whole.y) * whole.x / 440.0;
+  float2 pt = float2((px.x - size.x * 0.5) / s + 220.0, px.y / s); float tall = 440.0 * whole.y / whole.x;
+  half4 plain = look(pt);
+  if (pt.y < H - 0.5) { return plain; }
+  float here = water(pt);
+  if (here < 0.004) { return plain; }
+  float3 rd = normalize(float3((pt.x - 220.0) * K, (H - max(pt.y, H + 0.35)) * K, 1.0));
+  float d = EYE / -rd.y; float gr = clamp(-rd.y, 0.0, 1.0); float2 q = (rd * d).xz * 1000.0;
+  float2 now = ripple(q, d, time + 40.0); float2 then = ripple(q, d, 40.0); float2 by = bend(now, gr) - bend(then, gr);
+  float2 to = float2(clamp(pt.x + by.x, 1.0, 439.0), clamp(pt.y - by.y, H + 0.5, tall - 1.0));
+  half4 bent = half4(look(to).rgb * half(clamp(sqrt(shine(now, rd) / shine(then, rd)), 0.75, 1.35)), 1.0);
+  return mix(plain, bent, half(here * water(to)));
+}"""
+
+    /** [paused] holds the moving water; null draws the plain still. The still is asked for again every minute. */
     @Composable
-    private fun Still(place: String) {
+    private fun Lake(place: String, paused: Boolean?) {
         val context = LocalContext.current
         val at = LocalThemeSceneAt.current
-        val picture by produceState<ImageBitmap?>(null, place, at) {
-            value = withContext(Dispatchers.Default) {
-                runCatching {
-                    val name = JSONObject(SwiftCore.call("tarn.still", at?.let { "{\"at\":$it}" } ?: "{}")).getString("name")
-                    context.assets.open("$place/stills/$name.heic").use { BitmapFactory.decodeStream(it) }?.asImageBitmap()
-                }.getOrNull()
+        val picture by produceState<Bitmap?>(null, place, at) {
+            var shown: String? = null
+            while (true) {
+                withContext(Dispatchers.Default) {
+                    runCatching {
+                        val name = JSONObject(SwiftCore.call("tarn.still", at?.let { "{\"at\":$it}" } ?: "{}")).getString("name")
+                        if (name == shown) null
+                        else context.assets.open("$place/stills/$name.heic").use { BitmapFactory.decodeStream(it) }?.also { shown = name }
+                    }.getOrNull()
+                }?.let { value = it }
+                if (at != null) break
+                delay(60_000)
             }
         }
-        picture?.let {
-            Image(it, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
-                  alignment = Alignment.TopCenter)
+        val still = picture ?: return
+        if (paused != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) Moving(place, still, paused)
+        else Image(remember(still) { still.asImageBitmap() }, contentDescription = null, modifier = Modifier.fillMaxSize(),
+                   contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.TIRAMISU)
+    @Composable
+    private fun Moving(place: String, still: Bitmap, paused: Boolean) {
+        val context = LocalContext.current
+        val maps = remember(place) {
+            listOf("motion", "noise").map { name -> context.assets.open("$place/$name.webp").use { requireNotNull(BitmapFactory.decodeStream(it)) } }
         }
+        val shader = remember(still, maps) {
+            fun input(b: Bitmap, tile: Shader.TileMode) = BitmapShader(b, tile, tile).apply { filterMode = BitmapShader.FILTER_MODE_LINEAR }
+            RuntimeShader(WATER).apply {
+                setInputShader("still", input(still, Shader.TileMode.CLAMP))
+                setInputShader("marks", input(maps[0], Shader.TileMode.CLAMP))
+                setInputShader("noise", input(maps[1], Shader.TileMode.REPEAT))
+                setFloatUniform("whole", still.width.toFloat(), still.height.toFloat())
+                setFloatUniform("marked", maps[0].width.toFloat(), maps[0].height.toFloat())
+                setFloatUniform("grain", maps[1].width.toFloat(), maps[1].height.toFloat())
+            }
+        }
+        ThemeMovingPicture(shader, paused, Modifier.fillMaxSize())
+    }
+}
+
+/** Draws [shader] over its room at most thirty times a second, which is enough for water; its `size` is in points, as on the iPhone. */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+@Composable
+private fun ThemeMovingPicture(shader: RuntimeShader, paused: Boolean, modifier: Modifier) {
+    val brush = remember(shader) { ShaderBrush(shader) }
+    var nanos by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(paused) {
+        if (paused) return@LaunchedEffect
+        var last = withFrameNanos { it }
+        while (true) withFrameNanos { now -> if (now - last >= 32_000_000) { nanos += minOf(now - last, 100_000_000); last = now } }
+    }
+    Canvas(modifier) {
+        shader.setFloatUniform("size", size.width / density, size.height / density)
+        shader.setFloatUniform("time", (nanos / 1e9 % 3600).toFloat())
+        scale(density, density, Offset.Zero) { drawRect(brush, size = Size(size.width / density, size.height / density)) }
     }
 }
 
@@ -352,20 +443,7 @@ half4 main(float2 px) {
                 setFloatUniform("passed", light.mix)
             }
         }
-        val brush = remember(shader) { ShaderBrush(shader) }
-        var nanos by remember { mutableLongStateOf(0L) }
-        LaunchedEffect(paused) {
-            if (paused) return@LaunchedEffect
-            var last = withFrameNanos { it }
-            // Thirty pictures a second are enough for water.
-            while (true) withFrameNanos { now -> if (now - last >= 32_000_000) { nanos += minOf(now - last, 100_000_000); last = now } }
-        }
-        Canvas(modifier) {
-            shader.setFloatUniform("size", size.width / density, size.height / density)
-            shader.setFloatUniform("time", (nanos / 1e9 % 3600).toFloat())
-            // The sums are in points, as on the iPhone.
-            scale(density, density, Offset.Zero) { drawRect(brush, size = Size(size.width / density, size.height / density)) }
-        }
+        ThemeMovingPicture(shader, paused, modifier)
     }
 }
 

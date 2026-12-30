@@ -164,7 +164,7 @@
       "radius": 6
     },
     "Strand/Screens/Goals/GoalsBoard.swift": {
-      "radius": 4
+      "radius": 2
     },
     "Strand/Screens/Goals/GoalsContextCard.swift": {
       "font": 1,
@@ -710,10 +710,6 @@
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeFoodSetup.kt": {
       "radius": 1
-    },
-    "android/app/src/main/java/com/noop/ui/forge/ForgeGoalBadges.kt": {
-      "colour": 1,
-      "radius": 2
     },
     "android/app/src/main/java/com/noop/ui/forge/ForgeGoalPeriodViews.kt": {
       "radius": 1
