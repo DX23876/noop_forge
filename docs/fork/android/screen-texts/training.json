@@ -1,4 +1,4 @@
-{"open_at_most": 178, "texts": [
+{"open_at_most": 176, "texts": [
   {"text": "See how heart-rate load and estimated fitness changed over time", "file": "CardioView.swift", "why": "open"},
   {"text": "See how hard your heart worked, where the time went and whether your pace or fitness is improving.", "file": "CardioView.swift", "why": "open"},
   {"text": "What cardio load means", "file": "CardioView.swift", "why": "open"},
@@ -129,8 +129,6 @@
   {"text": "Which muscle groups may be missing from this plan?", "file": "TrainingHubView.swift", "why": "open"},
   {"text": "Routines from {}", "file": "TrainingHubView.swift", "why": "open"},
   {"text": "Not found in Forge, left out: {}", "file": "TrainingHubView.swift", "why": "open"},
-  {"text": "× usual (after a ratio)", "file": "TrainingLoadHistoryCard.swift", "why": "open"},
-  {"text": "Usual level (chart line)", "file": "TrainingLoadHistoryCard.swift", "why": "open"},
   {"text": "Strength, cardio and session load over months and years", "file": "TrainingLoadView.swift", "why": "open"},
   {"text": "Training days in the past year: {}. Time logged: {}.", "file": "TrainingMuscleMapView.swift", "why": "open"},
   {"text": "In this plan", "file": "TrainingProgramViews.swift", "why": "open"},
