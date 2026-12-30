@@ -284,7 +284,7 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     Medication(MoreCategory.HealthBody, 0, Icons.Rounded.Medication, page = "medication", searchOnly = true, english = "Medication plan"),
     AgeSliders(MoreCategory.HealthBody, 0, Icons.Rounded.Tune, page = "ageSliders", searchOnly = true, english = "What if"),
     StrapHelp(null, 0, Icons.Rounded.BuildCircle, page = "strapHelp", searchOnly = true, english = "Connection help"),
-    Forgecore(null, 0, Icons.Rounded.BatteryChargingFull, page = "forgecore", searchOnly = true, english = "Forgecore"),
+    Forgecore(null, 0, Icons.Rounded.BatteryChargingFull, page = "forgecore", searchOnly = true, english = "Core Battery"),
     BodyScan(MoreCategory.HealthBody, 0, Icons.Rounded.AccessibilityNew, page = "bodyScan", searchOnly = true, english = "Body scan"),
 }
 

@@ -115,7 +115,7 @@ final class CoreAppPagesTests: XCTestCase {
         XCTAssertFalse(AppPages.searchable(AppPages.Switches()).contains(.forgecore))
         // Somebody who looks for the counter finds it before it is on, and lands on Extras.
         XCTAssertEqual(AppPages.searchable(AppPages.Switches()).contains(.sober), PageReady.sober)
-        XCTAssertEqual(AppPages.title(.forgecore), "Forgecore")
+        XCTAssertEqual(AppPages.title(.forgecore), "Core Battery")
     }
 
     /// Something to do is carried out through the ways the help already knows, never through a page of its own.

@@ -1242,7 +1242,7 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Surface", "lang": ["fr"], "kind": "cognate", "reason": "same word in this language"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld MB", "lang": ["de", "es", "it", "pt-PT", "pl", "zh-Hans", "zh-Hant"], "kind": "unit", "reason": "megabyte unit, the same sign in every language"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "1 mile", "lang": ["fr"], "kind": "cognate", "reason": "same word in this language"},
-    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Forgecore", "lang": ["de", "es", "fr", "it", "pt-PT", "pl", "ru", "zh-Hans", "zh-Hant"], "kind": "name", "reason": "the app's own name"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Core Battery", "lang": ["de", "es", "fr", "it", "pt-PT", "pl", "ru", "zh-Hans", "zh-Hant"], "kind": "name", "reason": "the app's own name"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Nicotine", "lang": ["fr"], "kind": "term", "reason": "international medical or substance name, written the same in this language"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "Cannabis", "lang": ["de", "es", "fr", "it"], "kind": "term", "reason": "international medical or substance name, written the same in this language"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld records", "lang": ["fr"], "kind": "cognate", "reason": "same word in this language"},

@@ -2145,7 +2145,7 @@
   "forge_energy_hold": "Hold weight",
   "forge_energy_how_active": "How active is an ordinary day?",
   "forge_energy_katch": "Katch-McArdle (lean mass)",
-  "forge_energy_kcal_day": {"key": "%lld kcal/day", "args": ["1$d"]},
+  "forge_energy_kcal_day": {"key": "%@ kcal/day", "args": ["1$s"]},
   "forge_energy_light": "Light",
   "forge_energy_logged_of": {"key": "%lld days logged out of %lld", "args": ["1$d", "2$d"]},
   "forge_energy_lose": {"key": "Lose %@/week", "args": ["1$s"]},

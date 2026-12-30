@@ -243,7 +243,7 @@ enum AppPages {
         case .ageSliders: return String(localized: "What if")
         case .strapHelp: return String(localized: "Connection help")
         // One name in every language.
-        case .forgecore: return "Forgecore"
+        case .forgecore: return "Core Battery"
         case .bodyScan: return String(localized: "Body scan")
         }
     }
@@ -389,7 +389,7 @@ enum AppPages {
         case .medication: return ["medication", "medicine", "pills", "reminder"]
         case .ageSliders: return ["body age what if", "what if", "sliders"]
         case .strapHelp: return ["not connecting", "connection", "troubleshooting", "strap not found"]
-        case .forgecore: return ["energy today", "how much is left"]
+        case .forgecore: return ["energy today", "how much is left", "forgecore"]
         case .bodyScan: return ["scan", "3D"]
         case .trainingSettings, .foodData: return []
         }

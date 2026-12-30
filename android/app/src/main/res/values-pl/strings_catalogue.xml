@@ -2193,7 +2193,7 @@
     <string name="forge_energy_hold">Utrzymać wagę</string>
     <string name="forge_energy_how_active">Jak aktywny jest zwykły dzień?</string>
     <string name="forge_energy_katch">Katch-McArdle (masa beztłuszczowa)</string>
-    <string name="forge_energy_kcal_day">%1$d kcal/dzień</string>
+    <string name="forge_energy_kcal_day">%1$s kcal/dzień</string>
     <string name="forge_energy_light">Lekki</string>
     <string name="forge_energy_logged_of">Zapisano %1$d z %2$d dni</string>
     <string name="forge_energy_lose">Schudnąć %1$s/tydzień</string>

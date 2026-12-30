@@ -2166,7 +2166,7 @@
     <string name="forge_energy_hold">维持体重</string>
     <string name="forge_energy_how_active">平常的一天有多活跃？</string>
     <string name="forge_energy_katch">Katch-McArdle（去脂体重）</string>
-    <string name="forge_energy_kcal_day">%1$d 千卡/天</string>
+    <string name="forge_energy_kcal_day">%1$s 千卡/天</string>
     <string name="forge_energy_light">浅睡</string>
     <string name="forge_energy_logged_of">已记录 %1$d/%2$d 天</string>
     <string name="forge_energy_lose">每周减重 %1$s</string>

@@ -108,9 +108,9 @@ final class EnergyBatteryReadTests: XCTestCase {
         let all = [EnergyBatteryText.what, EnergyBatteryText.estimate, EnergyBatteryText.training, EnergyBatteryText.noStress, EnergyBatteryText.missing,
                    EnergyBatteryText.morningNote(charge: 80, start: 65, asleepMinutes: 440)!, EnergyBatteryText.morningNote(charge: 30, start: 60, asleepMinutes: 440)!]
             + EnergyBattery.Phase.allCases.map(EnergyBatteryText.phase) + EnergyBattery.Cause.allCases.map(EnergyBatteryText.cause)
-        XCTAssertEqual(EnergyBatteryText.name.key, "Forgecore")
+        XCTAssertEqual(EnergyBatteryText.name.key, "Core Battery")
         for p in all {
-            XCTAssertFalse(p.key.contains("Forgecore"), "the name stands in one key; a sentence takes it as an argument")
+            XCTAssertFalse(p.key.contains("Core Battery"), "the name stands in one key; a sentence takes it as an argument")
             for word in ["percent", "%", "accura", "predict", "illness", "performance", "lost", "drain", "cost"] {
                 XCTAssertFalse(p.english.lowercased().contains(word), "\(p.english): \(word)")
             }

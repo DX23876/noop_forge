@@ -491,7 +491,7 @@ private fun CalculatedCard(p: CoreEnergyPlan.Plan, onLevel: (String) -> Unit, on
         val basal = p.formulas.firstOrNull { it.formula == p.currentFormula }?.basalKcal
         if (basal != null) {
             SettingRow(stringResource(R.string.forge_energy_basal), formulaName(p.currentFormula)) {
-                Text(stringResource(R.string.forge_energy_kcal_day, basal.roundToInt()), style = Forge.type.subhead, color = Forge.colors.text)
+                Text(kcalPerDay(basal), style = Forge.type.subhead, color = Forge.colors.text)
             }
         } else {
             Text(StudioText.t("Add your height and weight to calculate a basal rate."), style = Forge.type.subhead, color = Forge.colors.textSecondary)
@@ -520,7 +520,7 @@ private fun MeasuredCard(p: CoreEnergyPlan.Plan, onAddDay: () -> Unit) {
     ForgeTitledCard(title = null, blurb = null) {
         TitleWithInfo(p, StudioText.t("What your band recorded"), StudioText.t("Your data"), "quality")
         Text(StudioText.t("Average burn"), style = Forge.type.subhead, color = colors.text, modifier = Modifier.padding(top = ForgeMetrics.space2))
-        Text(p.measuredMeanKcal?.let { stringResource(R.string.forge_energy_kcal_day, it.roundToInt()) } ?: StudioText.t("Not enough measured days"),
+        Text(p.measuredMeanKcal?.let { kcalPerDay(it) } ?: StudioText.t("Not enough measured days"),
              style = Forge.type.title1, color = colors.text)
         Text(burnNote(p), style = Forge.type.caption, color = colors.textSecondary)
         p.words?.composition.orEmpty().forEach { (name, days) -> Figure(name, days.toString()) }
@@ -531,7 +531,7 @@ private fun MeasuredCard(p: CoreEnergyPlan.Plan, onAddDay: () -> Unit) {
         }
         val range = p.words?.balanceRange
         if (p.balanceKcal != null && range != null) {
-            Text(stringResource(R.string.forge_energy_kcal_day, p.balanceKcal.roundToInt()), style = Forge.type.title1, color = colors.text)
+            Text(kcalPerDay(p.balanceKcal), style = Forge.type.title1, color = colors.text)
             Text(range, style = Forge.type.caption, color = colors.textSecondary)
             Text(StudioText.t("Most people log 10–30 % less than they eat, which drags this figure down and makes the band look like it is overcounting. Worth checking your diary before you blame the band."),
                  style = Forge.type.caption, color = colors.textSecondary)
@@ -541,7 +541,7 @@ private fun MeasuredCard(p: CoreEnergyPlan.Plan, onAddDay: () -> Unit) {
         }
         p.thermicEffectKcal?.let {
             RowDivider()
-            Figure(StudioText.t("Digesting food"), StudioText.t("≈%lld kcal/day", it.roundToInt()))
+            Figure(StudioText.t("Digesting food"), "≈" + kcalPerDay(it))
             Text(StudioText.t("Digesting food burns energy too, roughly a tenth of the day, more on a high-protein day. It is already part of the burn figures above, so it is shown here and not added again."),
                  style = Forge.type.caption, color = colors.textSecondary)
         }
@@ -676,3 +676,8 @@ private fun rateText(kg: Double, digits: Int = 2): String {
         .format(com.noop.ui.UnitFormatter.mass(kg, units))
     return "$value ${com.noop.ui.UnitFormatter.massUnit(units)}"
 }
+
+/** One formatter for every daily figure of this page (iPhone: `kcalPerDay`), so 2,340 and 2221 cannot stand side by side. */
+@Composable
+private fun kcalPerDay(value: Double): String =
+    stringResource(R.string.forge_energy_kcal_day, java.text.NumberFormat.getIntegerInstance().format(value.roundToInt()))

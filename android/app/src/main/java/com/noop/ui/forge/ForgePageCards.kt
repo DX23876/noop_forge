@@ -56,7 +56,7 @@ internal enum class PageCard(val raw: String, val title: String, val sub: String
     FreeDays("sleep.freeDays", "Free days and work days", "Wide · your nights before free days", Icons.Rounded.CalendarMonth),
     Week("health.week", "Trends", "Wide · Charge, Effort and Rest as rings", Icons.AutoMirrored.Rounded.ShowChart),
     /** Offered only while their switch is on ([ForgeExtras]); switched off they stay stored and are not drawn. */
-    Forgecore("today.forgecore", "Forgecore", "Wide · how much is left of today", Icons.Rounded.BatteryChargingFull),
+    Forgecore("today.forgecore", "Core Battery", "Wide · how much is left of today", Icons.Rounded.BatteryChargingFull),
     Sober("today.sober", "Sober counter", "Wide · the days you count, without names while it is locked", Icons.Rounded.Spa);
 
     companion object { fun of(raw: String?) = entries.firstOrNull { it.raw == raw } }

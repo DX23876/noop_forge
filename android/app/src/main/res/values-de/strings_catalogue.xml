@@ -2175,7 +2175,7 @@
     <string name="forge_energy_hold">Gewicht halten</string>
     <string name="forge_energy_how_active">Wie aktiv ist ein gewöhnlicher Tag?</string>
     <string name="forge_energy_katch">Katch-McArdle (Magermasse)</string>
-    <string name="forge_energy_kcal_day">%1$d kcal/Tag</string>
+    <string name="forge_energy_kcal_day">%1$s kcal/Tag</string>
     <string name="forge_energy_light">Leicht</string>
     <string name="forge_energy_logged_of">%1$d von %2$d Tagen protokolliert</string>
     <string name="forge_energy_lose">%1$s/Woche abnehmen</string>

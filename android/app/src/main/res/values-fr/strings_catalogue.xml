@@ -2184,7 +2184,7 @@
     <string name="forge_energy_hold">Maintenir le poids</string>
     <string name="forge_energy_how_active">Une journée ordinaire, c\'est quoi ?</string>
     <string name="forge_energy_katch">Katch-McArdle (masse maigre)</string>
-    <string name="forge_energy_kcal_day">%1$d kcal/jour</string>
+    <string name="forge_energy_kcal_day">%1$s kcal/jour</string>
     <string name="forge_energy_light">Léger</string>
     <string name="forge_energy_logged_of">%1$d jours consignés sur %2$d</string>
     <string name="forge_energy_lose">Perdre %1$s/semaine</string>

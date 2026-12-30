@@ -175,7 +175,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
 /** The name of the energy readout. A name, never translated. */
-private const val FORGECORE_NAME = "Forgecore"
+private const val FORGECORE_NAME = "Core Battery"
 
 // Settings › Help, Lab and About.
 

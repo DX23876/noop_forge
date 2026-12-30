@@ -122,12 +122,12 @@ struct ForgecoreCurve: View {
     private func date(_ ts: Int) -> Date { Date(timeIntervalSince1970: TimeInterval(ts)) }
     private var end: Int { reading.forecast.last?.ts ?? reading.curve.last?.ts ?? reading.wakeTs }
     /// A name, so it is said as it is and never looked up.
-    private static let name = "Forgecore"
+    private static let name = "Core Battery"
     private var domain: ClosedRange<Date> { date(reading.wakeTs)...date(max(end, reading.wakeTs + 3_600)) }
 
     var body: some View {
         chart.frame(height: 170)
-            .readableChart("Forgecore", .dated(reading.curve.map { (date: date($0.ts), value: $0.value) }, as: .time),
+            .readableChart("Core Battery", .dated(reading.curve.map { (date: date($0.ts), value: $0.value) }, as: .time),
                            as: .number(), style: ReadableChartStyle(color: ForgeColor.accent, showsRest: false))
     }
 
@@ -238,7 +238,6 @@ struct ForgecoreBattery: View {
 
 /// Forgecore under the rings on Today, on the page's own reading, while it is switched on. Without any night it says nothing.
 struct ForgecoreOnToday: View {
-    @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @ObservedObject private var model = ForgecoreModel.shared
     @AppStorage(ExtraFeatures.forgecoreKey) private var isOn = true

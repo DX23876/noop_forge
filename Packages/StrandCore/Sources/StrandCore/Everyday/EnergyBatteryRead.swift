@@ -87,7 +87,7 @@ public enum EnergyBatteryRead {
 /// The words of the energy battery, which the app calls Forgecore. The name is the same in every language and stands in one key: a sentence
 /// that needs it takes `name` as an argument and never spells it out.
 public enum EnergyBatteryText {
-    public static let name = CatalogPhrase("battery.title", "Forgecore")
+    public static let name = CatalogPhrase("battery.title", "Core Battery")
     /// What it is, in one plain sentence, below the name.
     public static let what = CatalogPhrase("battery.what", "Your energy for today")
     public static let estimate = CatalogPhrase("battery.estimate", "An estimate from your sleep, Charge, pulse and stress. It does not measure how you feel.")

@@ -2193,7 +2193,7 @@
     <string name="forge_energy_hold">Удерживать вес</string>
     <string name="forge_energy_how_active">Насколько активен обычный день?</string>
     <string name="forge_energy_katch">Кетч-Макардл (сухая масса)</string>
-    <string name="forge_energy_kcal_day">%1$d ккал/день</string>
+    <string name="forge_energy_kcal_day">%1$s ккал/день</string>
     <string name="forge_energy_light">Лёгкий</string>
     <string name="forge_energy_logged_of">Записано дней: %1$d из %2$d</string>
     <string name="forge_energy_lose">Терять %1$s/неделю</string>

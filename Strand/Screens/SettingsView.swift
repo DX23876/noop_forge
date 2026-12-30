@@ -939,7 +939,7 @@ struct SettingsPageContent: View, Equatable {
                 #if os(iOS)
                 if PageReady.forgecore {
                     // Its name is the same in every language. Teal is free on this page.
-                    labToggle(SettingsIcon("circle.dotted.circle", hue: .teal), "Forgecore", isOn: $forgecoreEnabled,
+                    labToggle(SettingsIcon("circle.dotted.circle", hue: .teal), "Core Battery", isOn: $forgecoreEnabled,
                               blurb: "Your energy for today as a battery from 0 to 100, worked out from your sleep, recovery, pulse and stress. It is an estimate and counts in no score. It stands under the rings on Today.")
                 }
                 // A device row, but Experimental devices holds blue; cyan is free.
