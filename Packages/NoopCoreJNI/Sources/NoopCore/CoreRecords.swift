@@ -78,11 +78,14 @@ enum CoreRecords {
     static func live(_ op: String, _ args: [String: Any]) -> String {
         guard var attempt = CoreStudio.decode(RecordAttempt.self, args["attempt"]) else { return CoreStudio.error("args") }
         let far = (args["distanceM"] as? NSNumber)?.doubleValue ?? 0, spent = (args["movingS"] as? NSNumber)?.doubleValue ?? 0
-        if op == "records.begin" {
+        switch op {
+        case "records.begin":
             attempt.begin(distanceM: far, movingS: spent)
             return CoreRead.json(attempt)
+        case "records.live":
+            return CoreRead.json(RecordLivePage.make(attempt, distanceM: far, movingS: spent, miles: CoreRunning.miles(args)))
+        default: return CoreStudio.error("op")
         }
-        return CoreRead.json(RecordLivePage.make(attempt, distanceM: far, movingS: spent, miles: CoreRunning.miles(args)))
     }
 
     private static func skills(_ args: [String: Any], studio: StudioController, store: WhoopStore, clock: CoreClock) async -> [SkillLadders.Progress] {

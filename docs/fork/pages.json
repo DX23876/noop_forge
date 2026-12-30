@@ -1516,6 +1516,33 @@
       "android": {"status": "opens", "launch": "route:daysession"}
     },
     {
+      "id": "recordday",
+      "title": "Record day",
+      "group": "record-day",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:recordday"},
+      "android": {"status": "opens", "launch": "route:recordday"}
+    },
+    {
+      "id": "skills",
+      "title": "First pull-up and other skills",
+      "group": "skill-ladders",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:skills"},
+      "android": {"status": "opens", "launch": "route:skills"}
+    },
+    {
+      "id": "counter",
+      "title": "Quick counter",
+      "group": "rep-counter",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:counter"},
+      "android": {"status": "opens", "launch": "route:counter"}
+    },
+    {
       "id": "runwalk",
       "title": "Run with walking breaks",
       "group": "run-walk",

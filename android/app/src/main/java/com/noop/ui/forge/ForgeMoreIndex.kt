@@ -1,6 +1,8 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.AddCircleOutline
 import androidx.compose.material.icons.rounded.SportsGymnastics
+import androidx.compose.material.icons.rounded.Stairs
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.LocalFireDepartment
@@ -286,6 +288,9 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     StrapHelp(null, 0, Icons.Rounded.BuildCircle, page = "strapHelp", searchOnly = true, english = "Connection help"),
     Forgecore(null, 0, Icons.Rounded.BatteryChargingFull, page = "forgecore", searchOnly = true, english = "Core Battery"),
     BodyScan(MoreCategory.HealthBody, 0, Icons.Rounded.AccessibilityNew, page = "bodyScan", searchOnly = true, english = "Body scan"),
+    RecordDay(MoreCategory.HealthBody, 0, Icons.Rounded.SportsScore, page = "recordDay", searchOnly = true, english = "Record day"),
+    SkillLadders(MoreCategory.HealthBody, 0, Icons.Rounded.Stairs, page = "skillLadders", searchOnly = true, english = "First pull-up and other skills"),
+    RepCounter(MoreCategory.HealthBody, 0, Icons.Rounded.AddCircleOutline, page = "repCounter", searchOnly = true, english = "Quick counter"),
 }
 
 /** The Settings screen a destination is, for the pages that live in Settings' own stack. */
@@ -610,6 +615,9 @@ internal val MoreDest.menuHue: MenuHue
         MoreDest.AgeSliders -> MenuTopic.coach.hue
         MoreDest.StrapHelp, MoreDest.Forgecore -> MenuTopic.device.hue
         MoreDest.BodyScan -> MenuTopic.body.hue
+        MoreDest.RecordDay -> MenuHue.red
+        MoreDest.SkillLadders -> MenuHue.purple
+        MoreDest.RepCounter -> MenuHue.pink
     }
 
 @Composable
@@ -836,7 +844,8 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
             // Opened above ([ForgeNewPage]).
             MoreDest.Extras, MoreDest.DaySession, MoreDest.RunWalk, MoreDest.PlanPause, MoreDest.Speed, MoreDest.Heat, MoreDest.StrengthTest,
             MoreDest.Ways, MoreDest.PrivatePlaces, MoreDest.NewRoutes, MoreDest.YearInSport, MoreDest.MealPlan, MoreDest.ShoppingList, MoreDest.LabReport,
-            MoreDest.Sober, MoreDest.Medication, MoreDest.AgeSliders, MoreDest.StrapHelp, MoreDest.Forgecore, MoreDest.BodyScan -> Unit
+            MoreDest.Sober, MoreDest.Medication, MoreDest.AgeSliders, MoreDest.StrapHelp, MoreDest.Forgecore, MoreDest.BodyScan,
+            MoreDest.RecordDay, MoreDest.SkillLadders, MoreDest.RepCounter -> Unit
         }
     }
 }

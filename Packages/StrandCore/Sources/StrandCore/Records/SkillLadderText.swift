@@ -7,6 +7,7 @@ import StrandTraining
 /// Analysis migration required: no. Words only.
 public enum SkillLadderText {
     public static let title = CatalogPhrase("skills.title", "First pull-up and other skills")
+    public static let subtitle = CatalogPhrase("skills.subtitle", "Pull-up, dip, handstand, step by step")
     public static let intro = CatalogPhrase("skills.intro", "Step by step to something you cannot do yet. Your logged sets move you on.")
     public static let train = CatalogPhrase("skills.train", "Train this step")
     public static let add = CatalogPhrase("skills.add", "Add to a workout")
@@ -53,5 +54,4 @@ public enum SkillLadderText {
 
     public static func since(_ day: String) -> CatalogPhrase { CatalogPhrase("skills.since", "Since %@", [.text(day)]) }
     public static func stepOf(_ n: Int, _ all: Int) -> CatalogPhrase { CatalogPhrase("skills.stepOf", "Step %lld of %lld", [.int(n), .int(all)]) }
-    public static func isIn(_ workout: String) -> CatalogPhrase { CatalogPhrase("skills.isIn", "It is in your workout %@.", [.text(workout)]) }
 }

@@ -1,0 +1,5 @@
+{"open_at_most": 0, "texts": [
+  {"text": "Tile", "file": "RepCounterWidgetSnapshot.swift", "why": "words: a parameter of the widget's action on the iPhone, which nobody reads"},
+  {"text": "Squats", "file": "NOOPRepCounterWidget.swift", "why": "words: the sample in the iPhone's widget gallery. Android's widget list shows no sample and the widget takes the names from the core"},
+  {"text": "Pull-ups", "file": "NOOPRepCounterWidget.swift", "why": "words: the sample in the iPhone's widget gallery. Android's widget list shows no sample and the widget takes the names from the core"}
+]}

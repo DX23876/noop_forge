@@ -130,6 +130,7 @@ ROUTE_WITNESS = {
     "mealPlan": "ForgeMealPlanPage", "shoppingList": "ForgeShoppingListPage", "labReport": "ForgeLabReportPage",
     "ageSliders": "ForgeAgeSlidersPage", "strapHelp": "ForgeStrapHelpPage", "forgecore": "ForgeDayBatteryPage",
     "sober": "ForgeSoberPage", "medication": "ForgeMedicationPage", "bodyScan": "ForgeBodyScanPage",
+    "recordDay": "ForgeRecordDayPage", "skillLadders": "ForgeSkillLaddersPage", "repCounter": "ForgeRepCounterPage",
 }
 
 # iOS `SettingsPage` (Strand/Screens/SettingsSearchCatalog.swift).

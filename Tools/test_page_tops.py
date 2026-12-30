@@ -61,6 +61,7 @@ PARTS = {
     "WhatsNewView": "fixed head",
     # Sheets below the status bar with nothing over them.
     "ForgeLogSheet": "sheet without a bar",
+    "SkillPlaceSheet": "sheet without a bar",
     "ManualWorkoutSheet": "sheet without a bar",
     "TrendsReportSheet": "sheet without a bar",
     "CoachLetterView": "a letter that fills its sheet",

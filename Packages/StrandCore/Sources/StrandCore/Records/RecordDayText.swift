@@ -9,9 +9,9 @@ import StrandTraining
 /// Analysis migration required: no. Words only.
 public enum RecordDayText {
     public static let title = CatalogPhrase("recordDay.title", "Record day")
+    public static let subtitle = CatalogPhrase("recordDay.subtitle", "A new best when your body is ready for it")
     public static let start = CatalogPhrase("recordDay.start", "Try it")
     public static let notToday = CatalogPhrase("recordDay.notToday", "Not today")
-    public static let whyTitle = CatalogPhrase("recordDay.whyTitle", "Why today")
     public static let whenTitle = CatalogPhrase("recordDay.whenTitle", "When it comes")
     public static let when = CatalogPhrase("recordDay.when", "Rarely. You slept well, nothing hard is in your legs and your last sessions point to a new best. Then it shows on Today.")
     public static let care = CatalogPhrase("recordDay.care", "Stop as soon as it does not feel right. There will be another day for it.")
@@ -63,7 +63,7 @@ public enum RecordDayText {
     public static func outcome(_ c: RecordCall, value: String) -> (head: CatalogPhrase, line: CatalogPhrase)? {
         switch c.outcome {
         case .reached: return (CatalogPhrase("recordDay.out.reached", "New best: %@", [.text(value)]), CatalogPhrase("recordDay.out.reachedLine", "You earned this one. Take it easy tomorrow."))
-        case .close: return (CatalogPhrase("recordDay.out.close", "So close: %@", [.text(value)]), CatalogPhrase("recordDay.out.closeLine", "A strong attempt. A little wind or one more night of sleep can be the difference."))
+        case .close: return (CatalogPhrase("recordDay.out.close", "So close: %@", [.text(value)]), CatalogPhrase("recordDay.out.closeLine", "A strong attempt. One more good night can be the difference."))
         case .notToday: return (CatalogPhrase("recordDay.out.not", "Not this time: %@", [.text(value)]), CatalogPhrase("recordDay.out.notLine", "That happens to everybody. The training counts all the same."))
         case .notTried, nil: return nil
         }

@@ -107,6 +107,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.WeightWidgets.refresh(applicationContext) } }
         // The Log widget's tiles and what it can be set to log.
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.QuickLogWidgets.refresh(applicationContext) } }
+        lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.RepCounterWidgets.refresh(applicationContext) } }
         // The fitness and energy widgets too, as the iPhone publishes them with its main glance (2026-11-28).
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.FitnessWidgets.refresh(applicationContext) } }
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.DayWidgets.refreshEnergy(applicationContext) } }
@@ -153,6 +154,7 @@ class MainActivity : ComponentActivity() {
         Thread { runCatching { com.noop.core.CoreCoachMemory.appWentToBackground(memorySeq) } }.start()
         // What was logged in the app shows on the Log widget the wearer returns to.
         com.noop.widget.QuickLogWidgets.refreshSoon(applicationContext)
+        com.noop.widget.RepCounterWidgets.refreshSoon(applicationContext)
         // An alarm or wake time changed in the app shows on the Tonight widget.
         com.noop.widget.TonightWidget.refreshSoon(applicationContext)
     }

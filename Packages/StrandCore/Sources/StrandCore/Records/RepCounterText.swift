@@ -13,6 +13,7 @@ public enum RepCounterText {
     public static let target = CatalogPhrase("counter.target", "Daily target")
     public static let noTarget = CatalogPhrase("counter.noTarget", "No target")
     public static let perTap = CatalogPhrase("counter.perTap", "One tap adds")
+    public static let first = CatalogPhrase("counter.first", "Show this one first")
     public static let met = CatalogPhrase("counter.met", "Target reached")
     public static let note = CatalogPhrase("counter.note", "Real sets count for your muscles. What you log in a workout is added here by itself, so do not tap it as well.")
 

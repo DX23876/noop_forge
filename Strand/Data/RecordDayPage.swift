@@ -22,6 +22,8 @@ struct RecordDayPage: Codable, Equatable {
         /// The large figure of the goal and what stands above it: "25:00" and "5 km under".
         var figure: String
         var figureLead: String
+        /// The best so far in the same shape, "25:07": the card rolls from it to the goal once.
+        var figureFrom: String
         /// `even`, `good`, `strong`.
         var chance: String
         var chanceText: String
@@ -57,9 +59,10 @@ struct RecordDayPage: Codable, Equatable {
     /// Why there is none today.
     var quiet: String?
     var quietKey: String?
+    /// The picture above that sentence.
+    var quietPhoto: String?
     var when: String
     var whenTitle: String
-    var whyTitle: String
     var startText: String
     var notTodayText: String
     var listTitle: String
@@ -70,14 +73,15 @@ struct RecordDayPage: Codable, Equatable {
     var wantsWeather: Bool
 
     static func make(_ a: RecordDayAnswer, today: String, person: MedalSeries.Person?, exerciseName: (String) -> String) -> RecordDayPage {
-        var page = RecordDayPage(title: RecordDayText.title.words, card: nil, pageCard: nil, quiet: nil, quietKey: nil, when: RecordDayText.when.words,
-                                 whenTitle: RecordDayText.whenTitle.words, whyTitle: RecordDayText.whyTitle.words, startText: RecordDayText.start.words,
+        var page = RecordDayPage(title: RecordDayText.title.words, card: nil, pageCard: nil, quiet: nil, quietKey: nil, quietPhoto: nil, when: RecordDayText.when.words,
+                                 whenTitle: RecordDayText.whenTitle.words, startText: RecordDayText.start.words,
                                  notTodayText: RecordDayText.notToday.words, listTitle: RecordDayText.listTitle.words, listEmpty: RecordDayText.listEmpty.words,
                                  listNote: RecordDayText.listNote.words, tally: nil, attempts: [], wantsWeather: a.wantsWeather)
         switch a.day {
         case .quiet(let q):
             page.quiet = RecordDayText.quiet(q).words
             page.quietKey = q.rawValue
+            page.quietPhoto = "run_" + (person ?? turn(today)).rawValue
         case .call(let c):
             let card = Self.card(c, today: today, person: person, exerciseName: exerciseName)
             page.pageCard = card
@@ -99,7 +103,7 @@ struct RecordDayPage: Codable, Equatable {
         let ago = c.evidenceDay.flatMap { StudioDay.days(from: $0, to: c.day) }
         let weekday = ago.map { (1...6).contains($0) } == true ? c.evidenceDay.map(StudioDateText.fullWeekday) : nil
         let said = c.result.flatMap { RecordDayText.outcome(c, value: value($0, c.goal)) }
-        return Card(day: c.day, exercise: name(c.goal, exerciseName), goal: goal(c.goal), figure: parts.figure, figureLead: parts.lead, chance: c.chance.rawValue,
+        return Card(day: c.day, exercise: name(c.goal, exerciseName), goal: goal(c.goal), figure: parts.figure, figureLead: parts.lead, figureFrom: from(c), chance: c.chance.rawValue,
                     chanceText: RecordDayText.chance(c.chance).words, chanceLevel: c.chance == .strong ? 3 : (c.chance == .good ? 2 : 1),
                     reasons: c.why.prefix(2).map { Reason(id: $0.rawValue, text: RecordDayText.why($0, weekday: weekday).words) },
                     best: RecordDayText.best(value(c.best, c.goal)).words, isRun: c.goal.isRun, photo: photo(c, person: person),
@@ -114,10 +118,11 @@ struct RecordDayPage: Codable, Equatable {
         case .lift: kind = "lift"
         case .bodyweight: kind = "body"
         }
-        // Without a word about the wearer the pictures take turns by the day.
-        let turn: MedalSeries.Person = (StudioDay.days(from: "2026-01-01", to: c.day) ?? 0) % 2 == 0 ? .woman : .man
-        return (c.outcome == .reached ? "done" : kind) + "_" + (person ?? turn).rawValue
+        return (c.outcome == .reached ? "done" : kind) + "_" + (person ?? turn(c.day)).rawValue
     }
+
+    /// Without a word about the wearer the pictures take turns by the day.
+    private static func turn(_ day: String) -> MedalSeries.Person { (StudioDay.days(from: "2026-01-01", to: day) ?? 0) % 2 == 0 ? .woman : .man }
 
     static func goal(_ g: RecordGoal) -> String { RecordDayText.goal(g, distance: distance(g), weight: weight(g)).words }
 
@@ -129,6 +134,14 @@ struct RecordDayPage: Codable, Equatable {
         case .run(_, let under): return (RunningText.clock(under), RecordDayText.under(distance(g)).words)
         case .lift(_, _, let reps): return ("\(reps) × " + weight(g), RecordDayText.today.words)
         case .bodyweight(_, let reps): return ("\(reps)", RecordDayText.repsToday.words)
+        }
+    }
+
+    private static func from(_ c: RecordCall) -> String {
+        switch c.goal {
+        case .run: return RunningText.clock(c.best)
+        case .lift: return "\(Int(c.best)) × " + weight(c.goal)
+        case .bodyweight: return "\(Int(c.best))"
         }
     }
 

@@ -174,6 +174,7 @@ struct StrandiOSApp: App {
         ControlCenterBridge.install(model: model)
         // The Log widget's taps as well.
         QuickLogWidgetBridge.install(repo: model.repo)
+        RepCounterWidgetBridge.install(repo: model.repo)
         SemanticMemoryBackgroundTask.attach(coach: model.coach)
         // The scheduled morning brief's BGTask handler, registered before launch finishes for the same
         // reason as the three above: iOS only delivers a task whose identifier was registered at launch
@@ -575,6 +576,8 @@ struct StrandiOSApp: App {
                         model.handleHealthImportURL(url)
                     } else if url.scheme == "noop", url.host == "energy" {
                         router.openEnergy()
+                    } else if url.scheme == "noop", url.host == "counter" {
+                        router.messagePage = "counter"
                     } else if url.scheme == "noop", url.host == "food" {
                         router.openFood()
                     } else if url.scheme == "noop", url.host == "coach" {
@@ -630,6 +633,7 @@ struct StrandiOSApp: App {
             if phase == .background { model.saveStressState() }
             // An entry made in the app shows on the Log widget too, and a new medication in its choices.
             if phase != .background { Task { @MainActor in await QuickLogWidgetBridge.refresh(repo: model.repo) } }
+            if phase != .background { Task { @MainActor in await RepCounterWidgetBridge.refresh(repo: model.repo) } }
             if phase == .active {
                 model.traceAppState("foreground")
                 // The weight widgets' dates count down and a weigh-in may have arrived from Apple Health.

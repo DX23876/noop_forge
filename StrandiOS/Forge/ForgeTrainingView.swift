@@ -136,6 +136,7 @@ struct ForgeTrainingView: View {
                             // The week, then the one action, then the rest. A wearer who hid "Your week" keeps it hidden.
                             if layoutStore.layout.isVisible("week") { weekHead } else { ForgePlaceRoom(state: place, tab: .training, height: 200) }
                             startHero
+                            ForgeRecordDaySlot()
                             exercisesRow
                             if let morning { morningRow(morning) }
                             // The wearer's order and choice of sections (#96), arranged by holding one (package 9); the
@@ -201,6 +202,7 @@ struct ForgeTrainingView: View {
         .task(id: "\(repo.reloadKeyWithCaches(.strength, .workouts))|\(repo.trainingGuidance?.today ?? "")") {
             if PageReady.daySession { await daySession.load(repo: repo, hrMax: profileStore.hrMax) }
         }
+        .modifier(RecordDayLoader())
         .sheet(isPresented: $addingWorkout) { ForgeWorkoutEditor() }
         .alert(item: $importSummary) { summary in
             Alert(title: Text(summary.title), message: Text(summary.message), dismissButton: .default(Text("OK")))

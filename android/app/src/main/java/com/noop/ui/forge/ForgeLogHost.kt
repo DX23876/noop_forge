@@ -93,6 +93,7 @@ internal fun ForgeLogHost(viewModel: AppViewModel, covers: ForgeCovers, onOpenSe
                 ForgeLogChoice.HealthRecords -> page(MoreDest.Biomarkers)
                 ForgeLogChoice.Medication -> page(MoreDest.Medication)
                 ForgeLogChoice.Breathe -> page(MoreDest.Breathe)
+                ForgeLogChoice.Counter -> page(MoreDest.RepCounter)
                 ForgeLogChoice.LiveHeartRate -> page(MoreDest.Live)
                 // The sheet itself starts and ends a fast.
                 ForgeLogChoice.Fasting -> Unit

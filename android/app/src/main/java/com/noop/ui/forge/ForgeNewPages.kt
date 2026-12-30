@@ -32,6 +32,9 @@ internal fun ForgeNewPage(dest: MoreDest, viewModel: AppViewModel, onBack: () ->
         MoreDest.StrapHelp -> ForgeStrapHelpPage(viewModel, onBack, onOpen)
         MoreDest.Forgecore -> ForgeDayBatteryPage(viewModel, onBack, onOpen)
         MoreDest.BodyScan -> ForgeSwitchedPage(PrivateArea.bodyScan, viewModel, onBack, onOpen) { ForgeBodyScanPage(viewModel, onBack, onOpen) }
+        MoreDest.RecordDay -> ForgeRecordDayPage(viewModel, onBack, onOpen)
+        MoreDest.SkillLadders -> ForgeSkillLaddersPage(viewModel, onBack, onOpen)
+        MoreDest.RepCounter -> ForgeRepCounterPage(viewModel, onBack, onOpen)
         else -> Unit
     }
 }

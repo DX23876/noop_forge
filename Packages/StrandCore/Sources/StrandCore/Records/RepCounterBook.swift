@@ -104,6 +104,13 @@ public enum RepCounterBook {
         return RepCounter.credits(taps, workouts: workouts).filter { $0.ts >= from && $0.ts <= to }
     }
 
+    /// Somebody counts: a target, or a tap in the last seven days. `today` is a logical day.
+    public static func inUse(_ store: WhoopStore, today: String) async -> Bool {
+        let settings = await Self.settings(store)
+        if RepMove.allCases.contains(where: { settings.target($0) != nil }) { return true }
+        return await !taps(store, from: WallClock.shift(today, by: -7), to: today).isEmpty
+    }
+
     // MARK: Reading
 
     /// The logical day of a moment: it turns at four in the morning.

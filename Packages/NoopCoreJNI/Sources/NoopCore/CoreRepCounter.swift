@@ -14,7 +14,7 @@ enum CoreRepCounter {
         var page: RepCounterPage
         var title = RepCounterText.title.words, subtitle = RepCounterText.subtitle.words, today = RepCounterText.today.words
         var undoText = RepCounterText.undo.words, target = RepCounterText.target.words, noTarget = RepCounterText.noTarget.words
-        var perTap = RepCounterText.perTap.words, note = RepCounterText.note.words
+        var perTap = RepCounterText.perTap.words, first = RepCounterText.first.words, note = RepCounterText.note.words
         var amounts = RepCounterPage.amounts, targets = RepCounterPage.targets
         /// False when this very tap was counted before.
         var logged: Bool?
