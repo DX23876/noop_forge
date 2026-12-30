@@ -310,9 +310,9 @@ internal fun LabSection(viewModel: AppViewModel, onOpen: (ForgeSettingsSub) -> U
             com.noop.ui.NoopPrefs.setLabExperimentalDevices(context, it)
         }
     }
-    // Lab "Forgecore", as on iOS: off until somebody wants to try it. Its name is the same in every language.
+    // Lab "Forgecore", as on iOS: on until somebody turns it off. Its name is the same in every language.
     if (pageReady("forgecore")) SettingsCard(title = null, blurb = com.noop.core.StudioText.t(
-        "What you have left for today, from 0 to 100, worked out from your sleep, Charge, pulse and stress. An estimate that is still being checked. It counts in no score. Its page is under All in Today.")) {
+        "Your energy for today as a battery from 0 to 100, worked out from your sleep, recovery, pulse and stress. It is an estimate and counts in no score. It stands under the rings on Today.")) {
         ToggleRow(FORGECORE_NAME, null, ForgeExtras.isOn(context, ForgeExtras.FORGECORE)) { ForgeExtras.set(context, ForgeExtras.FORGECORE, it) }
     }
     // Self-hosted push, from Data and backup (decision 13): a default-off export to a server the wearer owns.

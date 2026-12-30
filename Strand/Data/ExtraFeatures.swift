@@ -10,11 +10,11 @@ enum ExtraFeatures {
     static let soberKey = "extras.sober"
     static let medicationKey = "extras.medication"
     static let figureKey = "extras.figure"
-    /// Forgecore stands under Experiments, not under Extras.
+    /// Forgecore stands under Experiments, not under Extras, and is on until the wearer turns it off.
     static let forgecoreKey = "experiments.forgecore"
 
     /// Whether one is on, for code that is no view (reminders, the plus).
-    static func isOn(_ key: String) -> Bool { UserDefaults.standard.bool(forKey: key) }
+    static func isOn(_ key: String) -> Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? (key == forgecoreKey) }
 }
 
 /// The same switches for a view, drawn again when one of them is flipped.
@@ -22,5 +22,5 @@ struct ExtraSwitches: DynamicProperty {
     @AppStorage(ExtraFeatures.soberKey) private(set) var sober = false
     @AppStorage(ExtraFeatures.medicationKey) private(set) var medication = false
     @AppStorage(ExtraFeatures.figureKey) private(set) var figure = false
-    @AppStorage(ExtraFeatures.forgecoreKey) private(set) var forgecore = false
+    @AppStorage(ExtraFeatures.forgecoreKey) private(set) var forgecore = true
 }

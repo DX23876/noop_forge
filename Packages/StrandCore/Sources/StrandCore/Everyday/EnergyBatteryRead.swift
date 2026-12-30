@@ -89,7 +89,7 @@ public enum EnergyBatteryRead {
 public enum EnergyBatteryText {
     public static let name = CatalogPhrase("battery.title", "Forgecore")
     /// What it is, in one plain sentence, below the name.
-    public static let what = CatalogPhrase("battery.what", "What you have left for today")
+    public static let what = CatalogPhrase("battery.what", "Your energy for today")
     public static let estimate = CatalogPhrase("battery.estimate", "An estimate from your sleep, Charge, pulse and stress. It does not measure how you feel.")
     public static func value(_ v: Double) -> CatalogPhrase { CatalogPhrase("battery.value", "%lld of 100", [.int(Int(v.rounded()))]) }
     public static func morning(_ v: Double) -> CatalogPhrase { CatalogPhrase("battery.morning", "%lld after waking", [.int(Int(v.rounded()))]) }

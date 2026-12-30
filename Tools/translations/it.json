@@ -9180,7 +9180,6 @@
   "Weather of past workouts": "Meteo degli allenamenti passati",
   "You can change this under Your data, Weather.": "Puoi cambiarlo in I tuoi dati, Meteo.",
   "Around these places a shared way is left out.": "Intorno a questi luoghi il percorso viene omesso quando lo condividi.",
-  "What you have left for today, from 0 to 100, worked out from your sleep, Charge, pulse and stress. An estimate that is still being checked. It counts in no score. Its page is under All in Today.": "Quello che ti resta per oggi, da 0 a 100, calcolato da sonno, Charge, battito e stress. È una stima ancora in fase di verifica. Non conta in nessun punteggio. La sua pagina si trova sotto Tutto, in Oggi.",
   "This could not be read.": "Non è stato possibile leggerlo.",
   "What follows from this": "Cosa ne consegue",
   "From %@ to %@": "Da %@ a %@",
@@ -9496,7 +9495,6 @@
   "Your hard efforts are too alike in length. One short and one long all-out effort would help.": "I tuoi sforzi intensi hanno una durata troppo simile. Uno sforzo al massimo breve e uno lungo aiuterebbero.",
   "Your hard efforts do not fit together yet. More all-out efforts would help.": "I tuoi sforzi intensi non combaciano ancora. Altri sforzi al massimo aiuterebbero.",
   "Forgecore": "Forgecore",
-  "What you have left for today": "Quanto ti resta per oggi",
   "An estimate from your sleep, Charge, pulse and stress. It does not measure how you feel.": "Una stima basata su sonno, Charge, battito e stress. Non misura come ti senti.",
   "%lld of 100": "%lld su 100",
   "%lld after waking": "%lld dopo il risveglio",
@@ -10537,5 +10535,7 @@
   "**Themes.** Forge, Lumen, Anvil and Colorful, each adjustable and resettable, plus your own themes, fonts and eight app icons.": "**Temi.** Forge, Lumen, Anvil e Colorato, ognuno modificabile e ripristinabile, più temi tuoi, caratteri e otto icone dell'app.",
   "**Log in one line.** Type what you ate, drank, weighed or did, or say your set in the gym. Nothing is saved without your yes.": "**Registra in una riga.** Scrivi cosa hai mangiato, bevuto, pesato o fatto, oppure di' la tua serie in palestra. Niente viene salvato senza il tuo sì.",
   "**Routes and running.** All your ways on one map, best times inside a run, laps on a track, run and walk plans, a way to follow a route.": "**Percorsi e corsa.** Tutte le tue strade su una mappa, i migliori tempi dentro una corsa, i giri in pista, piani di corsa e camminata e un percorso da seguire.",
-  "**Medication, sober counter and lab reports.** Each has its own page, stays on this phone and can be locked.": "**Farmaci, contatore di sobrietà e referti di laboratorio.** Ognuno ha la sua pagina, resta su questo telefono e si può bloccare."
+  "**Medication, sober counter and lab reports.** Each has its own page, stays on this phone and can be locked.": "**Farmaci, contatore di sobrietà e referti di laboratorio.** Ognuno ha la sua pagina, resta su questo telefono e si può bloccare.",
+  "Your energy for today": "La tua energia per oggi",
+  "Your energy for today as a battery from 0 to 100, worked out from your sleep, recovery, pulse and stress. It is an estimate and counts in no score. It stands under the rings on Today.": "La tua energia per oggi come una batteria da 0 a 100, calcolata da sonno, recupero, battito e stress. È una stima e non conta in nessun punteggio. Si trova sotto gli anelli in Oggi."
 }

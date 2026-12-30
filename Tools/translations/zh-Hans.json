@@ -9183,7 +9183,6 @@
   "Weather of past workouts": "过往训练的天气",
   "You can change this under Your data, Weather.": "你可以在「你的数据」「天气」中更改。",
   "Around these places a shared way is left out.": "分享路线时，这些地点周围的路段不会显示。",
-  "What you have left for today, from 0 to 100, worked out from your sleep, Charge, pulse and stress. An estimate that is still being checked. It counts in no score. Its page is under All in Today.": "你今天还剩多少，范围 0 到 100，根据睡眠、Charge、脉搏和压力计算。这是仍在验证中的估算值，不计入任何评分。它的页面在“今天”里的“全部”下。",
   "This could not be read.": "无法读取。",
   "What follows from this": "由此得出",
   "From %@ to %@": "从 %@ 到 %@",
@@ -9499,7 +9498,6 @@
   "Your hard efforts are too alike in length. One short and one long all-out effort would help.": "你的高强度努力在时长上太接近了。一次短的和一次长的全力冲刺会有帮助。",
   "Your hard efforts do not fit together yet. More all-out efforts would help.": "你的高强度努力数据还对不上。再多做几次全力冲刺会有帮助。",
   "Forgecore": "Forgecore",
-  "What you have left for today": "你今天还剩多少",
   "An estimate from your sleep, Charge, pulse and stress. It does not measure how you feel.": "根据你的睡眠、Charge、心率和压力得出的估算。它并不衡量你的感受。",
   "%lld of 100": "%lld / 100",
   "%lld after waking": "醒来后 %lld",
@@ -10540,5 +10538,7 @@
   "**Themes.** Forge, Lumen, Anvil and Colorful, each adjustable and resettable, plus your own themes, fonts and eight app icons.": "**主题。** Forge、Lumen、Anvil 和多彩，每个都能调整和还原，还有你自己的主题、字体和八个应用图标。",
   "**Log in one line.** Type what you ate, drank, weighed or did, or say your set in the gym. Nothing is saved without your yes.": "**一行就能记录。** 写下你吃了什么、喝了什么、体重多少或做了什么，或者在健身房说出你的一组。没有你的确认，什么都不会保存。",
   "**Routes and running.** All your ways on one map, best times inside a run, laps on a track, run and walk plans, a way to follow a route.": "**路线与跑步。** 你走过的路都在一张地图上，还有跑步中的最佳用时、田径场圈数、跑走计划和可以跟随的路线。",
-  "**Medication, sober counter and lab reports.** Each has its own page, stays on this phone and can be locked.": "**用药、戒断计数和化验报告。** 各有自己的页面，只留在这部手机上，还可以上锁。"
+  "**Medication, sober counter and lab reports.** Each has its own page, stays on this phone and can be locked.": "**用药、戒断计数和化验报告。** 各有自己的页面，只留在这部手机上，还可以上锁。",
+  "Your energy for today": "你今天的能量",
+  "Your energy for today as a battery from 0 to 100, worked out from your sleep, recovery, pulse and stress. It is an estimate and counts in no score. It stands under the rings on Today.": "以 0 到 100 的电池显示你今天的能量，根据睡眠、恢复、脉搏和压力计算。这是估算值，不计入任何评分。它位于“今天”的圆环下方。"
 }

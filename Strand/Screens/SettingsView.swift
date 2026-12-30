@@ -158,7 +158,7 @@ struct SettingsPageContent: View, Equatable {
     /// [PuffinExperiment.watchEffortFillKey]: fill the gaps between a watch's readings for Effort.
     @AppStorage(PuffinExperiment.watchEffortFillKey) private var watchEffortFillEnabled = false
     /// What is left for today (`EnergyBattery`), its page and tile; off until somebody wants to try it.
-    @AppStorage(ExtraFeatures.forgecoreKey) private var forgecoreEnabled = false
+    @AppStorage(ExtraFeatures.forgecoreKey) private var forgecoreEnabled = true
     @AppStorage(RhythmAgeFeature.defaultsKey) private var rhythmAgeEnabled = false
 
     // #477 Power saving moved OUT of this screen into `PowerSavingView` — a first-class More row on
@@ -940,7 +940,7 @@ struct SettingsPageContent: View, Equatable {
                 if PageReady.forgecore {
                     // Its name is the same in every language. Teal is free on this page.
                     labToggle(SettingsIcon("circle.dotted.circle", hue: .teal), "Forgecore", isOn: $forgecoreEnabled,
-                              blurb: "What you have left for today, from 0 to 100, worked out from your sleep, Charge, pulse and stress. An estimate that is still being checked. It counts in no score. Its page is under All in Today.")
+                              blurb: "Your energy for today as a battery from 0 to 100, worked out from your sleep, recovery, pulse and stress. It is an estimate and counts in no score. It stands under the rings on Today.")
                 }
                 // A device row, but Experimental devices holds blue; cyan is free.
                 labToggle(SettingsIcon("applewatch", hue: .cyan), "Score the watch alongside", isOn: $watchParallelEnabled,

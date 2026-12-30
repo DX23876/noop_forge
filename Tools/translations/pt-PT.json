@@ -9088,7 +9088,6 @@
   "Weather of past workouts": "Meteorologia de treinos passados",
   "You can change this under Your data, Weather.": "Podes alterar isto em Os teus dados, Meteorologia.",
   "Around these places a shared way is left out.": "À volta destes locais, o percurso é omitido quando o partilhas.",
-  "What you have left for today, from 0 to 100, worked out from your sleep, Charge, pulse and stress. An estimate that is still being checked. It counts in no score. Its page is under All in Today.": "O que te resta para hoje, de 0 a 100, calculado a partir do teu sono, Charge, pulso e stress. É uma estimativa que ainda está a ser verificada. Não conta em nenhuma pontuação. A página fica em Tudo, dentro de Hoje.",
   "This could not be read.": "Não foi possível ler isto.",
   "What follows from this": "O que daqui resulta",
   "From %@ to %@": "De %@ para %@",
@@ -9404,7 +9403,6 @@
   "Your hard efforts are too alike in length. One short and one long all-out effort would help.": "Os teus esforços duros têm uma duração demasiado parecida. Um esforço máximo curto e outro longo ajudariam.",
   "Your hard efforts do not fit together yet. More all-out efforts would help.": "Os teus esforços duros ainda não se encaixam uns nos outros. Mais esforços máximos ajudariam.",
   "Forgecore": "Forgecore",
-  "What you have left for today": "O que te resta para hoje",
   "An estimate from your sleep, Charge, pulse and stress. It does not measure how you feel.": "Uma estimativa a partir do teu sono, Charge, pulsação e stress. Não mede como te sentes.",
   "%lld of 100": "%lld de 100",
   "%lld after waking": "%lld depois de acordar",
@@ -10445,5 +10443,7 @@
   "**Themes.** Forge, Lumen, Anvil and Colorful, each adjustable and resettable, plus your own themes, fonts and eight app icons.": "**Temas.** Forge, Lumen, Anvil e Colorido, cada um ajustável e reponível, e ainda os teus temas, tipos de letra e oito ícones da app.",
   "**Log in one line.** Type what you ate, drank, weighed or did, or say your set in the gym. Nothing is saved without your yes.": "**Regista numa linha.** Escreve o que comeste, bebeste, pesaste ou fizeste, ou diz a tua série no ginásio. Nada é guardado sem o teu sim.",
   "**Routes and running.** All your ways on one map, best times inside a run, laps on a track, run and walk plans, a way to follow a route.": "**Percursos e corrida.** Todos os teus caminhos num mapa, melhores tempos dentro de uma corrida, voltas na pista, planos de corrida e caminhada e um percurso para seguir.",
-  "**Medication, sober counter and lab reports.** Each has its own page, stays on this phone and can be locked.": "**Medicação, contador de sobriedade e relatórios de laboratório.** Cada um tem a sua página, fica neste telefone e pode ser bloqueado."
+  "**Medication, sober counter and lab reports.** Each has its own page, stays on this phone and can be locked.": "**Medicação, contador de sobriedade e relatórios de laboratório.** Cada um tem a sua página, fica neste telefone e pode ser bloqueado.",
+  "Your energy for today": "A tua energia para hoje",
+  "Your energy for today as a battery from 0 to 100, worked out from your sleep, recovery, pulse and stress. It is an estimate and counts in no score. It stands under the rings on Today.": "A tua energia para hoje como uma bateria de 0 a 100, calculada a partir do teu sono, recuperação, pulso e stress. É uma estimativa e não conta em nenhuma pontuação. Fica por baixo dos anéis em Hoje."
 }

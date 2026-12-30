@@ -338,6 +338,26 @@ final class EnergyBatteryTests: XCTestCase {
         XCTAssertEqual(trained.now - missing.now, trained.points(.load), accuracy: 0.05); steady(trained, "late")
     }
 
+    // MARK: The picture
+
+    func testTheBatteryShowsTheDayWithoutAGap() throws {
+        let days = [day(0), day(4), day(12, parts: [(4, 5, 150)], stress: [(6, 9, 2.6)]), day(10, sleeps: sleeps(naps: [(6, 90)])), day(20), day(8, charge: 5, sleeps: sleeps(4))]
+        for d in days {
+            let r = try ok(d), p = r.picture
+            XCTAssertEqual(p.filled, r.now / 100, accuracy: 1e-9)
+            XCTAssertEqual(p.morning, r.start / 100, accuracy: 1e-9)
+            XCTAssertTrue(p.used.allSatisfy { $0.share > 0 })
+            // The slices fill exactly the room up to this morning's level, whatever a nap gave back.
+            if !p.used.isEmpty { XCTAssertEqual(p.used.reduce(p.filled) { $0 + $1.share }, p.morning, accuracy: 1e-9) }
+            if let b = p.bedtime { XCTAssertLessThanOrEqual(b, p.filled) }
+            XCTAssertEqual(p.bedtime == nil, r.atBedtime == nil)
+        }
+        // Training takes its own slice, and a larger one the more it took.
+        let trained = try ok(day(12, parts: [(4, 5, 150)])).picture, longer = try ok(day(12, parts: [(4, 7, 150)])).picture
+        func load(_ p: B.Picture) -> Double { p.used.first { $0.cause == .load }?.share ?? 0 }
+        XCTAssertGreaterThan(load(trained), 0); XCTAssertGreaterThan(load(longer), load(trained))
+    }
+
     // MARK: Process C
 
     func testTheDayWithAndWithoutADailyRhythm() throws {

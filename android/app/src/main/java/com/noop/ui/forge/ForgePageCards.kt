@@ -65,7 +65,8 @@ internal enum class PageCard(val raw: String, val title: String, val sub: String
 /** Whether the matter behind the card is on for this wearer. */
 @Composable
 internal fun PageCard.isOn(): Boolean = when (this) {
-    PageCard.Forgecore -> pageReady("forgecore") && ForgeExtras.isOn(LocalContext.current, ForgeExtras.FORGECORE)
+    // It has its own place under the rings now; a card somebody placed among the tiles would say it twice.
+    PageCard.Forgecore -> false
     PageCard.Sober -> pageReady("sober") && ForgeExtras.isOn(LocalContext.current, ForgeExtras.SOBER)
     else -> true
 }

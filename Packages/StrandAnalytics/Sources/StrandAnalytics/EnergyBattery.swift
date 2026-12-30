@@ -199,6 +199,32 @@ public enum EnergyBattery {
         public var change: Double { now - start }
 
         public func points(_ c: Cause) -> Double { portions.first { $0.cause == c }?.points ?? 0 }
+
+        /// The reading as a battery, for both phones to draw alike.
+        public var picture: Picture {
+            func share(_ v: Double) -> Double { min(1, max(0, v / 100)) }
+            let filled = share(now), morning = share(start)
+            // What was taken fills the room between this morning and now. Quiet time and naps gave some back, so the
+            // slices keep their proportions and together are exactly that room.
+            let taken = portions.filter { $0.points < 0 }, all = taken.reduce(0) { $0 - $1.points }
+            let room = max(0, morning - filled)
+            return Picture(filled: filled, morning: morning, bedtime: atBedtime.map { min(filled, share($0)) },
+                           used: room > 0 && all > 0 ? taken.map { Slice(cause: $0.cause, share: room * -$0.points / all) } : [])
+        }
+    }
+
+    /// Shares of the whole battery, 0 to 1.
+    public struct Picture: Codable, Equatable, Sendable {
+        public var filled: Double
+        public var morning: Double
+        /// Where a calm rest of the day would end; nil when bedtime is over.
+        public var bedtime: Double?
+        /// From the filled part up to this morning's level, in the order of `Cause`.
+        public var used: [Slice]
+    }
+    public struct Slice: Codable, Equatable, Sendable {
+        public var cause: Cause
+        public var share: Double
     }
 
     // MARK: Sleep pressure

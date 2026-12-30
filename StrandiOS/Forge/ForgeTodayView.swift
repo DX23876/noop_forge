@@ -292,6 +292,7 @@ struct ForgeTodayView: View {
                             }
                             // A theme that stands on a place leaves it room between the scores and what the day asks.
                             ForgePlaceRoom(state: place, tab: .today, height: 130)
+                            if !repo.days.isEmpty { ForgecoreOnToday() }
                             // Everything that speaks to the wearer, one card at a time (owner 2026-12-26): warnings, the
                             // advice of the day, questions, letters, tips. Nothing of it stands anywhere else on Today.
                             // The wearer's status stands under the title (`ForgeStatusChip`); a detected activity

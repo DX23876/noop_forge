@@ -7,10 +7,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,12 +27,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -38,12 +49,12 @@ import com.noop.core.CoreStudio.int
 import com.noop.core.CoreStudio.str
 import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
-import kotlinx.coroutines.delay
-import org.json.JSONObject
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+import org.json.JSONObject
 
 /**
  * The one reading of Forgecore, for its page and its card on Today: both show this, so they can never say two things (iOS
@@ -90,7 +101,7 @@ private fun ReadsForgecore(turn: Int = 0) {
 }
 
 /**
- * Forgecore: what is left for today, out of 100, and what has used it (iOS `ForgeDayBatteryPage`). An experiment, so it stands
+ * Forgecore: the wearer's energy for today as a battery, out of 100, and what has used it (iOS `ForgeDayBatteryPage`). It stands
  * on its own: it feeds no score and no message. Never a percentage and never a ring, which belong to the three scores. Training
  * is a good use of it, so nothing here warns or turns red.
  *
@@ -124,7 +135,7 @@ internal fun ForgeDayBatteryPage(viewModel: AppViewModel, onBack: () -> Unit, on
 }
 
 /** The core's own sentences (`EnergyBatteryText.what`, `.estimate`), which stand there before anything is read. */
-private const val WHAT = "What you have left for today"
+private const val WHAT = "Your energy for today"
 private const val ESTIMATE = "An estimate from your sleep, Charge, pulse and stress. It does not measure how you feel."
 
 @Composable
@@ -135,9 +146,13 @@ private fun ForgecoreCard(content: @Composable ColumnScope.() -> Unit) = ForgeCa
 /** The value, where the day began, and the way between. */
 @Composable
 private fun ForgecoreNow(a: JSONObject, reading: JSONObject) = ForgecoreCard {
-    Column(Modifier.semantics(mergeDescendants = true) {}) {
-        ForgeFigureText(a.str("valueText").orEmpty(), forgeFigureStyle(38f), Forge.colors.text)
-        Text(a.str("morningText").orEmpty(), style = Forge.type.body, color = Forge.colors.textSecondary)
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(24.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        ForgecoreBattery(a, upright = true, modifier = Modifier.width(104.dp).height(208.dp))
+        Column(Modifier.weight(1f)) {
+            ForgeFigureText(a.str("valueText").orEmpty(), forgeFigureStyle(38f), Forge.colors.text)
+            Text(a.str("morningText").orEmpty(), style = Forge.type.body, color = Forge.colors.textSecondary)
+        }
     }
     ForgecoreCurve(reading)
     a.str("bedtimeText")?.let { Text(it, style = Forge.type.body, color = Forge.colors.textSecondary) }
@@ -155,6 +170,9 @@ private fun ForgecoreUses(a: JSONObject) {
         shown.forEach { portion ->
             Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3),
                 verticalAlignment = Alignment.CenterVertically) {
+                // The colour its slice has in the battery; what gave something back has none there.
+                val dot = if (portion.optDouble("points") < 0) forgecoreColor(portion.str("cause")) else Forge.colors.accent
+                Canvas(Modifier.size(10.dp)) { drawCircle(dot) }
                 Text(portion.str("text").orEmpty(), Modifier.weight(1f), style = Forge.type.body, color = Forge.colors.text)
                 Text(String.format(Locale.getDefault(), "%+d", portion.int("shown") ?: 0), style = Forge.type.bodyNumber, color = Forge.colors.text)
             }
@@ -168,10 +186,10 @@ private fun JSONObject.points(key: String): List<Pair<Long, Double>> =
 
 /**
  * The day from waking to now as a line, and from now on as a broken one: that part has not happened. The scale is always 0 to
- * 100, so a calm day looks calm. [small] on Today: lower, without its scale and not read by touch, as the whole card opens the page.
+ * 100, so a calm day looks calm.
  */
 @Composable
-private fun ForgecoreCurve(reading: JSONObject, small: Boolean = false) {
+private fun ForgecoreCurve(reading: JSONObject) {
     val colors = Forge.colors
     val curve = remember(reading) { reading.points("curve") }
     val ahead = remember(reading) { reading.points("forecast") }
@@ -184,17 +202,13 @@ private fun ForgecoreCurve(reading: JSONObject, small: Boolean = false) {
         points.forEachIndexed { i, p -> at(p).let { if (i == 0) moveTo(it.x, it.y) else lineTo(it.x, it.y) } }
     }
     val draw: DrawScope.() -> Unit = {
-        if (!small) listOf(0.0, 50.0, 100.0).forEach { v ->
+        listOf(0.0, 50.0, 100.0).forEach { v ->
             val y = at(from to v).y
             drawLine(colors.divider, Offset(0f, y), Offset(size.width, y), strokeWidth = ForgeChart.grid.toPx())
         }
         drawPath(path(ahead), colors.textTertiary, style = with(ForgeChart) { estimated() })
         drawPath(path(curve), colors.accent, style = Stroke(ForgeChart.line.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         drawCircle(colors.accent, ForgeChart.end.toPx() / 2, at(curve.last()))
-    }
-    if (small) {
-        Canvas(Modifier.fillMaxWidth().height(56.dp).clearAndSetSemantics {}) { draw() }
-        return
     }
     val clock = rememberClockFormatter()
     fun time(ts: Long) = Instant.ofEpochSecond(ts).atZone(ZoneId.systemDefault()).format(clock)
@@ -221,22 +235,78 @@ private fun ForgecoreCurve(reading: JSONObject, small: Boolean = false) {
     }
 }
 
-/** Forgecore's card on Today, on the page's own reading. Drawn only while the experiment is on. */
+@Composable
+private fun forgecoreColor(cause: String?): Color = when (cause) {
+    "load" -> Forge.colors.trainingAccent
+    "stress" -> Forge.colors.trendRose
+    else -> Forge.colors.textTertiary
+}
+
+/**
+ * The battery itself: filled to now, above it what the day took since this morning, and a mark where a calm rest of the day
+ * would end (iOS `ForgecoreBattery`). Lying on Today, standing on its page. Its shares come from the core (`picture`).
+ */
+@Composable
+private fun ForgecoreBattery(a: JSONObject, modifier: Modifier, upright: Boolean = false) {
+    val picture = a.optJSONObject("picture") ?: return
+    val colors = Forge.colors
+    val filled = picture.getDouble("filled").toFloat()
+    val evening = if (picture.isNull("bedtime")) null else picture.getDouble("bedtime").toFloat()
+    val taken = (picture.getDouble("morning").toFloat() - filled).coerceAtLeast(0f)
+    val slices = if (upright) picture.optJSONArray("used").jsonItems().map { forgecoreColor(it.str("cause")) to it.getDouble("share").toFloat() }
+                 else listOf(colors.accent.copy(alpha = 0.25f) to taken)
+    Canvas(modifier.clearAndSetSemantics {}) {
+        val long = if (upright) size.height else size.width
+        val short = if (upright) size.width else size.height
+        val gap = 2.dp.toPx(); val cap = short * 0.1f; val wall = short * 0.07f; val radius = short * 0.26f
+        val inner = long - cap - gap - 2 * wall
+        /** A box from [from] to [to] along the battery, counted from its empty end, and from [inset] across it. */
+        fun box(from: Float, to: Float, inset: Float) =
+            if (upright) Rect(inset, long - to, short - inset, long - from) else Rect(from, inset, to, short - inset)
+        fun round(r: Rect, corner: Float, color: Color) = drawRoundRect(color, r.topLeft, r.size, CornerRadius(corner))
+        round(box(0f, long - cap - gap, 0f), radius, colors.inset)
+        round(box(long - cap, long, short * 0.32f), cap / 2, colors.inset)
+        val cells = Path().apply { addRoundRect(RoundRect(box(wall, wall + inner, wall), CornerRadius(radius - wall))) }
+        clipPath(cells) {
+            var at = wall
+            (listOf(colors.accent to filled) + slices).forEach { (color, share) ->
+                val end = at + inner * share
+                if (end - gap > at) box(at, end - gap, wall).let { drawRect(color, it.topLeft, it.size) }
+                at = end
+            }
+        }
+        if (evening != null && filled - evening > 0.02f) {
+            val at = wall + inner * evening
+            round(box(at, at + 3.dp.toPx(), wall + 10.dp.toPx()), 1.5.dp.toPx(), colors.onAccent.copy(alpha = 0.75f))
+        }
+    }
+}
+
+/** Forgecore under the rings on Today, on the page's own reading, while it is switched on. Without any night it says nothing. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ForgecoreOnToday(onOpen: () -> Unit) {
+    if (!pageReady("forgecore") || !ForgeExtras.isOn(LocalContext.current, ForgeExtras.FORGECORE)) return
     ReadsForgecore()
     val a = ForgecoreReading.answer
+    if (a?.str("missing") == "night") return
     val reading = a?.optJSONObject("reading")
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            ForgeTileHeader(MoreDest.Forgecore.pageTitle(), PageCard.Forgecore.icon, Forge.colors.accent)
+            ForgeTileHeader(MoreDest.Forgecore.pageTitle(), Icons.Rounded.Bolt, Forge.colors.accent)
             when {
                 a == null && ForgecoreReading.failed -> ForgeQuietText(StudioText.t("This could not be read."))
-                a == null -> ForgeLinesLoading(lines = 2)
+                a == null -> ForgeLinesLoading(lines = 3)
                 reading == null -> ForgeQuietText(a.str("text").orEmpty())
                 else -> {
-                    ForgeFigureText(a.str("valueText").orEmpty(), forgeFigureStyle(26f), Forge.colors.text)
-                    ForgecoreCurve(reading, small = true)
+                    // The name alone does not say what it is.
+                    Text(StudioText.t(WHAT), style = Forge.type.body, color = Forge.colors.textSecondary)
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        ForgeFigureText(a.str("valueText").orEmpty(), forgeFigureStyle(32f), Forge.colors.text)
+                        Text(a.str("morningText").orEmpty(), Modifier.align(Alignment.Bottom), style = Forge.type.body, color = Forge.colors.textSecondary)
+                    }
+                    ForgecoreBattery(a, Modifier.fillMaxWidth().height(56.dp))
+                    a.str("bedtimeText")?.let { Text(it, style = Forge.type.body, color = Forge.colors.textSecondary) }
                 }
             }
         }

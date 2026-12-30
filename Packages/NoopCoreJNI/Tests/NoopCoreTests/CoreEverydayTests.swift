@@ -35,6 +35,10 @@ final class CoreEverydayTests: XCTestCase {
         // Without the calm pulse of earlier weeks there is no stress in it, and it says so.
         let young = try await read(wake + 14 * 3_600)
         XCTAssertNotNil(young["stressText"])
+        // Android draws the battery from these shares.
+        let picture = try XCTUnwrap(young["picture"] as? [String: Any])
+        XCTAssertGreaterThan(try XCTUnwrap(picture["morning"] as? Double), try XCTUnwrap(picture["filled"] as? Double))
+        XCTAssertEqual((picture["used"] as? [[String: Any]])?.first?["cause"] as? String, "awake")
         XCTAssertEqual((young["portions"] as? [[String: Any]])?.first { $0["cause"] as? String == "stress" }?["points"] as? Double ?? 0, 0)
         for back in 1...20 {
             let day = wake - back * 86_400

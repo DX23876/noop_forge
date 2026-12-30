@@ -452,7 +452,7 @@ struct ForgeTodayWidgetArea: View {
     @AppStorage(ForgeTodayWidgetStore.showsTimelineKey) private var showsTimeline = true
     private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
-    @AppStorage(ExtraFeatures.forgecoreKey) private var forgecoreOn = false
+    @AppStorage(ExtraFeatures.forgecoreKey) private var forgecoreOn = true
     @AppStorage(ExtraFeatures.soberKey) private var soberOn = false
     @EnvironmentObject private var profile: ProfileStore
     @WatchedRepository(.refresh) private var repo: Repository
@@ -2439,7 +2439,7 @@ struct ForgeWidgetGallery: View {
     @EnvironmentObject private var profile: ProfileStore
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleEnabled = false
     @AppStorage(CoachFeaturePrefs.enabledKey) private var coachFeatureEnabled = false
-    @AppStorage(ExtraFeatures.forgecoreKey) private var forgecoreOn = false
+    @AppStorage(ExtraFeatures.forgecoreKey) private var forgecoreOn = true
     @AppStorage(ExtraFeatures.soberKey) private var soberOn = false
     private var healthspanEnabled: Bool { HealthspanFeature.isEnabled }
     @WatchedRepository() private var repo: Repository

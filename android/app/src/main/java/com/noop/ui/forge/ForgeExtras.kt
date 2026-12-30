@@ -29,7 +29,7 @@ internal object ForgeExtras {
     const val SOBER = "extras.sober"
     const val MEDICATION = "extras.medication"
     const val FIGURE = "extras.figure"
-    /** Forgecore stands under Experiments, not under Extras. */
+    /** Forgecore stands under Experiments, not under Extras, and is on until the wearer turns it off. */
     const val FORGECORE = "experiments.forgecore"
 
     private var changes by mutableIntStateOf(0)
@@ -37,7 +37,7 @@ internal object ForgeExtras {
     /** Read in a composition, it is drawn again when a switch is flipped. */
     fun isOn(context: Context, key: String): Boolean {
         changes
-        return NoopPrefs.of(context).getBoolean(key, false)
+        return NoopPrefs.of(context).getBoolean(key, key == FORGECORE)
     }
 
     fun set(context: Context, key: String, on: Boolean) {

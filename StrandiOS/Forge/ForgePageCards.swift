@@ -56,7 +56,8 @@ enum ForgePageCard: String, CaseIterable, Identifiable {
     /// Whether the matter behind the card is on for this wearer.
     func isOn(forgecore: Bool, sober: Bool) -> Bool {
         switch self {
-        case .forgecore: return PageReady.forgecore && forgecore
+        // It has its own place under the rings now; a card somebody placed among the tiles would say it twice.
+        case .forgecore: return false
         case .sober: return PageReady.sober && sober
         default: return true
         }

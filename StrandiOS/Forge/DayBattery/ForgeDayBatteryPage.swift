@@ -5,7 +5,7 @@ import StrandAnalytics
 import StrandCore
 import StrandDesign
 
-/// Forgecore: what is left for today, out of 100, and what has used it. An experiment, so it stands on its own: it feeds
+/// Forgecore: the wearer's energy for today as a battery, out of 100, and what has used it. It stands on its own: it feeds
 /// no score and no message. Never a percentage and never a ring, which belong to the three scores. Training is a good use
 /// of it, so nothing here warns or turns red.
 ///
@@ -46,11 +46,14 @@ struct ForgeDayBatteryPage: View {
     /// The value, where the day began, and the way between.
     private func now(_ r: EnergyBattery.Reading) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text.forgeFigure(EnergyBatteryText.value(r.now).words, 38).foregroundStyle(ForgeColor.text)
-                Text(verbatim: EnergyBatteryText.morning(r.start).words).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+            HStack(alignment: .center, spacing: 24) {
+                ForgecoreBattery(picture: r.picture, upright: true).frame(width: 104, height: 208)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text.forgeFigure(EnergyBatteryText.value(r.now).words, 38).foregroundStyle(ForgeColor.text)
+                    Text(verbatim: EnergyBatteryText.morning(r.start).words).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
-            .fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
             ForgecoreCurve(reading: r)
             if let evening = r.atBedtime {
@@ -74,6 +77,9 @@ struct ForgeDayBatteryPage: View {
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(shown, id: \.cause) { portion in
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        // The colour its slice has in the battery; what gave something back has none there.
+                        Circle().fill(portion.points < 0 ? ForgecoreBattery.color(portion.cause) : ForgeColor.accent)
+                            .frame(width: 10, height: 10).accessibilityHidden(true)
                         Text(verbatim: EnergyBatteryText.cause(portion.cause).words).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 8)
@@ -112,8 +118,6 @@ struct ForgeDayBatteryPage: View {
 /// 0 to 100, so a calm day looks calm.
 struct ForgecoreCurve: View {
     let reading: EnergyBattery.Reading
-    /// On Today: lower, without its scale and not read by touch, as the whole card opens the page.
-    var small = false
 
     private func date(_ ts: Int) -> Date { Date(timeIntervalSince1970: TimeInterval(ts)) }
     private var end: Int { reading.forecast.last?.ts ?? reading.curve.last?.ts ?? reading.wakeTs }
@@ -122,13 +126,9 @@ struct ForgecoreCurve: View {
     private var domain: ClosedRange<Date> { date(reading.wakeTs)...date(max(end, reading.wakeTs + 3_600)) }
 
     var body: some View {
-        if small {
-            chart.frame(height: 56).accessibilityHidden(true)
-        } else {
-            chart.frame(height: 170)
-                .readableChart("Forgecore", .dated(reading.curve.map { (date: date($0.ts), value: $0.value) }, as: .time),
-                               as: .number(), style: ReadableChartStyle(color: ForgeColor.accent, showsRest: false))
-        }
+        chart.frame(height: 170)
+            .readableChart("Forgecore", .dated(reading.curve.map { (date: date($0.ts), value: $0.value) }, as: .time),
+                           as: .number(), style: ReadableChartStyle(color: ForgeColor.accent, showsRest: false))
     }
 
     private var chart: some View {
@@ -152,45 +152,144 @@ struct ForgecoreCurve: View {
         .chartXScale(domain: domain)
         .chartYScale(domain: 0...100)
         .chartXAxis {
-            if !small {
-                AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                    AxisValueLabel(format: .dateTime.hour().minute().locale(AppLanguage.activeLocale)).foregroundStyle(ForgeColor.secondary)
-                }
+            AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                AxisValueLabel(format: .dateTime.hour().minute().locale(AppLanguage.activeLocale)).foregroundStyle(ForgeColor.secondary)
             }
         }
         .chartYAxis {
-            if !small {
-                AxisMarks(position: .trailing, values: [0, 50, 100]) { _ in
-                    AxisGridLine(stroke: ChartLook.grid).foregroundStyle(ForgeColor.separator)
-                    AxisValueLabel().foregroundStyle(ForgeColor.secondary)
-                }
+            AxisMarks(position: .trailing, values: [0, 50, 100]) { _ in
+                AxisGridLine(stroke: ChartLook.grid).foregroundStyle(ForgeColor.separator)
+                AxisValueLabel().foregroundStyle(ForgeColor.secondary)
             }
         }
     }
 }
 
-/// Forgecore's card on Today, on the page's own reading. Drawn only while the experiment is on.
+/// The battery itself: filled to now, above it what the day took since this morning, and a mark where a calm rest of the
+/// day would end. Lying on Today, standing on its page. Its shares come from the core (`EnergyBattery.Picture`).
+struct ForgecoreBattery: View {
+    let picture: EnergyBattery.Picture
+    var upright = false
+    private static let gap: CGFloat = 2
+
+    static func color(_ cause: EnergyBattery.Cause) -> Color {
+        switch cause {
+        case .load: return ForgeColor.trainingAccent
+        case .stress: return ForgeColor.nutrientRose
+        case .awake, .quiet, .nap: return ForgeColor.tertiary
+        }
+    }
+
+    var body: some View {
+        GeometryReader { g in
+            let long = upright ? g.size.height : g.size.width, short = upright ? g.size.width : g.size.height
+            let cap = short * 0.1, wall = short * 0.07, radius = short * 0.26
+            let inner = long - cap - Self.gap - 2 * wall
+            ZStack(alignment: upright ? .bottom : .leading) {
+                RoundedRectangle(cornerRadius: radius, style: .continuous).fill(ForgeColor.fill)
+                    .frame(width: upright ? short : long - cap - Self.gap, height: upright ? long - cap - Self.gap : short)
+                Capsule().fill(ForgeColor.fill)
+                    .frame(width: upright ? short * 0.36 : cap, height: upright ? cap : short * 0.36)
+                    .frame(width: g.size.width, height: g.size.height, alignment: upright ? .top : .trailing)
+                cells(inner)
+                    .clipShape(RoundedRectangle(cornerRadius: radius - wall, style: .continuous))
+                    .overlay(alignment: upright ? .bottom : .leading) { evening(inner) }
+                    .padding(wall)
+                    .frame(width: upright ? short : nil, height: upright ? nil : short)
+            }
+            .frame(width: g.size.width, height: g.size.height, alignment: upright ? .bottom : .leading)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+
+    /// Now first, then each cause outwards to this morning's level.
+    @ViewBuilder private func cells(_ inner: CGFloat) -> some View {
+        let now = cell(ForgeColor.accent, picture.filled, inner)
+        if upright {
+            VStack(spacing: Self.gap) {
+                ForEach(Array(picture.used.reversed()), id: \.cause) { cell(Self.color($0.cause), $0.share, inner) }
+                now
+            }
+            .frame(height: inner, alignment: .bottom)
+        } else {
+            HStack(spacing: Self.gap) {
+                now
+                cell(ForgeColor.accent.opacity(0.25), max(0, picture.morning - picture.filled), inner)
+            }
+            .frame(width: inner, alignment: .leading)
+        }
+    }
+
+    private func cell(_ color: Color, _ share: Double, _ inner: CGFloat) -> some View {
+        let size = max(0, inner * share - Self.gap)
+        return color.frame(width: upright ? nil : size, height: upright ? size : nil)
+    }
+
+    @ViewBuilder private func evening(_ inner: CGFloat) -> some View {
+        if let bedtime = picture.bedtime, picture.filled - bedtime > 0.02 {
+            Capsule().fill(ForgeColor.onAccent.opacity(0.75))
+                .frame(width: upright ? nil : 3, height: upright ? 3 : nil)
+                .padding(upright ? .horizontal : .vertical, 10)
+                .offset(x: upright ? 0 : inner * bedtime, y: upright ? -inner * bedtime : 0)
+        }
+    }
+}
+
+/// Forgecore under the rings on Today, on the page's own reading, while it is switched on. Without any night it says nothing.
 struct ForgecoreOnToday: View {
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var profile: ProfileStore
     @ObservedObject private var model = ForgecoreModel.shared
+    @AppStorage(ExtraFeatures.forgecoreKey) private var isOn = true
+
+    private var speaks: Bool {
+        if case .missing(.night) = model.phase { return false }
+        return PageReady.forgecore && isOn
+    }
 
     var body: some View {
-        ForgeWidgetCard(title: ForgePageCard.forgecore.title, symbol: "circle.dotted.circle", open: .page(.forgecore)) {
+        // The reading goes on while the card is silent, so it comes back with the first night.
+        VStack(spacing: 0) { if speaks { card } }
+            .modifier(ForgecoreReads(on: PageReady.forgecore && isOn))
+    }
+
+    private var card: some View {
+        ForgeWidgetCard(title: ForgePageCard.forgecore.title, symbol: "bolt.fill", open: .page(.forgecore)) {
             switch model.phase {
-            case .loading: ForgeLinesLoading(lines: 2)
+            case .loading: ForgeLinesLoading(lines: 3)
             case .failed: said(String(localized: "This could not be read."))
             case .missing(let why): said(EnergyBatteryText.reason(why).words)
             case .ready(let r):
-                Text.forgeFigure(EnergyBatteryText.value(r.now).words, 26).foregroundStyle(ForgeColor.text)
-                ForgecoreCurve(reading: r, small: true)
+                // The name alone does not say what it is.
+                said(EnergyBatteryText.what.words)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline) { value(r); Spacer(minLength: 12); morning(r) }
+                    VStack(alignment: .leading, spacing: 2) { value(r); morning(r) }
+                }
+                ForgecoreBattery(picture: r.picture).frame(height: 56)
+                if let evening = r.atBedtime { said(EnergyBatteryText.atBedtime(evening).words) }
             }
         }
-        .readsForgecore()
+    }
+
+    private func value(_ r: EnergyBattery.Reading) -> some View {
+        Text.forgeFigure(EnergyBatteryText.value(r.now).words, 32).foregroundStyle(ForgeColor.text)
+    }
+
+    private func morning(_ r: EnergyBattery.Reading) -> some View {
+        Text(verbatim: EnergyBatteryText.morning(r.start).words).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
     }
 
     private func said(_ text: String) -> some View {
         Text(verbatim: text).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private struct ForgecoreReads: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        if on { content.readsForgecore() } else { content }
     }
 }
 #endif

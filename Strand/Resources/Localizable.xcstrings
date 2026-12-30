@@ -1045033,70 +1045033,6 @@
         }
       }
     },
-    "What you have left for today, from 0 to 100, worked out from your sleep, Charge, pulse and stress. An estimate that is still being checked. It counts in no score. Its page is under All in Today." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was du heute noch übrig hast, von 0 bis 100, berechnet aus Schlaf, Recovery, Puls und Stress. Eine Schätzung, die noch geprüft wird. Sie zählt in keinem Wert mit. Die Seite steht unter „Mehr zum heutigen Tag“."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que te queda para hoy, de 0 a 100, calculado a partir de tu sueño, Recovery, pulso y estrés. Es una estimación que aún se está comprobando. No cuenta en ninguna puntuación. Su página está en Todo, dentro de Hoy."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce qu'il te reste pour aujourd'hui, de 0 à 100, calculé à partir de ton sommeil, de ton Recovery, de ton pouls et de ton stress. C'est une estimation encore en cours de vérification. Elle ne compte dans aucun score. Sa page se trouve sous Tout, dans Aujourd'hui."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quello che ti resta per oggi, da 0 a 100, calcolato da sonno, Recovery, battito e stress. È una stima ancora in fase di verifica. Non conta in nessun punteggio. La sua pagina si trova sotto Tutto, in Oggi."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To, co ci zostało na dziś, w skali od 0 do 100, obliczone ze snu, Recovery, tętna i stresu. To szacunek, który jest jeszcze sprawdzany. Nie wlicza się do żadnego wyniku. Jego strona jest w sekcji Wszystko w Dziś."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que te resta para hoje, de 0 a 100, calculado a partir do teu sono, Recovery, pulso e stress. É uma estimativa que ainda está a ser verificada. Não conta em nenhuma pontuação. A página fica em Tudo, dentro de Hoje."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сколько у тебя осталось на сегодня, от 0 до 100, по данным сна, Recovery, пульса и стресса. Это оценка, которая ещё проверяется. Она не входит ни в один показатель. Её страница находится в разделе «Все» на экране «Сегодня»."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你今天还剩多少，范围 0 到 100，根据睡眠、Recovery、脉搏和压力计算。这是仍在验证中的估算值，不计入任何评分。它的页面在“今天”里的“全部”下。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你今天還剩多少，範圍 0 到 100，根據睡眠、Recovery、脈搏和壓力計算。這是仍在驗證中的估算值，不計入任何評分。它的頁面在「今天」裡的「全部」下。"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What you have left for today, from 0 to 100, worked out from your sleep, Recovery, pulse and stress. An estimate that is still being checked. It counts in no score. Its page is under All in Today."
-          }
-        }
-      }
-    },
     "This could not be read." : {
       "localizations" : {
         "de" : {
@@ -1064265,64 +1064201,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Forgecore"
-          }
-        }
-      }
-    },
-    "What you have left for today" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "So viel hast du heute noch"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lo que te queda para hoy"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce qu'il te reste pour aujourd'hui"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quanto ti resta per oggi"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tyle ci jeszcze zostało na dziś"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O que te resta para hoje"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сколько у тебя осталось на сегодня"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你今天还剩多少"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "你今天還剩多少"
           }
         }
       }
@@ -1140049,6 +1139927,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的飲食計劃是素食。這裡同樣適用。"
+          }
+        }
+      }
+    },
+    "Your energy for today" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Energie für heute"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu energía para hoy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton énergie pour aujourd'hui"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua energia per oggi"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja energia na dziś"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua energia para hoje"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоя энергия на сегодня"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你今天的能量"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你今天的能量"
+          }
+        }
+      }
+    },
+    "Your energy for today as a battery from 0 to 100, worked out from your sleep, recovery, pulse and stress. It is an estimate and counts in no score. It stands under the rings on Today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Energie für heute als Batterie von 0 bis 100, berechnet aus Schlaf, Erholung, Puls und Stress. Sie ist eine Schätzung und zählt in keinem Wert mit. Sie steht auf Heute unter den Ringen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu energía para hoy como una batería de 0 a 100, calculada a partir de tu sueño, recuperación, pulso y estrés. Es una estimación y no cuenta en ninguna puntuación. Está debajo de los anillos en Hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton énergie pour aujourd'hui sous forme de batterie de 0 à 100, calculée à partir de ton sommeil, de ta récupération, de ton pouls et de ton stress. C'est une estimation et elle ne compte dans aucun score. Elle se trouve sous les anneaux dans Aujourd'hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua energia per oggi come una batteria da 0 a 100, calcolata da sonno, recupero, battito e stress. È una stima e non conta in nessun punteggio. Si trova sotto gli anelli in Oggi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoja energia na dziś jako bateria od 0 do 100, obliczona ze snu, regeneracji, tętna i stresu. To szacunek i nie wlicza się do żadnego wyniku. Znajdziesz ją pod pierścieniami w Dziś."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A tua energia para hoje como uma bateria de 0 a 100, calculada a partir do teu sono, recuperação, pulso e stress. É uma estimativa e não conta em nenhuma pontuação. Fica por baixo dos anéis em Hoje."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твоя энергия на сегодня в виде батареи от 0 до 100, по данным сна, восстановления, пульса и стресса. Это оценка, она не входит ни в один показатель. Она находится под кольцами на экране «Сегодня»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以 0 到 100 的电池显示你今天的能量，根据睡眠、恢复、脉搏和压力计算。这是估算值，不计入任何评分。它位于“今天”的圆环下方。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以 0 到 100 的電池顯示你今天的能量，根據睡眠、恢復、脈搏和壓力計算。這是估算值，不計入任何評分。它位於「今天」的圓環下方。"
           }
         }
       }

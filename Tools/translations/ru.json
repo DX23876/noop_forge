@@ -9069,7 +9069,6 @@
   "Weather of past workouts": "Погода прошлых тренировок",
   "You can change this under Your data, Weather.": "Это можно изменить в разделе «Твои данные», «Погода».",
   "Around these places a shared way is left out.": "Вокруг этих мест маршрут скрывается, когда ты им делишься.",
-  "What you have left for today, from 0 to 100, worked out from your sleep, Charge, pulse and stress. An estimate that is still being checked. It counts in no score. Its page is under All in Today.": "Сколько у тебя осталось на сегодня, от 0 до 100, по данным сна, Charge, пульса и стресса. Это оценка, которая ещё проверяется. Она не входит ни в один показатель. Её страница находится в разделе «Все» на экране «Сегодня».",
   "This could not be read.": "Это не удалось прочитать.",
   "What follows from this": "Что из этого следует",
   "From %@ to %@": "С %@ до %@",
@@ -9385,7 +9384,6 @@
   "Your hard efforts are too alike in length. One short and one long all-out effort would help.": "Твои тяжёлые усилия слишком похожи по длительности. Помогли бы одно короткое и одно длинное максимальные усилия.",
   "Your hard efforts do not fit together yet. More all-out efforts would help.": "Твои тяжёлые усилия пока не согласуются друг с другом. Помогло бы больше максимальных усилий.",
   "Forgecore": "Forgecore",
-  "What you have left for today": "Сколько у тебя осталось на сегодня",
   "An estimate from your sleep, Charge, pulse and stress. It does not measure how you feel.": "Оценка по твоему сну, Charge, пульсу и стрессу. Она не измеряет, как ты себя чувствуешь.",
   "%lld of 100": "%lld из 100",
   "%lld after waking": "%lld после пробуждения",
@@ -10429,5 +10427,7 @@
   "**Themes.** Forge, Lumen, Anvil and Colorful, each adjustable and resettable, plus your own themes, fonts and eight app icons.": "**Темы.** Forge, Lumen, Anvil и Яркий, каждую можно изменить и сбросить, а ещё свои темы, шрифты и восемь значков приложения.",
   "**Log in one line.** Type what you ate, drank, weighed or did, or say your set in the gym. Nothing is saved without your yes.": "**Запись одной строкой.** Напиши, что было съедено, выпито, сколько на весах или чем ты занимаешься, или назови подход в зале. Без твоего согласия ничего не сохранится.",
   "**Routes and running.** All your ways on one map, best times inside a run, laps on a track, run and walk plans, a way to follow a route.": "**Маршруты и бег.** Все твои пути на одной карте, лучшие отрезки внутри пробежки, круги на стадионе, планы бега с ходьбой и маршрут, по которому можно бежать.",
-  "**Medication, sober counter and lab reports.** Each has its own page, stays on this phone and can be locked.": "**Лекарства, счётчик трезвости и анализы.** У каждого своя страница, всё остаётся на этом телефоне и может быть закрыто на замок."
+  "**Medication, sober counter and lab reports.** Each has its own page, stays on this phone and can be locked.": "**Лекарства, счётчик трезвости и анализы.** У каждого своя страница, всё остаётся на этом телефоне и может быть закрыто на замок.",
+  "Your energy for today": "Твоя энергия на сегодня",
+  "Your energy for today as a battery from 0 to 100, worked out from your sleep, recovery, pulse and stress. It is an estimate and counts in no score. It stands under the rings on Today.": "Твоя энергия на сегодня в виде батареи от 0 до 100, по данным сна, восстановления, пульса и стресса. Это оценка, она не входит ни в один показатель. Она находится под кольцами на экране «Сегодня»."
 }

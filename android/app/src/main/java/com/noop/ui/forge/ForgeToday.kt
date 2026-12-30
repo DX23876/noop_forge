@@ -541,6 +541,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 val c = Forge.colors
                 // A theme that stands on a place leaves it room between the scores and what the day asks.
                 ForgePlaceRoom(130.dp)
+                if (model != null) ForgecoreOnToday { more.push(MoreRoute.Dest(MoreDest.Forgecore)) }
                 ForgeTodayMessages(viewModel, today.toString(), ready = scoresRead && state != null, states = state?.messages,
                                    basis = scores?.basisLine, nightMeasured = scores?.ownCharge != null,
                                    rings = messageRings(headerKind, heroDay.charge?.let { c.chargeRing(it) }, heroDay.effort?.let { c.effort }, heroDay.rest?.let { c.rest }))
