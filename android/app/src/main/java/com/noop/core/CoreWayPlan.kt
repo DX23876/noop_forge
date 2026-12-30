@@ -1,0 +1,40 @@
+package com.noop.core
+
+import android.content.Context
+import com.noop.core.CoreAsk.args
+import org.json.JSONObject
+import java.io.File
+
+/**
+ * Planning a route point by point (`wayplan.*`). A plan is handed back as it came; older ones are kept for undo. Nothing here goes
+ * online: ways come from the map data on the phone, else the points are joined by straight lines.
+ */
+object CoreWayPlan {
+    /** The sports a route can be planned for; a list ([CoreAnswer.rows]) of `id` and `text`. */
+    suspend fun families(context: Context): CoreAnswer = CoreAsk.ask(context, "wayplan.families")
+    /** The wearer's own usual pace, or nothing while it is not known. */
+    suspend fun pace(context: Context, family: String): Double? =
+        CoreAsk.ask(context, "wayplan.pace", args("family" to family)).json?.optDouble("metersPerSecond")?.takeIf { it > 0 }
+
+    /** [change] names the `action` with what it needs: `add`, `insert`, `move`, `remove`, `shape`, `family`; null only draws the plan again. */
+    suspend fun edit(context: Context, plan: JSONObject?, change: JSONObject?, pace: Double?): CoreAnswer =
+        CoreAsk.ask(context, "wayplan.edit", (change?.let { JSONObject(it.toString()) } ?: JSONObject()).with(context, pace).apply { plan?.let { put("plan", it) } })
+    suspend fun open(context: Context, id: String, pace: Double? = null): CoreAnswer = CoreAsk.ask(context, "wayplan.open", args("id" to id).with(context, pace))
+    suspend fun save(context: Context, plan: JSONObject, name: String, id: String?): CoreAnswer =
+        CoreAsk.ask(context, "wayplan.save", args("plan" to plan, "name" to name, "id" to id))
+    suspend fun delete(context: Context, id: String): CoreAnswer = CoreAsk.ask(context, "wayplan.delete", args("id" to id))
+
+    suspend fun bring(context: Context, file: File, name: String, family: String): CoreAnswer =
+        CoreAsk.ask(context, "wayplan.bring", args("file" to file.path, "name" to name, "family" to family))
+    /** Writes a GPX file into [directory] and names it (`path`). Not [whole]: without start, end and the private places. */
+    suspend fun file(context: Context, id: String, whole: Boolean, title: String, directory: File): CoreAnswer =
+        CoreAsk.ask(context, "wayplan.file", args("id" to id, "whole" to whole, "title" to title, "directory" to directory.path))
+
+    /** The streets and paths around a place, out of the map data on the phone. */
+    suspend fun ground(context: Context, lat: Double, lon: Double, reachM: Double): CoreAnswer =
+        CoreAsk.ask(context, "wayplan.ground", args("lat" to lat, "lon" to lon, "reachM" to reachM, "folder" to CoreLoops.folder(context)))
+    /** Whether the files of a workout leave out the private places; [hides] sets it. */
+    suspend fun files(context: Context, hides: Boolean? = null): CoreAnswer = CoreAsk.ask(context, "wayplan.files", args("hides" to hides))
+
+    private fun JSONObject.with(context: Context, pace: Double?): JSONObject = put("folder", CoreLoops.folder(context)).apply { pace?.let { put("metersPerSecond", it) } }
+}

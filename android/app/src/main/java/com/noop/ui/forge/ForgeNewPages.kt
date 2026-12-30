@@ -20,6 +20,7 @@ internal fun ForgeNewPage(dest: MoreDest, viewModel: AppViewModel, onBack: () ->
         MoreDest.Heat -> ForgeHeatPage(viewModel, onBack, onOpen)
         MoreDest.StrengthTest -> ForgeStrengthTestPage(viewModel, onBack, onOpen)
         MoreDest.Ways -> ForgeWaysPage(viewModel, onBack, onOpen)
+        MoreDest.PlanRoute -> ForgePlanRoutePage(viewModel, onBack, onOpen)
         MoreDest.PrivatePlaces -> ForgePrivatePlacesPage(viewModel, onBack, onOpen)
         MoreDest.NewRoutes -> ForgeNewRoutesPage(viewModel, onBack, onOpen)
         MoreDest.YearInSport -> ForgeYearInSportPage(viewModel, onBack, onOpen)

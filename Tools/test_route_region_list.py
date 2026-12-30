@@ -124,7 +124,8 @@ class RouteRegionMakingTest(unittest.TestCase):
     def test_a_plan_is_checked(self):
         good = {"country": "DE", "names": {"en": "X"}, "box": [8, 49, 9, 50]}
         make_regions.check({"a-1": good})
-        make_regions.check(json.loads((EXAMPLE / "plan.json").read_text(encoding="utf-8")))
+        for plan in ("plan.json", "first.json"):
+            make_regions.check(json.loads((EXAMPLE / plan).read_text(encoding="utf-8")))
         for name, change in [("A", {}), ("../a", {}), ("a", {"country": "Germany"}), ("a", {"names": {"de": "X"}}), ("a", {"box": [49, 9, 50, 8]})]:
             with self.assertRaises(ValueError):
                 make_regions.check({name: dict(good, **change)})

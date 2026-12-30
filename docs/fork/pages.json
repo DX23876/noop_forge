@@ -1570,6 +1570,15 @@
       "android": {"status": "opens", "launch": "route:ways"}
     },
     {
+      "id": "planroute",
+      "title": "Plan a route",
+      "group": "ways",
+      "tier": "extended",
+      "scrolls": false,
+      "ios": {"status": "opens", "launch": "route:planroute"},
+      "android": {"status": "opens", "launch": "route:planroute"}
+    },
+    {
       "id": "privateplaces",
       "title": "Private places",
       "group": "ways",

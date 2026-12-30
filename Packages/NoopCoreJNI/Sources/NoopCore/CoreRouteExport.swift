@@ -1,6 +1,7 @@
 import Foundation
 import StrandCore
 import StrandImport
+import StrandTraining
 
 /// Fork (DX23876): Android's GPX/FIT route export through the Swift `RouteExporter`, so a file from Android
 /// carries what one from iOS does: the measured point times and heights, and in a FIT the session's
@@ -25,11 +26,19 @@ enum CoreRouteExport {
             ? await WorkoutPhysiology.samples(reader: reader, from: startTs, to: endTs, source: source)
                 .map { ActivityHRSample(ts: $0.ts, bpm: $0.bpm) }
             : []
+        // The private places the wearer marked stay out of the file. One that cannot be read stops the file: it would show what they hid.
+        let way: RouteFiles.Way
+        do {
+            way = try await RouteFiles.cut(RouteFiles.Way(route: route, times: times?.count == route.count ? times : nil, heights: heights?.count == route.count ? heights : nil),
+                                           from: startTs, to: endTs, store: reader.store)
+        } catch {
+            return CoreRead.json(["error": "privatePlaces", "text": CorePhrase.text(WayText.refusal(.unreadable))])
+        }
+        if way.isCut, way.route.count < 2, format == .gpx { return CoreRead.json(["error": "privatePlaces", "text": CorePhrase.text(RouteFiles.nothing)]) }
         let data = RouteExporter.render(
-            format, route: route, startTs: startTs, endTs: endTs, sport: args["sport"] as? String,
+            format, route: way.route, startTs: startTs, endTs: endTs, sport: args["sport"] as? String,
             distanceM: double("distanceM"), energyKcal: double("energyKcal"), avgHr: int("avgHr"), maxHr: int("maxHr"),
-            recordedTimes: times?.count == route.count ? times : nil,
-            elevations: heights?.count == route.count ? heights : nil,
+            recordedTimes: way.times, segmentStarts: way.starts, elevations: way.heights,
             heartRate: pulse)
         do {
             try data.write(to: URL(fileURLWithPath: path))

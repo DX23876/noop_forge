@@ -1,6 +1,7 @@
 #if os(iOS)
 import Foundation
 import AppIntents
+import StrandCore
 import StrandImport
 import WhoopStore
 import UniformTypeIdentifiers
@@ -22,14 +23,18 @@ import UniformTypeIdentifiers
 // sync. An App Intent declared in the app target runs in NOOP's own process, so the plain
 // `UserDefaults` suite `RouteStore` writes is readable here.
 
-/// Why an export can fail. Only one case: a route either carries the per-point measurements an
-/// honest export needs, or it does not. Conforms to `CustomLocalizedStringResourceConvertible` so
+/// Why an export can fail: no route carries the per-point measurements an honest export needs, or the
+/// private places it has to leave out cannot be read or leave nothing of it. Conforms to `CustomLocalizedStringResourceConvertible` so
 /// Shortcuts shows the reason instead of a generic failure.
 enum RouteExportIntentError: Swift.Error, CustomLocalizedStringResourceConvertible {
     case noExportableRoute
+    case refused(String)
 
     var localizedStringResource: LocalizedStringResource {
-        "Forge has no recorded route with GPS measurements to export yet."
+        switch self {
+        case .noExportableRoute: return "Forge has no recorded route with GPS measurements to export yet."
+        case .refused(let text): return LocalizedStringResource(stringLiteral: text)
+        }
     }
 }
 
@@ -83,22 +88,38 @@ struct ExportWorkoutRouteIntent: AppIntent {
         // calories and pauses are read from the database where they live, never from a copy kept beside
         // the route. Only when the workout row cannot be found (deleted, or the app's model not up within
         // a few seconds of a cold launch) does the route go out on its own, with its measured times and
-        // heights.
-        if let repo = await Self.repository(),
-           let row = await Self.row(startTs: newest.startTs, sport: newest.sport, repo: repo),
-           let file = await WorkoutFileExport.build(format.exporterFormat, row: row, repo: repo) {
-            return .result(value: IntentFile(data: file.data, filename: file.name, type: .data),
-                           dialog: "Exported your most recent route.")
+        // heights. Private places are left out on both paths.
+        let repo = await Self.repository()
+        if let repo, let row = await Self.row(startTs: newest.startTs, sport: newest.sport, repo: repo) {
+            do {
+                let file = try await WorkoutFileExport.build(format.exporterFormat, row: row, repo: repo)
+                return .result(value: IntentFile(data: file.data, filename: file.name, type: .data),
+                               dialog: "Exported your most recent route.")
+            } catch let refusal as WorkoutFileExport.Refusal {
+                throw RouteExportIntentError.refused(refusal.text)
+            }
         }
+        // Without the database nobody knows the private places, so nothing is exported.
+        guard let store = await repo?.storeHandle() else { throw RouteExportIntentError.refused(WayText.refusal(.unreadable).words) }
+        let recorded = RouteFiles.Way(route: newest.points.map { RoutePoint(lat: $0.lat, lon: $0.lon) },
+                                      times: newest.points.map { Int($0.tMs / 1_000) }, heights: newest.points.map(\.altitudeM))
+        let shown: RouteFiles.Way
+        do {
+            shown = try await WorkoutFileExport.cut(recorded, from: newest.startTs, to: newest.endTs, store: store)
+        } catch let refusal as WorkoutFileExport.Refusal {
+            throw RouteExportIntentError.refused(refusal.text)
+        }
+        guard shown.route.count >= 2 else { throw RouteExportIntentError.refused(RouteFiles.nothing.words) }
         let data = RouteExporter.render(
             format.exporterFormat,
-            route: newest.points.map { RoutePoint(lat: $0.lat, lon: $0.lon) },
+            route: shown.route,
             startTs: newest.startTs,
             endTs: newest.endTs,
             sport: newest.sport,
             distanceM: newest.distanceM,
-            recordedTimes: newest.points.map { Int($0.tMs / 1_000) },
-            elevations: newest.points.map(\.altitudeM))
+            recordedTimes: shown.times,
+            segmentStarts: shown.starts,
+            elevations: shown.heights)
         // Named by the workout's start, matching the share sheet's `noop-route-<startTs>.<ext>` so the
         // same session exports to the same filename whichever path produced it.
         let name = "noop-route-\(newest.startTs).\(format.rawValue)"

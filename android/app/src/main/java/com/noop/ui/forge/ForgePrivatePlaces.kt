@@ -28,11 +28,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
+import com.noop.R
 import com.noop.analytics.RouteMath.LatLng
 import com.noop.core.CoreAnswer
 import com.noop.core.CoreShare
 import com.noop.core.CoreStudio.objects
 import com.noop.core.CoreStudio.strings
+import com.noop.core.CoreWayPlan
 import com.noop.core.CoreWays
 import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
@@ -60,18 +62,23 @@ internal fun PrivatePlaces(onBack: () -> Unit) {
     var round by remember { mutableIntStateOf(0) }
     var page by remember { mutableStateOf<JSONObject?>(null) }
     var question by remember { mutableStateOf<JSONObject?>(null) }
+    /** Whether files leave the places out as well (`wayplan.files`); null until it is read. */
+    var files by remember { mutableStateOf<JSONObject?>(null) }
     var failed by remember { mutableStateOf(false) }
     /** The place being changed; an empty one is new. */
     var edited by remember { mutableStateOf<JSONObject?>(null) }
     LaunchedEffect(round) {
         val got = CoreWays.places(context).json
         if (got != null) page = got
+        files = CoreWayPlan.files(context).json ?: files
         failed = got == null
         // Beside a place that cannot be read the core knows no answer; the page then offers nothing.
         question = CoreShare.place(context, map = true).json?.takeIf { it.optBoolean("ask") }
     }
     ForgePlainPage(MoreDest.PrivatePlaces.pageTitle(), onBack) {
         page?.let { p ->
+            if (p.optJSONArray("places").objects().isEmpty()) RoutePhotoCard(R.drawable.route_photo_private, StudioText.t("Keep your front door to yourself"),
+                                                                            StudioText.t("Mark your home once and it stays out of every picture."), room = 88.dp)
             Text(p.optString("text"), style = Forge.type.body, color = Forge.colors.text)
             ForgeQuietText(p.optString("limitText"))
             val unreadable = p.optJSONArray("unreadableIds").strings()
@@ -94,6 +101,13 @@ internal fun PrivatePlaces(onBack: () -> Unit) {
                     HubDivider(MenuRowLabelInset)
                 }
                 HubRow(Icons.Rounded.Add, Forge.colors.trainingAccent, StudioText.t("Add a place"), if (places.isEmpty()) StudioText.t("Your home, for example") else "") { edited = JSONObject() }
+            }
+            files?.let { f ->
+                ForgeCard(Modifier.fillMaxWidth()) {
+                    ForgeToggleRow(f.optString("titleText"), f.optString("detailText"), f.optBoolean("hides")) { on ->
+                        scope.launch { CoreWayPlan.files(context, on).json.let { failed = it == null; if (it != null) files = it } }
+                    }
+                }
             }
         }
         if (failed) ForgeCard(Modifier.fillMaxWidth()) { ForgeStateLine(ForgeShown.Failed { round++ }) }

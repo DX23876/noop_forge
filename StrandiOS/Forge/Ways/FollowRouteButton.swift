@@ -13,17 +13,20 @@ struct FollowRouteButton: View {
     /// `session:<device|start|sport>`, `course:<id>` or `line:<polyline>`.
     let wayId: String
     let title: String
+    /// The sport the way is meant for, where that is known.
+    var family: PlannedDay.Family?
     @State private var isOpen = false
 
     var body: some View {
         ForgeCardButtons(first: String(localized: "Follow this route"), tint: ForgeColor.trainingAccent) { isOpen = true }
-            .sheet(isPresented: $isOpen) { FollowRouteSheet(wayId: wayId, title: title) }
+            .sheet(isPresented: $isOpen) { FollowRouteSheet(wayId: wayId, title: title, family: family) }
     }
 }
 
 private struct FollowRouteSheet: View {
     let wayId: String
     let title: String
+    let family: PlannedDay.Family?
     @EnvironmentObject private var app: AppModel
     @EnvironmentObject private var repo: Repository
     @EnvironmentObject private var session: ActiveSessionController
@@ -79,6 +82,8 @@ private struct FollowRouteSheet: View {
     }
 
     private func read() async {
+        // Only before anything was chosen here.
+        if line == nil, let index = RoutePlan.families.firstIndex(where: { $0 == family }) { sport = Self.sports[index] }
         if let polyline = tail(.line) { line = RouteMatch.decode(polyline); failed = line == nil; return }
         guard let store = await repo.storeHandle() else { failed = true; return }
         var route: RouteToFollow?

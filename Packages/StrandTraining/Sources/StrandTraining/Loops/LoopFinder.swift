@@ -560,3 +560,138 @@ struct Heap {
         return (key, node)
     }
 }
+
+// MARK: - The way between two places
+
+/// A way between two places on the map data. It begins and ends on a way, at the spot closest to the place, not only at a junction.
+public struct RoutedWay: Equatable, Sendable {
+    public var line: [RouteFix]
+    /// Heights along it in order, as `RoutePlan.Leg.heights`.
+    public var heights: [Double]
+    /// How far the two places lie from the ends of the way, metres.
+    public var startAwayM: Double, endAwayM: Double
+}
+
+extension LoopFinder {
+    /// A spot on a way: `at` metres from the first end of the edge, along its line.
+    private struct Spot { var edge: Int32, at: Double, length: Double, away: Double }
+
+    /// The good way from one place to another for this sport. nil when there is none, or when the task was cancelled.
+    public func way(from a: WayPoint, to b: WayPoint) -> RoutedWay? {
+        guard r.nodeCount > 0, let s = spot(near: a), let t = spot(near: b) else { return nil }
+        let w = weight(Weight(style: .plain, ground: .any))
+        func cost(_ step: Int32, share: Double) -> Double { let c = w[Int(step)]; return c == .infinity ? .infinity : Double(c) * share }
+        func out(_ spot: Spot, forward: Bool) -> Double { forward ? 1 - spot.at / spot.length : spot.at / spot.length }
+
+        if s.edge == t.edge {
+            let step = s.edge << 1 | (t.at >= s.at ? 0 : 1)
+            if open(step) { return RoutedWay(line: part(step, s, t).map(\.fix), heights: heights(s, t), startAwayM: s.away, endAwayM: t.away) }
+        }
+
+        var state: [Int32: (cost: Double, came: Int32)] = [:], settled = Set<Int32>(), queue = Heap()
+        let goal = r.points[Int(r.start(t.edge << 1))], other = r.points[Int(r.end(t.edge << 1))]
+        // Never more than what is left, so that the first good way found is the best one.
+        func ahead(_ n: Int32) -> Double {
+            let p = r.points[Int(n)]
+            return max(0, min(p.meters(to: goal), p.meters(to: other)) * 0.98)
+        }
+        func reach(_ n: Int32, _ c: Double, by step: Int32) {
+            guard c < (state[n]?.cost ?? .infinity) else { return }
+            state[n] = (c, step)
+            queue.push(Float(c + ahead(n)), n)
+        }
+        reach(r.end(s.edge << 1), cost(s.edge << 1, share: out(s, forward: true)), by: -1)
+        reach(r.start(s.edge << 1), cost(s.edge << 1 | 1, share: out(s, forward: false)), by: -1)
+
+        var best: (cost: Double, node: Int32, last: Int32)?
+        while let (f, v) = queue.pop() {
+            if let best, Double(f) >= best.cost { break }
+            guard settled.insert(v).inserted, let here = state[v] else { continue }
+            if settled.count % 2_048 == 0, Task.isCancelled { return nil }
+            for d: Int32 in 0...1 {
+                let step = t.edge << 1 | d
+                guard r.start(step) == v else { continue }
+                let c = here.cost + cost(step, share: d == 0 ? t.at / t.length : 1 - t.at / t.length)
+                if c < best?.cost ?? .infinity { best = (c, v, step) }
+            }
+            for k in Int(r.first[Int(v)])..<Int(r.first[Int(v) + 1]) {
+                let step = r.out[k], c = w[Int(step)]
+                if c < .infinity { reach(r.end(step), here.cost + Double(c), by: step) }
+            }
+        }
+        guard let best else { return nil }
+        var steps: [Int32] = [], at = best.node
+        while let step = state[at]?.came, step >= 0 { steps.append(step); at = r.start(step) }
+        steps.reverse()
+
+        // From the spot to the first junction, over the junctions, and to the second spot.
+        let leaving = s.edge << 1 | (r.end(s.edge << 1) == at && cost(s.edge << 1, share: out(s, forward: true)) <= state[at]!.cost + 0.01 ? 0 : 1)
+        var line = cut(r.shape(leaving), from: leaving & 1 == 0 ? s.at : s.length - s.at, to: s.length)
+        var up = [height(s)] + (out(s, forward: leaving & 1 == 0) >= 0.5 ? r.heightsAhead(leaving) : [Double(r.heights[Int(at)])])
+        for step in steps { line += r.shape(step).dropFirst(); up += r.heightsAhead(step) }
+        let last = best.last, share = last & 1 == 0 ? t.at : t.length - t.at
+        line += cut(r.shape(last), from: 0, to: share).dropFirst()
+        if share / t.length >= 0.5 { up += r.heightsAhead(last).dropLast() }
+        up.append(height(t))
+        return RoutedWay(line: line.map(\.fix), heights: up, startAwayM: s.away, endAwayM: t.away)
+    }
+
+    /// The spot on a way of this sport closest to a place, in the network most ways belong to.
+    private func spot(near p: WayPoint) -> Spot? {
+        var best: Spot?
+        for cells in [1, 3, 8] {
+            var seen = Set<Int32>()
+            each(around: p, cells: cells) { n in
+                guard main[Int(n)] else { return }
+                for k in Int(r.first[Int(n)])..<Int(r.first[Int(n) + 1]) {
+                    let e = r.out[k] >> 1
+                    guard open(e << 1) || open(e << 1 | 1), seen.insert(e).inserted else { continue }
+                    let line = r.shape(e << 1)
+                    var along = 0.0, found: (at: Double, away: Double) = (0, .infinity)
+                    for (a, b) in zip(line, line.dropFirst()) {
+                        let length = a.meters(to: b), o = RouteMatch.offset(p.fix, fromSegment: a.fix, b.fix)
+                        if o.off < found.away { found = (along + o.at * length, o.off) }
+                        along += length
+                    }
+                    if along > 0, found.away < best?.away ?? .infinity { best = Spot(edge: e, at: min(along, found.at), length: along, away: found.away) }
+                }
+            }
+            // A long way without junctions close by can lie nearer than the first one found.
+            if let best, best.away <= 100 { return best }
+        }
+        return best
+    }
+
+    private func height(_ s: Spot) -> Double {
+        let a = Double(r.heights[Int(r.start(s.edge << 1))]), b = Double(r.heights[Int(r.end(s.edge << 1))])
+        return a + (b - a) * s.at / s.length
+    }
+
+    private func heights(_ s: Spot, _ t: Spot) -> [Double] {
+        guard abs(t.at - s.at) >= s.length / 2 else { return [height(s), height(t)] }
+        return [height(s)] + r.heightsAhead(s.edge << 1 | (t.at >= s.at ? 0 : 1)).dropLast() + [height(t)]
+    }
+
+    /// The part of one edge between two spots on it, in the direction of `step`.
+    private func part(_ step: Int32, _ s: Spot, _ t: Spot) -> [WayPoint] {
+        step & 1 == 0 ? cut(r.shape(step), from: s.at, to: t.at) : cut(r.shape(step), from: s.length - s.at, to: s.length - t.at)
+    }
+
+    /// The line between two distances along it, both ends included.
+    private func cut(_ line: [WayPoint], from: Double, to: Double) -> [WayPoint] {
+        var out: [WayPoint] = [], along = 0.0
+        func point(_ a: WayPoint, _ b: WayPoint, _ f: Double) -> WayPoint {
+            WayPoint(lat: a.lat + Int32((Double(b.lat - a.lat) * f).rounded()), lon: a.lon + Int32((Double(b.lon - a.lon) * f).rounded()))
+        }
+        for (a, b) in zip(line, line.dropFirst()) {
+            let length = a.meters(to: b), end = along + length
+            if length > 0, end >= from, along <= to {
+                if out.isEmpty { out.append(point(a, b, min(1, max(0, (from - along) / length)))) }
+                out.append(point(a, b, min(1, max(0, (to - along) / length))))
+            }
+            along = end
+        }
+        if out.isEmpty, let last = line.last { out = [last, last] }
+        return out
+    }
+}

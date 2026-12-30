@@ -22,6 +22,12 @@ struct ShownWay: Identifiable, Equatable {
     var workout: Workout?
     /// Set when the way comes out of map data.
     var credit: String?
+    /// Set for a route the wearer planned: it can be changed, deleted and given on as a file.
+    var plannedId: String?
+    /// The sport it is meant for, for the start of a workout on it.
+    var family: PlannedDay.Family?
+    /// Following asks for a line of some length.
+    var canBeFollowed = true
 
     struct Fact: Identifiable, Equatable {
         let label: String
@@ -86,6 +92,28 @@ struct ShownWay: Identifiable, Equatable {
         credit = RouteCredits.line.words
     }
 
+    /// `seconds` at the wearer's own pace, where it is known.
+    init(_ planned: PlannedRouteBook.Entry, seconds: Double? = nil) {
+        id = "line:\(RouteMatch.encode(planned.line))"
+        title = planned.name.isEmpty ? "\(StudioKind.name(planned.family)), \(RaceUnits.distance(planned.distanceM))" : planned.name
+        line = planned.line
+        facts = [Fact(label: String(localized: "Distance"), value: RaceUnits.distance(planned.distanceM)),
+                 Fact(label: String(localized: "Climb"), value: Self.climbWords(aboutM: planned.climbAboutM)), Self.time(seconds, nil),
+                 Fact(label: String(localized: "Sport"), value: StudioKind.name(planned.family)),
+                 Fact(label: String(localized: "Shape"), value: Self.shape(isLoop: planned.isLoop))].compactMap { $0 }
+        taken = String(localized: "Planned by you")
+        credit = planned.usesMapData ? RouteCredits.line.words : nil
+        plannedId = planned.id
+        family = planned.family
+        canBeFollowed = planned.canBeFollowed
+    }
+
+    /// Climb out of map data or a file, rounded, in the wearer's unit.
+    static func climbWords(aboutM: Int?) -> String {
+        guard let aboutM, aboutM > 0 else { return RoutePlanText.climb(aboutM.map(Double.init)).words }
+        return String(localized: "About \(RaceUnits.height(Double(aboutM)))")
+    }
+
     static func shape(isLoop: Bool) -> String { isLoop ? String(localized: "Loop") : String(localized: "One way") }
 
     private static func climb(_ meters: Double?) -> Fact {
@@ -99,7 +127,11 @@ struct ShownWay: Identifiable, Equatable {
     }
 
     /// The two figures that tell it from the others, for a row.
-    var summary: String { facts.dropFirst().prefix(2).map(\.value).joined(separator: " · ") }
+    var summary: String {
+        // A name of the wearer's own does not say how far it is.
+        let shown = plannedId == nil ? facts.dropFirst().prefix(2) : facts.prefix(2)
+        return shown.map(\.value).joined(separator: " · ")
+    }
 }
 
 extension RouteFix {

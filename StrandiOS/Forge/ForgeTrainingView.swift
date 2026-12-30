@@ -137,6 +137,7 @@ struct ForgeTrainingView: View {
                             if layoutStore.layout.isVisible("week") { weekHead } else { ForgePlaceRoom(state: place, tab: .training, height: 200) }
                             startHero
                             exercisesRow
+                            routesRow
                             if let morning { morningRow(morning) }
                             // The wearer's order and choice of sections (#96), arranged by holding one (package 9); the
                             // start button stays on top.
@@ -215,8 +216,8 @@ struct ForgeTrainingView: View {
     /// The pages this tab already opens above its list. A section the wearer hid takes its door with it, so that page
     /// comes back as a row. Android keeps the same list (`trainingPagesAbove`).
     private var pagesAbove: Set<AppPages.ID> {
-        // The card under the start button, "All" on History, the tiles on Analysis.
-        var above: Set<AppPages.ID> = [.exercises, .workouts, .strength, .endurance, .trainingLoad, .fitness]
+        // The two cards under the start button, "All" on History, the tiles on Analysis.
+        var above: Set<AppPages.ID> = [.exercises, .ways, .workouts, .strength, .endurance, .trainingLoad, .fitness]
         let visible = layoutStore.layout.visible
         if visible.contains("plans") { above.insert(.weekPlan) }
         if visible.contains("week") { above.insert(.goals) }
@@ -405,6 +406,16 @@ struct ForgeTrainingView: View {
         NavigationLink(value: ForgeRoute.exercises) {
             rowCard(symbol: AppPages.ID.exercises.symbol, title: AppPages.title(.exercises),
                     line: String(localized: "Find exercises, instructions and your records"))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The way to the routes, for the run, the walk and the ride: planning one, the own ones, files.
+    private var routesRow: some View {
+        NavigationLink(value: ForgeRoute.ways) {
+            rowCard(symbol: AppPages.ID.ways.symbol, title: AppPages.title(.ways),
+                    line: String(localized: "Plan a route or take one of yours"))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

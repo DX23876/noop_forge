@@ -79,6 +79,10 @@ struct WorkoutDetailView: View {
 
     /// Drives the GPX/FIT export chooser for the recorded route.
     @State private var showRouteExport = false
+    /// What a file holds of the way (`RouteFiles.note`).
+    @State private var exportNote: String?
+    /// Why there is no file.
+    @State private var exportRefusal: String?
 
     /// Steps over the session window for an on-foot sport (#398): the count plus whether it came from the
     /// strap's own counter (MG/5.0) or the phone pedometer (fallback for WHOOP 4.0 / not-yet-synced / CSV
@@ -107,10 +111,13 @@ struct WorkoutDetailView: View {
     @State private var sharesPicture = false
 
     var body: some View {
-        if NoopVisualStyle.skin == .forge {
-            forgeBody
-        } else {
-            classicBody
+        Group {
+            if NoopVisualStyle.skin == .forge { forgeBody } else { classicBody }
+        }
+        .alert("Export workout", isPresented: Binding(get: { exportRefusal != nil }, set: { if !$0 { exportRefusal = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(verbatim: exportRefusal ?? "")
         }
     }
 
@@ -480,8 +487,9 @@ struct WorkoutDetailView: View {
                     Button("FIT — Garmin Connect") { exportWorkout(.fit) }
                     Button("Cancel", role: .cancel) {}
                 } message: {
-                    Text("The file holds the whole way, with its start and end.")
+                    Text(verbatim: exportNote ?? "")
                 }
+                .task { await readExportNote() }
             }
         }
     }
@@ -494,12 +502,23 @@ struct WorkoutDetailView: View {
     /// file IO must never stall the UI); only the share-sheet present hops back to the main actor.
     @MainActor private func exportWorkout(_ format: RouteExporter.Format) {
         let repo = repo, row = row
+        exportRefusal = nil
         Task.detached(priority: .userInitiated) {
-            guard let file = await WorkoutFileExport.build(format, row: row, repo: repo) else { return }
-            let url = NoopScratch.file(file.name)
-            do { try file.data.write(to: url) } catch { return }
-            await MainActor.run { FileExport.exportFile(at: url, suggestedName: file.name) }
+            do {
+                let file = try await WorkoutFileExport.build(format, row: row, repo: repo)
+                let url = NoopScratch.file(file.name)
+                try file.data.write(to: url)
+                await MainActor.run { FileExport.exportFile(at: url, suggestedName: file.name) }
+            } catch {
+                let text = (error as? WorkoutFileExport.Refusal)?.text ?? String(localized: "The export file could not be created or shared.")
+                await MainActor.run { exportRefusal = text }
+            }
         }
+    }
+
+    @MainActor private func readExportNote() async {
+        guard let store = await repo.storeHandle() else { return }
+        exportNote = await RouteFiles.note(store: store).words
     }
 
     /// A workout without a route still exports as a FIT from its heart rate, so it can go to Strava or
@@ -1134,8 +1153,9 @@ extension WorkoutDetailView {
                 Button("FIT — Garmin Connect") { exportWorkout(.fit) }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                if route.count >= 2 { Text("The file holds the whole way, with its start and end.") }
+                if route.count >= 2 { Text(verbatim: exportNote ?? "") }
             }
+            .task(id: showRouteExport) { await readExportNote() }
         }
     }
 

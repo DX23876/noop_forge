@@ -4,6 +4,7 @@ import androidx.compose.material.icons.rounded.SportsGymnastics
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -273,7 +274,8 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     Speed(MoreCategory.HealthBody, 0, Icons.Rounded.Speed, page = "speed", searchOnly = true, english = "Speed and best times"),
     Heat(MoreCategory.HealthBody, 0, Icons.Rounded.WbSunny, page = "heat", searchOnly = true, english = "Used to heat"),
     StrengthTest(MoreCategory.HealthBody, 0, Icons.Rounded.Dumbbell, page = "strengthTest", searchOnly = true, english = "Find your weights"),
-    Ways(MoreCategory.HealthBody, 0, Icons.Rounded.Map, page = "ways", searchOnly = true, english = "Your ways"),
+    Ways(MoreCategory.HealthBody, 0, Icons.Rounded.Map, page = "ways", searchOnly = true, english = "Routes"),
+    PlanRoute(MoreCategory.HealthBody, 0, Icons.Rounded.Route, page = "planRoute", searchOnly = true, english = "Plan a route"),
     PrivatePlaces(MoreCategory.HealthBody, 0, Icons.Rounded.LocationOff, page = "privatePlaces", searchOnly = true, english = "Private places"),
     NewRoutes(MoreCategory.HealthBody, 0, Icons.Rounded.AltRoute, page = "newRoutes", searchOnly = true, english = "New routes"),
     YearInSport(MoreCategory.HealthBody, 0, Icons.Rounded.EmojiEvents, page = "yearInSport", searchOnly = true, english = "Your year in sport"),
@@ -601,7 +603,7 @@ internal val MoreDest.menuHue: MenuHue
         // Round B
         MoreDest.Extras -> MenuTopic.mind.hue
         MoreDest.DaySession, MoreDest.RunWalk, MoreDest.PlanPause, MoreDest.Speed,
-        MoreDest.Heat, MoreDest.StrengthTest, MoreDest.NewRoutes, MoreDest.YearInSport -> MenuTopic.training.hue
+        MoreDest.Heat, MoreDest.StrengthTest, MoreDest.PlanRoute, MoreDest.NewRoutes, MoreDest.YearInSport -> MenuTopic.training.hue
         MoreDest.Ways, MoreDest.Sober -> MenuHue.teal
         MoreDest.PrivatePlaces -> MenuHue.pink
         MoreDest.MealPlan, MoreDest.ShoppingList -> MenuTopic.food.hue
@@ -835,7 +837,7 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
             MoreDest.ArrangeToday, MoreDest.AddSleep, MoreDest.StartWorkout, MoreDest.Status, MoreDest.AddDevice, MoreDest.Biomarkers,
             // Opened above ([ForgeNewPage]).
             MoreDest.Extras, MoreDest.DaySession, MoreDest.RunWalk, MoreDest.PlanPause, MoreDest.Speed, MoreDest.Heat, MoreDest.StrengthTest,
-            MoreDest.Ways, MoreDest.PrivatePlaces, MoreDest.NewRoutes, MoreDest.YearInSport, MoreDest.MealPlan, MoreDest.ShoppingList, MoreDest.LabReport,
+            MoreDest.Ways, MoreDest.PlanRoute, MoreDest.PrivatePlaces, MoreDest.NewRoutes, MoreDest.YearInSport, MoreDest.MealPlan, MoreDest.ShoppingList, MoreDest.LabReport,
             MoreDest.Sober, MoreDest.Medication, MoreDest.AgeSliders, MoreDest.StrapHelp, MoreDest.Forgecore, MoreDest.BodyScan -> Unit
         }
     }
