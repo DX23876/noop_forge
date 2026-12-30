@@ -112,7 +112,7 @@ final class CoreTrainingLibraryTests: XCTestCase {
             allowsRedistribution: false), exercises: [exercise])
         func json() throws -> String { String(data: try JSONEncoder().encode(archive), encoding: .utf8)! }
         let refused = await CoreTrainingLibrary.importCatalog(store: store, json: try json())
-        XCTAssertNil(refused)
+        XCTAssertEqual(refused, CoreTrainingLibrary.offlineStorageNotAllowed)
         let before = try await store.trainingExerciseCount()
         XCTAssertEqual(before, 0)
         archive.rights.allowsOfflineCache = true

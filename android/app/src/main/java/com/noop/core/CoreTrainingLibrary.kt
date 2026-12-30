@@ -42,6 +42,9 @@ object CoreTrainingLibrary {
         call("training.createExercise", JSONObject().put("title", title).put("mode", mode).put("primary", primary)
             .put("equipment", equipment).put("instruction", instruction).put("unilateral", unilateral))
             ?.let { parse(it) { o -> o.getString("id") } }
+    /** What [importCatalog] answers for an archive that may not be kept on the device. */
+    const val OFFLINE_NOT_ALLOWED = -1
+
     fun importCatalog(json: String): Int? = call("training.importCatalog", JSONObject().put("archive", json))
         ?.let { parse(it) { o -> o.getInt("count") } }
 

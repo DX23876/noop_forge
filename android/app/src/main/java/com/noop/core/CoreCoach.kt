@@ -546,8 +546,12 @@ object CoreCoach {
     /** The coach sheet closed: the page no longer frames the next question. Blocking. */
     fun clearPage() { call("coach.page", "{}") }
 
-    /** Whether a metric may offer "Ask coach": the Data access purposes a card read draws on are on. Blocking. */
-    fun cardAllowed(): Boolean = call("coach.card.allowed", "{}")?.optBoolean("allowed") ?: false
+    /** Whether a card may offer "Ask coach": the Data access purposes it draws on are on; body figures without [purposes]. Blocking. */
+    fun cardAllowed(vararg purposes: String): Boolean {
+        val args = JSONObject()
+        if (purposes.isNotEmpty()) args.put("purposes", org.json.JSONArray(purposes.toList()))
+        return call("coach.card.allowed", args.toString())?.optBoolean("allowed") ?: false
+    }
 
     /** "Test connection": whether the provider answered, and the line saying so (`connectionTestRow`). */
     fun testConnection(context: Context, settings: Settings, dismissedWorkouts: List<String>): Pair<Boolean, String>? {

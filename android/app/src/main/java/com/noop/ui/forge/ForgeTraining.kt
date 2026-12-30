@@ -685,11 +685,14 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                         onBuild = { page = TrainingPage.PlanBuilder },
                         onTemplates = { page = TrainingPage.PlanTemplates },
                         onNewPlan = { page = TrainingPage.PlanEditor(null) })
-                    is TrainingPage.PlanDetail -> ForgePlanDetail(
-                        open.id, onBack = { page = TrainingPage.Plans },
+                    is TrainingPage.PlanDetail -> {
+                        val select = LocalForgeTabSelect.current
+                        ForgePlanDetail(open.id, onBack = { page = TrainingPage.Plans },
                         onEdit = { page = TrainingPage.PlanEditor(it) },
                         onNewGoal = { page = TrainingPage.PlanBuilder },
-                        onAdjust = { page = TrainingPage.PlanAdjust(it) })
+                        onAdjust = { page = TrainingPage.PlanAdjust(it) },
+                        onCoach = { page = null; select(ForgeTab.Coach) })
+                    }
                     TrainingPage.PlanBuilder -> ForgePlanBuilder(
                         onBack = { page = TrainingPage.Plans },
                         onSaved = { page = TrainingPage.PlanDetail(it) })

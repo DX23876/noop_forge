@@ -23,6 +23,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
 import com.noop.core.CoreExerciseMedia
+import com.noop.core.StudioText
 import com.noop.ui.NoopPrefs
 import com.noop.ui.rememberPoseStill
 import kotlinx.coroutines.Dispatchers
@@ -105,11 +106,15 @@ fun ForgeExerciseMediaSettings(onClose: () -> Unit) {
                 Switch(current.disabled, enabled = !busy, colors = forgeSwitchColors(), onCheckedChange = { value -> change { CoreExerciseMedia.setDisabled(context, value); true } })
             }
             if (!current.disabled && !current.withdrawn && current.state !in listOf("downloading", "installing")) {
-                TextButton(enabled = !busy, onClick = { disclosure = true }) { Text(stringResource(R.string.forge_media_download)) }
+                TextButton(enabled = !busy, onClick = { disclosure = true }) {
+                    // Over an installed pack the confirmation replaces it; cancelling the dialog leaves it in place.
+                    Text(if (current.state == "ready") StudioText.t("Delete and download again") else stringResource(R.string.forge_media_download))
+                }
             }
             if (current.state == "downloading" || current.state == "installing") TextButton(enabled = !busy,
                 onClick = { change { CoreExerciseMedia.cancel(context); true } }) { Text(stringResource(R.string.forge_media_cancel_download)) }
-            TextButton(enabled = !busy, onClick = { change { CoreExerciseMedia.delete(context) } }) { Text(stringResource(R.string.forge_media_delete)) }
+            if (current.bytes > 0 || current.state in listOf("ready", "failed", "downloading", "installing"))
+                TextButton(enabled = !busy, onClick = { change { CoreExerciseMedia.delete(context) } }) { Text(stringResource(R.string.forge_media_delete)) }
         }
         ForgeCard(Modifier.fillMaxWidth()) {
             ReportHeading(stringResource(R.string.forge_media_source_rights))
@@ -117,6 +122,7 @@ fun ForgeExerciseMediaSettings(onClose: () -> Unit) {
             ReportFact(stringResource(R.string.forge_media_holder), current.provider.rightsHolder)
             ReportNote(current.provider.attribution)
             ReportNote(stringResource(R.string.forge_media_rights))
+            ReportNote(StudioText.t("A user-initiated download does not create any additional licence through Forge."))
         }
     }
     if (disclosure && info != null) AlertDialog(onDismissRequest = { disclosure = false },
@@ -128,8 +134,14 @@ fun ForgeExerciseMediaSettings(onClose: () -> Unit) {
             ReportNote(stringResource(R.string.forge_media_rights))
             ReportFact(stringResource(R.string.forge_media_size), android.text.format.Formatter.formatFileSize(context, provider.approximateBytes))
             ReportNote(stringResource(R.string.forge_media_external))
+            ReportNote(StudioText.t("Forge does not bundle, host, mirror or proxy these files. A download you start does not create any additional licence through Forge."))
+            ReportNote(StudioText.t("Training, routines, workout logging and analytics work fully without media. You can delete the downloaded files at any time."))
         } },
-        confirmButton = { TextButton(onClick = { disclosure = false; change { CoreExerciseMedia.begin(context) } }) {
+        confirmButton = { TextButton(onClick = {
+            disclosure = false
+            val replaces = info?.state == "ready"
+            change { (!replaces || CoreExerciseMedia.delete(context)) && CoreExerciseMedia.begin(context) }
+        }) {
             Text(stringResource(R.string.forge_media_confirm))
         } }, dismissButton = { TextButton(onClick = { disclosure = false }) { Text(stringResource(R.string.forge_report_cancel)) } })
 }

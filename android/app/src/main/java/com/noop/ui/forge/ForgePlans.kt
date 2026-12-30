@@ -168,7 +168,7 @@ private fun planSubtitle(plan: CorePlans.Plan): String {
 
 @Composable
 internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePlans.Plan) -> Unit,
-                             onNewGoal: () -> Unit = {}, onAdjust: (String) -> Unit = {}) {
+                             onNewGoal: () -> Unit = {}, onAdjust: (String) -> Unit = {}, onCoach: (() -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var plan by remember { mutableStateOf<CorePlans.Plan?>(null) }
@@ -199,6 +199,11 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
         }
     }
     BackHandler { onBack() }
+    // "Ask coach" only while the coach is on and may read plans and workouts (iOS `coachContext`).
+    val mayAsk by androidx.compose.runtime.produceState(false) {
+        val on = NoopPrefs.coachEnabled(context) && com.noop.ai.AiKeyStore.readConsent(context)
+        value = on && core(context) { com.noop.core.CoreCoach.cardAllowed("planning", "workouts") } == true
+    }
 
     val current = plan
     SettingsColumn {
@@ -214,11 +219,23 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(kindName(current.kind), style = Forge.type.caption, color = Forge.colors.textSecondary,
                      modifier = Modifier.weight(1f))
+                val seen = review
+                if (mayAsk && onCoach != null && seen != null && current.routines.isNotEmpty()) {
+                    val regions = seen.setsByRegion.keys.associateWith { regionName(it) }
+                    Row(Modifier.background(Forge.colors.inset, CircleShape)
+                            .clickable(role = androidx.compose.ui.semantics.Role.Button) { askAboutPlan(current, seen, regions); onCoach() }
+                            .padding(horizontal = 11.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Icon(Icons.Rounded.AutoAwesome, contentDescription = null, tint = Forge.colors.charge, modifier = Modifier.size(14.dp))
+                        Text(stringResource(R.string.forge_ask_coach), style = Forge.type.caption, color = Forge.colors.text)
+                    }
+                    Spacer(Modifier.width(ForgeMetrics.space2))
+                }
                 if (current.isActive) {
                     Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Forge.colors.charge,
                          modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.forge_plan_following), style = Forge.type.caption,
+                    Text(StudioText.t("Being followed"), style = Forge.type.caption,
                          color = Forge.colors.charge, fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -334,7 +351,10 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
         if (finished.isNotEmpty()) {
             Section(stringResource(R.string.forge_plan_earlier_blocks), null) {
                 Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                    finished.forEach { RunCard("${it.startedOn} – ${it.endedOn}", it) }
+                    finished.forEach {
+                        RunCard("${it.startedOn} – ${it.endedOn}", it,
+                                if (it.outcome == "finished") StudioText.t("Finished") else StudioText.t("Stopped early"))
+                    }
                 }
             }
         }
@@ -349,6 +369,8 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
         }
         if (confirmingDelete) {
             ForgeCard(Modifier.fillMaxWidth()) {
+                Text(StudioText.t("Delete this plan?"), style = Forge.type.headline, color = Forge.colors.text)
+                Spacer(Modifier.height(ForgeMetrics.space1))
                 Text(stringResource(R.string.forge_plan_delete_detail), style = Forge.type.subhead,
                      color = Forge.colors.textSecondary)
                 Spacer(Modifier.height(ForgeMetrics.space3))
@@ -399,11 +421,33 @@ private fun planLoad(kg: Double): String {
     return "$value ${com.noop.ui.UnitFormatter.massUnit(units)}"
 }
 
+/** Hands the coach the figures this page shows, never anything derived again for it (iOS `coachContext`). It comments; nothing is written. */
+private fun askAboutPlan(plan: CorePlans.Plan, review: CorePlans.Review, regions: Map<String, String>) {
+    val week = review.setsByRegion.entries.filter { it.value > 0 }.sortedByDescending { it.value }
+        .joinToString(", ") { regions[it.key].orEmpty() + " " + formatSets(it.value) }
+    val lines = mutableListOf(StudioText.t("Plan: %@. Sessions a week: %lld. Sets a week by region: %@.",
+                                           plan.title, review.sessionsPerWeek, week))
+    val minutes = review.minutesByRoutine.values.sorted()
+    if (minutes.isNotEmpty()) lines += StudioText.t("Minutes a session: %lld to %lld.", minutes.first(), minutes.last())
+    plan.block?.let { block ->
+        if (block.isFinished) lines += StudioText.t("Its block has finished.")
+        else block.week?.let { lines += StudioText.t("Block week %lld of %lld.", it, block.weeks) }
+    }
+    com.noop.ui.CoachHandoff.pendingCard = StudioText.t("This plan") to lines.joinToString(" ")
+    com.noop.ui.CoachHandoff.pendingCardQuestions = listOf(
+        StudioText.t("Does this plan fit what I have been training lately?"),
+        StudioText.t("What would you change about this plan?"),
+        StudioText.t("What should the next block look like?"))
+}
+
 /** A block's own figures, taken from the workout log rather than from anything stored about it. */
 @Composable
-private fun RunCard(title: String, run: CorePlans.BlockRun) {
+private fun RunCard(title: String, run: CorePlans.BlockRun, outcome: String? = null) {
     ForgeCard(Modifier.fillMaxWidth()) {
-        Text(title, style = Forge.type.headline, color = Forge.colors.text)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f), style = Forge.type.headline, color = Forge.colors.text)
+            outcome?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }
+        }
         Spacer(Modifier.height(ForgeMetrics.space1))
         Text(run.plannedSessions?.let {
                  stringResource(R.string.forge_plan_sessions_of, run.doneSessions, it)
@@ -425,6 +469,11 @@ private fun RunCard(title: String, run: CorePlans.BlockRun) {
                      else stringResource(R.string.forge_plan_fewer_sets_than_before, -delta),
                      style = Forge.type.caption, color = Forge.colors.textTertiary)
             }
+        }
+        run.deltaLoadKg?.takeIf { kotlin.math.abs(it) >= 1 }?.let { delta ->
+            val moved = planLoad(kotlin.math.abs(delta))
+            Text(if (delta > 0) StudioText.t("%@ more moved", moved) else StudioText.t("%@ less moved", moved),
+                 style = Forge.type.caption, color = Forge.colors.textTertiary)
         }
         run.strength?.let { BlockStrengthSection(it) }
     }
@@ -670,6 +719,7 @@ internal fun ForgePlanEditor(plan: CorePlans.Plan?, onClose: () -> Unit) {
                           "conditioning" to stringResource(R.string.forge_plan_kind_conditioning),
                           "mobility" to stringResource(R.string.forge_plan_kind_mobility)),
                    kind) { kind = it }
+        ReportNote(StudioText.t("One strength plan is followed at a time, and one plan of another kind can run beside it."))
         ForgeCard(Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.forge_plan_asks_of_a_week), style = Forge.type.headline,
                  color = Forge.colors.text)
@@ -682,6 +732,7 @@ internal fun ForgePlanEditor(plan: CorePlans.Plan?, onClose: () -> Unit) {
                        else stringResource(R.string.forge_plan_no_cardio_target),
                        cardio > 0, cardio < 1_200, { cardio -= 15 }, { cardio += 15 })
         }
+        ReportNote(StudioText.t("These belong to the plan and leave with it."))
         ForgeCard(Modifier.fillMaxWidth()) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.forge_plan_run_for_weeks), style = Forge.type.subhead,

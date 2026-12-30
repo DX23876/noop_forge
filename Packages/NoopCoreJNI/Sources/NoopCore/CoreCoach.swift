@@ -536,7 +536,12 @@ enum CoreCoach {
             // Whether a metric card may offer "Ask coach": iOS hides the card buttons when the Data access
             // purposes a card read draws on are off (`CoachCardContext.isAllowed`); the read would stop silently.
             // Data access itself is Kotlin's to check (`AiKeyStore.readConsent`), which hands it in on configure.
-            return CoreRead.json(["allowed": CoachCardContext(title: "", summary: "").isAllowed(by: coach.toolConsent)])
+            // A card that sends something else than body figures names its purposes, as iOS's `requiredPurposes`.
+            let named = (args["purposes"] as? [String])?.map { CoachPurpose(rawValue: $0) }
+            if let named, named.contains(nil) { return CoreRead.json(["allowed": false]) }
+            let card = named.map { CoachCardContext(title: "", summary: "", requiredPurposes: Set($0.compactMap { $0 })) }
+                ?? CoachCardContext(title: "", summary: "")
+            return CoreRead.json(["allowed": card.isAllowed(by: coach.toolConsent)])
         case "coach.test":
             // "Test connection" (`connectionTestRow`): the coach's own wire format, no health data read.
             await coach.testConnection()

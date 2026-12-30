@@ -153,13 +153,18 @@ public enum CoreTrainingLibrary {
         } catch { return nil }
     }
 
+    public static let offlineStorageNotAllowed = -1
+
     /// The same archive and explicit offline-storage right as the Apple file importer. Media ids are
     /// metadata; importing a catalogue never downloads an image or grants additional rights to it.
+    /// `-1` says the archive forbids keeping it on the device, so both phones can name that reason.
     public static func importCatalog(store: WhoopStore, json: String) async -> Int? {
         do {
             let exercises = try TrainingLibraryPreparation.importedExercises(Data(json.utf8))
             try await store.upsertTrainingExercises(exercises, nowTs: Int(Date().timeIntervalSince1970))
             return exercises.count
+        } catch TrainingLibraryPreparation.ImportError.offlineStorageNotAllowed {
+            return offlineStorageNotAllowed
         } catch { return nil }
     }
 }

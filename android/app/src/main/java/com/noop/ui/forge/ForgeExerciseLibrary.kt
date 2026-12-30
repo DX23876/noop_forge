@@ -156,7 +156,7 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
                 }.getOrNull()
             }
             importing = false
-            if (count == null) importFailed = true else { importResult = count; revision++ }
+            if (count == null) importFailed = true else { importResult = count; if (count > 0) revision++ }
         }
     }
     BackHandler { when { creating -> creating = false; selected != null -> selected = null; musclePicker -> musclePicker = false; else -> leave() } }
@@ -182,6 +182,7 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
     if (importResult != null || importFailed) AlertDialog(onDismissRequest = { importResult = null; importFailed = false },
         title = { Text(stringResource(R.string.forge_library_title)) },
         text = { Text(if (importFailed) stringResource(R.string.forge_library_import_failed)
+            else if (importResult == CoreTrainingLibrary.OFFLINE_NOT_ALLOWED) com.noop.core.StudioText.t("This catalog does not allow local storage.")
             else stringResource(R.string.forge_library_imported_count, importResult ?: 0)) },
         confirmButton = { TextButton(onClick = { importResult = null; importFailed = false }) { Text(stringResource(R.string.forge_library_ok)) } })
     val c = catalog
