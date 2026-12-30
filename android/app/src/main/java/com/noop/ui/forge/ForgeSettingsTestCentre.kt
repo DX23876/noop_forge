@@ -63,6 +63,10 @@ internal fun TestCentreSettingsPage(viewModel: AppViewModel, title: String, onBa
             LinkRow(stringResource(R.string.l10n_test_centre_screen_report_a_bug_with_my_log_5101ee49),
                     stringResource(R.string.fsw4_tc_report_hint)) { onOpen(ForgeSettingsSub.TestCentreExport) }
             RowDivider()
+            ToggleRow(StudioText.t("Shake to report a problem"),
+                      StudioText.t("Offers a report with a picture of the screen. Not during a workout."),
+                      ShakeReportSwitch.isOn(context)) { ShakeReportSwitch.set(context, it) }
+            RowDivider()
             ToggleRow(stringResource(R.string.fsw4_tc_daily_auto), null, dailyExport) { on ->
                 dailyExport = on
                 exportSettings.enabled = on

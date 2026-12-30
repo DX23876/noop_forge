@@ -56,6 +56,12 @@ object CoreSleepEdit {
          */
         STORE_REPLACED("storeReplaced"),
 
+        /** The night has minutes per stage and no times for them, so there is no stretch to change. */
+        NO_STAGES("noStages"),
+
+        /** The stages set by hand would leave no sleep in the night. */
+        ALL_AWAKE("allAwake"),
+
         /** Nothing was there to act on (a delete or an undo that found no row). */
         NOT_FOUND("notFound"),
 
@@ -97,6 +103,49 @@ object CoreSleepEdit {
             .put("deviceId", deviceId).put("method", method).put("motionAwareWake", motionAwareWake)
             .put("recipe", recipe)
             .put("allowRelocation", allowRelocation).put("now", now))
+
+    // Stages set by hand (`SleepStageEdit` in the core, which the iPhone's editor calls directly).
+
+    /** The night as it stands: [stages] to draw, [strokes] the wearer set, and the minutes of each stage by its name. */
+    data class Painted(val stages: List<CoreRead.Night.Stage>, val strokes: List<CoreRead.Night.Stage>,
+                       val minutes: Map<String, Double>)
+
+    /** A night for the stage editor, from [start] to [end], as [measured] and as [painted]. */
+    data class StagePicture(val start: Long, val end: Long, val measured: List<CoreRead.Night.Stage>, val painted: Painted)
+
+    /** The night [blocks] belongs to, read from the store as it is now; null when its stages have no times. */
+    fun stagePicture(blocks: List<CoreRead.Night.Block>): StagePicture? =
+        read("sleep.stagePicture", args(blocks))?.let { o ->
+            StagePicture(o.getLong("start"), o.getLong("end"), stretches(o.getJSONArray("measured")),
+                         painted(o.getJSONObject("painted")))
+        }
+
+    /** [strokes] laid over the [measured] night, in the order they were made. */
+    fun paintStages(measured: List<CoreRead.Night.Stage>, strokes: List<CoreRead.Night.Stage>): Painted? =
+        read("sleep.paintStages", JSONObject().put("measured", wire(measured)).put("strokes", wire(strokes)))?.let(::painted)
+
+    /** Give the night the stages the wearer set; an empty list gives it back to the measured ones. */
+    fun saveStages(blocks: List<CoreRead.Night.Block>, strokes: List<CoreRead.Night.Stage>): Answer =
+        call("sleep.saveStages", args(blocks).put("strokes", wire(strokes)))
+
+    private fun read(op: String, args: JSONObject): JSONObject? {
+        if (!SwiftCore.available) return null
+        val json = SwiftCore.call(op, args.toString()) ?: return null
+        return runCatching { JSONObject(json) }.getOrNull()?.takeUnless { it.has("error") }
+    }
+
+    private fun painted(o: JSONObject) = Painted(stretches(o.getJSONArray("stages")), stretches(o.getJSONArray("strokes")),
+        listOf("wake", "light", "deep", "rem").associateWith { o.optDouble(it, 0.0) })
+
+    private fun stretches(a: JSONArray): List<CoreRead.Night.Stage> = (0 until a.length()).map { i ->
+        a.getJSONObject(i).let { CoreRead.Night.Stage(it.getString("stage"), it.getLong("start"), it.getLong("end")) }
+    }
+
+    private fun wire(list: List<CoreRead.Night.Stage>): JSONArray {
+        val out = JSONArray()
+        for (one in list) out.put(JSONObject().put("start", one.start).put("end", one.end).put("stage", one.stage))
+        return out
+    }
 
     /** Take the whole night out of the store, every block of it. */
     fun deleteNight(blocks: List<CoreRead.Night.Block>): Answer = call("sleep.deleteNight", args(blocks))

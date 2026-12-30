@@ -139,9 +139,13 @@ struct ForgeDurationFigure: View {
 /// stretches are smoothed as the Sleep page smooths them (`StageRunSmoothing`), so both show the same night.
 struct ForgeStageStairs: View {
     private let runs: [StageRunSmoothing.Run]
-    static let height: CGFloat = 56
+    private let height: CGFloat
 
-    init(runs: [StageRunSmoothing.Run]) { self.runs = StageRunSmoothing.smooth(runs, minDuration: 90) }
+    /// `exact` draws every stretch as it is, for the page that corrects them.
+    init(runs: [StageRunSmoothing.Run], height: CGFloat = 56, exact: Bool = false) {
+        self.runs = exact ? runs : StageRunSmoothing.smooth(runs, minDuration: 90)
+        self.height = height
+    }
 
     var body: some View {
         Canvas { context, size in
@@ -167,7 +171,7 @@ struct ForgeStageStairs: View {
                 }
             }
         }
-        .frame(height: Self.height)
+        .frame(height: height)
         .accessibilityHidden(true)
     }
 

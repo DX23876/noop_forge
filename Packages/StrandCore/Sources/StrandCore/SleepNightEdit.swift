@@ -83,6 +83,10 @@ public enum SleepNightEdit {
         /// The database file was replaced under the open store, as a backup restore does until the app is
         /// relaunched. Nothing was written: a write would have gone to the old file and been lost.
         case storeReplaced
+        /// The night has minutes per stage and no times (a WHOOP export), so there is no stretch to change.
+        case noStages
+        /// The stages set by hand would leave no minute asleep. That is a night to delete, not one to correct.
+        case allAwake
     }
 
     /// The key a stored sleep row is identified by: its immutable detected onset, and the namespace it
@@ -319,6 +323,8 @@ public enum SleepNightEdit {
             return owned
         }
         var owners: [String] = []
+        // From the stored row, not from the page: a page drawn before the stages were set by hand does not know them.
+        var corrections: [String?] = []
         owners.reserveCapacity(plan.clipped.count)
         for fragment in plan.clipped {
             guard let owned = await resolve(fragment) else {
@@ -326,6 +332,7 @@ public enum SleepNightEdit {
                 return .failure(.ownerUnresolved)
             }
             owners.append(owned.owner)
+            corrections.append(owned.session.stageCorrection)
         }
         var retired: [Retired] = []
         for fragment in plan.dropped {
@@ -344,9 +351,21 @@ public enum SleepNightEdit {
                                      uniquingKeysWith: { first, _ in first })
         var edits: [SleepSessionEditMutation] = []
         edits.reserveCapacity(plan.clipped.count)
-        for (fragment, owner) in zip(plan.clipped, owners) {
+        for (index, fragment) in plan.clipped.enumerated() {
+            let owner = owners[index]
             let prior = priorBounds[SleepGroupEdit.RowKey(fragment)]
             let grew = prior.map { fragment.effectiveStartTs < $0.start || fragment.endTs > $0.end } ?? true
+            if let correction = SleepStageCorrection(json: corrections[index]) {
+                let staged = grew ? await restage(fragment.effectiveStartTs, fragment.endTs) : nil
+                let moved = SleepStageEdit.moved(correction, from: prior?.start ?? fragment.startTs,
+                                                 to: prior?.end ?? fragment.endTs,
+                                                 newStart: fragment.effectiveStartTs, newEnd: fragment.endTs,
+                                                 staged: staged)
+                edits.append(SleepSessionEditMutation(deviceId: owner, detectedStartTs: fragment.startTs,
+                                                      newStartTs: fragment.effectiveStartTs, newEndTs: fragment.endTs,
+                                                      stagesJSON: moved.stagesJSON, stageCorrection: moved.correction))
+                continue
+            }
             let stages = grew
                 ? (await restage(fragment.effectiveStartTs, fragment.endTs) ?? fragment.stagesJSON)
                 : fragment.stagesJSON

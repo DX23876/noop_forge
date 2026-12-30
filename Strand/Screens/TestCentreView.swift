@@ -36,6 +36,9 @@ struct TestCentreView: View {
     @State private var refreshToken = 0
     /// Puts the strap log together for "Save…" and shows how far it is.
     @StateObject private var logBuilder = LogBuilder()
+    #if os(iOS)
+    @AppStorage(ShakeReport.enabledKey) private var shakeReports = ShakeReport.defaultOn
+    #endif
 
     // Section 2: recalibrate confirm.
     @State private var showRecalibrateConfirm = false
@@ -795,6 +798,11 @@ struct TestCentreView: View {
                 if let reportText = report.copyableReport {
                     SettingsSubAction(title: "Copy report.txt") { PlatformPasteboard.copy(reportText) }
                 }
+                #if os(iOS)
+                SettingsSubToggle(title: "Shake to report a problem",
+                                  hint: Text("Offers a report with a picture of the screen. Not during a workout."),
+                                  isOn: $shakeReports)
+                #endif
                 autoExportControls
                 SettingsSubAction(title: "Clear scheduled exports", role: .destructive) { showClearExportsConfirm = true }
             }

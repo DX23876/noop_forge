@@ -146,7 +146,7 @@ public struct HostWriteTracker {
         var out: [SessionKey: Session] = [:]
         let rows = try Row.fetchCursor(db, sql: """
             SELECT deviceId, startTs, endTs, efficiency, restingHr, avgHrv, stagesJSON, userEdited,
-                   startTsAdjusted, stagingSparse
+                   startTsAdjusted, stagingSparse, stageCorrection
             FROM sleepSession WHERE deviceId NOT LIKE '%-noop' OR userEdited <> 0
             """)
         while let row = try rows.next() {

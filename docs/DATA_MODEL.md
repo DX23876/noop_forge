@@ -482,6 +482,7 @@ One row per sleep session (`MetricsCache.swift`, `struct CachedSleepSession`).
 | `startTsAdjusted` | INTEGER | *(v14)* Nullable hand-set bedtime; `NULL` means use `startTs`, which stays the immutable detected key. |
 | `motionJSON`, `sleepStateJSON` | TEXT | *(v18)* Nullable per-night motion and band sleep-state series. |
 | `stagingSparse` | INTEGER | *(v34)* Nullable flag: the night was staged on sparse motion coverage (so the Sleep tab can caption it). `NULL` means unknown. |
+| `stageCorrection` | TEXT | *(v150)* Nullable JSON of the stages the wearer set by hand: their stretches, the measured stages under them and the row's window and edited flag before. `stagesJSON` holds the result, `userEdited` is true while it is set. |
 
 **Primary key:** `(deviceId, startTs)`. Read by `startTs` range, oldest first.
 

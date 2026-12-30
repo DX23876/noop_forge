@@ -364,6 +364,7 @@ struct StrandiOSApp: App {
         // scenePhase pass below starts the offload and wrote to Health in parallel with it, so a night
         // synced on open only reached Health at the next launch. Weak so the scene owns the bridge's
         // lifetime; the bridge no-ops unless Health was authorized.
+        ShakeReportWatch.shared.start(app: model)
         // Self-hosted push (Experimental, off by default): reads the same store, runs after an offload, on open
         // and from its own best-effort background refresh. It does nothing while push is not set up.
         SelfHostedPushRunner.shared.storeProvider = { [weak model] in await model?.repo.storeHandle() }

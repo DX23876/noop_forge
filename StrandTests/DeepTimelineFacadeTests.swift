@@ -234,6 +234,35 @@ final class DeepTimelineFacadeTests: XCTestCase {
         XCTAssertNil(Repository.spo2TimelineValue(red: 97, ir: 1), "a plausible first word is still not a percentage")
     }
 
+    /// Without its Lab switch the candidate stays off the chart; with it the stored byte is drawn.
+    @MainActor
+    func testSpO2CandidateNeedsItsLabSwitch() async throws {
+        let key = PuffinExperiment.whoop4Spo2CandidateKey
+        let before = UserDefaults.standard.object(forKey: key)
+        defer { UserDefaults.standard.set(before, forKey: key) }
+        let store = try await WhoopStore.inMemory()
+        let dev = "my-whoop"
+        try await store.upsertDevice(id: dev, mac: nil, name: "WHOOP")
+        try DeviceRegistryStore(dbQueue: store.registryWriter).setModel(dev, model: "4.0")
+        let base = 1_780_000_000
+        try await store.insert(Streams(v18Aux: [V18AuxSample(ts: base, auxByte82: 0x10),
+                                                V18AuxSample(ts: base + 6, auxByte82: 97),
+                                                V18AuxSample(ts: base + 3 * 86_400, auxByte82: 0x20)]), deviceId: dev)
+        let repo = Repository(deviceId: dev)
+        repo.setStoreForTesting(store)
+
+        UserDefaults.standard.set(false, forKey: key)
+        let off = await repo.timelineSeries(metric: .spo2, from: base, to: base + 60)
+        XCTAssertTrue(off.points.isEmpty)
+        // Nobody has set the switch: the values are on.
+        UserDefaults.standard.removeObject(forKey: key)
+        XCTAssertTrue(PuffinExperiment.whoop4Spo2CandidateEnabled)
+        let on = await repo.timelineSeries(metric: .spo2, from: base, to: base + 60)
+        XCTAssertEqual(on.points.map(\.value), [97])
+        let last = await repo.latestSpo2CandidateDay()
+        XCTAssertEqual(last, Calendar.current.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(base + 6))))
+    }
+
     /// An Oura ring reports ONE SpO2 channel: the value lands in `red` and `ir` stays 0 (an unread
     /// channel, never a fabricated second reading). The old code computed a ratio and dropped every
     /// `ir <= 0` row, discarding 100% of a ring's SpO2 and drawing an empty chart. A single-channel row

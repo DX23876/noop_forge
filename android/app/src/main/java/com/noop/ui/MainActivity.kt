@@ -454,7 +454,7 @@ object NoopPrefs {
     const val KEY_CONTINUOUS_HRV_OVERNIGHT = "noop.continuousHrvOvernight"
 
     /** The Lab switch that shows the WHOOP 4.0's unconfirmed blood oxygen candidate (#2945). Mirrors iOS
-     *  `PuffinExperiment.whoop4Spo2CandidateKey`. Default off. */
+     *  `PuffinExperiment.whoop4Spo2CandidateKey`. On until the wearer switches it off (2026-12-31). */
     const val KEY_WHOOP4_SPO2_CANDIDATE = "noop.whoop4Spo2Candidate"
 
     /** "Personal daytime-stress baseline" (#463). When ON, the intraday stress timeline scores TODAY
@@ -737,7 +737,7 @@ object NoopPrefs {
     }
 
     fun whoop4Spo2Candidate(context: Context): Boolean =
-        of(context).getBoolean(KEY_WHOOP4_SPO2_CANDIDATE, false)
+        of(context).getBoolean(KEY_WHOOP4_SPO2_CANDIDATE, true)
 
     /** Lab "Experimental devices" (decision 13, 2026-12-17), as iOS's `PuffinExperiment.experimentalDevicesKey`: the
      *  add-device assistant offers Oura, Amazfit and Zepp, Mi Band and Garmin only while this is on. Default off; a
@@ -778,6 +778,15 @@ object NoopPrefs {
      *  summary) to the strap log. Default off; the Test Centre only exposes it when a Polar strap is
      *  paired. Diagnostic-only — nothing gates behaviour on it. Twin of iOS AppModel.polarDebugLoggingKey. */
     const val KEY_POLAR_DEBUG_LOGGING = "noop.polarDebugLogging"
+
+    /** Shaking the phone offers a problem report (iOS `ShakeReport.enabledKey`). On until switched off. */
+    const val KEY_SHAKE_REPORT = "noop.shakeReport"
+
+    fun shakeReport(context: Context): Boolean = of(context).getBoolean(KEY_SHAKE_REPORT, true)
+
+    fun setShakeReport(context: Context, enabled: Boolean) {
+        of(context).edit().putBoolean(KEY_SHAKE_REPORT, enabled).apply()
+    }
 
     fun polarDebugLogging(context: Context): Boolean =
         of(context).getBoolean(KEY_POLAR_DEBUG_LOGGING, false)
@@ -1908,7 +1917,10 @@ fun NoopRoot() {
     // not repaint, so the tabs stayed Colorful (white, blue) until something else recomposed the theme while
     // pages opened later came up in the stored profile (Ember).
     remember { com.noop.ui.forge.ForgeDesign.load(context, (context as? android.app.Activity)?.intent) }
-    com.noop.ui.forge.ForgeTheme { com.noop.ui.forge.ForgeRoot(appViewModel) }
+    com.noop.ui.forge.ForgeTheme {
+        com.noop.ui.forge.ForgeRoot(appViewModel)
+        com.noop.ui.forge.ShakeReportHost(appViewModel)
+    }
 
     if (lastSeenChangelog != AppChangelog.CURRENT_VERSION) {
         Dialog(

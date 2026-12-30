@@ -32,6 +32,12 @@ struct WakeEdit: Identifiable {
     var id: Int { detectedStartTs }
 }
 
+/// A night whose stages the wearer is correcting.
+struct StageEdit: Identifiable {
+    let group: [CachedSleepSession]
+    var id: Int { group.first?.startTs ?? 0 }
+}
+
 /// A sleep the wearer is adding by hand: the window the sheet opens with.
 struct AddSleep: Identifiable {
     let bedTs: Int
@@ -45,6 +51,8 @@ struct AddSleep: Identifiable {
 @MainActor
 final class SleepNightEditor: ObservableObject {
     @Published var wakeEdit: WakeEdit?
+    /// Non-nil while the stages of a night are being corrected (the iPhone's Sleep page presents it).
+    @Published var stageEdit: StageEdit?
     /// Non-nil while the "add a sleep" sheet is up.
     @Published var adding: AddSleep?
     /// The effective onset of a sleep a screen should move to and open for editing: set when an add was
@@ -90,6 +98,26 @@ final class SleepNightEditor: ObservableObject {
 
     /// Open the editor on `night`'s whole bridged group.
     func edit(_ night: Night) { wakeEdit = Self.wakeEdit(for: night) }
+
+    /// Open the stage editor on `night`'s whole bridged group.
+    func editStages(_ night: Night) {
+        guard !night.editGroup.isEmpty else { return }
+        stageEdit = StageEdit(group: night.editGroup)
+    }
+
+    /// Save the stages set by hand (none: back to measured) and score the day again. Nil when it worked, else why not.
+    func saveStages(_ edit: StageEdit, stretches: [SleepStageEdit.Stretch], repo: Repository,
+                    appModel: AppModel?) async -> String? {
+        switch await repo.saveSleepStages(edit.group, stretches: stretches) {
+        case .failure(let failure):
+            return Self.failureMessage(failure)
+        case .success(let result):
+            if let wake = edit.group.map(\.endTs).max() { CoachBriefStamp.invalidateAfterSleepCorrection(wakeTs: wake) }
+            Self.scheduleRescore(wakeDays: result.affectedWakeDays, required: result.requiresLocalRescore,
+                                 repo: repo, appModel: appModel)
+            return nil
+        }
+    }
 
     /// Open the "add a sleep" sheet, seeded for the day being looked at.
     func startAdding(dayStart: Date, hasMainSleep: Bool, now: Date = Date(), calendar: Calendar = .current) {
@@ -192,6 +220,10 @@ final class SleepNightEditor: ObservableObject {
             return String(localized: "Saving the new sleep times failed. Nothing was changed.")
         case .storeReplaced:
             return String(localized: "A restored backup takes effect after Forge restarts. Quit and reopen Forge, then change the times again. Nothing was changed.")
+        case .noStages:
+            return String(localized: "This night has only the minutes per stage and no times, so its stages cannot be changed.")
+        case .allAwake:
+            return String(localized: "The night needs some sleep in it. To remove it, use Edit sleep times and delete it.")
         }
     }
 }

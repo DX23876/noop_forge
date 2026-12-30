@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -182,7 +183,7 @@ private fun stageParts(night: CoreRead.Night): List<StagePart> {
 internal fun SleepNightCard(night: CoreRead.Night, zone: ZoneId,
                             days: List<DailyMetric> = emptyList(), isOura: Boolean = false,
                             onEdit: (() -> Unit)? = null, showMakeUp: Boolean = true,
-                            showLanes: Boolean = true) {
+                            showLanes: Boolean = true, onEditStages: (() -> Unit)? = null) {
     val colors = Forge.colors
     val clock = rememberClockFormatter()
     fun at(ts: Long) = Instant.ofEpochSecond(ts).atZone(zone).format(clock)
@@ -225,6 +226,18 @@ internal fun SleepNightCard(night: CoreRead.Night, zone: ZoneId,
             Text(at(night.endTs), style = Forge.type.caption, color = colors.textTertiary)
         }
         if (showMakeUp) Spacer(Modifier.height(ForgeMetrics.space3))
+        }
+        // The way to the stage editor, and the mark of a night whose stages the wearer set (iOS `stageCorrection`). A night
+        // stored as minutes per stage has no stretch to change.
+        if (onEditStages != null && night.stages.isNotEmpty()) {
+            if (night.stagesEdited) Text(StudioText.t("Stages corrected by you"), style = Forge.type.caption,
+                                         color = colors.textSecondary, modifier = Modifier.padding(top = ForgeMetrics.space2))
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onEditStages),
+                verticalAlignment = Alignment.CenterVertically) {
+                Text(StudioText.t("Correct sleep stages"), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                     color = colors.rest, modifier = Modifier.weight(1f))
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(20.dp))
+            }
         }
         // The night's make-up as one bar, in the lanes' own stage colours. The new Sleep page leaves it to the
         // Stages card below it, as iOS's `nightCard` (owner, 2026-11-28).

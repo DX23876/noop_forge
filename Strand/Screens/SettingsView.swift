@@ -152,7 +152,7 @@ struct SettingsPageContent: View, Equatable {
     @AppStorage(PuffinExperiment.experimentalDevicesKey) private var experimentalDevicesEnabled = false
     /// Lab: a WHOOP 4.0's unconfirmed blood oxygen on the tile (#2945). See
     /// [PuffinExperiment.whoop4Spo2CandidateKey].
-    @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var whoop4Spo2CandidateEnabled = false
+    @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var whoop4Spo2CandidateEnabled = true
     /// [PuffinExperiment.watchParallelKey]: score the Apple Watch's own days beside the strap's.
     @AppStorage(PuffinExperiment.watchParallelKey) private var watchParallelEnabled = false
     /// [PuffinExperiment.watchEffortFillKey]: fill the gaps between a watch's readings for Effort.
@@ -932,10 +932,7 @@ struct SettingsPageContent: View, Equatable {
                 labToggle(SettingsIcon("drop.fill", hue: .pink), "Blood oxygen on a WHOOP 4.0", isOn: $whoop4Spo2CandidateEnabled,
                           blurb: "Shows a blood oxygen value the 4.0 may measure during sleep, marked unconfirmed. It is checked against only a few readings so far. It never counts in a score and is never written to Apple Health.")
                     .onChangeCompat(of: whoop4Spo2CandidateEnabled) { _ in
-                        Task {
-                            await model.intelligence.reanalyzeHistoryReusingUnchangedDays(triggerLabel: "whoop4-spo2")
-                            await model.repo.refresh()
-                        }
+                        Task { await model.whoop4Spo2CandidateChanged() }
                     }
                 #if os(iOS)
                 if PageReady.forgecore {

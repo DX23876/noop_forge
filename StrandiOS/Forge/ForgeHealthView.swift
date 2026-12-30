@@ -154,7 +154,7 @@ struct ForgeHealthView: View {
                 vitalsHead.forgeArrangeHold(layoutStore)
                 ForgeLiveReadingsRow()
                 vitalTiles(readings, all: all)
-                ForgeSpo2LabNote()
+                if all.contains(where: Self.isUnconfirmed) { ForgeSpo2LabNote() }
                 // The daily body and mind measures on the tab itself (stress, weight, mood, breathing).
                 ForgeHealthEverydayTiles().padding(.top, 8)
             }
@@ -218,7 +218,7 @@ struct ForgeHealthView: View {
 
     /// The verdict, except for a WHOOP 4.0's blood oxygen: that figure is shown behind its Lab switch and not confirmed.
     private func badge(_ r: BodyVitalReading) -> (text: String, tone: ForgeBadge.Tone) {
-        if Self.isUnconfirmed(r) { return (String(localized: "unconfirmed"), .neutral) }
+        if Self.isUnconfirmed(r) { return (r.stateText, .neutral) }
         return (r.stateText, badgeTone(r))
     }
 

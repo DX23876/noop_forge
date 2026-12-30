@@ -5,7 +5,20 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.view.PixelCopy
+import android.view.View
+import android.view.WindowManager
+import android.view.inspector.WindowInspector
+import androidx.annotation.RequiresApi
+import com.noop.ui.forge.ReportPicture
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import kotlin.coroutines.resume
 
 /**
  * Captures the current screen as PNG bytes for the Display & Performance test mode's export bundle
@@ -41,6 +54,43 @@ object DisplayScreenshot {
         bitmap.recycle()
         out.toByteArray()
     }.getOrNull()
+
+    /**
+     * The page in front for a problem report, cut down to what a report can carry (JPEG), or null. PixelCopy instead of
+     * a software draw, which fails on a page with hardware pictures; a sheet or dialog lies in a window of its own and
+     * is drawn over it. A page the app keeps out of screenshots stays out of this one too. Main thread.
+     */
+    suspend fun capturePage(context: Context): ByteArray? = runCatching {
+        val activity = context.findActivity() ?: return null
+        val window = activity.window ?: return null
+        if (window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0) return null
+        val decor = window.decorView
+        if (decor.width <= 0 || decor.height <= 0) return null
+        val bitmap = Bitmap.createBitmap(decor.width, decor.height, Bitmap.Config.ARGB_8888)
+        val copied = suspendCancellableCoroutine<Boolean> { done ->
+            PixelCopy.request(window, bitmap, { result -> done.resume(result == PixelCopy.SUCCESS) },
+                              Handler(Looper.getMainLooper()))
+        }
+        if (!copied) return null
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) drawWindowsOver(decor, bitmap)
+        withContext(Dispatchers.Default) { ReportPicture.encoded(bitmap) }
+    }.getOrNull()
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun drawWindowsOver(decor: View, bitmap: Bitmap) {
+        val canvas = Canvas(bitmap)
+        val origin = IntArray(2).also(decor::getLocationOnScreen)
+        val at = IntArray(2)
+        for (view in WindowInspector.getGlobalWindowViews()) {
+            if (view === decor || !view.isShown || view.width <= 0) continue
+            view.getLocationOnScreen(at)
+            canvas.save()
+            canvas.translate((at[0] - origin[0]).toFloat(), (at[1] - origin[1]).toFloat())
+            // A window that cannot be drawn in software is left out; the page under it is still worth sending.
+            runCatching { view.draw(canvas) }
+            canvas.restore()
+        }
+    }
 
     /** Walk the ContextWrapper chain to the hosting Activity, or null (e.g. an application context). */
     private fun Context.findActivity(): Activity? {

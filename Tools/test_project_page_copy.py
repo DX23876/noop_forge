@@ -32,6 +32,7 @@ FILES = ["Strand/Screens/ProjectPages.swift",
 ALLOWED = {
     "selectedWhoopModel", "projectReportNotices", "projectReportLastCheck", "ProjectPage",
     "noop-report", "picture.jpg", "-wal", "-shm", "UTC", "yyyy-MM-dd", "CFBundleShortVersionString",
+    "CFBundleVersion", "iOS", "macOS",
     "Walking", "Nordic walking", "Hiking", "Running", "Rucking", "Cycling", "Mountain biking",
     "Rowing", "Treadmill walk", "Treadmill run", "Indoor cycle", "Spinning", "Elliptical",
     "Row machine", "Stair climber", "Jump rope", "Pool swim",

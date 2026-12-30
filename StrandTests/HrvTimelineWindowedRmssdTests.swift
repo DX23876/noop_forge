@@ -60,6 +60,26 @@ final class HrvTimelineWindowedRmssdTests: XCTestCase {
         }
     }
 
+    /// Zoomed in to a minute, HRV is drawn from the window's start: its first points use the beats before it.
+    @MainActor
+    func testHrvZoomedToAMinuteStartsAtTheWindowsStart() async throws {
+        let store = try await WhoopStore.inMemory()
+        let dev = "my-whoop"
+        try await store.upsertDevice(id: dev, mac: nil, name: "WHOOP")
+        let base = 1_780_000_000
+        // Seconds with few beats, as a 4.0 stores them: one in ten.
+        try await store.insert(Streams(rr: (0..<120).map { RRInterval(ts: base + $0 * 10, rrMs: 900 + ($0 % 2) * 16) }),
+                               deviceId: dev)
+        let repo = Repository(deviceId: dev)
+        repo.setStoreForTesting(store)
+
+        let from = base + 600
+        let series = await repo.timelineSeries(metric: .hrv, from: from, to: from + 60, targetPoints: 600)
+        let first = try XCTUnwrap(series.points.first?.date.timeIntervalSince1970)
+        XCTAssertGreaterThanOrEqual(first, Double(from), "nothing before the window is drawn")
+        XCTAssertLessThanOrEqual(first, Double(from) + 20)
+    }
+
     /// A sparse / empty R-R window emits nothing rather than a fabricated spike (rollingRmssd's
     /// minimum-beats gate). Honest empty state, never a noisy point.
     @MainActor

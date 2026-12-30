@@ -261,10 +261,19 @@ extension CoreCall {
             return CoreRead.json(await reader.sessionTitles(from: int("from", now - 91 * 86_400), to: int("to", now)))
         case "timeline.oxygen":
             // The blood oxygen readings of a 5.0 or MG for the day's timeline (`StrapOxygen`), and whether there ever were any.
-            struct Oxygen: Encodable { let points: [StrapOxygen.Point]; let ever: Bool }
-            guard let points = try? await StrapOxygen.points(store: reader.store, deviceId: string("deviceId"), from: int("from", 0), to: int("to", 0)),
-                  let ever = try? await StrapOxygen.ever(store: reader.store, deviceId: string("deviceId")) else { return #"{"error":"read"}"# }
-            return CoreRead.json(Oxygen(points: points, ever: ever))
+            // With `whoop4` a 4.0's unconfirmed readings instead; `last` asks for when the newest of those was.
+            struct Oxygen: Encodable { let points: [StrapOxygen.Point]; let ever: Bool; let last: Int? }
+            let store = reader.store, strap = string("deviceId")
+            let from = int("from", 0), to = int("to", 0)
+            if (args["whoop4"] as? Bool) == true {
+                guard let points = try? await StrapOxygen.candidates(store: store, deviceId: strap, from: from, to: to) else { return #"{"error":"read"}"# }
+                var last: Int?
+                if (args["last"] as? Bool) == true { last = try? await StrapOxygen.latestCandidate(store: store, deviceId: strap) }
+                return CoreRead.json(Oxygen(points: points, ever: last != nil || !points.isEmpty, last: last))
+            }
+            guard let points = try? await StrapOxygen.points(store: store, deviceId: strap, from: from, to: to),
+                  let ever = try? await StrapOxygen.ever(store: store, deviceId: strap) else { return #"{"error":"read"}"# }
+            return CoreRead.json(Oxygen(points: points, ever: ever, last: nil))
         case "timeline.admit":
             // The new design's Today notices through the one admission rule Apple uses (`TimelineFeed.admit`): a
             // topic speaks at most once a week unless it got clearly worse. The log stays opaque to the host.
