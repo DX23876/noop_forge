@@ -82,6 +82,9 @@ struct StudioGuidedRun: Equatable {
 
     var currentBar: Int? { barOfStep[player.current] }
 
+    /// A ready programme or the block after training: it is no effort to rate, and an answer would turn its minutes into cardio.
+    var asksEffort: Bool { MovementText.title(of: session) == nil }
+
     /// One second on: the events to show and say, in order.
     /// `seconds` is the wall-clock time since the last tick: 1 under the iPhone's fixed-rate timer, more when a host's
     /// ticks arrive late (Android waits for each core call), so the session keeps real time instead of stretching.
@@ -95,12 +98,15 @@ struct StudioGuidedRun: Equatable {
         // One second at a time, so a step that ends inside a late tick hands its remaining seconds to the next step.
         var events: [GuidedPlayer.Event] = []
         let speed = note(sensors, heartRate: heartRate)
+        var used = 0
         for _ in 0..<seconds where !player.isFinished {
+            used += 1
             // Without a speed there is no ahead or behind: time alone would only ever read as behind.
             if let speed, !player.paused { ledger.add(seconds: 1, meters: speed, step: player.step) }
             events += player.tick(seconds: 1, meters: speed ?? 0, heartRate: heartRate, paceSecondsPerKm: reading.paceSecondsPerKm)
         }
-        noteEnd(now)
+        // A tick that comes late may carry seconds the session no longer needed: they are not part of it.
+        noteEnd(now.addingTimeInterval(-TimeInterval(seconds - used)))
         if let last = events.last { lastCue = last.cue }
         return events
     }

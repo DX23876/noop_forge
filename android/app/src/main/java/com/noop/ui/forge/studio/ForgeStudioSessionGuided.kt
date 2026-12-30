@@ -223,18 +223,23 @@ fun StudioGuidedSessionView(script: JSONObject, heartRate: () -> Int?, onFinish:
                 Box(Modifier.statusBarsPadding().padding(24.dp)) {
                     StudioCompletionView(session = p.optJSONObject("session") ?: JSONObject(),
                                          seconds = p.optInt("seconds"), recap = recap, tint = tint,
-                                         onSave = { finish(it) }, onNotNow = { finish(null) })
+                                         onSave = { finish(it) }, onNotNow = { finish(null) },
+                                         asksEffort = p.optBoolean("asksEffort", true))
                 }
             } else {
-                GuidedRunning(p, tint, pulse(), speaks, onEnd = ::end, onToggleSpeaks = { speaks = !speaks },
-                              onPause = { scope.launch { withContext(Dispatchers.IO) { call("studio.session.guidedPause") }?.let { page = it } } },
-                              onSkip = {
-                                  scope.launch {
-                                      val next = withContext(Dispatchers.IO) { call("studio.session.guidedSkip") } ?: return@launch
-                                      page = next
-                                      if (speaks) next.str("spoken")?.let(voice::speak)
-                                  }
-                              })
+                val pause: () -> Unit = { scope.launch { withContext(Dispatchers.IO) { call("studio.session.guidedPause") }?.let { page = it } } }
+                val skip: () -> Unit = {
+                    scope.launch {
+                        val next = withContext(Dispatchers.IO) { call("studio.session.guidedSkip") } ?: return@launch
+                        page = next
+                        if (speaks) next.str("spoken")?.let(voice::speak)
+                    }
+                }
+                val drill = p.optJSONObject("drill")
+                if (drill != null) StudioDrillStage(p, drill, tint, speaks, onEnd = ::end, onToggleSpeaks = { speaks = !speaks },
+                                                    onPause = pause, onSkip = skip)
+                else GuidedRunning(p, tint, pulse(), speaks, onEnd = ::end, onToggleSpeaks = { speaks = !speaks },
+                              onPause = pause, onSkip = skip)
             }
         }
     }
@@ -269,22 +274,28 @@ private fun GuidedRunning(p: JSONObject, tint: Color, bpm: Int?, speaks: Boolean
                                   modifier = Modifier.fillMaxWidth().height(56.dp))
             }
             val paused = p.optBoolean("paused")
-            // Pause and resume are the session's own action, so they take Training's orange; skipping a step is the
-            // exception and stays a quiet white outline on the dark stage.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                SessionCapsuleButton(if (paused) StudioText.t("Resume") else StudioText.t("Pause"), prominent = true,
-                                     icon = studioSymbol(if (paused) "play.fill" else "pause.fill"), minHeight = 56.dp,
-                                     bold = true, modifier = Modifier.weight(1f), onClick = onPause)
-                SessionCapsuleButton(StudioText.t("Skip"), prominent = false, icon = studioSymbol("forward.end.fill"),
-                                     minHeight = 56.dp, tint = white, bold = true, modifier = Modifier.weight(1f),
-                                     onClick = onSkip)
-            }
+            GuidedControls(paused, onPause, onSkip)
         }
     }
 }
 
 @Composable
-private fun GuidedCircleButton(symbol: String, label: String, onClick: () -> Unit) {
+internal fun GuidedControls(paused: Boolean, onPause: () -> Unit, onSkip: () -> Unit) {
+    val white = Forge.colors.onDark
+    // Pause and resume are the session's own action, so they take Training's orange; skipping a step is the
+    // exception and stays a quiet white outline on the dark stage.
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+        SessionCapsuleButton(if (paused) StudioText.t("Resume") else StudioText.t("Pause"), prominent = true,
+                             icon = studioSymbol(if (paused) "play.fill" else "pause.fill"), minHeight = 56.dp,
+                             bold = true, modifier = Modifier.weight(1f), onClick = onPause)
+        SessionCapsuleButton(StudioText.t("Skip"), prominent = false, icon = studioSymbol("forward.end.fill"),
+                             minHeight = 56.dp, tint = white, bold = true, modifier = Modifier.weight(1f),
+                             onClick = onSkip)
+    }
+}
+
+@Composable
+internal fun GuidedCircleButton(symbol: String, label: String, onClick: () -> Unit) {
     Box(Modifier.size(44.dp).background(Forge.colors.canvas.copy(alpha = 0.35f), CircleShape)
             .clickable(role = Role.Button, onClick = onClick).semantics { contentDescription = label },
         contentAlignment = Alignment.Center) {

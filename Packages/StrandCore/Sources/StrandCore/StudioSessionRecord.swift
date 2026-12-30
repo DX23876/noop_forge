@@ -16,12 +16,19 @@ public enum StudioSessionRecord {
         case .walking: return "Walking"
         case .hiking: return "Hiking"
         case .strength: return "Strength"
+        // Ready programmes too, core among them: no sets for a muscle and no strain of their own.
         case .mobility: return "Stretching"
         case .swimming: return "Pool swim"
         case .rowing: return "Rowing"
         case .hiit: return "HIIT"
         case .other: return title
         }
+    }
+
+    /// Mobility, stretching or a core round of a few minutes. It stays a workout of the day, but the day's training is still to
+    /// do after it and nobody is asked how hard it was: an answer would turn its minutes into cardio.
+    public static func isShortStretch(_ row: WorkoutRow) -> Bool {
+        row.sport == workoutSport(.mobility, title: "") && row.endTs - row.startTs < 1_200
     }
 
     /// The manual workout row for a session that ran from `startTs` to `endTs` on the wall clock with

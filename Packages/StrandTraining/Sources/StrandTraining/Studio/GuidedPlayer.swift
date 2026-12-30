@@ -55,6 +55,9 @@ public struct GuidedPlayer: Equatable, Sendable {
     /// Steps the session has, the closing `done` marker left out.
     public var stepCount: Int { steps.filter { $0.startCue != .done && !$0.isReady }.count }
 
+    /// The running step's place from 1, the seconds before a drill counting as the drill.
+    public var position: Int { steps.prefix(current).filter { !$0.isReady }.count + 1 }
+
     /// Which drill of a mobility session runs and how many there are, from 1; nil in every other session.
     public var drill: (number: Int, count: Int)? {
         guard let now = step, now.isDrill else { return nil }

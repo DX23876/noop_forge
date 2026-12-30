@@ -29,9 +29,19 @@ final class StudioGuidedModel: ObservableObject {
     var bars: [StudioProfileBar] { run.bars }
     var currentBar: Int? { run.currentBar }
 
+    /// The whole seconds already given to the session, on a clock that runs on while the phone is locked.
+    private var counted = ContinuousClock.now
+
+    /// Gives the session the time that really passed: a late timer or a locked phone does not stretch it.
     func tick(heartRate: Int?) {
+        // A timer a moment early still counts as its second.
+        let passed: Duration = ContinuousClock.now - counted + .milliseconds(300)
+        let seconds = Int(passed.components.seconds)
+        guard seconds > 0 else { return }
+        counted = counted.advanced(by: .seconds(seconds))
         var copy = run
-        let events = copy.tick(heartRate: heartRate, sensors: SensorRecording.shared.live(at: Date().timeIntervalSince1970))
+        let events = copy.tick(heartRate: heartRate, sensors: SensorRecording.shared.live(at: Date().timeIntervalSince1970),
+                               seconds: seconds)
         run = copy
         say(events)
     }
@@ -54,6 +64,7 @@ final class StudioGuidedModel: ObservableObject {
 
     func begin() {
         TrainingSensorHub.shared.need(.guided)
+        counted = ContinuousClock.now
         guard !handedOver else { return }
         var copy = run
         copy.recordSensors()
@@ -118,7 +129,7 @@ struct StudioGuidedSessionView: View {
                                      onFinish(model.finish())
                                      dismiss()
                                  },
-                                 exerciseName: exerciseName)
+                                 exerciseName: exerciseName, asksEffort: model.run.asksEffort)
                 .padding(24)
                 .background(ForgeColor.guidedStage.ignoresSafeArea())
                 .environment(\.colorScheme, .dark)
@@ -130,27 +141,7 @@ struct StudioGuidedSessionView: View {
     }
 
     private func running(_ player: GuidedPlayer) -> some View {
-        VStack(spacing: 0) {
-            // The session's photo melts into the dark stage (design round 2026-12-11, "big photos, bold").
-            StudioPhotoHeader(photo: StudioKind.photo(model.session.family),
-                              eyebrow: String(localized: "Step \(min(player.current + 1, player.stepCount)) of \(player.stepCount)"),
-                              title: StudioSessionText.title(model.session),
-                              height: 190, fadesInto: ForgeColor.guidedStage)
-                .overlay(alignment: .top) { header.padding(.horizontal, 12) }
-            VStack(spacing: 20) {
-                Spacer(minLength: 0)
-                current(player)
-                Spacer(minLength: 0)
-                if !model.bars.isEmpty {
-                    StudioStepProfile(bars: model.bars, tint: tint, highlight: model.currentBar)
-                        .frame(height: 56)
-                }
-                controls(player)
-            }
-            .padding(.horizontal, 24)
-            .padding(.bottom, 24)
-        }
-        .ignoresSafeArea(edges: .top)
+        stage(player)
         .background(ForgeColor.guidedStage.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
         .strandCue(trigger: model.player.current) {
@@ -168,6 +159,39 @@ struct StudioGuidedSessionView: View {
         .persistentSystemOverlays(.hidden)
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+    }
+
+    @ViewBuilder private func stage(_ player: GuidedPlayer) -> some View {
+        if let step = player.step, step.isDrill, let id = step.exerciseId, MovementShown.exercise(id) != nil {
+            StudioDrillStage(player: player, step: step, exerciseId: id, title: StudioSessionText.title(model.session), tint: tint,
+                             speaks: model.speaks, onClose: { dismiss() }, onToggleSpeaks: { model.speaks.toggle() }) { controls(player) }
+        } else {
+            photoStage(player)
+        }
+    }
+
+    private func photoStage(_ player: GuidedPlayer) -> some View {
+        VStack(spacing: 0) {
+            // The session's photo melts into the dark stage (design round 2026-12-11, "big photos, bold").
+            StudioPhotoHeader(photo: StudioKind.photo(model.session.family),
+                              eyebrow: String(localized: "Step \(min(player.position, player.stepCount)) of \(player.stepCount)"),
+                              title: StudioSessionText.title(model.session),
+                              height: 190, fadesInto: ForgeColor.guidedStage)
+                .overlay(alignment: .top) { header.padding(.horizontal, 12) }
+            VStack(spacing: 20) {
+                Spacer(minLength: 0)
+                current(player)
+                Spacer(minLength: 0)
+                if !model.bars.isEmpty {
+                    StudioStepProfile(bars: model.bars, tint: tint, highlight: model.currentBar)
+                        .frame(height: 56)
+                }
+                controls(player)
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
+        }
+        .ignoresSafeArea(edges: .top)
     }
 
     private var header: some View {
