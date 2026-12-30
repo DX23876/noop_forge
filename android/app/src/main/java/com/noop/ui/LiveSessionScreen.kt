@@ -218,6 +218,8 @@ private fun LiveSessionBody(
         Text(
             // Fork: the iOS catalogue's words, so the line is translated.
             if (stale) androidx.compose.ui.res.stringResource(R.string.forge_ls_paused)
+            else if (out == null || out.status == LiveSessionEngine.Status.WARMUP)
+                StudioText.t("Warming up. Cues stay quiet for the first minute.")
             else androidx.compose.ui.res.stringResource(R.string.forge_ls_guarding),
             style = NoopType.subhead,
             color = if (stale) Palette.textTertiary else Palette.textSecondary,
@@ -232,7 +234,7 @@ private fun LiveSessionBody(
             // the (illegal) implicit receiver for the ColumnScope.AnimatedVisibility extension.
             androidx.compose.animation.AnimatedVisibility(visible = chargeSentenceVisible, exit = fadeOut(tween(900))) {
                 Text(
-                    liveSessionChargeSentence(runner.config.charge),
+                    liveSessionChargeSentence(runner.config.charge, runner.band),
                     style = NoopType.footnote,
                     color = Palette.textTertiary,
                     textAlign = TextAlign.Center,
@@ -484,19 +486,13 @@ private fun LiveSessionSummary(
 
 // MARK: - Pure copy helpers (Context-free, JVM-testable — same style as the runner's verdict/streak)
 
-/**
- * The one Recovery sentence the session screen shows before settling to silence, flavoured per the
- * session's opening Recovery (the same value that gated the band). Null Charge says so honestly — the
- * engine coaches to its middle-of-the-road default band, and we never invent a percentage.
- */
-internal fun liveSessionChargeSentence(charge: Double?): String {
-    if (charge == null) return uiString(R.string.live_session_recovery_none)
-    val pct = charge.roundToInt()
-    return when {
-        pct < 34 -> uiString(R.string.live_session_recovery_low, pct)
-        pct < 67 -> uiString(R.string.live_session_recovery_mid, pct)
-        else -> uiString(R.string.live_session_recovery_high, pct)
-    }
+/** The one Charge sentence, as iOS says it: what the band is and why. Without a Charge it says so and invents none. */
+internal fun liveSessionChargeSentence(charge: Double?, band: LiveSessionEngine.Band): String {
+    val floor = band.floorBpm.roundToInt()
+    val ceiling = band.ceilingBpm.roundToInt()
+    return if (charge == null)
+        StudioText.t("No Charge banked today, so your band takes a careful middle course: %lld–%lld bpm.", floor, ceiling)
+    else StudioText.t("Charge %lld today, so your band is %lld–%lld bpm.", charge.roundToInt(), floor, ceiling)
 }
 
 /** The summary's cue-count line. Zero cues is the headline case (silence IS the coaching). */

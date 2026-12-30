@@ -173,6 +173,10 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                     }
                     Overline(uiString(R.string.cx_all_sports))
                 }
+                if (filtered.isEmpty()) {
+                    Text(com.noop.core.StudioText.t("No workouts found"), style = NoopType.headline, color = Palette.textPrimary)
+                    Text(com.noop.core.StudioText.t("Try a different activity name."), style = NoopType.footnote, color = Palette.textSecondary)
+                }
                 filtered.forEach { sp ->
                     StartSportRow(sp, isSelected = sp == selected) { selected = sp; gpsOn = sp.isDistanceSport; picked = true }
                 }
@@ -216,7 +220,14 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
 /** The target zone of a workout, off or 1 to 5: on the start page and in the quick start's choices. */
 @Composable
 internal fun TargetZoneRow(target: Int?, onPick: (Int?) -> Unit) {
+    val context = LocalContext.current
+    val zones = remember { ProfileStore.from(context.applicationContext).hrZoneSet.zones }
     Text(androidx.compose.ui.res.stringResource(R.string.wv_target_zone), style = NoopType.subhead, color = Palette.textPrimary)
+    // The chosen zone's own range from the profile, or that nothing will buzz (iOS `ZoneTrainingTargetPicker`).
+    val band = zones.firstOrNull { it.number == target }
+    Text(if (band == null) com.noop.core.StudioText.t("No training buzzes will be sent.")
+         else com.noop.core.StudioText.t("Zone %lld · %lld–%lld BPM", band.number, band.lower.toInt(), band.upper.toInt()),
+         style = NoopType.footnote, color = Palette.textSecondary)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
         (listOf<Int?>(null) + (1..5).toList()).forEach { z ->
             val on = z == target
