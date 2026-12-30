@@ -696,7 +696,10 @@ public enum StudioDuration {
     }
 
     static func drillSeconds(_ drills: [StudioDrill]) -> Double {
-        drills.reduce(0) { $0 + Double($1.seconds * $1.rounds * ($1.perSide ? 2 : 1)) }
+        drills.reduce(0) { sum, d in
+            let steps = d.rounds * (d.perSide ? 2 : 1)
+            return sum + Double((d.seconds + (d.ready ?? 0)) * steps)
+        }
     }
 }
 

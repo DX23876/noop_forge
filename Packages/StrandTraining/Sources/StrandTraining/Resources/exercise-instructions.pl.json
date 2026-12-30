@@ -1,4 +1,8 @@
 {
+ "exdb:0006": [
+  "Połóż się na plecach, ugnij kolana i postaw stopy na podłodze. Unieś lekko barki.",
+  "Sięgaj raz do jednej, raz do drugiej pięty. Kark jest długi, a dolna część pleców zostaje na podłodze."
+ ],
  "exdb:0017": [
   "Ustaw ciężar pomocniczy, oprzyj się na poduszce i chwyć uchwyty. Większy ciężar ułatwia ruch.",
   "Podciągnij się, aż broda będzie na wysokości dłoni, i powoli zejdź.",
@@ -116,6 +120,10 @@
   "Odepchnij się tą stopą, stań prosto na górze i zejdź z kontrolą.",
   "Najpierw skończ jedną nogę, potem drugą."
  ],
+ "exdb:0464": [
+  "Oprzyj się na przedramionach i palcach stóp, ciało w jednej linii.",
+  "Powoli obracaj biodra w jedną, potem w drugą stronę. Oddychaj. Za trudno? Oprzyj kolana."
+ ],
  "exdb:0472": [
   "Zawiśnij na drążku z prostymi ramionami i napnij brzuch.",
   "Unieś nogi do wysokości bioder i powoli je opuść.",
@@ -149,6 +157,10 @@
   "Połóż się na boku, zegnij górną nogę i chwyć kostkę.",
   "Przyciągnij delikatnie piętę do pośladka, aż poczujesz przód uda. Oddychaj spokojnie i zmień stronę."
  ],
+ "exdb:0643": [
+  "Wyciągnij jedną rękę w górę i zegnij ją tak, by dłoń znalazła się za głową.",
+  "Drugą ręką delikatnie pociągnij łokieć, aż poczujesz tył ramienia. Potem zmień stronę."
+ ],
  "exdb:0651": [
   "Zawiśnij na uchwytach, dłonie skierowane do siebie, ramiona proste.",
   "Podciągnij się, aż broda będzie nad dłońmi, i powoli się opuść.",
@@ -164,14 +176,30 @@
   "Opuść klatkę tuż nad podłogę i odepchnij się w górę.",
   "Biodra nie opadają. Za trudno? Oprzyj dłonie na ławce albo stole."
  ],
+ "exdb:0669": [
+  "Przenieś wyprostowaną rękę w poprzek klatki piersiowej.",
+  "Drugą ręką przyciągnij ją bliżej, aż poczujesz tył barku. Bark zostaje nisko. Potem zmień stronę."
+ ],
+ "exdb:0705": [
+  "Połóż się na boku, dłoń pod barkiem, stopy razem.",
+  "Unieś biodra, aż ciało będzie w jednej linii, i oddychaj. Za trudno? Oprzyj dolne kolano."
+ ],
  "exdb:0710": [
   "Stań prosto na jednej nodze, możesz się czegoś przytrzymać.",
   "Unieś drugą, wyprostowaną nogę w bok, przytrzymaj chwilę i powoli opuść. Tułów zostaje prosty."
+ ],
+ "exdb:0721": [
+  "Wyciągnij jedną rękę przed siebie, łokieć wyprostowany.",
+  "Drugą ręką delikatnie przyciągnij dłoń do siebie, aż poczujesz przedramię. Potem zmień stronę."
  ],
  "exdb:0739": [
   "Usiądź z plecami płasko na oparciu, stopy na płycie na szerokość bioder.",
   "Zwolnij blokadę, powoli ugnij kolana i odepchnij płytę.",
   "Dolna część pleców zostaje na oparciu. Nie blokuj kolan na górze."
+ ],
+ "exdb:0794": [
+  "Stań w rozkroku na szerokość bioder i unieś jedną rękę nad głowę.",
+  "Powoli pochyl się w bok, aż poczujesz bok tułowia. Nie pochylaj się do przodu. Potem zmień stronę."
  ],
  "exdb:0841": [
   "Zawieś ciężar na pasie i zawiśnij na drążku nachwytem.",
@@ -182,6 +210,10 @@
   "Usiądź ze stopami na płycie, kolana lekko ugięte, plecy proste, i chwyć uchwyt.",
   "Przyciągnij uchwyt do brzucha, ściągnij łopatki i pozwól mu powoli wrócić.",
   "Tułów prawie się nie rusza. Nie zaokrąglaj pleców z przodu."
+ ],
+ "exdb:0872": [
+  "Połóż się na plecach, ręce wzdłuż ciała, i unieś ugięte nogi.",
+  "Powoli odrywaj miednicę od podłogi i równie powoli ją opuszczaj. Bez zamachu."
  ],
  "exdb:0970": [
   "Załóż gumę na drążek i włóż w nią stopę albo kolano. Grubsza guma pomaga bardziej.",
@@ -210,22 +242,46 @@
   "Podciągnij się, aż broda będzie nad drążkiem, i powoli się opuść.",
   "Nie bujaj się i trzymaj barki z dala od uszu."
  ],
+ "exdb:1346": [
+  "Uklęknij i oprzyj dłonie daleko przed sobą.",
+  "Cofnij biodra i opuść klatkę piersiową, aż poczujesz boki pleców. Oddychaj spokojnie."
+ ],
  "exdb:1353": [
   "Trzymaj piłkę obiema rękami przy klatce i zejdź do półprzysiadu.",
   "Wstań szybko i wyrzuć piłkę prosto w górę. Złap ją na ugiętych kolanach. Nad tobą musi być wolne miejsce."
+ ],
+ "exdb:1365": [
+  "Stań, złącz dłonie i wyciągnij ręce przed siebie.",
+  "Odpychaj dłonie od siebie i zaokrąglij górną część pleców, aż poczujesz rozciąganie między łopatkami."
+ ],
+ "exdb:1366": [
+  "Połóż się na brzuchu, dłonie obok klatki piersiowej.",
+  "Powoli wypchnij się w górę i otwórz klatkę piersiową, tylko tak daleko, jak dolnym plecom jest wygodnie. Opuść się i powtórz."
+ ],
+ "exdb:1368": [
+  "Stań na jednej nodze i oprzyj czubek drugiej stopy o podłogę. Możesz się czegoś przytrzymać.",
+  "Rób powolne, duże kręgi kostką, najpierw w jedną, potem w drugą stronę. Potem zmień stronę."
  ],
  "exdb:1372": [
   "Stań przednią częścią stóp na stopniu i pozwól piętom opaść.",
   "Wejdź na palce jak najwyżej, przytrzymaj chwilę i powoli opuść pięty.",
   "Kolana prawie proste, bez podskakiwania."
  ],
+ "exdb:1373": [
+  "Stań prosto, stopy na szerokość bioder. Możesz się czegoś przytrzymać.",
+  "Powoli wejdź na palce i równie powoli opuść pięty."
+ ],
  "exdb:1387": [
   "Przytrzymaj się ściany i stań na jednej nodze.",
   "Wejdź na palce jak najwyżej, przytrzymaj chwilę i powoli opuść piętę. Potem druga noga."
  ],
+ "exdb:1403": [
+  "Stań lub usiądź prosto i rozluźnij barki.",
+  "Pochyl ucho do barku, aż lekko poczujesz drugą stronę karku. Nie ciągnij. Potem zmień stronę."
+ ],
  "exdb:1405": [
-  "Spleć palce przed klatką i obróć dłonie na zewnątrz.",
-  "Unoś powoli proste ramiona, aż poczujesz lekkie rozciąganie. Oddychaj spokojnie."
+  "Oprzyj dłonie na stole lub oparciu krzesła, które się nie przesunie, i zrób krok w tył.",
+  "Opuść klatkę piersiową między wyprostowane ręce, aż poczujesz lekkie rozciąganie. Oddychaj spokojnie."
  ],
  "exdb:1407": [
   "Oprzyj dłonie o ścianę i cofnij jedną nogę o krok.",
@@ -236,9 +292,17 @@
   "Odepchnij się z powrotem i zrób drugą stronę. Prosta noga zostaje prosta.",
   "Za trudno? Zrób to bez sztangi."
  ],
+ "exdb:1422": [
+  "Połóż się na plecach z ugiętymi kolanami i dociśnij dolne plecy do podłogi.",
+  "Unoś biodra kręg po kręgu, aż barki i kolana utworzą linię, potem powoli wróć."
+ ],
  "exdb:1424": [
-  "Usiądź na podłodze i połóż kostkę na przeciwnym udzie, jedna ręka z tyłu.",
-  "Odsuwaj delikatnie zgięte kolano, aż poczujesz pośladek. Potem zmień stronę."
+  "Usiądź na podłodze z jedną nogą wyprostowaną i postaw drugą stopę po zewnętrznej stronie tego kolana.",
+  "Trzymaj ugięte kolano i obróć tułów w jego stronę, aż poczujesz pośladek. Potem zmień stronę."
+ ],
+ "exdb:1428": [
+  "Trzymaj przedramiona przed sobą i rozluźnij barki.",
+  "Powoli krąż oboma nadgarstkami, najpierw w jedną, potem w drugą stronę."
  ],
  "exdb:1459": [
   "Stań prosto z hantlami przed udami, kolana lekko ugięte.",
@@ -255,10 +319,18 @@
   "Zwolnij blokadę, powoli ugnij kolana i odepchnij płytę.",
   "Dolna część pleców zostaje na oparciu. Nie blokuj kolan na górze."
  ],
+ "exdb:1471": [
+  "Pochyl się i oprzyj dłonie o podłogę, w razie potrzeby lekko ugnij kolana.",
+  "Idź dłońmi do przodu, aż ciało będzie w jednej linii, potem wróć i wyprostuj się."
+ ],
  "exdb:1476": [
   "Stań na jednej nodze i wyciągnij drugą przed siebie.",
   "Zejdź powoli tak nisko, jak masz kontrolę, i wstań, pchając piętą.",
   "Za trudno? Usiądź na krześle i wstań."
+ ],
+ "exdb:1494": [
+  "Usiądź prosto, złącz podeszwy stóp i pozwól kolanom opaść na boki.",
+  "Trzymaj stopy i pochyl się z bioder, aż lekko poczujesz wewnętrzną stronę ud. Nie dociskaj kolan."
  ],
  "exdb:1548": [
   "Usiądź na brzegu krzesła i wyprostuj jedną nogę, pięta na podłodze.",
@@ -267,6 +339,18 @@
  "exdb:1604": [
   "Zrób duży krok do przodu i oprzyj obie dłonie obok przedniej stopy.",
   "Obróć tułów do przedniej nogi i wyciągnij tę rękę do sufitu. Przytrzymaj chwilę i zmień stronę."
+ ],
+ "exdb:1685": [
+  "Stań w rozkroku na szerokość barków i zejdź w przysiad tak nisko, jak ci wygodnie.",
+  "Wstań i wyciągnij obie ręce do sufitu. Przechodź płynnie z jednego w drugie."
+ ],
+ "exdb:1687": [
+  "Stań prosto i zrób jedną nogą krok w tył.",
+  "Lekko ugnij kolana i wyciągnij obie ręce w górę. Wróć i za każdym razem zmieniaj nogę."
+ ],
+ "exdb:1688": [
+  "Zrób krok do przodu i ugnij oba kolana.",
+  "Obróć tułów w stronę przedniej nogi, wróć i za każdym razem zmieniaj nogę. Przednie kolano zostaje nad stopą."
  ],
  "exdb:1757": [
   "Stań na jednej nodze z lekko ugiętym kolanem, hantel w przeciwnej ręce.",
@@ -297,12 +381,24 @@
   "Zejdź prosto w dół, aż tylne kolano będzie tuż nad podłogą, i odepchnij się przednią piętą. Potem druga noga."
  ],
  "exdb:2567": [
-  "Usiądź na podłodze i postaw stopę po zewnętrznej stronie drugiego kolana.",
-  "Obróć delikatnie tułów w stronę zgiętego kolana, aż poczujesz pośladek. Potem zmień stronę."
+  "Usiądź na brzegu krzesła i połóż kostkę na przeciwnym udzie.",
+  "Pochyl się do przodu z długimi plecami, aż poczujesz pośladek. Potem zmień stronę."
+ ],
+ "exdb:2571": [
+  "Przejdź do klęku podpartego i szeroko rozstaw kolana.",
+  "Powoli kołysz biodrami w stronę pięt i z powrotem. Plecy pozostają długie."
+ ],
+ "exdb:3021": [
+  "Oprzyj się na wyprostowanych rękach, ciało w jednej linii. Łatwiej jest na kolanach.",
+  "Pozwól klatce opaść między łopatkami, potem odepchnij podłogę. Łokcie pozostają proste."
  ],
  "exdb:3168": [
   "Trzymaj się czegoś stabilnego na prostych ramionach i zejdź do przysiadu.",
   "Wstań, ciągnąc ramionami i pchając nogami, ściągnij łopatki i powoli zejdź."
+ ],
+ "exdb:3360": [
+  "Przejdź do klęku podpartego i unieś kolana na szerokość dłoni.",
+  "Idź małymi krokami w przód i w tył, przeciwna ręka i noga razem. Plecy pozostają płaskie."
  ],
  "exdb:3561": [
   "Połóż się na plecach z ugiętymi kolanami i unieś biodra, aż ciało będzie proste od barków do kolan.",

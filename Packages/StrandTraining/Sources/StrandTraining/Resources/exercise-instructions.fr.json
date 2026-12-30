@@ -1,4 +1,8 @@
 {
+ "exdb:0006": [
+  "Allonge-toi sur le dos, genoux pliés et pieds à plat. Décolle un peu les épaules.",
+  "Touche un talon, puis l'autre. La nuque reste longue et le bas du dos au sol."
+ ],
  "exdb:0017": [
   "Choisis le poids d'aide, prends appui sur le coussin et saisis les poignées. Plus de poids rend plus facile.",
   "Monte jusqu'à ce que le menton soit à hauteur des mains, puis descends lentement.",
@@ -116,6 +120,10 @@
   "Pousse sur ce pied, tiens-toi bien droit en haut, puis redescends en contrôlant.",
   "Termine d'abord une jambe, puis l'autre."
  ],
+ "exdb:0464": [
+  "Appuie-toi sur les avant-bras et les orteils, le corps en ligne.",
+  "Tourne lentement le bassin d'un côté, puis de l'autre. Continue à respirer. Trop dur ? Pose les genoux."
+ ],
  "exdb:0472": [
   "Suspends-toi à la barre, les bras tendus, et serre le ventre.",
   "Lève les jambes à hauteur de hanches, puis descends-les lentement.",
@@ -149,6 +157,10 @@
   "Allonge-toi sur le côté, plie la jambe du dessus et attrape ta cheville.",
   "Tire doucement le talon vers la fesse jusqu'à sentir l'avant de la cuisse. Respire calmement, puis change de côté."
  ],
+ "exdb:0643": [
+  "Lève un bras et plie-le pour que la main pende derrière la tête.",
+  "Tire doucement le coude avec l'autre main jusqu'à sentir l'arrière du bras. Puis change de côté."
+ ],
  "exdb:0651": [
   "Suspends-toi aux poignées, paumes face à face, bras tendus.",
   "Monte jusqu'à passer le menton au-dessus des mains, puis descends lentement.",
@@ -164,14 +176,30 @@
   "Descends la poitrine juste au-dessus du sol, puis remonte.",
   "Ne laisse pas tomber les hanches. Trop dur ? Pose les mains sur un banc ou une table."
  ],
+ "exdb:0669": [
+  "Passe un bras tendu devant la poitrine.",
+  "Rapproche-le avec l'autre bras jusqu'à sentir l'arrière de l'épaule. L'épaule reste basse. Puis change de côté."
+ ],
+ "exdb:0705": [
+  "Allonge-toi sur le côté, la main sous l'épaule et les pieds joints.",
+  "Lève le bassin jusqu'à ce que le corps soit en ligne et continue à respirer. Trop dur ? Pose le genou du bas."
+ ],
  "exdb:0710": [
   "Tiens-toi droit sur une jambe, avec un appui si tu veux.",
   "Lève l'autre jambe tendue sur le côté, tiens un instant, puis descends-la lentement. Le buste reste droit."
+ ],
+ "exdb:0721": [
+  "Tends un bras devant toi, coude droit.",
+  "Tire doucement la main vers toi avec l'autre jusqu'à sentir l'avant-bras. Puis change de côté."
  ],
  "exdb:0739": [
   "Assieds-toi, le dos à plat contre le dossier, les pieds sur la plaque à largeur de hanches.",
   "Libère le frein, plie lentement les genoux, puis repousse la plaque.",
   "Le bas du dos reste contre le dossier. Ne verrouille pas les genoux en haut."
+ ],
+ "exdb:0794": [
+  "Debout, pieds écartés à la largeur du bassin, passe un bras au-dessus de la tête.",
+  "Penche-toi lentement sur le côté jusqu'à sentir le flanc. Ne bascule pas vers l'avant. Puis change de côté."
  ],
  "exdb:0841": [
   "Accroche le poids à la ceinture et suspends-toi à la barre, paumes vers l'avant.",
@@ -182,6 +210,10 @@
   "Assieds-toi, les pieds sur la plaque, les genoux un peu pliés, le dos droit, et prends la poignée.",
   "Tire la poignée vers le ventre en serrant les omoplates, puis laisse-la repartir lentement.",
   "Le buste ne bouge presque pas. N'arrondis pas le dos à l'avant."
+ ],
+ "exdb:0872": [
+  "Allonge-toi sur le dos, bras le long du corps, et lève les jambes pliées.",
+  "Décolle lentement le bassin et redescends aussi lentement. Sans élan."
  ],
  "exdb:0970": [
   "Passe l'élastique autour de la barre et glisse-y un pied ou un genou. Un élastique plus épais aide plus.",
@@ -210,22 +242,46 @@
   "Monte jusqu'à passer le menton au-dessus de la barre, puis descends lentement.",
   "Ne te balance pas et garde les épaules loin des oreilles."
  ],
+ "exdb:1346": [
+  "Mets-toi à genoux et pose les mains loin devant toi.",
+  "Recule le bassin et laisse descendre la poitrine jusqu'à sentir les côtés du dos. Respire calmement."
+ ],
  "exdb:1353": [
   "Tiens le ballon à deux mains contre la poitrine et descends en demi-squat.",
   "Relève-toi vite et lance le ballon droit vers le haut, puis rattrape-le genoux pliés. Il faut de la place au-dessus de toi."
+ ],
+ "exdb:1365": [
+  "Debout, joins les mains et tends les bras devant toi.",
+  "Pousse les mains loin de toi et arrondis le haut du dos jusqu'à sentir l'étirement entre les omoplates."
+ ],
+ "exdb:1366": [
+  "Allonge-toi sur le ventre, les mains à côté de la poitrine.",
+  "Pousse lentement vers le haut et ouvre la poitrine, seulement tant que le bas du dos est à l'aise. Redescends et recommence."
+ ],
+ "exdb:1368": [
+  "Tiens-toi sur une jambe et pose la pointe de l'autre pied. Tiens-toi si tu veux.",
+  "Fais de grands cercles lents avec la cheville, dans un sens puis dans l'autre. Puis change de côté."
  ],
  "exdb:1372": [
   "Pose l'avant des pieds sur la marche et laisse descendre les talons.",
   "Monte sur la pointe des pieds aussi haut que possible, tiens un instant, puis descends lentement.",
   "Garde les genoux presque tendus et ne rebondis pas."
  ],
+ "exdb:1373": [
+  "Tiens-toi droit, pieds à la largeur du bassin. Tiens-toi si tu veux.",
+  "Monte lentement sur la pointe des pieds et redescends les talons aussi lentement."
+ ],
  "exdb:1387": [
   "Appuie-toi à un mur et tiens-toi sur une jambe.",
   "Monte sur la pointe du pied aussi haut que possible, tiens un instant, puis descends lentement. Puis l'autre jambe."
  ],
+ "exdb:1403": [
+  "Debout ou assis, dos droit, épaules relâchées.",
+  "Incline une oreille vers l'épaule jusqu'à sentir légèrement l'autre côté du cou. Ne tire pas. Puis change de côté."
+ ],
  "exdb:1405": [
-  "Croise les doigts devant la poitrine et tourne les paumes vers l'extérieur.",
-  "Lève lentement les bras tendus jusqu'à sentir un léger étirement. Respire calmement."
+  "Pose les mains sur une table ou le dossier d'une chaise qui ne glisse pas et recule d'un pas.",
+  "Descends la poitrine entre les bras tendus jusqu'à sentir un étirement doux. Respire calmement."
  ],
  "exdb:1407": [
   "Pose les mains contre un mur et recule une jambe d'un pas.",
@@ -236,9 +292,17 @@
   "Repousse le sol pour revenir et fais l'autre côté. La jambe tendue reste tendue.",
   "Trop dur ? Fais-le sans la barre."
  ],
+ "exdb:1422": [
+  "Allonge-toi sur le dos, genoux pliés, et presse le bas du dos contre le sol.",
+  "Déroule le bassin vers le haut, vertèbre par vertèbre, jusqu'à aligner épaules et genoux, puis redescends lentement."
+ ],
  "exdb:1424": [
-  "Assieds-toi au sol et pose une cheville sur la cuisse opposée, une main derrière toi.",
-  "Pousse doucement le genou plié vers l'extérieur jusqu'à sentir la fesse. Puis change de côté."
+  "Assieds-toi au sol, une jambe tendue, et pose l'autre pied à l'extérieur de ce genou.",
+  "Tiens le genou plié et tourne le buste vers lui jusqu'à sentir la fesse. Puis change de côté."
+ ],
+ "exdb:1428": [
+  "Tiens les avant-bras devant toi, épaules relâchées.",
+  "Fais des cercles lents avec les deux poignets, dans un sens puis dans l'autre."
  ],
  "exdb:1459": [
   "Debout, les haltères devant les cuisses, les genoux un peu pliés.",
@@ -255,10 +319,18 @@
   "Libère le frein, plie lentement les genoux, puis repousse la plaque.",
   "Le bas du dos reste contre le dossier. Ne verrouille pas les genoux en haut."
  ],
+ "exdb:1471": [
+  "Penche-toi et pose les mains au sol, genoux souples si besoin.",
+  "Avance avec les mains jusqu'à ce que le corps soit en ligne, puis reviens et redresse-toi."
+ ],
  "exdb:1476": [
   "Tiens-toi sur une jambe et tends l'autre devant toi.",
   "Descends lentement tant que tu gardes le contrôle, puis remonte en poussant sur le talon.",
   "Trop dur ? Assieds-toi sur une chaise et relève-toi."
+ ],
+ "exdb:1494": [
+  "Assieds-toi bien droit, plantes des pieds jointes, et laisse tomber les genoux sur les côtés.",
+  "Tiens tes pieds et penche-toi depuis les hanches jusqu'à sentir légèrement l'intérieur des cuisses. N'appuie pas sur les genoux."
  ],
  "exdb:1548": [
   "Assieds-toi au bord d'une chaise et tends une jambe, le talon au sol.",
@@ -267,6 +339,18 @@
  "exdb:1604": [
   "Fais un grand pas en avant et pose les deux mains à côté du pied avant.",
   "Tourne le buste vers la jambe avant et tends ce bras vers le plafond. Tiens un instant, puis change de côté."
+ ],
+ "exdb:1685": [
+  "Debout, pieds à la largeur des épaules, descends en squat aussi bas que c'est confortable.",
+  "Remonte et tends les deux bras vers le plafond. Enchaîne sans t'arrêter."
+ ],
+ "exdb:1687": [
+  "Tiens-toi droit et fais un pas en arrière avec une jambe.",
+  "Plie légèrement les genoux et lève les deux bras. Reviens et change de jambe à chaque fois."
+ ],
+ "exdb:1688": [
+  "Fais un pas en avant et plie les deux genoux.",
+  "Tourne le buste vers la jambe avant, reviens et change de jambe à chaque fois. Le genou avant reste au-dessus du pied."
  ],
  "exdb:1757": [
   "Tiens-toi sur une jambe, le genou un peu plié, un haltère dans la main opposée.",
@@ -297,12 +381,24 @@
   "Descends bien droit jusqu'à ce que le genou arrière frôle le sol, puis pousse sur le talon avant. Puis l'autre jambe."
  ],
  "exdb:2567": [
-  "Assieds-toi au sol et pose un pied à l'extérieur de l'autre genou.",
-  "Tourne doucement le buste vers le genou plié jusqu'à sentir la fesse. Puis change de côté."
+  "Assieds-toi au bord d'une chaise et pose une cheville sur la cuisse opposée.",
+  "Penche-toi en avant, dos long, jusqu'à sentir la fesse. Puis change de côté."
+ ],
+ "exdb:2571": [
+  "Mets-toi à quatre pattes et écarte bien les genoux.",
+  "Balance lentement le bassin vers les talons, puis reviens. Le dos reste long."
+ ],
+ "exdb:3021": [
+  "Appuie-toi sur les bras tendus, le corps en ligne. C'est plus facile sur les genoux.",
+  "Laisse descendre la poitrine entre les omoplates, puis repousse le sol. Les coudes restent droits."
  ],
  "exdb:3168": [
   "Tiens-toi à quelque chose de solide, bras tendus, et descends en squat.",
   "Remonte en tirant avec les bras et les jambes, serre les omoplates, puis descends lentement."
+ ],
+ "exdb:3360": [
+  "Mets-toi à quatre pattes et décolle les genoux d'une largeur de main.",
+  "Avance et recule à petits pas, main et pied opposés ensemble. Le dos reste plat."
  ],
  "exdb:3561": [
   "Allonge-toi sur le dos, genoux pliés, et lève les hanches jusqu'à aligner les épaules et les genoux.",
