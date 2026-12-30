@@ -1589,7 +1589,7 @@ public final class BLEManager: NSObject, ObservableObject {
         scheduleListenBeside(after: Self.listenBesideDelay) { $0.listenBeside(round: 1) }
     }
 
-    private func scheduleListenBeside(after seconds: TimeInterval, _ next: @escaping (BLEManager) -> Void) {
+    private func scheduleListenBeside(after seconds: TimeInterval, _ next: @escaping @MainActor (BLEManager) -> Void) {
         listenBesideWork?.cancel()
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
@@ -1617,7 +1617,11 @@ public final class BLEManager: NSObject, ObservableObject {
             endListeningBeside()
             listenBesidePendingConnect()
         case .listen:
-            if round == 1 { log("The selected strap has not answered yet; listening for it under a new identifier as well") }
+            if round == 1 {
+                log("The selected strap has not answered yet; listening for it under a new identifier as well")
+                // The patience counts from here, so the second round can put the question whenever a stranger was first heard.
+                namedStrapUnheardSince = Date()
+            }
             startScan(for: selectedModel, allowFallback: false)
             isListeningBeside = true
             scheduleListenBeside(after: Self.listenBesideRound) { manager in
@@ -6329,7 +6333,8 @@ public final class BLEManager: NSObject, ObservableObject {
     /// stale after an update/restore. Discovery/connect cancels the pending rotation. (PR#195)
     /// No gate here, deliberately: the ONLY callers are `connectCore` — reached from the user's Connect or
     /// from the already-gated `connectFromSystem` — `listenBeside`, which asks the gate itself, and this method's own
-    /// family-rotation timer, which cannot start a scan that one of those did not. Gating here as well would block the user's Connect.
+    /// family-rotation timer, which cannot start a scan that one of those did not. Gating here as well would
+    /// block the user's Connect.
     private func startScan(for model: WhoopModel, allowFallback: Bool) {
         advertisementLogged = false
         cancelScanFallback()
