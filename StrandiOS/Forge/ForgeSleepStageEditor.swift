@@ -12,6 +12,7 @@ import StrandDesign
 struct ForgeSleepStageEditor: View {
     typealias Stretch = SleepStageEdit.Stretch
 
+    @FollowsSettings private var followed
     let edit: StageEdit
     @ObservedObject var editor: SleepNightEditor
     @EnvironmentObject private var repo: Repository

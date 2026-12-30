@@ -319,10 +319,10 @@ private fun TimeStep(label: String, time: String, move: (Long) -> Unit) {
         Text(label, style = Forge.type.body, color = colors.textSecondary)
         Text(time, style = Forge.type.bodyNumber, color = colors.text, modifier = Modifier.weight(1f))
         IconButton(onClick = { move(-STEP_SECONDS) }) {
-            Icon(Icons.Rounded.Remove, contentDescription = "$label, " + StudioText.t("Earlier"), tint = colors.rest)
+            Icon(Icons.Rounded.Remove, contentDescription = listOf(label, StudioText.t("Earlier")).joinToString(), tint = colors.rest)
         }
         IconButton(onClick = { move(STEP_SECONDS) }) {
-            Icon(Icons.Rounded.Add, contentDescription = "$label, " + StudioText.t("Later"), tint = colors.rest)
+            Icon(Icons.Rounded.Add, contentDescription = listOf(label, StudioText.t("Later")).joinToString(), tint = colors.rest)
         }
     }
 }
