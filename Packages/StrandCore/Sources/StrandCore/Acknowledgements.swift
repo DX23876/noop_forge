@@ -143,6 +143,7 @@ public enum Acknowledgements {
         Contributor(handle: "@bartmuskala", work: "Maximum heart rate resolver"),
         Contributor(handle: "bogaczcyprien-svg, aansun, denismanulov", work: "Respiratory-rate grid, off-wrist sleep cut, an offload data-loss path"),
         Contributor(handle: "Pilleus", work: "German wording corrected across both catalogues"),
+        Contributor(handle: "@59n", work: "5/MG history chunks kept until they arrive whole (finding, gosling)"),  // i18n: ignore credit summaries are not translated
         Contributor(handle: "meta1971, OpenStrap", work: "5/MG SET_CLOCK sub-seconds, MG ECG reading"),
     ]
 

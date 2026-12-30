@@ -443,14 +443,14 @@ public final class Backfiller {
         case .end(let unix, let trim):
             if !sawStart, !loggedNoStart {
                 loggedNoStart = true
-                log?("Backfill: a chunk ended (trim=\(trim), \(chunk.count) frames) before this session saw a HISTORY_START")
+                log?("Backfill: a chunk ended (trim=\(trim), \(chunk.count) frames) before this session saw a HISTORY_START")  // i18n: ignore strap log
             }
             if !sawStart, heldThisSession || Backfiller.holdsStartlessEnd(family: family, sawStart: sawStart, trim: trim,
                                                                           heldSessions: startlessSessions) {
                 if !heldThisSession {
                     heldThisSession = true
                     startlessSessions += 1
-                    log?("Backfill: not acking trim=\(trim): its chunk began before this session, so the strap sends it again")
+                    log?("Backfill: not acking trim=\(trim): its chunk began before this session, so the strap sends it again")  // i18n: ignore strap log
                 }
                 chunk.removeAll(keepingCapacity: true)
                 return
@@ -1146,7 +1146,7 @@ public final class Backfiller {
         // harmless, but the ack and `lastAckedTrim` must not follow it.
         if outlived(token, trim: trim, stored: !received.isEmpty) { return }
         guard leavingStrap == nil else {
-            log?("Backfill: another strap became the active one, so trim=\(trim) is not acked; this one sends it again")
+            log?("Backfill: another strap became the active one, so trim=\(trim) is not acked; this one sends it again")  // i18n: ignore strap log
             return
         }
         // Asked again here: a restore can swap the file while this END was still writing, and then its rows went

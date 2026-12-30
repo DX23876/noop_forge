@@ -196,6 +196,7 @@ makes to it follow as separate commits.
 | denismanulov | An offload data-loss path | [denismanulov/reNOOP](https://github.com/denismanulov/reNOOP) |
 | [@platypus45](https://github.com/platypus45) and the Domestique contributors | 179 indoor rides of the Training Studio's session library: the interval structures only, chosen by the library's limits and rewritten; the 24 workouts Domestique imported from other projects were left out | [platypus45/domestique](https://github.com/platypus45/domestique) at `7c8d54f6e`, Apache-2.0 |
 | [@jandroav](https://github.com/jandroav) | Volume limits per kind of run: threshold running near a tenth of the week, repeats of about five minutes at most (idea, no code) | [jandroav/vtrain](https://github.com/jandroav/vtrain), Apache-2.0 |
+| [@59n](https://github.com/59n) | A 5.0/MG history chunk is acknowledged only when it was seen to begin (finding only, no code) | [59n/gosling](https://github.com/59n/gosling) |
 | meta1971, OpenStrap | Real sub-seconds in the WHOOP 5/MG SET_CLOCK; the full MG ECG reading (OpenStrap, MIT) | [meta1971/noop-mg-ecg](https://github.com/meta1971/noop-mg-ecg), OpenStrap |
 
 ### Formulas for race planning
