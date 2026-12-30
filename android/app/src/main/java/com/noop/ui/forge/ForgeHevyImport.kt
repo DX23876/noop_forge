@@ -195,7 +195,8 @@ private fun hevyError(code: String): String = stringResource(when (code) {
 
 /** Only selected reviewed routines are saved; cached routines remain available after disconnection. */
 @Composable
-internal fun ForgeHevyRoutines(onClose: () -> Unit, onConnect: (() -> Unit)? = null) {
+internal fun ForgeHevyRoutines(onClose: () -> Unit, onConnect: (() -> Unit)? = null, file: String? = null,
+                               inSheet: Boolean = false, onSaved: () -> Unit = onClose) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var connected by remember { mutableStateOf(false) }
@@ -206,6 +207,7 @@ internal fun ForgeHevyRoutines(onClose: () -> Unit, onConnect: (() -> Unit)? = n
     var failed by remember { mutableStateOf(false) }
     var remoteFailed by remember { mutableStateOf(false) }
     var saveFailed by remember { mutableStateOf(false) }
+    var schedule by remember { mutableStateOf(false) }
     var revision by remember { mutableIntStateOf(0) }
     var status by remember { mutableStateOf<CoreHevyImport.Status?>(null) }
     LaunchedEffect(revision) {
@@ -213,12 +215,13 @@ internal fun ForgeHevyRoutines(onClose: () -> Unit, onConnect: (() -> Unit)? = n
         withContext(Dispatchers.IO) {
             CoreRead.open(context)
             runCatching {
-                connected = CoreHevyImport.connected(context)
+                connected = file == null && CoreHevyImport.connected(context)
                 if (connected) {
                     status = CoreHevyImport.sync(context, routinesOnly = true) { status = it }
                     remoteFailed = status?.state != "completed"
                 }
-                preview = CoreHevyImport.preview(com.noop.ui.NoopPrefs.of(context).getInt("training.defaultRestSeconds", 120))
+                val rest = com.noop.ui.NoopPrefs.of(context).getInt("training.defaultRestSeconds", 120)
+                preview = if (file == null) CoreHevyImport.preview(rest) else CoreHevyImport.previewFile(file, rest)
                 selected = preview?.routines.orEmpty().map { it.id }.toSet()
                 check(preview != null)
             }.onFailure { if (it is kotlinx.coroutines.CancellationException) throw it; failed = true }
@@ -226,9 +229,12 @@ internal fun ForgeHevyRoutines(onClose: () -> Unit, onConnect: (() -> Unit)? = n
         loaded = true
     }
     BackHandler { if (!saving) onClose() }
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(ForgeMetrics.screenPadding), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-        PageTitle(stringResource(R.string.forge_hevy_routines), onBack = { if (!saving) onClose() })
-        ReportNote(stringResource(R.string.forge_hevy_routines_note))
+    Column(Modifier.fillMaxSize().then(if (inSheet) Modifier else Modifier.statusBarsPadding()).navigationBarsPadding()
+               .padding(ForgeMetrics.screenPadding), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        PageTitle(if (file == null) stringResource(R.string.forge_hevy_routines) else StudioText.t("Import routines"),
+                  onBack = { if (!saving) onClose() })
+        if (file == null) ReportNote(stringResource(R.string.forge_hevy_routines_note))
+        else ReportNote(StudioText.t("Only routines are imported, no workouts or body data. None of your own routines is changed."))
         if (!loaded || saving) { CircularProgressIndicator(); HevyProgress(status) }
         if (failed || remoteFailed) {
             Text(stringResource(if (preview?.routines?.isNotEmpty() == true) R.string.forge_hevy_cached else R.string.forge_hevy_routines_failed),
@@ -236,12 +242,19 @@ internal fun ForgeHevyRoutines(onClose: () -> Unit, onConnect: (() -> Unit)? = n
             TextButton(enabled = !saving, onClick = { revision++ }) { Text(stringResource(R.string.forge_hevy_retry)) }
         }
         if (saveFailed) Text(stringResource(R.string.forge_hevy_routine_save_failed), style = Forge.type.body, color = Forge.colors.textSecondary)
-        if (loaded && !remoteFailed && preview?.routines?.isEmpty() == true) {
-            Text(stringResource(if (connected) R.string.forge_hevy_routines_empty else R.string.forge_hevy_not_connected),
+        when (preview?.error) {
+            null -> Unit
+            "noRoutines" -> ReportNote(StudioText.t("None of the plan's exercises could be found in Forge."))
+            else -> ReportNote(StudioText.t("This file is not an OpenGym plan. Export it in OpenGym under Plan, Export plan file."))
+        }
+        if (loaded && !remoteFailed && file == null && preview?.routines?.isEmpty() == true) {
+            Text(if (connected) stringResource(R.string.forge_hevy_routines_empty)
+                 else if (inSheet) StudioText.t("Connect Hevy under Data sources to import its routines.")
+                 else stringResource(R.string.forge_hevy_not_connected),
                 style = Forge.type.body, color = Forge.colors.textSecondary)
             if (!connected && onConnect != null) Button(colors = solidButtonColors(), onClick = onConnect) { Text(stringResource(R.string.forge_hevy_connect)) }
         }
-        preview?.let { p ->
+        preview?.takeIf { it.error == null }?.let { p ->
             if (p.skipped > 0) Text(stringResource(R.string.forge_hevy_skipped_exercises, p.skipped), style = Forge.type.footnote, color = Forge.colors.textSecondary)
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 items(p.routines, key = { it.id }) { routine ->
@@ -252,17 +265,31 @@ internal fun ForgeHevyRoutines(onClose: () -> Unit, onConnect: (() -> Unit)? = n
                             Column(Modifier.weight(1f)) {
                                 Text(routine.title, style = Forge.type.headline, color = Forge.colors.text)
                                 Text(routine.exercises.joinToString(" · "), style = Forge.type.subhead, color = Forge.colors.textSecondary)
+                                if (routine.imported) Text(StudioText.t("Imported before. Importing again updates it."),
+                                                           style = Forge.type.caption, color = Forge.colors.textSecondary)
                             }
                         }
                     }
                 }
             }
+            if (p.newExercises.isNotEmpty()) ReportNote(StudioText.t("New exercises to add: %lld", p.newExercises.size) + "\n" +
+                                                        p.newExercises.joinToString(", "))
+            val days = p.routines.filter { it.id in selected }.flatMap { it.weekdays }.distinct().sorted()
+            if (days.isNotEmpty()) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(StudioText.t("Add to my weekly schedule"), style = Forge.type.body, color = Forge.colors.text)
+                    Text(days.joinToString(", ") { java.time.DayOfWeek.of(it).getDisplayName(java.time.format.TextStyle.FULL_STANDALONE, java.util.Locale.getDefault()) } +
+                         "\n" + StudioText.t("Your planned days stay. The routines are added beside them."),
+                         style = Forge.type.caption, color = Forge.colors.textSecondary)
+                }
+                Switch(checked = schedule, enabled = !saving, onCheckedChange = { schedule = it })
+            }
             Button(colors = solidButtonColors(), enabled = !saving && selected.isNotEmpty(), onClick = {
                 scope.launch {
                     saving = true; saveFailed = false
-                    val done = withContext(Dispatchers.IO) { CoreHevyImport.importRoutines(p, selected.toList()) }
+                    val done = withContext(Dispatchers.IO) { CoreHevyImport.importRoutines(p, selected.toList(), schedule && days.isNotEmpty()) }
                     saving = false
-                    if (done) onClose() else saveFailed = true
+                    if (done) onSaved() else saveFailed = true
                 }
             }) { Text(stringResource(R.string.forge_hevy_import_selected)) }
         }

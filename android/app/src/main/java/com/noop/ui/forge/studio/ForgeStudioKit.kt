@@ -148,7 +148,7 @@ fun studioSymbol(name: String?): ImageVector = when (name) {
     "cloud.rain.fill" -> Icons.Rounded.Umbrella
     "cloud.sun.fill" -> Icons.Rounded.WbCloudy
     "cup.and.saucer.fill" -> Icons.Rounded.LocalCafe
-    "doc.badge.plus" -> Icons.Rounded.UploadFile
+    "doc.badge.plus", "doc.badge.arrow.up" -> Icons.Rounded.UploadFile
     "drop.fill" -> Icons.Rounded.WaterDrop
     "flag" -> Icons.Rounded.OutlinedFlag
     "flashlight.on.fill" -> Icons.Rounded.FlashlightOn

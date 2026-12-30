@@ -3363,7 +3363,7 @@
   "Sets for a new exercise: %lld": "新動作的組數：%lld",
   "Not logged: %@ of %@ has no numbers yet": "未記錄：%2$@ 的%1$@還沒有數值",
   "Add to my weekly schedule": "加入我的每週日程",
-  "Connect Hevy under More, Data sources to import its routines.": "在「更多」>「資料來源」中連接 Hevy 以匯入其例程。",
+  "Connect Hevy under Data sources to import its routines.": "在「資料來源」中連接 Hevy 以匯入其例程。",
   "Import Hevy routines": "匯入 Hevy 例程",
   "Import OpenGym plan": "匯入 OpenGym 計畫",
   "Import routines": "匯入例程",

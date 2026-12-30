@@ -3188,7 +3188,7 @@
   "Sets for a new exercise: %lld": "Подходов для нового упражнения: %lld",
   "Not logged: %@ of %@ has no numbers yet": "Не записано: %2$@, %1$@ ещё без значений",
   "Add to my weekly schedule": "Добавить в моё недельное расписание",
-  "Connect Hevy under More, Data sources to import its routines.": "Подключите Hevy в разделе «Ещё», «Источники данных», чтобы импортировать распорядки.",
+  "Connect Hevy under Data sources to import its routines.": "Подключите Hevy в разделе «Источники данных», чтобы импортировать распорядки.",
   "Import Hevy routines": "Импортировать распорядки из Hevy",
   "Import OpenGym plan": "Импортировать план OpenGym",
   "Import routines": "Импорт распорядков",

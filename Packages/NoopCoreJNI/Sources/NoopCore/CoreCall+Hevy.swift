@@ -27,8 +27,14 @@ extension CoreCall {
         case "hevy.routines":
             do { return CoreRead.json(try await CoreHevyRoutines.shared.preview(store: store, restSeconds: int("restSeconds", 120))) }
             catch { return #"{"error":"routinesUnavailable"}"# }
+        case "routines.file":
+            do {
+                return CoreRead.json(try await CoreHevyRoutines.shared.preview(store: store, restSeconds: int("restSeconds", 120),
+                                                                              file: Data(string("text").utf8)))
+            } catch TrainingRoutineImportError.noRoutines { return #"{"error":"noRoutines"}"# } catch TrainingRoutineImportError.notAPlan { return #"{"error":"notAPlan"}"# } catch { return #"{"error":"routinesUnavailable"}"# }
         case "hevy.importRoutines":
-            return ok((try? await CoreHevyRoutines.shared.accept(store: store, token: string("token"), ids: args["ids"] as? [String] ?? [])) ?? false)
+            return ok((try? await CoreHevyRoutines.shared.accept(store: store, token: string("token"), ids: args["ids"] as? [String] ?? [],
+                                                                  schedule: args["schedule"] as? Bool ?? false)) ?? false)
         case "hevy.forget":
             await CoreHevy.shared.cancelAndWait()
             await CoreHevyRoutines.shared.invalidate()

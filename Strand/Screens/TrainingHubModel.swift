@@ -459,7 +459,7 @@ final class TrainingHubModel: ObservableObject {
             guard !result.routines.isEmpty else {
                 errorMessage = HevyCredentials.isConnected
                     ? String(localized: "No routines were found in Hevy.")
-                    : String(localized: "Connect Hevy under More, Data sources to import its routines.")
+                    : String(localized: "Connect Hevy under Data sources to import its routines.")
                 return
             }
             showRoutineImport(result, source: .hevy)

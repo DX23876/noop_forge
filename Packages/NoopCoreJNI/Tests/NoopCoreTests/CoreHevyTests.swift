@@ -90,6 +90,32 @@ final class CoreHevyTests: XCTestCase {
         XCTAssertEqual(plan.routines[0].id.uuidString, selected.id)
         XCTAssertEqual(plan.routines[0].exercises[0].sets[0].repsMin, 8)
     }
+    func testAnOpenGymFileIsReviewedAndItsWeekJoinsOnlyWhenAskedFor() async throws {
+        let store = try await WhoopStore.inMemory()
+        let file = Data(#"{"opengym_plan":1,"name":"Test","unit":"kg","week":{"1":["r-1"]},"routines":[{"id":"r-1","name":"Push","ex":[{"id":"c-1","sets":3,"reps":8,"weight":40}]}],"customEx":[{"id":"c-1","n":"Synthetic landmine press","bp":"shoulders"}]}"#.utf8)
+        let review = CoreHevyRoutines()
+        let preview = try await review.preview(store: store, file: file)
+        XCTAssertEqual(preview.routines.map(\.title), ["Push"])
+        XCTAssertEqual(preview.routines[0].weekdays, [1])
+        XCTAssertFalse(preview.routines[0].imported)
+        XCTAssertEqual(preview.newExercises, ["Synthetic landmine press"])
+        let saved = try await review.accept(store: store, token: preview.token, ids: preview.routines.map(\.id))
+        XCTAssertTrue(saved)
+        let quiet = try await store.trainingPlan()
+        XCTAssertTrue(quiet.schedule.values.allSatisfy(\.isEmpty), "the week stays as it is unless it is asked for")
+
+        let again = try await review.preview(store: store, file: file)
+        XCTAssertTrue(again.routines[0].imported)
+        let planned = try await review.accept(store: store, token: again.token, ids: again.routines.map(\.id), schedule: true)
+        XCTAssertTrue(planned)
+        let plan = try await store.trainingPlan()
+        XCTAssertEqual(plan.routines.count, 1)
+        XCTAssertEqual(plan.schedule[.monday], plan.routines.map(\.id))
+
+        do { _ = try await review.preview(store: store, file: Data("{}".utf8)); XCTFail("must fail") }
+        catch TrainingRoutineImportError.notAPlan {}
+    }
+
     func testJobStatusKeepsCountsSeparateFromTheCredentialAndPayload() throws {
         var summary = HevyImportSummary()
         summary.fetchedWorkouts = 2; summary.deletedWorkouts = 1; summary.skipped = 3

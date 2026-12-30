@@ -150,16 +150,14 @@ struct StudioStartSheet: View {
                                               symbol: "checkmark.seal.fill")
                         }
                         .buttonStyle(StudioPressStyle())
+                        // Open without the coach as well: routines from another app need none.
                         NavigationLink {
-                            StudioImportView(pick: pick)
+                            StudioImportView(hasCoach: hasCoach, pick: pick)
                         } label: {
                             StudioPictureTile(photo: "studioPhoto_import", title: String(localized: "Import a plan"),
-                                              subtitle: hasCoach ? nil : String(localized: "Needs the coach"),
                                               symbol: "doc.viewfinder")
                         }
                         .buttonStyle(StudioPressStyle())
-                        .disabled(!hasCoach)
-                        .opacity(hasCoach ? 1 : 0.5)
                     }
                     if offerSingle {
                         VStack(alignment: .leading, spacing: 8) {
@@ -401,6 +399,7 @@ struct StudioSystemDetail: View {
 /// Import a plan: a photo, a PDF or pasted text. The text is read on the device (Vision for photos, PDFKit for PDFs);
 /// only that text goes to the coach, which turns it into a draft the engine checks.
 struct StudioImportView: View {
+    let hasCoach: Bool
     let pick: (StudioStartChoice) -> Void
 
     @State private var text = ""
@@ -409,65 +408,23 @@ struct StudioImportView: View {
     @State private var reading = false
     @State private var problem: String?
     @FocusState private var editing: Bool
+    @EnvironmentObject private var repo: Repository
+    /// Reads and stores the routines of another app; loaded only once one is asked for.
+    @StateObject private var hub = TrainingHubModel()
+    @State private var choosingRoutines = false
+    @State private var loadingRoutines = false
+    @State private var routinesStored = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                Text(String(localized: "A plan from a coach, a book or another app. The coach reads it and builds it in the Studio as a draft; you see it before anything changes."))
-                    .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 12) {
-                    PhotosPicker(selection: $photo, matching: .images) {
-                        source(symbol: "photo.on.rectangle", title: String(localized: "Photo"))
-                    }
-                    .buttonStyle(StudioPressStyle())
-                    Button { choosingFile = true } label: {
-                        source(symbol: "doc.richtext", title: String(localized: "PDF"))
-                    }
-                    .buttonStyle(StudioPressStyle())
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        Text(String(localized: "The plan as text")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
-                        Spacer()
-                        if reading { ProgressView() }
-                    }
-                    TextEditor(text: $text)
-                        .focused($editing)
-                        .font(ForgeFont.body)
-                        .scrollContentBackground(.hidden)
-                        .frame(minHeight: 200)
-                        .padding(8)
-                        .background(ForgeCardSurface(radius: ForgeRadius.card))
-                        .overlay(alignment: .topLeading) {
-                            if text.isEmpty {
-                                Text(String(localized: "Paste it here, or pick a photo or PDF above."))
-                                    .font(ForgeFont.body).foregroundStyle(ForgeColor.tertiary)
-                                    .padding(16).allowsHitTesting(false)
-                            }
-                        }
-                    if let problem {
-                        Text(problem).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                    }
-                    Text(String(localized: "Photos and PDFs are read on your iPhone. Only the text goes to your coach."))
-                        .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                }
+                if hasCoach { coachImport }
+                routineImport
             }
             .padding(16)
         }
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom) {
-            Button { pick(.importText(text)) } label: {
-                Text(String(localized: "Give it to the coach"))
-                    .font(ForgeFont.text(.body, .semibold))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-            }
-            .buttonStyle(.noopProminent)
-            .noopTint(ForgeColor.trainingAccent)
-            .disabled(!StudioStartLogic.canImport(text, reading: reading))
-            .padding(16)
-            .background(.bar)
-        }
+        .safeAreaInset(edge: .bottom) { if hasCoach { giveToCoach } }
         .background(ForgeColor.canvas.ignoresSafeArea())
         .navigationTitle(String(localized: "Import a plan"))
         .navigationBarTitleDisplayMode(.inline)
@@ -478,11 +435,135 @@ struct StudioImportView: View {
         .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.pdf]) { result in
             if case .success(let url) = result { readPDF(url) }
         }
+        .sheet(item: $hub.routineImportPreview) { preview in
+            TrainingRoutineImportPreviewView(
+                preview: preview,
+                exercises: Dictionary(hub.exercises.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first }),
+                onCancel: { hub.routineImportPreview = nil },
+                onImport: { selected, includingSchedule in
+                    Task {
+                        await hub.confirmRoutineImport(selected, includingSchedule: includingSchedule, repo: repo)
+                        routinesStored = hub.errorMessage == nil
+                    }
+                })
+        }
+    }
+
+    /// Routines with their sets and weights from Hevy or an OpenGym file, without the coach.
+    private var routineImport: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(String(localized: "Routines from another app")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                if loadingRoutines { ProgressView() }
+            }
+            Text(String(localized: "Your workouts with their sets and weights. You choose which ones come along."))
+                .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                Button { readRoutines { await hub.prepareHevyImport(repo: repo) } } label: {
+                    source(symbol: "dumbbell.fill", title: "Hevy")
+                }
+                .buttonStyle(StudioPressStyle())
+                // The chooser hangs on its own button: two on one view, and only the last would open.
+                Button { choosingRoutines = true } label: {
+                    source(symbol: "doc.badge.arrow.up", title: String(localized: "OpenGym file"))
+                }
+                .buttonStyle(StudioPressStyle())
+                .fileImporter(isPresented: $choosingRoutines, allowedContentTypes: [.json]) { result in
+                    guard case .success(let url) = result else { return }
+                    let opened = url.startAccessingSecurityScopedResource()
+                    let data = (try? Data(contentsOf: url)) ?? Data()
+                    if opened { url.stopAccessingSecurityScopedResource() }
+                    readRoutines { hub.prepareOpenGymImport(data) }
+                }
+            }
+            .disabled(loadingRoutines)
+            if let said = hub.errorMessage ?? (routinesStored
+                ? String(localized: "Your routines are saved. You find them under Start training.") : nil) {
+                Text(said).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !hasCoach {
+                Text(String(localized: "A plan as a photo, PDF or text needs the coach."))
+                    .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            }
+        }
+    }
+
+    private func readRoutines(_ read: @escaping () async -> Void) {
+        loadingRoutines = true
+        hub.errorMessage = nil
+        routinesStored = false
+        Task {
+            await hub.load(repo: repo)
+            await read()
+            loadingRoutines = false
+        }
+    }
+
+    /// A photo, a PDF or pasted text, which the coach turns into a draft.
+    @ViewBuilder private var coachImport: some View {
+        Text(String(localized: "A plan from a coach, a book or another app. The coach reads it and builds it in the Studio as a draft; you see it before anything changes."))
+            .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        HStack(spacing: 12) {
+            PhotosPicker(selection: $photo, matching: .images) {
+                source(symbol: "photo.on.rectangle", title: String(localized: "Photo"))
+            }
+            .buttonStyle(StudioPressStyle())
+            Button { choosingFile = true } label: {
+                source(symbol: "doc.richtext", title: String(localized: "PDF"))
+            }
+            .buttonStyle(StudioPressStyle())
+        }
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text(String(localized: "The plan as text")).font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                Spacer()
+                if reading { ProgressView() }
+            }
+            TextEditor(text: $text)
+                .focused($editing)
+                .font(ForgeFont.body)
+                .scrollContentBackground(.hidden)
+                .frame(minHeight: 200)
+                .padding(8)
+                .background(ForgeCardSurface(radius: ForgeRadius.card))
+                .overlay(alignment: .topLeading) {
+                    if text.isEmpty {
+                        Text(String(localized: "Paste it here, or pick a photo or PDF above."))
+                            .font(ForgeFont.body).foregroundStyle(ForgeColor.tertiary)
+                            .padding(16).allowsHitTesting(false)
+                    }
+                }
+            if let problem {
+                Text(problem).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+            }
+            Text(String(localized: "Photos and PDFs are read on your iPhone. Only the text goes to your coach."))
+                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+        }
+    }
+
+    private var giveToCoach: some View {
+        Button { pick(.importText(text)) } label: {
+            Text(String(localized: "Give it to the coach"))
+                .font(ForgeFont.text(.body, .semibold))
+                .frame(maxWidth: .infinity, minHeight: 44)
+        }
+        .buttonStyle(.noopProminent)
+        .noopTint(ForgeColor.trainingAccent)
+        .disabled(!StudioStartLogic.canImport(text, reading: reading))
+        .padding(16)
+        .background(.bar)
     }
 
     private func source(symbol: String, title: String) -> some View {
         VStack(spacing: 8) {
             Image(systemName: symbol).font(.system(.title3)).foregroundStyle(ForgeColor.trainingAccent)
+                // Symbols differ in height; one height keeps the names of neighbouring tiles on one line.
+                .frame(height: 28)
             Text(title).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
         }
         .frame(maxWidth: .infinity, minHeight: 88)

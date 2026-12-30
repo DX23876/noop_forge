@@ -786,7 +786,7 @@ private struct TrainingDaySelection: Identifiable {
 
 /// Routines from Hevy or OpenGym before they are stored: each can be left out, the source's week is
 /// offered separately, and what could not be matched is said rather than dropped silently.
-private struct TrainingRoutineImportPreviewView: View {
+struct TrainingRoutineImportPreviewView: View {
     let preview: TrainingHubModel.RoutineImportPreview
     let exercises: [String: TrainingExercise]
     let onCancel: () -> Void

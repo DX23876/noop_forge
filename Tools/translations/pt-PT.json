@@ -3208,7 +3208,7 @@
   "Sets for a new exercise: %lld": "Séries para um exercício novo: %lld",
   "Not logged: %@ of %@ has no numbers yet": "Não registado: %1$@ de %2$@ ainda não tem valores",
   "Add to my weekly schedule": "Adicionar ao meu horário semanal",
-  "Connect Hevy under More, Data sources to import its routines.": "Liga o Hevy em Mais, Fontes de dados para importar as rotinas.",
+  "Connect Hevy under Data sources to import its routines.": "Liga o Hevy em Fontes de dados para importar as rotinas.",
   "Import Hevy routines": "Importar rotinas do Hevy",
   "Import OpenGym plan": "Importar plano do OpenGym",
   "Import routines": "Importar rotinas",

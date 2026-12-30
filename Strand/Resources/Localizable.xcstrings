@@ -647405,60 +647405,60 @@
         }
       }
     },
-    "Connect Hevy under More, Data sources to import its routines." : {
+    "Connect Hevy under Data sources to import its routines." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Verbinde Hevy unter Mehr, Datenquellen, um die Routinen zu importieren."
+            "value" : "Verbinde Hevy unter Datenquellen, um die Routinen zu importieren."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Conecta Hevy en Más, Fuentes de datos para importar sus rutinas."
+            "value" : "Conecta Hevy en Fuentes de datos para importar sus rutinas."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Connectez Hevy dans Plus, Sources de données pour importer ses routines."
+            "value" : "Connectez Hevy dans Sources de données pour importer ses routines."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Collega Hevy in Altro, Sorgenti dati per importarne le routine."
+            "value" : "Collega Hevy in Sorgenti dati per importarne le routine."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Połącz Hevy w Więcej, Źródła danych, aby zaimportować rutyny."
+            "value" : "Połącz Hevy w sekcji Źródła danych, aby zaimportować rutyny."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liga o Hevy em Mais, Fontes de dados para importar as rotinas."
+            "value" : "Liga o Hevy em Fontes de dados para importar as rotinas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Подключите Hevy в разделе «Ещё», «Источники данных», чтобы импортировать распорядки."
+            "value" : "Подключите Hevy в разделе «Источники данных», чтобы импортировать распорядки."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在“更多”>“数据来源”中连接 Hevy 以导入其例程。"
+            "value" : "在“数据来源”中连接 Hevy 以导入其例程。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在「更多」>「資料來源」中連接 Hevy 以匯入其例程。"
+            "value" : "在「資料來源」中連接 Hevy 以匯入其例程。"
           }
         }
       }
@@ -1127205,6 +1127205,64 @@
         }
       }
     },
+    "OpenGym file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenGym-Datei"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivo de OpenGym"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fichier OpenGym"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File OpenGym"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik OpenGym"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ficheiro OpenGym"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл OpenGym"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenGym 文件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenGym 檔案"
+          }
+        }
+      }
+    },
     "Other…" : {
       "localizations" : {
         "de" : {
@@ -1128217,6 +1128275,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "適時休息"
+          }
+        }
+      }
+    },
+    "Routines from another app" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routinen aus einer anderen App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rutinas de otra app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routines d'une autre app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routine da un'altra app"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rutyny z innej aplikacji"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rotinas de outra app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распорядки из другого приложения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自其他应用的例程"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "來自其他 App 的例程"
           }
         }
       }
@@ -1134105,6 +1134221,64 @@
         }
       }
     },
+    "A plan as a photo, PDF or text needs the coach." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für einen Plan als Foto, PDF oder Text brauchst du den Coach."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un plan en foto, PDF o texto necesita el coach."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un plan en photo, PDF ou texte nécessite le coach."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un piano come foto, PDF o testo richiede il coach."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan jako zdjęcie, PDF lub tekst wymaga coacha."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um plano em foto, PDF ou texto precisa do coach."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для плана в виде фото, PDF или текста нужен коуч."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片、PDF 或文字形式的计划需要教练。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "照片、PDF 或文字形式的計畫需要教練。"
+          }
+        }
+      }
+    },
     "A quarter portion less" : {
       "localizations" : {
         "de" : {
@@ -1139822,6 +1139996,64 @@
         }
       }
     },
+    "Your routines are saved. You find them under Start training." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Routinen sind gespeichert. Du findest sie unter „Training starten“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus rutinas están guardadas. Las encuentras en «Empezar entrenamiento»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes routines sont enregistrées. Tu les trouves sous « Commencer l’entraînement »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue routine sono salvate. Le trovi in «Inizia allenamento»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rutyny są zapisane. Znajdziesz je pod „Rozpocznij trening”."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tuas rotinas estão guardadas. Encontras em «Iniciar treino»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Распорядки сохранены. Они находятся в разделе «Начать тренировку»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例程已保存。你可以在“开始训练”中找到它们。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "例程已儲存。你可以在「開始訓練」中找到它們。"
+          }
+        }
+      }
+    },
     "Your shoes say thank you." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1139877,6 +1140109,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的鞋子說謝謝。"
+          }
+        }
+      }
+    },
+    "Your workouts with their sets and weights. You choose which ones come along." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Trainings mit Sätzen und Gewichten. Du wählst aus, welche mitkommen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus entrenamientos con sus series y pesos. Tú eliges cuáles se importan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes entraînements avec leurs séries et leurs poids. Tu choisis lesquels importer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi allenamenti con serie e pesi. Scegli tu quali importare."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje treningi z seriami i ciężarami. Wybierasz, które przenieść."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus treinos com séries e pesos. Tu escolhes quais importar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши тренировки с подходами и весами. Вы выбираете, какие перенести."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含组数和重量的训练。由你选择导入哪些。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含組數和重量的訓練。由你選擇匯入哪些。"
           }
         }
       }

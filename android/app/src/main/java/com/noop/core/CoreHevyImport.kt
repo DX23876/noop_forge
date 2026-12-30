@@ -16,8 +16,12 @@ object CoreHevyImport {
     data class Status(val id: String = "", val state: String = "idle", val phase: String = "", val page: Int = 0,
                       val totalPages: Int = 0, val stored: Int = 0, val updated: Int = 0, val deleted: Int = 0,
                       val skipped: Int = 0, val error: String? = null)
-    data class Routine(val id: String, val title: String, val exercises: List<String>)
-    data class Preview(val token: String, val routines: List<Routine>, val skipped: Int)
+    /** [imported]: an earlier import made it. [weekdays]: the source's own days, Monday is 1. */
+    data class Routine(val id: String, val title: String, val exercises: List<String>, val imported: Boolean = false,
+                       val weekdays: List<Int> = emptyList())
+    /** [error] is set instead of routines when a file holds none: "notAPlan" or "noRoutines". */
+    data class Preview(val token: String, val routines: List<Routine>, val skipped: Int,
+                       val newExercises: List<String> = emptyList(), val error: String? = null)
     data class Info(val stored: Int, val lastSync: Long)
 
     private fun credentials(context: Context) = SecurePrefs.of(context, FILE)
@@ -134,8 +138,13 @@ object CoreHevyImport {
     }
 
     fun preview(restSeconds: Int = 120): Preview? = runCatching { parsePreview(call("hevy.routines", JSONObject().put("restSeconds", restSeconds))) }.getOrNull()
-    fun importRoutines(preview: Preview, selected: List<String>): Boolean = runCatching {
-        call("hevy.importRoutines", JSONObject().put("token", preview.token).put("ids", JSONArray(selected))).optBoolean("ok")
+    /** The routines of an OpenGym plan file, read by the core (`OpenGymPlanImporter`). */
+    fun previewFile(text: String, restSeconds: Int): Preview? = runCatching {
+        val root = call("routines.file", JSONObject().put("text", text).put("restSeconds", restSeconds))
+        root.optString("error").takeIf { it.isNotEmpty() }?.let { Preview("", emptyList(), 0, error = it) } ?: parsePreview(root)
+    }.getOrNull()
+    fun importRoutines(preview: Preview, selected: List<String>, schedule: Boolean = false): Boolean = runCatching {
+        call("hevy.importRoutines", JSONObject().put("token", preview.token).put("ids", JSONArray(selected)).put("schedule", schedule)).optBoolean("ok")
     }.getOrDefault(false)
 
     internal fun parse(root: JSONObject): Status {
@@ -154,9 +163,11 @@ object CoreHevyImport {
         require(token.isNotBlank())
         val routines = (0 until items.length()).map { index ->
             val r = items.getJSONObject(index); val exercises = r.getJSONArray("exercises")
-            Routine(r.getString("id"), r.getString("title"), (0 until exercises.length()).map(exercises::getString))
+            Routine(r.getString("id"), r.getString("title"), (0 until exercises.length()).map(exercises::getString),
+                    r.optBoolean("imported"), r.optJSONArray("weekdays")?.let { d -> (0 until d.length()).map(d::getInt) }.orEmpty())
         }
         require(routines.map { it.id }.distinct().size == routines.size && routines.all { it.id.isNotBlank() })
-        return Preview(token, routines, root.getInt("skippedExercises"))
+        return Preview(token, routines, root.getInt("skippedExercises"),
+                       root.optJSONArray("newExercises")?.let { e -> (0 until e.length()).map(e::getString) }.orEmpty())
     }
 }

@@ -178,7 +178,7 @@ fun StudioStartSheet(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolean, o
                 StartPage.Start -> StartContent(hasCoach, offerWalk, offerRun, offerSingle, onPick, push)
                 StartPage.Systems -> StudioSystemsList(onPick = onPick, onOpen = { push(StartPage.System(it)) }, onBack = pop)
                 is StartPage.System -> StudioSystemDetail(systemId = page.id, onPick = onPick, onBack = pop)
-                StartPage.Import -> StudioImportView(onPick = onPick, onBack = pop)
+                StartPage.Import -> StudioImportView(hasCoach, onPick = onPick, onBack = pop)
             }
         }
     }
@@ -236,8 +236,8 @@ private fun StartContent(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolea
             { m -> StudioPictureTile("goalPhoto_strength", model?.optString("systemsTitle").orEmpty(),
                     m.startPress { push(StartPage.Systems) }, symbol = "checkmark.seal.fill") },
             { m -> StudioPictureTile("studioPhoto_import", StudioText.t("Import a plan"),
-                    m.alpha(if (hasCoach) 1f else 0.5f).startPress(enabled = hasCoach) { push(StartPage.Import) },
-                    subtitle = if (hasCoach) null else StudioText.t("Needs the coach"), symbol = "doc.viewfinder") },
+                    // Open without the coach as well: routines from another app need none.
+                    m.startPress { push(StartPage.Import) }, symbol = "doc.viewfinder") },
         )
         val perRow = if (accessibilitySize()) 1 else 2
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -479,8 +479,16 @@ private fun WeekStrip(m: JSONObject) {
  * each page of a PDF); only that text goes to the coach, which turns it into a draft the engine checks.
  */
 @Composable
-fun StudioImportView(onPick: (JSONObject) -> Unit, onBack: () -> Unit) {
+fun StudioImportView(hasCoach: Boolean, onPick: (JSONObject) -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
+    // Routines of another app, reviewed on a page of their own: "" is Hevy, anything else an OpenGym file's text.
+    var routines by remember { mutableStateOf<String?>(null) }
+    var stored by remember { mutableStateOf(false) }
+    routines?.let { file ->
+        com.noop.ui.forge.ForgeHevyRoutines(onClose = { routines = null }, file = file.ifEmpty { null }, inSheet = true,
+                                            onSaved = { routines = null; stored = true })
+        return
+    }
     val colors = Forge.colors
     val accent = studioTint("trainingAccent")
     val scope = rememberCoroutineScope()
@@ -523,43 +531,71 @@ fun StudioImportView(onPick: (JSONObject) -> Unit, onBack: () -> Unit) {
         }
     }
 
-    SheetPage(StudioText.t("Import a plan"), onBack, bottom = {
+    val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            stored = false
+            // An unreadable file reads as "{}", which the review page answers with what it expects.
+            routines = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } }.getOrNull()
+            }.orEmpty().ifBlank { "{}" }
+        }
+    }
+
+    SheetPage(StudioText.t("Import a plan"), onBack, bottom = if (!hasCoach) null else ({
         ProminentButton(StudioText.t("Give it to the coach"), enabled = ready) {
             onPick(JSONObject().put("kind", "importText").put("text", text))
         }
-    }) {
+    })) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
                verticalArrangement = Arrangement.spacedBy(24.dp)) {
-            Text(StudioText.t("A plan from a coach, a book or another app. The coach reads it and builds it in the Studio as a draft; you see it before anything changes."),
-                 style = Forge.type.body, color = colors.textSecondary)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ImportSource("photo.on.rectangle", StudioText.t("Photo"), Modifier.weight(1f)) {
-                    photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            if (hasCoach) {
+                Text(StudioText.t("A plan from a coach, a book or another app. The coach reads it and builds it in the Studio as a draft; you see it before anything changes."),
+                     style = Forge.type.body, color = colors.textSecondary)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ImportSource("photo.on.rectangle", StudioText.t("Photo"), Modifier.weight(1f)) {
+                        photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }
+                    ImportSource("doc.richtext", StudioText.t("PDF"), Modifier.weight(1f)) {
+                        pdfPicker.launch(arrayOf("application/pdf"))
+                    }
                 }
-                ImportSource("doc.richtext", StudioText.t("PDF"), Modifier.weight(1f)) {
-                    pdfPicker.launch(arrayOf("application/pdf"))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(StudioText.t("The plan as text"), style = Forge.type.title2, color = colors.text,
+                             modifier = Modifier.weight(1f))
+                        if (reading) CircularProgressIndicator(Modifier.size(20.dp), color = colors.textSecondary, strokeWidth = 2.dp)
+                    }
+                    ForgeCard(Modifier.fillMaxWidth(), radius = studioCardRadius, contentPadding = 8.dp) {
+                        Box(Modifier.fillMaxWidth().heightIn(min = 200.dp)) {
+                            BasicTextField(text, { text = it }, textStyle = Forge.type.body.copy(color = colors.text),
+                                           cursorBrush = SolidColor(accent),
+                                           modifier = Modifier.fillMaxWidth().heightIn(min = 200.dp).padding(8.dp))
+                            if (text.isEmpty()) {
+                                Text(StudioText.t("Paste it here, or pick a photo or PDF above."), style = Forge.type.body,
+                                     color = colors.textTertiary, modifier = Modifier.padding(8.dp).clearAndSetSemantics {})
+                            }
+                        }
+                    }
+                    problem?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
+                    Text(StudioText.t("Photos and PDFs are read on your phone. Only the text goes to your coach."),
+                         style = Forge.type.caption, color = colors.textSecondary)
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(StudioText.t("The plan as text"), style = Forge.type.title2, color = colors.text,
-                         modifier = Modifier.weight(1f))
-                    if (reading) CircularProgressIndicator(Modifier.size(20.dp), color = colors.textSecondary, strokeWidth = 2.dp)
-                }
-                ForgeCard(Modifier.fillMaxWidth(), radius = studioCardRadius, contentPadding = 8.dp) {
-                    Box(Modifier.fillMaxWidth().heightIn(min = 200.dp)) {
-                        BasicTextField(text, { text = it }, textStyle = Forge.type.body.copy(color = colors.text),
-                                       cursorBrush = SolidColor(accent),
-                                       modifier = Modifier.fillMaxWidth().heightIn(min = 200.dp).padding(8.dp))
-                        if (text.isEmpty()) {
-                            Text(StudioText.t("Paste it here, or pick a photo or PDF above."), style = Forge.type.body,
-                                 color = colors.textTertiary, modifier = Modifier.padding(8.dp).clearAndSetSemantics {})
-                        }
+                Text(StudioText.t("Routines from another app"), style = Forge.type.title2, color = colors.text,
+                     modifier = Modifier.semantics { heading() })
+                Text(StudioText.t("Your workouts with their sets and weights. You choose which ones come along."),
+                     style = Forge.type.body, color = colors.textSecondary)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ImportSource("dumbbell.fill", "Hevy", Modifier.weight(1f)) { stored = false; routines = "" }
+                    ImportSource("doc.badge.arrow.up", StudioText.t("OpenGym file"), Modifier.weight(1f)) {
+                        filePicker.launch(arrayOf("application/json", "text/*", "application/octet-stream"))
                     }
                 }
-                problem?.let { Text(it, style = Forge.type.caption, color = colors.textSecondary) }
-                Text(StudioText.t("Photos and PDFs are read on your phone. Only the text goes to your coach."),
-                     style = Forge.type.caption, color = colors.textSecondary)
+                if (stored) Text(StudioText.t("Your routines are saved. You find them under Start training."),
+                                 style = Forge.type.caption, color = colors.textSecondary)
+                if (!hasCoach) Text(StudioText.t("A plan as a photo, PDF or text needs the coach."),
+                                    style = Forge.type.caption, color = colors.textSecondary)
             }
         }
     }

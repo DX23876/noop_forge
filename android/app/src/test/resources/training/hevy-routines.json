@@ -1,18 +1,29 @@
 {
+  "newExercises" : [
+    "Synthetic unknown movement"
+  ],
   "routines" : [
     {
       "exercises" : [
         "Barbell Bench Press"
       ],
       "id" : "BAFEBD2F-A7CD-2BEC-666A-F4F519AEC896",
-      "title" : "Synthetic push"
+      "imported" : false,
+      "title" : "Synthetic push",
+      "weekdays" : [
+
+      ]
     },
     {
       "exercises" : [
         "Synthetic unknown movement"
       ],
       "id" : "BAFEC02F-A7CD-3105-666A-F5F519AECA49",
-      "title" : "Synthetic custom"
+      "imported" : false,
+      "title" : "Synthetic custom",
+      "weekdays" : [
+
+      ]
     }
   ],
   "skippedExercises" : 0,
