@@ -227,7 +227,7 @@ internal object ProjectReportWording {
 
 /** What happened, whether questions may come back, and whether the log rides along. */
 @Composable
-private fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String) -> Unit, onDone: () -> Unit) {
+internal fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String) -> Unit, onDone: () -> Unit) {
     val context = LocalContext.current
     var wantsThread by rememberSaveable { mutableStateOf(true) }
     var attachLog by rememberSaveable { mutableStateOf(true) }

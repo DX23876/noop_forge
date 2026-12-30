@@ -252,6 +252,9 @@ extension CoreCall {
             return CoreRead.json(await CoreTrainingWeek.list(args, store: store))
         case "plan.pause.read", "plan.pause.preview", "plan.pause.set", "plan.pause.end", "plan.pause.undo":
             return await CorePlanPause.run(op, args, store: store)
+        case "plan.movement.page", "plan.movement.today", "plan.movement.detail", "plan.movement.days", "plan.movement.check",
+             "plan.movement.keepCheck", "plan.movement.deleteCheck":
+            return await CoreMovement.run(op, args, store: store)
         case "plan.day.movePreview", "plan.day.move":
             return await CorePlanMove.dated(args, save: op == "plan.day.move", store: store)
         case "plan.day.save":

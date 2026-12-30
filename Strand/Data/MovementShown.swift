@@ -14,8 +14,37 @@ enum MovementShown {
         /// "5 min · Mobility".
         var line: String
         var photo: String
-        /// Weekdays it is kept on, Monday 1.
-        var days: [Int]
+        /// The lengths of the filter it answers to (`MovementProgrammes.Length`).
+        var lengths: [String]
+    }
+
+    struct Choice: Encodable, Equatable, Identifiable { var id: String, title: String }
+
+    /// One of the ready strength plans.
+    struct Strength: Encodable, Equatable, Identifiable { var id: String, title: String, summary: String, line: String }
+
+    /// The page with every ready programme.
+    struct Page: Encodable, Equatable {
+        var kinds: [Choice]
+        var lengths: [Choice]
+        var cards: [Card]
+        var strength: [Strength]
+        /// Lengths the strength plans answer to.
+        var strengthLengths: [String]
+        var suggestionTitle: String
+        var suggestion: Card?
+        var checkTitle: String
+        var checkLine: String
+        var nothing: String
+    }
+
+    /// A programme kept for today, as a row on the Training tab.
+    struct Row: Encodable, Equatable, Identifiable { var id: String, title: String, line: String }
+
+    struct Weekday: Encodable, Equatable, Identifiable {
+        var id: Int
+        var short: String, name: String
+        var isOn: Bool
     }
 
     /// One exercise of a programme.
@@ -26,6 +55,9 @@ enum MovementShown {
 
     struct Detail: Encodable, Equatable {
         var card: Card
+        var weekdays: [Weekday]
+        var daysTitle: String, daysNote: String
+        var start: String, exercises: String
         var needs: String?
         var care: String
         var drills: [Drill]
@@ -73,6 +105,11 @@ enum MovementShown {
         picture("test_" + t.rawValue, place: MovementTest.allCases.firstIndex(of: t) ?? 0, person: person)
     }
 
+    /// The wearer's sex as the profile has it, for the people in the pictures. `d` is the phone's own settings.
+    static func person(_ d: UserDefaults = .standard) -> MedalSeries.Person? {
+        MedalSeries.Person(sex: d.string(forKey: "profile.sex") ?? "", bodyFormulaSex: d.string(forKey: "profile.bodyFormulaSex") ?? "")
+    }
+
     private static func picture(_ name: String, place: Int, person: MedalSeries.Person?) -> String {
         let turn: MedalSeries.Person = place.isMultiple(of: 2) ? .woman : .man
         return "movementPhoto_\(name)_\((person ?? turn).rawValue)"
@@ -80,18 +117,45 @@ enum MovementShown {
 
     // MARK: Programmes
 
-    static func card(_ p: MovementProgramme, week: MovementWeek, person: MedalSeries.Person?) -> Card {
+    static func card(_ p: MovementProgramme, person: MedalSeries.Person?) -> Card {
         let line = MovementText.minutes(p.minutes).words + " · " + MovementText.kind(p.kind).words
         return Card(id: p.id, kind: p.kind.rawValue, title: MovementText.title(p).words, summary: MovementText.summary(p).words, line: line,
-                    photo: photo(p, person: person), days: week.weekdays(p.id).map(\.rawValue))
+                    photo: photo(p, person: person), lengths: MovementProgrammes.Length.allCases.filter { $0.holds(p.minutes) }.map(\.rawValue))
     }
 
-    static func detail(_ p: MovementProgramme, week: MovementWeek, person: MedalSeries.Person?) -> Detail {
+    static func page(_ book: MovementBook, today: String, person: MedalSeries.Person?) -> Page {
+        let kinds = [Choice(id: "", title: MovementText.allKinds.words), Choice(id: "strength", title: MovementText.strength.words)]
+            + MovementProgramme.Kind.allCases.map { Choice(id: $0.rawValue, title: MovementText.kind($0).words) }
+        let strength = TrainingProgramCatalog.templates(exercises: BundledExerciseCatalog.exercises).map {
+            Strength(id: $0.id, title: $0.title.localizedCatalogValue, summary: $0.summary.localizedCatalogValue,
+                     line: String(localized: "\($0.daysPerWeek) days a week"))
+        }
+        let checkLine: String
+        if MovementCheckup.isDue(book.checks, today: today) { checkLine = MovementText.checkDue.words } else { checkLine = lastLine(book) ?? MovementText.checkIntro.words }
+        return Page(kinds: kinds, lengths: MovementProgrammes.Length.allCases.map { Choice(id: $0.rawValue, title: MovementText.length($0).words) },
+                    cards: MovementProgrammes.all.map { card($0, person: person) }, strength: strength,
+                    strengthLengths: [MovementProgrammes.Length.any.rawValue, MovementProgrammes.Length.longer.rawValue],
+                    suggestionTitle: MovementText.checkFits.words,
+                    suggestion: MovementFocus.suggestion(book.checks).map { card($0, person: person) },
+                    checkTitle: AppPages.title(.movementCheck), checkLine: checkLine, nothing: MovementText.nothingFits.words)
+    }
+
+    /// What waits today, for the Training tab.
+    static func today(_ book: MovementBook, today: String) -> [Row] {
+        book.week.on(today).map { Row(id: $0.id, title: MovementText.title($0).words, line: MovementText.today(minutes: $0.minutes).words) }
+    }
+
+    static func detail(_ p: MovementProgramme, week: MovementWeek, weekStart: TrainingWeekStart, person: MedalSeries.Person?) -> Detail {
+        let kept = Set(week.weekdays(p.id))
+        let weekdays = weekStart.weekdays.map {
+            Weekday(id: $0.rawValue, short: StudioWeekdayText.short($0), name: StudioWeekdayText.name($0), isOn: kept.contains($0))
+        }
         let drills = p.drills.compactMap { d -> Drill? in
             guard let id = d.exerciseId else { return nil }
             return Drill(id: id, name: name(id), dose: MovementText.dose(d).words, steps: steps(id))
         }
-        return Detail(card: card(p, week: week, person: person), needs: MovementText.needs(p)?.words, care: MovementText.care(p).words, drills: drills)
+        return Detail(card: card(p, person: person), weekdays: weekdays, daysTitle: MovementText.days.words, daysNote: MovementText.daysNote.words,
+                      start: MovementText.start.words, exercises: MovementText.exercises.words, needs: MovementText.needs(p)?.words, care: MovementText.care(p).words, drills: drills)
     }
 
     // MARK: The check
@@ -118,6 +182,49 @@ enum MovementShown {
             return TestRow(id: r.test.rawValue, title: title, values: values.compactMap { $0 },
                            note: MovementFocus.uneven(r) ? MovementText.uneven.words : nil)
         }
+    }
+
+    /// One test as the page asks it. A test without `levels` is measured with a ruler, in centimetres.
+    struct Test: Encodable, Equatable, Identifiable {
+        var id: String, title: String, question: String, photo: String
+        var steps: [String]
+        var perSide: Bool
+        var levels: [String]
+        var lowest: Double, highest: Double
+        /// Where the first tap on the ruler starts, left and right.
+        var starts: [Double]
+    }
+
+    struct CheckPage: Encodable, Equatable {
+        var intro: String, care: String, start: String
+        var last: String?, lastDay: String?, due: String?
+        var rows: [TestRow]
+        var suggestionTitle: String
+        var suggestion: Card?
+        var tests: [Test]
+        /// What the ruler's buttons add, in centimetres.
+        var step: Double
+        var left: String, right: String, hurts: String, hurtLine: String
+    }
+
+    static func checkPage(_ book: MovementBook, today: String, person: MedalSeries.Person?, system: UnitSystem) -> CheckPage {
+        CheckPage(intro: MovementText.checkIntro.words, care: MovementText.checkCare.words,
+                  start: (book.checks.isEmpty ? MovementText.checkStart : MovementText.checkAgain).words,
+                  last: lastLine(book), lastDay: book.checks.last?.day,
+                  due: MovementCheckup.isDue(book.checks, today: today) ? MovementText.checkDue.words : nil,
+                  rows: rows(book, system: system), suggestionTitle: MovementText.checkFits.words,
+                  suggestion: MovementFocus.suggestion(book.checks).map { card($0, person: person) },
+                  tests: MovementTest.allCases.map { test($0, book: book, person: person, system: system) }, step: rulerStep(system),
+                  left: MovementText.left.words, right: MovementText.right.words, hurts: MovementText.hurts.words, hurtLine: MovementText.hurtLine.words)
+    }
+
+    private static func test(_ t: MovementTest, book: MovementBook, person: MedalSeries.Person?, system: UnitSystem) -> Test {
+        var range: ClosedRange<Double> = 1...3
+        if case .centimetres(let r, _) = t.measure { range = r }
+        return Test(id: t.rawValue, title: MovementText.title(t).words, question: MovementText.question(t).words, photo: photo(t, person: person),
+                    steps: MovementText.steps(t).map(\.words), perSide: t.perSide, levels: (1...3).compactMap { MovementText.level($0, t)?.words },
+                    lowest: range.lowerBound, highest: range.upperBound,
+                    starts: [rulerStart(t, right: false, book: book, system: system), rulerStart(t, right: true, book: book, system: system)])
     }
 
     /// "Last check: Mon 28 Dec"; nil before the first.

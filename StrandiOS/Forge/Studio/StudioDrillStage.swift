@@ -19,6 +19,7 @@ struct StudioDrillStage<Controls: View>: View {
     let onClose: () -> Void
     let onToggleSpeaks: () -> Void
     @ViewBuilder let controls: () -> Controls
+    @FollowsSettings(UnitPrefs.distanceSystemKey, UnitPrefs.systemKey) private var followed
     @State private var showsSteps = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var motion = NoopMotionState.shared

@@ -30,6 +30,19 @@ final class MovementBookTests: XCTestCase {
         XCTAssertEqual(after?.week.kept, [])
     }
 
+    func testADoneProgrammeLeavesTheDay() async throws {
+        let store = try await WhoopStore.inMemory()
+        let programme = try XCTUnwrap(MovementProgrammes.programme("before-bed"))
+        // 2026-12-28 is a Monday.
+        try await MovementBook.keep(programme: programme.id, on: [.monday], store: store, now: 1)
+        let waits = await MovementBook.read(store)
+        XCTAssertEqual(waits?.week.on("2026-12-28").map(\.id), ["before-bed"])
+        try await MovementBook.finished(programme.session(weekday: .monday), on: "2026-12-28", store: store, now: 2)
+        let done = await MovementBook.read(store)
+        XCTAssertEqual(done?.week.on("2026-12-28").map(\.id), [])
+        XCTAssertEqual(done?.week.on("2027-01-04").map(\.id), ["before-bed"])
+    }
+
     func testNothingIsKeptFromAnUnfinishedCheckOrAWrongDay() async throws {
         let store = try await WhoopStore.inMemory()
         let half = MovementCheck(day: "2026-12-28", results: [MovementResult(test: .kneeToWall, left: 10)])

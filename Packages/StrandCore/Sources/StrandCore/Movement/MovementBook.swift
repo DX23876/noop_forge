@@ -42,9 +42,19 @@ public struct MovementBook: Equatable, Sendable {
     /// Keeps a programme on `weekdays`; none lets it go. A read that failed throws before anything is written.
     public static func keep(programme id: String, on weekdays: Set<TrainingWeekday>, store: WhoopStore,
                             now: Int = Int(Date().timeIntervalSince1970)) async throws {
+        try await change(store, now: now) { $0.set(id, weekdays) }
+    }
+
+    /// A programme that was played: its row for the day goes from the Training tab.
+    public static func finished(_ session: StudioSession, on day: String, store: WhoopStore, now: Int = Int(Date().timeIntervalSince1970)) async throws {
+        guard let p = MovementProgrammes.named(session) else { return }
+        try await change(store, now: now) { $0.finish(p.id, on: day) }
+    }
+
+    private static func change(_ store: WhoopStore, now: Int, _ edit: (inout MovementWeek) -> Void) async throws {
         let row = try await store.raceRecord(.movementWeek, id: weekId)
         var week: MovementWeek = row.flatMap { RaceLibrary.read($0) } ?? MovementWeek()
-        week.set(id, weekdays)
+        edit(&week)
         try await RaceLibrary.write(.movementWeek, id: weekId, week, store: store, now: now)
     }
 }

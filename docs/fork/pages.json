@@ -1507,6 +1507,33 @@
       "android": {"status": "opens", "launch": "route:extras"}
     },
     {
+      "id": "programmes",
+      "title": "Ready programmes",
+      "group": "programmes",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:programmes"},
+      "android": {"status": "opens", "launch": "route:programmes"}
+    },
+    {
+      "id": "programme",
+      "title": "One ready programme",
+      "group": "programmes",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:programme"},
+      "android": {"status": "opens", "launch": "route:programme"}
+    },
+    {
+      "id": "movementcheck",
+      "title": "Movement check",
+      "group": "programmes",
+      "tier": "extended",
+      "scrolls": true,
+      "ios": {"status": "opens", "launch": "route:movementcheck"},
+      "android": {"status": "opens", "launch": "route:movementcheck"}
+    },
+    {
       "id": "daysession",
       "title": "Session for today",
       "group": "day-session",

@@ -196,8 +196,16 @@ public enum MovementFocus {
 public struct MovementWeek: Codable, Equatable, Sendable {
     /// Programme id to its weekdays (1 Monday to 7 Sunday).
     public private(set) var days: [String: [Int]]
+    /// The day each programme was last played to its end.
+    public private(set) var done: [String: String]
 
-    public init(days: [String: [Int]] = [:]) { self.days = days }
+    public init(days: [String: [Int]] = [:], done: [String: String] = [:]) { self.days = days; self.done = done }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        days = try c.decodeIfPresent([String: [Int]].self, forKey: .days) ?? [:]
+        done = try c.decodeIfPresent([String: String].self, forKey: .done) ?? [:]
+    }
 
     public func weekdays(_ id: String) -> [TrainingWeekday] {
         (days[id] ?? []).compactMap(TrainingWeekday.init(rawValue:)).sorted { $0.rawValue < $1.rawValue }
@@ -209,11 +217,17 @@ public struct MovementWeek: Codable, Equatable, Sendable {
         days[id] = weekdays.isEmpty ? nil : weekdays.map(\.rawValue).sorted()
     }
 
+    public mutating func finish(_ id: String, on day: String) {
+        guard MovementProgrammes.programme(id) != nil else { return }
+        done[id] = day
+    }
+
     /// The kept programmes in the catalogue's order.
     public var kept: [MovementProgramme] { MovementProgrammes.all.filter { !weekdays($0.id).isEmpty } }
 
+    /// What waits on `day`: kept for its weekday and not done yet.
     public func on(_ day: String) -> [MovementProgramme] {
         guard let weekday = StudioDay.weekday(day) else { return [] }
-        return kept.filter { weekdays($0.id).contains(weekday) }
+        return kept.filter { weekdays($0.id).contains(weekday) && done[$0.id] != day }
     }
 }

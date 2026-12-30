@@ -92,7 +92,7 @@ final class CoreAppPagesTests: XCTestCase {
     /// Round B: a page is in no list and in no search before its package has filled it, whatever is switched on.
     func testAPageWithoutContentIsFoundNowhere() {
         let ready: [AppPages.ID: Bool] = [
-            .daySession: PageReady.daySession, .runWalk: PageReady.runWalk, .planPause: PageReady.planPause, .speed: PageReady.speed,
+            .programmes: PageReady.programmes, .movementCheck: PageReady.programmes, .daySession: PageReady.daySession, .runWalk: PageReady.runWalk, .planPause: PageReady.planPause, .speed: PageReady.speed,
             .heat: PageReady.heat, .strengthTest: PageReady.strengthTest, .ways: PageReady.ways, .privatePlaces: PageReady.privatePlaces,
             .newRoutes: PageReady.newRoutes, .yearInSport: PageReady.yearInSport, .mealPlan: PageReady.mealPlan,
             .shoppingList: PageReady.shoppingList, .labReport: PageReady.labReport, .sober: PageReady.sober, .medication: PageReady.medication,

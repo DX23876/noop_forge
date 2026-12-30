@@ -1,6 +1,8 @@
 import Foundation
 
 extension PageReady {
+    /// The ready programmes and the movement check.
+    static let programmes = true
     /// Today's session without a plan.
     static let daySession = true
     /// Running with walking breaks.

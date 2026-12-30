@@ -1,5 +1,7 @@
 import Foundation
 
+// i18n: data: English catalogue keys; `MovementText` hands them out as phrases, never shown as is.
+
 // MARK: - Ready programmes for mobility, stretching and core
 //
 // Short sessions the wearer picks and does along the figure, without the Training Studio: what is in them, in which order and

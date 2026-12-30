@@ -326,7 +326,7 @@ internal fun TrainingGroupRow(icon: ImageVector, tint: Color, title: String, sub
  * section shows. A section the wearer hid takes its door with it, so that page comes back as a row (iOS `pagesAbove`).
  */
 internal fun trainingPagesAbove(visible: List<String>): Set<String> = buildSet {
-    addAll(listOf("exercises", "workouts", "strength", "endurance", "trainingLoad", "fitness"))
+    addAll(listOf("exercises", "programmes", "workouts", "strength", "endurance", "trainingLoad", "fitness"))
     if (com.noop.core.CorePageLayout.PLANS in visible) add("weekPlan")
     if (com.noop.core.CorePageLayout.WEEK in visible) add("goals")
     if (com.noop.core.CorePageLayout.LIBRARY in visible) add("routines")

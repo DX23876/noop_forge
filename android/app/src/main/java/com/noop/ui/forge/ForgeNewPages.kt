@@ -13,6 +13,8 @@ import com.noop.ui.AppViewModel
 internal fun ForgeNewPage(dest: MoreDest, viewModel: AppViewModel, onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
     when (dest) {
         MoreDest.Extras -> ForgeExtrasPage(viewModel, onBack, onOpen)
+        MoreDest.Programmes -> ForgeProgrammesPage(viewModel, onBack, onOpen)
+        MoreDest.MovementCheck -> ForgeMovementCheckPage(viewModel, onBack, onOpen)
         MoreDest.DaySession -> ForgeDaySessionPage(viewModel, onBack, onOpen)
         MoreDest.RunWalk -> ForgeRunWalkPage(viewModel, onBack, onOpen)
         MoreDest.PlanPause -> ForgePlanPausePage(viewModel, onBack, onOpen)

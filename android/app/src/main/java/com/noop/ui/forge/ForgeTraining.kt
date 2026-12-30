@@ -247,7 +247,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             "exercises" -> TrainingPage.Library
             "muscles" -> TrainingPage.Muscles
             "session" -> TrainingPage.Session
-            else -> TrainingPage.Fitness
+            // A strength plan picked from the ready programmes (`ForgeProgrammesPage`), on its own page.
+            else -> if (asked.startsWith("plan:")) TrainingPage.PlanDetail(asked.removePrefix("plan:")) else TrainingPage.Fitness
         }
     }
     var deleting by remember { mutableStateOf<CoreTraining.Routine?>(null) }
@@ -362,10 +363,14 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             TrainingStartHero(daySession, onStart = { showAll = true }, onAdd = { addingWorkout = true },
                               onImported = { viewModel.loadWorkouts() })
         }
-        // The way to every exercise, right under the start button, as iOS's `exercisesRow` (owner 2026-12-26).
+        if (showW && ForgeDesign.preview) MovementTodayRows()
+        // The way to every ready programme and every exercise, right under the start button, as iOS's `exercisesRow` (owner 2026-12-26).
         if (showW && ForgeDesign.preview) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+            val programmes = LocalForgeOpenDest.current.takeIf { pageReady("programmes") }
+            if (programmes != null) TrainingGroupRow(MoreDest.Programmes.icon, Forge.colors.effort, MoreDest.Programmes.pageTitle(),
+                                                     com.noop.core.StudioText.t("Mobility, stretching, core and strength plans"), false) { programmes(MoreDest.Programmes) }
             TrainingGroupRow(Icons.Rounded.SportsGymnastics, Forge.colors.effort, stringResource(R.string.forge_library_title),
-                             stringResource(R.string.forge_library_subtitle), false) { page = TrainingPage.Library }
+                             stringResource(R.string.forge_library_subtitle), programmes != null) { page = TrainingPage.Library }
         }
         // The morning after a workout: how the night went, one row that opens it (iOS `morningRow`).
         val morning by androidx.compose.runtime.produceState<com.noop.core.CoreSessionEcho.Morning?>(null, coreRevision, workouts) {

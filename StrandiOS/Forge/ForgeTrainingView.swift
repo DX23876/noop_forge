@@ -30,6 +30,8 @@ struct ForgeTrainingView: View {
     @EnvironmentObject private var session: ActiveSessionController
     @EnvironmentObject private var profileStore: ProfileStore
     @StateObject private var daySession = DaySessionModel()
+    /// The mobility, stretching and core programmes the wearer keeps for today.
+    @State private var programmes: [MovementShown.Row] = []
     @StateObject private var hub = TrainingHubModel()
     @Environment(\.scrollToTopSignal) private var scrollToTopSignal
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
@@ -136,6 +138,7 @@ struct ForgeTrainingView: View {
                             // The week, then the one action, then the rest. A wearer who hid "Your week" keeps it hidden.
                             if layoutStore.layout.isVisible("week") { weekHead } else { ForgePlaceRoom(state: place, tab: .training, height: 200) }
                             startHero
+                            if !programmes.isEmpty { MovementTodayRows(rows: programmes) }
                             exercisesRow
                             if let morning { morningRow(morning) }
                             // The wearer's order and choice of sections (#96), arranged by holding one (package 9); the
@@ -201,6 +204,10 @@ struct ForgeTrainingView: View {
         .task(id: "\(repo.reloadKeyWithCaches(.strength, .workouts))|\(repo.trainingGuidance?.today ?? "")") {
             if PageReady.daySession { await daySession.load(repo: repo, hrMax: profileStore.hrMax) }
         }
+        .task(id: "\(repo.reloadKey(.workouts))|\(repo.trainingGuidance?.today ?? "")") {
+            guard PageReady.programmes, let book = await MovementReading.book(repo) else { return }
+            programmes = MovementShown.today(book, today: MovementReading.today)
+        }
         .sheet(isPresented: $addingWorkout) { ForgeWorkoutEditor() }
         .alert(item: $importSummary) { summary in
             Alert(title: Text(summary.title), message: Text(summary.message), dismissButton: .default(Text("OK")))
@@ -216,7 +223,7 @@ struct ForgeTrainingView: View {
     /// comes back as a row. Android keeps the same list (`trainingPagesAbove`).
     private var pagesAbove: Set<AppPages.ID> {
         // The card under the start button, "All" on History, the tiles on Analysis.
-        var above: Set<AppPages.ID> = [.exercises, .workouts, .strength, .endurance, .trainingLoad, .fitness]
+        var above: Set<AppPages.ID> = [.exercises, .programmes, .workouts, .strength, .endurance, .trainingLoad, .fitness]
         let visible = layoutStore.layout.visible
         if visible.contains("plans") { above.insert(.weekPlan) }
         if visible.contains("week") { above.insert(.goals) }
@@ -399,12 +406,22 @@ struct ForgeTrainingView: View {
         }
     }
 
-    /// The way to every exercise, right under the start button: it used to sit behind the plans' plus menu, where
-    /// nobody found it (owner 2026-12-26). It is no section to arrange, so it cannot be hidden by accident.
+    /// The way to every ready programme and to every exercise, right under the start button: the exercises used to sit behind
+    /// the plans' plus menu, where nobody found them (owner 2026-12-26). It is no section to arrange, so it cannot be hidden
+    /// by accident.
     private var exercisesRow: some View {
-        NavigationLink(value: ForgeRoute.exercises) {
-            rowCard(symbol: AppPages.ID.exercises.symbol, title: AppPages.title(.exercises),
-                    line: String(localized: "Find exercises, instructions and your records"))
+        ForgeGroup {
+            if PageReady.programmes {
+                libraryRow(.programmes, to: .programmes, line: MovementText.rowLine.words)
+                ForgeRowDivider(inset: 56)
+            }
+            libraryRow(.exercises, to: .exercises, line: String(localized: "Find exercises, instructions and your records"))
+        }
+    }
+
+    private func libraryRow(_ page: AppPages.ID, to route: ForgeRoute, line: String) -> some View {
+        NavigationLink(value: route) {
+            ForgeRow(systemImage: page.symbol, tint: ForgeColor.trainingData, title: AppPages.title(page), subtitle: line, plainMark: true)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

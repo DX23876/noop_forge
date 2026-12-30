@@ -33,7 +33,7 @@ enum AppPages {
         // Things to do rather than pages: the search carries them out (`HelpTarget`)
         case startWorkout, status, addDevice
         // Round B (`PageReady`): in no list and in no search until the page has its content
-        case daySession, runWalk, planPause, speed, heat, strengthTest, ways, privatePlaces, newRoutes, yearInSport
+        case programmes, movementCheck, daySession, runWalk, planPause, speed, heat, strengthTest, ways, privatePlaces, newRoutes, yearInSport
         case mealPlan, shoppingList, labReport, sober, medication, ageSliders, strapHelp, forgecore, bodyScan
         // What a person has to want first, behind one row in You
         case extras
@@ -115,6 +115,7 @@ enum AppPages {
             case .sober: return PageReady.sober && sober
             case .medication: return PageReady.medication && medication
             case .forgecore: return PageReady.forgecore && forgecore
+            case .programmes, .movementCheck: return PageReady.programmes
             case .daySession: return PageReady.daySession
             case .runWalk: return PageReady.runWalk
             case .planPause: return PageReady.planPause
@@ -225,6 +226,8 @@ enum AppPages {
         case .status: return String(localized: "Sick, injured or a break")
         case .addDevice: return String(localized: "Add a device")
         case .extras: return String(localized: "Extras")
+        case .programmes: return String(localized: "Ready programmes")
+        case .movementCheck: return String(localized: "Movement check")
         case .daySession: return String(localized: "Your session for today")
         case .runWalk: return String(localized: "Run with walking breaks")
         case .planPause: return String(localized: "Pause the plan")
@@ -254,7 +257,7 @@ enum AppPages {
         case .food where !nutritionTab: return String(localized: "You")
         case .charge, .momentum, .messages, .arrangeToday, .status, .forgecore: return String(localized: "Today")
         case .trainingStudio, .race, .exercises, .weekPlan, .routines, .goals, .workouts, .strength, .muscles, .endurance, .trainingLoad, .fitness,
-             .trainingSettings, .startWorkout, .daySession, .runWalk, .planPause, .speed, .heat, .strengthTest, .ways, .privatePlaces,
+             .trainingSettings, .startWorkout, .programmes, .movementCheck, .daySession, .runWalk, .planPause, .speed, .heat, .strengthTest, .ways, .privatePlaces,
              .newRoutes, .yearInSport:
             return String(localized: "Training")
         case .energyDay, .energyPlan, .water, .foodData, .food, .mealPlan, .shoppingList: return String(localized: "Nutrition")
@@ -372,6 +375,8 @@ enum AppPages {
         case .status: return ["sick", "ill", "illness", "injured", "break", "rest day", "status", "active"]
         case .addDevice: return ["add device", "pair", "new strap", "connect strap"]
         case .extras: return ["extras", "private", "optional", "hide"]
+        case .programmes: return ["mobility", "stretching", "core", "warm up", "ready plans", "programmes", "abs"]
+        case .movementCheck: return ["mobility test", "flexibility", "movement check"]
         case .daySession: return ["session today", "what should I train", "no plan"]
         case .runWalk: return ["couch to 5k", "walk run", "run walk", "start running"]
         case .planPause: return ["pause", "ill", "holiday"]
@@ -429,6 +434,7 @@ enum AppPages {
                 Row(id: .trainingStudio, subtitle: String(localized: "Your training planner"), topic: .training, hue: .mint),
                 Row(id: .race, subtitle: String(localized: "Target time, course and fuelling"), topic: .training, hue: .cyan),
                 Row(id: .exercises, subtitle: String(localized: "Find exercises, instructions and your records"), topic: .training, hue: .blue),
+                Row(id: .programmes, subtitle: MovementText.rowLine.words, topic: .training, hue: .indigo),
                 Row(id: .weekPlan, subtitle: String(localized: "What is planned for each day"), topic: .training),
                 Row(id: .routines, subtitle: String(localized: "Schedule, routines, imports, past sessions"), topic: .training, hue: .brown),
                 Row(id: .goals, subtitle: String(localized: "Week, month and long term"), topic: .goals),

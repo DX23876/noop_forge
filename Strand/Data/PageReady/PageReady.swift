@@ -15,7 +15,7 @@ enum PageReady {
     private static let all: [(String, Bool)] = [
         ("bodyScan", bodyScan), ("forgecore", forgecore), ("figure", figure), ("strapHelp", strapHelp), ("labReport", labReport),
         ("followRoute", followRoute), ("stepBeat", stepBeat), ("trackMode", trackMode), ("mealPlan", mealPlan), ("shoppingList", shoppingList),
-        ("daySession", daySession), ("runWalk", runWalk), ("moveSession", moveSession), ("planPause", planPause), ("sober", sober),
+        ("programmes", programmes), ("daySession", daySession), ("runWalk", runWalk), ("moveSession", moveSession), ("planPause", planPause), ("sober", sober),
         ("medication", medication), ("ageSliders", ageSliders), ("speed", speed), ("heat", heat), ("reserve", reserve),
         ("strengthTest", strengthTest), ("ways", ways), ("privatePlaces", privatePlaces), ("newRoutes", newRoutes),
         ("restoreWorkout", restoreWorkout), ("sharePicture", sharePicture), ("yearInSport", yearInSport), ("medals", medals),

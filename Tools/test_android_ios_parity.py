@@ -124,6 +124,7 @@ ROUTE_WITNESS = {
     "yourData": "YourDataPage", "learned": "ForgeLearnedPage", "achievements": "ForgeGoalsPage",
     "finishSetup": "ForgeFinishSetupPage", "readyLooks": "ForgeReadyLooksPage",
     "whatIsComing": "ForgeWhatIsComingPage",
+    "programmes": "ForgeProgrammesPage", "programme": "ProgrammePage", "movementCheck": "ForgeMovementCheckPage",
     "extras": "ForgeExtrasPage", "daySession": "ForgeDaySessionPage", "runWalk": "ForgeRunWalkPage", "planPause": "ForgePlanPausePage",
     "speed": "ForgeSpeedPage", "heat": "ForgeHeatPage", "strengthTest": "ForgeStrengthTestPage", "ways": "ForgeWaysPage",
     "privatePlaces": "ForgePrivatePlacesPage", "newRoutes": "ForgeNewRoutesPage", "yearInSport": "ForgeYearInSportPage",
