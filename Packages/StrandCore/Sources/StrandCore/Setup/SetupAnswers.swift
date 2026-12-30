@@ -44,6 +44,9 @@ public struct SetupAnswers: Codable, Equatable, Sendable {
         defaults.set(String(decoding: data, as: UTF8.self), forKey: Self.key)
     }
 
+    /// What stands ticked for a home: what was said, dumbbells before anything was.
+    public var homeItems: Set<String> { Set(kit ?? ["dumbbell"]) }
+
     /// The equipment ids the answer stands for. Empty is the app's own "everything", which is what a gym has.
     public var equipment: [String]? {
         switch place {
@@ -51,8 +54,7 @@ public struct SetupAnswers: Codable, Equatable, Sendable {
         case .gym: return []
         case .without: return ["bodyweight"]
         case .home:
-            let chosen = Set(kit ?? ["dumbbell"])
-            return (Self.homeKit.filter(chosen.contains) + ["bodyweight"]).sorted()
+            return (Self.homeKit.filter(homeItems.contains) + ["bodyweight"]).sorted()
         }
     }
 

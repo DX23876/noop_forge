@@ -1,4 +1,5 @@
 import XCTest
+import StrandCore
 import WhoopStore
 @testable import NoopCore
 
@@ -6,7 +7,7 @@ import WhoopStore
 /// "Show me" marker never reaches the screen.
 final class HelpCatalogTests: XCTestCase {
     func testEveryTopicHasTextASectionAndMostATarget() {
-        XCTAssertEqual(HelpTopic.allCases.count, 25)
+        XCTAssertEqual(HelpTopic.allCases.count, 28)
         for topic in HelpTopic.allCases {
             XCTAssertFalse(topic.title.isEmpty, topic.rawValue)
             XCTAssertFalse(topic.body.isEmpty, topic.rawValue)
@@ -100,8 +101,8 @@ final class HelpCatalogTests: XCTestCase {
     func testInboxTipsComeOneADayThenOneAWeekNeverDuringTheTourAndNeverTwice() {
         let d = freshDefaults()
         let start = Date(timeIntervalSince1970: 1_800_000_000)
-        HelpTour.start(defaults: d)
-        XCTAssertNil(HelpTips.inboxTip(now: start, dayKey: "d0", defaults: d), "never during the tour")
+        HelpTour.start(now: start, defaults: d)
+        XCTAssertNil(HelpTips.inboxTip(now: start, dayKey: "d0", defaults: d), "not in the first days of the tour")
         HelpTour.skip(defaults: d)
         let first = HelpTips.inboxTip(now: start, dayKey: "d0", defaults: d)
         XCTAssertEqual(first?.kind, .helpTip)
@@ -120,6 +121,40 @@ final class HelpCatalogTests: XCTestCase {
         HelpTips.setEnabled(false, defaults: d)
         XCTAssertNil(HelpTips.inboxTip(now: later.addingTimeInterval(30 * 86_400), dayKey: "d45", defaults: d),
                      "the tips switch covers both")
+    }
+
+    func testATourLeftAloneDoesNotHoldTheHintsBackForGood() {
+        let d = freshDefaults()
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        HelpTour.start(now: start, defaults: d)
+        XCTAssertNil(HelpTips.inboxTip(now: start.addingTimeInterval(86_400), dayKey: "d1", defaults: d))
+        XCTAssertEqual(HelpTips.inboxTip(now: start.addingTimeInterval(2 * 86_400), dayKey: "d2", defaults: d)?.topic, .firstDays)
+        XCTAssertTrue(HelpTour.isActive(defaults: d), "the tour itself waits")
+    }
+
+    /// `FirstTwoWeeks` names topics by their raw value; a renamed one would silently drop out of the two weeks.
+    func testTheHintsOfTwoWeeksAreRealTopicsThatLeadSomewhere() {
+        for device in SetupDevice.allCases {
+            for package in OnboardingPackage.allCases {
+                let d = freshDefaults()
+                var answers = SetupAnswers()
+                answers.device = device
+                answers.save(d)
+                OnboardingPriorities.save([package], defaults: d)
+                for name in FirstTwoWeeks.plan(goals: [package.rawValue], answers: answers) {
+                    XCTAssertNotNil(HelpTopic(rawValue: name)?.target, name)
+                }
+                let start = Date(timeIntervalSince1970: 1_800_000_000)
+                var topics: [HelpTopic] = []
+                for day in 0..<FirstTwoWeeks.days {
+                    let tip = HelpTips.inboxTip(now: start.addingTimeInterval(Double(day) * 86_400), dayKey: "d\(day)", defaults: d)
+                    XCTAssertEqual(tip?.kind, .helpTip, "\(package) \(device) day \(day)")
+                    if let topic = tip?.topic { topics.append(topic) }
+                }
+                XCTAssertEqual(Set(topics).count, FirstTwoWeeks.days)
+                XCTAssertTrue(FirstTwoWeeks.leftOut(device).isDisjoint(with: topics.map(\.rawValue)))
+            }
+        }
     }
 
     func testATipMessageCarriesItsTopicInItsId() {

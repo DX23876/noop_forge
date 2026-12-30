@@ -33,5 +33,15 @@
   {"text": "Your Apple Watch", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Three habits make the scores as good as the watch allows.", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "In the Health app, set a sleep schedule and turn on Track Sleep with Apple Watch.", "file": "OnboardingWizard.swift", "why": "open"},
-  {"text": "Alerts and reminders", "file": "OnboardingWizard.swift", "why": "words: Notifications and Alerts, the name of that group in Android's settings"}
+  {"text": "Alerts and reminders", "file": "OnboardingWizard.swift", "why": "words: Notifications and Alerts, the name of that group in Android's settings"},
+  {"text": "Your day in three numbers", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"},
+  {"text": "Charge, Effort and Rest show how ready you are, how much you did and how well you slept.", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"},
+  {"text": "Your pulse, live", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"},
+  {"text": "Connect a WHOOP, a chest strap or a gym machine and see every beat as it happens. No strap? A watch works too. Your history from WHOOP, Apple Health, Oura, Fitbit or Garmin comes along.", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"},
+  {"text": "Your data stays with you", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"},
+  {"text": "Everything is stored on {}. No account, no cloud, nobody reading along.", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"},
+  {"text": "What Forge does", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"},
+  {"text": "Three things up front.", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"},
+  {"text": "Welcome to Forge", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"},
+  {"text": "Wear the strap tonight. Tomorrow morning you see your first night. Until then you can start a workout.", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"}
 ]}

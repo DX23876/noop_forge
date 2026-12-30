@@ -162,7 +162,7 @@ struct StudioBuilderView: View {
                 b.weekStart = .stored()
                 b.open(experience: studio.profile.experience,
                        motivationTags: Set(CoachGoalStore.shared.goals.flatMap(\.motivationTags)), today: studio.today,
-                       priorities: OnboardingPriorities.load(), after: after)
+                       priorities: OnboardingPriorities.load(), after: after, said: SetupAnswers.load())
             }
             .task {
                 b.hasEatingPlan = DietPlan.decode(UserDefaults.standard.string(forKey: DietPlan.storageKey)) != nil

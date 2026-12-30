@@ -86,7 +86,8 @@ enum CoreStudioFirst {
          },
          "minutes": StudioFirstSteps.minuteOptions,
          "minuteLabels": StudioFirstSteps.minuteOptions.map { String(localized: "\($0) min") },
-         "places": StudioFirstText.places.map { ["key": $0.rawValue, "title": StudioFirstText.place($0)] }]
+         "places": StudioFirstText.places.map { ["key": $0.rawValue, "title": StudioFirstText.place($0)] },
+         "place": (SetupAnswers.load().place?.intent ?? .gym).rawValue]
     }
 
     /// Which card stands for the followed first plan; `none` when no first plan is followed.

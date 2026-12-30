@@ -114,6 +114,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -123,6 +124,7 @@ import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import com.noop.R
 import com.noop.ble.WhoopModel
+import com.noop.core.CoreSetup
 import com.noop.data.ImportSummary
 import com.noop.ingest.AppleHealthImporter
 import com.noop.ingest.HealthConnectImporter
@@ -131,6 +133,7 @@ import com.noop.ui.forge.hostingActivity
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 // MARK: - OnboardingScreen
@@ -144,47 +147,92 @@ import kotlinx.coroutines.withContext
 private const val SETUP_PAGE = "onboarding.resumeStep"
 private const val SETUP_DEVICE = "onboarding.resumeDevice"
 
+/**
+ * The first setup. Which pages come, in which order and where an interrupted one goes on is the core's `SetupFlow`; the iPhone
+ * walks the same one. [again] is the setup opened from Help: the device, imports and permissions stay as they are.
+ */
 @Composable
-fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
+fun OnboardingScreen(viewModel: AppViewModel, again: Boolean = false, onFinished: () -> Unit) {
     val context = LocalContext.current
-    // The device the wearer sets up with, chosen on the device step (NOOP without a strap): the steps walked depend on it.
     // Page and device are kept beyond the process too: a setup that was closed half way goes on where it was.
     val setup = remember { NoopPrefs.of(context) }
     var deviceName by rememberSaveable {
         mutableStateOf(setup.getString(SETUP_DEVICE, null)?.takeIf { name -> OnboardingDevice.entries.any { it.name == name } } ?: OnboardingDevice.Strap.name)
     }
     val device = OnboardingDevice.valueOf(deviceName)
-    val pages = remember(device) { OnboardingPage.flow(device) }
+    // What was answered so far. Every tap is kept at once in the store the app itself reads.
+    var answers by remember { mutableStateOf<CoreSetup.Answers?>(null) }
+    LaunchedEffect(Unit) { answers = CoreSetup.answers(context) }
+    val trains = answers?.trains != false
+    val flow by produceState<CoreSetup.Flow?>(null, device, trains, again) {
+        value = CoreSetup.flow(context, device.id, again, setup.getString(SETUP_PAGE, null))
+    }
     // Saved, so a config change (rotation, dark-mode, font-scale, locale, multi-window) that recreates the Activity does not
     // throw the user back to page 1. By the page's name under a key of its own, never by its number: a setup left half way
     // under a version with other pages starts again at the welcome instead of landing on a page nobody meant.
     @Suppress("DEPRECATION")
-    var pageName by rememberSaveable(key = "forge.setup.page") {
-        mutableStateOf(com.noop.ui.forge.ForgeDemoStart.setupPage?.let { pages.getOrNull(it - 1)?.name }
-            // "You're connected" is only true with a strap at hand, so it goes back to the search for one.
-            ?: setup.getString(SETUP_PAGE, null)?.takeIf { name -> pages.any { it.name == name } }?.let { if (it == OnboardingPage.Bonded.name) OnboardingPage.Connect.name else it }
-            ?: OnboardingPage.Welcome.name)
+    var pageName by rememberSaveable(key = "forge.setup.page") { mutableStateOf<String?>(null) }
+    LaunchedEffect(flow) {
+        val read = flow ?: return@LaunchedEffect
+        if (pageName == null) pageName = com.noop.ui.forge.ForgeDemoStart.setupPage?.let { wanted ->
+            (read.pages.firstOrNull { it.id == wanted } ?: wanted.toIntOrNull()?.let { read.pages.getOrNull(it - 1) })?.id
+        } ?: read.resume
     }
-    val pageIndex = pages.indexOfFirst { it.name == pageName }.coerceAtLeast(0)
-    val page = pages[pageIndex]
-    // What matters to the wearer, in tap order (onboarding round 7).
-    var picked by rememberSaveable { mutableStateOf(listOf<String>()) }
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val pages = flow?.pages.orEmpty()
+    val pageIndex = pages.indexOfFirst { it.id == pageName }.coerceAtLeast(0)
+    val page = pages.getOrNull(pageIndex)
+    val scope = rememberCoroutineScope()
     val live by viewModel.live.collectAsState()
+    // Read again with the page: the profile page decides whose pictures stand on the ones after it.
+    val words by produceState<CoreSetup.Words?>(null, pageName) { value = CoreSetup.words(context) ?: value }
+    // Who helps through the pages, and whether the question was answered at all.
+    val figure by produceState<org.json.JSONObject?>(null, com.noop.ui.forge.TodayFigure.choices) { value = com.noop.core.CoreFigure.choice(context).json ?: value }
+    var figureAnswered by rememberSaveable { mutableStateOf(false) }
+    val chosenFigure = figure?.optString("chosen")?.takeIf { it.isNotEmpty() && figure?.isNull("chosen") == false }
+    val guide = words?.people?.firstOrNull { it.id == chosenFigure }
+    // A look is in the store only once somebody chose one.
+    var lookChosen by remember { mutableStateOf(setup.contains(com.noop.ui.forge.ForgeColorProfile.KEY)) }
+    var takesGoal by rememberSaveable { mutableStateOf(true) }
+    val end by produceState<CoreSetup.End?>(null, pageName == "done", live.bonded, device) {
+        if (pageName == "done") value = CoreSetup.end(context, device.id, live.bonded, again)
+    }
+
+    val answering = remember { kotlinx.coroutines.sync.Mutex() }
+    /** Keeps one answer, one after another, so a quick second tap starts from what the first one left. */
+    fun answer(set: (CoreSetup.Answers?) -> org.json.JSONObject) {
+        scope.launch {
+            answering.withLock {
+                val held = setup.getString(com.noop.ui.forge.AVAILABLE_EQUIPMENT_KEY, "").orEmpty().lineSequence().filter { it.isNotBlank() }.toList()
+                val kept = CoreSetup.answer(context, set(answers), held) ?: return@withLock
+                kept.equipment?.let { setup.edit().putString(com.noop.ui.forge.AVAILABLE_EQUIPMENT_KEY, it.sorted().joinToString("\n")).apply() }
+                answers = kept
+            }
+        }
+    }
 
     // The bonded celebration only makes sense once a strap is actually bonded. Auto-advance to it
-    // the moment that happens on the Connect step (mirrors macOS's scan → celebration), and skip
+    // the moment that happens on the search (mirrors iOS's scan → celebration), and skip
     // it in both directions when nothing is bonded so it never shows a false "You're connected".
     fun go(by: Int) {
         var i = pageIndex + by
-        if (pages.getOrNull(i) == OnboardingPage.Bonded && !live.bonded) i += by
-        pages.getOrNull(i)?.let { pageName = it.name }
+        if (pages.getOrNull(i)?.id == "bonded" && !live.bonded) i += by
+        pages.getOrNull(i)?.let { pageName = it.id }
     }
     LaunchedEffect(live.bonded) {
-        if (live.bonded && page == OnboardingPage.Connect) pageName = OnboardingPage.Bonded.name
+        if (live.bonded && page?.id == "scan") pageName = "bonded"
     }
+    fun forget() { setup.edit().remove(SETUP_PAGE).remove(SETUP_DEVICE).apply() }
+    fun close() {
+        forget()
+        OnboardingAmbience.finish()
+        onFinished()
+    }
+    androidx.activity.compose.BackHandler(enabled = pageIndex > 0 || again) { if (pageIndex > 0) go(-1) else close() }
 
-    LaunchedEffect(pageName, deviceName) { setup.edit().putString(SETUP_PAGE, pageName).putString(SETUP_DEVICE, deviceName).apply() }
+    LaunchedEffect(pageName, deviceName) {
+        // A demo start on one page is not somebody's setup.
+        if (com.noop.ui.forge.ForgeDemoStart.setupPage == null) pageName?.let { setup.edit().putString(SETUP_PAGE, it).putString(SETUP_DEVICE, deviceName).apply() }
+    }
 
     // The sound walks through the day with the steps, if the wearer wants it.
     LaunchedEffect(Unit) { OnboardingAmbience.resumeIfWanted(context) }
@@ -204,20 +252,50 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
             OnboardingAmbience.finish()
         }
     }
-    LaunchedEffect(pageIndex) { OnboardingAmbience.follow(pageIndex.toFloat() / (pages.size - 1).coerceAtLeast(1)) }
+    val progress = page?.progress ?: 0f
+    LaunchedEffect(progress) { OnboardingAmbience.follow(progress) }
 
     var finishing by remember { mutableStateOf(false) }
+
+    /** What the answers set up as the setup ends: Today's tiles by the goals, and the weekly goal if it was taken along. */
+    suspend fun takeOver() {
+        val picked = answers?.picked.orEmpty()
+        if (!again || picked.isNotEmpty()) {
+            val layout = withContext(Dispatchers.IO) { com.noop.ui.forge.TodayWidgets.tokens(context) }
+            // An order somebody arranged is theirs and stays (setup can be run again years later).
+            val laid = com.noop.core.CoreTodayStart.read(context, picked, emptyList(), layout).json?.takeIf { it.optBoolean("arrange") }
+            // Nothing to place (the core unavailable) leaves Today as it is rather than empty.
+            val widgets = laid?.let { com.noop.ui.forge.TodayWidgets.fromOnboarding(com.noop.core.CoreOnboarding.tiles(it)) }.orEmpty()
+            if (widgets.isNotEmpty()) com.noop.ui.forge.TodayWidgets.save(context, widgets)
+        }
+        val metric = end?.goalMetric
+        val target = end?.goalTarget
+        if (takesGoal && metric != null && target != null) {
+            withContext(Dispatchers.IO) { com.noop.core.CoreGoals.addPeriodGoal(metric, "week", target.toDouble(), null) }
+        }
+    }
+
     fun complete() {
         // The core is asked below, so a second tap can come before the screen closes.
         if (finishing) return
         finishing = true
         OnboardingAmbience.finish()
+        if (again) {
+            scope.launch {
+                takeOver()
+                forget()
+                onFinished()
+            }
+            return
+        }
         // The watch chosen in setup is the device from now on, not only after the first Health Connect import
         // (as on iOS). The view model outlives this screen, so the switch finishes after it closes.
         if (device == OnboardingDevice.Watch) viewModel.chooseWatchFromSetup()
         // Onboarding deferred the foreground promotion; do it now if a strap is live.
         viewModel.promoteBackgroundConnectionIfActive()
         scope.launch {
+            takeOver()
+            CoreSetup.answer(context, org.json.JSONObject().put("device", device.id), emptyList())
             // Off the main thread, but before the app opens: Today asks for the tour as it appears.
             val daylight = withContext(Dispatchers.IO) {
                 // The tour on Today starts as the onboarding ends (round 7), as on iOS.
@@ -228,12 +306,13 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                 com.noop.core.CoreFinishSetup.start()
                 com.noop.core.CoreFinishSetup.begin(usedBefore = false)
                 // Someone who chose no look gets Daylight, as on iOS.
-                if (context.getSharedPreferences(NoopPrefs.NAME, android.content.Context.MODE_PRIVATE)
-                        .contains(com.noop.ui.forge.ForgeColorProfile.KEY)) null
-                else com.noop.core.CoreLooks.list().firstOrNull { it.id == "daylight" }
+                if (setup.contains(com.noop.ui.forge.ForgeColorProfile.KEY)) {
+                    com.noop.core.CoreFinishSetup.done("appearance")
+                    null
+                } else com.noop.core.CoreLooks.list().firstOrNull { it.id == "daylight" }
             }
             daylight?.let { com.noop.core.CoreLooks.apply(context, it) }
-            setup.edit().remove(SETUP_PAGE).remove(SETUP_DEVICE).apply()
+            forget()
             onFinished()
         }
     }
@@ -251,35 +330,32 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
     ) { go(1) }
 
     fun advance() {
-        when (page) {
-            OnboardingPage.Bluetooth -> {
+        when (page?.id) {
+            "bluetooth" -> {
                 val granted = blePerms.all {
                     ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
                 }
                 if (!granted) { bleAdvanceLauncher.launch(blePerms); return }
             }
-            OnboardingPage.Notifications -> {
+            "notifications" -> {
                 val needsNotif = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                     ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
                     PackageManager.PERMISSION_GRANTED
                 if (needsNotif) { notifAdvanceLauncher.launch(Manifest.permission.POST_NOTIFICATIONS); return }
             }
-            OnboardingPage.Priorities -> {
-                // Leaving the priorities sets Today up: the tiles they propose in their order, as iOS's `applyTiles`. An
-                // order somebody arranged is theirs and stays (setup can be run again years later).
-                val keep = picked
-                scope.launch {
-                    val layout = withContext(Dispatchers.IO) { com.noop.ui.forge.TodayWidgets.tokens(context) }
-                    val laid = com.noop.core.CoreTodayStart.read(context, keep, emptyList(), layout).json
-                        ?.takeIf { it.optBoolean("arrange") } ?: return@launch
-                    // Nothing to place (the core unavailable) leaves Today as it is rather than empty.
-                    val widgets = com.noop.ui.forge.TodayWidgets.fromOnboarding(com.noop.core.CoreOnboarding.tiles(laid))
-                    if (widgets.isNotEmpty()) com.noop.ui.forge.TodayWidgets.save(context, widgets)
-                }
-            }
-            else -> {}
         }
         go(1)
+    }
+
+    // A question that was not answered yet is passed over, and its button says so.
+    val unanswered = when (page?.id) {
+        "figure" -> !figureAnswered && chosenFigure == null
+        "goal" -> answers?.picked.isNullOrEmpty()
+        "experience" -> answers?.trains == null
+        "trainingDays" -> answers?.days == null
+        "equipment" -> answers?.place == null
+        "design" -> !lookChosen
+        else -> false
     }
 
     Surface(
@@ -292,9 +368,9 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
         Box(modifier = Modifier.fillMaxSize()) {
         // The day the steps walk through (onboarding round 7, iOS `OnboardingDayPicture`): first light on the first
         // page, the summit at the end, under a veil that keeps the content legible.
-        OnboardingDayPicture(progress = pageIndex.toFloat() / (pages.size - 1).coerceAtLeast(1),
-                             hero = page == OnboardingPage.Welcome || page == OnboardingPage.Done)
-        Column(
+        OnboardingDayPicture(progress = progress, hero = page == null || page.id == "welcome" || page.id == "done")
+        // The core is asked once before the first page stands: a moment on the picture alone.
+        if (page != null) Column(
             modifier = Modifier
                 .fillMaxSize()
                 // Edge-to-edge (setDecorFitsSystemWindows=false) draws under the system bars,
@@ -305,9 +381,12 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                 .padding(top = 16.dp, bottom = 16.dp),
         ) {
             OnboardingTopBar(
-                page = pageIndex + 1,
-                total = pages.size,
-                progress = (pageIndex + 1).toFloat() / pages.size.toFloat(),
+                showsSound = page.id != "welcome",
+                progress = progress,
+                skip = words?.labels?.get("skipSetup").takeIf { page.skipsAll },
+                onSkip = { pageName = "done" },
+                close = words?.labels?.get("close").takeIf { again },
+                onClose = { close() },
             )
 
             Column(
@@ -316,92 +395,93 @@ fun OnboardingScreen(viewModel: AppViewModel, onFinished: () -> Unit) {
                     .fillMaxWidth()
                     .fadesTowardFooter()
                     // Each step opens at its top, wherever the one before it was scrolled to.
-                    .verticalScroll(androidx.compose.runtime.key(page) { rememberScrollState() })
-                    .padding(top = 44.dp, bottom = 18.dp + FOOTER_FADE),
+                    .verticalScroll(androidx.compose.runtime.key(page.id) { rememberScrollState() })
+                    .padding(top = 24.dp, bottom = 18.dp + FOOTER_FADE),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                when (page) {
-                    OnboardingPage.Welcome -> WelcomeStep()
-                    OnboardingPage.WhatItDoes -> WhatItDoesStep()
-                    OnboardingPage.Device -> DeviceStep(device) { deviceName = it.name }
-                    OnboardingPage.Watch -> ImportStep(viewModel, watchMode = true)
-                    OnboardingPage.Ring -> RingSetupStep(viewModel)
-                    OnboardingPage.Bluetooth -> BluetoothStep()
-                    OnboardingPage.Connect -> ConnectStep(viewModel)
-                    OnboardingPage.Bonded -> BondedStep(viewModel)
-                    OnboardingPage.Profile -> ProfileStep()
-                    OnboardingPage.Priorities -> PrioritiesStep(picked) { picked = it }
-                    OnboardingPage.Import -> ImportStep(viewModel)
-                    OnboardingPage.Notifications -> NotificationsStep(device)
-                    OnboardingPage.Done -> DoneStep(device)
+                // The figure says each page's line from its own page on.
+                androidx.compose.runtime.CompositionLocalProvider(
+                    com.noop.ui.forge.LocalSetupGuide provides guide.takeIf { page.id != "figure" && page.id != "welcome" }) {
+                    val w = words
+                    when (page.id) {
+                        "welcome" -> WelcomeStep()
+                        "device" -> DeviceStep(device) { deviceName = it.name }
+                        "watch" -> ImportStep(viewModel, watchMode = true)
+                        "ring" -> RingSetupStep(viewModel)
+                        "bluetooth" -> BluetoothStep()
+                        "scan" -> ConnectStep(viewModel)
+                        "bonded" -> BondedStep(viewModel)
+                        "profile" -> ProfileStep()
+                        "importData" -> ImportStep(viewModel)
+                        "notifications" -> NotificationsStep(device)
+                        "figure" -> if (w != null) com.noop.ui.forge.SetupFigurePage(page, w, figure, chosenFigure, figureAnswered) { figureAnswered = true }
+                        "goal" -> if (w != null) com.noop.ui.forge.SetupGoalPage(page, w, answers?.picked.orEmpty(), proposal = { TodayProposal(it) }) { id ->
+                            answer { now ->
+                                val picked = now?.picked.orEmpty()
+                                val next = when {
+                                    id in picked -> picked - id
+                                    picked.size < com.noop.ui.forge.SETUP_GOALS -> picked + id
+                                    else -> picked
+                                }
+                                org.json.JSONObject().put("picked", org.json.JSONArray(next))
+                            }
+                        }
+                        "experience" -> if (w != null) com.noop.ui.forge.SetupExperiencePage(page, w, answers) { id ->
+                            answer { org.json.JSONObject().put("experience", id) }
+                        }
+                        "trainingDays" -> if (w != null) com.noop.ui.forge.SetupDaysPage(page, w, answers) { days ->
+                            answer { org.json.JSONObject().put("days", days) }
+                        }
+                        "equipment" -> if (w != null) com.noop.ui.forge.SetupPlacePage(page, w, answers,
+                            onPlace = { id -> answer { org.json.JSONObject().put("place", id) } },
+                            onKit = { id ->
+                                answer { now ->
+                                    val has = now?.homeItems.orEmpty()
+                                    org.json.JSONObject().put("kit", org.json.JSONArray(if (id in has) has - id else has + id))
+                                }
+                            })
+                        "design" -> com.noop.ui.forge.SetupDesignPage(page, lookChosen) { lookChosen = true }
+                        "values" -> if (w != null) SetupValuesStep(page, w)
+                        "done" -> com.noop.ui.forge.SetupDonePage(end, guide, takesGoal, { takesGoal = it }) { ForgeWelcomeMark(104.dp) }
+                    }
                 }
             }
 
             OnboardingFooter(
                 canGoBack = pageIndex > 0,
-                // With nothing picked the priorities page is skipped, and its button says so, as on iOS.
-                // With nothing picked the priorities page is skipped, and its button says so, as on iOS. Searching for a strap,
+                // With nothing chosen the page is skipped, and its button says so, as on iOS. Searching for a strap,
                 // the button itself is the way past it.
                 cta = when {
-                    page == OnboardingPage.Priorities && picked.isEmpty() -> uiString(R.string.onboarding_cta_skip)
-                    page == OnboardingPage.Connect && !live.bonded -> com.noop.core.StudioText.t("Set up later")
-                    page == OnboardingPage.Done -> com.noop.core.StudioText.t("Open Forge")
-                    else -> uiString(page.ctaRes)
+                    page.id == "welcome" -> uiString(R.string.onboarding_cta_get_started)
+                    page.id == "profile" -> uiString(R.string.onboarding_cta_save_continue)
+                    page.id == "scan" && !live.bonded -> com.noop.core.StudioText.t("Set up later")
+                    page.id == "done" -> com.noop.core.StudioText.t(if (again) "Done" else "Open Forge")
+                    unanswered -> uiString(R.string.onboarding_cta_skip)
+                    else -> uiString(R.string.onboarding_cta_continue)
                 },
-                // Nothing here has to be connected today: every page that connects something can be passed.
-                onLater = if (page in OnboardingPage.connects && page != OnboardingPage.Connect) ({ pageName = OnboardingPage.Profile.name }) else null,
+                // Nothing here has to be connected today, and a page whose button does something can be passed without it.
+                second = when {
+                    page.skip == "later" && page.id != "scan" -> com.noop.core.StudioText.t("Set up later")
+                    page.id == "profile" || page.id == "notifications" -> uiString(R.string.onboarding_cta_skip)
+                    else -> null
+                },
+                onSecond = { if (page.skip == "later") pageName = flow?.later else go(1) },
+                quiet = unanswered || (page.id == "scan" && !live.bonded),
                 onBack = { go(-1) },
-                onNext = {
-                    if (pageIndex == pages.lastIndex) {
-                        complete()
-                    } else {
-                        advance()
-                    }
-                },
+                onNext = { if (page.id == "done") complete() else advance() },
             )
         }
         }
     }
 }
 
-private enum class OnboardingPage(val ctaRes: Int) {
-    Welcome(R.string.onboarding_cta_get_started),
-    WhatItDoes(R.string.onboarding_cta_continue),
-    Device(R.string.onboarding_cta_continue),
-    Watch(R.string.onboarding_cta_continue),
-    Ring(R.string.onboarding_cta_continue),
-    Bluetooth(R.string.onboarding_cta_continue),
-    Connect(R.string.onboarding_cta_continue),
-    Bonded(R.string.onboarding_cta_continue),
-    Profile(R.string.onboarding_cta_save_continue),
-    Priorities(R.string.onboarding_cta_continue),
-    Import(R.string.onboarding_cta_continue),
-    Notifications(R.string.onboarding_cta_continue),
-    Done(R.string.onboarding_cta_continue);
-
-    companion object {
-        /**
-         * The steps walked for the chosen device, as iOS `Step.flow(_:)`. A watch skips Bluetooth and the connection and gets a
-         * Health Connect step; an Oura ring skips them too and gets its takeover step.
-         */
-        fun flow(device: OnboardingDevice): List<OnboardingPage> = when (device) {
-            OnboardingDevice.Strap -> entries.filter { it != Watch && it != Ring }
-            OnboardingDevice.Watch -> entries.filter { it != Ring && it != Bluetooth && it != Connect && it != Bonded }
-            OnboardingDevice.Oura -> entries.filter { it != Watch && it != Bluetooth && it != Connect && it != Bonded }
-        }
-
-        /** The pages that connect something, each with "Set up later". */
-        val connects = setOf(Bluetooth, Connect, Watch, Ring)
-    }
-}
-
-/** What the wearer sets up with. A watch replaces the strap: its readings come from Health Connect. */
-private enum class OnboardingDevice { Strap, Watch, Oura }
+/** What the wearer sets up with. A watch replaces the strap: its readings come from Health Connect. [id] is the core's name. */
+private enum class OnboardingDevice(val id: String) { Strap("strap"), Watch("appleWatch"), Oura("oura") }
 
 // MARK: - Shell
 
 @Composable
-private fun OnboardingTopBar(page: Int, total: Int, progress: Float) {
+private fun OnboardingTopBar(showsSound: Boolean, progress: Float, skip: String?, onSkip: () -> Unit, close: String?, onClose: () -> Unit) {
     val animated by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
         animationSpec = tween(Motion.durationStandard),
@@ -414,7 +494,8 @@ private fun OnboardingTopBar(page: Int, total: Int, progress: Float) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // The brand in its own ember, as the mark the flow opens with (iOS shows no word here).
-            Overline(com.noop.ui.forge.BRAND, color = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard())
+            if (close != null) TopBarWord(close, onClose)
+            else Overline(com.noop.ui.forge.BRAND, color = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard())
             Spacer(Modifier.weight(1f))
             // The calm sound, always one tap away (onboarding round 7, iOS's speaker button).
             val context = LocalContext.current
@@ -423,7 +504,7 @@ private fun OnboardingTopBar(page: Int, total: Int, progress: Float) {
             }
             // A full 48 dp target that says whether the sound is on (a switch with its state, not a flipping label).
             // The first page says it in words, so the symbol starts on the second (iOS).
-            if (page > 1) Box(
+            if (showsSound) Box(
                 Modifier.size(48.dp).clip(CircleShape)
                     .toggleable(value = OnboardingAmbience.enabled, role = androidx.compose.ui.semantics.Role.Switch,
                                 onValueChange = { OnboardingAmbience.toggle(context) })
@@ -436,8 +517,8 @@ private fun OnboardingTopBar(page: Int, total: Int, progress: Float) {
                             else Palette.textTertiary,
                      modifier = Modifier.size(20.dp))
             }
-            Spacer(Modifier.width(8.dp))
-            Text(uiString(R.string.l10n_onboarding_screen_page_total_50b38f9a, page, total), style = NoopType.captionNumber, color = Palette.textTertiary)
+            // Leads to the last page, which says what comes next.
+            if (skip != null) TopBarWord(skip, onSkip)
         }
         Box(
             modifier = Modifier
@@ -458,16 +539,27 @@ private fun OnboardingTopBar(page: Int, total: Int, progress: Float) {
     }
 }
 
+/** A word at the top as a full 48 dp target. */
+@Composable
+private fun TopBarWord(text: String, onClick: () -> Unit) {
+    Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(Metrics.cardRadius)).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+        Text(text, style = NoopType.subhead, color = Palette.textSecondary)
+    }
+}
+
 @Composable
 private fun OnboardingFooter(
     canGoBack: Boolean,
     cta: String,
-    onLater: (() -> Unit)?,
+    second: String?,
+    onSecond: () -> Unit,
+    quiet: Boolean,
     onBack: () -> Unit,
     onNext: () -> Unit,
 ) {
-    if (onLater != null) androidx.compose.material3.TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
-        Text(com.noop.core.StudioText.t("Set up later"), style = NoopType.subhead, color = Palette.textSecondary)
+    if (second != null) androidx.compose.material3.TextButton(onClick = onSecond, modifier = Modifier.fillMaxWidth()) {
+        Text(second, style = NoopType.subhead, color = Palette.textSecondary)
     }
     Row(
         modifier = Modifier
@@ -491,8 +583,9 @@ private fun OnboardingFooter(
             onClick = onNext,
             // The Forge ember with its own text colour, so the label holds 3:1 in both looks (iOS `PrimaryButtonStyle`).
             colors = ButtonDefaults.buttonColors(
-                containerColor = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard(),
-                contentColor = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeOnEmber.onboard(),
+                // Quiet while it only leads past a page (iOS `PrimaryButton(quiet:)`).
+                containerColor = if (quiet) Palette.surfaceRaised else com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard(),
+                contentColor = if (quiet) Palette.textPrimary else com.noop.ui.forge.ForgeTokens.StrandPalette.forgeOnEmber.onboard(),
             ),
             modifier = Modifier.weight(1.4f),
         ) {
@@ -502,7 +595,7 @@ private fun OnboardingFooter(
 }
 
 @Composable
-private fun StepShell(
+internal fun StepShell(
     title: String? = null,
     subtitle: String? = null,
     content: @Composable () -> Unit,
@@ -525,10 +618,13 @@ private fun StepShell(
                         style = NoopType.display(30f),
                         color = Palette.textPrimary,
                         textAlign = TextAlign.Center,
+                        modifier = Modifier.semantics { heading() },
                     )
                 }
                 subtitle?.let {
-                    Text(
+                    val guide = com.noop.ui.forge.LocalSetupGuide.current
+                    if (guide != null) com.noop.ui.forge.SetupGuideLine(guide, guide.calm, it)
+                    else Text(
                         it,
                         style = NoopType.body,
                         color = Palette.textSecondary,
@@ -686,33 +782,14 @@ private fun WelcomeRestore() {
     }
 }
 
+/** The four values, then what the setup says about them: the names of the scores, what to expect and how accurate it is. */
 @Composable
-private fun WhatItDoesStep() {
-    var accuracyOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    var expectationsOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
-    StepShell(
-        title = uiString(R.string.l10n_onboarding_screen_what_noop_does_b25b362d),
-        subtitle = uiString(R.string.onboarding_three_promises),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
-            FeatureRow(
-                icon = Icons.Filled.AutoGraph,
-                role = "green",
-                title = uiString(R.string.l10n_onboarding_screen_see_recovery_clearly_d8db34a9),
-                body = uiString(R.string.onboarding_recovery_body),
-            )
-            FeatureRow(
-                icon = Icons.Filled.MonitorHeart,
-                role = "red",
-                title = uiString(R.string.l10n_onboarding_screen_watch_your_heart_live_8c9c1267),
-                body = uiString(R.string.onboarding_live_hr_body),
-            )
-            FeatureRow(
-                icon = Icons.Filled.Lock,
-                role = "blue",
-                title = uiString(R.string.l10n_onboarding_screen_own_your_data_offline_997fe15e),
-                body = uiString(R.string.onboarding_local_data_body),
-            )
+private fun SetupValuesStep(page: CoreSetup.Page, words: CoreSetup.Words) {
+    var accuracyOpen by rememberSaveable { mutableStateOf(false) }
+    var expectationsOpen by rememberSaveable { mutableStateOf(false) }
+    StepShell(title = page.title, subtitle = page.line) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            com.noop.ui.forge.SetupValueCards(words)
             // Asked once, here, where the three numbers are introduced, and only where the language has words of its own for
             // them. Settings, Language keeps the choice.
             if (ScoreNames.translatedHere()) ScoreNamesChoice()
@@ -1520,41 +1597,6 @@ private fun NotificationsStep(device: OnboardingDevice = OnboardingDevice.Strap)
     }
 }
 
-@Composable
-private fun DoneStep(device: OnboardingDevice) {
-    StepShell {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 430.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            // The flow closes on the mark it opened with (owner 2026-11-28, iOS `DoneStep`).
-            ForgeWelcomeMark(104.dp)
-            Spacer(Modifier.height(22.dp))
-            Text(
-                uiString(R.string.onboarding_welcome_forge),
-                style = NoopType.title1,
-                color = Palette.textPrimary,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(10.dp))
-            val firstNightText = when (device) {
-                OnboardingDevice.Strap -> "Wear the strap tonight. Tomorrow morning you see your first night. Until then you can start a workout."
-                OnboardingDevice.Watch -> "Wear the watch tonight. Tomorrow morning you see your first night. Until then you can start a workout."
-                OnboardingDevice.Oura -> "Wear the ring tonight. Tomorrow morning you see your first night. Until then you can start a workout."
-            }
-            Text(
-                com.noop.core.StudioText.t(firstNightText),
-                style = NoopType.body,
-                color = Palette.textSecondary,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
-}
-
 // MARK: - Device choice (NOOP without a strap)
 
 /**
@@ -1788,51 +1830,19 @@ private val ONBOARDING_SEX_OPTIONS = listOf(
     OnboardingSexOption("nonbinary", R.string.fsp1_sex_nonbinary),
 )
 
-// MARK: - What matters to you (onboarding round 7)
+// MARK: - Your Today
 
-/** Up to three packages, ranked by tap order, as iOS's `PrioritiesStep`. Words and packages come from the core. */
+/** What Today would start with as the picks stand; nothing once somebody arranged it themselves. */
 @Composable
-private fun PrioritiesStep(picked: List<String>, onChange: (List<String>) -> Unit) {
-    val data by produceState(com.noop.core.CoreOnboarding.Packages(emptyList(), 3, emptyMap())) {
-        value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages() }
-    }
+private fun TodayProposal(picked: List<String>) {
     val context = LocalContext.current
-    // What Today would start with, as the picks stand; null until the core has answered, and then the page says nothing about it.
-    val start by produceState<TodayProposal?>(null, picked) {
+    val titles by produceState(emptyList<String>(), picked) {
         val layout = withContext(Dispatchers.IO) { com.noop.ui.forge.TodayWidgets.tokens(context) }
-        value = com.noop.core.CoreTodayStart.read(context, picked, emptyList(), layout, save = false).json
-            ?.let { TodayProposal(it.optBoolean("arrange"), com.noop.core.CoreOnboarding.tiles(it).map { t -> t.title }) }
+        value = com.noop.core.CoreTodayStart.read(context, picked, emptyList(), layout, save = false).json?.takeIf { it.optBoolean("arrange") }
+            ?.let { com.noop.core.CoreOnboarding.tiles(it).map { t -> t.title } }.orEmpty()
     }
-    val own = start?.arrange == false
-    StepShell(title = data.labels["prioritiesTitle"].orEmpty(),
-              subtitle = if (own) com.noop.core.StudioText.t("Pick up to three, the most important first.") else data.labels["prioritiesSubtitle"].orEmpty()) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            data.packages.chunked(2).forEach { row ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    row.forEach { p ->
-                        val rank = picked.indexOf(p.id).takeIf { it >= 0 }?.plus(1)
-                        PackageCard(p, rank, Modifier.weight(1f)) {
-                            onChange(when {
-                                rank != null -> picked - p.id
-                                picked.size < data.maxPicked -> picked + p.id
-                                else -> picked
-                            })
-                        }
-                    }
-                    if (row.size == 1) Spacer(Modifier.weight(1f))
-                }
-            }
-            if (own) {
-                Text(com.noop.core.StudioText.t("Today stays the way you arranged it."), style = NoopType.footnote, color = Palette.textSecondary)
-            } else if (picked.isNotEmpty()) {
-                start?.titles?.takeIf { it.isNotEmpty() }?.let { TodayProposalCard(it) }
-            }
-        }
-    }
+    if (picked.isNotEmpty() && titles.isNotEmpty()) TodayProposalCard(titles)
 }
-
-/** What Today would start with: whether it may be laid out at all, and the tiles by name in their order. */
-private data class TodayProposal(val arrange: Boolean, val titles: List<String>)
 
 /** The order the picks give Today, before it is laid (iOS `TodayProposalCard`). */
 @Composable
@@ -1850,37 +1860,6 @@ private fun TodayProposalCard(titles: List<String>) {
             }
         }
         Text(com.noop.core.StudioText.t("Chosen for your goal, change what you like."), style = NoopType.footnote, color = Palette.textSecondary)
-    }
-}
-
-@Composable
-private fun PackageCard(p: com.noop.core.CoreOnboarding.Package, rank: Int?, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
-    val color = onboardingColor(p.color)
-    Column(
-        modifier
-            .heightIn(min = 156.dp)
-            .clip(shape)
-            .background(Palette.surfaceRaised)
-            .background(color.copy(alpha = if (rank != null) 0.12f else 0f))
-            .border(2.dp, if (rank != null) color else androidx.compose.ui.graphics.Color.Transparent, shape)
-            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            OnboardingIcon(p.symbol, p.color, 44.dp)
-            Spacer(Modifier.weight(1f))
-            if (rank != null) {
-                Box(Modifier.size(28.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
-                    Text(rank.toString(), style = NoopType.headline, color = onboardingGlyph(p.color))
-                }
-            }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(p.title, style = NoopType.headline, color = Palette.textPrimary)
-            Text(p.blurb, style = NoopType.footnote, color = Palette.textSecondary)
-        }
     }
 }
 
