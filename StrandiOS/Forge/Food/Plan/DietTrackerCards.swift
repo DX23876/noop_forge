@@ -134,7 +134,7 @@ struct DietRecompLines: View {
     private func line(_ name: String, ok: Bool?, symbol: String, value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: symbol)
-                .foregroundStyle(ok == nil ? ForgeColor.tertiary : ok == true ? ForgeColor.chargeInk : ForgeColor.effortInk)
+                .foregroundStyle(ok == nil ? ForgeColor.tertiary : ok == true ? ForgeColor.goodInk : ForgeColor.effortInk)
             Text(name).font(ForgeFont.text(.subheadline, .semibold)).foregroundStyle(ForgeColor.text)
             Spacer(minLength: 8)
             Text(value).font(ForgeFont.text(.subheadline)).foregroundStyle(ForgeColor.secondary).multilineTextAlignment(.trailing)

@@ -171,7 +171,7 @@ private fun share(value: Double?, goal: Double?): Double = if (value == null || 
 /** One day's calories against its goal: the shown day in full colour, the others in a quieter step of the same tone. */
 @Composable
 private fun FoodDayRing(kcal: Double, lit: Boolean, modifier: Modifier = Modifier) {
-    val tint = Forge.colors.food
+    val tint = forgeAccentFill(Forge.colors.food)
     Canvas(modifier.size(36.dp)) {
         val w = 4.dp.toPx()
         val topLeft = Offset(w / 2, w / 2)

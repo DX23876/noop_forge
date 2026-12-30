@@ -1090,8 +1090,8 @@ enum StressRamp {
     /// blue / green / amber the totals legend and band dots use, kept in lock-step with
     /// the gauge gradient below.
     /// Under the new design the accent is the Forge rust, which reads as alarm, so the bands take the
-    /// app's own meaning colours instead: Charge green for calm, amber in between, red for high.
-    static var calm: Color { NoopVisualStyle.skin == .forge ? StrandPalette.chargeColor : StrandPalette.accent }      // #60A0E0 — calm WHOOP blue
+    /// app's own meaning colours instead: the good verdict's colour (Charge's without one) for calm, amber in between, red for high.
+    static var calm: Color { NoopVisualStyle.skin == .forge ? ThemePalette.good(or: StrandPalette.chargeColor) : StrandPalette.accent }      // #60A0E0 — calm WHOOP blue
     static var steady: Color { NoopVisualStyle.skin == .forge ? StrandPalette.metricAmber : StrandPalette.statusPositive } // #03E095 — balanced WHOOP green
     static var tense: Color { NoopVisualStyle.skin == .forge ? StrandPalette.statusCritical : StrandPalette.statusWarning }  // #F0A020 — high WHOOP amber
 

@@ -98,7 +98,7 @@ internal fun TodayChangesForge(viewModel: com.noop.ui.AppViewModel, onOpen: () -
                 }
                 Icon(if (row.change > 0) Icons.Rounded.ArrowUpward else Icons.Rounded.ArrowDownward,
                      contentDescription = stringResource(if (better) R.string.forge_ch_better else R.string.forge_ch_worse),
-                     tint = if (better) colors.charge else colors.effort, modifier = Modifier.size(14.dp))
+                     tint = if (better) colors.good else colors.effort, modifier = Modifier.size(14.dp))
                 Icon(Icons.Rounded.ChevronRight, null, tint = colors.textTertiary, modifier = Modifier.padding(start = 6.dp).size(16.dp))
             }
         }

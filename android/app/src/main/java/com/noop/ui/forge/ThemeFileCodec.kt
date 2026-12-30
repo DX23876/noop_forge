@@ -116,8 +116,8 @@ internal object ThemeFileCodec {
                     ThemeAreas(area("weight"), area("training"), area("nutrition"), area("stress"), area("energy"),
                                area("insights"), area("cycle"), area("health"))
                 },
-                status = p.optJSONObject("status")?.let { ThemeStatusColors(it.optPair("warning"), it.optPair("alert")) },
-                chartRange = p.optPair("chartRange"),
+                status = p.optJSONObject("status")?.let { ThemeStatusColors(it.optPair("warning"), it.optPair("alert"), it.optPair("good")) },
+                chartRange = p.optPair("chartRange"), accentFill = p.optPair("accentFill"),
             )
         }
         val controls = o.optJSONObject("controls")?.let { k ->
@@ -346,8 +346,9 @@ internal object ThemeFileCodec {
                     .forEach { (k, v) -> v?.let { areas.put(k, JSONObject().putPair("accent", it.accent).putPair("ink", it.ink).putPair("on", it.on)) } }
                 o.put("areas", areas)
             }
-            p.status?.let { o.put("status", JSONObject().putPair("warning", it.warning).putPair("alert", it.alert)) }
+            p.status?.let { o.put("status", JSONObject().putPair("warning", it.warning).putPair("alert", it.alert).putPair("good", it.good)) }
             o.putPair("chartRange", p.chartRange)
+            o.putPair("accentFill", p.accentFill)
             out.put("palette", o)
         }
         theme.controls?.let {

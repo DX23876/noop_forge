@@ -84,7 +84,7 @@ struct StudioYourWeekCard: View {
             Text(recap.good ? String(localized: "A good week.")
                             : String(localized: "Every session counts. Next week starts fresh."))
                 .font(ForgeFont.body)
-                .foregroundStyle(recap.good ? ForgeColor.chargeInk : ForgeColor.secondary)
+                .foregroundStyle(recap.good ? ForgeColor.goodInk : ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

@@ -6,33 +6,33 @@
   "scheme": "system",
   "colors": {
     "canvas": {"light": "#FAF6F2", "dark": "#0A0807"},
-    "surface": {"light": "#FFFFFF", "dark": "#161210"},
-    "surfaceTop": {"light": "#FFFFFF", "dark": "#1A1512"},
-    "surfaceBottom": {"light": "#FFFDFB", "dark": "#130F0D"},
+    "surface": {"light": "#FFFFFF", "dark": "#171412"},
+    "surfaceTop": {"light": "#FFFFFF", "dark": "#1A1715"},
+    "surfaceBottom": {"light": "#FFFDFB", "dark": "#13110F"},
     "inset": {"light": "#F4EDE6", "dark": "#211B17"},
     "border": {"light": "#C6B4A4", "dark": "#4D423A"},
     "borderHighlight": {"light": "#FFFFFF", "dark": "#6B5546"},
     "divider": {"light": "#E2D6CB", "dark": "#40362F"},
-    "accent": {"light": "#D24000", "dark": "#FF4D00"},
+    "accent": {"light": "#BC3800", "dark": "#FF4D00"},
     "onAccent": {"light": "#FFFFFF", "dark": "#1C0A00"},
     "primaryText": {"light": "#1E1510", "dark": "#F7F1EC"},
     "secondaryText": {"light": "#1E1510CC", "dark": "#F7F1ECC2"},
     "tertiaryText": {"light": "#1E1510B0", "dark": "#F7F1EC9E"},
-    "charge": {"light": "#9A6400", "dark": "#FFC878"},
+    "charge": {"light": "#7C4312", "dark": "#FFC878"},
     "effort": {"light": "#FF4D00", "dark": "#FF4D00"},
-    "rest": {"light": "#5F7084", "dark": "#B3BFCE"},
-    "chargeInk": {"light": "#8A5600", "dark": "#FFD9A0"},
+    "rest": {"light": "#2F62A8", "dark": "#86A9DE"},
+    "chargeInk": {"light": "#6E3C0E", "dark": "#FFD9A0"},
     "effortInk": {"light": "#C43B00", "dark": "#FF8A54"},
-    "restInk": {"light": "#4C5C70", "dark": "#CBD4DF"}
+    "restInk": {"light": "#2A568F", "dark": "#B9CDF0"}
   },
   "fonts": {
-    "figure": {"family": "Manrope", "weight": "light"},
+    "figure": {"family": "IBM Plex Sans", "weight": "light"},
     "title": {"family": "Manrope", "weight": "medium"},
     "section": {"family": "Manrope", "weight": "medium"},
     "headline": {"family": "Manrope", "weight": "semibold"},
     "body": {"family": "Manrope", "weight": "regular"},
     "label": {"family": "Manrope", "weight": "medium"},
-    "caption": {"family": "Manrope", "weight": "medium"},
+    "caption": {"family": "Manrope", "weight": "regular"},
     "editorial": {"family": "Manrope", "weight": "regular"}
   },
   "radii": {
@@ -43,7 +43,7 @@
     "gutter": 20, "cardPadding": 16, "cardGap": 12, "gutterToday": 20, "gutterDetail": 20, "cardGapTab": 12, "cardGapDetail": 12
   },
   "card": {
-    "borderWidth": 0.75, "borderOpacity": 0.2, "shadow": false, "topHighlight": false, "glass": {"top": 0.05, "bottom": 0}
+    "borderWidth": 0.75, "borderOpacity": 0.1, "shadow": false, "topHighlight": false, "glass": {"top": 0.03, "bottom": 0}
   },
   "ring": {"trackOpacity": null, "cap": "round", "thickness": 1.1},
   "washes": {
@@ -64,55 +64,59 @@
     "settle": {"light": "#FAF6F2", "dark": "#0A0807"}
   },
   "chrome": {
-    "cardHighlight": {"light": "#A8623A", "dark": "#FFB184"},
+    "cardHighlight": {"light": "#6B3E22", "dark": "#F3E7DE"},
     "tabBarBorder": {"light": "#7A4A2C", "dark": "#FFB184"},
     "tileGloss": "#FFFFFF00",
     "ringHighlight": {"light": "#FFFFFF00", "dark": "#FFE9D680"},
     "onAccentFixed": {"light": "#FFFFFF", "dark": "#1C0A00"}
   },
   "palette": {
-    "chargeLine": {"light": "#9A6400", "dark": "#FFC878"},
+    "chargeLine": {"light": "#7C4312", "dark": "#FFC878"},
     "effortLine": {"light": "#FF4D00", "dark": "#FF4D00"},
-    "restLine": {"light": "#5F7084", "dark": "#B3BFCE"},
+    "restLine": {"light": "#2F62A8", "dark": "#86A9DE"},
     "ringEffort": {"light": "#FF4D00", "dark": "#FF4D00"},
-    "ringRest": {"light": "#66788D", "dark": "#94A4B8"},
-    "chargeDepleted": {"light": "#8E2F2A", "dark": "#B5554C"},
-    "chargeLow": {"light": "#A5503C", "dark": "#D88470"},
-    "chargeModerate": {"light": "#B5701A", "dark": "#F0A560"},
-    "chargePrimed": {"light": "#B07A0C", "dark": "#FFC878"},
-    "chargePeak": {"light": "#A98200", "dark": "#FFE9C2"},
+    "ringRest": {"light": "#2F62A8", "dark": "#86A9DE"},
+    "chargeDepleted": {"light": "#A02C34", "dark": "#E5645F"},
+    "chargeLow": {"light": "#855A48", "dark": "#CBA08E"},
+    "chargeModerate": {"light": "#A0623A", "dark": "#E8B78C"},
+    "chargePrimed": {"light": "#7C4312", "dark": "#FFC878"},
+    "chargePeak": {"light": "#56290C", "dark": "#FFE9C2"},
     "metricCyan": {"light": "#547385", "dark": "#A9C6D6"},
-    "metricPurple": {"light": "#64708A", "dark": "#B0BAD0"},
+    "metricPurple": {"light": "#2F62A8", "dark": "#86A9DE"},
     "metricAmber": {"light": "#9A6400", "dark": "#FFC05E"},
     "metricRose": {"light": "#C23B32", "dark": "#FF8268"},
     "areas": {
       "weight": {"accent": {"light": "#7A6350", "dark": "#D8C2AE"}, "ink": {"light": "#6B5543", "dark": "#E3D2C2"}, "on": {"light": "#FFFFFF", "dark": "#1C0A00"}},
       "training": {"accent": {"light": "#FF4D00", "dark": "#FF4D00"}, "ink": {"light": "#C43B00", "dark": "#FF8A54"}, "on": {"light": "#1C0A00", "dark": "#1C0A00"}},
-      "nutrition": {"accent": {"light": "#8F5C00", "dark": "#FFC05E"}, "ink": {"light": "#8A5600", "dark": "#FFD08A"}, "on": {"light": "#FFFFFF", "dark": "#1C0A00"}},
-      "stress": {"accent": {"light": "#5F7084", "dark": "#B3BFCE"}, "ink": {"light": "#4C5C70", "dark": "#CBD4DF"}, "on": {"light": "#FFFFFF", "dark": "#1C0A00"}},
+      "nutrition": {"accent": {"light": "#FF4D00", "dark": "#FF4D00"}, "ink": {"light": "#BC3800", "dark": "#FF8A54"}, "on": {"light": "#1C0A00", "dark": "#1C0A00"}},
+      "stress": {"accent": {"light": "#2F62A8", "dark": "#86A9DE"}, "ink": {"light": "#2A568F", "dark": "#B9CDF0"}, "on": {"light": "#FFFFFF", "dark": "#1C0A00"}},
       "energy": {"accent": {"light": "#B4500A", "dark": "#FF9A4D"}, "ink": {"light": "#A34607", "dark": "#FFB780"}, "on": {"light": "#FFFFFF", "dark": "#1C0A00"}},
-      "insights": {"accent": {"light": "#8F5C00", "dark": "#FFC878"}, "ink": {"light": "#8A5600", "dark": "#FFD9A0"}, "on": {"light": "#FFFFFF", "dark": "#1C0A00"}},
+      "insights": {"accent": {"light": "#7C4312", "dark": "#FFC878"}, "ink": {"light": "#6E3C0E", "dark": "#FFD9A0"}, "on": {"light": "#FFFFFF", "dark": "#1C0A00"}},
       "cycle": {"accent": {"light": "#B03A4E", "dark": "#FF93A0"}, "ink": {"light": "#A5344A", "dark": "#FFB0B9"}, "on": {"light": "#FFFFFF", "dark": "#1C0A00"}},
-      "health": {"accent": {"light": "#D24000", "dark": "#FF4D00"}, "ink": {"light": "#C43B00", "dark": "#FF8A54"}, "on": {"light": "#FFFFFF", "dark": "#1C0A00"}}
+      "health": {"accent": {"light": "#BC3800", "dark": "#FF4D00"}, "ink": {"light": "#C43B00", "dark": "#FF8A54"}, "on": {"light": "#FFFFFF", "dark": "#1C0A00"}}
     },
-    "status": {"warning": {"light": "#8A5600", "dark": "#FFC05E"}, "alert": {"light": "#B3261E", "dark": "#FF8268"}},
+    "status": {
+      "warning": {"light": "#8A3000", "dark": "#FFC05E"}, "alert": {"light": "#A81848", "dark": "#FF8268"},
+      "good": {"light": "#2B7A60", "dark": "#9FD8BE"}
+    },
+    "accentFill": {"light": "#FF4D00", "dark": "#FF4D00"},
     "chartRange": {"light": "#C98F5A", "dark": "#A87850"}
   },
   "controls": {"buttons": "filledPill", "icons": "plain"},
   "sectionLabel": {"uppercase": false, "tracking": 0, "style": "title3", "role": "section", "tone": "primary"},
   "pageGlow": {
-    "color": {"light": "#FF8A52", "dark": "#E04400"},
-    "height": 0.5,
-    "opacity": 0.4,
-    "tabs": {"sleep": {"light": "#A9BBD0", "dark": "#3E5470"}}
+    "color": {"light": "#FFB48F", "dark": "#C23A00"},
+    "height": 0.42,
+    "opacity": 0.32,
+    "tabs": {"sleep": {"light": "#9DB8E0", "dark": "#3565C8"}}
   },
   "tabBar": {"fillOpacity": 0.94, "strokeOpacity": 0.16, "contentFade": 56},
   "sleepStages": {
     "colors": {
       "awake": {"light": "#F2A25C", "dark": "#FFE6CC"},
       "rem": {"light": "#C2602A", "dark": "#F2A56B"},
-      "light": {"light": "#8EA2BA", "dark": "#7F95B0"},
-      "deep": {"light": "#3F5877", "dark": "#5A7396"}
+      "light": {"light": "#8FAEDD", "dark": "#668CCB"},
+      "deep": {"light": "#2F5597", "dark": "#4263A6"}
     },
     "mark": "plain"
   },
@@ -122,16 +126,23 @@
     "calm": {"light": "#E0AE93", "dark": "#6B2E17"}, "hot": {"light": "#FF4D00", "dark": "#FF4D00"},
     "peak": {"light": "#A82700", "dark": "#FFE2B8"}
   },
+  "burn": {
+    "resting": {"light": "#E04400", "dark": "#C24A14"},
+    "everyday": {"light": "#E58A5E", "dark": "#FF9A66"},
+    "active": {"light": "#5A2408", "dark": "#FFF0D8"},
+    "movement": {"light": "#CFA24E", "dark": "#FFD08A"},
+    "training": {"light": "#7A2200", "dark": "#FF4D00"}
+  },
   "age": {
     "young": {"light": "#5F7F99", "dark": "#9DB8CC"},
     "youngDeep": {"light": "#3B5A78", "dark": "#6E93B3"},
     "old": {"light": "#B03A1C", "dark": "#FF6A3D"}
   },
   "intake": {
-    "food": {"light": "#D24000", "dark": "#FF5A14"},
-    "protein": {"light": "#5F7084", "dark": "#B3BFCE"},
+    "food": {"light": "#BC3800", "dark": "#FF4D00"},
+    "protein": {"light": "#2F62A8", "dark": "#86A9DE"},
     "carbs": {"light": "#B97A00", "dark": "#FFC05E"},
     "fat": {"light": "#8A4B2A", "dark": "#D89A72"}
   },
-  "trail": {"style": "ember", "width": 24, "glow": 0.8, "asleep": {"light": "#A3B2C3", "dark": "#46566B"}}
+  "trail": {"style": "ember", "width": 24, "glow": 0.8, "asleep": {"light": "#9DB8E0", "dark": "#3E5E9E"}}
 }

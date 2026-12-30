@@ -685,8 +685,10 @@ public enum StrandPalette {
     }
 
     // MARK: Status — Titanium gold/amber/orange, Classic green/amber/red, or Apple Health's own
-    // systemGreen/systemYellow/systemRed.
-    public static var statusPositive: Color {
+    // systemGreen/systemYellow/systemRed. A theme's own good verdict (`palette.status.good`) wins in the new design, so a
+    // page never shows two greens for one meaning.
+    public static var statusPositive: Color { ThemePalette.good(or: styledPositive) }
+    private static var styledPositive: Color {
         switch chartStyle {
         case .classic: return Color(light: "#2E9E4F", dark: "#46B45A")
         case .health:  return Color(light: "#34C759", dark: "#30D158")

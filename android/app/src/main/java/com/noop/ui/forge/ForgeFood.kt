@@ -1087,18 +1087,19 @@ private fun FoodHero(day: LocalDate, totals: Map<String, Double>, goals: CoreFoo
                     dx = 0f
                 }) { _, d -> dx += d }
             }, contentAlignment = Alignment.Center) {
+            val fill = forgeAccentFill(colors.food)
             Canvas(Modifier.size(200.dp)) {
                 val w = 10.dp.toPx()
                 val topLeft = Offset(w / 2, w / 2)
                 val box = androidx.compose.ui.geometry.Size(size.width - w, size.height - w)
                 val share = goal?.let { eaten / max(1.0, it) } ?: 0.0
-                drawArc(colors.food.copy(alpha = 0.2f), 0f, 360f, false, topLeft, box, style = Stroke(w))
+                drawArc(fill.copy(alpha = 0.2f), 0f, 360f, false, topLeft, box, style = Stroke(w))
                 val sweep = (360 * min(1.0, max(0.0, share))).toFloat()
-                if (sweep > 0) drawArc(colors.food, -90f, sweep, false, topLeft, box, style = Stroke(w, cap = StrokeCap.Round))
+                if (sweep > 0) drawArc(fill, -90f, sweep, false, topLeft, box, style = Stroke(w, cap = StrokeCap.Round))
                 // Past a full turn a second lap in a deeper shade, as iOS `GlowRing(overflow:)` draws it.
                 val lap = (360 * min(1.0, max(0.0, share - 1))).toFloat()
                 if (lap > 0) {
-                    val deep = androidx.compose.ui.graphics.lerp(colors.food, androidx.compose.ui.graphics.Color.Black, 0.28f)  // theme-ok: data colour
+                    val deep = androidx.compose.ui.graphics.lerp(fill, androidx.compose.ui.graphics.Color.Black, 0.28f)  // theme-ok: data colour
                     drawArc(deep, -90f, lap, false, topLeft, box, style = Stroke(w, cap = StrokeCap.Round))
                 }
             }
@@ -1179,9 +1180,10 @@ private fun MacroBar(macro: PlateMacro, modifier: Modifier) {
                      ?: stringResource(R.string.food_grams_unit),
                  style = Forge.type.caption, color = colors.textSecondary, maxLines = 1, softWrap = false, modifier = Modifier.alignByBaseline())
         }
-        Box(Modifier.fillMaxWidth().height(6.dp).background(colors.food.copy(alpha = 0.2f), CircleShape)) {
+        val fill = forgeAccentFill(colors.food)
+        Box(Modifier.fillMaxWidth().height(6.dp).background(fill.copy(alpha = 0.2f), CircleShape)) {
             val share = macro.goal?.let { min(1.0, macro.grams / max(1.0, it)) } ?: 0.0
-            if (share > 0) Box(Modifier.fillMaxWidth(share.toFloat()).fillMaxHeight().background(colors.food, CircleShape))
+            if (share > 0) Box(Modifier.fillMaxWidth(share.toFloat()).fillMaxHeight().background(fill, CircleShape))
         }
     }
 }

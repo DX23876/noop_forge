@@ -140,7 +140,7 @@ internal fun ChargeBreakdownHost(viewModel: AppViewModel, onDismiss: () -> Unit)
 @Composable
 private fun ConfidenceTierChip(tier: ScoreConfidence) {
     val (tag, color) = when (tier) {
-        ScoreConfidence.SOLID -> R.string.forge_cb_rel to ForgeTokens.StrandPalette.statusPositive.resolve()
+        ScoreConfidence.SOLID -> R.string.forge_cb_rel to forgePositive()
         ScoreConfidence.BUILDING -> R.string.forge_cb_est to ForgeTokens.StrandPalette.statusWarning.resolve()
         ScoreConfidence.CALIBRATING -> R.string.forge_cb_cal to Forge.colors.textTertiary
     }

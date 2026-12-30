@@ -122,7 +122,7 @@ private fun LegendRow(state: Support, label: String) {
 @Composable
 private fun Cell(state: Support) {
     val (icon: ImageVector, tint: Color) = when (state) {
-        Support.FULL -> Icons.Rounded.Check to ForgeTokens.StrandPalette.statusPositive.resolve()
+        Support.FULL -> Icons.Rounded.Check to forgePositive()
         Support.PARTIAL -> Icons.Rounded.Remove to ForgeTokens.StrandPalette.statusWarning.resolve()
         // iOS draws "not from the strap" in the quiet tertiary grey, not an alarm red.
         Support.NONE -> Icons.Rounded.Close to Forge.colors.textTertiary

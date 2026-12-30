@@ -596,7 +596,7 @@ private fun ForgeMoverCard(r: InsightsHubViewModel.Mover, outcome: InsightsOutco
     val good: Boolean? = if (delta == 0.0) null else (delta > 0) == outcome.higherIsBetter
     val verdict = when (good) {
         null -> Palette.textSecondary
-        true -> DomainTheme.Charge.color
+        true -> com.noop.ui.forge.ForgeMetrics.palette?.status?.good?.resolve() ?: DomainTheme.Charge.color
         false -> DomainTheme.Effort.color
     }
     val amount = String.format(Locale.getDefault(), "%.1f", abs(delta))

@@ -60,10 +60,10 @@ internal const val AGELESS_WASH = 0.16f
 
 /** Years off in the Charge ink, years on in the Effort ink. */
 @Composable
-internal fun ageColor(years: Double): Color = if (years <= 0) Forge.colors.chargeInk else Forge.colors.effortInk
+internal fun ageColor(years: Double): Color = if (years <= 0) Forge.colors.goodInk else Forge.colors.effortInk
 
 @Composable
-internal fun ageTint(years: Double): Color = if (years <= 0) Forge.colors.charge else Forge.colors.effort
+internal fun ageTint(years: Double): Color = if (years <= 0) Forge.colors.good else Forge.colors.effort
 
 /** How far the ring runs from the top to either open end. */
 private const val HALF_SPAN = 140.0 * PI / 180
@@ -267,8 +267,8 @@ internal fun paceSentence(week: CoreAgeLess.Week, pace: Double): String = Studio
 internal fun ForgeAgingSpeed(week: CoreAgeLess.Week, pace: Double) {
     val colors = Forge.colors
     val good = pace < 1
-    val ink = if (good) colors.chargeInk else colors.effortInk
-    val slow = colors.charge
+    val ink = if (good) colors.goodInk else colors.effortInk
+    val slow = colors.good
     val fast = colors.effort
     val middle = colors.textTertiary
     val marker = colors.text
@@ -325,7 +325,7 @@ private fun DrawScope.drawTicks(ticks: List<Double>, top: Float, height: Float, 
 @Composable
 internal fun ForgeDriverScaleSlim(measure: CoreAgeLess.Measure, position: Double) {
     val colors = Forge.colors
-    val off = colors.charge
+    val off = colors.good
     val on = colors.effort
     val none = colors.divider
     val card = colors.surface
@@ -350,7 +350,7 @@ internal fun ForgeDriverScale(measure: CoreAgeLess.Measure, detail: CoreAgeLess.
     val nowWord = StudioText.t("now")
     val sixWord = StudioText.t("six-month average")
     val spoken = (listOf(value, sixWord) + detail.recentText?.let { listOf(it, nowWord) }.orEmpty()).joinToString(", ")
-    val off = colors.charge
+    val off = colors.good
     val on = colors.effort
     val none = colors.divider
     val mark = colors.text

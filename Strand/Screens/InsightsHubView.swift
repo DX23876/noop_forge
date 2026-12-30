@@ -87,7 +87,7 @@ struct InsightsHubView: View {
         let e = r
         let good = e.delta == 0 ? nil : (e.delta > 0) == outcome.higherIsBetter
         let verdict = good == nil ? StrandPalette.textSecondary
-            : good == true ? StrandPalette.chargeColor : StrandPalette.effortColor
+            : good == true ? ThemePalette.good(or: StrandPalette.chargeColor) : StrandPalette.effortColor
         let look = r.look
         let amount = e.pctChange.map { UnitFormatter.percent(abs($0)) }
             ?? UnitFormatter.localizedMark(String(format: "%.1f", abs(e.delta)))

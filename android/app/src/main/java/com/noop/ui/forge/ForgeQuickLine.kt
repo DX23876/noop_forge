@@ -243,7 +243,7 @@ internal fun ForgeQuickLineField(viewModel: AppViewModel, coachOn: Boolean, at: 
 private fun StoredLine(entry: QuickLineEntry, words: JSONObject, onUndo: () -> Unit) {
     Column {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = ForgeTokens.StrandPalette.statusPositive.resolve(), modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = forgePositive(), modifier = Modifier.size(18.dp))
             val what = listOf(words.optString("logged"), entry.card.optString("title"), entry.card.optString("value")).filter { it.isNotEmpty() }.joinToString(" · ")
             Text(if (entry.undo == null) words.optString("already") else what,
                  Modifier.weight(1f), style = Forge.type.footnote, color = Forge.colors.text)

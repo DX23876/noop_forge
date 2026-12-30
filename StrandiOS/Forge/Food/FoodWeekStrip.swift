@@ -60,11 +60,11 @@ struct FoodDayRing: View {
 
     var body: some View {
         ZStack {
-            Circle().strokeBorder(ForgeColor.food.opacity(ForgeOpacity.wash), lineWidth: 4)
+            Circle().strokeBorder(ForgeColor.foodFill.opacity(ForgeOpacity.wash), lineWidth: 4)
             if share > 0 {
                 Circle().inset(by: 2)
                     .trim(from: 0, to: min(1, share))
-                    .stroke(ForgeColor.food.opacity(lit ? 1 : ChartLook.past), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .stroke(ForgeColor.foodFill.opacity(lit ? 1 : ChartLook.past), style: StrokeStyle(lineWidth: 4, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
         }

@@ -36,7 +36,7 @@ struct ForgeAgeLessHero: View {
                                 Text("Aging speed").font(ForgeFont.overDate).foregroundStyle(ForgeColor.secondary)
                                 Text(ForgeAgingSpeed.paceText(pace))
                                     .font(ForgeFont.rounded(34, .light)).monospacedDigit()
-                                    .foregroundStyle(pace < 1 ? ForgeColor.chargeInk : ForgeColor.effortInk)
+                                    .foregroundStyle(pace < 1 ? ForgeColor.goodInk : ForgeColor.effortInk)
                                 Text(HealthspanSection.paceState(pace).localizedCapitalized)
                                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             }
@@ -54,7 +54,7 @@ struct ForgeAgeLessHero: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .forgeCard(radius: ForgeRadius.card, padding: 16,
-                       wash: week.map { $0.result.healthspanAge <= $0.result.chronologicalAge ? ForgeColor.charge : ForgeColor.effort })
+                       wash: week.map { $0.result.healthspanAge <= $0.result.chronologicalAge ? ForgeColor.good : ForgeColor.effort })
         }
         .buttonStyle(.plain)
     }
@@ -154,12 +154,12 @@ struct ForgeAgeLessDriverView: View {
                         }
                     }
                     Text(HealthspanSection.signedYears(years)).font(ForgeFont.rounded(48, .bold))
-                        .foregroundStyle(years <= 0 ? ForgeColor.chargeInk : ForgeColor.effortInk)
+                        .foregroundStyle(years <= 0 ? ForgeColor.goodInk : ForgeColor.effortInk)
                     Text(sentence(years: years, rank: rank))
                         .font(ForgeFont.rounded(20, .semibold)).foregroundStyle(ForgeColor.text)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .forgeCard(radius: ForgeRadius.card, padding: 16, wash: years <= 0 ? ForgeColor.charge : ForgeColor.effort)
+                .forgeCard(radius: ForgeRadius.card, padding: 16, wash: years <= 0 ? ForgeColor.good : ForgeColor.effort)
                 scaleCard(contribution: contribution, recent: recent)
                 whyCard(years: years)
                 history
@@ -176,7 +176,7 @@ struct ForgeAgeLessDriverView: View {
     /// The measure's picture and why it matters: one short claim, then the study's figure behind it.
     private func whyCard(years: Double) -> some View {
         let pic = ForgeDriverExplainer.picture(component)
-        let tint = years <= 0 ? ForgeColor.charge : ForgeColor.effort
+        let tint = years <= 0 ? ForgeColor.good : ForgeColor.effort
         return VStack(alignment: .leading, spacing: 14) {
             Text("Why it matters").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
             HStack(alignment: .center, spacing: 14) {
@@ -208,7 +208,7 @@ struct ForgeAgeLessDriverView: View {
                     }
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 0) {
-                        Text(HealthspanSection.signedNumber(lever.years)).font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.chargeInk)
+                        Text(HealthspanSection.signedNumber(lever.years)).font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.goodInk)
                         Text("years").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
                     }
                 }
@@ -216,7 +216,7 @@ struct ForgeAgeLessDriverView: View {
                 .background(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous).fill(ForgeColor.fill))
             }
             Text(ForgeDriverExplainer.motivation(helping: years <= 0)).font(ForgeFont.text(.body, .semibold))
-                .foregroundStyle(years <= 0 ? ForgeColor.chargeInk : ForgeColor.effortInk)
+                .foregroundStyle(years <= 0 ? ForgeColor.goodInk : ForgeColor.effortInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -265,7 +265,7 @@ struct ForgeAgeLessDriverView: View {
             let change = last.years - first.years
             let steady = abs(change) < 0.1
             let better = change < 0
-            let tint = last.years <= 0 ? ForgeColor.charge : ForgeColor.effort
+            let tint = last.years <= 0 ? ForgeColor.good : ForgeColor.effort
             VStack(alignment: .leading, spacing: 10) {
                 Text("Last weeks").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
                 Text(steady ? String(localized: "Steady over these weeks.")
@@ -292,9 +292,9 @@ struct ForgeAgeLessDriverView: View {
                 if !steady {
                     Text("\(HealthspanSection.signedYears(change)) since \(ForgeAgeLessView.weekLabel(first.day))")
                         .font(ForgeFont.overDate)
-                        .foregroundStyle(better ? ForgeColor.chargeInk : ForgeColor.effortInk)
+                        .foregroundStyle(better ? ForgeColor.goodInk : ForgeColor.effortInk)
                         .padding(.horizontal, 10).frame(minHeight: 28)
-                        .background(Capsule().fill((better ? ForgeColor.charge : ForgeColor.effort).opacity(ForgeOpacity.wash)))
+                        .background(Capsule().fill((better ? ForgeColor.good : ForgeColor.effort).opacity(ForgeOpacity.wash)))
                 }
                 Text("Years this measure added or took off, week by week.")
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)

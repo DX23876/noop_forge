@@ -211,7 +211,7 @@ internal fun WhyRow(label: String, value: String, delta: Int, usual: String?, tr
     // iOS `ForgeWhyRow`: the factor, its value and which way it moved the score in words, then a track with the usual
     // range as a band, the usual value as a mark and last night as a ringed dot.
     val colors = Forge.colors
-    val dot = when { delta > 0 -> colors.charge; delta < 0 -> colors.effort; else -> colors.textSecondary }
+    val dot = when { delta > 0 -> colors.good; delta < 0 -> colors.effort; else -> colors.textSecondary }
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp).then(
                if (spoken == null) Modifier.semantics(mergeDescendants = true) { }
                else Modifier.clearAndSetSemantics { contentDescription = spoken }),
@@ -236,9 +236,9 @@ internal fun WhyRow(label: String, value: String, delta: Int, usual: String?, tr
                     val bh = 10.dp.toPx()
                     val x0 = (size.width * (b.start / 100)).toFloat().coerceIn(0f, size.width - 6.dp.toPx())
                     val bw = (size.width * ((b.endInclusive - b.start) / 100)).toFloat().coerceAtLeast(6.dp.toPx())
-                    drawRoundRect(colors.charge.copy(alpha = 0.22f), Offset(x0, cy - bh / 2), Size(bw, bh), CornerRadius(bh / 2, bh / 2))
+                    drawRoundRect(colors.good.copy(alpha = 0.22f), Offset(x0, cy - bh / 2), Size(bw, bh), CornerRadius(bh / 2, bh / 2))
                 }
-                u?.let { drawRoundRect(colors.charge.copy(alpha = 0.55f), Offset((size.width * (it / 100)).toFloat() - 1.5f, 0f),
+                u?.let { drawRoundRect(colors.good.copy(alpha = 0.55f), Offset((size.width * (it / 100)).toFloat() - 1.5f, 0f),
                                        Size(3.dp.toPx(), size.height), CornerRadius(1.5f, 1.5f)) }
                 val x = (size.width * (v / 100)).toFloat().coerceIn(7.dp.toPx(), size.width - 7.dp.toPx())
                 drawCircle(colors.surfaceTop, 7.dp.toPx(), Offset(x, cy)); drawCircle(dot, 5.dp.toPx(), Offset(x, cy))

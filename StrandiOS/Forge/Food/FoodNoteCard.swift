@@ -99,7 +99,7 @@ struct FoodNoteCard: View {
     private func chip(_ text: String, symbol: String, ok: Bool) -> some View {
         Label(text, systemImage: symbol)
             .font(ForgeFont.caption.weight(.semibold))
-            .foregroundStyle(ok ? ForgeColor.chargeInk : ForgeColor.effortInk)
+            .foregroundStyle(ok ? ForgeColor.goodInk : ForgeColor.effortInk)
             .padding(.horizontal, 8)
             .frame(minHeight: 28)
             .background(ForgeColor.fill, in: .capsule)

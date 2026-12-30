@@ -539,6 +539,8 @@ public struct ThemePalette: Hashable, Codable, Sendable {
     public let status: ThemeStatusColors?
     /// The band behind a chart line that marks the wearer's normal range.
     public let chartRange: ThemeColorPair?
+    /// The accent and the food colour where they fill a shape and carry no words, so they may be brighter than text can.
+    public let accentFill: ThemeColorPair?
 
     public init(chargeLine: ThemeColorPair? = nil, effortLine: ThemeColorPair? = nil, restLine: ThemeColorPair? = nil,
                 ringEffort: ThemeColorPair? = nil, ringRest: ThemeColorPair? = nil,
@@ -547,10 +549,11 @@ public struct ThemePalette: Hashable, Codable, Sendable {
                 chargePeak: ThemeColorPair? = nil, metricCyan: ThemeColorPair? = nil,
                 metricPurple: ThemeColorPair? = nil, metricAmber: ThemeColorPair? = nil,
                 metricRose: ThemeColorPair? = nil, areas: ThemeAreas? = nil, status: ThemeStatusColors? = nil,
-                chartRange: ThemeColorPair? = nil) {
+                chartRange: ThemeColorPair? = nil, accentFill: ThemeColorPair? = nil) {
         self.areas = areas
         self.status = status
         self.chartRange = chartRange
+        self.accentFill = accentFill
         self.chargeLine = chargeLine
         self.effortLine = effortLine
         self.restLine = restLine
@@ -643,13 +646,14 @@ public struct ThemeAreas: Hashable, Codable, Sendable {
     }
 }
 
-/// A warning's and an alert's chrome colour; each is used as words on a card too (4.5:1 on the surface).
+/// A warning's, an alert's and a good verdict's colour; each is used as words on a card too (4.5:1 on the surface).
 public struct ThemeStatusColors: Hashable, Codable, Sendable {
-    public let warning, alert: ThemeColorPair?
+    public let warning, alert, good: ThemeColorPair?
 
-    public init(warning: ThemeColorPair? = nil, alert: ThemeColorPair? = nil) {
+    public init(warning: ThemeColorPair? = nil, alert: ThemeColorPair? = nil, good: ThemeColorPair? = nil) {
         self.warning = warning
         self.alert = alert
+        self.good = good
     }
 }
 
@@ -686,6 +690,19 @@ public extension ThemePalette {
     /// An alert's chrome colour from the active theme, else `literal`.
     static func alert(or literal: Color) -> Color {
         guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.current.palette?.status?.alert else { return literal }
+        return pair.color
+    }
+
+    /// The colour of a good verdict (in range, helps, on goal, younger) from the active theme, else `literal`. A verdict
+    /// only: Charge itself, links and progress keep their own colours.
+    static func good(or literal: Color) -> Color {
+        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.current.palette?.status?.good else { return literal }
+        return pair.color
+    }
+
+    /// A shape filled with the accent or the food colour from the active theme, else `literal`.
+    static func accentFill(or literal: Color) -> Color {
+        guard NoopVisualStyle.skin == .forge, let pair = ThemeStore.current.palette?.accentFill else { return literal }
         return pair.color
     }
 

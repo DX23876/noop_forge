@@ -30,8 +30,8 @@ struct ForgeAgeEmber: View {
 
     private var gap: Double { age - actual }
     private var younger: Bool { gap <= 0 }
-    private var tint: Color { younger ? ForgeColor.charge : ForgeColor.effort }
-    private var ink: Color { younger ? ForgeColor.chargeInk : ForgeColor.effortInk }
+    private var tint: Color { younger ? ForgeColor.good : ForgeColor.effort }
+    private var ink: Color { younger ? ForgeColor.goodInk : ForgeColor.effortInk }
     private var steady: Bool { abs(gap) < 0.5 }
     /// Drawn as one resting frame: the small card never moves, and the large one rests when motion is quieted.
     private var still: Bool { compact || motion.poseStill(reduceMotion) }

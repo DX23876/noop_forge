@@ -155,7 +155,7 @@ internal fun rememberStrapBatteryStatus(viewModel: AppViewModel, hoursLeft: Doub
 internal fun strapBatteryTint(status: CoreStrapBattery.Status?): Color = when (status?.tone) {
     "critical" -> ForgeTokens.StrandPalette.statusCritical.resolve()
     "warning" -> ForgeTokens.StrandPalette.statusWarning.resolve()
-    "positive" -> ForgeTokens.StrandPalette.statusPositive.resolve()
+    "positive" -> forgePositive()
     else -> Forge.colors.textTertiary
 }
 

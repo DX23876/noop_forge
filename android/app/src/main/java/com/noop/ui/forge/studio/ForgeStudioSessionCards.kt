@@ -132,7 +132,7 @@ fun StudioYourWeekCard(week: JSONObject, onAnswer: (Int) -> Unit, onTakeAnswer: 
                     Text(StudioText.t("Your week"), style = Forge.type.headline, color = Forge.colors.text,
                          modifier = Modifier.semantics { heading() })
                     Text(if (good) StudioText.t("A good week.") else StudioText.t("Every session counts. Next week starts fresh."),
-                         style = Forge.type.body, color = if (good) Forge.colors.chargeInk else Forge.colors.textSecondary)
+                         style = Forge.type.body, color = if (good) Forge.colors.goodInk else Forge.colors.textSecondary)
                 }
             }
             val ring = @Composable { StudioWeekRing(done = behind.optInt("done"), planned = behind.optInt("planned"), good = good) }

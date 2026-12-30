@@ -582,7 +582,7 @@ internal fun DashboardGlanceCard(day: CoreRead.Day?, effortFormat: (Double) -> S
             }
             HorizontalDivider(color = colors.divider)
             val tone = when { critical -> ForgeTokens.StrandPalette.statusCritical.resolve(); warning -> ForgeTokens.StrandPalette.statusWarning.resolve()
-                              else -> ForgeTokens.StrandPalette.statusPositive.resolve() }
+                              else -> forgePositive() }
             Row(Modifier.fillMaxWidth().clickable(onClick = onHealth), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Icon(if (!critical && !warning) Icons.Rounded.CheckCircleOutline else Icons.Rounded.WarningAmber, null, tint = tone,
@@ -729,7 +729,7 @@ private fun healthStatus(card: DashboardCard, day: CoreRead.Day?, history: List<
         else -> return null
     }
     return when (result.band) {
-        VitalBands.Band.IN_RANGE -> stringResource(R.string.forge_db_optimal) to ForgeTokens.StrandPalette.statusPositive.resolve()
+        VitalBands.Band.IN_RANGE -> stringResource(R.string.forge_db_optimal) to forgePositive()
         VitalBands.Band.OUT_OF_RANGE -> stringResource(R.string.forge_db_attention) to ForgeTokens.StrandPalette.statusWarning.resolve()
         else -> null
     }

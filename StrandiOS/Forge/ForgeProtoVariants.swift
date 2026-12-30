@@ -454,7 +454,7 @@ struct ProtoTodayTheme: View {
                     Text(r.label).font(ForgeFont.roundedText(.headline)).foregroundStyle(ForgeColor.text)
                     Spacer()
                     Text(r.stateText).font(ForgeFont.roundedText(.subheadline, .semibold))
-                        .foregroundStyle(r.banding.band == .outOfRange ? ForgeColor.effortInk : ForgeColor.chargeInk)
+                        .foregroundStyle(r.banding.band == .outOfRange ? ForgeColor.effortInk : ForgeColor.goodInk)
                 }
                 HStack(alignment: .bottom, spacing: 16) {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {

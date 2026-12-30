@@ -265,7 +265,7 @@ private fun toneIcon(tone: String): ImageVector = when (tone) {
 
 @Composable
 private fun toneColour(tone: String): Color = when (tone) {
-    "good" -> ForgeTokens.StrandPalette.statusPositive.resolve()
+    "good" -> forgePositive()
     "attention" -> ForgeTokens.StrandPalette.statusWarningForeground.resolve()
     "problem" -> ForgeTokens.StrandPalette.statusCritical.resolve()
     else -> Forge.colors.textSecondary
@@ -273,7 +273,7 @@ private fun toneColour(tone: String): Color = when (tone) {
 
 @Composable
 private fun stateColour(state: String): Color = when (state) {
-    "pulse" -> ForgeTokens.StrandPalette.statusPositive.resolve()
+    "pulse" -> forgePositive()
     "noPulse" -> ForgeTokens.StrandPalette.statusWarning.resolve()
     "offWrist" -> Forge.colors.textTertiary
     "empty" -> ForgeTokens.StrandPalette.statusCritical.resolve()

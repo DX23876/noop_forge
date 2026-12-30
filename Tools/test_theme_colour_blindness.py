@@ -22,7 +22,6 @@ ROLES = ("charge", "effort", "rest")
 FLOOR = 8.0
 KNOWN: dict[tuple[str, str], str] = {
     ("anvil light", "charge/effort"): "shipped before the check; the scores carry their names",
-    ("forge-heat light", "charge/effort"): "shipped before the check; the scores carry their names",
     ("lumen light", "charge/effort"): "shipped before the check; the scores carry their names",
     ("lumen dark", "charge/effort"): "shipped before the check; the scores carry their names",
     ("lumen light", "charge/rest"): "shipped before the check; the scores carry their names",

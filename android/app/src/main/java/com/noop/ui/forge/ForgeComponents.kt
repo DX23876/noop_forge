@@ -486,7 +486,7 @@ internal enum class ForgeBadgeTone { Good, Attention, Critical, Neutral }
 internal fun ForgeBadgePill(text: String, tone: ForgeBadgeTone) {
     val colors = Forge.colors
     val (ink, wash) = when (tone) {
-        ForgeBadgeTone.Good -> colors.charge.legibleOnWash(0.14f) to colors.charge.copy(alpha = 0.14f)
+        ForgeBadgeTone.Good -> colors.good.legibleOnWash(0.14f) to colors.good.copy(alpha = 0.14f)
         // A theme's warning colour (`palette.status.warning`, iOS `ForgeBadge`) over Effort's orange.
         ForgeBadgeTone.Attention -> forgeWarning(or = colors.effort).let { it.legibleOnWash(0.14f) to it.copy(alpha = 0.14f) }
         ForgeBadgeTone.Critical -> com.noop.ui.Palette.statusCritical.legibleOnWash(0.14f) to com.noop.ui.Palette.statusCritical.copy(alpha = 0.14f)
@@ -515,7 +515,7 @@ internal fun ForgeTabHero(overline: String, headline: String) {
 internal fun ForgeDirection(delta: Int) {
     val colors = Forge.colors
     val (icon, word, tint) = when {
-        delta > 0 -> Triple(androidx.compose.material.icons.Icons.Rounded.CheckCircle, com.noop.core.StudioText.t("helps"), colors.charge)
+        delta > 0 -> Triple(androidx.compose.material.icons.Icons.Rounded.CheckCircle, com.noop.core.StudioText.t("helps"), colors.good)
         delta < 0 -> Triple(androidx.compose.material.icons.Icons.Rounded.RemoveCircle, com.noop.core.StudioText.t("holds back"), colors.effort)
         else -> Triple(androidx.compose.material.icons.Icons.Rounded.RadioButtonUnchecked, com.noop.core.StudioText.t("neutral"), colors.textSecondary)
     }

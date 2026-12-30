@@ -697,7 +697,7 @@ internal fun LongTermGoalPage(goal: CoreGoals.LongTerm?, read: Boolean, periods:
             }
         } else {
             LongTermHero(p)
-            p.ageless?.let { NoteCard(Icons.Rounded.HourglassBottom, it, ForgeTokens.StrandPalette.statusPositive.resolve()) }
+            p.ageless?.let { NoteCard(Icons.Rounded.HourglassBottom, it, forgePositive()) }
             p.conflict?.let { NoteCard(Icons.Rounded.WarningAmber, it, ForgeTokens.StrandPalette.statusWarningForeground.resolve()) }
             if (p.reached) ReachedCard(p, onClose = { change("close") }, onRaise = { raising = true },
                                        onKeep = { p.keepWeightAt?.let { change("keepWeight", value = it) } })
@@ -829,7 +829,7 @@ internal fun LongTermGoalPage(goal: CoreGoals.LongTerm?, read: Boolean, periods:
 /** The tone a shared goal state or figure reads in (`GoalTone`), in the iOS palette. */
 @Composable
 internal fun toneColor(tone: String?): Color = when (tone) {
-    "positive" -> ForgeTokens.StrandPalette.statusPositive.resolve()
+    "positive" -> forgePositive()
     "warning" -> ForgeTokens.StrandPalette.statusWarning.resolve()
     "critical" -> ForgeTokens.StrandPalette.statusCritical.resolve()
     "accent" -> Forge.colors.accent
@@ -1004,7 +1004,7 @@ private fun NoteCard(icon: ImageVector, text: String, tint: Color) {
 private fun ReachedCard(p: CoreLongTermGoals.Page, onClose: () -> Unit, onRaise: () -> Unit, onKeep: () -> Unit) {
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
         Text(stringResource(R.string.forge_ltp_reached), style = Forge.type.headline,
-             color = ForgeTokens.StrandPalette.statusPositive.resolve())
+             color = forgePositive())
         Text(stringResource(if (p.keepWeightAt != null) R.string.forge_ltp_reached_keep else R.string.forge_ltp_reached_plain),
              style = Forge.type.footnote, color = Forge.colors.textSecondary)
         Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -1030,7 +1030,7 @@ private fun LongTermSectionHeader(title: String, action: String? = null, onActio
 @Composable
 private fun LongTermBand(band: CoreLongTermGoals.Band) {
     val colors = Forge.colors
-    val positive = ForgeTokens.StrandPalette.statusPositive.resolve()
+    val positive = forgePositive()
     when (band.kind) {
         "milestones" -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             band.points.forEach { point ->
@@ -1082,7 +1082,7 @@ private fun LongTermBand(band: CoreLongTermGoals.Band) {
 
 @Composable
 private fun MilestoneLine(point: CoreLongTermGoals.Point) {
-    val positive = ForgeTokens.StrandPalette.statusPositive.resolve()
+    val positive = forgePositive()
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(when (point.state) {
             "reached" -> positive

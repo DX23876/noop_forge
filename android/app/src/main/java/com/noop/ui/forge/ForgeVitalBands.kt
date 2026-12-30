@@ -197,7 +197,7 @@ internal fun VitalBandRow(v: Vital, band: CoreForgeDisplay.UsualBand?, isAlert: 
                 Spacer(Modifier.width(8.dp))
             }
             verdict?.let { (word, inside) ->
-                val ink = if (isAlert) colors.text else if (inside) colors.charge else colors.effort
+                val ink = if (isAlert) colors.text else if (inside) colors.good else colors.effort
                 Text(word, style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = ink.legibleOnWash(0.14f), maxLines = 1,
                      modifier = Modifier.background(ink.copy(alpha = 0.14f), CircleShape).padding(horizontal = 8.dp, vertical = 3.dp))
             }
@@ -244,8 +244,8 @@ private fun deviationText(v: Vital, band: CoreForgeDisplay.UsualBand?, value: Do
 internal fun UsualBandTrack(band: CoreForgeDisplay.UsualBand, usesAccent: Boolean) {
     val colors = Forge.colors
     val fill = colors.inset
-    val ink = if (usesAccent) colors.textSecondary else colors.charge
-    val dot = if (usesAccent) colors.accent else if (band.inside) colors.charge else colors.effort
+    val ink = if (usesAccent) colors.textSecondary else colors.good
+    val dot = if (usesAccent) colors.accent else if (band.inside) colors.good else colors.effort
     val ring = colors.surface
     Canvas(Modifier.fillMaxWidth().height(18.dp)) {
         val w = size.width

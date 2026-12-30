@@ -109,7 +109,7 @@ enum class TrainingLane { Strength, Cardio;
 
 /** The palette colours the status visuals use (`StrandPalette`). */
 object TrainingTint {
-    val positive @Composable get() = ForgeTokens.StrandPalette.statusPositive.resolve()
+    val positive @Composable get() = forgePositive()
     val warning @Composable get() = ForgeTokens.StrandPalette.statusWarning.resolve()
     val warningForeground @Composable get() = ForgeTokens.StrandPalette.statusWarningForeground.resolve()
     val critical @Composable get() = ForgeTokens.StrandPalette.statusCritical.resolve()

@@ -192,7 +192,7 @@ private fun RecompLine(title: String, ok: Boolean?, icon: androidx.compose.ui.gr
     val colors = Forge.colors
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp),
-             tint = when (ok) { true -> colors.charge; false -> colors.effort; null -> colors.textTertiary })
+             tint = when (ok) { true -> colors.good; false -> colors.effort; null -> colors.textTertiary })
         Column {
             Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
             Text(value, style = Forge.type.footnote, color = colors.textSecondary)

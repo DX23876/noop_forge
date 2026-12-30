@@ -148,7 +148,7 @@ internal fun ForgeQuickLogCard() {
             } else if (taken != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
                                           verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp),
-                     tint = ForgeTokens.StrandPalette.statusPositive.resolve())
+                     tint = forgePositive())
                 val word = taken.scale?.let { v -> taken.item.steps.firstOrNull { it.value == v }?.word } ?: taken.item.detail
                 Text(StudioText.t("Logged: %@", listOfNotNull(taken.item.name, word).joinToString(", ")),
                      Modifier.weight(1f), style = Forge.type.caption, color = colors.text, maxLines = 2)

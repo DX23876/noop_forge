@@ -205,7 +205,7 @@ struct ForgecoreBattery: View {
 
     /// Now first, then each cause outwards to this morning's level.
     @ViewBuilder private func cells(_ inner: CGFloat) -> some View {
-        let now = cell(ForgeColor.accent, picture.filled, inner)
+        let now = cell(ForgeColor.accentShape, picture.filled, inner)
         if upright {
             VStack(spacing: Self.gap) {
                 ForEach(Array(picture.used.reversed()), id: \.cause) { cell(Self.color($0.cause), $0.share, inner) }
@@ -215,7 +215,7 @@ struct ForgecoreBattery: View {
         } else {
             HStack(spacing: Self.gap) {
                 now
-                cell(ForgeColor.accent.opacity(0.25), max(0, picture.morning - picture.filled), inner)
+                cell(ForgeColor.accentShape.opacity(0.25), max(0, picture.morning - picture.filled), inner)
             }
             .frame(width: inner, alignment: .leading)
         }

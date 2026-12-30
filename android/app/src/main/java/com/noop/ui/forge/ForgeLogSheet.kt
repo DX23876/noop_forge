@@ -293,7 +293,7 @@ private fun More(open: Boolean, onToggle: () -> Unit, content: @Composable () ->
 @Composable
 private fun NoteLine(text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = ForgeTokens.StrandPalette.statusPositive.resolve(), modifier = Modifier.size(16.dp))
+        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = forgePositive(), modifier = Modifier.size(16.dp))
         Text(text, style = Forge.type.footnote, color = Forge.colors.text)
     }
 }

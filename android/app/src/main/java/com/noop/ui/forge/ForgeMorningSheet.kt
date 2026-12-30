@@ -208,7 +208,7 @@ private fun MorningRatingCard(rating: Int?, saveFailed: Boolean, onPick: (Int) -
                 MorningRatingButton(2, stringResource(R.string.forge_morning_okay), Icons.Rounded.SentimentNeutral,
                                     colors.sleepLight, rating == 2, onPick, Modifier.weight(1f))
                 MorningRatingButton(3, stringResource(R.string.forge_morning_rested), Icons.Rounded.SentimentSatisfied,
-                                    ForgeTokens.StrandPalette.statusPositive.resolve(), rating == 3, onPick, Modifier.weight(1f))
+                                    forgePositive(), rating == 3, onPick, Modifier.weight(1f))
             }
             if (saveFailed) {
                 Text(stringResource(R.string.forge_b_rating_not_saved), style = Forge.type.footnote,

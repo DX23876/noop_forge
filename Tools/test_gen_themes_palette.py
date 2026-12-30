@@ -29,7 +29,9 @@ class PaletteControlsSectionLabelTest(unittest.TestCase):
         self.assertEqual(t["controls"], {"buttons": "filledPill", "icons": "plain", "lines": "page", "cards": "surface"})
         self.assertEqual(t["sectionLabel"]["tone"], "tertiary")
         self.assertTrue(t["sectionLabel"]["uppercase"])
-        self.assertEqual(set(t["palette"]), set(g.PALETTE_KEYS) | set(g.PALETTE_GROUPS))
+        # `accentFill` is optional: only Forge names it, every other theme fills with its own accent.
+        self.assertEqual(set(t["palette"]), (set(g.PALETTE_KEYS) | set(g.PALETTE_GROUPS)) - {"accentFill"})
+        self.assertIn("accentFill", g.normalise(raw("forge-heat"))["palette"])
 
     def test_missing_keys_take_defaults(self):
         doc = raw("colorful")

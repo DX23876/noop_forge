@@ -133,7 +133,7 @@ private fun AgeOutcomeCard(outcome: JSONObject, shownLater: String, isMoved: Boo
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(ageLessYears(outcome.getDouble("age")), style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.largeTitle, fontWeight = FontWeight.Bold),
                  color = Forge.colors.text)
-            if (isMoved) Text(signedYears(outcome.getDouble("change")), Modifier.padding(bottom = 4.dp), style = Forge.type.headline, color = Forge.colors.chargeInk)
+            if (isMoved) Text(signedYears(outcome.getDouble("change")), Modifier.padding(bottom = 4.dp), style = Forge.type.headline, color = Forge.colors.goodInk)
         }
         Text(outcome.optString("text"), style = Forge.type.body, color = Forge.colors.text)
         if (isMoved) {
@@ -229,7 +229,7 @@ private fun AgeWayStep(step: JSONObject, onGoal: (CoreAgeLess.Lever) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(step.optString("name"), Modifier.weight(1f), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
-            Text(signedYears(step.getDouble("years")), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.chargeInk)
+            Text(signedYears(step.getDouble("years")), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.goodInk)
         }
         Text(stringResource(R.string.forge_join_arrow, step.optString("fromText"), step.optString("toText")), style = Forge.type.captionNumber,
              color = colors.textSecondary)

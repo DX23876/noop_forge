@@ -28,7 +28,7 @@ struct FoodMacroBars: View {
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 }
                 .monospacedDigit()
-                FoodShareBar(share: macro.share, tint: ForgeColor.food)
+                FoodShareBar(share: macro.share, tint: ForgeColor.foodFill)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.8)

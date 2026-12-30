@@ -64,6 +64,9 @@ data class ForgeColors(
     val chargeInk: Color = Color(0xFF0E5C4A),
     /** Effort's ink for words on a card (iOS `ForgeColor.effortInk`). */
     val effortInk: Color = Color(0xFF8C3911),
+    /** A good verdict (in range, "helps", on goal, younger than the calendar), as a fill or mark and as words (iOS
+     *  `ForgeColor.good`, `goodInk`): the theme's `palette.status.good`, else Charge's colour and its ink. */
+    val good: Color = charge, val goodInk: Color = chargeInk,
     /** Text on a period-red fill, the cycle page's primary button (iOS `ForgeColor.onCyclePeriod`). */
     val onCyclePeriod: Color = Color.White,
     /**
@@ -302,10 +305,12 @@ data class ThemePalette(
     val metricRose: ForgeColor? = null,
     /** A screen area's chrome colour per area (iOS `ThemeAreas`); null keeps each call site's colour. */
     val areas: ThemeAreas? = null,
-    /** A warning's and an alert's chrome colour (iOS `ThemeStatusColors`). */
+    /** A warning's, an alert's and a good verdict's colour (iOS `ThemeStatusColors`). */
     val status: ThemeStatusColors? = null,
     /** The normal-range band behind a chart line. */
     val chartRange: ForgeColor? = null,
+    /** The accent and the food colour where they fill a shape and carry no words. */
+    val accentFill: ForgeColor? = null,
 )
 
 /** One area's chrome colours (iOS `ThemeAreaColor`): `accent` for fills, `ink` for words (else `accent`), `on` on it. */
@@ -320,9 +325,9 @@ data class ThemeAreas(
     val cycle: ThemeAreaColor? = null, val health: ThemeAreaColor? = null,
 )
 
-/** A warning's and an alert's chrome colour (iOS `ThemeStatusColors`). */
+/** A warning's, an alert's and a good verdict's colour (iOS `ThemeStatusColors`). */
 @Immutable
-data class ThemeStatusColors(val warning: ForgeColor? = null, val alert: ForgeColor? = null)
+data class ThemeStatusColors(val warning: ForgeColor? = null, val alert: ForgeColor? = null, val good: ForgeColor? = null)
 
 /** How a screen's main button is filled (iOS `ThemeButtonFill`): tinted as before themes, or a filled accent capsule. */
 enum class ThemeButtonFill { TINTED, FILLED_PILL }
@@ -700,6 +705,9 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     // Area chrome (iOS `ThemeArea`): the theme's `palette.areas` in the new design, each area's own colour otherwise.
     val areas = theme.palette?.areas.takeIf { newDesign }
     fun area(own: ForgeColor?, fallback: ForgeColor): Color = (own ?: fallback).pick(dark)
+    val charge = (if (ownData) theme.colors.charge else P.chargeColor).pick(dark)
+    val chargeInk = if (ownData) theme.colors.chargeInk.pick(dark) else if (dark) Color(0xFF7FE3B4) else Color(0xFF0E5C4A)
+    val ownGood = theme.palette?.status?.good.takeIf { newDesign }?.pick(dark)
     return ForgeColors(
     dark = dark,
     canvas = chrome(Chrome.canvas, c.canvas), surface = chrome(Chrome.surface, c.surface), surfaceTop = chrome(Chrome.surfaceTop, c.surfaceTop),
@@ -710,7 +718,7 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     onDarkTertiary = P.onDarkTertiary.pick(dark),
     heroFill = P.heroFill.pick(dark), heroBorder = P.heroBorder.pick(dark),
     accent = (c.accent?.takeIf { newDesign } ?: (if (newDesign) ForgeAccent.pair() else ForgeTokens.Color.systemBlue)).pick(dark),
-    charge = (if (ownData) theme.colors.charge else P.chargeColor).pick(dark),
+    charge = charge,
     effort = (if (ownData) theme.colors.effort else P.organicEffort).pick(dark),
     rest = (if (ownData) theme.colors.rest else P.organicRest).pick(dark),
     missing = P.organicMissing.pick(dark),
@@ -742,8 +750,9 @@ fun forgeColors(dark: Boolean, newDesign: Boolean = ForgeDesign.preview,
     trendIndigo = TrendInk.indigo.pick(dark), trendRose = TrendInk.rose.pick(dark), trendSea = TrendInk.sea.pick(dark),
     trendSky = TrendInk.sky.pick(dark),
     onAccent = c.onAccent?.takeIf { newDesign }?.pick(dark) ?: Color.White,
-    chargeInk = if (ownData) theme.colors.chargeInk.pick(dark) else if (dark) Color(0xFF7FE3B4) else Color(0xFF0E5C4A),
+    chargeInk = chargeInk,
     effortInk = if (ownData) theme.colors.effortInk.pick(dark) else if (dark) Color(0xFFFFB07A) else Color(0xFF8C3911),
+    good = ownGood ?: charge, goodInk = ownGood ?: chargeInk,
     onCyclePeriod = CycleInk.onPeriod.pick(dark),
     shadowTint = token(small.shadowTint), cardHighlight = token(small.cardHighlight),
     switchThumb = token(small.switchThumb),

@@ -50,7 +50,7 @@ struct ForgeChangesWidget: View {
     }
 
     private func moverRow(_ row: TrendsChangeSummary.Row) -> some View {
-        let verdict = row.verdict == .better ? StrandPalette.chargeColor : StrandPalette.effortColor
+        let verdict = row.verdict == .better ? ThemePalette.good(or: StrandPalette.chargeColor) : StrandPalette.effortColor
         return HStack(spacing: 12) {
             TrendsChangeSummary.categoryMark(TrendIllustration.symbol(row.key, up: row.change > 0),
                                              tint: TrendIllustration.color(row.key), size: 28)

@@ -839,7 +839,9 @@ private struct Checker {
         if let v = o["status"], let status = object(v, "palette.status", known: R.statusKeys, required: []) {
             out.append(("status", .object(each(status, "palette.status", R.statusKeys) { $0.colour($1, $2) })))
         }
-        if let v = o["chartRange"], let c = colour(v, "palette.chartRange") { out.append(("chartRange", c)) }
+        for key in ["chartRange", "accentFill"] {
+            if let v = o[key], let c = colour(v, "palette.\(key)") { out.append((key, c)) }
+        }
         return out
     }
 

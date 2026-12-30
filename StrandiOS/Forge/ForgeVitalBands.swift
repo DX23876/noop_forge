@@ -136,7 +136,7 @@ struct ForgeVitalBandRow: View {
 
     private func verdictInk(_ inside: Bool) -> Color {
         if isAlert { return ForgeColor.text }
-        return inside ? ForgeColor.chargeInk : ForgeColor.effortInk
+        return inside ? ForgeColor.goodInk : ForgeColor.effortInk
     }
 
     /// One word on the card, read before the number: inside the band is normal, outside it says which side.
@@ -211,8 +211,8 @@ struct ForgeUsualBandTrack: View {
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width
-            let bandInk = usesAccent ? ForgeColor.secondary : ForgeColor.chargeInk
-            let dotInk = usesAccent ? ForgeColor.accent : (inside ? ForgeColor.chargeInk : ForgeColor.effortInk)
+            let bandInk = usesAccent ? ForgeColor.secondary : ForgeColor.goodInk
+            let dotInk = usesAccent ? ForgeColor.accent : (inside ? ForgeColor.goodInk : ForgeColor.effortInk)
             ZStack(alignment: .leading) {
                 Capsule().fill(ForgeColor.fill).frame(height: 6)
                 Capsule().fill(bandInk.opacity(ForgeOpacity.band))

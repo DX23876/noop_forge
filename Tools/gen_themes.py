@@ -142,13 +142,14 @@ PALETTE_KEYS = (
 )
 # Three more optional palette keys, each optional within: `areas` (a screen area's chrome colour: `accent` for fills and
 # symbols, `ink` for words on a card, `on` for text on the accent), `status` (`warning`, `alert`: the chrome of a
-# notification dot or an off-normal hint) and `chartRange` (the normal-range band behind a chart line). Left out, every
+# notification dot or an off-normal hint; `good`: a verdict that something is as it should be, Charge's colour without it) and `chartRange` (the normal-range band behind a chart line). Left out, every
 # call site keeps its own colour. Colours with a meaning (macronutrients, zones, stages, phases, the stress traffic
 # light, good and bad status) are not areas.
 PALETTE_AREAS = ("weight", "training", "nutrition", "stress", "energy", "insights", "cycle", "health")
 AREA_KEYS = ("accent", "ink", "on")
-STATUS_KEYS = ("warning", "alert")
-PALETTE_GROUPS = ("areas", "status", "chartRange")
+STATUS_KEYS = ("warning", "alert", "good")
+# `accentFill`: the accent and the food colour where they fill a shape (battery, day ring, bars) and carry no words.
+PALETTE_GROUPS = ("areas", "status", "chartRange", "accentFill")
 # How controls and menu symbols are drawn (optional group, every key optional; defaults are the drawing before themes).
 CONTROL_OPTIONS = {"buttons": ("tinted", "filledPill"), "icons": ("tile", "plain", "colored"), "lines": ("page", "measure"),
                    "cards": ("surface", "tinted", "open")}
@@ -685,8 +686,9 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
             status = raw_palette["status"]
             _keys(status, set(STATUS_KEYS), f"{tid}.palette.status", optional=frozenset(STATUS_KEYS))
             palette["status"] = {k: _pair(status[k], f"{tid}.palette.status.{k}") for k in STATUS_KEYS if k in status}
-        if "chartRange" in raw_palette:
-            palette["chartRange"] = _pair(raw_palette["chartRange"], f"{tid}.palette.chartRange")
+        for key in ("chartRange", "accentFill"):
+            if key in raw_palette:
+                palette[key] = _pair(raw_palette[key], f"{tid}.palette.{key}")
     controls = raw.get("controls")
     if controls is not None:
         _keys(controls, set(CONTROL_OPTIONS), f"{tid}.controls", optional=frozenset(CONTROL_OPTIONS))
@@ -1050,8 +1052,9 @@ def emit_swift(themes: list[dict]) -> str:
             if "status" in pal:
                 args.append("            status: ThemeStatusColors(" + ", ".join(
                     f"{k}: {pair(pal['status'][k])}" for k in STATUS_KEYS if k in pal["status"]) + ")")
-            if "chartRange" in pal:
-                args.append(f"            chartRange: {pair(pal['chartRange'])}")
+            for key in ("chartRange", "accentFill"):
+                if key in pal:
+                    args.append(f"            {key}: {pair(pal[key])}")
             groups += ",\n        palette: ThemePalette(\n" + ",\n".join(args) + ")"
         if t.get("controls") is not None:
             groups += (f",\n        controls: ThemeControls(buttons: .{t['controls']['buttons']}, "
@@ -1199,8 +1202,9 @@ def emit_kotlin(themes: list[dict]) -> str:
             if "status" in pal:
                 body += "            status = ThemeStatusColors(" + ", ".join(
                     f"{k} = {pair(pal['status'][k])}" for k in STATUS_KEYS if k in pal["status"]) + "),\n"
-            if "chartRange" in pal:
-                body += f"            chartRange = {pair(pal['chartRange'])},\n"
+            for key in ("chartRange", "accentFill"):
+                if key in pal:
+                    body += f"            {key} = {pair(pal[key])},\n"
             groups += "        palette = ThemePalette(\n" + body + "        ),\n"
         if t.get("controls") is not None:
             groups += (f"        controls = ThemeControls(buttons = ThemeButtonFill.{CONTROL_ENUM[t['controls']['buttons']]}, "
@@ -1727,7 +1731,7 @@ def complete_theme() -> dict:
                   **{k: not v for k, v in SCENE_FLAGS.items()}},
         "chrome": tones(CHROME_KEYS),
         "palette": {**tones(PALETTE_KEYS), "areas": {a: tones(AREA_KEYS) for a in PALETTE_AREAS}, "status": tones(STATUS_KEYS),
-                    "chartRange": tone()},
+                    "chartRange": tone(), "accentFill": tone()},
         "controls": {k: opts[-1] for k, opts in CONTROL_OPTIONS.items()},
         "sectionLabel": {"uppercase": True, "tracking": -0.5, "style": "caption2", "role": "title", "tone": "tertiary"},
         "pageGlow": {"color": tone(), "height": 0.6, "opacity": 0.35, "tabs": tones(GLOW_TABS)},

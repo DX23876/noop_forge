@@ -250,11 +250,12 @@ private fun forgecoreColor(cause: String?): Color = when (cause) {
 private fun ForgecoreBattery(a: JSONObject, modifier: Modifier, upright: Boolean = false) {
     val picture = a.optJSONObject("picture") ?: return
     val colors = Forge.colors
+    val fill = forgeAccentFill(colors.accent)
     val filled = picture.getDouble("filled").toFloat()
     val evening = if (picture.isNull("bedtime")) null else picture.getDouble("bedtime").toFloat()
     val taken = (picture.getDouble("morning").toFloat() - filled).coerceAtLeast(0f)
     val slices = if (upright) picture.optJSONArray("used").jsonItems().map { forgecoreColor(it.str("cause")) to it.getDouble("share").toFloat() }
-                 else listOf(colors.accent.copy(alpha = 0.25f) to taken)
+                 else listOf(fill.copy(alpha = 0.25f) to taken)
     Canvas(modifier.clearAndSetSemantics {}) {
         val long = if (upright) size.height else size.width
         val short = if (upright) size.width else size.height
@@ -269,7 +270,7 @@ private fun ForgecoreBattery(a: JSONObject, modifier: Modifier, upright: Boolean
         val cells = Path().apply { addRoundRect(RoundRect(box(wall, wall + inner, wall), CornerRadius(radius - wall))) }
         clipPath(cells) {
             var at = wall
-            (listOf(colors.accent to filled) + slices).forEach { (color, share) ->
+            (listOf(fill to filled) + slices).forEach { (color, share) ->
                 val end = at + inner * share
                 if (end - gap > at) box(at, end - gap, wall).let { drawRect(color, it.topLeft, it.size) }
                 at = end

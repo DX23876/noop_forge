@@ -31,6 +31,7 @@ internal fun ChartStyleRamp.wearing(theme: Theme, dark: Boolean): ChartStyleRamp
         effortBright = brighter(p?.effortLine, effortBright),
         restColor = own(p?.restLine, restColor), restDeep = deeper(p?.restLine, restDeep),
         restBright = brighter(p?.restLine, restBright), restGlow = own(p?.restLine, restGlow),
+        statusPositive = own(p?.status?.good, statusPositive),
     )
 }
 
@@ -46,6 +47,11 @@ private fun mixed(argb: Long, toward: Int, amount: Double): Long {
 /** The last ramp made, since every colour read asks for it: a new one only for another style, theme or appearance. */
 internal object ThemedRamp {
     @Volatile private var last: Triple<ChartStyleRamp, Theme, ChartStyleRamp>? = null
+
+    /** A good verdict's colour outside a composable (iOS `ThemePalette.good(or:)`): the theme's, else [or]. */
+    fun good(dark: Boolean, or: Color): Color =
+        ForgeColorProfile.current.theme.palette?.status?.good?.takeIf { ForgeDesign.preview }
+            ?.let { Color(if (dark) it.dark else it.light) } ?: or
 
     fun of(base: ChartStyleRamp, dark: Boolean): ChartStyleRamp {
         if (!ForgeDesign.preview) return base

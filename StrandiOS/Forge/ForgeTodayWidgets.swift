@@ -1979,7 +1979,7 @@ struct ForgeMeasureWidget: View {
 
     static func deltaTone(key: String, values: [Double]) -> Color? {
         switch MeasureTileReading.tone(key: key, values: values) {
-        case .good?: return ForgeColor.chargeInk
+        case .good?: return ForgeColor.goodInk
         case .small?: return StrandPalette.statusWarningForeground
         case .large?: return StrandPalette.statusCritical
         case nil: return nil
@@ -2188,8 +2188,8 @@ struct ForgeAgeLessWidget: View {
                            unit: String(localized: "years"),
                            caption: week.map { String(localized: "Age \(HealthspanSection.years($0.result.chronologicalAge))") },
                            delta: detailed ? week.map { Self.gapText($0.result.healthspanAge - $0.result.chronologicalAge) } : nil,
-                           deltaColor: week.map { $0.result.healthspanAge <= $0.result.chronologicalAge ? ForgeColor.chargeInk : StrandPalette.statusCritical },
-                           tint: week.map { $0.result.healthspanAge <= $0.result.chronologicalAge ? ForgeColor.charge : ForgeColor.effort }
+                           deltaColor: week.map { $0.result.healthspanAge <= $0.result.chronologicalAge ? ForgeColor.goodInk : StrandPalette.statusCritical },
+                           tint: week.map { $0.result.healthspanAge <= $0.result.chronologicalAge ? ForgeColor.good : ForgeColor.effort }
                                ?? ForgeColor.accent,
                            loading: !loaded)
         }

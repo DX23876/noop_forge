@@ -12,8 +12,8 @@ struct ForgeAgingSpeed: View {
     let projected: Double?
 
     private var good: Bool { pace < 1 }
-    private var tint: Color { good ? ForgeColor.charge : ForgeColor.effort }
-    private var ink: Color { good ? ForgeColor.chargeInk : ForgeColor.effortInk }
+    private var tint: Color { good ? ForgeColor.good : ForgeColor.effort }
+    private var ink: Color { good ? ForgeColor.goodInk : ForgeColor.effortInk }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -58,7 +58,7 @@ struct ForgeAgingSpeed: View {
                     let tx = Double(i) / 40 * size.width
                     let major = i % 10 == 0
                     let h: CGFloat = major ? 22 : 14
-                    let colour: Color = i < 20 ? ForgeColor.charge : i == 20 ? ForgeColor.tertiary : ForgeColor.effort
+                    let colour: Color = i < 20 ? ForgeColor.good : i == 20 ? ForgeColor.tertiary : ForgeColor.effort
                     context.fill(Path(roundedRect: CGRect(x: tx - 1, y: size.height - h, width: 2, height: h), cornerRadius: 1),
                                  with: .color(colour.opacity(major ? 0.95 : 0.55)))
                 }

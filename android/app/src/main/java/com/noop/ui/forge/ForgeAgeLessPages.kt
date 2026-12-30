@@ -201,7 +201,7 @@ internal fun AgeLessMethodPage(output: CoreAgeLess.Output, onBack: () -> Unit) {
                     when {
                         !has -> AgelessChip(StudioText.t("Missing"), colors.textSecondary, colors.inset, alpha = 1f)
                         thin -> AgelessChip(StudioText.t("Partial"), colors.effortInk, colors.effort)
-                        else -> AgelessChip(StudioText.t("Reading"), colors.chargeInk, colors.charge)
+                        else -> AgelessChip(StudioText.t("Reading"), colors.goodInk, colors.good)
                     }
                 }
             }

@@ -72,6 +72,7 @@ enum ThemeDocumentRules {
         ("text", "palette.areas.health.on", "", "palette.areas.health.accent"),
         ("text", "palette.status.warning", "", "colors.surface"),
         ("text", "palette.status.alert", "", "colors.surface"),
+        ("text", "palette.status.good", "", "colors.surface"),
         ("line", "rating.veryLow", "", "colors.surface"),
         ("line", "rating.low", "", "colors.surface"),
         ("line", "rating.middle", "", "colors.surface"),
@@ -112,8 +113,8 @@ enum ThemeDocumentRules {
     static let paletteKeys: [String] = ["chargeLine", "effortLine", "restLine", "ringEffort", "ringRest", "chargeDepleted", "chargeLow", "chargeModerate", "chargePrimed", "chargePeak", "metricCyan", "metricPurple", "metricAmber", "metricRose"]
     static let paletteAreas: [String] = ["weight", "training", "nutrition", "stress", "energy", "insights", "cycle", "health"]
     static let areaKeys: [String] = ["accent", "ink", "on"]
-    static let statusKeys: [String] = ["warning", "alert"]
-    static let paletteGroups: [String] = ["areas", "status", "chartRange"]
+    static let statusKeys: [String] = ["warning", "alert", "good"]
+    static let paletteGroups: [String] = ["areas", "status", "chartRange", "accentFill"]
     static let controlOptions: [(String, [String])] = [("buttons", ["tinted", "filledPill"]), ("icons", ["tile", "plain", "colored"]), ("lines", ["page", "measure"]), ("cards", ["surface", "tinted", "open"])]
     static let controlDefaults: [(String, ThemeJSON)] = [("buttons", .string("tinted")), ("icons", .string("tile")), ("lines", .string("page")), ("cards", .string("surface"))]
     static let textStyles: [String] = ["largeTitle", "title", "title2", "title3", "headline", "body", "callout", "subheadline", "footnote", "caption", "caption2"]

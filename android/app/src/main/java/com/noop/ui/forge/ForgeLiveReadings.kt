@@ -152,7 +152,7 @@ internal fun ForgeLiveHero(bpm: Int?, words: StrapReadingWords?) {
             Spacer(Modifier.size(ForgeMetrics.space3))
             Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 Icon(if (words.good) Icons.Rounded.CheckCircle else Icons.Rounded.ErrorOutline, contentDescription = null,
-                    tint = if (words.good) colors.charge else com.noop.ui.Palette.statusWarningForeground, modifier = Modifier.size(20.dp))
+                    tint = if (words.good) colors.good else com.noop.ui.Palette.statusWarningForeground, modifier = Modifier.size(20.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(words.title, style = Forge.type.headline, color = colors.text)
                     words.detail?.let { Text(it, style = Forge.type.footnote, color = colors.textSecondary) }

@@ -1956,7 +1956,7 @@ private fun AgeLessTile(dense: Boolean, modifier: Modifier, onOpen: () -> Unit, 
     val output = rememberLatestAgeLess()
     val week = output?.weeks?.lastOrNull()
     val years = { v: Double -> String.format(java.util.Locale.getDefault(), "%.1f", v) }
-    val tint = week?.let { if (it.age <= it.actualAge) Forge.colors.charge else Forge.colors.effort } ?: Forge.colors.accent
+    val tint = week?.let { if (it.age <= it.actualAge) Forge.colors.good else Forge.colors.effort } ?: Forge.colors.accent
     ForgeTodayTile(Icons.Rounded.HourglassBottom, tint, stringResource(R.string.forge_ageless_title), week?.let { years(it.age) },
                    stringResource(R.string.forge_w_years), week?.let { stringResource(R.string.forge_w_age_n, years(it.actualAge)) },
                    if (output != null) stringResource(R.string.forge_no_data) else "",

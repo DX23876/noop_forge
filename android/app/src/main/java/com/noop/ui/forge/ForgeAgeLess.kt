@@ -355,7 +355,7 @@ internal fun LeverActions(lever: CoreAgeLess.Lever, onGoal: (CoreAgeLess.Lever) 
 @Composable
 internal fun LeverYears(lever: CoreAgeLess.Lever) {
     Column(horizontalAlignment = Alignment.End) {
-        Text(signedNumber(lever.years), style = Forge.type.title2.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.chargeInk)
+        Text(signedNumber(lever.years), style = Forge.type.title2.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.goodInk)
         Text(StudioText.t("years"), style = Forge.type.caption, color = Forge.colors.textTertiary)
     }
 }
@@ -475,7 +475,7 @@ internal fun ForgeAgeLessHealthCard(output: CoreAgeLess.Output?, onOpen: () -> U
                 Column(beside, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     week.pace?.let {
                         Text(StudioText.t("Aging speed"), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary)
-                        Text(paceText(it), color = if (it < 1) Forge.colors.chargeInk else Forge.colors.effortInk,
+                        Text(paceText(it), color = if (it < 1) Forge.colors.goodInk else Forge.colors.effortInk,
                              style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.largeTitle, fontWeight = FontWeight.Light, fontFeatureSettings = "tnum"))
                         Text(paceState(week.paceClass), style = Forge.type.caption, color = Forge.colors.textSecondary)
                     }

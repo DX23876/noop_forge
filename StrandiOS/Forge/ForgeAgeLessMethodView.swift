@@ -25,9 +25,9 @@ struct ForgeAgeLessMethodView: View {
                             Spacer()
                             Text(has ? (thin ? String(localized: "Partial") : String(localized: "Reading")) : String(localized: "Missing"))
                                 .font(ForgeFont.overDate)
-                                .foregroundStyle(has ? (thin ? ForgeColor.effortInk : ForgeColor.chargeInk) : ForgeColor.secondary)
+                                .foregroundStyle(has ? (thin ? ForgeColor.effortInk : ForgeColor.goodInk) : ForgeColor.secondary)
                                 .padding(.horizontal, 10).frame(minHeight: 28)
-                                .background(Capsule().fill((has ? (thin ? ForgeColor.effort : ForgeColor.charge) : ForgeColor.fill)
+                                .background(Capsule().fill((has ? (thin ? ForgeColor.effort : ForgeColor.good) : ForgeColor.fill)
                                     .opacity(has ? ForgeOpacity.wash : 1)))
                         }
                         .padding(.horizontal, 16).frame(minHeight: 52)

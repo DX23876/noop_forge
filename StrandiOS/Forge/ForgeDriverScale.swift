@@ -86,7 +86,7 @@ struct ForgeDriverScale: View {
     private func colour(_ years: Double, maxPos: Double, maxNeg: Double) -> Color {
         if abs(years) < 0.02 { return ForgeColor.separator }
         return years > 0 ? ForgeColor.effort.opacity(0.3 + 0.7 * min(1, years / maxPos))
-                         : ForgeColor.charge.opacity(0.3 + 0.7 * min(1, -years / maxNeg))
+                         : ForgeColor.good.opacity(0.3 + 0.7 * min(1, -years / maxNeg))
     }
 
     private func marker(_ value: Double, above: Bool, width w: CGFloat) -> some View {

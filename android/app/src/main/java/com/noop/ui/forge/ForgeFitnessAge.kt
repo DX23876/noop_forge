@@ -135,7 +135,7 @@ private fun ValueCard(f: CoreAgeLess.Fitness, value: String, explained: Boolean,
                 Text(value, color = colors.onDark, style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.figureLarge,
                      shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.5f), blurRadius = 12f)))  // theme-ok: the figure stands on the coloured vessel under every theme
             }
-            Text(delta, style = Forge.type.subhead, color = if (f.younger == true) colors.chargeInk else colors.effortInk, modifier = Modifier.weight(1f))
+            Text(delta, style = Forge.type.subhead, color = if (f.younger == true) colors.goodInk else colors.effortInk, modifier = Modifier.weight(1f))
             f.vo2max?.let {
                 Column(horizontalAlignment = Alignment.End) {
                     Text(StudioText.t("VO₂max"), style = Forge.type.caption, color = colors.textSecondary)
@@ -169,7 +169,7 @@ private fun ReadinessCard(f: CoreAgeLess.Fitness, lead: String?, refreshing: Boo
     AgelessCard {
         Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
-            if (f.confidence == "ready") AgelessChip(f.confidenceWord, colors.chargeInk, colors.charge)
+            if (f.confidence == "ready") AgelessChip(f.confidenceWord, colors.goodInk, colors.good)
             else AgelessChip(f.confidenceWord, colors.effortInk, colors.effort)
             if (refreshing) CircularProgressIndicator(Modifier.size(20.dp), color = colors.accent, strokeWidth = 2.dp)
             else if (onRefresh != null) IconButton(onClick = onRefresh, modifier = Modifier.size(40.dp)) {

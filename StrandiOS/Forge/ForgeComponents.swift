@@ -142,12 +142,12 @@ struct ForgeBadge: View {
     var body: some View {
         // Off range takes the theme's warning chrome (`palette.status.warning`) where it has one.
         let color: Color = switch tone {
-        case .good: ForgeColor.chargeInk.legibleOnWash(ForgeOpacity.wash)
+        case .good: ForgeColor.goodInk.legibleOnWash(ForgeOpacity.wash)
         case .attention: ThemePalette.warning(or: ForgeColor.effortInk).legibleOnWash(ForgeOpacity.wash)
         case .neutral: ForgeColor.secondary
         }
         let fill: Color = switch tone {
-        case .good: ForgeColor.charge.opacity(ForgeOpacity.wash)
+        case .good: ForgeColor.good.opacity(ForgeOpacity.wash)
         case .attention: ThemePalette.warning(or: ForgeColor.effort).opacity(ForgeOpacity.wash)
         case .neutral: ForgeColor.fill
         }
@@ -284,7 +284,7 @@ struct ForgeDirection: View {
 
     var body: some View {
         let (icon, word, color): (String, String, Color) = delta > 0
-            ? ("checkmark.circle.fill", String(localized: "helps"), ForgeColor.chargeInk)
+            ? ("checkmark.circle.fill", String(localized: "helps"), ForgeColor.goodInk)
             : delta < 0 ? ("minus.circle.fill", String(localized: "holds back"), ForgeColor.effortInk)
                         : ("circle", String(localized: "neutral"), ForgeColor.secondary)
         HStack(spacing: 4) {

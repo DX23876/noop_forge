@@ -296,7 +296,7 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
                  contentDescription = null, modifier = Modifier.size(28.dp),
                  tint = when {
                      failing -> ForgeTokens.StrandPalette.statusCritical.resolve()
-                     lastMs > 0L -> ForgeTokens.StrandPalette.statusPositive.resolve()
+                     lastMs > 0L -> forgePositive()
                      else -> colors.textTertiary
                  })
             Column {
@@ -617,7 +617,7 @@ private fun BackupRow(item: ListedBackup, whenLabel: String, words: Map<String, 
                       onClick: () -> Unit) {
     val colors = Forge.colors
     val critical = ForgeTokens.StrandPalette.statusCritical.resolve()
-    val positive = ForgeTokens.StrandPalette.statusPositive.resolve()
+    val positive = forgePositive()
     val (icon, tint) = when (item.state) {
         "checked" -> Icons.Rounded.CheckCircle to positive
         "thoroughlyChecked" -> Icons.Rounded.Verified to positive

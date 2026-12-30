@@ -241,7 +241,7 @@ private val CoreTrainingProgress.Track.color: Color
 
 private val CoreTrainingProgress.Track.verdictColor: Color
     @Composable get() = when (direction) {
-        "better" -> ForgeTokens.StrandPalette.statusPositive.resolve().legibleText()
+        "better" -> forgePositive().legibleText()
         "worse" -> ForgeTokens.StrandPalette.statusCritical.resolve().legibleText()
         else -> Forge.colors.textSecondary
     }

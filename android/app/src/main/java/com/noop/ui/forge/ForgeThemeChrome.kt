@@ -170,6 +170,11 @@ enum class ForgeArea {
 @Composable
 internal fun forgeWarning(or: Color): Color = ForgeMetrics.palette?.status?.warning?.resolve() ?: or
 
+/** The positive status mark (done, in sync, better): the theme's `palette.status.good`, else the chart style's green
+ *  (iOS `StrandPalette.statusPositive`). */
+@Composable
+internal fun forgePositive(): Color = ForgeMetrics.palette?.status?.good?.resolve() ?: ForgeTokens.StrandPalette.statusPositive.resolve()
+
 /** An alert's chrome (a concern mark, the new-items dot): the theme's `palette.status.alert`, else [or]. */
 @Composable
 internal fun forgeAlert(or: Color): Color = ForgeMetrics.palette?.status?.alert?.resolve() ?: or
@@ -198,6 +203,10 @@ internal fun forgeLaneTone(strength: Boolean, deeper: Boolean): Color? {
     val base = (if (strength) p.effortLine else p.metricPurple)?.resolve() ?: return null
     return if (deeper) lerp(base, Color.Black, 0.22f) else lerp(base, Color.White, 0.28f) // theme-ok: the tone mix's ends, as iOS
 }
+
+/** A shape filled with the accent or the food colour that carries no words: the theme's `palette.accentFill`, else [or]. */
+@Composable
+internal fun forgeAccentFill(or: Color): Color = ForgeMetrics.palette?.accentFill?.resolve() ?: or
 
 /** The normal-range band behind a chart line: the theme's `palette.chartRange`, else [or]. */
 @Composable

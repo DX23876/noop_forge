@@ -79,6 +79,14 @@ enum ForgeColor {
     static let effortInk = NoopVisualStyle.themed(\.effortInk)
     static let restInk = NoopVisualStyle.themed(\.restInk)
 
+    /// The accent and the food colour as a filled shape without words (battery, day ring, bars).
+    static var accentShape: Color { ThemePalette.accentFill(or: accent) }
+    static var foodFill: Color { ThemePalette.accentFill(or: food) }
+    /// A good verdict (in range, "helps", on goal, younger than the calendar), as a fill or mark and as words: the
+    /// theme's `palette.status.good`, else Charge's colour and its ink.
+    static var good: Color { ThemePalette.good(or: charge) }
+    static var goodInk: Color { ThemePalette.good(or: chargeInk) }
+
     /// Cycle phases. The luteal half reads in Rest violet; the others have their own hues so a phase is
     /// never mistaken for a score.
     static let cyclePeriod = dyn(0xC94A63, 0xFF7A93)

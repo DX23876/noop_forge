@@ -149,7 +149,7 @@ struct ForgeAgeLessView: View {
                                 .font(ForgeFont.text(.callout, .semibold)).foregroundStyle(ForgeColor.text)
                             Spacer()
                             Text(HealthspanSection.signedYears(c.years)).font(ForgeFont.figure(15))
-                                .foregroundStyle(c.years <= 0 ? ForgeColor.chargeInk : ForgeColor.effortInk)
+                                .foregroundStyle(c.years <= 0 ? ForgeColor.goodInk : ForgeColor.effortInk)
                             Image(systemName: "chevron.right").font(.system(.caption, weight: .semibold))
                                 .foregroundStyle(ForgeColor.tertiary)
                         }
@@ -194,7 +194,7 @@ struct ForgeAgeLessView: View {
         let values = snapshot.weeks.map(\.result.healthspanAge) + [actual]
         let lo = (values.min() ?? 0).rounded(.down) - 1, hi = (values.max() ?? 0).rounded(.up) + 1
         // The line in the page's verdict colour: green reads as "good" and must not draw an age running ahead.
-        let tint = snapshot.weeks[shown].result.healthspanAge <= actual ? ForgeColor.charge : ForgeColor.effort
+        let tint = snapshot.weeks[shown].result.healthspanAge <= actual ? ForgeColor.good : ForgeColor.effort
         let spots = ChartReadingMath.spots(weeks.map { (Double($0.offset), $0.element.result.healthspanAge) })
         let reading: (Int) -> ChartReading? = { i in
             guard snapshot.weeks.indices.contains(i) else { return nil }
@@ -256,9 +256,9 @@ struct ForgeAgeLessView: View {
                 Text(abs(change) < 0.05 ? String(localized: "No change since \(Self.weekLabel(first.day))")
                      : String(localized: "\(HealthspanSection.signedYears(change)) since \(Self.weekLabel(first.day))"))
                     .font(ForgeFont.overDate)
-                    .foregroundStyle(change <= 0 ? ForgeColor.chargeInk : ForgeColor.effortInk)
+                    .foregroundStyle(change <= 0 ? ForgeColor.goodInk : ForgeColor.effortInk)
                     .padding(.horizontal, 10).frame(minHeight: 28)
-                    .background(Capsule().fill((change <= 0 ? ForgeColor.charge : ForgeColor.effort).opacity(ForgeOpacity.wash)))
+                    .background(Capsule().fill((change <= 0 ? ForgeColor.good : ForgeColor.effort).opacity(ForgeOpacity.wash)))
             }
             Text("Dashed: your actual age. Hold to read, tap to show another week.")
                 .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
@@ -300,7 +300,7 @@ struct ForgeAgeLine: View {
         let points = [actual, age] + (projected.map { [$0] } ?? [])
         let lo = (points.min() ?? 0) - 1.5, hi = (points.max() ?? 0) + 1.5
         let younger = age <= actual
-        let tint = younger ? ForgeColor.charge : ForgeColor.effort
+        let tint = younger ? ForgeColor.good : ForgeColor.effort
         GeometryReader { geo in
             let w = geo.size.width
             let x = { (v: Double) -> CGFloat in CGFloat((v - lo) / (hi - lo)) * w }
@@ -322,7 +322,7 @@ struct ForgeAgeLine: View {
                     Text(younger ? String(localized: "\(HealthspanSection.years(actual - age)) years younger")
                                  : String(localized: "\(HealthspanSection.years(age - actual)) years older"))
                         .font(ForgeFont.overDate)
-                        .foregroundStyle(younger ? ForgeColor.chargeInk : ForgeColor.effortInk)
+                        .foregroundStyle(younger ? ForgeColor.goodInk : ForgeColor.effortInk)
                         .fixedSize()
                         .position(x: min(max((x(actual) + x(age)) / 2, 60), w - 60), y: 6)
                 }
@@ -353,7 +353,7 @@ struct ForgeYearsBar: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(ForgeColor.fill).frame(height: 8).offset(y: (geo.size.height - 8) / 2)
                 Rectangle().fill(ForgeColor.separator).frame(width: 1.5, height: geo.size.height).offset(x: half)
-                Capsule().fill(years <= 0 ? ForgeColor.charge : ForgeColor.effort)
+                Capsule().fill(years <= 0 ? ForgeColor.good : ForgeColor.effort)
                     .frame(width: max(len, 3), height: 10)
                     .offset(x: years <= 0 ? half - max(len, 3) : half, y: (geo.size.height - 10) / 2)
             }
@@ -381,7 +381,7 @@ struct ForgeAgeLessSummary: View {
                     let projected = week.pace.map { HealthspanEngine.projectedAge(currentAge: age, pace: $0) }
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(HealthspanSection.years(age)).font(ForgeFont.rounded(34, .bold))
-                            .foregroundStyle(age <= actual ? ForgeColor.chargeInk : ForgeColor.effortInk)
+                            .foregroundStyle(age <= actual ? ForgeColor.goodInk : ForgeColor.effortInk)
                         Text("AgeLess age · actual \(HealthspanSection.years(actual))").font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                     }
                     ForgeAgeLine(actual: actual, age: age, projected: projected).frame(height: 70)
@@ -428,7 +428,7 @@ struct ForgeAgeLessLevers: View {
                     }
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 0) {
-                        Text(HealthspanSection.signedNumber(lever.years)).font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.chargeInk)
+                        Text(HealthspanSection.signedNumber(lever.years)).font(ForgeFont.figure(22)).foregroundStyle(ForgeColor.goodInk)
                         Text("years").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
                     }
                 }

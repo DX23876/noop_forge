@@ -1930,8 +1930,8 @@ internal enum class StressBand(private val key: String, val tone: StrandTone) {
 
 private object StressRamp {
     // The new design's meaning colours, as iOS's forge `StressRamp`: the Forge accent reads as alarm, so calm takes
-    // Charge green, the middle amber and high red.
-    val CALM get() = Palette.chargeColor
+    // the good verdict's colour (Charge's without one), the middle amber and high red.
+    val CALM get() = com.noop.ui.forge.ThemedRamp.good(dark = !Palette.isLight, or = Palette.chargeColor)
     val STEADY get() = Palette.metricAmber
     val TENSE get() = Palette.statusCritical
 

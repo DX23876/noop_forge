@@ -365,7 +365,7 @@ private fun ColumnScope.Done(words: JSONObject, message: String?, onUndo: () -> 
     ForgeCard(Modifier.fillMaxWidth()) {
         Column {
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = ForgeTokens.StrandPalette.statusPositive.resolve(), modifier = Modifier.size(20.dp))
+                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = forgePositive(), modifier = Modifier.size(20.dp))
                 Text(words.optString("saved"), style = Forge.type.body, color = Forge.colors.text)
             }
             message?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.text) }

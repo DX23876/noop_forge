@@ -157,7 +157,7 @@ private fun HelpVerdict(page: StrapHelpWords) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 Icon(if (page.reason == null) Icons.Rounded.CheckCircle else Icons.Rounded.SettingsInputAntenna, null,
-                     tint = if (page.reason == null) ForgeTokens.StrandPalette.statusPositive.resolve() else Forge.colors.textSecondary,
+                     tint = if (page.reason == null) forgePositive() else Forge.colors.textSecondary,
                      modifier = Modifier.size(24.dp))
                 Text(page.text, style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text,
                      modifier = Modifier.weight(1f).semantics { heading() })
@@ -182,7 +182,7 @@ private fun HelpStepRow(viewModel: AppViewModel, page: StrapHelpWords, step: Str
                 .semantics { contentDescription = step.title; stateDescription = state },
             contentAlignment = Alignment.Center) {
             Icon(if (step.done) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, null,
-                 tint = if (step.done) ForgeTokens.StrandPalette.statusPositive.resolve() else Forge.colors.textTertiary,
+                 tint = if (step.done) forgePositive() else Forge.colors.textTertiary,
                  modifier = Modifier.size(24.dp))
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {

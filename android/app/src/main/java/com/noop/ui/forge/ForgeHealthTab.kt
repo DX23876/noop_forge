@@ -436,7 +436,7 @@ private fun VitalBadge(v: Vital) {
     val colors = Forge.colors
     val (text, tint) = when {
         v.unconfirmed -> StudioText.t("unconfirmed") to colors.textSecondary
-        v.banding.band == VitalBands.Band.IN_RANGE -> v.stateText to colors.chargeInk
+        v.banding.band == VitalBands.Band.IN_RANGE -> v.stateText to colors.goodInk
         else -> v.stateText to forgeWarning(Palette.statusWarningForeground)
     }
     Spacer(Modifier.height(ForgeMetrics.space2))

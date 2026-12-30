@@ -651,16 +651,16 @@ struct ForgeWhyRow: View {
             if let track {
                 GeometryReader { geo in
                     let w = geo.size.width
-                    let dot = delta > 0 ? ForgeColor.chargeInk : delta < 0 ? ForgeColor.effortInk : ForgeColor.secondary
+                    let dot = delta > 0 ? ForgeColor.goodInk : delta < 0 ? ForgeColor.effortInk : ForgeColor.secondary
                     ZStack(alignment: .leading) {
                         Capsule().fill(ForgeColor.fill).frame(height: 6)
                         if let band {
-                            Capsule().fill(ForgeColor.chargeInk.opacity(ForgeOpacity.band))
+                            Capsule().fill(ForgeColor.goodInk.opacity(ForgeOpacity.band))
                                 .frame(width: max(6, w * (band.upperBound - band.lowerBound) / 100), height: 10)
                                 .offset(x: max(0, min(w - 6, w * band.lowerBound / 100)))
                         }
                         if let usual = track.usual {
-                            Capsule().fill(ForgeColor.chargeInk.opacity(0.55)).frame(width: 3, height: 14)
+                            Capsule().fill(ForgeColor.goodInk.opacity(0.55)).frame(width: 3, height: 14)
                                 .offset(x: max(0, min(w - 3, w * usual / 100 - 1.5)))
                         }
                         // The direction as a symbol too, not by colour alone (Forge round 2026-12-17).

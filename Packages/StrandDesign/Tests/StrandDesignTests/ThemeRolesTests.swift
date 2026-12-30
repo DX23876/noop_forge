@@ -87,6 +87,29 @@ final class ThemeRolesTests: XCTestCase {
         XCTAssertEqual(ThemeSleepStages.active, .standard)
     }
 
+    // MARK: A good verdict
+
+    /// A theme without `palette.status.good` draws a good verdict in the call site's own colour, as before the key.
+    func testAGoodVerdictKeepsTheCallSitesColourWithoutTheKey() throws {
+        try draw(["palette": ["status": ["warning": ["light": "#8A3000", "dark": "#FFC05E"]]]])
+        XCTAssertEqual(ThemePalette.good(or: .red), .red)
+        for theme in ThemeCatalog.all where theme.palette?.status?.good == nil {
+            ThemeStore.select(theme.id)
+            XCTAssertEqual(ThemePalette.good(or: .red), .red, theme.id)
+        }
+        XCTAssertNil(ThemeCatalog.all.first { $0.id == "lumen" }?.palette?.status?.good)
+    }
+
+    func testAGoodVerdictTakesTheThemesColourInTheNewDesignOnly() throws {
+        let pair = ThemeColorPair(light: "#2B7A60", dark: "#9FD8BE")
+        try draw(["palette": ["status": ["good": ["light": pair.light, "dark": pair.dark]]]])
+        XCTAssertEqual(ThemeStore.current.palette?.status?.good, pair)
+        XCTAssertNotEqual(ThemePalette.good(or: .red), .red)
+        XCTAssertEqual(StrandPalette.statusPositive, ThemePalette.good(or: .red), "one green for one meaning")
+        NoopVisualStyle.skin = .standard
+        XCTAssertEqual(ThemePalette.good(or: .red), .red)
+    }
+
     // MARK: Charts
 
     func testAThemesChartsReachTheOneReader() throws {

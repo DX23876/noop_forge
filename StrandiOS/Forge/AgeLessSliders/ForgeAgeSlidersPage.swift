@@ -61,7 +61,7 @@ struct ForgeAgeSlidersPage: View {
                 Text(verbatim: HealthspanSection.years(o.age)).font(ForgeFont.figure(44)).foregroundStyle(ForgeColor.text)
                     .contentTransition(.numericText())
                 if !o.values.isEmpty {
-                    Text(verbatim: HealthspanSection.signedYears(o.change)).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.chargeInk)
+                    Text(verbatim: HealthspanSection.signedYears(o.change)).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.goodInk)
                 }
             }
             .accessibilityHidden(true)
@@ -196,7 +196,7 @@ private struct AgeWishCard: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: HealthspanSection.componentName(s.component)).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 Spacer(minLength: 8)
-                Text(verbatim: HealthspanSection.signedYears(s.years)).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.chargeInk)
+                Text(verbatim: HealthspanSection.signedYears(s.years)).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.goodInk)
             }
             Text(verbatim: "\(HealthspanSection.value(s.component, s.from)) → \(HealthspanSection.value(s.component, s.to))")
                 .font(ForgeFont.caption.monospacedDigit()).foregroundStyle(ForgeColor.secondary)

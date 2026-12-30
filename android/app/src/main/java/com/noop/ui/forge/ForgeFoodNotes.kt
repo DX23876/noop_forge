@@ -233,7 +233,7 @@ internal fun QualityRing(score: Double?, size: Int) {
 @Composable
 private fun GoalChip(text: String, ok: Boolean) {
     Text(text, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
-         color = if (ok) Forge.colors.charge else Forge.colors.effort,
+         color = if (ok) Forge.colors.good else Forge.colors.effort,
          modifier = Modifier.background(Forge.colors.inset, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 5.dp))
 }
 

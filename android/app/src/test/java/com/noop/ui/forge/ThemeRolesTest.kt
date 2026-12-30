@@ -39,6 +39,19 @@ class ThemeRolesTest {
         assertEquals("none", ThemeDefaults.BACKGROUND)
     }
 
+    /** A good verdict is Charge's colour and ink until a theme names `palette.status.good` (iOS `ThemePalette.good(or:)`). */
+    @Test fun aGoodVerdictIsChargesUnlessTheThemeNamesOne() {
+        for (theme in ThemeCatalog.all) for (dark in listOf(false, true)) {
+            val colors = forgeColors(dark = dark, newDesign = true, profile = ForgeColorProfile.resolve(theme.id))
+            val own = theme.palette?.status?.good?.let { androidx.compose.ui.graphics.Color(if (dark) it.dark else it.light) }
+            assertEquals(theme.id, own ?: colors.charge, colors.good)
+            assertEquals(theme.id, own ?: colors.chargeInk, colors.goodInk)
+        }
+        assertNull(ThemeCatalog.all.first { it.id == "lumen" }.palette?.status?.good)
+        val shipped = forgeColors(dark = true, newDesign = false, profile = ForgeColorProfile.resolve("forge-heat"))
+        assertEquals(shipped.charge, shipped.good)
+    }
+
     /** iOS's `StrandPalette` asks the theme before the chart style; the older Android pages did not ask at all. */
     @Test fun theOlderPagesWearTheThemesDataColours() {
         for (dark in listOf(false, true)) {
@@ -51,6 +64,8 @@ class ThemeRolesTest {
             assertEquals(color(forge.palette!!.metricPurple!!), worn.metricPurple)
             assertEquals(color(forge.palette!!.chargeLow!!), worn.chargeBands[1])
             assertEquals(color(forge.sleepStages!!.colors!!.rem), worn.sleepREM)
+            assertEquals(color(forge.palette!!.status!!.good!!), worn.statusPositive)
+            assertEquals(style.statusPositive, style.wearing(ThemeCatalog.all.first { it.id == "lumen" }, dark).statusPositive)
             // What a theme does not name keeps the chart style's own colour.
             assertEquals(style.zone3, worn.zone3)
             assertTrue(style.wearing(ThemeCatalog.colorful.copy(palette = null), dark) === style)

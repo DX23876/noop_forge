@@ -17,11 +17,11 @@ struct FoodPlate: View {
     var body: some View {
         let share = goal.map { eaten / max(1, $0) } ?? 0
         ZStack {
-            Circle().strokeBorder(ForgeColor.food.opacity(0.2), lineWidth: Self.line)
-            arc(share, ForgeColor.food)
+            Circle().strokeBorder(ForgeColor.foodFill.opacity(0.2), lineWidth: Self.line)
+            arc(share, ForgeColor.foodFill)
             // Past a full turn a second lap in a deeper shade, so an overshoot is seen as one.
             if share > 1 {
-                arc(share - 1, ForgeColor.food)
+                arc(share - 1, ForgeColor.foodFill)
                 arc(share - 1, .black.opacity(0.28))
             }
             centre
