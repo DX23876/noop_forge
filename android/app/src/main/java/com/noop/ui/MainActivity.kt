@@ -779,6 +779,15 @@ object NoopPrefs {
      *  paired. Diagnostic-only — nothing gates behaviour on it. Twin of iOS AppModel.polarDebugLoggingKey. */
     const val KEY_POLAR_DEBUG_LOGGING = "noop.polarDebugLogging"
 
+    /** Shaking the phone offers a problem report (iOS `ShakeReport.enabledKey`). On until switched off. */
+    const val KEY_SHAKE_REPORT = "noop.shakeReport"
+
+    fun shakeReport(context: Context): Boolean = of(context).getBoolean(KEY_SHAKE_REPORT, true)
+
+    fun setShakeReport(context: Context, enabled: Boolean) {
+        of(context).edit().putBoolean(KEY_SHAKE_REPORT, enabled).apply()
+    }
+
     fun polarDebugLogging(context: Context): Boolean =
         of(context).getBoolean(KEY_POLAR_DEBUG_LOGGING, false)
 
@@ -1908,7 +1917,10 @@ fun NoopRoot() {
     // not repaint, so the tabs stayed Colorful (white, blue) until something else recomposed the theme while
     // pages opened later came up in the stored profile (Ember).
     remember { com.noop.ui.forge.ForgeDesign.load(context, (context as? android.app.Activity)?.intent) }
-    com.noop.ui.forge.ForgeTheme { com.noop.ui.forge.ForgeRoot(appViewModel) }
+    com.noop.ui.forge.ForgeTheme {
+        com.noop.ui.forge.ForgeRoot(appViewModel)
+        com.noop.ui.forge.ShakeReportHost(appViewModel)
+    }
 
     if (lastSeenChangelog != AppChangelog.CURRENT_VERSION) {
         Dialog(
