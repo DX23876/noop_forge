@@ -31,6 +31,7 @@ class CoreTrainingReportsTest {
         assertEquals("steady", r.exercise.effortTrend)
         assertEquals(0, r.exercise.daysSinceHeaviest)
         assertEquals(1, r.weekDay)
+        assertFalse(r.thinlyRated)
         assertEquals(1, r.volumeRange!!.below)
         assertEquals(0, r.offAxis!!.sets)
         val s = r.recentSessions.first()

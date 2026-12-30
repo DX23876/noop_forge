@@ -154,6 +154,8 @@ public enum CoreTrainingReports {
         public var exercise: Exercise
         /// The running week's day, 1 to 6; nil for a finished one, whose sets may be judged.
         public var weekDay: Int?
+        /// Too few of the last seven days' sets carry an RPE for the weighting to be trusted (`TrainingLoad.trustedRatedShare`).
+        public var thinlyRated: Bool
         public var volumeRange: VolumeRange, offAxis: OffAxis
         public var recentSessions: [LoggedSession], genericSessions: [GenericSession], unmappedExercises: [String]
     }
@@ -330,6 +332,8 @@ public enum CoreTrainingReports {
                 now: Date(timeIntervalSince1970: TimeInterval(now))).map { .init(day: $0.day, minutes: $0.minutes) },
             exercise: exercise,
             weekDay: selection.weekOffset == 0 && (1...6).contains(elapsed) ? elapsed : nil,
+            thinlyRated: week.lane.possibleCount > 0
+                && Double(week.lane.measuredCount) / Double(week.lane.possibleCount) < TrainingLoad.trustedRatedShare,
             volumeRange: VolumeRange(below: volume.below, inside: volume.inside, above: volume.above, trained: volume.trained),
             offAxis: OffAxis(sets: off.sets, groups: off.groups.map(\.rawValue)),
             recentSessions: history.sessions.sorted { $0.startTs > $1.startTs }.prefix(30).map(Strength.LoggedSession.init),

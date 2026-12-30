@@ -208,7 +208,18 @@ final class CoreTrainingReportsTests: XCTestCase {
         XCTAssertEqual(report.exercise.daysSinceHeaviest, 0)
         let finished = await CoreTrainingReports.strength(reader: reader, weekOffset: -1, now: now)
         XCTAssertNil(finished.weekDay, "a finished week may be judged")
+        XCTAssertFalse(report.thinlyRated, "every working set carries an RPE")
         try contract(report, name: "strength")
+
+        // Three more sets of the running week without a rating leave one of four rated.
+        let unrated = HevyWorkout(id: "unrated", title: "Push day", routineId: nil, notes: nil,
+            startTs: now - 7_000, endTs: now - 3_600, updatedAtTs: now, createdAtTs: now,
+            exercises: [HevyExercise(index: 0, title: "Bench press", templateId: "bench", supersetId: nil, notes: nil,
+                sets: (0..<3).map { HevySet(index: $0, type: .normal, weightKg: 60, reps: 8,
+                                            distanceM: nil, durationS: nil, rpe: nil, customMetric: nil) })], source: .hevyCSV)
+        _ = try await store.upsertStrengthWorkouts([unrated])
+        let thin = await CoreTrainingReports.strength(reader: reader, now: now)
+        XCTAssertTrue(thin.thinlyRated, "one of four sets rated is too few to trust the weighting")
     }
 
     /// The actual encoded Swift documents are the Kotlin parser's fixtures. Values in the fixture are

@@ -120,6 +120,7 @@ internal fun MuscleFeedbackDialog(muscle: String, onClose: () -> Unit, onSaved: 
         R.string.forge_report_tired, R.string.forge_report_wrecked)
     AlertDialog(onDismissRequest = { if (!saving) onClose() }, title = { Text(hevyMuscleName(muscle)) }, text = {
         Column {
+            Text(com.noop.core.StudioText.t("How recovered does %@ feel?", hevyMuscleName(muscle).lowercase()), style = Forge.type.subhead, color = Forge.colors.text)
             ReportNote(stringResource(R.string.forge_report_feedback_method))
             labels.forEachIndexed { index, label ->
                 Row(Modifier.fillMaxWidth().clickable(enabled = !saving) { feeling = index }, verticalAlignment = Alignment.CenterVertically) {
@@ -127,7 +128,7 @@ internal fun MuscleFeedbackDialog(muscle: String, onClose: () -> Unit, onSaved: 
                     ReportNote(stringResource(label))
                 }
             }
-            if (failed) ReportNote(stringResource(R.string.forge_report_save_failed))
+            if (failed) ReportNote(com.noop.core.StudioText.t("That answer was not saved. Try it again."))
         }
     }, confirmButton = {
         TextButton(enabled = !saving, onClick = {

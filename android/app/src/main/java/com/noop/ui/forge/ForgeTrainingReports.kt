@@ -149,8 +149,8 @@ fun ForgeStrengthPage(onClose: () -> Unit) {
         LoadHeroCard(TrainingLane.Strength, lane.percent, LoadPill.of(lane.band, lane.guardState),
             strengthLoadFigure(lane.sevenDayWorkingSets, lane.sevenDayTotal),
             r.ratios.mapNotNull { it.strength }, strengthEvidence(lane),
-            if (lane.possibleCount > lane.measuredCount) stringResource(R.string.forge_tl_caveat_rpe,
-                lane.measuredCount, lane.possibleCount) else null, capNote(lane),
+            if (r.thinlyRated) stringResource(R.string.forge_tl_caveat_rpe, lane.measuredCount, lane.possibleCount) else null,
+            capNote(lane),
             stringResource(R.string.forge_tl_strength_load))
         ForgeCard(Modifier.fillMaxWidth()) {
             ReportFact(StudioText.t("Sessions"), integer(r.sessions))
@@ -285,6 +285,7 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
         if (!loaded) LinearProgressIndicator(Modifier.fillMaxWidth())
         val r = report ?: run { ReportUnavailable { retry++ }; return@SettingsColumn }
         ReportWeek(r.selection) { weekOffset = it }
+        if (r.sessions.isEmpty()) { CardioNothingYet(r.selection.days); return@SettingsColumn }
         r.lane?.let { lane ->
             // The card leads with what the page can say in words, never with the heart-rate load
             // behind it: that figure means nothing outside the app. Which of the four it says is
@@ -320,10 +321,6 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
                 stringResource(R.string.forge_report_distance) to UnitFormatter.distanceFromMeters(r.distanceM, units)))
             ReportNote(stringResource(R.string.forge_report_distance_coverage, r.sessionsWithDistance, r.weekSessions))
         }
-        if (r.averageHr != null || r.charge != null) ForgeCard(Modifier.fillMaxWidth()) {
-            r.averageHr?.let { ReportFact(stringResource(R.string.forge_report_average_hr), "${integer(it.roundToInt())} bpm") }
-            r.charge?.let { ReportFact(stringResource(R.string.forge_report_charge), integer(it.roundToInt())) }
-        }
         if (!forge) {
             ReportLoadChart(r.ratios, TrainingLane.Cardio)
             TrainingHistoryButton { history = true }
@@ -334,50 +331,29 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
         val zones = r.zones
         if (zones != null && zones.minutes.sum() > 0) {
             OverlineHeader(stringResource(R.string.forge_report_intensity), stringResource(R.string.forge_report_time_in_zone))
-            ForgeCard(Modifier.fillMaxWidth()) {
-                val total = zones.minutes.sum()
-                val colors = listOf(ThemeZones.of(1), ThemeZones.of(2),
-                    ThemeZones.of(3), ThemeZones.of(4), ThemeZones.of(5))
-                zones.minutes.forEachIndexed { index, value ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-                        Text(stringResource(R.string.l10n_live_workout_screen_z_z_d3991a28, index + 1), style = Forge.type.caption, color = Forge.colors.text)
-                        LinearProgressIndicator(progress = { (value / total).toFloat().coerceIn(0f, 1f) },
-                            modifier = Modifier.weight(1f), color = colors[index.coerceAtMost(colors.lastIndex)].resolve())
-                        Text(minutes(value), style = Forge.type.caption, color = Forge.colors.textSecondary)
-                    }
-                }
-                ReportNote(stringResource(R.string.forge_report_zone_coverage, zones.sessionsRead, zones.sessionsPossible))
-                if (zones.usedMinuteBuckets) ReportNote(stringResource(R.string.forge_report_minute_buckets))
-            }
+            CardioZones(zones)
         }
-        OverlineHeader(stringResource(R.string.forge_report_week_spent), stringResource(R.string.forge_report_moving_time))
-        ForgeCard(Modifier.fillMaxWidth()) {
-            if (r.sports.isEmpty()) ReportNote(stringResource(R.string.forge_no_data))
-            r.sports.forEach { ReportFact(it.name, minutes(it.minutes)) }
+        if (r.sports.size > 1 && r.minutes > 0) {
+            OverlineHeader(stringResource(R.string.forge_report_week_spent), stringResource(R.string.forge_report_moving_time))
+            CardioSportMix(r, units)
         }
-        if (r.loadShares.isNotEmpty()) ForgeCard(Modifier.fillMaxWidth()) {
-            ReportHeading(stringResource(R.string.forge_report_load_share))
-            r.loadShares.forEach { ReportFact(it.sport, "${decimal(it.share * 100, 0)}%") }
-        }
+        CardioWeekTiles(r, units) { sport = it }
         CardioSpeedCard()
         OverlineHeader(stringResource(R.string.forge_report_progress), rangeLabel(r.selection.days))
         ForgeCard(Modifier.fillMaxWidth()) {
             val progress = r.progress
-            ReportPicker(progress.selectedSport ?: stringResource(R.string.forge_report_sport), progress.choices) { sport = progress.choices[it] }
+            ReportPicker(progress.selectedSport?.let(com.noop.ui.WorkoutEditing::shownSport) ?: StudioText.t("Pick a sport"),
+                         progress.choices.map(com.noop.ui.WorkoutEditing::shownSport)) { sport = progress.choices[it] }
             val format: (Double) -> String = if (progress.metric == "speed") {
                 { UnitFormatter.speedFromKilometersPerHour(it, units) ?: "—" }
             } else { { reportPace(it, progress.modality, units) } }
-            if (progress.metric != "none") {
-                ReportChart(progress.pace, TrainingLane.Cardio.color,
-                    stringResource(if (progress.metric == "speed") R.string.forge_report_speed else R.string.forge_report_pace), null, format = format)
-                progress.paceTrend?.let { trend ->
-                    ReportFact(stringResource(R.string.forge_report_progress), if (trend.unclear) stringResource(R.string.forge_tl_unclear)
-                        else stringResource(R.string.forge_report_per_week,
-                            signed(trend.slopePerWeek) { rate -> cardioRate(rate, progress.metric, progress.modality, units) }))
-                }
-            }
+            val enough = progress.metric != "none" && progress.pace.count { it.value != null } >= 2
+            if (enough) ReportChart(progress.pace, TrainingLane.Cardio.color,
+                if (progress.metric == "speed") StudioText.t("Average speed per session") else StudioText.t("Average pace per session"),
+                null, format = format)
+            else ReportNote(StudioText.t("Not enough sessions of this sport with a distance to draw a trend. Pace needs both a distance and a duration."))
             if (progress.efficiency.isNotEmpty()) {
+                Spacer(Modifier.height(ForgeMetrics.space4))
                 ReportChart(progress.efficiency, TrainingLane.Cardio.color,
                     stringResource(R.string.forge_report_heart_cost),
                     ChartFigure.Number(unit = "/${UnitFormatter.distanceUnit(units)}"),
@@ -385,29 +361,31 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
                     val converted = if (units == UnitSystem.IMPERIAL) value / UnitFormatter.MILES_PER_KILOMETER else value
                     "${decimal(converted, 0)} /${UnitFormatter.distanceUnit(units)}"
                 }
-                ReportNote(stringResource(R.string.forge_report_heart_cost_method))
             }
+            CardioTrendFacts(progress, units)
+            if (enough) ReportNote(cardioLineNote(progress))
             if (ForgeDesign.preview) {
                 // As iOS's `forgeBests`: farthest and longest first, then the fastest per distance band, each a tile row
                 // with its day under the title and the figure at the end.
                 fun open(best: CoreTrainingReports.Best) { detail = r.sessions.firstOrNull { it.startTs == best.startTs && it.sport == best.sport } }
                 if (progress.farthest != null || progress.longest != null || progress.paceBests.isNotEmpty()) {
+                    Spacer(Modifier.height(ForgeMetrics.space4))
                     ReportHeading(stringResource(R.string.forge_cd_bests))
                     progress.farthest?.let { b -> CardioBestRow(Icons.Rounded.Route, stringResource(R.string.forge_cd_farthest), shortDate(b.day),
                                                                 UnitFormatter.distanceFromMeters(b.value, units)) { open(b) } }
                     progress.longest?.let { b -> CardioBestRow(Icons.Rounded.Schedule, stringResource(R.string.forge_cd_longest), shortDate(b.day),
                                                                minutes(b.value / 60)) { open(b) } }
-                    progress.paceBests.toSortedMap().forEach { (band, best) ->
+                    progress.paceBests.entries.sortedBy { cardioBands.indexOf(it.key) }.forEach { (band, best) ->
                         val session = r.sessions.firstOrNull { it.startTs == best.startTs && it.sport == best.sport }
                         val value = if (progress.metric == "speed") UnitFormatter.speedFromKilometersPerHour(session?.speedKmh, units) ?: "—"
                             else reportPace(best.value, progress.modality, units)
-                        CardioBestRow(Icons.Rounded.Bolt, distanceBandName(band), shortDate(best.day), value) { detail = session }
+                        CardioBestRow(Icons.Rounded.Bolt, cardioFastest(band), shortDate(best.day), value) { detail = session }
                     }
                 }
             } else {
             if (progress.paceBests.isNotEmpty()) {
                     ReportHeading(stringResource(if (ForgeDesign.preview) R.string.forge_cd_bests else R.string.forge_report_bests))
-                    progress.paceBests.toSortedMap().forEach { (band, best) ->
+                    progress.paceBests.entries.sortedBy { cardioBands.indexOf(it.key) }.forEach { (band, best) ->
                         val session = r.sessions.firstOrNull { it.startTs == best.startTs && it.sport == best.sport }
                         val value = if (progress.metric == "speed") UnitFormatter.speedFromKilometersPerHour(session?.speedKmh, units) ?: "—"
                             else reportPace(best.value, progress.modality, units)
@@ -444,6 +422,7 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
                 }
             }
             TrainingHistoryButton { history = true }
+            CardioExplainers(r.zones)
             Spacer(Modifier.height(ForgeMetrics.space4))
             return@SettingsColumn
         }
@@ -617,6 +596,7 @@ private fun CardioWeekFigures(r: CoreTrainingReports.Cardio, units: UnitSystem) 
             Text(stringResource(R.string.forge_cd_kcal_burned, integer(r.energyKcal.roundToInt())), style = Forge.type.caption,
                  color = Forge.colors.textSecondary)
         }
+        r.typicalMinutes?.takeIf { r.minutes > 0 }?.let { CardioAgainstUsual(r.minutes, it) }
     }
 }
 
@@ -841,7 +821,7 @@ private fun decimal(value: Double, digits: Int): String = NumberFormat.getNumber
     maximumFractionDigits = digits; minimumFractionDigits = digits
 }.format(value)
 private fun signed(value: Double, format: (Double) -> String): String = (if (value < 0) "−" else "+") + format(kotlin.math.abs(value))
-private fun mass(kg: Double, units: UnitSystem): String = UnitFormatter.massFromKilograms(kg, units)
+private fun mass(kg: Double, units: UnitSystem): String = strengthWeight(kg, units)
 private fun minutes(value: Double): String = "${integer(value.roundToInt())} min"
 internal fun reportPace(secondsPerKm: Double, modality: String, units: UnitSystem): String {
     if (modality != "swimming") return UnitFormatter.paceFromSecPerKm(secondsPerKm, units)

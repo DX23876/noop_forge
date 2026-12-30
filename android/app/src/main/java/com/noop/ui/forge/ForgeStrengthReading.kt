@@ -91,8 +91,9 @@ private fun MuscleSetsRow(muscle: CoreTrainingReports.Muscle, scale: Double, onC
     val usual = muscle.usualSets?.let(::usualSets)
     val band = muscle.band?.let { bandLabel(it) }
     val spoken = listOfNotNull(name + ": " + StudioText.t("%lld working sets", muscle.primarySets), usual, band).joinToString(", ")
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = ForgeMetrics.space2)
-            .semantics(mergeDescendants = true) { contentDescription = spoken },
+    Row(// "Other", cardio and the whole body name no muscle anyone could feel.
+        Modifier.fillMaxWidth().clickable(enabled = muscle.id !in setOf("other", "cardio", "full_body"), onClick = onClick)
+            .padding(vertical = ForgeMetrics.space2).semantics(mergeDescendants = true) { contentDescription = spoken },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Text(name, Modifier.weight(1.1f).clearAndSetSemantics { }, style = Forge.type.subhead, color = Forge.colors.text, maxLines = 2)
         UsualRangeBar((muscle.primarySets / scale).toFloat(), muscle.usualSets?.let { (it.lower / scale).toFloat()..(it.upper / scale).toFloat() },
@@ -108,7 +109,7 @@ private fun MuscleSetsRow(muscle: CoreTrainingReports.Muscle, scale: Double, onC
 
 /** A filled bar over the hatched usual range, as iOS's `TypicalRangeBar`. */
 @Composable
-private fun UsualRangeBar(value: Float, usual: ClosedFloatingPointRange<Float>?, color: Color, modifier: Modifier) {
+internal fun UsualRangeBar(value: Float, usual: ClosedFloatingPointRange<Float>?, color: Color, modifier: Modifier) {
     val track = Forge.colors.inset; val hatch = Forge.colors.textTertiary
     Canvas(modifier.height(10.dp)) {
         val round = CornerRadius(size.height / 2)
@@ -186,8 +187,8 @@ private fun BalanceRow(b: CoreTrainingReports.Balance) {
     }
     Column(Modifier.semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("$a ${b.setsA}", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-            Text("${b.setsB} $z", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
+            Text(listOf(a, b.setsA).joinToString(" "), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
+            Text(listOf(b.setsB, z).joinToString(" "), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
         }
         val share = (b.shareA ?: 0.5).toFloat()
         val hatch = Forge.colors.textTertiary; val middle = Forge.colors.canvas
@@ -238,7 +239,7 @@ internal fun StrengthMovementFacts(e: CoreTrainingReports.Exercise, units: UnitS
         e.bestEstimatedOneRepMax?.let { add(Triple(StudioText.t("Best 1RM · est."), weight(it.value), it)) }
     }
     if (bests.isEmpty()) return
-    StrengthRule()
+    Spacer(Modifier.height(ForgeMetrics.space4))
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         ReportHeading(StudioText.t("Your bests"))
         e.daysSinceHeaviest?.takeIf { it >= 28 }?.let {

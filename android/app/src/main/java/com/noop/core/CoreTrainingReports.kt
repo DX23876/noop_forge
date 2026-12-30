@@ -48,7 +48,9 @@ object CoreTrainingReports {
                         val muscles: List<Muscle>, val balance: List<Balance>, val exercise: Exercise,
                         val recentSessions: List<LoggedSession>, val genericSessions: List<GenericSession>, val unmappedExercises: List<String>,
                         /** The running week's day, 1 to 6; null for a finished week. */
-                        val weekDay: Int? = null, val volumeRange: VolumeRange? = null, val offAxis: OffAxis? = null)
+                        val weekDay: Int? = null, val volumeRange: VolumeRange? = null, val offAxis: OffAxis? = null,
+                        /** Too few sets of the last seven days carry an RPE for the weighting to be trusted; decided in the core. */
+                        val thinlyRated: Boolean = false)
     data class EntryDraft(val title: String = "", val workSets: Int = 3, val muscle: String = "other",
                           val effort: String = "", val usesRIR: Boolean = true) {
         fun json(): JSONObject = JSONObject().put("title", title).put("workSets", workSets)
@@ -174,7 +176,8 @@ object CoreTrainingReports {
                     draft.getString("effort"), draft.getBoolean("usesRIR")) }, session.string("manualWorkoutId")) }, o.strings("unmappedExercises"),
             if (o.isNull("weekDay")) null else o.getInt("weekDay"),
             o.objectOrNull("volumeRange")?.let { VolumeRange(it.getInt("below"), it.getInt("inside"), it.getInt("above"), it.getInt("trained")) },
-            o.objectOrNull("offAxis")?.let { OffAxis(it.getInt("sets"), it.strings("groups")) })
+            o.objectOrNull("offAxis")?.let { OffAxis(it.getInt("sets"), it.strings("groups")) },
+            o.optBoolean("thinlyRated", false))
     }
 
     internal fun parseCardio(json: String): Cardio? = parse(json) { o ->

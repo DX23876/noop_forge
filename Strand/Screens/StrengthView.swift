@@ -68,26 +68,11 @@ struct StrengthView: View {
     /// in Swift is file-scoped.
     @StateObject var model = StrengthModel()
 
-    @State private var mapFace: MuscleLoadMap.Face = .front
-    @State private var mapMode: MapMode = .now
-    @State private var selectedRegion: MuscleLoadMap.Region?
-    /// The two questions the map can answer. They are genuinely different — "what is still on me" is
-    /// about now, "what did this week hold" is about a week — so they get a switch rather than one
-    /// blended number that answers neither.
-    enum MapMode: String, CaseIterable, Identifiable {
-        case now, week
-        var id: String { rawValue }
-        var label: String {
-            switch self {
-            case .now:  return String(localized: "Right now")
-            case .week: return String(localized: "This week")
-            }
-        }
-    }
-
+    /// The muscle whose recovery is being asked, opened by its row.
+    @State private var askedMuscle: HevyMuscleGroup?
+    @State private var answerRefused = false
     @State private var infoTopic: InfoTopic?
     @State private var showingAllSessions = false
-    @State private var showingFullScreenMap = false
     /// The session the detail sheet is showing, by Hevy workout id.
     @State private var openSession: SessionTarget?
     @State private var genericSession: StrengthModel.GenericStrengthSession?
@@ -108,12 +93,6 @@ struct StrengthView: View {
     private var summaries: [StrengthSessionSummary] { model.summaries }
     private var loaded: Bool { model.loaded }
     private var unmappedExercises: [String] { model.unmappedExercises }
-    private var lastWorked: [HevyMuscleGroup: (day: String, startTs: Int, exercise: String)] { model.lastWorked }
-    private var fatigueNow: [HevyMuscleGroup: Double] { model.fatigueNow }
-    private var typicalSession: [HevyMuscleGroup: Double] { model.typicalSession }
-    private var weekStimulus: [HevyMuscleGroup: Double] { model.weekStimulus }
-    private var typicalWeek: [HevyMuscleGroup: Double] { model.typicalWeek }
-    private var ratedShare: Double { model.ratedShare }
     private var weekCharge: Double? { model.weekCharge }
     private var weekEffort: Double? { model.weekEffort }
     private var trend: [ExercisePerformancePoint] { model.trend }
@@ -121,18 +100,7 @@ struct StrengthView: View {
 
     @State private var pageTop = PageTop()
 
-    @ViewBuilder
     var body: some View {
-        #if os(macOS)
-        strengthContent
-            .sheet(isPresented: $showingFullScreenMap) { fullScreenMuscleMap }
-        #else
-        strengthContent
-            .fullScreenCover(isPresented: $showingFullScreenMap) { fullScreenMuscleMap }
-        #endif
-    }
-
-    private var strengthContent: some View {
         ScrollViewReader { proxy in
         ScrollView {
             LazyVStack(alignment: .leading, spacing: NoopMetrics.sectionGap) {
@@ -177,6 +145,9 @@ struct StrengthView: View {
             ToolbarItem(placement: .primaryAction) {
                 if let context = coachContext { CoachCardButton(context: context) }
             }
+        }
+        .alert("That answer was not saved. Try it again.", isPresented: $answerRefused) {
+            Button("OK", role: .cancel) {}
         }
         .sheet(item: $infoTopic) { topic in infoSheet(topic) }
         .sheet(isPresented: $showingAllSessions) { allSessionsSheet }
@@ -544,7 +515,20 @@ struct StrengthView: View {
                         Text("No sessions in this week.")
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     } else {
-                        ForEach(muscleRows, id: \.group) { row in muscleRow(row) }
+                        ForEach(muscleRows, id: \.group) { row in
+                            Button { askedMuscle = row.group } label: {
+                                muscleRow(row).contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            // These three name no muscle anyone could feel.
+                            .disabled([.other, .cardio, .fullBody].contains(row.group))
+                            // On the row, so the question opens beside the muscle that was tapped.
+                            .confirmationDialog(
+                                Text("How recovered does \(row.group.label.lowercased()) feel?"),
+                                isPresented: Binding(get: { askedMuscle == row.group },
+                                                     set: { if !$0, askedMuscle == row.group { askedMuscle = nil } }),
+                                titleVisibility: .visible) { feelingAnswers(for: row.group) }
+                        }
                         if week.unattributedSetCount > 0 {
                             Text("\(week.unattributedSetCount) sets couldn't be matched to a muscle group — their exercise isn't in the synced catalogue yet.")
                                 .font(StrandFont.caption)
@@ -563,44 +547,6 @@ struct StrengthView: View {
                             .foregroundStyle(StrandPalette.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                }
-            }
-        }
-    }
-
-    private var fullScreenMuscleMap: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                    Picker("", selection: $mapMode) {
-                        ForEach(MapMode.allCases) { mode in Text(mode.label).tag(mode) }
-                    }
-                    .pickerStyle(.segmented)
-                    Picker("", selection: $mapFace) {
-                        ForEach(MuscleLoadMap.Face.allCases, id: \.self) { face in
-                            Text(face.label).tag(face)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                    MuscleLoadMap(load: mapLoad, face: mapFace,
-                                  onSelect: { selectedRegion = $0 },
-                                  accessibilityValue: { mapAccessibility($0) })
-                        .frame(maxWidth: .infinity)
-                        .frame(minHeight: 620)
-                    mapScale
-                    mapLegend
-                    if let selectedRegion, let text = selectedRegionText {
-                        Text(text).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                        if mapMode == .now { feedbackRow(for: selectedRegion) }
-                    }
-                }
-                .padding(NoopMetrics.screenPadding)
-            }
-            .background(StrandPalette.surfaceBase)
-            .navigationTitle(Text("Muscle stimulus"))
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { showingFullScreenMap = false }
                 }
             }
         }
@@ -655,98 +601,13 @@ struct StrengthView: View {
         await model.load(repo: repo)
     }
 
-    /// What the colours mean, spelled out. Without this the ramp is read as a health verdict.
-    private var mapScale: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            ForEach([MuscleLoadMap.Level.light, .building, .usual, .wellAbove], id: \.self) { level in
-                HStack(spacing: 6) {
-                    RoundedRectangle(cornerRadius: 2).fill(level.color)
-                        .frame(width: 12, height: 8)
-                    Text(level.label)
-                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                }
-            }
+    /// The four answers, asked only when the wearer taps a muscle: a finer scale asks for a precision nobody has about
+    /// their own triceps. An answer corrects how fast that muscle's estimated load fades.
+    @ViewBuilder private func feelingAnswers(for group: HevyMuscleGroup) -> some View {
+        ForEach(MuscleRecovery.Feeling.allCases, id: \.self) { feeling in
+            Button(Self.feelingLabel(feeling)) { record(feeling, for: group) }
         }
-        .accessibilityElement(children: .combine)
-    }
-
-    /// The three or four muscles worked most recently, as plain dates. This is the "when" half, and it
-    /// stays in words: a date is a fact, a percentage would not be.
-    private var mapLegend: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            if recentlyWorked.isEmpty {
-                Text("Nothing logged in the last 7 days.")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                ForEach(recentlyWorked, id: \.group) { item in
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(item.group.label)
-                            .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
-                        Text(item.detail)
-                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Where the estimate is weakest, said out loud rather than left for the reader to discover.
-    private var modelCaveat: String {
-        var parts: [String] = []
-        switch mapMode {
-        case .now:
-            parts.append(String(localized: "Estimated load still on each muscle, against what one of your usual sessions leaves behind. How fast that fades is assumed, not measured — your answers are what correct it."))
-        case .week:
-            parts.append(String(localized: "Estimated stimulus this week, against your own usual week. It weighs each set by how heavy it was for you and how close to failure — it is not a count of sets."))
-            // Two artefacts of cutting a continuous load into calendar weeks, said out loud rather than
-            // hidden, because on a colour ramp both of them read as a physiological claim:
-            //
-            //   • Mid-week everything shades light — not because the load is low, but because the week
-            //     is two days old and the comparison is against FINISHED weeks.
-            //   • Monday is a calendar boundary, not a physiological one. Sunday night's leg session is
-            //     still on you on Monday morning, and this view shows zero for it.
-            //
-            // Neither is a defect in the arithmetic; both are why "Right now" exists, is the default,
-            // and is the view that actually answers "what is still on me".
-            if weekProgressText != nil {
-                parts.append(String(localized: "This week is only \(weekElapsedDays) days old and your usual week is made of complete ones, so light shading here means the week is young, not that a muscle is fresh."))
-            }
-            parts.append(String(localized: "The week boundary is a calendar one: Sunday's session counts to last week even though it is still on you today. Switch to Right now for that question."))
-        }
-        if ratedShare < 0.5 {
-            parts.append(String(localized: "Only \(Int((ratedShare * 100).rounded())) % of your sets carry an RPE, so the effort half of the estimate is mostly a default."))
-        }
-        return parts.joined(separator: " ")
-    }
-
-    /// The correction. Four coarse options, because a finer scale asks for a precision nobody has
-    /// about their own triceps, and no unprompted nagging — it appears only once a muscle is tapped.
-    @ViewBuilder
-    private func feedbackRow(for region: MuscleLoadMap.Region) -> some View {
-        if let group = groups(in: region).first ?? Self.anyGroup(for: region) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text("How recovered does \(group.label.lowercased()) feel?")
-                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                HStack(spacing: 6) {
-                    ForEach(MuscleRecovery.Feeling.allCases, id: \.self) { feeling in
-                        Button(Self.feelingLabel(feeling)) { record(feeling, for: group) }
-                            .buttonStyle(.noopBordered)
-                            .font(StrandFont.caption)
-                    }
-                }
-                // The answer is taken back off the bars when the store refuses it, so without this line
-                // the tap would read as having done nothing at all.
-                if model.feedbackRefused {
-                    Text("That answer was not saved. Try it again.")
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
+        Button("Cancel", role: .cancel) {}
     }
 
     private static func feelingLabel(_ feeling: MuscleRecovery.Feeling) -> String {
@@ -759,7 +620,10 @@ struct StrengthView: View {
     }
 
     private func record(_ feeling: MuscleRecovery.Feeling, for group: HevyMuscleGroup) {
-        Task { await model.record(feeling, for: group, repo: repo) }
+        Task {
+            await model.record(feeling, for: group, repo: repo)
+            answerRefused = model.feedbackRefused
+        }
     }
 
     /// One muscle-group row: name, the bar with the user's own band behind it, and the count.
@@ -781,11 +645,12 @@ struct StrengthView: View {
                 .font(StrandFont.bodyNumber)
                 .foregroundStyle(StrandPalette.textPrimary)
                 .frame(width: 26, alignment: .trailing)
-            Text(row.usualText ?? "")
+            // The heading above the list says "your usual"; the range alone fits the column in every language.
+            Text(row.usualRange ?? "")
                 .font(StrandFont.caption)
                 .foregroundStyle(StrandPalette.textTertiary)
                 .lineLimit(1)
-                .frame(width: 62, alignment: .leading)
+                .frame(width: 44, alignment: .leading)
             // The strength lane's band for this group alone — the same four words as Training Load.
             Image(systemName: row.loadBand?.symbol ?? "minus")
                 .font(StrandFont.caption.weight(.bold))
@@ -1273,6 +1138,8 @@ struct StrengthView: View {
         let band: ClosedRange<Double>?
         let fraction: Double
         let usualText: String?
+        /// The same range as bare numbers, for the column.
+        let usualRange: String?
         /// The group's load band this week (`MuscleGroupLoad`), nil without enough history.
         var loadBand: RelativeLoadBand? = nil
 
@@ -1293,6 +1160,11 @@ struct StrengthView: View {
         return lo == hi
             ? String(localized: "usual \(lo)")
             : String(localized: "usual \(lo)–\(hi)")
+    }
+
+    private static func usualRange(_ band: ClosedRange<Double>) -> String {
+        let lo = Int(band.lowerBound.rounded()), hi = Int(band.upperBound.rounded())
+        return lo == hi ? "\(lo)" : "\(lo)–\(hi)"
     }
 
     private var week: StrengthSession.WeekSummary { model.week }
@@ -1361,167 +1233,10 @@ struct StrengthView: View {
                     group: group, sets: sets, band: band.map { ($0.lowerBound / scale)...($0.upperBound / scale) },
                     fraction: Double(sets) / scale,
                     usualText: band.map(Self.usualText),
+                    usualRange: band.map(Self.usualRange),
                     loadBand: model.groupBands[group])
             }
             .sorted { $0.sets == $1.sets ? $0.group.rawValue < $1.group.rawValue : $0.sets > $1.sets }
-    }
-
-    /// Which body region a Hevy muscle group is drawn on.
-    ///
-    /// The artwork has no shape for two of Hevy's groups, and both get an anatomically defensible home
-    /// rather than being dropped:
-    ///
-    ///   • `lats` shades the UPPER BACK, which is where the latissimus actually is.
-    ///   • `abductors` shade the GLUTES, because gluteus medius and minimus are the hip abductors.
-    ///
-    /// `cardio`, `fullBody` and `other` map to NOTHING on purpose — there is no honest place to shade
-    /// for them, and colouring a nearby muscle instead would put work on one that never did it. The
-    /// same holds for `serratus` and `hipFlexors`: the artwork has no shape for either, and the nearest
-    /// shapes (chest, quadriceps) are different muscles. All of them stay visible in the list below the
-    /// map, which is where their sets are counted.
-    private static func region(for group: HevyMuscleGroup) -> MuscleLoadMap.Region? {
-        switch group {
-        case .neck:        return .neck
-        case .traps:       return .traps
-        case .shoulders:   return .shoulders
-        case .chest:       return .chest
-        case .biceps:      return .biceps
-        case .triceps:     return .triceps
-        case .forearms:    return .forearms
-        case .abdominals:  return .abdominals
-        case .upperBack:   return .upperBack
-        case .lats:        return .upperBack
-        case .lowerBack:   return .lowerBack
-        case .glutes:      return .glutes
-        case .abductors:   return .glutes
-        case .quadriceps:  return .quadriceps
-        case .hamstrings:  return .hamstrings
-        case .calves:      return .calves
-        case .adductors:   return .adductors
-        case .obliques:    return .obliques
-        case .shins:       return .shins
-        case .serratus, .hipFlexors, .cardio, .fullBody, .other: return nil
-        }
-    }
-
-    /// Every Hevy group drawn on one region, busiest first.
-    ///
-    /// The mapping stopped being one-to-one the moment lats and abductors were folded onto shapes they
-    /// share with another group, so anything reading back from a region has to expect a LIST. Taking
-    /// the first match would have silently reported a lat pulldown as upper-back work and hidden the
-    /// rest, which is the sort of wrong answer that looks perfectly reasonable on screen.
-    /// Any muscle drawn on a region, even one with no recent work — the feedback row needs a subject
-    /// for a muscle the wearer has not trained lately, which is exactly when "how does it feel?" is
-    /// worth asking.
-    private static func anyGroup(for target: MuscleLoadMap.Region) -> HevyMuscleGroup? {
-        // `target`, not `region` — a parameter named `region` shadows the `region(for:)` resolver and
-        // the call below would try to invoke the parameter.
-        HevyMuscleGroup.allCases.first { Self.region(for: $0) == target }
-    }
-
-    private func groups(in region: MuscleLoadMap.Region) -> [HevyMuscleGroup] {
-        // Whatever the map is CURRENTLY shading. Filtering on the trailing 7 days regardless of view
-        // put a flat contradiction on screen: a muscle last trained nine days ago is still carrying
-        // load in the "right now" view and was shaded accordingly, while tapping it answered
-        // "nothing logged here in the last 7 days" — with "9 days ago · Squat" printed just above.
-        let values = mapMode == .now ? fatigueNow : weekStimulus
-        return HevyMuscleGroup.allCases
-            .filter { Self.region(for: $0) == region && (values[$0] ?? 0) > 0 }
-            .sorted { (values[$0] ?? 0) > (values[$1] ?? 0) }
-    }
-
-    /// What the map is shading: estimated load as a RATIO of this person's own usual, so 1.0 means
-    /// "about a normal amount for you" in whichever view is showing.
-    ///
-    /// Without a personal yardstick there is no ratio to draw. Rather than invent one, the fallback is
-    /// the busiest muscle in the same view — the shading is then relative to something real on screen,
-    /// and `modelCaveat` is what tells the reader which of the two they are looking at.
-    private var mapLoad: [MuscleLoadMap.Region: Double] {
-        let values = mapMode == .now ? fatigueNow : weekStimulus
-        let yardsticks = mapMode == .now ? typicalSession : typicalWeek
-        let busiest = values.values.max() ?? 0
-        var out: [MuscleLoadMap.Region: Double] = [:]
-        for (group, value) in values where value > 0 {
-            guard let region = Self.region(for: group) else { continue }
-            let yardstick = yardsticks[group] ?? busiest
-            guard yardstick > 0 else { continue }
-            // Two Hevy groups can share one region; keep the larger so a many-to-one mapping cannot
-            // silently lose work.
-            out[region] = max(out[region] ?? 0, value / yardstick)
-        }
-        return out
-    }
-
-    /// The muscles worked most recently, newest first — the "when" half of the map.
-    private var recentlyWorked: [(group: HevyMuscleGroup, detail: String)] {
-        lastWorked
-            .sorted { $0.value.startTs > $1.value.startTs }
-            .prefix(4)
-            .map { (group: $0.key, detail: Self.agoText($0.value.day, exercise: $0.value.exercise)) }
-    }
-
-    /// "2 days ago · Back Squat". Whole days only: the log records a start time, and "41 hours" would
-    /// suggest a precision about when the load landed that a workout's start timestamp does not carry.
-    private static func agoText(_ day: String, exercise: String) -> String {
-        let today = AnalyticsEngine.dayString(Int(Date().timeIntervalSince1970), offsetSec: 0)
-        let days = StrengthSession.daysBetween(day, and: today)
-        let when: String
-        switch days {
-        case ..<1: when = String(localized: "today")
-        case 1:    when = String(localized: "yesterday")
-        default:   when = String(localized: "\(days) days ago")
-        }
-        return "\(when) · \(exercise)"
-    }
-
-    /// What a tapped region says: every muscle drawn there, in the words of the band it is in.
-    ///
-    /// The band's own label is reused rather than a number. "Well under your usual" is exactly as much
-    /// as the estimate supports; "0.4×" invites arithmetic the figure cannot carry.
-    private var selectedRegionText: String? {
-        guard let selectedRegion else { return nil }
-        let hits = groups(in: selectedRegion)
-        guard !hits.isEmpty else {
-            return mapMode == .now
-                ? String(localized: "No load left on this one.")
-                : String(localized: "Not trained in this week.")
-        }
-        let values = mapMode == .now ? fatigueNow : weekStimulus
-        let yardsticks = mapMode == .now ? typicalSession : typicalWeek
-        return hits.map { group in
-            var line = "\(group.label): \(bandLabel(for: group, values: values, yardsticks: yardsticks))"
-            if let last = lastWorked[group] {
-                line += " · \(Self.agoText(last.day, exercise: last.exercise))"
-            }
-            return line
-        }.joined(separator: "\n")
-    }
-
-    /// The band wording for one muscle in the active view.
-    private func bandLabel(for group: HevyMuscleGroup,
-                           values: [HevyMuscleGroup: Double],
-                           yardsticks: [HevyMuscleGroup: Double]) -> String {
-        let value = values[group] ?? 0
-        guard let yardstick = yardsticks[group], yardstick > 0 else {
-            // No personal yardstick yet, so there is no "usual" to compare against — say that rather
-            // than pick a band off a scale that does not exist for this muscle.
-            return String(localized: "not enough history to compare")
-        }
-        return MuscleLoadMap.Level.of(load: value / yardstick).label
-    }
-
-    private func mapAccessibility(_ region: MuscleLoadMap.Region) -> String {
-        let hits = groups(in: region)
-        guard !hits.isEmpty else {
-            return mapMode == .now
-                ? String(localized: "no load left")
-                : String(localized: "not trained in this week")
-        }
-        let values = mapMode == .now ? fatigueNow : weekStimulus
-        let yardsticks = mapMode == .now ? typicalSession : typicalWeek
-        return hits.map { group in
-            "\(group.label), \(bandLabel(for: group, values: values, yardsticks: yardsticks))"
-        }.joined(separator: ", ")
     }
 
     /// The charted series: estimated 1RM where the movement defines one, session volume where it does

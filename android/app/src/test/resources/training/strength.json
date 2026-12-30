@@ -2111,6 +2111,7 @@
     "weekOffset" : 0
   },
   "sessions" : 1,
+  "thinlyRated" : false,
   "unattributedSets" : 0,
   "unmappedExercises" : [
 

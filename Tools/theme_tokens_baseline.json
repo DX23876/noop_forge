@@ -364,9 +364,6 @@
     "Strand/Screens/StrengthSessionDetailView.swift": {
       "radius": 4
     },
-    "Strand/Screens/StrengthView.swift": {
-      "radius": 1
-    },
     "Strand/Screens/StressView.swift": {
       "radius": 1
     },
