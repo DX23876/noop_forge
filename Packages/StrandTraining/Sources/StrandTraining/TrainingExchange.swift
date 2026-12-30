@@ -49,11 +49,15 @@ public struct TrainingHistoryImport: Equatable, Sendable {
     public var exercises: [TrainingExercise]
     public var workouts: [NativeWorkout]
     public var skippedRows: Int
+    /// The file has weights but never says whether they are kilograms or pounds, so the wearer's unit was used.
+    public var weightUnitAssumed: Bool
 
-    public init(exercises: [TrainingExercise], workouts: [NativeWorkout], skippedRows: Int) {
+    public init(exercises: [TrainingExercise], workouts: [NativeWorkout], skippedRows: Int,
+                weightUnitAssumed: Bool = false) {
         self.exercises = exercises
         self.workouts = workouts
         self.skippedRows = skippedRows
+        self.weightUnitAssumed = weightUnitAssumed
     }
 }
 
@@ -75,8 +79,10 @@ public enum TrainingExchangeError: Error, Equatable {
 /// NOOP's logger. The parser is intentionally header-driven: exports from different app versions can
 /// reorder columns without silently assigning weight, reps or dates to the wrong fields.
 public enum TrainingCSVImporter {
+    /// `unlabelledPounds`: the unit of weights in a file that names none, the wearer's own.
     public static func parse(_ data: Data, format: TrainingCSVFormat = .automatic,
-                             existingExercises: [TrainingExercise] = []) throws -> TrainingHistoryImport {
+                             existingExercises: [TrainingExercise] = [],
+                             unlabelledPounds: Bool = false) throws -> TrainingHistoryImport {
         guard let text = String(data: data, encoding: .utf8) else { throw TrainingExchangeError.invalidText }
         let table = CSVTable(text)
         guard !table.headers.isEmpty else { throw TrainingExchangeError.invalidText }
@@ -86,12 +92,17 @@ public enum TrainingCSVImporter {
         }
 
         let titleColumn = table.column(named: ["workoutname", "workout", "routine", "category"])
-        let weightColumn = table.column(named: ["weightkg", "weightkgs", "weight"])
+        let kilogramColumn = table.column(named: ["weightkg", "weightkgs"])
+        let poundColumn = table.column(named: ["weightlb", "weightlbs"])
+        let plainWeightColumn = table.column(named: ["weight"])
+        let weightUnitColumn = table.column(named: ["weightunit"])
+        let setOrderColumn = table.column(named: ["setorder"])
         let repsColumn = table.column(named: ["reps", "repetitions"])
         let rpeColumn = table.column(named: ["rpe"])
         let durationColumn = table.column(named: ["seconds", "durationseconds", "duration", "time"])
-        let distanceColumn = table.column(named: ["distancem", "distance"])
-        let notesColumn = table.column(named: ["notes", "note", "workoutnotes"])
+        let distanceColumn = table.column(named: ["distancem", "distancemeters", "distance"])
+        let distanceUnitColumn = table.column(named: ["distanceunit"])
+        let notesColumn = table.column(named: ["notes", "note", "comment", "workoutnotes"])
 
         // The library carries repeated titles (the bundled catalogue alone has several); the first
         // one wins so the same file always maps to the same exercise.
@@ -100,8 +111,12 @@ public enum TrainingCSVImporter {
         var importedById: [String: TrainingExercise] = [:]
         var grouped: [SessionKey: SessionAccumulator] = [:]
         var skipped = 0
+        var weightUnitAssumed = false
 
         for row in table.rows {
+            // Strong writes its rest timers and exercise notes as rows of their own; neither is a set.
+            let order = setOrderColumn.map { table.value(row, at: $0).trimmingCharacters(in: .whitespaces).lowercased() } ?? ""
+            if order == "rest timer" || order == "note" { continue }
             let rawDate = table.value(row, at: dateColumn)
             let rawExercise = table.value(row, at: exerciseColumn).trimmingCharacters(in: .whitespacesAndNewlines)
             guard let date = parseDate(rawDate), !rawExercise.isEmpty else { skipped += 1; continue }
@@ -112,7 +127,7 @@ public enum TrainingCSVImporter {
                 exercise = existing
             } else {
                 let id = "imported:\(stableSlug(rawExercise))"
-                let mode: TrainingMeasurementMode = weightColumn == nil ? .repetitions : .weightReps
+                let mode: TrainingMeasurementMode = (kilogramColumn ?? poundColumn ?? plainWeightColumn) == nil ? .repetitions : .weightReps
                 exercise = TrainingExercise(id: id, title: rawExercise, mode: mode,
                                             source: .imported, sourceId: rawExercise)
                 knownByName[normalized] = exercise
@@ -126,10 +141,30 @@ public enum TrainingCSVImporter {
             let key = SessionKey(day: day, title: sessionTitle)
             var accumulator = grouped[key] ?? SessionAccumulator(date: date, title: sessionTitle)
 
-            let weight = weightColumn.flatMap { parseNumber(table.value(row, at: $0)) }
+            // FitNotes on the iPhone writes a kilogram and a pound column side by side and may fill only one.
+            let kilograms = kilogramColumn.flatMap { parseNumber(table.value(row, at: $0)) }
+            let poundsWritten = poundColumn.flatMap { parseNumber(table.value(row, at: $0)) }
+            var weight = kilograms ?? poundsWritten ?? plainWeightColumn.flatMap { parseNumber(table.value(row, at: $0)) }
+            if let written = weight {
+                let unit = weightUnitColumn.map { table.value(row, at: $0).trimmingCharacters(in: .whitespaces).lowercased() } ?? ""
+                let pounds: Bool
+                if unit.hasPrefix("lb") || unit.hasPrefix("pound") {
+                    pounds = true
+                } else if unit.hasPrefix("kg") || unit.hasPrefix("kilo") || kilograms != nil {
+                    pounds = false
+                } else if poundsWritten != nil {
+                    pounds = true
+                } else {
+                    pounds = unlabelledPounds
+                    if written != 0 { weightUnitAssumed = true }
+                }
+                if pounds { weight = written * kilogramsPerPound }
+            }
             let reps = repsColumn.flatMap { parseInteger(table.value(row, at: $0)) }
             let duration = durationColumn.flatMap { parseDuration(table.value(row, at: $0)) }
-            let distance = distanceColumn.flatMap { parseNumber(table.value(row, at: $0)) }
+            let distance = distanceColumn.flatMap { parseNumber(table.value(row, at: $0)) }.map { written in
+                written * metres(perUnit: distanceUnitColumn.map { table.value(row, at: $0) } ?? "")
+            }
             let effort = rpeColumn.flatMap { parseNumber(table.value(row, at: $0)) }
                 .flatMap { TrainingEffortRating(scale: .rpe, value: $0) }
             guard weight != nil || reps != nil || duration != nil || distance != nil else {
@@ -137,6 +172,8 @@ public enum TrainingCSVImporter {
                 continue
             }
             var completed = NativeWorkoutSet(index: accumulator.setCount(for: exercise.id),
+                                               phase: order == "w" ? .warmup : .work,
+                                               intensifier: order == "d" ? .dropSet : order == "f" ? .failure : .none,
                                                weightKg: weight, reps: reps,
                                                durationS: duration, distanceM: distance,
                                                effort: effort)
@@ -161,7 +198,23 @@ public enum TrainingCSVImporter {
             .sorted { $0.startedAt > $1.startedAt }
         guard !workouts.isEmpty else { throw TrainingExchangeError.noUsableRows }
         return TrainingHistoryImport(exercises: Array(importedById.values).sorted { $0.title < $1.title },
-                                     workouts: workouts, skippedRows: skipped)
+                                     workouts: workouts, skippedRows: skipped,
+                                     weightUnitAssumed: weightUnitAssumed)
+    }
+
+    private static let kilogramsPerPound = 0.45359237
+
+    /// Metres in one unit of FitNotes' "Distance Unit"; a file without the column is in metres.
+    private static func metres(perUnit unit: String) -> Double {
+        switch unit.trimmingCharacters(in: .whitespaces).lowercased() {
+        case "km", "kilometers", "kilometres": return 1_000
+        case "mi", "mile", "miles": return 1_609.344
+        case "ft", "feet": return 0.3048
+        case "yd", "yards": return 0.9144
+        case "cm": return 0.01
+        case "in", "inches": return 0.0254
+        default: return 1
+        }
     }
 
     private struct SessionKey: Hashable { let day: String; let title: String }
@@ -225,6 +278,9 @@ public enum TrainingCSVImporter {
             var field = ""
             var quoted = false
             let values = Array(text.replacingOccurrences(of: "\r\n", with: "\n"))
+            // Strong separates with semicolons where the comma is the decimal sign; the header row tells which.
+            let header = values.prefix { $0 != "\n" }
+            let separator: Character = header.filter { $0 == ";" }.count > header.filter { $0 == "," }.count ? ";" : ","
             var index = 0
             while index < values.count {
                 let character = values[index]
@@ -232,7 +288,7 @@ public enum TrainingCSVImporter {
                     if quoted, index + 1 < values.count, values[index + 1] == "\"" {
                         field.append("\""); index += 1
                     } else { quoted.toggle() }
-                } else if character == ",", !quoted {
+                } else if character == separator, !quoted {
                     row.append(field); field = ""
                 } else if character == "\n", !quoted {
                     row.append(field); field = ""

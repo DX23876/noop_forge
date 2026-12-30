@@ -210,7 +210,7 @@ private struct WorkoutClock: View {
         if let restEnds = workout.restEndsAt {
             HStack(spacing: 4) {
                 if style == .large {
-                    Text("Rest").font(.caption.weight(.semibold)).foregroundStyle(StrandPalette.accent)
+                    Text("Rest time").font(.caption.weight(.semibold)).foregroundStyle(StrandPalette.accent)
                 }
                 let start = workout.restStartedAt ?? restEnds.addingTimeInterval(-1)
                 if restEnds > start {

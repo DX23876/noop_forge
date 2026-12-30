@@ -2,204 +2,87 @@ import SwiftUI
 import StrandDesign
 import StrandTraining
 
-/// A complete, offline printable view of the user's current routines and weekly schedule.
+/// The current routines and the weekly schedule on white A4 pages: black on white whatever design the app wears, since
+/// it is meant for a printer. Android draws the same words (`TrainingPlanPdf.kt`).
 /// Completed workouts, dates overridden for one week and tracker identifiers are intentionally absent.
-struct TrainingPlanPDFPage: View {
-    let plan: TrainingPlan
-    let exercises: [TrainingExercise]
-    let generatedOn: String
+@MainActor
+struct TrainingPlanPDFPage {
+    let sheet: TrainingPlanSheet
 
-    private var trainingWeightUnit: TrainingWeightUnit { TrainingPreferences.weightUnit }
-
-    private var exerciseById: [String: TrainingExercise] {
-        Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, $0) })
+    init(plan: TrainingPlan, exercises: [TrainingExercise], generatedOn: String) {
+        sheet = TrainingPlanSheet(plan: plan, exercises: exercises, generatedOn: generatedOn)
     }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space6) {
-            header
-            weeklySchedule
-            if plan.routines.isEmpty {
-                Text("No routines in this plan yet.")
-                    .font(StrandFont.body)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                    .padding(.vertical, NoopMetrics.space8)
-            } else {
-                ForEach(plan.routines) { routine in routineSection(routine) }
-            }
-            footer
+    /// The page's parts from top to bottom. A part is never cut by a page break, so a routine's title travels with its
+    /// first exercise.
+    var parts: [AnyView] {
+        var all = [AnyView(header), AnyView(week)]
+        if let empty = sheet.empty { all.append(AnyView(line(empty, size: 12).padding(.top, 24))) }
+        for routine in sheet.routines {
+            let rows = Array(routine.exercises.enumerated())
+            all.append(AnyView(VStack(alignment: .leading, spacing: 0) {
+                title(of: routine)
+                if let first = rows.first { row(first.element, number: 1) }
+            }))
+            for (index, exercise) in rows.dropFirst() { all.append(AnyView(row(exercise, number: index + 1))) }
         }
-        .padding(NoopMetrics.space8)
-        .frame(width: 612, alignment: .leading)
-        .background(StrandPalette.surfaceBase)
-        .environment(\.colorScheme, .dark)
+        all.append(AnyView(line(sheet.footer, size: 9).padding(.top, 24)))
+        return all
     }
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-                Text("Forge")
-                    .font(StrandFont.caption.weight(.bold))
-                    .foregroundStyle(StrandPalette.accent)
-                    .tracking(2)
-                Text("Training plan")
-                    .font(StrandFont.title1.weight(.bold))
-                    .foregroundStyle(StrandPalette.textPrimary)
-                Text(String(format: String(localized: "Generated %@"), generatedOn))
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
-            }
-            Spacer()
-            Image(systemName: "dumbbell.fill")
-                .font(.system(size: 30, weight: .semibold))
-                .foregroundStyle(StrandPalette.metricCyan)
+        VStack(alignment: .leading, spacing: 4) {
+            line(sheet.title, size: 22, weight: .bold, ink: Self.ink)
+            line(sheet.generated, size: 10)
         }
     }
 
-    private var weeklySchedule: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-            Text("WEEKLY SCHEDULE").strandOverline()
-            VStack(spacing: 0) {
-                ForEach(orderedWeekdays, id: \.rawValue) { day in
-                    HStack(alignment: .top, spacing: NoopMetrics.space3) {
-                        Text(dayName(day))
-                            .font(StrandFont.subhead.weight(.semibold))
-                            .foregroundStyle(StrandPalette.textPrimary)
-                            .frame(width: 92, alignment: .leading)
-                        Text(routineNames(for: day))
-                            .font(StrandFont.subhead)
-                            .foregroundStyle(StrandPalette.textSecondary)
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.vertical, NoopMetrics.space2)
-                    if day != orderedWeekdays.last { Divider().overlay(StrandPalette.hairline) }
+    private var week: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            line(sheet.weekTitle, size: 10, weight: .semibold)
+            ForEach(Array(sheet.days.enumerated()), id: \.offset) { _, day in
+                HStack(alignment: .top, spacing: 12) {
+                    line(day.name, size: 12, weight: .semibold, ink: Self.ink).frame(width: 108, alignment: .leading)
+                    line(day.routines, size: 12)
                 }
             }
-            .padding(.horizontal, NoopMetrics.space4)
-            .background(StrandPalette.surfaceRaised,
-                        in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
         }
+        .padding(.top, 20)
     }
 
-    private func routineSection(_ routine: TrainingRoutine) -> some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space3) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(routine.title)
-                    .font(StrandFont.title2.weight(.bold))
-                    .foregroundStyle(StrandPalette.textPrimary)
-                Spacer()
-                Text("\(routine.exercises.count) exercises")
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textTertiary)
+    private func title(of routine: TrainingPlanSheet.Routine) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            line(routine.title, size: 16, weight: .bold, ink: Self.ink)
+            line(routine.count, size: 10)
+            if let notes = routine.notes { line(notes, size: 10) }
+        }
+        .padding(.top, 24)
+    }
+
+    private func row(_ exercise: TrainingPlanSheet.Exercise, number: Int) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            line(number.formatted(), size: 12, weight: .semibold).frame(width: 20, alignment: .leading)
+            VStack(alignment: .leading, spacing: 4) {
+                line(exercise.name, size: 12, weight: .semibold, ink: Self.ink)
+                line(exercise.sets, size: 10)
+                if let progression = exercise.progression { line(progression, size: 10) }
+                if let note = exercise.note { line(note, size: 10) }
             }
-            if let notes = routine.notes, !notes.isEmpty {
-                Text(notes).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
-            }
-            VStack(spacing: 0) {
-                ForEach(Array(routine.exercises.enumerated()), id: \.element.id) { index, planned in
-                    exerciseRow(planned, number: index + 1, routine: routine)
-                    if index < routine.exercises.count - 1 { Divider().overlay(StrandPalette.hairline) }
-                }
-            }
-            .padding(.horizontal, NoopMetrics.space4)
-            .background(StrandPalette.surfaceRaised,
-                        in: RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous))
+            Spacer(minLength: 8)
+            line(exercise.rest, size: 10)
         }
+        .padding(.top, 12)
     }
 
-    private func exerciseRow(_ planned: RoutineExercise, number: Int,
-                             routine: TrainingRoutine) -> some View {
-        HStack(alignment: .top, spacing: NoopMetrics.space3) {
-            Text("\(number)")
-                .font(StrandFont.caption.weight(.bold))
-                .foregroundStyle(StrandPalette.accent)
-                .frame(width: 20, alignment: .leading)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(exerciseById[planned.exerciseId]?.title ?? planned.exerciseId)
-                    .font(StrandFont.subhead.weight(.semibold))
-                    .foregroundStyle(StrandPalette.textPrimary)
-                Text(setSummary(planned))
-                    .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.textSecondary)
-                let progression = planned.progression ?? routine.defaultProgression
-                if progression.policy != .off && !routine.excludeFromProgression {
-                    Text(String(format: String(localized: "Progression: %@"),
-                                progressionName(progression.policy)))
-                        .font(StrandFont.caption)
-                        .foregroundStyle(StrandPalette.metricCyan)
-                }
-                if let note = planned.note, !note.isEmpty {
-                    Text(note).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                }
-            }
-            Spacer(minLength: NoopMetrics.space2)
-            Text(String(format: String(localized: "Rest %lld s"), Int64(planned.restSeconds)))
-                .font(StrandFont.caption.monospacedDigit())
-                .foregroundStyle(StrandPalette.textTertiary)
-        }
-        .padding(.vertical, NoopMetrics.space3)
-    }
+    // Ink on paper, not a colour of the app's design.
+    private static let ink = Color(.sRGB, white: 0, opacity: 1)
+    private static let faint = Color(.sRGB, white: 0.32, opacity: 1)
 
-    private var footer: some View {
-        VStack(alignment: .leading, spacing: NoopMetrics.space1) {
-            Divider().overlay(StrandPalette.hairline)
-            Text("Created locally by Forge. This plan contains no completed workouts or tracker identifiers.")
-                .font(StrandFont.caption)
-                .foregroundStyle(StrandPalette.textTertiary)
-        }
-    }
-
-    private var orderedWeekdays: [TrainingWeekday] {
-        let mondayFirst = TrainingWeekday.allCases.sorted { $0.rawValue < $1.rawValue }
-        guard plan.weekStartsOn == .sunday, let sunday = mondayFirst.last else { return mondayFirst }
-        return [sunday] + mondayFirst.dropLast()
-    }
-
-    private func routineNames(for day: TrainingWeekday) -> String {
-        let byId = Dictionary(uniqueKeysWithValues: plan.routines.map { ($0.id, $0.title) })
-        let names = (plan.schedule[day] ?? []).compactMap { byId[$0] }
-        return names.isEmpty ? String(localized: "Rest") : names.joined(separator: " + ")
-    }
-
-    private func dayName(_ day: TrainingWeekday) -> String {
-        switch day {
-        case .monday: return String(localized: "Monday")
-        case .tuesday: return String(localized: "Tuesday")
-        case .wednesday: return String(localized: "Wednesday")
-        case .thursday: return String(localized: "Thursday")
-        case .friday: return String(localized: "Friday")
-        case .saturday: return String(localized: "Saturday")
-        case .sunday: return String(localized: "Sunday")
-        }
-    }
-
-    private func setSummary(_ planned: RoutineExercise) -> String {
-        let work = planned.sets.filter { $0.phase == .work }
-        let warmups = planned.sets.count - work.count
-        var parts = [String(format: String(localized: "%lld work sets"), Int64(work.count))]
-        if warmups > 0 {
-            parts.append(String(format: String(localized: "%lld warm-up sets"), Int64(warmups)))
-        }
-        if let range = work.first.flatMap({ set -> String? in
-            guard let low = set.repsMin else { return nil }
-            return set.repsMax.map { low == $0 ? "\(low) reps" : "\(low)–\($0) reps" } ?? "\(low) reps"
-        }) { parts.append(range) }
-        if let weight = work.compactMap(\.targetWeightKg).first {
-            parts.append(TrainingPreferences.formattedWeight(weight, unit: trainingWeightUnit))
-        }
-        if planned.supersetId != nil { parts.append(String(localized: "Superset")) }
-        return parts.joined(separator: " · ")
-    }
-
-    private func progressionName(_ policy: ProgressionPolicy) -> String {
-        switch policy {
-        case .off: return String(localized: "Off")
-        case .linear: return String(localized: "Linear")
-        case .doubleProgression: return String(localized: "Double progression")
-        case .tripleProgression: return String(localized: "Triple progression")
-        case .trainingMax: return String(localized: "Training max")
-        case .greyskullLP: return "Greyskull LP"
-        case .time: return String(localized: "Time")
-        }
+    /// Paper has fixed sizes: the reader's text size is for the screen.
+    private func line(_ text: String, size: CGFloat, weight: Font.Weight = .regular, ink: Color = Self.faint) -> some View {
+        Text(verbatim: text)
+            .font(.system(size: size, weight: weight)) // theme-ok: ink on printed paper
+            .foregroundStyle(ink)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }

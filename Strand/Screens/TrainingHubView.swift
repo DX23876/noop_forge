@@ -24,6 +24,8 @@ struct TrainingHubView: View {
     @State private var showingLibrary = false
     @State private var showingPlanImporter = false
     @State private var showingHistoryImporter = false
+    private enum PlanExport { case file, pdf }
+    @State private var exportAfterAdding: PlanExport?
     @State private var showingOpenGymImporter = false
     @State private var showingPastWorkout = false
     @State private var editingDay: TrainingDaySelection?
@@ -245,7 +247,16 @@ struct TrainingHubView: View {
                     onDelete: { id in Task { await model.deleteRoutine(id, repo: repo) } })
             }
         }
-        .sheet(isPresented: $showingAddRoutineSheet) {
+        // The share sheet cannot open on a page that is just closing, so both exports wait until it has.
+        .sheet(isPresented: $showingAddRoutineSheet, onDismiss: {
+            let export = exportAfterAdding
+            exportAfterAdding = nil
+            switch export {
+            case .file: exportPlan()
+            case .pdf: exportPlanPDF()
+            case nil: break
+            }
+        }) {
             NavigationStack {
                 AddRoutineActionsSheet(
                     onLibrary: { showingLibrary = true },
@@ -253,8 +264,8 @@ struct TrainingHubView: View {
                     onBuildPlan: { showingPlanBuilder = true },
                     onTemplates: { showingTemplates = true },
                     onAddRoutine: { showingStarterPlans = true },
-                    onShare: { exportPlan() },
-                    onExportPDF: { exportPlanPDF() },
+                    onShare: { exportAfterAdding = .file },
+                    onExportPDF: { exportAfterAdding = .pdf },
                     onImportPlan: { showingPlanImporter = true },
                     onImportHistory: { showingHistoryImporter = true },
                     onImportHevyRoutines: { Task { await model.prepareHevyImport(repo: repo) } },
@@ -757,8 +768,8 @@ struct TrainingHubView: View {
     private func exportPlanPDF() {
         let page = TrainingPlanPDFPage(plan: model.plan, exercises: model.exercises,
                                        generatedOn: Date().formatted(date: .long, time: .omitted))
-        TrendsReportRenderer.exportPDF(
-            page: page,
+        TrendsReportRenderer.exportPaper(
+            parts: page.parts,
             suggestedName: FileExport.timestampedName("noop-training-plan", ext: "pdf"))
     }
 
@@ -923,6 +934,12 @@ private struct TrainingHistoryImportPreviewView: View {
                                    value: "\(preview.mappedExerciseCount) of \(preview.exerciseCount)")
                     Text("Mapped exercises flow directly into Strength, Training Load and the shared muscle map. Unknown exercises keep their original sets and can be assigned later.")
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                }
+                if preview.result.weightUnitAssumed {
+                    Section("Weight") {
+                        Text("The file does not say its weight unit. The weights are read in \(TrainingPreferences.weightUnit.symbol), your unit for training.")
+                            .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
+                    }
                 }
                 if preview.result.skippedRows > 0 {
                     Section("Review") {

@@ -407,7 +407,8 @@ final class TrainingHubModel: ObservableObject {
 
     func prepareHistoryImport(_ data: Data) {
         do {
-            let result = try TrainingCSVImporter.parse(data, existingExercises: exercises)
+            let result = try TrainingCSVImporter.parse(data, existingExercises: exercises,
+                                                       unlabelledPounds: TrainingPreferences.weightUnit == .pounds)
             let definitions = Dictionary(uniqueKeysWithValues:
                 (exercises + result.exercises).map { ($0.id, $0) })
             let used = Set(result.workouts.flatMap { $0.exercises.map(\.exerciseId) })

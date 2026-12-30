@@ -305,6 +305,25 @@ extension CoreCall {
         case "training.progress":
             return CoreRead.json(await CoreTrainingProgress.read(reader: reader, chosen: args["chosen"] as? [String] ?? [],
                 miles: CoreRunning.miles(args), dismissedWorkouts: args["dismissedWorkouts"] as? [String] ?? []))
+        case "training.planFile":
+            guard let text = try? await CoreTrainingExchange.planFile(store: store, weekStartsOn: TrainingWeekStart(rawValue: string("weekStartsOn")) ?? .monday)
+            else { return #"{"error":"planUnavailable"}"# }
+            return CoreRead.json(["text": text])
+        case "training.planSheet":
+            guard let sheet = try? await CoreTrainingExchange.planSheet(store: store, weekStartsOn: TrainingWeekStart(rawValue: string("weekStartsOn")) ?? .monday,
+                                                                        generatedOn: string("generatedOn"))
+            else { return #"{"error":"planUnavailable"}"# }
+            return CoreRead.json(sheet)
+        case "training.importPlan":
+            return CoreRead.json(["result": await CoreTrainingExchange.importPlan(store: store, data: Data(string("text").utf8))])
+        case "training.previewHistory":
+            guard let preview = try? await CoreTrainingExchange.shared.previewHistory(store: store, data: Data(string("text").utf8))
+            else { return #"{"error":"historyUnreadable"}"# }
+            return CoreRead.json(preview)
+        case "training.importHistory":
+            guard let earliest = await CoreTrainingExchange.shared.importHistory(store: store, token: string("token"))
+            else { return ok(false) }
+            return CoreRead.json(["from": earliest])
         case "training.progressToggle":
             return CoreRead.json(["shown": ProgressTracks.toggled(string("id"), shown: args["shown"] as? [String] ?? [])])
         case "training.hybridWeek":

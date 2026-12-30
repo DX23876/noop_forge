@@ -86,10 +86,15 @@ internal fun ForgePlanLibrary(onBack: () -> Unit, onOpen: (String) -> Unit, onBu
     val context = LocalContext.current
     var snapshot by remember { mutableStateOf<CorePlans.Snapshot?>(null) }
     var read by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+    var history by remember { mutableStateOf<com.noop.core.CoreTrainingExchange.History?>(null) }
+    var openGym by remember { mutableStateOf<String?>(null) }
+    var imported by remember { mutableStateOf(0) }
+    LaunchedEffect(imported) {
         snapshot = core(context) { CorePlans.snapshot() }
         read = true
     }
+    history?.let { preview -> TrainingHistoryReview(preview) { history = null }; return }
+    openGym?.let { file -> ForgeHevyRoutines(onClose = { openGym = null; imported++ }, file = file); return }
     BackHandler { onBack() }
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_plan_plans), onBack)
@@ -116,6 +121,7 @@ internal fun ForgePlanLibrary(onBack: () -> Unit, onOpen: (String) -> Unit, onBu
         PanelButton(stringResource(R.string.forge_plan_build), Icons.Rounded.AutoAwesome, onBuild)
         PanelButton(stringResource(R.string.forge_plan_ready_made), Icons.Rounded.GridView, onTemplates)
         PanelButton(stringResource(R.string.forge_plan_empty), Icons.Rounded.Add, onNewPlan)
+        TrainingExchangeCard(onHistory = { history = it }, onOpenGym = { openGym = it }, onPlanImported = { imported++ })
     }
 }
 

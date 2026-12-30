@@ -68,6 +68,52 @@ enum TrendsReportRenderer {
         return didRender ? url : nil
     }
 
+    /// Lay `parts` out on white A4 pages, as many as they need, and offer the file: for something that gets printed.
+    @MainActor
+    static func exportPaper(parts: [AnyView], suggestedName: String) {
+        guard let url = makePaper(parts: parts, fileName: suggestedName) else { return }
+        FileExport.exportFile(at: url, suggestedName: suggestedName)
+    }
+
+    /// The A4 pages behind `exportPaper`. A part that does not fit any more starts the next page whole.
+    @MainActor
+    static func makePaper(parts: [AnyView], fileName: String) -> URL? {
+        let paper = CGSize(width: 595, height: 842), margin: CGFloat = 36
+        let url = NoopScratch.file(fileName)
+        var mediaBox = CGRect(origin: .zero, size: paper)
+        guard let consumer = CGDataConsumer(url: url as CFURL),
+              let pdf = CGContext(consumer: consumer, mediaBox: &mediaBox, nil) else { return nil }
+        func startPage() {
+            pdf.beginPDFPage(nil)
+            pdf.setFillColor(CGColor(gray: 1, alpha: 1))
+            pdf.fill(mediaBox)
+        }
+        startPage()
+        var used = margin
+        for part in parts {
+            let content = part.frame(width: paper.width - 2 * margin, alignment: .leading)
+                .environment(\.colorScheme, .light)
+            let renderer = ImageRenderer(content: content)
+            renderer.scale = 2.0
+            renderer.render { size, draw in
+                if used + size.height > paper.height - margin, used > margin {
+                    pdf.endPDFPage()
+                    startPage()
+                    used = margin
+                }
+                pdf.saveGState()
+                // PDF counts from the bottom edge.
+                pdf.translateBy(x: margin, y: paper.height - used - size.height)
+                draw(pdf)
+                pdf.restoreGState()
+                used += size.height
+            }
+        }
+        pdf.endPDFPage()
+        pdf.closePDF()
+        return url
+    }
+
     /// Render `page` to a PNG in the temp directory and present the share sheet / save panel via
     /// `FileExport` — the image sibling of `exportPDF`, used for the shareable weekly recap card.
     @MainActor

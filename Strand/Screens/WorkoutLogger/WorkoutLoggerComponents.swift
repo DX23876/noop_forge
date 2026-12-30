@@ -715,7 +715,7 @@ struct ForgeRestPage: View {
                 }
             }
             .forgeScreenBackground()
-            .navigationTitle(Text("Rest"))
+            .navigationTitle(Text("Rest time"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif

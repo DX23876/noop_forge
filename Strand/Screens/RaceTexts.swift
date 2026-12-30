@@ -247,7 +247,7 @@ enum RaceText {
 
     static func phase(_ p: RaceRecovery.Phase) -> String {
         switch p {
-        case .rest: return String(localized: "Rest")
+        case .rest: return String(localized: "race.recovery.rest", defaultValue: "Rest")
         case .easy: return String(localized: "race.recovery.easy", defaultValue: "Easy")
         case .returning: return String(localized: "Build up")
         case .done: return String(localized: "Recovered")
