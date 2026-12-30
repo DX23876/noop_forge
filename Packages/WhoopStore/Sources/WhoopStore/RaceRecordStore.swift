@@ -45,6 +45,10 @@ public enum RaceRecordKind: String, CaseIterable, Sendable {
     case noPrivatePlace
     /// What the Training Load scale remembers (`LoadBook` in StrandCore): one row.
     case loadBook
+    /// One call of the record day and what became of it (`RecordCall` in StrandTraining), the id being its day.
+    case recordCall
+    /// The quick counter's movement, amounts and targets (`RepCounterSettings`): one row.
+    case repCounter
 }
 
 public struct RaceRecord: Equatable, Sendable {

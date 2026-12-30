@@ -77,6 +77,8 @@ public struct RecordCall: Codable, Equatable, Sendable, Identifiable {
     public var outcome: Outcome?
     /// What came out: seconds or repetitions.
     public var result: Double?
+    /// The wearer said "not today": the cards are gone, the page still shows it.
+    public var declined: Bool?
 
     public init(day: String, goal: RecordGoal, best: Double, bestDay: String?, chance: Chance, why: [Why],
                 evidenceDay: String? = nil, madeAt: Int, outcome: Outcome? = nil, result: Double? = nil) {

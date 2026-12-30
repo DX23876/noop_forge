@@ -15,12 +15,15 @@ public struct MuscleMetricSet: Equatable, Sendable {
     public let primaryMuscleIds: [String]
     public let secondaryMuscleIds: [String]
     public let stabilizerMuscleIds: [String]
+    /// False for a single set outside any workout, which says nothing about how large a session usually is.
+    public let isWholeSession: Bool
 
     public init(sessionId: String, sessionTitle: String, exerciseId: String,
                 exerciseTitle: String, startTs: Int, isWarmup: Bool,
                 rpeWasRecorded: Bool, stimulus: Double, estimatedOneRepMaxKg: Double?,
                 primaryMuscleIds: [String], secondaryMuscleIds: [String],
-                stabilizerMuscleIds: [String] = []) {
+                stabilizerMuscleIds: [String] = [], isWholeSession: Bool = true) {
+        self.isWholeSession = isWholeSession
         self.sessionId = sessionId
         self.sessionTitle = sessionTitle
         self.exerciseId = exerciseId

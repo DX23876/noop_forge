@@ -2935,6 +2935,12 @@ extension WhoopStore {
         migrator.registerMigration("v145-day-plan") { db in
             try DayPlanSchema.create(db)
         }
+
+        // v149: the taps of the quick counter ("20 push-ups" in between, 2026-12-31). Wearer input, one new table that
+        // starts empty. Analysis migration required: no.
+        migrator.registerMigration("v149-quick-sets") { db in
+            try QuickSetSchema.create(db)
+        }
         return migrator
     }
 }
