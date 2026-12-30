@@ -1149,6 +1149,14 @@ class WhoopBleClient(
             com.noop.core.StudioText.t("The search for your strap could not start. Switch Bluetooth off and on, then try again.")
 
         /**
+         * Whether a direct attempt at a paired strap ended because the phone's pairing is stale. Only a link that
+         * came up can show that. One that never came up is a strap out of range: calling it stale retried every few
+         * seconds without end and told the wearer to pair again.
+         */
+        internal fun isStaleDirectBond(directAttempt: Boolean, wasConnected: Boolean, didBond: Boolean): Boolean =
+            directAttempt && wasConnected && !didBond
+
+        /**
          * #982: should this involuntary disconnect feed the #971 bond-watchdog give-up counter? A WHOOP 4.0
          * that reaches STATE_CONNECTED and subscribes but never lands a genuine bond can self-drop (status 0)
          * at ~7s, BEFORE the escalating bond watchdog fires — so [onBondWatchdog]'s recordBounce (which only
@@ -2310,6 +2318,8 @@ class WhoopBleClient(
      */
     @Volatile
     private var _preferredAddress: String? = null
+    /** True from giving up a pinned strap that refuses the bond until the next strap is taken. */
+    private var readoptAnyStrap = false
     var preferredAddress: String?
         get() = _preferredAddress
         set(value) {
@@ -2412,8 +2422,16 @@ class WhoopBleClient(
                 entryNamesStrap = !named.isNullOrEmpty()
                 val first = heardStraps.values.firstOrNull() ?: return@post
                 if (entryNamesStrap == true) {
+                    // The entry names a strap: only that one is the wearer's. Any other is taken only right after the
+                    // named one kept refusing the bond ([readoptWorkingStrap]).
+                    val mine = if (readoptAnyStrap) first
+                               else heardStraps.values.firstOrNull { it.second.address.equals(named, ignoreCase = true) }
                     heardStraps.clear()
-                    connectHeard(first.first, first.second)
+                    if (!readoptAnyStrap) preferredAddress = named
+                    if (mine != null) {
+                        readoptAnyStrap = false
+                        connectHeard(mine.first, mine.second)
+                    } else log("Heard another WHOOP than the one this entry names; still looking for that one")
                 } else if (!strapListening) {
                     strapListening = true
                     log("This install names no strap yet — listening ${CoreBle.LISTEN_MS} ms for other " +
@@ -7922,6 +7940,7 @@ class WhoopBleClient(
      *  the SourceCoordinator; this BLE side just stops the loop and frees the working strap to connect.) */
     @SuppressLint("MissingPermission")
     private fun readoptWorkingStrap(working: String, awayFrom: String) {
+        readoptAnyStrap = true
         log("Multi-WHOOP: pinned strap $awayFrom unreachable after $pinnedBondRefusals bond refusals — re-adopting the live strap $working")
         pinnedBondRefusals = 0
         // Drop the dead pin so onScanResult no longer ignores every OTHER WHOOP. The app re-asserts a pin
@@ -13359,7 +13378,7 @@ class WhoopBleClient(
         // Capture BEFORE reset() wipes didBond: a bonded fast-path connect that dropped without ever
         // reaching a session means the OS bond is stale — fall back to a scan so a new/re-paired
         // strap can still be found (and "No WHOOP strap found" guidance still appears). (#78 fork)
-        val staleDirectBond = bondedDirectAttempt && !didBond
+        val staleDirectBond = isStaleDirectBond(bondedDirectAttempt, wasConnected, didBond)
         bondedDirectAttempt = false
 
         // #617 bond-loop detection: read the bond timestamp before it's cleared below. The bond-loop

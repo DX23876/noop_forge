@@ -112,4 +112,12 @@ class StaleBondRemovalTest {
                    "silently skips is worse than none", f != null)
         return f!!.readText()
     }
+
+    @Test
+    fun aStrapOutOfRangeIsNoStalePairing() {
+        assertFalse(WhoopBleClient.isStaleDirectBond(directAttempt = true, wasConnected = false, didBond = false))
+        assertTrue(WhoopBleClient.isStaleDirectBond(directAttempt = true, wasConnected = true, didBond = false))
+        assertFalse(WhoopBleClient.isStaleDirectBond(directAttempt = true, wasConnected = true, didBond = true))
+        assertFalse(WhoopBleClient.isStaleDirectBond(directAttempt = false, wasConnected = true, didBond = false))
+    }
 }

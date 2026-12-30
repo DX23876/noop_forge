@@ -46,6 +46,19 @@ final class ReleasedStrapReconnectTests: XCTestCase {
     }
 
     /// Releasing a strap is the path the report walked, and it does not run through `resetLinkState`.
+    /// Tidying the device list must not touch the strap in use.
+    func testRemovingAnotherEntryLeavesTheActiveStrapAlone() {
+        let ble = manager(LiveState())
+        ble.setPreferredPeripheral(strap)
+        ble.noteConnectedPeripheralForTesting(strap)
+        ble.forgetDevice("00000000-0000-4000-8000-0000000000B7", isActive: false)
+        ble.forgetDevice(nil, isActive: false)
+        XCTAssertEqual(ble.connectedPeripheralUUID, strap)
+        XCTAssertTrue(ble.willReconnectAfterDrop)
+        ble.forgetDevice(strap)
+        XCTAssertFalse(ble.willReconnectAfterDrop)
+    }
+
     /// A release while the radio is off gets no disconnect callback at all, so the clearing cannot be
     /// left to one.
     func testReleasingAStrapTakesTheConnectedUuidBack() {

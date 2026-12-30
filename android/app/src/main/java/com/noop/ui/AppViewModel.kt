@@ -313,7 +313,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     suspend fun archivePairedDevice(id: String) {
         val devices = runCatching { noopApp.deviceRegistry.all() }.getOrDefault(emptyList())
         noopApp.deviceRegistry.archive(id)
-        if (com.noop.ble.SourceCoordinator.isWhoop(id, devices)) ble.releaseStrap()
+        // Only the strap in use is let go: removing another entry used to disconnect it and clear its targeting.
+        val removed = devices.firstOrNull { it.id == id }
+        val inUse = removed == null || removed.status == "active" ||
+            listOf(ble.lastDeviceAddress, ble.preferredAddress).any { it != null && it.equals(removed.peripheralId, ignoreCase = true) }
+        if (com.noop.ble.SourceCoordinator.isWhoop(id, devices) && inUse) ble.releaseStrap()
         // Forgetting the active device leaves the published name naming a row that is gone.
         refreshActiveDeviceName()
     }

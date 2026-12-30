@@ -2370,6 +2370,8 @@ final class AppModel: ObservableObject {
     /// entry names this strap from now on and the scan stops asking. One method, because the question is
     /// put on every surface that offers to connect and they must all answer it the same way.
     func pickHeardStrap(_ strap: (uuid: String, name: String, rssi: Int)) {
+        // Asked about one strap that answers instead of the active entry's: that entry follows it, no other.
+        if ble.strapChoiceIsStranger { return ble.followStranger(strap.uuid) }
         ble.clearStrapChoice()
         pairWhoop(peripheralId: strap.uuid, model: ble.isWhoop4 ? "4.0" : "5.0 MG",
                   nickname: strap.name.isEmpty ? nil : strap.name, makeActive: true, replaces: true)

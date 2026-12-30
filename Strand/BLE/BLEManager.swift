@@ -1082,6 +1082,7 @@ public final class BLEManager: NSObject, ObservableObject {
     }
     /// Since when a scan ignores other straps without hearing the named one; nil while there is no such scan.
     private var namedStrapUnheardSince: Date?
+    private var waitedForRegistry = false
 
     /// Whether `stranger` is the strap the active entry means, under a new identifier. The rule is the core's.
     private func judgeStranger(_ stranger: UUID, held: Bool, claimedPresent: Bool) -> StrapClaim.StrangerVerdict {
@@ -1108,6 +1109,14 @@ public final class BLEManager: NSObject, ObservableObject {
         log("The active device's strap does not answer, another WHOOP this phone knows does; asking whether it is the wearer's")
         strapChoiceIsStranger = true
         strapChoice = [(uuid: p.identifier.uuidString, name: p.name ?? "", rssi: rssi)]
+    }
+
+    /// The wearer said the strap they were asked about is theirs: the entry that was asked for follows it.
+    func followStranger(_ uuidString: String) {
+        guard let uuid = UUID(uuidString: uuidString) else { return }
+        clearStrapChoice()
+        renewNamedStrap(uuid)
+        connect(model: selectedModel)
     }
 
     /// Point the pin and the entry at the strap's new identifier.
@@ -2093,9 +2102,21 @@ public final class BLEManager: NSObject, ObservableObject {
             withServices: [model.scanService, model.fallbackScanModel.scanService])
         if let named = preferredPeripheralUUID {
             let namedIsOpen = existing.contains { $0.identifier == named }
+            // At a launch the radio is ready before the store is open, and without the registry nobody can say
+            // whose strap is held. Wait for it once; if it cannot be read, no held strap is disconnected.
+            if registryStore == nil, !namedIsOpen, !existing.isEmpty, !waitedForRegistry {
+                waitedForRegistry = true
+                log("Another WHOOP is held and the device list is not open yet; connecting once it is")
+                Task { @MainActor in
+                    await self.bootstrapStore()
+                    if !self.intentionalDisconnect { self.connectCore(model: model) }
+                }
+                return
+            }
             let verdicts = existing.map { ($0, judgeStranger($0.identifier, held: true, claimedPresent: namedIsOpen)) }
             if let same = verdicts.first(where: { $0.1 == .same })?.0 { renewNamedStrap(same.identifier) }
             for other in existing where !isPreferredPeripheral(other) {
+                if registryStore == nil, !namedIsOpen { continue }
                 if verdicts.contains(where: { $0.0 === other && $0.1 == .ask }) {
                     askAboutStranger(other, rssi: 0)
                     continue
@@ -2218,6 +2239,9 @@ public final class BLEManager: NSObject, ObservableObject {
         UserDefaults.standard.string(forKey: lastConnectedPeripheralKey).flatMap(UUID.init(uuidString:))
     }
 
+    /// Whether a link that drops now is opened again (false after a wearer's own disconnect or removal).
+    var willReconnectAfterDrop: Bool { !intentionalDisconnect }
+
     public func disconnect() {
         intentionalDisconnect = true
         cancelScanFallback()
@@ -2249,8 +2273,22 @@ public final class BLEManager: NSObject, ObservableObject {
     /// can't show its blue pairing LEDs). Stop auto-reconnect, drop the live link, and clear the targeting +
     /// restoration references that point at this strap so NOOP lets go for good — until the user deliberately
     /// reconnects (which clears `intentionalDisconnect` again via connect()).
-    public func forgetDevice(_ peripheralId: String?) {
+    ///
+    /// `isActive` says whether the removed entry is the active one. Another entry's removal only forgets what is
+    /// remembered of that strap: it used to mark the active strap's link as ended on purpose, so its next drop was
+    /// never reconnected, and an entry without an identifier even disconnected it.
+    public func forgetDevice(_ peripheralId: String?, isActive: Bool = true) {
         let target = peripheralId.flatMap { UUID(uuidString: $0) }
+        if !isActive, target == nil || (peripheral?.identifier != target && preferredPeripheralUUID != target
+                                        && connectedPeripheralUUID != peripheralId) {
+            guard let target, let peripheralId else { return }
+            if restoredPeripheral?.identifier == target { restoredPeripheral = nil }
+            if Self.lastConnectedPeripheralUUID == target {
+                UserDefaults.standard.removeObject(forKey: Self.lastConnectedPeripheralKey)
+            }
+            HelloSuppressionStore.setSuppressed(peripheralId, false)
+            return
+        }
         let isCurrent = target == nil || peripheral?.identifier == target
         // Captured BEFORE the teardown below nils `peripheral`, since a nil argument means "the current
         // strap" and that is the only place its identifier can still be read.
@@ -3560,6 +3598,8 @@ public final class BLEManager: NSObject, ObservableObject {
                 if bankedThisOffload { inheritedLink.delivered() }
                 if crossed, inheritedLink.shouldRenew(), let p = peripheral {
                     log("Backfill: no history over a connection taken over from an earlier start; opening a new one")
+                    // The transfers that brought nothing must not hold back the one the new link starts with.
+                    UserDefaults.standard.removeObject(forKey: BLEManager.backfillLastAtKey)
                     central.cancelPeripheralConnection(p)
                     return
                 }
@@ -7992,6 +8032,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
             // `didUpdateNotificationStateFor` fires → `cmdNotifyConfirmedActive` → `connectSettled` → the
             // alarm re-arm. Cleared when `connectSettled` bumps.
             restoreNeedsResubscribe = true
+            inheritedLink.attached()
             log("Restored CONNECTED peripheral \(p.identifier) — re-discovering services")
             discoverPrimaryServices(on: p)
         } else {
@@ -8979,6 +9020,9 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                 // liveness watchdog) is started HERE, on the bonded transition, exactly as the Kotlin twin
                 // does. The other two start sites are post-bond, which a suppressed strap never reaches —
                 // and this also covers an unbonded 5/MG that has not latched yet.
+                startKeepAlive()
+            } else if selectedModel.deviceFamily == .whoop5, keepAliveTimer == nil {
+                // `bonded` outlives a link and the timer does not: every link needs its own watchdog.
                 startKeepAlive()
             }
         case BLEManager.batteryChar:
