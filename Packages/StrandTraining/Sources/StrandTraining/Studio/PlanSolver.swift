@@ -65,6 +65,8 @@ public enum PlanSolver {
         request.profile = request.setup.effectiveProfile(request.profile)
         // The short block after training takes its minutes from the day, so the week is solved without them.
         let wholeDays = request.availability
+        // A yes given before the goals became mobility itself does not count any more.
+        if !StudioMovementExtra.offered(request.goals) { request.setup.movementExtra = nil }
         if let extra = request.setup.movementExtra { request.availability = extra.reserved(wholeDays) }
         let ctx = SolverContext(request)
         let shapes = Periodization.season(request: request)

@@ -102,6 +102,12 @@ public enum MovementText {
     public static let nothingFits = CatalogPhrase("movement.nothing", "Nothing of this kind is that short.")
     public static func today(minutes n: Int) -> CatalogPhrase { CatalogPhrase("movement.today", "For today, %lld min", [.int(n)]) }
 
+    // MARK: After training, in the Studio
+
+    public static let offerTitle = CatalogPhrase("movement.offer.title", "A few minutes after training?")
+    public static let offerLine = CatalogPhrase("movement.offer.line", "On up to three days a week, right after a session. The session gets that much shorter, so your time stays the same.")
+    public static let offerNo = CatalogPhrase("movement.offer.no", "No, thanks")
+
     // MARK: The movement check
 
     public static let checkIntro = CatalogPhrase("movement.check.intro", "Four simple tests, about five minutes. You only compare yourself with your own earlier values.")

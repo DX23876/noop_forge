@@ -374,6 +374,9 @@ struct StudioBuilderState {
     /// The one offer of balance work from 65 (round-2 plan E slice 6).
     func offersBalance(age: Int?) -> Bool { StudioSetup.offersBalance(age: age) && !goals.isEmpty }
 
+    /// A few minutes of mobility, stretching or core after training, when no goal is mobility itself.
+    var offersMovement: Bool { StudioMovementExtra.offered(goals) }
+
     /// The system asks for more experience than the wearer has.
     var belowSystemExperience: Bool {
         guard let system else { return false }
