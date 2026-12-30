@@ -1139297,6 +1139297,70 @@
         }
       }
     },
+    "Effort is measured from your heart rate and time. A strength session you rate afterwards adds to it, more for a harder rating and a longer session. Sets and kilograms are not added on top.\n\nStrength and cardio stay separate because they have no reliable shared unit. Charge provides the recovery context both loads share." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain wird aus Puls und Zeit gemessen. Eine Krafteinheit, die du danach bewertest, kommt dazu, umso mehr, je härter und länger sie war. Sätze und Kilogramm werden nicht noch einmal addiert.\n\nKraft und Cardio bleiben getrennt, weil sie keine verlässliche gemeinsame Einheit haben. Die Recovery liefert den Erholungskontext, den beide Lasten teilen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain is measured from your heart rate and time. A strength session you rate afterwards adds to it, more for a harder rating and a longer session. Sets and kilograms are not added on top.\n\nStrength and cardio stay separate because they have no reliable shared unit. Recovery provides the recovery context both loads share."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain se mide con tu frecuencia cardíaca y el tiempo. Una sesión de fuerza que valoras después se suma, más cuanto más dura y larga fue. Las series y los kilos no se añaden aparte.\n\nLa fuerza y el cardio siguen separados porque no tienen una unidad común fiable. Recovery aporta el contexto de recuperación que comparten ambas cargas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain se mesure à partir de ta fréquence cardiaque et du temps. Une séance de force que tu notes ensuite s'y ajoute, davantage si elle était dure et longue. Les séries et les kilos ne sont pas ajoutés en plus.\n\nLa force et le cardio restent séparés, car ils n'ont pas d'unité commune fiable. Recovery donne le contexte de récupération que partagent les deux charges."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain si misura dalla frequenza cardiaca e dal tempo. Una sessione di forza che valuti dopo si aggiunge, di più se era dura e lunga. Serie e chili non vengono sommati a parte.\n\nForza e cardio restano separati perché non hanno un'unità comune affidabile. Recovery dà il contesto di recupero che i due carichi condividono."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain mierzymy na podstawie tętna i czasu. Trening siłowy, który potem ocenisz, zwiększa go tym bardziej, im był cięższy i dłuższy. Serie i kilogramy nie są doliczane osobno.\n\nSiła i cardio pozostają osobno, bo nie mają wiarygodnej wspólnej jednostki. Recovery daje kontekst regeneracji wspólny dla obu obciążeń."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain mede-se pela tua frequência cardíaca e pelo tempo. Uma sessão de força que avalias depois soma-se, tanto mais quanto mais dura e longa foi. As séries e os quilos não são somados à parte.\n\nForça e cardio ficam separados porque não têm uma unidade comum fiável. Recovery dá o contexto de recuperação que as duas cargas partilham."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain измеряется по пульсу и времени. Силовая тренировка, которую вы потом оцените, увеличивает его, тем больше, чем она тяжелее и дольше. Подходы и килограммы отдельно не прибавляются.\n\nСила и кардио остаются раздельными, потому что у них нет надёжной общей единицы. Recovery показывает восстановление, общее для обеих нагрузок."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain 根据心率和时间计算。训练后评分的力量训练会计入其中，评分越高、时间越长，增加越多。组数和公斤数不会另外叠加。\n\n力量和有氧分开显示，因为它们没有可靠的共同单位。Recovery 提供两种负荷共用的恢复背景。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strain 根據心率和時間計算。訓練後評分的力量訓練會計入其中，評分越高、時間越長，增加越多。組數和公斤數不會另外疊加。\n\n力量和有氧分開顯示，因為它們沒有可靠的共同單位。Recovery 提供兩種負荷共用的恢復背景。"
+          }
+        }
+      }
+    },
     "Endurance hours" : {
       "localizations" : {
         "de" : {
@@ -1145777,6 +1145841,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這一晚只有各階段的分鐘數，沒有具體時間，因此無法更改階段。"
+          }
+        }
+      }
+    },
+    "Unfinished features. You can turn each one on or off at any time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unfertige Funktionen. Du kannst jede jederzeit ein- oder ausschalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funciones sin terminar. Puedes activar o desactivar cada una cuando quieras."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonctions inachevées. Tu peux activer ou désactiver chacune à tout moment."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funzioni non finite. Puoi attivarle o disattivarle in qualsiasi momento."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedokończone funkcje. Każdą możesz włączyć lub wyłączyć w dowolnej chwili."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funções inacabadas. Podes ligar ou desligar cada uma quando quiseres."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Незавершённые функции. Каждую можно включить или выключить в любой момент."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完成的功能。每一项都可以随时开启或关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完成的功能。每一項都可以隨時開啟或關閉。"
           }
         }
       }

@@ -147,7 +147,7 @@ struct SettingsPageContent: View, Equatable {
     /// [PuffinExperiment.exerciseVO2maxKey].
     @AppStorage(PuffinExperiment.exerciseVO2maxKey) private var exerciseVO2maxEnabled = false
     /// [PuffinExperiment.effortStrengthBonusKey].
-    @AppStorage(PuffinExperiment.effortStrengthBonusKey) private var effortStrengthBonusEnabled = false
+    @AppStorage(PuffinExperiment.effortStrengthBonusKey) private var effortStrengthBonusEnabled = true
     /// The add-device assistant's experimental brands (decision 13).
     @AppStorage(PuffinExperiment.experimentalDevicesKey) private var experimentalDevicesEnabled = false
     /// Lab: a WHOOP 4.0's unconfirmed blood oxygen on the tile (#2945). See
@@ -905,7 +905,7 @@ struct SettingsPageContent: View, Equatable {
     /// on the card and what it does as the footer under it, so each explanation sits with its own switch.
     private var labGroups: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
-            SettingsListGroup(note: Text("Unfinished features. Off by default; turn one off again any time.")) {
+            SettingsListGroup(note: Text("Unfinished features. You can turn each one on or off at any time.")) {
                 labToggle(SettingsIcon("brain.head.profile", topic: .mind), "Personal stress baseline", isOn: $stressPersonalBaselineEnabled,
                           blurb: "Compares your hourly stress with how your days usually run, instead of with the calm hours of the same day. Needs a few worn days. Tuned on one person so far. Never feeds recovery or illness scores.")
                 labToggle(SettingsIcon("lungs.fill"), "Training-based VO₂max", isOn: $exerciseVO2maxEnabled,
@@ -1004,7 +1004,7 @@ struct SettingsPageContent: View, Equatable {
         SettingsSection(
             icon: "flask",
             title: "Experiments",
-            blurb: "Unfinished features. Off by default; turn one off again any time."
+            blurb: "Unfinished features. You can turn each one on or off at any time."
         ) {
             SettingsRowStack(spacing: NoopMetrics.rowSpacing) {
                 // The redesign's switch stood here until 2026-11-20. It is gone, not hidden: the design
@@ -1050,7 +1050,7 @@ struct SettingsPageContent: View, Equatable {
                 Text("Estimates VO₂max from runs and walks with distance and heart rate, including measured climbs. Shown on Training Load beside the weekly estimate, compared with Apple Watch. Not counted as evidence until that comparison passes.")
                     .settingsCaption()
 
-                // MARK: Strength share of Effort (#2438). Off by default.
+                // MARK: Strength share of Effort (#2438). On by default.
                 Divider().overlay(StrandPalette.hairline)
 
                 Toggle(isOn: $effortStrengthBonusEnabled) {

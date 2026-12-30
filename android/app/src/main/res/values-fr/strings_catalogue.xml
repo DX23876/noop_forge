@@ -5286,7 +5286,7 @@
     <string name="fsp6_help_tc_blurb">Activez un test pour ce qui ne va pas, portez le bracelet, puis touchez « Signaler un bug avec mon journal ». Le journal de votre bracelet, le recalibrage, l\'export programmé et les sondes expérimentales se trouvent aussi ici.</string>
     <string name="fsp6_how_explained">Expliqué</string>
     <string name="fsp6_how_model">Ton modèle</string>
-    <string name="fsp6_lab_blurb">Fonctions inachevées. Désactivées par défaut ; désactivez-les à tout moment.</string>
+    <string name="fsp6_lab_blurb">Fonctions inachevées. Tu peux activer ou désactiver chacune à tout moment.</string>
     <string name="fsp6_ss_motion">Mouvement</string>
     <string name="fsp6_ss_style">Style</string>
     <string name="fsp6_ss_today_cards">Cartes d\'Aujourd\'hui</string>

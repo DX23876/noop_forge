@@ -139,9 +139,10 @@ enum PuffinExperiment {
 
     static var exerciseVO2maxEnabled: Bool { UserDefaults.standard.bool(forKey: exerciseVO2maxKey) }
 
-    /// Opt-in strength share of Effort (#2438, `StrengthEffort`): a rated strength session adds session RPE ×
-    /// minutes to its day's load before the curve. Default OFF: the scale rests on an assumed RPE 7 in the WHOOP
-    /// exports it was fitted on.
+    /// Strength share of Effort (#2438, `StrengthEffort`): a rated strength session adds session RPE ×
+    /// minutes to its day's load before the curve. ON by default since 2026-12-31 (owner's decision,
+    /// docs/fork/decisions.md); whoever set the switch keeps their choice. The scale still rests on an assumed RPE 7.
+    /// Read it only through `effortStrengthBonusEnabled` or an `@AppStorage` that defaults to true.
     static let effortStrengthBonusKey = "noopEffortStrengthBonus"
 
     /// Lab "Experimental devices" (decision 13, 2026-12-17): the add-device assistant offers the experimental brands
@@ -149,7 +150,7 @@ enum PuffinExperiment {
     /// working whatever this says; it gates only the offer. Mirrors the Android `NoopPrefs.KEY_LAB_EXPERIMENTAL_DEVICES`.
     static let experimentalDevicesKey = "noopLabExperimentalDevices"
 
-    static var effortStrengthBonusEnabled: Bool { UserDefaults.standard.bool(forKey: effortStrengthBonusKey) }
+    static var effortStrengthBonusEnabled: Bool { UserDefaults.standard.object(forKey: effortStrengthBonusKey) as? Bool ?? true }
 
     /// Opt-in "Continuous HRV capture": hold the dense realtime HR stream armed even with no Live screen
     /// open, so the strap banks beat-to-beat R-R intervals 24/7 for far better overnight HRV/recovery/

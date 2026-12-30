@@ -445,7 +445,7 @@ struct ForgeLabNote: View {
 
 /// Effort's note while "Strength in Effort" is on. Its own view, so the Effort page reads no Lab switch itself.
 struct ForgeEffortLabNote: View {
-    @AppStorage(PuffinExperiment.effortStrengthBonusKey) private var on = false
+    @AppStorage(PuffinExperiment.effortStrengthBonusKey) private var on = true
     var body: some View { if on { ForgeLabNote(feature: String(localized: "Strength in Effort")) } }
 }
 

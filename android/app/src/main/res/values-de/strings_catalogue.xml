@@ -5257,7 +5257,7 @@
     <string name="fsp6_help_tc_blurb">Schalte einen Test für das ein, was nicht stimmt, trage den Strap und tippe dann auf „Fehler mit meinem Log melden“. Dein Strap-Log, Neukalibrierung, geplanter Export und experimentelle Sonden leben auch hier.</string>
     <string name="fsp6_how_explained">Erklärt</string>
     <string name="fsp6_how_model">Dein Modell</string>
-    <string name="fsp6_lab_blurb">Unfertige Funktionen. Standardmäßig aus, jederzeit wieder abschaltbar.</string>
+    <string name="fsp6_lab_blurb">Unfertige Funktionen. Du kannst jede jederzeit ein- oder ausschalten.</string>
     <string name="fsp6_ss_motion">Bewegung</string>
     <string name="fsp6_ss_style">Stil</string>
     <string name="fsp6_ss_today_cards">Karten auf Heute</string>

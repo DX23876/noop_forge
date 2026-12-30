@@ -5315,7 +5315,7 @@
     <string name="fsp6_help_tc_blurb">Włącz test na to, co jest nie tak, załóż pasek, a następnie dotknij „Zgłoś błąd w moim logu”. Twój dziennik paska, ponowna kalibracja, zaplanowany eksport i sondy eksperymentalne również znajdują się tutaj.</string>
     <string name="fsp6_how_explained">Wyjaśnienie</string>
     <string name="fsp6_how_model">Twój model</string>
-    <string name="fsp6_lab_blurb">Niedokończone funkcje. Domyślnie wyłączone; możesz je wyłączyć w każdej chwili.</string>
+    <string name="fsp6_lab_blurb">Niedokończone funkcje. Każdą możesz włączyć lub wyłączyć w dowolnej chwili.</string>
     <string name="fsp6_ss_motion">Ruch</string>
     <string name="fsp6_ss_style">Styl</string>
     <string name="fsp6_ss_today_cards">Karty na Dzisiaj</string>
