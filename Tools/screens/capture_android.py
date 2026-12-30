@@ -71,6 +71,7 @@ class Capture:
         self.reg = reg
         self.adb = Adb(args.serial, args.adb, args.verbose)
         defaults = reg.get("defaults", {}).get("android", {})
+        self.debuggable: bool | None = None
         self.package = args.package or defaults.get("package", "io.github.dx23876.noop.demo.debug")
         self.activity = args.activity or defaults.get("activity", "com.noop.ui.MainActivity")
         self.app_locale_set = False
@@ -95,19 +96,31 @@ class Capture:
         for perm in PERMISSIONS:
             self.adb.shell("pm", "grant", self.package, f"android.permission.{perm}")
 
+    def in_app_folder(self, command: str, stdin: bytes | None = None):
+        """`command` as the app itself, in its data folder. run-as does that for a debuggable build; a release-like demo
+        build, which starts and scrolls as fast as the shipped app, needs an emulator image that allows `adb root`."""
+        if self.debuggable is None:
+            self.debuggable = self.adb.run("shell", f"run-as {self.package} true").returncode == 0
+            if not self.debuggable:
+                self.adb.run("root")
+                self.adb.run("wait-for-device")
+        if self.debuggable:
+            return self.adb.run("shell", f"run-as {self.package} sh -c '{command}'", stdin=stdin)
+        folder = f"/data/data/{self.package}"
+        return self.adb.run("shell", f"su $(stat -c %u {folder}) sh -c 'cd {folder} && {command}'", stdin=stdin)
+
     def set_language(self, lang: str) -> None:
         self.language = lang
         self.adb.shell("am", "force-stop", self.package)
-        existing = self.adb.shell("run-as", self.package, "cat", android_prefs.PREFS_FILE)
+        existing = self.in_app_folder(f"cat {android_prefs.PREFS_FILE}").stdout
         if "No such file" in existing or "<map" not in existing:
             existing = ""
         pseudo = lang == languages.PSEUDO_ANDROID
         xml = android_prefs.capture_prefs(existing, None if pseudo else lang, self.look.android_prefs())
-        # run-as starts in the app's data folder; the app is stopped, so nothing writes the file back over this.
-        res = self.adb.run("shell", f"run-as {self.package} sh -c 'mkdir -p shared_prefs && cat > {android_prefs.PREFS_FILE}'",
-                           stdin=xml.encode("utf-8"))
+        # The app is stopped, so nothing writes the file back over this.
+        res = self.in_app_folder(f"mkdir -p shared_prefs && cat > {android_prefs.PREFS_FILE}", stdin=xml.encode("utf-8"))
         if res.returncode != 0:
-            sys.exit(f"could not write the app's preferences with run-as (debuggable build?): {res.stderr!r}")
+            sys.exit(f"could not write the app's preferences (neither a debuggable build nor an emulator with root): {res.stderr!r}")
         if pseudo:
             self.set_app_locale(languages.PSEUDO_ANDROID)
         elif self.app_locale_set:
