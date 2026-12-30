@@ -3,11 +3,11 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-29 (**13.3.0 is on main (6031c5ce9), build 339, not released**; **13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c, build 338, marked latest, with iPhone, Android and Mac files)
+Last updated: 2026-12-30 (**13.3.0 is on main, build 339, not released: the runners' older compiler stopped it**; **13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c, build 338, marked latest, with iPhone, Android and Mac files)
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
-**Newest, 2026-12-29, night, branch `feature/next-release` (local, not pushed), after 13.3.0.** It holds the figure's new pictures and
+**2026-12-29, night, branch `feature/next-release` (local, not pushed), after 13.3.0.** It holds the figure's new pictures and
 messages, the lake theme, and from tonight: **planning in the day** (v145 `dayPlan`/`dayPlanTick`, `DayPlan` in the core, a sheet with
 time, repeat and reminder on both phones), the **meal plan with its shopping list** on both phones, a setup that goes on where it was
 closed, small Android repairs, the Log widget's question for the night until it is answered or noon, and the strap's blood oxygen on the
@@ -16,6 +16,16 @@ are being baked for the new body outside the repository. Checked so far: the Too
 all of NoopCoreJNI before the last two features. **Not checked yet: neither app has been
 compiled on this state, no page was looked at, `Tools/local-tests.sh` has not run.** v146 is kept for the body scan. The owner chose
 the slimmer figure, level B, with new shorts (work outside the repository, `backlog/exercise-animations/kit-slim-b`).
+
+**Newest, 2026-12-30, 04:30, branch `feature/next-release` (local, not pushed).** On top of the two paragraphs below: the turnable
+figure at level B with movements for all 1,324 exercises (14.7 MB) and its small pictures in lists and workouts, the goals page made
+over with the next three medals, 49 growing medal series (two hidden until earned) in place of six kinds in a text list, protein days
+and average recovery as weekly and monthly goals, one minutes goal with a choice of kind, and a quiet ground under every tab but Today
+in the place themes. Checked: the core tests of each part, the Tools suite, the translations, both apps built; Alpine, Old Town,
+goals, medals, meal plan, library and the running workout seen on the iPhone simulator and the Android emulator. **Not checked:**
+`Tools/local-tests.sh` on this tree, a real phone, the pinned older Xcode, battery use, the day plan and the morning widget on a
+screen. Waiting on the owner: the look of the medals' glass and the licence of the movements, before the branch may go public.
+The repair for 13.3.0 is apart from this on `fix/release-old-compiler` (c18d76c9e, full local run passed) and waits for the push.
 
 **2026-12-30, same branch.** Two more themes that stand on a place, Alpine and Old Town, each one view photographed in six lights
 (`Scenery/<id>`, `PhotoPlaceLight` in the core, renderer `photo`, painter `Scenery/photo.metal` and its twin in `ThemeBackdrop.kt`).

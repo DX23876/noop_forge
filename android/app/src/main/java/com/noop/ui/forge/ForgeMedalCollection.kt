@@ -288,7 +288,10 @@ private fun medalSymbol(id: String): ImageVector = when (id) {
     "hikes" -> Icons.Rounded.Hiking
     "climb" -> Icons.Rounded.Terrain
     "enduranceHours" -> Icons.Rounded.Timer
+    "workouts" -> Icons.Rounded.SportsGymnastics
     "activeDays" -> Icons.Rounded.CalendarMonth
+    "bestStepDay" -> Icons.Rounded.EmojiEvents
+    "weekGoals" -> Icons.Rounded.Verified
     "steps", "stepDays", "walkDistance" -> Icons.Rounded.DirectionsWalk
     "sports" -> Icons.Rounded.SportsBasketball
     "mobility" -> Icons.Rounded.SelfImprovement

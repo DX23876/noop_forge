@@ -89,10 +89,13 @@ struct PeriodGoalSetupView: View {
         let now = Date()
         let calendar = TrainingPreferences.weekCalendar
         let order: [PeriodMetric] = [.workouts, .stepDays, .sleepNights, .trainingMinutes, .distance, .workingSets,
-                                     .sleepAverage, .zoneMinutes, .restDays, .activeEnergy, .hydrationDays,
-                                     .proteinDays, .recoveryAverage,
-                                     .strengthMinutes, .moderateMinutes, .vigorousMinutes]
-        let items: [Suggestion] = order.compactMap { metric in
+                                     .sleepAverage, .restDays, .activeEnergy, .hydrationDays,
+                                     .proteinDays, .recoveryAverage]
+        let items: [Suggestion] = order.compactMap { listed in
+            // The minutes are suggested once, as the first kind that can be read; a tap leads to the choice.
+            let metric = listed != .trainingMinutes ? listed : PeriodMetric.minuteKinds.first {
+                PeriodGoalTracker.availability($0, inputs: effectiveInputs, now: now, calendar: calendar) == .available
+            } ?? listed
             guard PeriodGoalTracker.availability(metric, inputs: effectiveInputs, now: now, calendar: calendar)
                     == .available else { return nil }
             var goal = PeriodGoal(metric: metric, period: period, target: metric.defaultTarget(for: period),
@@ -313,18 +316,20 @@ struct GuidedPeriodGoalSetup: View {
         let columns = [GridItem(.adaptive(minimum: 150), spacing: 10)]
         return VStack(alignment: .leading, spacing: 14) {
             LazyVGrid(columns: columns, spacing: 10) {
-                ForEach(PeriodMetric.allCases) { metric in metricTile(metric) }
+                ForEach(PeriodMetric.choices) { metric in metricTile(metric) }
             }
             if draft.metric == .habitDays { habitPicker }
         }
     }
 
     private func metricTile(_ metric: PeriodMetric) -> some View {
-        let availability = PeriodGoalTracker.availability(metric, inputs: inputs, now: Date(), calendar: calendar)
+        // The minutes stand for all their kinds: there when one of them is, and opened on the first that is.
+        let first = metric == .trainingMinutes ? availableMinuteKinds.first ?? metric : metric
+        let availability = PeriodGoalTracker.availability(first, inputs: inputs, now: Date(), calendar: calendar)
         let available = availability == .available
-        let selected = draft.metric == metric
+        let selected = draft.metric == metric || (metric == .trainingMinutes && draft.metric.isMinuteKind)
         return Button {
-            select(metric)
+            if !(selected && metric == .trainingMinutes) { select(first) }
             if metric != .habitDays { advance() }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
@@ -353,6 +358,30 @@ struct GuidedPeriodGoalSetup: View {
         .buttonStyle(.plain)
         .disabled(!available)
         .accessibilityElement(children: .combine)
+    }
+
+    private var availableMinuteKinds: [PeriodMetric] {
+        PeriodMetric.minuteKinds.filter {
+            PeriodGoalTracker.availability($0, inputs: inputs, now: Date(), calendar: calendar) == .available
+        }
+    }
+
+    /// Which minutes the goal adds up.
+    private var minuteKindControl: some View {
+        NoopCard(padding: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Which minutes count?").strandOverline()
+                Picker("Which minutes count?", selection: Binding(get: { draft.metric }, set: { select($0) })) {
+                    ForEach(availableMinuteKinds) { Text($0.label.localizedCatalogValue).tag($0) }
+                }
+                .labelsHidden()
+                // The menu's own inset would set it in from the words around it.
+                .padding(.horizontal, -NoopMetrics.space3)
+                Text(draft.metric.blurb.localizedCatalogValue)
+                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     private var habitPicker: some View {
@@ -402,6 +431,7 @@ struct GuidedPeriodGoalSetup: View {
         let rec = recommendation
         let metric = draft.metric
         return VStack(alignment: .leading, spacing: 10) {
+            if metric.isMinuteKind, availableMinuteKinds.count > 1 { minuteKindControl }
             if metric.hasThreshold { thresholdControl }
             if metric.hasSportFilter { sportControl }
             if let rec {
@@ -684,7 +714,7 @@ struct LevelHistoryColumns: View {
                 HStack(alignment: .bottom, spacing: 3) {
                     ForEach(values.indices, id: \.self) { i in
                         RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .fill(values[i] >= line - 1e-9 ? StrandPalette.statusPositive : StrandPalette.hairlineStrong)
+                            .fill(values[i] >= line - 1e-9 ? StrandPalette.statusPositive : StrandPalette.textTertiary.opacity(0.45))
                             .frame(height: max(2, geo.size.height * CGFloat(values[i] / top)))
                             .frame(maxWidth: .infinity)
                     }

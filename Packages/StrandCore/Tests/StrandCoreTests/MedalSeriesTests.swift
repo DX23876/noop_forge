@@ -56,7 +56,7 @@ final class MedalSeriesTests: XCTestCase {
         let week = ["2026-03-02", "2026-03-03", "2026-03-05"]
         let facts = MedalFacts(training: Training(sessions: week.map { session($0, minutes: 60) }),
                                days: days("2026-03-01", 25) { MedalDay(day: $0, sleepMin: 450) })
-        XCTAssertEqual(try standing(.activeWeeks, facts).medals.map(\.earnedDay), ["2026-03-05"])
+        XCTAssertEqual(try standing(.activeWeeks, facts).medals.map(\.earnedDay), ["2026-03-03"])
         XCTAssertEqual(try standing(.longSessions, facts).have, 3)
         XCTAssertEqual(try standing(.fullMonths, facts).medals.map(\.earnedDay), ["2026-03-20"])
         XCTAssertEqual(try standing(.restWeeks, facts).medals.map(\.earnedDay), ["2026-03-08"])
@@ -72,6 +72,36 @@ final class MedalSeriesTests: XCTestCase {
         let same = (0..<20).map { MedalFood.Eaten(day: WallClock.shift("2026-03-02", by: $0 / 5), food: "oats") }
         XCTAssertEqual(try standing(.variedWeeks, MedalFacts(food: MedalFood(eaten: same))).have, 0)
         XCTAssertEqual(try standing(.foodWeeks, MedalFacts(food: MedalFood(eaten: many))).have, 0, "four days are not five")
+    }
+
+    func testTheBestStepDayIsADayAndNotASum() throws {
+        let steps = ["2026-03-01": 9_000, "2026-03-02": 12_000, "2026-03-03": 11_000, "2026-03-04": 15_500]
+        let best = try standing(.bestStepDay, MedalFacts(days: steps.map { MedalDay(day: $0.key, steps: $0.value) }))
+        XCTAssertEqual(best.have, 15_500)
+        XCTAssertEqual(best.medals.map(\.mark), [15_000, 10_000])
+        XCTAssertEqual(best.medals.map(\.earnedDay), ["2026-03-04", "2026-03-02"])
+    }
+
+    func testStepsComeFromTheStrapAndElseFromThePhonesHealthData() async throws {
+        let store = try await WhoopStore.inMemory()
+        let zone = TimeZone(identifier: "UTC")!, now = ts("2026-03-10")
+        func health(_ day: String, _ steps: Int) -> AppleDaily {
+            AppleDaily(day: day, steps: steps, activeKcal: nil, basalKcal: nil, vo2max: nil, avgHr: nil, maxHr: nil, walkingHr: nil, weightKg: nil)
+        }
+        try await store.upsertAppleDaily([health("2026-03-07", 12_000), health("2026-03-08", 21_000)], deviceId: "apple-health")
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: ["my-whoop"])
+        let read = try await MedalSeries.sync(reader: reader, goals: [], weekGoals: [], dismissedDetectedSpans: [], now: now, timeZone: zone, quiet: false)
+        XCTAssertEqual(read.first { $0.series == .bestStepDay }?.have, 21_000)
+        XCTAssertEqual(read.first { $0.series == .steps }?.have, 33_000)
+        XCTAssertEqual(read.first { $0.series == .stepDays }?.have, 2)
+    }
+
+    func testEveryWorkoutCountsOnceAndWeeklyGoalsByTheirWeek() throws {
+        let facts = MedalFacts(training: Training(sessions: [session("2026-03-02"), session("2026-03-03", "Strength", .strength)],
+                                                  lifts: [lift("2026-03-03"), lift("2026-03-03", key: "squat")]),
+                               weekGoals: ["2026-03-08", "2026-03-15"].map { .init(id: $0, title: "", day: $0) })
+        XCTAssertEqual(try standing(.workouts, facts).have, 2)
+        XCTAssertEqual(try standing(.weekGoals, facts).have, 2)
     }
 
     func testTheSurprisesFallOnTheirDay() throws {

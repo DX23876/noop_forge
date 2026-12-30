@@ -2648,6 +2648,7 @@
     <string name="forge_goals_m_working_sets">Zestawy robocze</string>
     <string name="forge_goals_m_workouts">Treningi</string>
     <string name="forge_goals_m_zone_minutes">Minuty w strefie 2+</string>
+    <string name="forge_goals_minutes_which">Które minuty się liczą?</string>
     <string name="forge_goals_month_on_course">%1$s: %2$d/%3$d zgodnie z planem</string>
     <string name="forge_goals_monthly">Miesięcznie</string>
     <string name="forge_goals_monthly_goal">Cel miesięczny</string>

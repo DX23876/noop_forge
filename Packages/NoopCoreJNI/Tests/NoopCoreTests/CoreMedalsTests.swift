@@ -41,13 +41,12 @@ final class CoreMedalsTests: XCTestCase {
         let shelf = try XCTUnwrap(read["shelf"] as? [String: Any])
         XCTAssertEqual(shelf["count"] as? Int, 2)
         let shelves = try XCTUnwrap(shelf["shelves"] as? [[String: Any]])
-        XCTAssertEqual(shelves.map { $0["id"] as? String }, ["records", "goals", "weeks"])
+        XCTAssertEqual(shelves.map { $0["id"] as? String }, ["records", "goals"], "the weeks stand among the growing medals")
         XCTAssertTrue(shelves.allSatisfy { ($0["empty"] as? String)?.isEmpty == false }, "every group says what it is for while it is empty")
         let best = try XCTUnwrap((shelves[0]["medals"] as? [[String: Any]])?.first)
         XCTAssertEqual(best["title"] as? String, "Running")
         XCTAssertEqual((best["value"] as? String)?.replacingOccurrences(of: ",", with: "."), "9.0 km", "the decimal sign follows the machine's region")
         XCTAssertEqual(best["isNew"] as? Bool, true)
-        XCTAssertFalse((shelves[2]["ahead"] as? [Any])?.isEmpty ?? true)
 
         let news = try await dict { await CoreAfterWorkout.read((["deviceId": "my-whoop", "startTs": rows[4].startTs, "sport": "Running", "source": "manual"] as [String: Any])
             .merging(args) { $1 }, store: store, reader: reader) }
@@ -67,6 +66,12 @@ final class CoreMedalsTests: XCTestCase {
         XCTAssertNotNil(board["quests"])
         let wrong = await CoreMedals.run("quests.choose", ["kind": "x", "choice": "accepted"], store: store, reader: reader)
         XCTAssertEqual(wrong, #"{"error":"args"}"#)
+    }
+
+    func testAMillionIsWrittenShortOnTheMedalAndInFullBesideIt() {
+        XCTAssertLessThanOrEqual(MedalCollection.onTheMedal(2_500_000, .count).figure.count, 8)
+        XCTAssertLessThan(MedalCollection.onTheMedal(1_000_000, .count).figure.count, MedalCollection.amount(1_000_000, .count).figure.count)
+        XCTAssertEqual(MedalCollection.onTheMedal(500_000, .count).figure, MedalCollection.amount(500_000, .count).figure)
     }
 
     func testTheGrowingMedalsCarryTheirNumbersAndTheNextStep() async throws {

@@ -694,11 +694,15 @@ private fun GoalSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
             }
         }
         ForgeTitledCard(title = stringResource(R.string.forge_goals_what), blurb = null) {
-            val shown = s.metrics
+            // The minutes stand once for all their kinds: the first kind that can be read, or the plain one.
+            val kinds = s.metrics.filter { it.isMinuteKind }
+            val minutes = kinds.firstOrNull { it.available } ?: kinds.firstOrNull()
+            val shown = s.metrics.filter { !it.isMinuteKind || it.metric == "trainingMinutes" }
+                .map { if (it.isMinuteKind) minutes ?: it else it }
             shown.forEachIndexed { i, choice ->
-                val chosen = choice.metric == metric
+                val chosen = choice.metric == metric || (choice.isMinuteKind && kinds.any { it.metric == metric })
                 Row(Modifier.fillMaxWidth()
-                        .clickable(enabled = choice.available, role = Role.RadioButton) { metric = choice.metric; target = null }
+                        .clickable(enabled = choice.available, role = Role.RadioButton) { if (!chosen) { metric = choice.metric; target = null } }
                         .padding(vertical = ForgeMetrics.space2),
                     verticalAlignment = Alignment.CenterVertically) {
                     MetricTile(choice.metric)
@@ -717,6 +721,24 @@ private fun GoalSetupPage(onBack: () -> Unit, onCreated: () -> Unit) {
             }
         }
         val choice = s.metrics.firstOrNull { it.metric == metric }
+        val minuteKinds = s.metrics.filter { it.isMinuteKind && it.available }
+        if (choice?.isMinuteKind == true && minuteKinds.size > 1) {
+            ForgeTitledCard(title = stringResource(R.string.forge_goals_minutes_which), blurb = null) {
+                minuteKinds.forEachIndexed { i, kind ->
+                    Row(Modifier.fillMaxWidth()
+                            .clickable(role = Role.RadioButton) { if (kind.metric != metric) { metric = kind.metric; target = null } }
+                            .padding(vertical = ForgeMetrics.space2),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(metricLabel(kind.metric), style = Forge.type.body, color = Forge.colors.text)
+                            Text(metricBlurb(kind.metric), style = Forge.type.caption, color = Forge.colors.textTertiary)
+                        }
+                        if (kind.metric == metric) Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Forge.colors.accent)
+                    }
+                    if (i < minuteKinds.lastIndex) RowDivider()
+                }
+            }
+        }
         if (choice?.metric == "habitDays") {
             ForgeTitledCard(title = stringResource(R.string.forge_goals_habit_which), blurb = null) {
                 HabitPicker(habits, habitKey, habitWantsYes, onKey = { habitKey = it }, onWantsYes = { habitWantsYes = it })

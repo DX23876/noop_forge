@@ -224,6 +224,11 @@ final class PeriodGoalTests: XCTestCase {
     }
 
     /// The Food page's rule decides (nine tenths of the goal), and a day nobody logged is a gap.
+    func testTheSetupListsTheMinutesOnceAndLosesNoOtherMetric() {
+        XCTAssertEqual(PeriodMetric.choices.filter(\.isMinuteKind), [.trainingMinutes])
+        XCTAssertEqual(Set(PeriodMetric.choices + PeriodMetric.minuteKinds), Set(PeriodMetric.allCases))
+    }
+
     func testProteinDaysFollowTheFoodPagesRule() {
         var inputs = PeriodGoalInputs()
         inputs.proteinByDay = ["2026-10-05": 150, "2026-10-06": 136, "2026-10-07": 134]

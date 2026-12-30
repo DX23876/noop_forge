@@ -48,7 +48,6 @@ struct MedalShelvesView: View {
 
     private func head(_ shelf: MedalShelf, _ newest: MedalShelf.Entry) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(verbatim: shelf.countText).font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.onDarkPhotoSecondary)
             Text(verbatim: newest.title).font(ForgeFont.roundedText(.title2, .bold)).foregroundStyle(ForgeColor.onDarkPhoto)
             if let value = newest.value {
                 Text.figure(value, font: ForgeFont.figure(34), unitFont: ForgeFont.unit(figure: 34), unitColor: ForgeColor.onDarkPhotoSecondary)

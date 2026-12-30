@@ -29,6 +29,12 @@ enum PeriodMetric: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
+    /// The goals that add up minutes. The setup offers them as one choice with a kind (owner, 2026-12-05); a saved goal keeps its metric.
+    static let minuteKinds: [PeriodMetric] = [.trainingMinutes, .strengthMinutes, .zoneMinutes, .moderateMinutes, .vigorousMinutes]
+    /// What the setup lists: every metric, the minutes once.
+    static let choices: [PeriodMetric] = allCases.filter { $0 == .trainingMinutes || !minuteKinds.contains($0) }
+    var isMinuteKind: Bool { Self.minuteKinds.contains(self) }
+
     var aggregation: PeriodAggregation {
         switch self {
         case .workouts: return .count
@@ -521,6 +527,13 @@ final class PeriodGoalStore: ObservableObject {
     }
 
     var openGoals: [PeriodGoal] { goals.filter(\.isOpen) }
+    /// Every weekly goal reached in a finished week, dated to its last day: what the medal for it counts.
+    var reachedWeeks: [TrainingFacts.Goal] {
+        let weekly = Set(goals.filter { $0.period == .week }.map(\.id))
+        return results.filter { $0.outcome == .achieved && weekly.contains($0.goalId) }.map {
+            TrainingFacts.Goal(id: "\($0.goalId)|\($0.periodStart)", title: "", day: WallClock.shift($0.periodStart, by: 6))
+        }
+    }
     func goal(id: UUID) -> PeriodGoal? { goals.first { $0.id == id } }
     func openGoals(_ period: PeriodGoal.Period) -> [PeriodGoal] { openGoals.filter { $0.period == period } }
 

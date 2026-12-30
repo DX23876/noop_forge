@@ -2622,6 +2622,7 @@
     <string name="forge_goals_m_working_sets">Working sets</string>
     <string name="forge_goals_m_workouts">Workouts</string>
     <string name="forge_goals_m_zone_minutes">Zone 2+ minutes</string>
+    <string name="forge_goals_minutes_which">Which minutes count?</string>
     <string name="forge_goals_month_on_course">%1$s %2$d/%3$d on course</string>
     <string name="forge_goals_monthly">Monthly</string>
     <string name="forge_goals_monthly_goal">Monthly goal</string>

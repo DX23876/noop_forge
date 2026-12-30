@@ -66,7 +66,6 @@ private fun MedalHead(shelves: CoreMedals.Shelves, newest: CoreMedals.Entry) {
     YearPhoto(shelves.photo, Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.cardRadius)).semantics(mergeDescendants = true) {}) {
         Column(Modifier.heightIn(min = 210.dp).padding(20.dp).overPhoto(220.dp).align(Alignment.BottomStart),
                verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.Bottom)) {
-            Text(shelves.countText, style = Forge.type.headline, color = quiet)
             Text(newest.title, style = Forge.type.title2, color = ink)
             newest.value?.let { ForgeFigureText(it, forgeFigureStyle(34f), ink, unitColor = quiet) }
             Text(newest.detail, style = Forge.type.footnote, color = quiet)

@@ -42,7 +42,8 @@ enum CoreMedals {
             case "medals.series":
                 let guidance = await CoreTrainingGuidance.snapshot(args, store: store, reader: reader, now: clock.now)
                 return CoreRead.json(MedalCollection(try await MedalSeries.sync(
-                    reader: reader, goals: try await reachedGoals(store: store, timeZone: clock.timeZone), dismissedDetectedSpans: dismissed,
+                    reader: reader, goals: try await reachedGoals(store: store, timeZone: clock.timeZone),
+                    weekGoals: try await CoreGoalState.read(store: store) { $0.periods.reachedWeeks }, dismissedDetectedSpans: dismissed,
                     now: clock.now, timeZone: clock.timeZone, quiet: guidance.safety.noCelebrations)))
             case "medals.seen":
                 guard let ids = args["ids"] as? [String] else { return #"{"error":"args"}"# }

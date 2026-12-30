@@ -142,6 +142,10 @@ internal fun ForgeDayPlanSheet(target: DayPlanTarget, onChanged: () -> Unit, onT
         PrivatePart(StudioText.t("Reminder")) {
             PrivateChips(listOf("none" to StudioText.t("No reminder")) + (listOf(0, 10, 30, 60, 1_440) + listOfNotNull(remind)).distinct().sorted().map { "$it" to reminderText(it) },
                          remind?.toString() ?: "none") { remind = it?.toIntOrNull() }
+            if (remind != null && !notificationsOn(context)) {
+                Text(StudioText.t("Notifications are off"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                ForgeTextAction(StudioText.t("Open Settings")) { openNotificationSettings(context) }
+            }
         }
         if (plan == null) ForgeTextAction(StudioText.t("Plan training")) { onDismiss(); onTraining() }
         else if (!asksRemove) ForgeTextAction(StudioText.t("Delete"), tint = Palette.statusCritical) { if (plan.repeats) asksRemove = true else remove(false) }

@@ -2609,6 +2609,7 @@
     <string name="forge_goals_m_working_sets">工作集</string>
     <string name="forge_goals_m_workouts">锻炼</string>
     <string name="forge_goals_m_zone_minutes">2 区及以上分钟</string>
+    <string name="forge_goals_minutes_which">计入哪些分钟？</string>
     <string name="forge_goals_month_on_course">%1$s %2$d/%3$d 进展正常</string>
     <string name="forge_goals_monthly">每月</string>
     <string name="forge_goals_monthly_goal">每月目标</string>

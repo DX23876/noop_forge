@@ -112,6 +112,8 @@ public enum CoreGoals {
         public var weekDefault: Double, weekStep: Double, weekLow: Double, weekHigh: Double
         public var monthDefault: Double, monthStep: Double, monthLow: Double, monthHigh: Double
         public var threshold: Double?
+        /// One of the minute goals, which the setup lists once and asks the kind of (`PeriodMetric.minuteKinds`).
+        public var isMinuteKind: Bool
     }
 
     /// What Today's goals card shows (`GoalSpotlight`): the rings and checks among today's daily goals, the weekly,
@@ -388,7 +390,7 @@ public enum CoreGoals {
         let host = Host(reader: reader, settings: settings, motivationEnabled: state.1, now: now)
         let inputs = await GoalInputLoader.fullPeriodInputs(reader: host, goals: state.0, now: now)
         let calendar = TrainingPreferences.weekCalendar
-        let choices = PeriodMetric.allCases.map { metric -> MetricChoice in
+        let choices = (PeriodMetric.choices + PeriodMetric.minuteKinds.filter { !PeriodMetric.choices.contains($0) }).map { metric -> MetricChoice in
             let week = metric.range(for: .week), month = metric.range(for: .month)
             var reason: String?
             if case .unavailable(let why) = PeriodGoalTracker.availability(metric, inputs: inputs, now: now,
@@ -398,7 +400,8 @@ public enum CoreGoals {
                 weekDefault: metric.defaultTarget(for: .week), weekStep: metric.step(for: .week),
                 weekLow: week.lowerBound, weekHigh: week.upperBound,
                 monthDefault: metric.defaultTarget(for: .month), monthStep: metric.step(for: .month),
-                monthLow: month.lowerBound, monthHigh: month.upperBound, threshold: metric.defaultThreshold)
+                monthLow: month.lowerBound, monthHigh: month.upperBound, threshold: metric.defaultThreshold,
+                isMinuteKind: metric.isMinuteKind)
         }
         var draft = PeriodGoal(metric: .workouts, period: .week, target: PeriodMetric.workouts.defaultTarget(for: .week))
         let rec = PeriodGoalTracker.recommendation(for: draft, inputs: inputs, now: now, calendar: calendar)

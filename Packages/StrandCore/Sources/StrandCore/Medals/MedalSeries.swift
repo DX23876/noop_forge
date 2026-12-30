@@ -32,7 +32,7 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     // Endurance
     case runs, runDistance, runs5, runs10, runsHalf, runsMarathon, rideDistance, swimDistance, hikes, climb, enduranceHours, longSessions
     // Everyday
-    case activeDays, activeWeeks, steps, stepDays, walkDistance, sports, mobility
+    case workouts, activeDays, activeWeeks, steps, bestStepDay, stepDays, walkDistance, sports, mobility
     // Sleep
     case nights, fullNights, fullWeeks, fullMonths
     // Recovery
@@ -40,7 +40,7 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     // Nutrition: what was written down and how varied it was, never how little was eaten
     case foodDays, foodWeeks, fullFoodDays, differentFoods, variedWeeks, plannedMeals
     // Goals and what stands on its own
-    case goals, balancedWeeks, allRoundWeeks, trainingYears, newYear, midsummer, leapDay
+    case goals, weekGoals, balancedWeeks, allRoundWeeks, trainingYears, newYear, midsummer, leapDay
 
     public enum Area: String, Codable, CaseIterable, Sendable { case strength, endurance, everyday, sleep, recovery, nutrition, goals, special }
     /// What the number of a medal is in. A screen writes it in the wearer's own units.
@@ -52,11 +52,11 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .runs, .runDistance, .runs5, .runs10, .runsHalf, .runsMarathon, .rideDistance, .swimDistance, .hikes, .climb, .enduranceHours,
              .longSessions:
             return .endurance
-        case .activeDays, .activeWeeks, .steps, .stepDays, .walkDistance, .sports, .mobility: return .everyday
+        case .workouts, .activeDays, .activeWeeks, .steps, .bestStepDay, .stepDays, .walkDistance, .sports, .mobility: return .everyday
         case .nights, .fullNights, .fullWeeks, .fullMonths: return .sleep
         case .chargedDays, .restTaken, .restWeeks, .comebacks: return .recovery
         case .foodDays, .foodWeeks, .fullFoodDays, .differentFoods, .variedWeeks, .plannedMeals: return .nutrition
-        case .goals: return .goals
+        case .goals, .weekGoals: return .goals
         case .balancedWeeks, .allRoundWeeks, .trainingYears, .newYear, .midsummer, .leapDay: return .special
         }
     }
@@ -83,7 +83,7 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .liftedWeight: return [1_000, 10_000, 50_000, 100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000]
         case .exercises: return [5, 10, 25, 50, 75, 100]
         case .bestLifts: return [1, 5, 10, 25, 50, 100, 250, 500]
-        case .strengthWeeks: return [1, 4, 10, 25, 52, 104, 208]
+        case .strengthWeeks: return Medals.weekCounts
         case .runs: return [1, 5, 10, 25, 50, 100, 250, 500, 1_000]
         case .runDistance: return [10, 50, 100, 250, 500, 1_000, 2_500, 5_000, 10_000]
         case .runs5: return [1, 10, 25, 50, 100, 250]
@@ -96,9 +96,12 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         case .climb: return [100, 500, 1_000, 2_500, 5_000, 8_849, 25_000, 50_000, 100_000]
         case .enduranceHours: return [5, 25, 50, 100, 250, 500, 1_000]
         case .longSessions: return [1, 5, 10, 25, 50, 100, 250]
-        case .activeWeeks: return [1, 4, 10, 25, 52, 104, 208]
+        case .activeWeeks: return Medals.weekCounts
         case .activeDays: return [7, 30, 100, 250, 500, 1_000, 2_000]
-        case .steps: return [100_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000, 25_000_000]
+        case .workouts: return [1, 10, 25, 50, 100, 250, 500, 1_000, 2_500]
+        case .bestStepDay: return [10_000, 15_000, 20_000, 25_000, 30_000, 40_000]
+        case .weekGoals: return [1, 5, 10, 25, 52, 100, 250]
+        case .steps: return [100_000, 250_000, 500_000, 1_000_000, 2_500_000, 5_000_000, 10_000_000, 25_000_000]
         case .stepDays: return [7, 30, 100, 250, 500, 1_000, 2_000]
         case .walkDistance: return [10, 50, 100, 250, 500, 1_000, 2_500]
         case .sports: return [2, 3, 5, 8, 12, 20]
@@ -141,7 +144,7 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
     static let fullNightMin = 420.0
     static let nightsPerFullWeek = 5
     static let nightsPerFullMonth = 20
-    static let strengthDaysPerWeek = 2, activeDaysPerWeek = 3, restDaysPerWeek = 2
+    static let strengthDaysPerWeek = 2, activeDaysPerWeek = 2, restDaysPerWeek = 2
     static let foodDaysPerWeek = 5, foodsPerVariedWeek = 20
     static let longSessionMinutes = 60.0
     static let trainingDaysPerYear = 100
@@ -193,9 +196,12 @@ public struct MedalFacts: Equatable, Sendable {
     /// Metres climbed, by the id of the session.
     public var climbM: [String: Double]
     public var food: MedalFood
+    /// Every weekly goal reached, one entry per goal and week, dated to the week's last day.
+    public var weekGoals: [TrainingFacts.Goal]
 
-    public init(training: TrainingFacts = TrainingFacts(), days: [MedalDay] = [], climbM: [String: Double] = [:], food: MedalFood = MedalFood()) {
-        self.training = training; self.days = days; self.climbM = climbM; self.food = food
+    public init(training: TrainingFacts = TrainingFacts(), days: [MedalDay] = [], climbM: [String: Double] = [:], food: MedalFood = MedalFood(),
+                weekGoals: [TrainingFacts.Goal] = []) {
+        self.training = training; self.days = days; self.climbM = climbM; self.food = food; self.weekGoals = weekGoals
     }
 }
 
@@ -251,8 +257,16 @@ extension MedalSeries {
         out[.climb] = long.compactMap { s in facts.climbM[s.id].flatMap { $0 > 0 ? Point(id: s.id, day: s.day, amount: $0) : nil } }
         out[.enduranceHours] = long.filter { $0.kind == .endurance }.map { Point(id: $0.id, day: $0.day, amount: $0.minutes / 60) }
         out[.longSessions] = each(long.filter { $0.kind == .endurance && $0.minutes >= longSessionMinutes })
+        out[.workouts] = (each(long.filter { $0.kind != .strength }) + strength).sorted { ($0.day, $0.id) < ($1.day, $1.id) }
         out[.activeDays] = training.map { Point(id: $0, day: $0) }
         out[.steps] = days.compactMap { d in d.steps.flatMap { $0 > 0 ? Point(id: d.day, day: d.day, amount: Double($0)) : nil } }
+        // The best day so far: each new best adds what it is above the one before, so the sum is the best day itself.
+        var mostSteps = 0
+        out[.bestStepDay] = days.compactMap { d in
+            guard let steps = d.steps, steps > mostSteps else { return nil }
+            defer { mostSteps = steps }
+            return Point(id: d.day, day: d.day, amount: Double(steps - mostSteps))
+        }
         out[.stepDays] = dayPoints { ($0.steps ?? 0) >= stepDay }
         out[.walkDistance] = far(of(.walking))
         out[.sports] = firsts(long, { Medals.sportKey($0.sport) }, \.day)
@@ -266,6 +280,7 @@ extension MedalSeries {
             WallClock.shift(before, by: awayDays) < day ? Point(id: day, day: day) : nil
         }
         out[.goals] = facts.training.goals.sorted { ($0.day, $0.id) < ($1.day, $1.id) }.map { Point(id: $0.id, day: $0.day) }
+        out[.weekGoals] = facts.weekGoals.sorted { ($0.day, $0.id) < ($1.day, $1.id) }.map { Point(id: $0.id, day: $0.day) }
         let eaten = facts.food.eaten.sorted { ($0.day, $0.food) < ($1.day, $1.food) }
         out[.foodDays] = firsts(eaten, \.day, \.day)
         out[.fullFoodDays] = facts.food.fullDays.sorted().map { Point(id: $0, day: $0) }
@@ -385,14 +400,26 @@ extension MedalSeries {
 
     /// Works the series out, writes what changed and returns them. A throw means the history could not be read, and then nothing is
     /// taken back.
-    public static func sync(reader: StoreReader, goals: [TrainingFacts.Goal], dismissedDetectedSpans: [String], now: Int,
+    public static func sync(reader: StoreReader, goals: [TrainingFacts.Goal], weekGoals: [TrainingFacts.Goal], dismissedDetectedSpans: [String], now: Int,
                             timeZone: TimeZone, quiet: Bool) async throws -> [Standing] {
         let store = reader.store, from = now - TrainingHistoryWindow.allDays * 86_400
-        let facts = try await read(reader: reader, goals: goals, dismissedDetectedSpans: dismissedDetectedSpans, from: from, now: now, timeZone: timeZone)
+        var facts = try await read(reader: reader, goals: goals, dismissedDetectedSpans: dismissedDetectedSpans, from: from, now: now, timeZone: timeZone)
+        facts.weekGoals = weekGoals
         let today = WallClock.reading(now, timeZone: timeZone).day
         let change = reconcile(facts, awarded: try await store.medals(), today: today, now: now, quiet: quiet)
         try await store.saveMedals(change.write, removing: change.remove)
         return change.standings
+    }
+
+    /// The days with their measured steps: the strap's own count, else the phone's health data. A strap without a step counter has
+    /// its steps there alone, and a day without the strap has only them.
+    static func days(_ rows: [DailyMetric], charge: [String: Double], health: [AppleDaily]) -> [MedalDay] {
+        let phone = Dictionary(health.compactMap { h in h.steps.map { (h.day, $0) } }, uniquingKeysWith: max)
+        let known = Set(rows.map(\.day))
+        return rows.map { r in
+            let own = r.steps.flatMap { $0 > 0 ? $0 : nil }
+            return MedalDay(day: r.day, sleepMin: r.totalSleepMin, charge: charge[r.day], steps: own ?? phone[r.day])
+        } + phone.filter { !known.contains($0.key) }.map { MedalDay(day: $0.key, steps: $0.value) }
     }
 
     static func read(reader: StoreReader, goals: [TrainingFacts.Goal], dismissedDetectedSpans: [String], from: Int, now: Int,
@@ -420,7 +447,7 @@ extension MedalSeries {
                              fullDays: try await store.foodCompleteDays(from: first, to: today),
                              plan: try await store.mealPlan(from: first, to: today))
         return MedalFacts(training: training,
-                          days: rows.map { MedalDay(day: $0.day, sleepMin: $0.totalSleepMin, charge: charge[$0.day], steps: $0.steps) },
+                          days: days(rows, charge: charge, health: try await PhoneHealthReads.daily(store: store, from: first, to: today)),
                           climbM: Dictionary(climbs, uniquingKeysWith: { a, _ in a }), food: food)
     }
 }

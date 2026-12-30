@@ -54,7 +54,8 @@ enum GoalFormat {
     }
 
     static func amount(_ value: Double, _ metric: PeriodMetric) -> String {
-        "\(number(value, metric)) \(unit(metric, count: value))"
+        // The percent sign never starts a line of its own.
+        "\(number(value, metric))\(metric == .recoveryAverage ? "\u{00A0}" : " ")\(unit(metric, count: value))"
     }
 
     /// "2/4", or "7.2 h" for an average.

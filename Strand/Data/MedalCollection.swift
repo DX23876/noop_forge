@@ -10,7 +10,7 @@ struct MedalCollection: Equatable, Encodable {
     /// One step already reached.
     struct Step: Equatable, Encodable, Identifiable {
         let id: String
-        /// The number on the medal, without its unit ("1,000"), and the unit under it ("km"), nil for a plain count.
+        /// The number on the medal, without its unit ("1,000", from a million on "2.5M"), and the unit under it ("km"), nil for a plain count.
         let figure: String
         let unit: String?
         /// The look, 1 to 5.
@@ -59,14 +59,14 @@ struct MedalCollection: Equatable, Encodable {
 
     private static func series(_ s: MedalSeries.Standing) -> Series {
         let ahead = s.next.map { mark -> Step in
-            let (figure, unit) = amount(Double(mark), s.series.unit)
+            let (figure, unit) = onTheMedal(Double(mark), s.series.unit)
             return Step(id: s.series.medalId(mark), figure: figure, unit: unit, stage: s.series.stage(mark), day: "", isNew: false)
         }
         return Series(id: s.series.rawValue, area: s.series.area.rawValue, title: MedalSeriesText.title(s.series).words,
                       line: MedalSeriesText.line(s.series).words, have: words(s.have, s.series.unit),
                       next: s.next.map { String(localized: "Next at \(words(Double($0), s.series.unit))") }, share: s.share,
                       steps: s.medals.map { m in
-                          let (figure, unit) = amount(Double(m.mark), s.series.unit)
+                          let (figure, unit) = onTheMedal(Double(m.mark), s.series.unit)
                           return Step(id: m.id, figure: figure, unit: unit, stage: m.stage, day: DayWords.full(m.earnedDay), isNew: m.isNew)
                       }, ahead: ahead)
     }
@@ -91,6 +91,13 @@ struct MedalCollection: Equatable, Encodable {
             return (figure(shown, shown < 100 ? 1 : 0), RaceUnits.imperial ? "mi" : "km")
         case .metres: return (figure(RaceUnits.imperial ? v * UnitFormatter.feetPerMeter : v, 0), RaceUnits.imperial ? "ft" : "m")
         }
+    }
+
+    /// The number as it stands on the medal itself: seven digits do not fit there, so a million is written short.
+    static func onTheMedal(_ v: Double, _ unit: MedalSeries.Unit) -> (figure: String, unit: String?) {
+        guard unit == .count, v >= 1_000_000 else { return amount(v, unit) }
+        let style = FloatingPointFormatStyle<Double>.number.notation(.compactName).precision(.fractionLength(0...1)).rounded(rule: .down)
+        return (v.formatted(style.locale(AppLanguage.activeLocale)), nil)
     }
 
     private static func figure(_ v: Double, _ decimals: Int) -> String {

@@ -45,15 +45,18 @@ struct MedalShelf: Equatable, Encodable {
 
     /// `medals` newest first, as `Medals.sync` gives them.
     init(_ medals: [Medals.Medal], ahead: [Medals.Ahead], sex: String?) {
-        shelves = Medals.Group.allCases.map { group in
+        // The weeks stand among the growing medals of the page (`MedalSeries.activeWeeks`, `.strengthWeeks`), counted the same way.
+        // Shown there counts as seen, so theirs are among the new ones too.
+        newIds = medals.filter(\.isNew).map(\.id)
+        let medals = medals.filter { $0.group != .weeks }
+        shelves = Medals.Group.allCases.filter { $0 != .weeks }.map { group in
             Shelf(id: group.rawValue, title: MedalText.group(group).words, empty: Self.empty(group),
                   medals: medals.filter { $0.group == group }.map(Self.entry),
                   ahead: ahead.filter { $0.group == group }.map(Self.next))
-        }
+        }.filter { !$0.medals.isEmpty || !$0.ahead.isEmpty }
         newest = (medals.first(where: \.isNew) ?? medals.first).map(Self.entry)
         count = medals.count
         countText = medals.count == 1 ? String(localized: "One medal") : String(localized: "\(medals.count) medals")
-        newIds = medals.filter(\.isNew).map(\.id)
         photo = sex == "male" ? "msg_medal_hook_m" : "msg_medal_hook_f"
     }
 

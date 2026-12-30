@@ -2635,6 +2635,7 @@
     <string name="forge_goals_m_working_sets">Series efectivas</string>
     <string name="forge_goals_m_workouts">Entrenamientos</string>
     <string name="forge_goals_m_zone_minutes">Minutos en zona 2+</string>
+    <string name="forge_goals_minutes_which">¿Qué minutos cuentan?</string>
     <string name="forge_goals_month_on_course">%1$s: %2$d/%3$d en camino</string>
     <string name="forge_goals_monthly">Mensual</string>
     <string name="forge_goals_monthly_goal">Objetivo mensual</string>

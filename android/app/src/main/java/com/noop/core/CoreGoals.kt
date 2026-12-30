@@ -133,6 +133,8 @@ object CoreGoals {
         val weekDefault: Double, val weekStep: Double, val weekLow: Double, val weekHigh: Double,
         val monthDefault: Double, val monthStep: Double, val monthLow: Double, val monthHigh: Double,
         val threshold: Double?,
+        /** One of the minute goals: the setup lists them once and asks for the kind. */
+        val isMinuteKind: Boolean = false,
     )
     /** Today's goal invitation: a weekly workouts goal at the recommended [target]; [usual] when it is known. */
     data class Invite(val target: Double, val usual: Double?)
@@ -181,7 +183,8 @@ object CoreGoals {
                 MetricChoice(it.getString("metric"), it.getString("aggregation"), it.str("reason"),
                     it.optBoolean("available"), it.getDouble("weekDefault"), it.getDouble("weekStep"),
                     it.getDouble("weekLow"), it.getDouble("weekHigh"), it.getDouble("monthDefault"),
-                    it.getDouble("monthStep"), it.getDouble("monthLow"), it.getDouble("monthHigh"), it.dbl("threshold"))
+                    it.getDouble("monthStep"), it.getDouble("monthLow"), it.getDouble("monthHigh"), it.dbl("threshold"),
+                    it.optBoolean("isMinuteKind"))
             },
             openCount = o.optInt("openCount"), periodLimit = o.optInt("periodLimit", 6),
             invite = o.optJSONObject("invite")?.let { Invite(it.getDouble("target"),

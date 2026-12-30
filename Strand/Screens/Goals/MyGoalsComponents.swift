@@ -810,6 +810,13 @@ struct AchievementsCard: View {
 /// Every badge, by family: earned ones in colour with their date, the rest as outlines.
 struct GoalBadgesView: View {
     @ObservedObject private var tracking = GoalTrackingStore.shared
+    private var showsMedals: Bool {
+        #if os(iOS)
+        return PageReady.medals
+        #else
+        return false
+        #endif
+    }
 
     var body: some View {
         ScreenScaffold(title: "Achievements", subtitle: classicOnlySubtitle("Earned from your own data, on this device."),
@@ -823,20 +830,23 @@ struct GoalBadgesView: View {
                 }
                 #endif
                 RecordsCard(motivation: motivation)
-                BadgesCard(motivation: motivation, showsAllLink: false)
-                ForEach(GoalMotivation.BadgeFamily.allCases, id: \.self) { family in
-                    let items = motivation.badges.filter { $0.family == family }
-                    NoopCard(padding: 14) {
-                        VStack(alignment: .leading, spacing: 12) {
-                            HStack {
-                                Text(family.title).strandOverline()
-                                Spacer()
-                                Text("\(items.filter(\.isEarned).count)/\(items.count)")
-                                    .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-                            }
-                            LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 10, alignment: .top)],
-                                      spacing: 14) {
-                                ForEach(items) { BadgeMedal(badge: $0, diameter: 60) }
+                // The growing medals count everything these did: one system on a page, not two.
+                if !showsMedals {
+                    BadgesCard(motivation: motivation, showsAllLink: false)
+                    ForEach(GoalMotivation.BadgeFamily.allCases, id: \.self) { family in
+                        let items = motivation.badges.filter { $0.family == family }
+                        NoopCard(padding: 14) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                HStack {
+                                    Text(family.title).strandOverline()
+                                    Spacer()
+                                    Text("\(items.filter(\.isEarned).count)/\(items.count)")
+                                        .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                                }
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 10, alignment: .top)],
+                                          spacing: 14) {
+                                    ForEach(items) { BadgeMedal(badge: $0, diameter: 60) }
+                                }
                             }
                         }
                     }

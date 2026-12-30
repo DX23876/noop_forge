@@ -322,7 +322,7 @@ private fun MedicationRow(m: JSONObject, onClick: () -> Unit) {
 internal fun doseId(dose: JSONObject): String = "${dose.getString("medicationId")}|${dose.getString("day")}|${dose.getInt("minute")}"
 internal fun doseOf(dose: JSONObject) = CoreMedications.Dose(dose.getString("medicationId"), dose.getString("day"), dose.getInt("minute"))
 private fun foundName(item: JSONObject): String = item.getJSONObject("found").getString("name")
-private fun notificationsOn(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
+internal fun notificationsOn(context: Context): Boolean = NotificationManagerCompat.from(context).areNotificationsEnabled()
 
 /** "20:00, taken at 20:05": a late answer given on another day only says that it was. */
 internal fun doseLine(context: Context, dose: JSONObject): String {

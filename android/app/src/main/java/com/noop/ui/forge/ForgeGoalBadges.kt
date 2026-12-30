@@ -175,6 +175,8 @@ internal fun GoalBadgesPage(motivation: CoreGoals.Motivation?, read: Boolean, on
                 Text(stringResource(R.string.forge_gm_records_empty), style = Forge.type.footnote, color = Forge.colors.textSecondary)
             }
         }
+        // The growing medals count everything these did: one system on a page, not two.
+        if (pageReady("medals")) return@SettingsColumn
         GoalSectionHeader(stringResource(R.string.forge_gm_badges) + " · ${m.earned.size}/${m.badges.size}")
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
             if (m.earned.isEmpty()) {

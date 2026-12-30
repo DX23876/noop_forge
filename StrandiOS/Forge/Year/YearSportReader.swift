@@ -62,7 +62,8 @@ enum YearSportReader {
     static func collection(_ repo: Repository) async throws -> MedalCollection? {
         guard let reader = await reader(repo) else { return nil }
         let quiet = await guidance(repo)?.safety.noCelebrations ?? false
-        return MedalCollection(try await MedalSeries.sync(reader: reader, goals: reachedGoals, dismissedDetectedSpans: repo.dismissedDetectedWorkoutSpans,
+        return MedalCollection(try await MedalSeries.sync(reader: reader, goals: reachedGoals, weekGoals: PeriodGoalStore.shared.reachedWeeks,
+                                                          dismissedDetectedSpans: repo.dismissedDetectedWorkoutSpans,
                                                           now: now, timeZone: .current, quiet: quiet))
     }
 

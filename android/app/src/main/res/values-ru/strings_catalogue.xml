@@ -2648,6 +2648,7 @@
     <string name="forge_goals_m_working_sets">Рабочие наборы</string>
     <string name="forge_goals_m_workouts">Тренировки</string>
     <string name="forge_goals_m_zone_minutes">Минуты в зоне 2+</string>
+    <string name="forge_goals_minutes_which">Какие минуты считать?</string>
     <string name="forge_goals_month_on_course">%1$s: %2$d/%3$d по плану</string>
     <string name="forge_goals_monthly">Ежемесячно</string>
     <string name="forge_goals_monthly_goal">Цель на месяц</string>

@@ -2580,6 +2580,7 @@
   "forge_goals_m_working_sets": "Working sets",
   "forge_goals_m_workouts": "Workouts",
   "forge_goals_m_zone_minutes": "Zone 2+ minutes",
+  "forge_goals_minutes_which": "Which minutes count?",
   "forge_goals_month_on_course": {"key": "%@ %lld/%lld on course", "args": ["1$s", "2$d", "3$d"]},
   "forge_goals_monthly": "Monthly",
   "forge_goals_monthly_goal": "Monthly goal",

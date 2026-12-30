@@ -76,7 +76,15 @@ struct ForgeDayPlanSheet: View {
                         ForEach(reminders, id: \.self) { Text(verbatim: Self.reminderText($0)).tag(Int?.some($0)) }
                     }
                 } footer: {
-                    if remind != nil, silent { Text("Notifications are off") }
+                    if remind != nil, silent {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Notifications are off")
+                            Button("Open Settings") {
+                                if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
+                            }
+                            .font(ForgeFont.captionStrong)
+                        }
+                    }
                 }
                 if let problem { Text(verbatim: problem).foregroundStyle(StrandPalette.statusCritical) }
                 if let plan {
