@@ -143,4 +143,22 @@ class ManualWorkoutFloorTest {
         // constant, so a change to one cannot leave the two doors disagreeing.
         assertEquals(60L, WorkoutEditing.MIN_MANUAL_SPAN_SECONDS)
     }
+
+    /** Whatever refuses a row also has its own words; a row that can be saved has none of the specific ones. */
+    @Test
+    fun aRefusedRowSaysWhatIsInTheWay() {
+        fun note(sport: String = "Run", from: Long = start, to: Long = start + 3_600, hr: String = "", kcal: String = "",
+                 distance: String = "", miles: Boolean = false) =
+            manualWorkoutNote(sport, from, to, hr, kcal, distance, miles, now)
+        assertEquals("Enter a sport.", note(sport = " "))
+        assertEquals("Start can't be in the future.", note(from = now + 60, to = now + 3_600))
+        assertEquals("End must be after the start.", note(to = start))
+        assertEquals("End can't be in the future.", note(to = now + 60))
+        assertEquals("A workout must be at least 1 minute.", note(to = start + 30))
+        assertEquals("Average HR must be 25-250 bpm.", note(hr = "300"))
+        assertEquals("Calories must be 0-20,000.", note(kcal = "abc"))
+        assertEquals("Distance must be 0–1,000 km.", note(distance = "1001"))
+        assertEquals("Distance must be 0–621 mi.", note(distance = "700", miles = true))
+        assertEquals("Check the values and try again.", note(hr = "140", kcal = "500", distance = "10"))
+    }
 }

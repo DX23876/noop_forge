@@ -321,7 +321,8 @@ internal fun ManualWorkoutDialog(
                 DialogField("${com.noop.core.StudioText.t("Calories")} (kcal, $optional)", kcal, onChange = { kcal = it }, numeric = true)
                 if (built == null) {
                     Text(
-                        uiString(R.string.l10n_workouts_screen_enter_a_sport_a_positive_duration_3da88ad5),
+                        manualWorkoutNote(sport, startMillis / 1000L, endMillis / 1000L, avgHr, kcal, distance,
+                                          unitSystem == UnitSystem.IMPERIAL),
                         style = NoopType.footnote, color = Palette.statusWarningForeground,
                     )
                 }
@@ -368,6 +369,30 @@ internal fun ManualWorkoutDialog(
             }
         },
     )
+}
+
+/**
+ * Why the typed workout cannot be saved, one line for the first thing in the way (iOS `ManualWorkoutSheet.validationNote`).
+ * The bounds are those of [WorkoutEditing.buildManualRowFromSpan], which alone decides whether Save works.
+ */
+internal fun manualWorkoutNote(sport: String, start: Long, end: Long, avgHr: String, kcal: String, distance: String,
+                               miles: Boolean, now: Long = System.currentTimeMillis() / 1000L): String {
+    val metres = distance.trim().toDoubleOrNull()?.let { (if (miles) it / UnitFormatter.MILES_PER_KILOMETER else it) * 1000.0 }
+    return when {
+        sport.isBlank() -> com.noop.core.StudioText.t("Enter a sport.")
+        start > now -> com.noop.core.StudioText.t("Start can't be in the future.")
+        end <= start -> com.noop.core.StudioText.t("End must be after the start.")
+        end > now -> com.noop.core.StudioText.t("End can't be in the future.")
+        end - start < 60 -> com.noop.core.StudioText.t("A workout must be at least 1 minute.")
+        avgHr.isNotBlank() && avgHr.trim().toIntOrNull() !in 25..250 ->
+            com.noop.core.StudioText.t("Average HR must be 25-250 bpm.")
+        kcal.isNotBlank() && kcal.trim().toDoubleOrNull()?.let { it in 0.0..20_000.0 } != true ->
+            com.noop.core.StudioText.t("Calories must be 0-20,000.")
+        distance.isNotBlank() && metres?.let { it in 0.0..1_000_000.0 } != true ->
+            if (miles) com.noop.core.StudioText.t("Distance must be 0–621 mi.")
+            else com.noop.core.StudioText.t("Distance must be 0–1,000 km.")
+        else -> com.noop.core.StudioText.t("Check the values and try again.")
+    }
 }
 
 /**
@@ -471,7 +496,7 @@ internal fun SportPickerField(value: String, onChange: (String) -> Unit) {
                         onPick = { pick(name) },
                     )
                 }
-                Overline(uiString(R.string.cx_all_sports), modifier = Modifier.padding(top = 6.dp))
+                Overline(com.noop.core.StudioText.t("All activities"), modifier = Modifier.padding(top = 6.dp))
             }
             matches.forEach { sp ->
                 SportSuggestionRow(name = sp.name, isDistance = sp.isDistanceSport, onPick = { pick(sp.name) })
