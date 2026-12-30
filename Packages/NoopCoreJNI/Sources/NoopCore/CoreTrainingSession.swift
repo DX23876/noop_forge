@@ -89,6 +89,10 @@ public enum CoreTrainingSession {
         guard let session = fusion.sessions.first(where: { $0.id == id })
                 ?? startTs.flatMap({ start in fusion.sessions.filter { ($0.row.startTs...max($0.row.startTs, $0.row.endTs)).contains(start) }
                     .min { abs($0.row.startTs - start) < abs($1.row.startTs - start) } }) else { return nil }
+        // Named by its start, a logged strength session still opens with its exercises and sets.
+        if let detail = history.sessions.first(where: { $0.id == session.id }) {
+            return Selection(canonicalId: session.id, row: detail.canonicalRow, detailed: detail, kind: "strength", templates: history.templates, history: history)
+        }
         return Selection(canonicalId: session.id, row: session.row, detailed: nil, kind: session.kind.rawValue, templates: history.templates, history: history)
     }
 
@@ -134,7 +138,9 @@ public enum CoreTrainingSession {
         if justEnded, s.detailed == nil, let seconds = s.duration {
             takeaway = SessionTakeawayText.cardio(sport: s.title, seconds: seconds, zoneSeconds: (zoneList ?? []).map { $0 * 60 })
         }
-        return await Output(id: id, canonicalId: s.canonicalId, title: s.title,
+        // Asked by its start, the page goes on with the session's own id, which its cards ask with.
+        let shownId = id.hasPrefix("start:") ? s.detailed?.workout.id ?? id : id
+        return await Output(id: shownId, canonicalId: s.canonicalId, title: s.title,
             source: s.detailed?.workout.source.rawValue ?? source, kind: s.kind,
             startTs: s.start, endTs: s.end, durationS: s.duration,
             notes: s.detailed?.workout.notes ?? s.row?.notes, avgHr: s.row?.avgHr, maxHr: s.row?.maxHr,

@@ -108,6 +108,20 @@ final class CoreTrainingSessionTests: XCTestCase {
         try contract(result, name: "session-native")
     }
 
+    func testALoggedSessionOpenedByItsStartKeepsItsSets() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await store.upsertTrainingExercises([TrainingExercise(id: "qa-press", title: "Press", mode: .weightReps, primaryMuscleId: "chest")], nowTs: now)
+        let workout = NativeWorkout(id: UUID(), title: "Push day", startedAt: start, endedAt: start + 3_600, plannedDay: "2026-10-26", routineIds: [],
+            exercises: [NativeWorkoutExercise(exerciseId: "qa-press", sets: [.init(index: 0, weightKg: 60, reps: 8, isCompleted: true)])], tracker: nil)
+        try await store.upsertNativeWorkouts([workout])
+        let reader = StoreReader(store: store, activeDeviceId: "active", registeredWhoopIds: [])
+        let result = try XCTUnwrap(awaitValue: await CoreTrainingSession.read(reader: reader, id: "start:\(start)", zoneSet: zones, dismissed: [], now: now))
+        XCTAssertEqual(result.title, "Push day")
+        XCTAssertEqual(result.summary?.workingSets, 1)
+        XCTAssertEqual(result.groups.flatMap { $0 }.flatMap(\.sets).count, 1)
+        XCTAssertEqual(result.id, "noop-native:\(workout.id.uuidString)", "the page's cards ask with the session's own id")
+    }
+
     func testFinishingFromAndroidKeepsTheExplicitWholeSessionRating() async throws {
         let store = try await WhoopStore.inMemory()
         let reader = StoreReader(store: store, activeDeviceId: "active", registeredWhoopIds: [])

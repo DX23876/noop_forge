@@ -40,10 +40,12 @@ import java.util.Locale
 
 /**
  * One detail page is used by the training hub, personal records, Strength and Cardio. [justSaved] is the closing page of a
- * recording (iOS `WorkoutCompletionView`), which also says what the workout brought.
+ * recording (iOS `WorkoutCompletionView`), which also says what the workout brought. [actions] is the "•••" of the list that opened it.
  */
 @Composable
-fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = false, onClose: () -> Unit) {
+internal fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = false,
+                                            actions: (@Composable (com.noop.data.WorkoutRow, (com.noop.data.WorkoutRow) -> Unit) -> Unit)? = null,
+                                            onClose: () -> Unit) {
     val context = LocalContext.current
     val vm = androidx.lifecycle.viewmodel.compose.viewModel<com.noop.ui.AppViewModel>()
     var revision by remember { mutableIntStateOf(0) }
@@ -102,7 +104,8 @@ fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = false, onClo
     BackHandler { onClose() }
     val echo = rememberSessionEcho(output?.startTs, revision)
     SettingsColumn {
-        PageTitle(output?.title ?: stringResource(R.string.forge_session_title), onClose)
+        PageTitle(output?.title ?: stringResource(R.string.forge_session_title), onClose,
+                  trailing = row?.let { r -> actions?.let { menu -> { menu(r, changed) } } })
         if (!loaded) { ForgePageLoading(cards = 3); return@SettingsColumn }
         val s = output ?: run {
             ReportNote(stringResource(R.string.forge_report_session_unavailable))

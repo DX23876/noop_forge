@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -102,8 +104,31 @@ internal fun ForgeWorkoutDetail(vm: AppViewModel, row: WorkoutRow, onDismiss: ()
     val menu: (@Composable () -> Unit)? = if (actions == null) null else ({ actions(now) { now = it } })
     ForgeOverlayPage(onDismiss) {
         // A page brings its own ground: drawn bare, the list underneath showed through it.
-        ForgeSceneBackdrop(ForgeBackdrop.Canvas) { WorkoutDetailPage(vm, now, onDismiss, { now = it }, menu) }
+        ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
+            // A logged strength session opens its own page, with its exercises and sets (iOS `ForgeWorkoutDetailHost`).
+            when (val logged = rememberLoggedStrength(row)) {
+                null -> Column(Modifier.fillMaxSize().statusBarsPadding().padding(ForgeMetrics.screenPadding)) { ForgePageLoading(cards = 3) }
+                "" -> WorkoutDetailPage(vm, now, onDismiss, { now = it }, menu)
+                else -> ForgeTrainingSessionDetailPage(logged, actions = actions, onClose = onDismiss)
+            }
+        }
     }
+}
+
+/** The id of the strength session logged behind [row]; empty when there is none, null while it is looked up. */
+@Composable
+private fun rememberLoggedStrength(row: WorkoutRow): String? {
+    val context = LocalContext.current
+    val asks = row.sport.trim().lowercase() in STRENGTH_SPORTS
+    var found by remember(row) { mutableStateOf(if (asks) null else "") }
+    LaunchedEffect(row) {
+        if (asks) found = withContext(Dispatchers.IO) {
+            CoreRead.open(context)
+            CoreTrainingSession.read(CoreTrainingSession.startingAt(row.startTs), ProfileStore.from(context).hrMax.toDouble(), null,
+                                     dismissedTrainingWorkouts(context))?.takeIf { it.summary != null }?.id.orEmpty()
+        }
+    }
+    return found
 }
 
 @Composable
