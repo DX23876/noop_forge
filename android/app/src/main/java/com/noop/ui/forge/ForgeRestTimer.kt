@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -195,7 +196,8 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
     val totalMs = (rest.endsAtMs - rest.startedAtMs).coerceAtLeast(1)
     val accent = Forge.colors.accent
     Column(modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space2)
-               .background(Forge.colors.surfaceTop, RoundedCornerShape(ForgeMetrics.sheetRadius))
+               // Solid: the dock lies over the sets, which showed through a theme's see-through cards.
+               .background(Forge.colors.surfaceTop.compositeOver(Forge.colors.canvas.copy(alpha = 1f)), RoundedCornerShape(ForgeMetrics.sheetRadius))
                .border(1.dp, Forge.colors.border, RoundedCornerShape(ForgeMetrics.sheetRadius))
                .padding(16.dp),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {

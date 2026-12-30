@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
@@ -125,6 +126,75 @@ internal fun StrengthAfterSessionCards(workoutId: String) {
     if (page.muscles.isNotEmpty()) MuscleQuestions(page, state)
     if (page.changes.isNotEmpty() || state.routineChange != null) StructureCard(page.changes, state)
     if (state.failed) StrengthNotSaved()
+}
+
+/**
+ * What the session brought (iOS `StrengthWorkoutSummaryView.progress` and `routineTargets`): records, each exercise against
+ * last time, and today's numbers as the routine's next targets, with the way back.
+ */
+@Composable
+internal fun StrengthSessionNewsCards(workoutId: String) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var news by remember(workoutId) { mutableStateOf<CoreStrengthRound.News?>(null) }
+    var change by remember(workoutId) { mutableStateOf<String?>(null) }
+    var failed by remember(workoutId) { mutableStateOf(false) }
+    var busy by remember(workoutId) { mutableStateOf(false) }
+    LaunchedEffect(workoutId) {
+        val dismissed = dismissedTrainingWorkouts(context)
+        news = core(context) { CoreStrengthRound.news(workoutId, dismissed) }
+    }
+    fun run(work: suspend () -> Boolean) {
+        busy = true
+        scope.launch {
+            failed = !work()
+            if (!failed) CoreShadow.noteDataChanged()
+            busy = false
+        }
+    }
+    val n = news ?: return
+    n.targets?.let { question ->
+        ForgeCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(StudioText.t("Update your routine"), style = Forge.type.headline, color = Forge.colors.text)
+                if (change != null) StrengthDoneRow(StudioText.t("Routine updated"), StudioText.t("Undo"), enabled = !busy) {
+                    run {
+                        val id = change
+                        (id != null && core(context) { CoreStrengthRound.undo(id) }).also { if (it) change = null }
+                    }
+                } else {
+                    Text(question, style = Forge.type.subhead, color = Forge.colors.textSecondary)
+                    if (failed) Text(StudioText.t("The routine couldn't be saved. Nothing was changed; try again."),
+                                     style = Forge.type.subhead, color = Forge.colors.text)
+                    StrengthButton(StudioText.t("Use today's numbers next time"), Modifier.fillMaxWidth(), enabled = !busy) {
+                        run { change = core(context) { CoreStrengthRound.keepTargets(workoutId) }; change != null }
+                    }
+                }
+            }
+        }
+    }
+    if (n.records.isEmpty() && n.changes.isEmpty()) return
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(StudioText.t("Progress"), style = Forge.type.headline, color = Forge.colors.text)
+            n.records.forEach { NewsLine(it, isRecord = true) }
+            if (n.records.isNotEmpty() && n.changes.isNotEmpty()) StrengthRule()
+            n.changes.forEach { NewsLine(it, isRecord = false) }
+            ReportNote(StudioText.t("A record compares this session with every earlier session of the same exercise. An estimated one-rep maximum is a projection, not a lift you performed."))
+        }
+    }
+}
+
+@Composable
+private fun NewsLine(row: CoreStrengthRound.NewsRow, isRecord: Boolean) {
+    Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        if (isRecord) Icon(Icons.Rounded.EmojiEvents, contentDescription = null, tint = strengthAccent())
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(row.title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
+            Text(row.text, style = Forge.type.caption, color = Forge.colors.textSecondary)
+        }
+    }
 }
 
 @Composable

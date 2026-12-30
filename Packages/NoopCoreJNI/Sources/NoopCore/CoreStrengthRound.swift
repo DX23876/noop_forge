@@ -31,6 +31,13 @@ enum CoreStrengthRound {
             guard let id = uuid("workoutId") else { return "null" }
             return CoreRead.json(await StrengthRound.afterSession(store: store, workoutId: id,
                                                                   history: await history(store, reader, args)))
+        case "training.round.news":
+            guard let id = uuid("workoutId") else { return "null" }
+            return CoreRead.json(await StrengthRound.news(store: store, workoutId: id, history: await history(store, reader, args)))
+        case "training.round.keepTargets":
+            guard let id = uuid("workoutId"), let change = await StrengthRound.applyTargets(store: store, workoutId: id)
+            else { return ok(false) }
+            return #"{"ok":true,"changeId":"\#(change.uuidString)"}"#
         case "training.round.picture":
             guard let id = uuid("workoutId") else { return "null" }
             let days = TrainingHistoryWindow.allDays

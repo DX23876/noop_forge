@@ -124,6 +124,40 @@ final class CoreStrengthRoundTests: XCTestCase {
         XCTAssertEqual(undoable?.count, 0, "nothing is left to take back")
     }
 
+    func testTodaysNumbersBecomeTheRoutinesTargetsAndAreTakenBack() async throws {
+        let (store, reader, first) = try await session()
+        let id = first.exercises[0].exerciseId
+        let routine = TrainingRoutine(title: "A", exercises: [RoutineExercise(exerciseId: id, sets: [
+            RoutineSetPlan(targetWeightKg: 50, repsMin: 8, repsMax: 8)])])
+        try await store.upsertTrainingRoutine(routine)
+        try await store.deleteWorkoutDraft(id: first.id)
+        func train(_ weight: Double, finishedAfter seconds: Double) async throws -> String {
+            let draft = await CoreTraining.startDraft(reader: reader, routineIds: [routine.id.uuidString], dismissedWorkoutSpans: [])
+            for exercise in try XCTUnwrap(draft).exercises {
+                for set in exercise.sets {
+                    _ = await CoreTraining.changeDraft(store: store, args: ["change": "set", "exercise": exercise.id.uuidString,
+                        "set": set.id.uuidString, "weightKg": weight, "reps": 8, "done": true])
+                }
+            }
+            let finished = await CoreTraining.finishDraft(store: store, sessionRPE: nil, now: Date().addingTimeInterval(seconds))
+            return try XCTUnwrap(finished.workout).id.uuidString
+        }
+        func targets() async throws -> [Double?] { try await store.trainingRoutines().first?.exercises.first?.sets.map(\.targetWeightKg) ?? [] }
+        let workout = try await train(60, finishedAfter: 1_800)
+
+        let news = try await call("news", ["workoutId": workout], store, reader) as? [String: Any]
+        XCTAssertNotNil(news?["targets"])
+        XCTAssertEqual((news?["records"] as? [Any])?.count, 0, "a first session has nothing to beat")
+        let kept = try await call("keepTargets", ["workoutId": workout], store, reader) as? [String: Any]
+        let after = try await targets()
+        XCTAssertEqual(after, [60])
+        let settled = try await call("news", ["workoutId": workout], store, reader) as? [String: Any]
+        XCTAssertNil(settled?["targets"], "the routine says so already")
+        _ = try await call("undoChange", ["id": try XCTUnwrap(kept?["changeId"] as? String)], store, reader)
+        let back = try await targets()
+        XCTAssertEqual(back, [50])
+    }
+
     func testACircuitRunsThroughTheDraftChanges() async throws {
         let (store, reader, draft) = try await session()
         func change(_ args: [String: Any]) async -> WorkoutDraft? { await CoreTraining.changeDraft(store: store, args: args) }

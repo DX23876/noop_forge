@@ -146,6 +146,7 @@ fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = false, onClo
         // What only a session logged here has: a tap per muscle, what the routine could keep, and its picture.
         if (s.source == "noop_native") {
             StrengthAfterSessionCards(s.id)
+            if (everything) StrengthSessionNewsCards(s.id)
             StrengthButton(com.noop.core.StudioText.t("Share as a picture"), Modifier.fillMaxWidth(), tinted = false) { sharing = true }
             if (sharing) StrengthPictureSheet(s.id, s.startTs, onDismiss = { sharing = false })
         }
@@ -337,4 +338,5 @@ private fun sessionNumber(value: Double, digits: Int = 1): String = NumberFormat
 @Composable
 private fun sessionDuration(seconds: Double): String = if (seconds < 60)
     stringResource(R.string.forge_session_seconds, sessionNumber(seconds, 0))
+else if (seconds >= 3_600) com.noop.ui.durationText(seconds / 60)
 else stringResource(R.string.forge_session_minutes_seconds, (seconds / 60).toInt(), (seconds % 60).toInt())

@@ -174,6 +174,12 @@ enum StrengthRound {
 
     static func structure(store: WhoopStore, workoutId: UUID) async -> RoutineStructureUpdate {
         guard let (workout, _) = await session(store: store, id: workoutId) else { return RoutineStructureUpdate(changes: []) }
+        let own = await ownRoutines(store: store, workout: workout)
+        return RoutineStructureUpdate.make(workout: workout, routines: own.routines, setsAreEased: own.isEased)
+    }
+
+    /// The routines a session came from that are the wearer's to change, and whether its sets were eased that day.
+    static func ownRoutines(store: WhoopStore, workout: NativeWorkout) async -> (routines: [TrainingRoutine], isEased: Bool) {
         let routines = ((try? await store.trainingRoutines()) ?? []).filter { workout.routineIds.contains($0.id) }
         // A Studio plan writes its own routines anew; its changes belong to the plan, not to the routine.
         let programs = (try? await store.trainingPrograms()) ?? []
@@ -185,7 +191,7 @@ enum StrengthRound {
             RoutineStructureUpdate.setsAreEased(workout, program: programs.first { $0.id == routine.programId },
                                                 adjustments: TrainingPreferences.strengthAdjustments, day: day)
         }
-        return RoutineStructureUpdate.make(workout: workout, routines: own, setsAreEased: eased)
+        return (own, eased)
     }
 
     /// Takes the chosen changes into the routines. The record that takes them back, nil when nothing changed or the
@@ -202,7 +208,7 @@ enum StrengthRound {
         return (try? await store.applyTrainingChange(change)) == nil ? nil : change.id
     }
 
-    private static func session(store: WhoopStore, id: UUID) async -> (NativeWorkout, [NativeWorkout])? {
+    static func session(store: WhoopStore, id: UUID) async -> (NativeWorkout, [NativeWorkout])? {
         let now = Int(Date().timeIntervalSince1970)
         let all = (try? await store.nativeWorkouts(from: now - TrainingHistoryWindow.allDays * 86_400, to: now + 86_400)) ?? []
         return all.first { $0.id == id }.map { ($0, all) }

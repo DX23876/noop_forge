@@ -108,6 +108,8 @@ public struct RoutineTargetUpdate: Equatable, Sendable {
     /// Weight becomes the performed weight. Repetitions replace a single-number target; a planned range
     /// is the progression's frame and only widens to include a performed count outside it. A planned
     /// duration becomes the performed duration.
+    ///
+    /// An exercise that was lighter on purpose that day keeps its targets: a light week is no new normal.
     public static func make(workout: NativeWorkout, routines: [TrainingRoutine], now: Int) -> RoutineTargetUpdate {
         var updated: [TrainingRoutine] = []
         var changedSets = 0
@@ -119,7 +121,7 @@ public struct RoutineTargetUpdate: Equatable, Sendable {
                 let line = copy.exercises[lineIndex]
                 guard let performed = workout.exercises.first(where: {
                     $0.routineId == routine.id && $0.exerciseId == line.exerciseId
-                }) else { continue }
+                }), performed.progressionReason.map(easedReasons.contains) != true else { continue }
                 let done = performed.sets.filter { $0.phase == .work }
                 let planIndices = line.sets.indices.filter { line.sets[$0].phase == .work }
                 for (planIndex, set) in zip(planIndices, done) where set.isCompleted {
@@ -141,6 +143,8 @@ public struct RoutineTargetUpdate: Equatable, Sendable {
         exerciseIds.sort { (order.firstIndex(of: $0) ?? .max) < (order.firstIndex(of: $1) ?? .max) }
         return RoutineTargetUpdate(routines: updated, changedSetCount: changedSets, exerciseIds: exerciseIds)
     }
+
+    private static let easedReasons: Set<ProgressionReason> = [.lightWeek, .lighterWeek, .easierDay, .exerciseEased]
 
     static func adopting(_ set: NativeWorkoutSet, into plan: RoutineSetPlan) -> RoutineSetPlan {
         var plan = plan

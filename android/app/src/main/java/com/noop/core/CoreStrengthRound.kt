@@ -113,6 +113,23 @@ object CoreStrengthRound {
         obj("applyStructure", JSONObject().put("workoutId", workoutId).put("changes", JSONArray(changes)))
             ?.takeIf { it.optBoolean("ok") }?.text("changeId")
 
+    // MARK: What a session brought
+
+    data class NewsRow(val title: String, val text: String)
+
+    /** Records, how each exercise moved, and the question about the routine's targets (`StrengthSessionNews`). */
+    data class News(val records: List<NewsRow>, val changes: List<NewsRow>, val targets: String?)
+
+    fun news(workoutId: String, dismissedWorkouts: List<String>): News? =
+        obj("news", dismissed(dismissedWorkouts).put("workoutId", workoutId))?.let { o ->
+            fun rows(key: String) = o.objects(key).map { NewsRow(it.getString("title"), it.getString("text")) }
+            News(rows("records"), rows("changes"), o.text("targets"))
+        }
+
+    /** Makes the session's numbers the routine's next targets; the id that undoes it, null when nothing was changed. */
+    fun keepTargets(workoutId: String): String? =
+        obj("keepTargets", JSONObject().put("workoutId", workoutId))?.takeIf { it.optBoolean("ok") }?.text("changeId")
+
     // MARK: Changes
 
     data class ChangeRow(val id: String, val at: Long, val title: String, val line: String, val isUndone: Boolean = false)

@@ -194,9 +194,7 @@ struct StrengthWorkoutSummaryView: View {
     }
 
     private func routineTargetsText(_ update: RoutineTargetUpdate) -> String {
-        let names = update.exerciseIds.map { exerciseById[$0].map { ExerciseNameText.title($0) } ?? $0 }
-            .formatted(.list(type: .and))
-        return String(localized: "Today's weights or repetitions differ from your routine for \(names). Save them as the targets for your next session?")
+        StrengthSessionNews.targets(update) { id in exerciseById[id].map { ExerciseNameText.title($0) } ?? id }
     }
 
     private func saveRoutineTargets(_ update: RoutineTargetUpdate) {
@@ -225,7 +223,7 @@ struct StrengthWorkoutSummaryView: View {
                                     .font(.caption).foregroundStyle(StrandPalette.metricAmber)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(record.exerciseTitle).font(StrandFont.subhead.weight(.semibold))
-                                    Text(recordText(record))
+                                    Text(StrengthSessionNews.record(record, unit: weightUnit))
                                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                                 }
                                 Spacer(minLength: 0)
@@ -238,7 +236,7 @@ struct StrengthWorkoutSummaryView: View {
                                 HStack(alignment: .firstTextBaseline) {
                                     Text(change.exerciseTitle).font(StrandFont.subhead)
                                     Spacer(minLength: NoopMetrics.space2)
-                                    Text(changeText(change))
+                                    Text(StrengthSessionNews.change(change, unit: weightUnit))
                                         .font(StrandFont.caption.monospacedDigit())
                                         .foregroundStyle(StrandPalette.textSecondary)
                                         .multilineTextAlignment(.trailing)
@@ -253,30 +251,6 @@ struct StrengthWorkoutSummaryView: View {
                 }
             }
         }
-    }
-
-    private func recordText(_ record: StrengthSessionHighlights.Record) -> String {
-        let value = TrainingSetText.weight(record.valueKg, unit: weightUnit)
-        let previous = TrainingSetText.weight(record.previousKg, unit: weightUnit)
-        switch record.kind {
-        case .estimatedOneRepMax:
-            return String(localized: "New estimated 1RM: \(value), previously \(previous)")
-        case .heaviestSet:
-            return String(localized: "New heaviest set: \(value), previously \(previous)")
-        }
-    }
-
-    private func changeText(_ change: StrengthSessionHighlights.Change) -> String {
-        var parts: [String] = []
-        if let delta = change.deltaKg {
-            parts.append(TrainingPreferences.formattedWeight(delta, unit: weightUnit, signed: true))
-        }
-        if let reps = change.deltaReps {
-            parts.append(String(localized: "\(reps.formatted(.number.sign(strategy: .always()))) reps"))
-        }
-        let date = Date(timeIntervalSince1970: TimeInterval(change.previousTs))
-            .formatted(date: .abbreviated, time: .omitted)
-        return String(localized: "\(parts.joined(separator: " · ")) versus \(date)")
     }
 
     /// Every exercise with the sets as they were logged, including warm-ups and exercise notes.

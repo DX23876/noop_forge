@@ -81,4 +81,15 @@ final class RoutineTargetUpdateTests: XCTestCase {
                                               routines: [other, used], now: 1)
         XCTAssertEqual(update.routines.map(\.id), [used.id])
     }
+
+    func testAnExerciseThatWasLighterOnPurposeKeepsItsTargets() {
+        let plan = routine([RoutineSetPlan(targetWeightKg: 60, repsMin: 5, repsMax: 5)])
+        var session = workout(plan, sets: [done(0, 54, 5)])
+        for reason in [ProgressionReason.lightWeek, .lighterWeek, .easierDay, .exerciseEased] {
+            session.exercises[0].progressionReason = reason
+            XCTAssertTrue(RoutineTargetUpdate.make(workout: session, routines: [plan], now: 1).isEmpty, reason.rawValue)
+        }
+        session.exercises[0].progressionReason = .repeatTarget
+        XCTAssertFalse(RoutineTargetUpdate.make(workout: session, routines: [plan], now: 1).isEmpty)
+    }
 }
