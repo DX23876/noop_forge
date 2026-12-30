@@ -112,8 +112,17 @@ enum MovementShown {
 
     private static func picture(_ name: String, place: Int, person: MedalSeries.Person?) -> String {
         let turn: MedalSeries.Person = place.isMultiple(of: 2) ? .woman : .man
-        return "movementPhoto_\(name)_\((person ?? turn).rawValue)"
+        let wanted = person ?? turn
+        let other: MedalSeries.Person = wanted == .woman ? .man : .woman
+        // Not every picture exists with both people; the other one shows the same movement.
+        let found = [wanted, other].map { "\(name)_\($0.rawValue)" }.first { photos.contains($0) }
+        return found.map { "movementPhoto_" + $0 } ?? "studioPhoto_mobility"
     }
+
+    /// The pictures in the app. `Tools/test_movement_photos.py` holds this list against both phones' files.
+    static let photos: Set<String> = [
+        "test_armsOverhead_f", "test_deepSquat_m", "test_kneeToWall_f", "test_legRaise_m",
+    ]
 
     // MARK: Programmes
 
