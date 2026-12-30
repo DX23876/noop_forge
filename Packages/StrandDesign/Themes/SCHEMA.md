@@ -5,6 +5,8 @@ One JSON file per theme, named after its id (`lumen.json`). `Tools/gen_themes.py
 `python3 Tools/gen_themes.py --check` fails when either is out of date, and `Tools/test_gen_themes.py` runs it in
 the Tools Python tests. Never edit the generated files.
 
+How to make one, in the app or as a file: `docs/fork/design/adding-a-theme.md`.
+
 A theme changes how the app looks, never its layout or the tab bar's shape. Every key below is required in a bundled
 theme; unknown keys are rejected. A theme that does not ship (an import, the editor's draft) is checked by the core
 instead, more leniently (see Import check).
@@ -112,8 +114,9 @@ renderers to that list. A new place is one file. A new renderer is an entry in `
 `ThemeSceneRenderer` on both phones.
 
 `ThemeBackdrop` draws the slot on both phones: moving while the app is in front, holding its picture in the background
-and while the page scrolls, and the still under Reduce Motion or the app's quiet motion, in Low Power Mode or battery saver and on a phone that
-cannot draw the view (Android below 13).
+and once the page covers it, and the still under Reduce Motion or the app's quiet motion, in Low Power Mode or battery saver and on a phone that
+cannot draw the view (Android below 13). Over a place the photograph runs out dark at the foot of Today, so its first card
+reads on water and meadow.
 
 ## Both phones draw the same values
 
@@ -157,8 +160,7 @@ Lumen sets its sky and settle to its canvas, `tileGloss` and `ringHighlight` to 
 
 All three groups and every key in them are optional; a theme that leaves them out draws exactly as before. They apply
 in the new design only. Swift reads them through `ThemePalette.active`, `ThemeControls.active` and
-`ThemeSectionLabel.active`, Android through `ForgeMetrics.palette`, `controls` and `sectionLabel` (tokens only; the
-Android screens do not read them yet).
+`ThemeSectionLabel.active`, Android through `ForgeMetrics.palette`, `controls` and `sectionLabel`.
 
 | Group | Key | Default | Where |
 |---|---|---|---|
@@ -188,7 +190,7 @@ sites kept fixed is `docs/fork/design/THEME_TOKEN_MAP.md`, "Meaning colours kept
 Both groups are optional and change the look only, never the layout or the bar's shape. A theme without them draws
 exactly as before themes (no glow, the platform's own bar, no fade). Swift: `ThemePageGlow`, `ThemeTabBar` and
 `Theme.resolvedTabBar` (`ThemeShell.swift`); Android: the same classes and `ForgeMetrics.pageGlow`, `tabBar`,
-`tabBarContentFade` (tokens only, the Android screens do not draw them yet).
+`tabBarContentFade`.
 
 | Group | Key | Default | Meaning |
 |---|---|---|---|
