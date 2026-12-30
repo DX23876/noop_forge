@@ -1,6 +1,13 @@
 # Onboarding, help and the in-app guide: plan (package O)
 
-Status: **plan, nothing built.** Written 2026-12-08 from the owner's request; the owner builds and tests
+> **2026-12-31, the first setup was rebuilt (13.3).** What the phones walk now stands in the core: `SetupFlow` (order, what is
+> skipped, where an interrupted setup goes on), `SetupAnswers`, `SetupValue` (when each value first appears) and `FirstTwoWeeks`
+> (one hint a day), all in `Packages/StrandCore/Sources/StrandCore/Setup`, words in `Strand/Onboarding/SetupText.swift`. Pages:
+> welcome, figure, device, connection, profile, goal, experience, days, equipment, look, values, import, notifications, end.
+> "Set up again" stands in the guide. Workstreams below that speak of resuming, skipping and running the setup again are done;
+> the coach's sign-in and the longer help articles are not. The rest of this file is the plan as it was written.
+
+Status: **plan of 2026-12-08.** Written 2026-12-08 from the owner's request; the owner builds and tests
 locally (this plan was written in a session without Swift or Xcode). The owner took all sixteen decisions in
 section 10 as recommended on 2026-12-08 (`decisions.md`, same date). Next package: O1.
 
