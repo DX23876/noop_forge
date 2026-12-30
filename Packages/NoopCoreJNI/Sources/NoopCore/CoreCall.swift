@@ -619,6 +619,8 @@ public enum CoreCall {
         if op.hasPrefix("routes.") { return await CoreRoutes.run(op, args, store: store) }
         // New loops out of a region of map data on the phone, and those regions.
         if op.hasPrefix("loops.") || op.hasPrefix("regions.") { return await CoreLoops.run(op, args, store: store) }
+        // Ways the wearer plans point by point, and what a file of a workout leaves out.
+        if op.hasPrefix("wayplan.") { return await CoreWayPlan.run(op, args, store: store) }
         // The map of all ways and the places kept private (endurance package).
         if op.hasPrefix("ways.") { return await CoreWays.run(op, args, store: store) }
         // A workout made shorter, and brought back.

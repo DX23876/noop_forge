@@ -107,7 +107,7 @@ public enum WayText {
         n == 1 ? CatalogPhrase("ways.uses.one", "Used once") : CatalogPhrase("ways.uses", "Used %lld times", [.int(n)])
     }
     public static let privacy = CatalogPhrase("ways.privacy", "Around these places no route is shown in pictures you share. The hidden circle is moved a little, so its middle is not the place itself.")
-    public static let privacyLimit = CatalogPhrase("ways.privacy.limit", "If a picture also shows the distance of the whole session, others can estimate how much of the route is hidden. Files you export hold the whole route.")
+    public static let privacyLimit = CatalogPhrase("ways.privacy.limit", "If a picture or a file also shows the distance of the whole session, others can estimate how much of the route is hidden.")
     public static let nothingToShare = CatalogPhrase("ways.privacy.nothing", "All of this route lies near its start, its end, a stop or a place you keep private. There is no line to share.")
 
     public static func refusal(_ r: WayBook.PlaceRefusal) -> CatalogPhrase {

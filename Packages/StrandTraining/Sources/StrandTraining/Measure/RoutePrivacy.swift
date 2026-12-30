@@ -118,6 +118,27 @@ public enum RoutePrivacy {
             .flatMap { visible($0, places: places) }
     }
 
+    /// The recorded points a file may hold: the ones outside every hidden circle, and where among them a new part begins. A part ends wherever
+    /// the way meets a circle, also between two points. Nothing is made up: a file states what was measured, so no point is put on the edge.
+    /// `starts` are the parts the recording has already.
+    public static func kept(_ points: [RouteFix], starts: [Int] = [], places: [PrivacyPlace]) -> (points: [Int], starts: [Int]) {
+        let known = Set(starts)
+        let circles = places.map { (center: $0.center, radius: $0.radiusM) }
+        var out: [Int] = [], begins: [Int] = [], last: Int?
+        for i in points.indices {
+            let p = points[i]
+            guard RouteTrack.isValid(p), !circles.contains(where: { RouteMatch.distance($0.center, p) <= $0.radius }) else { last = nil; continue }
+            var goesOn = false
+            if let last, last == i - 1, !known.contains(i) {
+                goesOn = !circles.contains { hiddenSpan(points[last], p, $0.center, $0.radius) != nil }
+            }
+            if !goesOn, !out.isEmpty { begins.append(out.count) }
+            out.append(i)
+            last = i
+        }
+        return (out, begins)
+    }
+
     private static func point(_ a: RouteFix, _ b: RouteFix, _ f: Double) -> RouteFix {
         f <= 0 ? a : (f >= 1 ? b : RouteFix(lat: a.lat + f * (b.lat - a.lat), lon: a.lon + f * (b.lon - a.lon)))
     }

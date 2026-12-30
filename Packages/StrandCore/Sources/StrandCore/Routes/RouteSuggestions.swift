@@ -34,6 +34,11 @@ public enum RouteSuggestions {
         return OwnRoutes.suggest(way, past: past, near: near, today: WallClock.reading(now, timeZone: timeZone).day)
     }
 
+    /// The wearer's easy speed in a sport, metres a second, for the time of a way they plan. nil until a session with a route is there.
+    public static func easySpeed(_ family: PlannedDay.Family, store: WhoopStore, now: Int, timeZone: TimeZone) async throws -> Double? {
+        try await past(family, store: store, now: now, timeZone: timeZone).easy
+    }
+
     /// The recorded ways of a sport, and the wearer's easy speed on them in metres a second.
     static func past(_ family: PlannedDay.Family, store: WhoopStore, now: Int, timeZone: TimeZone) async throws -> (ways: [OwnRoutes.Past], easy: Double?) {
         let sessions = try await RouteDigests.sessions(store: store, tracks: true, families: [family], timeZone: timeZone).filter { $0.startTs <= now }

@@ -13,7 +13,9 @@ enum CoreOwnRoutes {
     }
     struct RouteWire: Encodable { var route: OwnRoutes.Own; var polyline: String; var usesText: String; var climbUnknownText: String? }
     struct CourseWire: Encodable { var course: OwnRouteBook.Course; var polyline: String }
-    struct Wire: Encodable { var routes: [RouteWire]; var courses: [CourseWire]; var families: [FamilyWire]; var emptyText = CorePhrase.text(RouteSuggestionText.missing(.noRoutes)) }
+    /// A way the wearer planned. `title` is their name for it, or the sport's word.
+    struct PlannedWire: Encodable { var id: String, title: String, family: String, distanceM: Double, climbText: String, isLoop: Bool, canBeFollowed: Bool, polyline: String, creditText: String? }
+    struct Wire: Encodable { var routes: [RouteWire]; var courses: [CourseWire]; var planned: [PlannedWire]; var families: [FamilyWire]; var emptyText = CorePhrase.text(RouteSuggestionText.missing(.noRoutes)) }
 
     static func run(_ args: [String: Any], store: WhoopStore) async -> String {
         let clock = CoreClock(args)
@@ -27,6 +29,10 @@ enum CoreOwnRoutes {
             var bare = c
             bare.line = []
             return CourseWire(course: bare, polyline: RouteMatch.encode(c.line))
+        }, planned: page.planned.map { p in
+            PlannedWire(id: p.id, title: p.name.isEmpty ? StudioKind.name(p.family) : p.name, family: p.family.rawValue, distanceM: p.distanceM,
+                        climbText: CorePhrase.text(RoutePlanText.climb(p.climbAboutM.map(Double.init))), isLoop: p.isLoop, canBeFollowed: p.canBeFollowed,
+                        polyline: RouteMatch.encode(p.line), creditText: p.usesMapData ? CorePhrase.text(RouteCredits.line) : nil)
         }, families: page.families.map(FamilyWire.init)))
     }
 }

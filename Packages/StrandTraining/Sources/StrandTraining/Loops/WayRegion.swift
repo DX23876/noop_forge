@@ -177,3 +177,26 @@ public final class WayRegion: @unchecked Sendable {
         return spread(UInt32(bitPattern: p.lat &+ 9_000_000)) << 1 | spread(UInt32(bitPattern: p.lon &+ 18_000_000))
     }
 }
+
+extension WayRegion {
+    /// The ways around a place to draw under a route, big roads apart from the rest. Seen from farther away the small ones are left out:
+    /// they would only fill the picture. `most` lines at the most, the ones closest to the place first.
+    public func drawing(around p: WayPoint, reach: Double, most: Int = 5_000) -> (roads: [[RouteFix]], ways: [[RouteFix]]) {
+        let isFar = reach > 2_500, small: Set<WayKind> = [.footway, .service, .steps, .path, .unknown]
+        var near: [(edge: Int32, away: Double, isRoad: Bool)] = []
+        for e in 0..<edgeCount {
+            let kind = WayKind(rawValue: kinds[e]) ?? .unknown
+            if isFar, small.contains(kind) { continue }
+            let away = min(points[Int(from[e])].meters(to: p), points[Int(to[e])].meters(to: p))
+            guard away <= reach else { continue }
+            near.append((Int32(e), away, kind.isBigRoad || kind == .tertiary))
+        }
+        if near.count > most { near = Array(near.sorted { $0.away < $1.away }.prefix(most)) }
+        var roads: [[RouteFix]] = [], ways: [[RouteFix]] = []
+        for n in near {
+            let line = shape(n.edge << 1).map(\.fix)
+            if n.isRoad { roads.append(line) } else { ways.append(line) }
+        }
+        return (roads, ways)
+    }
+}

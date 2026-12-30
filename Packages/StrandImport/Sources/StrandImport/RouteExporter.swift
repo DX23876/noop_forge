@@ -114,6 +114,32 @@ public enum RouteExporter {
         return s
     }
 
+    /// Who made the map data a way was found with, for the file that leaves the phone.
+    public struct MapCredit: Sendable, Equatable {
+        public var author: String
+        public var license: String
+        public init(author: String, license: String) { self.author = author; self.license = license }
+    }
+
+    /// GPX 1.1 for a way that was planned and not recorded: a track without times. Nothing is said about when, because
+    /// nothing was measured. Each part is a segment of its own.
+    public static func plannedGpx(name: String, type: String, parts: [[RoutePoint]], credit: MapCredit? = nil) -> String {
+        var s = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+        s += "<gpx version=\"1.1\" creator=\"NOOP\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n"
+        s += "  <metadata>\n    <name>\(xmlEscape(name))</name>\n"
+        if let credit {
+            s += "    <copyright author=\"\(xmlEscape(credit.author))\"><license>\(xmlEscape(credit.license))</license></copyright>\n"
+        }
+        s += "  </metadata>\n  <trk>\n    <name>\(xmlEscape(name))</name>\n    <type>\(xmlEscape(type))</type>\n"
+        for part in parts where !part.isEmpty {
+            s += "    <trkseg>\n"
+            for p in part { s += "      <trkpt lat=\"\(coord(p.lat))\" lon=\"\(coord(p.lon))\"></trkpt>\n" }
+            s += "    </trkseg>\n"
+        }
+        s += "  </trk>\n</gpx>\n"
+        return s
+    }
+
     /// A minimal but well-formed FIT activity file: file_id, one record per point, lap, session, activity,
     /// and the trailing CRC-16. Decodes back through ``ActivityFileImporter`` and imports into Strava /
     /// Garmin Connect.
