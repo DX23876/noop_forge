@@ -72,6 +72,8 @@ jobs:
         run: |
           git fetch --tags --quiet
           python3 Tools/check_platform_parity.py --debt --strict
+      - name: What the notes promise exists on both phones
+        run: python3 Tools/check_promises.py
       - name: Tools Python suites
         run: |
           set -o pipefail

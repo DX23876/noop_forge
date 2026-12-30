@@ -1123467,6 +1123467,64 @@
         }
       }
     },
+    "Keeps you company on Today, beside your medals and after a workout. Now and then it says a sentence. Turned off, it is gone everywhere." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Begleitet dich auf Heute, neben deinen Medaillen und nach einem Training. Ab und zu sagt sie einen Satz. Ausgeschaltet ist sie überall weg."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te acompaña en Hoy, junto a tus medallas y después de un entrenamiento. De vez en cuando dice una frase. Si la desactivas, desaparece de todas partes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te tient compagnie sur Aujourd'hui, à côté de tes médailles et après un entraînement. De temps en temps, elle dit une phrase. Désactivée, elle disparaît partout."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ti fa compagnia in Oggi, accanto alle tue medaglie e dopo un allenamento. Ogni tanto dice una frase. Se la disattivi, sparisce ovunque."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Towarzyszy ci na ekranie Dzisiaj, obok twoich medali i po treningu. Od czasu do czasu mówi jedno zdanie. Po wyłączeniu znika wszędzie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faz-te companhia em Hoje, ao lado das tuas medalhas e depois de um treino. De vez em quando diz uma frase. Desligada, desaparece de todo o lado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Составляет тебе компанию на «Сегодня», рядом с медалями и после тренировки. Иногда говорит одну фразу. Если выключить, она исчезнет везде."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“今天”页、奖牌旁和训练后陪着你，偶尔说一句话。关闭后，它会从所有页面消失。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「今天」頁、獎牌旁和訓練後陪著你，偶爾說一句話。關閉後，它會從所有頁面消失。"
+          }
+        }
+      }
+    },
     "Kitchen Rhythm" : {
       "localizations" : {
         "de" : {
