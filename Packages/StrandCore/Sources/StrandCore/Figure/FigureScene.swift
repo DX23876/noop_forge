@@ -79,7 +79,9 @@ public extension Figure {
         let others = Array(all.dropFirst())
         guard let first = all.first, !others.isEmpty else { return all.map(who.scene) }
         let from = turn % others.count
-        let order: [Gesture] = [first] + Array(others[from...]) + Array(others[..<from])
+        var order: [Gesture] = [first]
+        order.append(contentsOf: others[from...])
+        order.append(contentsOf: others[..<from])
         return order.map(who.scene)
     }
 
@@ -109,8 +111,10 @@ public extension Figure.Person {
         case .stretch: steps = [s("stretch1", 1_000, lean: -1), s("stretch2", 1_000, lean: 1), s("stretch1", 800, lean: -1), s("calm2", 300)]
         case .yawn: steps = [s("sleepy", 500), s("yawn", 1_500, lean: -1.5), s("sleepy", 500)]
         case .warmUp:
-            let round = [s("run1", 230, lift: 3), s("run2", 230, lift: 3)]
-            steps = round + round + round + [s("training", 300)]
+            var run: [Figure.Step] = []
+            for _ in 0..<3 { run.append(s("run1", 230, lift: 3)); run.append(s("run2", 230, lift: 3)) }
+            run.append(s("training", 300))
+            steps = run
         case .relax: steps = [s("relax", 900, lean: -1), s("relax", 900, lean: 1), s("relax", 500)]
         case .playful: steps = sway("fun1", 3)
         case .funny: steps = [s("fun2", 250, lift: 2), s("fun2", 900)]
