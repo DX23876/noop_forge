@@ -1153,7 +1153,7 @@ fun zoomedWindow(
     scale: Float,
     anchorFraction: Float,
     bounds: LongRange,
-    minSpan: Long = 60L,
+    minSpan: Long = 180L,
 ): LongRange {
     val span = (base.last - base.first).coerceAtLeast(1L)
     if (scale <= 0f) return base
@@ -1181,7 +1181,7 @@ private val chartTickTimeFormat = DateTimeFormatter.ofPattern("HH:mm", Locale.US
  * gap to a valid time and the epoch-dedupe drops the resulting double tick. Pure and clock-free
  * (ChartTimeTicksTest).
  *
- * [deepZoom] opens the sub-hour tiers (5min/2min/1min) that the Deep Timeline's pinch-to-zoom wants.
+ * [deepZoom] opens the finer tiers (30min down to 1min) that the Deep Timeline's pinch-to-zoom wants.
  * It is OFF by default because the Today HR card calls this with the RENDERED extent of its banked
  * buckets rather than a nominal window: a morning holding ten minutes of HR would otherwise draw ten
  * 1-minute gridlines on a small card, and the gridlines have no overlap-skip of their own.
@@ -1196,8 +1196,8 @@ fun chartTimeTicks(
     val spanMinutes = (endEpochSec - startEpochSec) / 60.0
     // Thresholds sit below the nominal Today-card windows (24h/12h/6h/3h/1h) so a window whose
     // banked data covers slightly less than nominal still lands on its intended interval. The
-    // deep-zoom tiers (≤30min down to 1-min steps) serve the Deep Timeline's pinch-to-zoom, so
-    // a user zoomed onto a 5-minute window sees per-minute ticks instead of 15-min gaps.
+    // deep-zoom tiers (below 2h, down to 1-min steps) serve the Deep Timeline's pinch-to-zoom. Each
+    // gives at most five ticks: more labels with minutes do not fit beside each other on a phone.
     val stepMinutes = when {
         spanMinutes >= 20 * 60 -> 360L   // 6h ticks above 20h
         spanMinutes >= 10 * 60 -> 180L   // 3h ticks above 10h
@@ -1205,10 +1205,12 @@ fun chartTimeTicks(
         spanMinutes >= 2 * 60 -> 60L     // 1h ticks above 2h
         // Below 2h the static cards stop at 15min; only the zooming surface goes finer.
         !deepZoom -> 15L
-        spanMinutes >= 60 -> 15L         // 15min ticks above 1h
-        spanMinutes >= 30 -> 5L          // 5min ticks above 30min
-        spanMinutes >= 10 -> 2L          // 2min ticks above 10min
-        else -> 1L                       // 1min ticks below 10min
+        spanMinutes >= 60.1 -> 30L       // 30min ticks above 1h
+        spanMinutes >= 40.1 -> 15L       // 15min ticks above 40min
+        spanMinutes >= 20.1 -> 10L       // 10min ticks above 20min
+        spanMinutes >= 9.9 -> 5L         // 5min ticks from 10min
+        spanMinutes >= 4.1 -> 2L         // 2min ticks above 4min
+        else -> 1L                       // 1min ticks below
     }
     var tick = Instant.ofEpochSecond(startEpochSec).atZone(zone).toLocalDate().atStartOfDay()
     val out = ArrayList<Pair<Long, String>>()

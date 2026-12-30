@@ -78,6 +78,9 @@ struct FullDayChartView: View {
     @State private var workoutSpans: [OverviewHRChart.WorkoutSpan] = []
     /// The visible window the chart's gestures mutate. nil → full day (the chart falls back to `dayBounds`).
     @State private var zoomDomain: ClosedRange<Date>? = nil
+    /// The value axis of the last window that held readings, and the metric it was for: a zoom or drag onto a gap
+    /// keeps the axis it came from.
+    @State private var lastRange: (metric: Repository.TimelineMetric, range: ClosedRange<Double>)?
     @State private var loading = true
     /// The silences of the drawn series, with their reasons.
     @State private var gaps: [ChartGapMark] = []
@@ -154,6 +157,12 @@ struct FullDayChartView: View {
             dayStart = TimelineDay.moved(dayStart, from: zone, today: Repository.logicalDayStart(Date()))
             zoomDomain = nil
             zone = .current
+        }
+        // Another signal opens on the whole day again (as on Android), and never draws the last one's readings as its own.
+        .onChangeCompat(of: metric) { _ in
+            zoomDomain = nil
+            series = .empty
+            loading = true
         }
         .task(id: taskKey) { await reload() }
         .task(id: annotationKey) { await reloadAnnotations() }
@@ -329,26 +338,21 @@ struct FullDayChartView: View {
     @ViewBuilder private var chartCard: some View {
         ChartCard(
             title: LocalizedStringKey(metric.title),
-            subtitle: resolutionSubtitle,
+            subtitle: [draggedToDays, resolutionSubtitle].compactMap { $0 }.joined(separator: " · "),
             trailing: latestReadout,
             height: 280,
             tint: StrandPalette.metricRose
         ) {
-            if loading && series.points.isEmpty {
+            // Zoomed in, the chart stays even over a gap: taking it away would end the pinch or drag that
+            // led there and leave nothing to drag back with.
+            if !series.points.isEmpty || zoomDomain != nil {
+                zoomableChart.overlay {
+                    if series.points.isEmpty && !loading { emptyState.allowsHitTesting(false) }
+                }
+            } else if loading {
                 loadingState
-            } else if series.points.isEmpty {
-                emptyState
             } else {
-                chart(height: 280, looked: dayBounds, zoom: $zoomDomain)
-                    #if os(macOS)
-                    // macOS has no pinch here, so wheel/trackpad scroll zooms about the cursor-agnostic centre.
-                    // (DeepTimeline owns the scroll handler; the chart's own gesture covers drag-pan.)
-                    .modifier(ScrollToZoomModifier(
-                        current: { visibleWindow },
-                        bounds: panBounds,   // #986: match the widened pan clamp
-                        apply: { zoomDomain = $0 }
-                    ))
-                    #endif
+                emptyState
             }
         } footer: {
             if !series.points.isEmpty {
@@ -362,6 +366,19 @@ struct FullDayChartView: View {
                 statsFooter
             }
         }
+    }
+
+    private var zoomableChart: some View {
+        chart(height: 280, looked: dayBounds, zoom: $zoomDomain)
+            #if os(macOS)
+            // macOS has no pinch here, so wheel/trackpad scroll zooms about the cursor-agnostic centre.
+            // (DeepTimeline owns the scroll handler; the chart's own gesture covers drag-pan.)
+            .modifier(ScrollToZoomModifier(
+                current: { visibleWindow },
+                bounds: panBounds,   // #986: match the widened pan clamp
+                apply: { zoomDomain = $0 }
+            ))
+            #endif
     }
 
     /// `series.points` in the DISPLAYED unit (#101) — for every metric but skin temp this is just the raw
@@ -412,7 +429,7 @@ struct FullDayChartView: View {
             zoomDomain: zoom,
             zoomBounds: panBounds,   // #986: pan/scroll clamp is the rolling 3-day window, not one day
             valueFormat: { "\(format($0))\(unitSuffix)" },
-            dateFormat: { Self.timeFmt.string(from: $0) },
+            dateFormat: { (series.isRaw ? Self.secondFmt : Self.timeFmt).string(from: $0) },
             gaps: gaps,
             companion: companions.chosen == Self.kind(of: metric) ? nil : companions.shown
         )
@@ -440,10 +457,13 @@ struct FullDayChartView: View {
             Text("No \(metric.title.lowercased()) here")
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
-            Text(emptyReason)
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .multilineTextAlignment(.center)
+            // A gap inside a zoomed-in day is off the wrist or not measured, not something still to be synced.
+            if zoomDomain == nil || metricUnsupported {
+                Text(emptyReason)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .multilineTextAlignment(.center)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, NoopMetrics.space6)
@@ -474,7 +494,7 @@ struct FullDayChartView: View {
             #if os(macOS)
             Text(zoomDomain == nil ? "Scroll to zoom · drag to pan" : "Zoomed in. Drag to pan")
             #else
-            // #979 spin-off: name the hold-to-scrub affordance — a hidden gesture nobody tries is a
+            // #979 spin-off: name the read-out — a hidden gesture nobody tries is a
             // feature that doesn't exist. (On the Mac the pointer hover is self-discovering.)
             Text(zoomDomain == nil ? "Pinch to zoom · drag to pan · hold to read" : "Zoomed in. Drag to pan · hold to read")
             #endif
@@ -526,7 +546,8 @@ struct FullDayChartView: View {
             metric: metric,
             from: Int(window.lowerBound.timeIntervalSince1970),
             to: Int(window.upperBound.timeIntervalSince1970),
-            targetPoints: 600
+            // One per minute of a day (also one of 25 hours), so the read-out names what was measured in that minute.
+            targetPoints: 1_500
         )
         // Guard against a stale task landing after the user moved on.
         guard !Task.isCancelled else { return }
@@ -537,6 +558,7 @@ struct FullDayChartView: View {
                                spacing: max(result.bucketSeconds, 60), facts: facts)
         series = result
         readFor = wanted
+        if !result.points.isEmpty { lastRange = (metric, valueRange(display)) }
         loading = false
     }
 
@@ -577,6 +599,15 @@ struct FullDayChartView: View {
     }
 
     // MARK: Presentation helpers
+
+    /// The day or days on screen once a drag has left the day the page is on: the axis has only the times.
+    private var draggedToDays: String? {
+        guard let window = zoomDomain, window.lowerBound < dayBounds.lowerBound else { return nil }
+        // A window that ends at midnight has nothing of the next day.
+        let last = max(window.lowerBound, window.upperBound.addingTimeInterval(-1))
+        return (window.lowerBound..<last).formatted(
+            .interval.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale))
+    }
 
     private var resolutionSubtitle: String {
         guard !series.points.isEmpty else { return "—" }
@@ -638,6 +669,7 @@ struct FullDayChartView: View {
     /// Padded value range so the line never sits flush against an edge (mirrors MetricExplorer/TodayView).
     private func valueRange(_ shown: DrawnSeries.Value) -> ClosedRange<Double> {
         guard let lo = shown.low, let hi = shown.high else {
+            if let lastRange, lastRange.metric == metric { return lastRange.range }
             return metric == .hr ? 40...120 : 0...1
         }
         if hi <= lo { return (lo - 1)...(hi + 1) }
@@ -661,8 +693,12 @@ struct FullDayChartView: View {
         }
     }
 
+    private static let secondFmt: DateFormatter = {
+        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("jmmss"); return f
+    }()
+
     private static let timeFmt: DateFormatter = {
-        let f = DateFormatter(); f.dateFormat = "HH:mm"; f.locale = Locale(identifier: "en_US_POSIX"); return f
+        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("jmm"); return f
     }()
 }
 

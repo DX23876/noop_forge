@@ -284,7 +284,8 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
         // the settled window still issues exactly the same query and renders identically.
         delay(130)
         loading = true
-        val bucket = timelineBucketSeconds(query.to - query.from, targetPoints = 600)
+        // One per minute of a day (also one of 25 hours), so the read-out names what was measured in that minute.
+        val bucket = timelineBucketSeconds(query.to - query.from, targetPoints = 1_500)
         bucketSeconds = bucket
         isRaw = bucket <= 1L
         points = readTimeline(vm, query.deviceId, query.metric, query.from, query.to, bucket)
@@ -363,7 +364,8 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                 Row(verticalAlignment = Alignment.Top) {
                     Column(modifier = Modifier.weight(1f)) {
                         Overline(metric.title)
-                        Text(resolutionSubtitle(points, isRaw, bucketSeconds),
+                        Text(listOfNotNull(draggedToDays(context, window, dayBounds.first), resolutionSubtitle(points, isRaw, bucketSeconds))
+                            .joinToString(" · "),
                             style = NoopType.footnote, color = Palette.textTertiary)
                     }
                     displayPoints.lastOrNull()?.let {
@@ -390,9 +392,11 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Box(modifier = Modifier.fillMaxWidth().heightIn(min = 280.dp), contentAlignment = Alignment.Center) {
                         when {
-                            loading && points.isEmpty() ->
+                            // Zoomed in, the chart stays even over a gap: taking it away would end the pinch or
+                            // drag that led there and leave nothing to drag back with.
+                            loading && points.isEmpty() && window == null ->
                                 Text(stringResource(R.string.timeline_loading_day), style = NoopType.footnote, color = Palette.textTertiary)
-                            points.isEmpty() -> {
+                            points.isEmpty() && window == null -> {
                                 // #623: the metric is genuinely UNSUPPORTED on this strap — SpO2 on a 4.0 or on a
                                 // 5.0-family strap that has never produced it, respiration on any WHOOP — not merely an
                                 // empty window.
@@ -403,7 +407,8 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                                 }
                                 EmptyTimelineState(metric, ownedOnly, metricUnsupported, isWhoop5)
                             }
-                            else -> TimelineChart(
+                            else -> {
+                            TimelineChart(
                                 points = displayPoints,
                                 windowStart = visible.first,
                                 windowEnd = visible.last,
@@ -428,11 +433,19 @@ fun FullDayChartScreen(vm: AppViewModel, onBack: () -> Unit) {
                                     com.noop.ui.forge.rememberPulseBrush(lo, hi, com.noop.ui.forge.pulseScaleResting(recentDays))
                                 },
                             )
+                            // The empty state's title alone: a gap inside a day is not something still to be synced.
+                            if (points.isEmpty() && !loading) {
+                                Text(stringResource(R.string.timeline_empty_metric, metric.title.lowercase(Locale.US)),
+                                    style = NoopType.body, color = Palette.textSecondary,
+                                    modifier = Modifier.align(Alignment.Center))
+                            }
+                            }
                         }
                     }
                     // X-axis: HH:mm labels aligned to their gridlines via the same wall-clock mapping.
-                    // Hidden when the chart is empty (loading / unsupported) so no labels float alone.
-                    if (displayPoints.isNotEmpty()) {
+                    // Hidden when the page is empty (loading / unsupported) so no labels float alone; kept over a gap of
+                    // a zoomed window, where the times are the only thing left to find the way back by.
+                    if (displayPoints.isNotEmpty() || window != null) {
                         TimelineTimeAxisLabels(
                             ticks = timeTicks,
                             windowStart = visible.first,
@@ -561,10 +574,12 @@ internal suspend fun readTimeline(
             // the chart at day scale (the #575 point-count risk downsampleTimeline handles for the others).
             // #1036 (ryanbr): stepSec closes this Android-only day-scale flood gap.
             val hrvWindow = HrvAnalyzer.DEFAULT_ROLLING_WINDOW_SEC
+            // The first points need the beats before `from`: without them a close zoom had too few and drew nothing.
             return@withContext runCatching {
-                repo.rrIntervalsUnion(deviceId, from, to, 200_000)
+                repo.rrIntervalsUnion(deviceId, from - hrvWindow, to, 200_000)
             }.getOrDefault(emptyList())
                 .let { HrvAnalyzer.rollingRmssd(it, windowSec = hrvWindow, stepSec = maxOf(1, hrvWindow / 8)) }
+                .filter { (ts, _) -> ts >= from }
                 .map { (ts, v) -> TimelinePoint(ts, v) }
         }
         TimelineMetric.Spo2 -> {
@@ -640,6 +655,18 @@ fun downsampleTimeline(points: List<TimelinePoint>, bucketSeconds: Long): List<T
 }
 
 // MARK: - Presentation
+
+/** The day or days on screen once a drag has left the day the page is on: the axis has only the times (as on iOS). */
+private fun draggedToDays(context: android.content.Context, window: LongRange?, dayStart: Long): String? {
+    if (window == null || window.first >= dayStart) return null
+    // A window that ends at midnight has nothing of the next day.
+    val last = maxOf(window.first, window.last - 1)
+    return android.text.format.DateUtils.formatDateRange(
+        context, window.first * 1_000, last * 1_000,
+        android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY or
+            android.text.format.DateUtils.FORMAT_ABBREV_ALL or android.text.format.DateUtils.FORMAT_NO_YEAR,
+    )
+}
 
 private fun resolutionSubtitle(points: List<TimelinePoint>, isRaw: Boolean, bucketSeconds: Long): String {
     if (points.isEmpty()) return "—"
