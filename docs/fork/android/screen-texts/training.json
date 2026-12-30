@@ -1,4 +1,4 @@
-{"open_at_most": 418, "texts": [
+{"open_at_most": 410, "texts": [
   {"text": "See how heart-rate load and estimated fitness changed over time", "file": "CardioView.swift", "why": "open"},
   {"text": "See how hard your heart worked, where the time went and whether your pace or fitness is improving.", "file": "CardioView.swift", "why": "open"},
   {"text": "What cardio load means", "file": "CardioView.swift", "why": "open"},
@@ -416,15 +416,7 @@
   {"text": "Climb from Apple Health.", "file": "WorkoutElevationCard.swift", "why": "open"},
   {"text": "Climb from the imported file.", "file": "WorkoutElevationCard.swift", "why": "open"},
   {"text": "Compared with your earlier Forge recordings of this sport and split distance. Paused workouts and GPS gaps are excluded.", "file": "WorkoutPersonalBestView.swift", "why": "open"},
-  {"text": "Whole day", "file": "WorkoutSpanPicker.swift", "why": "open"},
   {"text": "Time range shown", "file": "WorkoutSpanPicker.swift", "why": "open"},
-  {"text": "Drag the edges to adjust, or drag across the curve to mark a new span.", "file": "WorkoutSpanPicker.swift", "why": "open"},
-  {"text": "No heart rate stored for this time.", "file": "WorkoutSpanPicker.swift", "why": "open"},
-  {"text": "Heart rate curve with the selected workout span", "file": "WorkoutSpanPicker.swift", "why": "open"},
-  {"text": "{} to {} · {} min", "file": "WorkoutSpanPicker.swift", "why": "open"},
-  {"text": "{} to {} · {} min · avg {} bpm · max {} bpm", "file": "WorkoutSpanPicker.swift", "why": "open"},
-  {"text": "Spotted on this day", "file": "WorkoutSpanPicker.swift", "why": "open"},
-  {"text": "{} to {} · avg {}", "file": "WorkoutSpanPicker.swift", "why": "open"},
   {"text": "Use the span {}", "file": "WorkoutSpanPicker.swift", "why": "open"},
   {"text": "Tap a workout for its detail · tap ••• to re-label, edit or delete it.", "file": "WorkoutsView+Sessions.swift", "why": "open"},
   {"text": "Opens workout detail", "file": "WorkoutsView+Sessions.swift", "why": "open"},

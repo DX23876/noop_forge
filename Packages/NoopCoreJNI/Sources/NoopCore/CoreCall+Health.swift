@@ -326,6 +326,12 @@ extension CoreCall {
                                                            waistCm: double("waistCm", 0), manualVO2: manualVO2(args)))
         case "activity.list":
             return CoreRead.json(await CoreActivity.list(reader: reader, args: args))
+        case "activity.span":
+            func n(_ key: String) -> Int? { (args[key] as? NSNumber)?.intValue }
+            let from = n("from") ?? 0, to = max(from, n("to") ?? 0)
+            let editing: Range<Int>? = if let a = n("editStart"), let b = n("editEnd"), a < b { a..<b } else { nil }
+            return CoreRead.json(await CoreActivity.span(reader: reader, from: from, to: to, day: n("day") ?? to, hrMax: n("maxHR") ?? 190,
+                                                         editing: editing, now: Int(Date().timeIntervalSince1970)))
         case "activity.answer":
             return ok(await CoreActivity.answer(reader: reader, args: args))
         case "activity.undo":

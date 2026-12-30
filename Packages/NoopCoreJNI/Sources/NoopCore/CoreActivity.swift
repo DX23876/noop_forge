@@ -71,6 +71,40 @@ enum CoreActivity {
                       inbox: ActivitySuggestions.inbox(all, now: now).map(item), labels: labels)
     }
 
+    /// The curve a workout's span is set on (iOS `WorkoutSpanPicker`) and what detection finds on its day.
+    struct Span: Encodable {
+        struct Bucket: Encodable { var ts: Int, bpm: Double, max: Double, seconds: Int }
+        struct Spotted: Encodable { var start: Int, end: Int, avgBpm: Int? }
+        var buckets: [Bucket], spotted: [Spotted]
+    }
+
+    /// The curve from `from` to `to` at about 150 points, and the day's suggestions as `Repository.activitySuggestions(day:hrMax:)`
+    /// gives them: the stored ones, else found on the spot, so they are offered with detection off too. Read only.
+    static func span(reader: StoreReader, from: Int, to: Int, day: Int, hrMax: Int, editing: Range<Int>?, now: Int) async -> Span {
+        let curve = await reader.hrBuckets(from: from, to: to, bucketSeconds: min(300, max(60, (to - from) / 150)))
+        var out = Span(buckets: curve.filter { $0.sampleSeconds > 0 }.map { .init(ts: $0.ts, bpm: $0.bpm, max: $0.maxBpm, seconds: $0.sampleSeconds) },
+                       spotted: [])
+        let calendar = Calendar.current, midnight = calendar.startOfDay(for: Date(timeIntervalSince1970: TimeInterval(day)))
+        let dayStart = Int(midnight.timeIntervalSince1970)
+        let dayEnd = min(Int((calendar.date(byAdding: .day, value: 1, to: midnight) ?? midnight).timeIntervalSince1970), now)
+        guard dayEnd > dayStart else { return out }
+        let store = reader.store, id = reader.activeDeviceId
+        var rows = (try? await store.activityCandidates(deviceId: id, from: dayStart, to: dayEnd)) ?? []
+        if rows.isEmpty {
+            rows = ((try? await ActivitySuggestions.dayCandidates(store: store, deviceId: id, computedId: MetricResolver.whoopSource + "-noop",
+                                                                  hrMax: hrMax, dayStart: dayStart, dayEnd: dayEnd)) ?? [])
+                .map { ActivitySuggestions.row($0, deviceId: id) }
+        }
+        let all = ActivitySuggestions.resolve(
+            candidates: rows, answers: (try? await store.activitySuggestionAnswers(from: dayStart, to: dayEnd)) ?? [],
+            workouts: await reader.rawWorkoutRows(from: dayStart - 86_400, to: dayEnd + 86_400, dismissedDetectedSpans: []),
+            sessions: (try? await store.loggedSessionSpans(from: dayStart, to: dayEnd)) ?? [], settings: .init(level: .more, walks: true))
+        out.spotted = ActivitySuggestions.forSheet(all, dayStart: dayStart, dayEnd: dayEnd)
+            .filter { s in editing.map { !(s.start < $0.upperBound && $0.lowerBound < s.end) } ?? true }
+            .map { .init(start: $0.start, end: $0.end, avgBpm: $0.avgBpm) }
+        return out
+    }
+
     static func resolved(reader: StoreReader, settings: ActivitySuggestions.Settings, legacy: [Range<Int>],
                          now: Int) async -> [ActivitySuggestions.Suggestion] {
         let from = now - (ActivitySuggestions.listDays + 1) * 86_400

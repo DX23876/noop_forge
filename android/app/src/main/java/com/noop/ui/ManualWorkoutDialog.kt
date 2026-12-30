@@ -260,6 +260,14 @@ internal fun ManualWorkoutDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 SportPickerField(sport, onChange = { sport = it })
+                val app = LocalContext.current
+                WorkoutSpanPicker(startMillis / 1000, endMillis / 1000,
+                                  editing = editing?.takeIf { !isCopy }?.let { it.startTs..it.endTs },
+                                  maxHr = remember { ProfileStore.from(app).hrMax }) { from, to ->
+                    startMillis = from * 1000
+                    endMillis = to * 1000
+                    durationMin = WorkoutEditing.spanDurationMin(from, to).coerceAtLeast(1).toString()
+                }
                 SpanTimeField(
                     uiString(R.string.l10n_workouts_screen_started_faa9e7e7),
                     startMillis,

@@ -36,6 +36,22 @@ object CoreActivity {
         fun label(key: String) = labels[key].orEmpty()
     }
 
+    /** One point of the logging sheet's curve, and a stretch of the day that stood out. Times in epoch seconds. */
+    data class Point(val ts: Long, val bpm: Double, val max: Double, val seconds: Int)
+    data class Spotted(val start: Long, val end: Long, val avgBpm: Int?)
+    data class Span(val points: List<Point>, val spotted: List<Spotted>)
+
+    /** The curve a workout's span is set on; [editing] is the edited workout's own span. */
+    fun span(from: Long, to: Long, day: Long, maxHR: Int, editing: LongRange?): Span? {
+        if (!SwiftCore.available) return null
+        val args = JSONObject().put("from", from).put("to", to).put("day", day).put("maxHR", maxHR)
+        editing?.let { args.put("editStart", it.first).put("editEnd", it.last) }
+        val o = SwiftCore.call("activity.span", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        fun rows(key: String): List<JSONObject> = o.optJSONArray(key)?.let { a -> (0 until a.length()).map(a::getJSONObject) }.orEmpty()
+        return Span(rows("buckets").map { Point(it.getLong("ts"), it.getDouble("bpm"), it.getDouble("max"), it.getInt("seconds")) },
+                    rows("spotted").map { Spotted(it.getLong("start"), it.getLong("end"), if (it.isNull("avgBpm")) null else it.getInt("avgBpm")) })
+    }
+
     fun enabled(context: Context) = NoopPrefs.autoDetectWorkouts(context)
 
     /** Refreshes the recent days (with `maxHR`) and returns what to ask and the inbox rows. */
