@@ -175,6 +175,13 @@ internal const val WHOOP4_RR_INTERVALS_SQL =
     "AND (r.tsSuspect IS NULL OR r.tsSuspect <> 1) " +
     "ORDER BY r.ts ASC, r.ord ASC, r.rrMs ASC, r.seq ASC LIMIT :limit"
 
+/** A raw row the #547 heal removes: dated in the future, or before the floor on a
+ *  WHOOP. Only a WHOOP's own clock writes the timestamps the heal distrusts: imported heart rate (Fitbit, Garmin, Oura,
+ *  Health Connect, a workout file) carries its real date, however old. Twin of Swift `WhoopStore.implausibleRawRowSQL`. */
+internal const val IMPLAUSIBLE_RAW_ROW_SQL =
+    "ts > :maxTs OR (ts < :minTs AND (deviceId = 'my-whoop' OR deviceId LIKE 'whoop-%' " +
+        "OR deviceId IN (SELECT id FROM pairedDevice WHERE brand = 'WHOOP' COLLATE NOCASE)))"
+
 /** The earliest beat a device has banked AT ALL, labelled or not, or null when it has none. The lower
  *  bound on the "cannot be scored" explanation: it separates history this strap actually recorded from
  *  history imported from somewhere else, and only the former can have lost anything to a labelling
@@ -1451,30 +1458,30 @@ interface WhoopDao : DeviceRegistryDao {
     // future-day string is the local "today" key so a future-DATED computed day is removed. Each returns
     // the row count deleted (for the heal log). Re-running is harmless (idempotent — nothing left to match).
 
-    /** Raw stream rows whose unix-second `ts` is implausible (before [minTs] or after [maxTs]). One per
+    /** Raw stream rows whose unix-second `ts` is implausible ([IMPLAUSIBLE_RAW_ROW_SQL]). One per
      *  raw table (all keyed by `ts`); summed by the repository. */
-    @Query("DELETE FROM hrSample WHERE ts < :minTs OR ts > :maxTs")
+    @Query("DELETE FROM hrSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL)
     suspend fun pruneHrByTs(minTs: Long, maxTs: Long): Int
 
-    @Query("DELETE FROM ppgHrSample WHERE ts < :minTs OR ts > :maxTs")
+    @Query("DELETE FROM ppgHrSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL)
     suspend fun prunePpgHrByTs(minTs: Long, maxTs: Long): Int
 
-    @Query("DELETE FROM rrInterval WHERE ts < :minTs OR ts > :maxTs")
+    @Query("DELETE FROM rrInterval WHERE " + IMPLAUSIBLE_RAW_ROW_SQL)
     suspend fun pruneRrByTs(minTs: Long, maxTs: Long): Int
 
-    @Query("DELETE FROM skinTempSample WHERE ts < :minTs OR ts > :maxTs")
+    @Query("DELETE FROM skinTempSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL)
     suspend fun pruneSkinTempByTs(minTs: Long, maxTs: Long): Int
 
-    @Query("DELETE FROM stepSample WHERE ts < :minTs OR ts > :maxTs")
+    @Query("DELETE FROM stepSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL)
     suspend fun pruneStepByTs(minTs: Long, maxTs: Long): Int
 
-    @Query("DELETE FROM respSample WHERE ts < :minTs OR ts > :maxTs")
+    @Query("DELETE FROM respSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL)
     suspend fun pruneRespByTs(minTs: Long, maxTs: Long): Int
 
-    @Query("DELETE FROM gravitySample WHERE ts < :minTs OR ts > :maxTs")
+    @Query("DELETE FROM gravitySample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL)
     suspend fun pruneGravityByTs(minTs: Long, maxTs: Long): Int
 
-    @Query("DELETE FROM spo2Sample WHERE ts < :minTs OR ts > :maxTs")
+    @Query("DELETE FROM spo2Sample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL)
     suspend fun pruneSpo2ByTs(minTs: Long, maxTs: Long): Int
 
     // The instrumentation streams landed AFTER this heal was written and were never added to it, so a
@@ -1483,23 +1490,23 @@ interface WhoopDao : DeviceRegistryDao {
     // them. Legacy-rows only in practice (the #547 ingest gate now rejects an implausible ts before it is
     // banked), which is why it went unnoticed. Keep this list synchronized with the `rawTables` local in
     // Swift `WhoopStore.healImplausibleTimestamps`.
-    @Query("DELETE FROM sleepStateSample WHERE ts < :minTs OR ts > :maxTs")
+    @Query("DELETE FROM sleepStateSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL)
     suspend fun pruneSleepStateByTs(minTs: Long, maxTs: Long): Int
 
-    @Query("DELETE FROM ppgWaveformSample WHERE ts < :minTs OR ts > :maxTs")
+    @Query("DELETE FROM ppgWaveformSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL)
     suspend fun prunePpgWaveformByTs(minTs: Long, maxTs: Long): Int
 
-    @Query("DELETE FROM ecgWaveformSample WHERE ts < :minTs OR ts > :maxTs")
+    @Query("DELETE FROM ecgWaveformSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL)
     suspend fun pruneEcgWaveformByTs(minTs: Long, maxTs: Long): Int
 
 
-    @Query("DELETE FROM v18AuxSample WHERE ts < :minTs OR ts > :maxTs")
+    @Query("DELETE FROM v18AuxSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL)
     suspend fun pruneV18AuxByTs(minTs: Long, maxTs: Long): Int
 
-    @Query("DELETE FROM event WHERE ts < :minTs OR ts > :maxTs")
+    @Query("DELETE FROM event WHERE " + IMPLAUSIBLE_RAW_ROW_SQL)
     suspend fun pruneEventByTs(minTs: Long, maxTs: Long): Int
 
-    @Query("DELETE FROM battery WHERE ts < :minTs OR ts > :maxTs")
+    @Query("DELETE FROM battery WHERE " + IMPLAUSIBLE_RAW_ROW_SQL)
     suspend fun pruneBatteryByTs(minTs: Long, maxTs: Long): Int
 
     /** Daily-metric rows whose `day` key is FUTURE (lexicographically after [today], valid for "yyyy-MM-dd",

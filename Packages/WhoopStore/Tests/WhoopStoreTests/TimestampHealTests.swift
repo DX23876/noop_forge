@@ -24,7 +24,7 @@ final class TimestampHealTests: XCTestCase {
         _ = try await store.insert(Streams(hr: [
             hr(good1, 55), hr(good2, 58),
             hr(farPast, 99), hr(future, 99), hr(bogus2027, 99),
-        ]), deviceId: "dev1")
+        ]), deviceId: "my-whoop")
 
         let result = try await store.healImplausibleTimestamps(now: now, todayLocalDayKey: todayKey)
         XCTAssertEqual(result.rawRowsDeleted, 3, "the 3 garbage HR rows must be purged")
@@ -32,7 +32,7 @@ final class TimestampHealTests: XCTestCase {
         XCTAssertEqual(result.affectedUTCInterval,
                        (farPast / 86_400 * 86_400)..<((bogus2027 / 86_400 + 1) * 86_400))
 
-        let survivors = try await store.hrSamples(deviceId: "dev1", from: 0, to: Int.max, limit: 1000)
+        let survivors = try await store.hrSamples(deviceId: "my-whoop", from: 0, to: Int.max, limit: 1000)
         XCTAssertEqual(survivors.map(\.ts).sorted(), [good2, good1].sorted())
     }
 
@@ -41,7 +41,7 @@ final class TimestampHealTests: XCTestCase {
     /// keyed by the same `ts` from the same type-47 ingest path, so they get the same treatment.
     func testPurgesImplausibleRowsInTheInstrumentationStreamsToo() async throws {
         let store = try await WhoopStore.inMemory()
-        try await store.upsertDevice(id: "dev1", mac: nil, name: nil)
+        try await store.upsertDevice(id: "my-whoop", mac: nil, name: nil)
         let good = now - 3600
         let farPast = 1_250_000_000
         let future = now + 30 * 86_400
@@ -49,7 +49,7 @@ final class TimestampHealTests: XCTestCase {
             _ = try await store.insert(Streams(
                 sleepState: [SleepStateSample(ts: ts, state: 2, rawByte: 0x20)],
                 ppgWaveform: [PpgWaveformSample(ts: ts, samples: [1, 2, 3])],
-                v18Aux: [V18AuxSample(ts: ts, statusWord: 7)]), deviceId: "dev1")
+                v18Aux: [V18AuxSample(ts: ts, statusWord: 7)]), deviceId: "my-whoop")
         }
         let before = try await store.v18AuxCountForTest()
         XCTAssertEqual(before, 3)
@@ -57,9 +57,9 @@ final class TimestampHealTests: XCTestCase {
         _ = try await store.healImplausibleTimestamps(now: now, todayLocalDayKey: todayKey)
 
         // Only the plausible second survives, in every one of the three streams.
-        let band = try await store.sleepStateSamples(deviceId: "dev1", from: 0, to: Int.max)
+        let band = try await store.sleepStateSamples(deviceId: "my-whoop", from: 0, to: Int.max)
         let waveforms = try await store.ppgWaveformCountForTest()
-        let aux = try await store.v18AuxSamples(deviceId: "dev1", from: 0, to: Int.max)
+        let aux = try await store.v18AuxSamples(deviceId: "my-whoop", from: 0, to: Int.max)
         XCTAssertEqual(band.map(\.ts), [good])
         XCTAssertEqual(waveforms, 1)
         XCTAssertEqual(aux.map(\.ts), [good])
@@ -77,21 +77,21 @@ final class TimestampHealTests: XCTestCase {
             day("2025-06-14"),   // genuine prior day — keep
             day("2025-07-12"),   // FUTURE (> todayKey) — the "12 Jul" carry-over bug — drop
             day("2019-01-01"),   // far-past (< the 2023-11 floor day) — drop
-        ], deviceId: "dev1-noop")
+        ], deviceId: "my-whoop-noop")
         // sleepSession rows keyed by startTs: one real, one future.
         _ = try await store.upsertSleepSessions([
             CachedSleepSession(startTs: now - 30_000, endTs: now - 1000, efficiency: nil,
                                restingHr: nil, avgHrv: nil, stagesJSON: nil),
             CachedSleepSession(startTs: now + 30 * 86_400, endTs: now + 30 * 86_400 + 1000,
                                efficiency: nil, restingHr: nil, avgHrv: nil, stagesJSON: nil),
-        ], deviceId: "dev1-noop")
+        ], deviceId: "my-whoop-noop")
 
         let result = try await store.healImplausibleTimestamps(now: now, todayLocalDayKey: todayKey)
         XCTAssertEqual(result.computedRowsDeleted, 3, "2 bad daily + 1 future sleep session")
 
-        let days = try await store.dailyMetrics(deviceId: "dev1-noop", from: "1900-01-01", to: "2999-12-31")
+        let days = try await store.dailyMetrics(deviceId: "my-whoop-noop", from: "1900-01-01", to: "2999-12-31")
         XCTAssertEqual(days.map(\.day), ["2025-06-14"], "only the genuine prior day survives")
-        let sleeps = try await store.sleepSessions(deviceId: "dev1-noop", from: 0, to: Int.max, limit: 1000)
+        let sleeps = try await store.sleepSessions(deviceId: "my-whoop-noop", from: 0, to: Int.max, limit: 1000)
         XCTAssertEqual(sleeps.count, 1)
         XCTAssertEqual(sleeps[0].startTs, now - 30_000)
     }
@@ -131,6 +131,37 @@ final class TimestampHealTests: XCTestCase {
         XCTAssertEqual(importedSleeps.count, 1, "imported sleep session preserved")
     }
 
+    /// Heart rate that a file, an account or a workout file brought in carries its real date, however old. The far-past
+    /// floor is about a strap that lost its clock, so only a WHOOP's own rows fall under it.
+    func testImportedHeartRateBelowFloorSurvivesTheHeal() async throws {
+        let store = try await WhoopStore.inMemory()
+        let old = 1_600_000_000   // 2020-09, below MIN_PLAUSIBLE_UNIX
+        let sources = ["fitbit-import", "garmin-import", "oura-import", "oura-api", "activity-file", "apple-health"]
+        for source in sources {
+            _ = try await store.insert(Streams(hr: [hr(old, 61), hr(old + 1, 62)]), deviceId: source)
+        }
+        // A strap under its own id, one only the registry knows as a WHOOP, and a date no source can have.
+        try DeviceRegistryStore(dbQueue: store.registryWriter).add(PairedDevice(
+            id: "8F0E-strap", brand: "Whoop", model: "WHOOP 4.0", sourceKind: .liveBLE, capabilities: [.hr],
+            status: .paired, addedAt: now, lastSeenAt: now))
+        for strap in ["whoop-AB12", "8F0E-strap"] {
+            _ = try await store.insert(Streams(hr: [hr(old, 99), hr(now - 60, 58)]), deviceId: strap)
+        }
+        _ = try await store.insert(Streams(hr: [hr(now + 30 * 86_400, 99)]), deviceId: "fitbit-import")
+
+        let result = try await store.healImplausibleTimestamps(now: now, todayLocalDayKey: todayKey)
+
+        XCTAssertEqual(result.rawRowsDeleted, 3, "one old row of each strap and the one from next month")
+        for source in sources {
+            let kept = try await store.hrSamples(deviceId: source, from: 0, to: Int.max, limit: 10)
+            XCTAssertEqual(kept.map(\.ts), [old, old + 1], source)
+        }
+        for strap in ["whoop-AB12", "8F0E-strap"] {
+            let kept = try await store.hrSamples(deviceId: strap, from: 0, to: Int.max, limit: 10)
+            XCTAssertEqual(kept.map(\.ts), [now - 60], strap)
+        }
+    }
+
     func testTodayItselfIsKept() async throws {
         // The future-day filter is strict `> todayKey`, so TODAY's own row (== todayKey) survives.
         let store = try await WhoopStore.inMemory()
@@ -138,16 +169,16 @@ final class TimestampHealTests: XCTestCase {
             DailyMetric(day: todayKey, totalSleepMin: 400, efficiency: nil, deepMin: nil, remMin: nil,
                         lightMin: nil, disturbances: nil, restingHr: nil, avgHrv: nil,
                         recovery: 0.6, strain: nil, exerciseCount: nil),
-        ], deviceId: "dev1-noop")
+        ], deviceId: "my-whoop-noop")
         let result = try await store.healImplausibleTimestamps(now: now, todayLocalDayKey: todayKey)
         XCTAssertEqual(result.computedRowsDeleted, 0)
-        let days = try await store.dailyMetrics(deviceId: "dev1-noop", from: "1900-01-01", to: "2999-12-31")
+        let days = try await store.dailyMetrics(deviceId: "my-whoop-noop", from: "1900-01-01", to: "2999-12-31")
         XCTAssertEqual(days.map(\.day), [todayKey])
     }
 
     func testHealIsIdempotentOnCleanDB() async throws {
         let store = try await WhoopStore.inMemory()
-        _ = try await store.insert(Streams(hr: [hr(now - 100, 60), hr(now - 200, 61)]), deviceId: "dev1")
+        _ = try await store.insert(Streams(hr: [hr(now - 100, 60), hr(now - 200, 61)]), deviceId: "my-whoop")
         // First pass: nothing implausible → no change.
         let r1 = try await store.healImplausibleTimestamps(now: now, todayLocalDayKey: todayKey)
         XCTAssertFalse(r1.didChange)
@@ -156,7 +187,7 @@ final class TimestampHealTests: XCTestCase {
         // Re-running is harmless and still a no-op.
         let r2 = try await store.healImplausibleTimestamps(now: now, todayLocalDayKey: todayKey)
         XCTAssertFalse(r2.didChange)
-        let survivors = try await store.hrSamples(deviceId: "dev1", from: 0, to: Int.max, limit: 1000)
+        let survivors = try await store.hrSamples(deviceId: "my-whoop", from: 0, to: Int.max, limit: 1000)
         XCTAssertEqual(survivors.count, 2, "good rows untouched across repeated heals")
     }
 
@@ -167,10 +198,10 @@ final class TimestampHealTests: XCTestCase {
         _ = try await store.insert(Streams(hr: [
             hr(floor, 50), hr(ceiling, 51),
             hr(floor - 1, 99), hr(ceiling + 1, 99),   // just outside — drop both
-        ]), deviceId: "dev1")
+        ]), deviceId: "my-whoop")
         let result = try await store.healImplausibleTimestamps(now: now, todayLocalDayKey: todayKey)
         XCTAssertEqual(result.rawRowsDeleted, 2)
-        let survivors = try await store.hrSamples(deviceId: "dev1", from: 0, to: Int.max, limit: 1000)
+        let survivors = try await store.hrSamples(deviceId: "my-whoop", from: 0, to: Int.max, limit: 1000)
         XCTAssertEqual(survivors.map(\.ts).sorted(), [floor, ceiling])
     }
 }

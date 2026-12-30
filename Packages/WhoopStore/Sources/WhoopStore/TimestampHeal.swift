@@ -22,6 +22,18 @@ extension WhoopStore {
         }
     }
 
+    /// The rows of a WHOOP: the only device whose own clock writes the timestamps this heal distrusts. Heart rate a
+    /// Fitbit, Garmin or Oura export, the Oura account, Apple Health or a workout file brought in carries its real
+    /// date, and one from before the floor (2023-11) was deleted with the garbage on every heal, which a strap with
+    /// a bad clock asks for again and again. Named by what a WHOOP is, not by a list of imports, so a new import
+    /// is never forgotten here.
+    static let whoopOwnedSQL = "(deviceId = 'my-whoop' OR deviceId LIKE 'whoop-%' "
+        + "OR deviceId IN (SELECT id FROM pairedDevice WHERE brand = 'WHOOP' COLLATE NOCASE))"
+
+    /// A raw row the heal removes; binds the upper bound, then the floor. Android's twin is
+    /// `IMPLAUSIBLE_RAW_ROW_SQL` in `WhoopDao.kt`.
+    static let implausibleRawRowSQL = "ts > ? OR (ts < ? AND \(whoopOwnedSQL))"
+
     /// ONE-TIME repair of a database polluted by a bad-clock strap (#547, pikapik). Before the ingest
     /// gate landed, NOOP trusted each type-47 record's own unix timestamp verbatim, so a WHOOP with a
     /// broken clock/flash (repeated trim=0xFFFFFFFF) wrote rows dated to scattered garbage — far-past
@@ -30,8 +42,8 @@ extension WhoopStore {
     /// and a future-dated record made the Today "last night" carry-over read "12 Jul".
     ///
     /// This purges that garbage so a normal rescore recomputes the real days cleanly:
-    ///   (a) raw stream rows whose `ts` is implausible (< MIN_PLAUSIBLE_UNIX or > now + FUTURE_MARGIN) —
-    ///       across every time-keyed raw table the gate now protects;
+    ///   (a) raw stream rows whose `ts` is implausible (> now + FUTURE_MARGIN, or < MIN_PLAUSIBLE_UNIX on a
+    ///       WHOOP, see `whoopOwnedSQL`) — across every time-keyed raw table the gate now protects;
     ///   (b) computed `dailyMetric` rows whose `day` is in the future (> today, local) or implausibly old,
     ///       and `sleepSession` rows whose `startTs` is future/implausible.
     /// The caller then triggers a normal `analyzeRecent` so the real days recompute (the 721 block is
@@ -69,13 +81,13 @@ extension WhoopStore {
                 // rows, but the number of distinct (device, UTC-day) pairs stays small.
                 for row in try Row.fetchAll(db, sql: """
                     SELECT deviceId, CAST(ts / 86400 AS INTEGER) AS utcDay
-                    FROM \(table) WHERE ts < ? OR ts > ?
+                    FROM \(table) WHERE \(Self.implausibleRawRowSQL)
                     GROUP BY deviceId, CAST(ts / 86400 AS INTEGER)
-                    """, arguments: [lo, hi]) {
+                    """, arguments: [hi, lo]) {
                     affectedBuckets[row["deviceId"], default: []].insert(row["utcDay"])
                 }
-                try db.execute(sql: "DELETE FROM \(table) WHERE ts < ? OR ts > ?",
-                               arguments: [lo, hi])
+                try db.execute(sql: "DELETE FROM \(table) WHERE \(Self.implausibleRawRowSQL)",
+                               arguments: [hi, lo])
                 rawDeleted += db.changesCount
             }
 

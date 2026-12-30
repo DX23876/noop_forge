@@ -1093,7 +1093,8 @@ class WhoopRepository(
      * #547 one-time heal: purge rows polluted by a bad-strap-clock timestamp. pikapik's WHOOP 4.0 emitted
      * records whose `unix` decoded to garbage (far-past / a 2027 spike / a future date) which entered the
      * DB verbatim before the ingest gate existed. This (a) deletes raw stream rows (HR/PPG-HR/RR/skinTemp/
-     * step/resp/gravity/spo2/event/battery) whose `ts` is implausible, and (b) deletes COMPUTED daily-metric
+     * step/resp/gravity/spo2/event/battery) whose `ts` is implausible ([IMPLAUSIBLE_RAW_ROW_SQL]: far-past rows only
+     * of a WHOOP, never of imported heart rate), and (b) deletes COMPUTED daily-metric
      * + sleep-session rows whose day/ts is future or implausibly old , across EVERY device id, since the bad
      * raw rows sit under the strap id and the bad computed rows under the "-noop" id. The caller then runs a
      * normal analyzeRecent rescore so the real days recompute cleanly (the repeated 721-minute block is gone
