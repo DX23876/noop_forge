@@ -315,7 +315,7 @@ internal fun SetupPlacePage(page: CoreSetup.Page, words: CoreSetup.Words, answer
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             words.kit.forEach { item ->
                                 val has = item.id in answers?.homeItems.orEmpty()
-                                Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).background(if (has) Forge.colors.accent else Forge.colors.systemFill)
+                                Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).background(if (has) Forge.colors.accentFill else Forge.colors.systemFill)
                                         .toggleable(has, role = Role.Checkbox) { ForgeHaptic.SELECTION.play(view); onKit(item.id) }
                                         .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
                                     Text(item.title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),

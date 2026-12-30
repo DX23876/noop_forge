@@ -160,6 +160,8 @@ public struct OnboardingWizard: View {
         .onChangeCompat(of: picked) { OnboardingPriorities.save($0) }
         #if os(iOS)
         .background(SetupFigureReader { who, answered in
+            // A choice made while the store was still opening is the newer one.
+            guard !figureAnswered else { return }
             guide = who
             figureAnswered = answered
         })
