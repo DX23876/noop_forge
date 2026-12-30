@@ -278,6 +278,11 @@ extension CoreCall {
                                                              dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? [],
                                                              exerciseVO2max: args["exerciseVO2max"] as? Bool ?? false,
                                                              manualVO2: manualVO2(args)))
+        case "training.recomputeCardio":
+            await CoreTrainingLoad.recomputeCardioHistory(
+                reader: reader, maxHR: (args["maxHR"] as? NSNumber)?.doubleValue ?? Double(StrainScorer.defaultMaxHR()),
+                sex: string("sex"), dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? [])
+            return ok(true)
         case "training.doubtful":
             return CoreRead.json(await CoreTrainingLoad.doubtful(
                 reader: reader, from: (args["from"] as? NSNumber)?.intValue ?? 0, to: (args["to"] as? NSNumber)?.intValue ?? 0,

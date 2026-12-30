@@ -27,6 +27,9 @@ public enum CoreTrainingLoad {
         public var phase: String?
         /// Where the lane's dot stands on the four-part scale, 0 to 1 (`LaneScale`); nil while there is no band.
         public var scalePosition: Double?
+        /// Whether the week carried almost the same load every day (`ReadinessEngine.monotonyWatchThreshold`); nil without a
+        /// distribution.
+        public var fewEasierDays: Bool?
 
         init(_ lane: TrainingLoadPreparation.Lane) {
             sevenDayTotal = lane.sevenDayTotal; sevenDayWorkingSets = lane.sevenDayWorkingSets
@@ -35,6 +38,7 @@ public enum CoreTrainingLoad {
             daysBelowUsual = lane.reading?.daysBelowUsual ?? 0; readingDay = lane.reading?.day
             maturity = lane.relative.maturity.rawValue
             isLowerBound = lane.isLowerBound
+            fewEasierDays = lane.distribution.map { $0.monotony >= ReadinessEngine.monotonyWatchThreshold }
             monotony = lane.distribution?.monotony; strain = lane.distribution?.strain
             weekOverWeek = lane.weekOverWeek
             measuredCount = lane.measuredCount; possibleCount = lane.possibleCount
@@ -109,6 +113,9 @@ public enum CoreTrainingLoad {
         public var cardioMeasured: Bool
         public var appleSource: String
         public var trustedShare: Double
+        /// Stored cardio loads priced with another maximum heart rate than the current one: history is recomputed only on
+        /// the wearer's request (`recomputeCardioHistory`).
+        public var otherHRmaxSessions: Int = 0
         /// The Lab's training-based estimate (`PuffinExperiment.exerciseVO2maxKey`); nil while the switch is off.
         public var exerciseVO2max: ExerciseVO2maxOut?
         /// Records that may be one session (`TrainingSessionFusionResult.ambiguous`, the first group), for iOS's
@@ -247,6 +254,7 @@ public enum CoreTrainingLoad {
         if let group = fusion.ambiguous.first, group.count >= 2 {
             out.ambiguous = group.map(candidate)
         }
+        out.otherHRmaxSessions = await CardioLoadPricing.rowsPricedWithOtherHRmax(store: store, maxHR: maxHR)
         if exerciseVO2max {
             // As `TrainingLoadModel.snapshot`: the cardio load's resting rates and maximum, measured climbs, and
             // Apple Watch's readings of the whole window to compare against.
@@ -263,6 +271,18 @@ public enum CoreTrainingLoad {
                                                 apple: apple)
         }
         return out
+    }
+
+    /// Prices every stored cardio session again with the current maximum heart rate, wherever its heart rate is still
+    /// stored; a session whose heart rate is gone keeps its load (iOS `Repository.recomputeCardioLoadHistory`).
+    public static func recomputeCardioHistory(reader: StoreReader, maxHR: Double, sex: String,
+                                              dismissedWorkoutSpans: [String],
+                                              now: Int = Int(Date().timeIntervalSince1970)) async {
+        let fusion = await TrainingSessionResolver.read(reader: reader, from: now - TrainingHistoryWindow.allDays * 86_400,
+                                                        to: now + 86_400, dismissedDetectedSpans: dismissedWorkoutSpans)
+        _ = await CardioLoadPricing.price(fusion.sessions, reader: reader, maxHR: maxHR, sex: sex, dataRevision: 0,
+                                          cache: CardioLoadCache(), budget: Int.max, recompute: true)
+        await MainActor.run { last = nil }
     }
 
     static func exerciseOutput(_ weekly: [ExerciseVO2max.WeeklyEstimate], used: Int, onFoot: Int,

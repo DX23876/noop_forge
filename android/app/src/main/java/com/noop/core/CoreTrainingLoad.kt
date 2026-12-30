@@ -17,6 +17,8 @@ object CoreTrainingLoad {
         val usualLow: Double? = null, val usualHigh: Double? = null,
         /** Where the lane's dot stands on the four-part scale, 0 to 1 (`LaneScale` in the core); null without a band. */
         val scalePosition: Double? = null,
+        /** Whether almost every day of the week carried the same load; decided in the core, null without a distribution. */
+        val fewEasierDays: Boolean? = null,
     )
     data class Verdict(val kind: String, val value: String)
     data class Statement(val kind: String, val lane: String?, val verdict: Verdict?, val low: String?,
@@ -44,6 +46,8 @@ object CoreTrainingLoad {
         val ambiguous: List<Candidate> = emptyList(),
         /** The shares of the scale's four parts, less to much more; empty from a core that does not name them. */
         val scaleWidths: List<Double> = emptyList(),
+        /** Stored cardio loads priced with another maximum heart rate than the current one. */
+        val otherHRmaxSessions: Int = 0,
     )
 
     /** One record of a possibly doubled session: its sport as named on screen, its start and its source kind. */
@@ -89,6 +93,14 @@ object CoreTrainingLoad {
             .put("manualVO2max", manualVO2max).put("manualVO2maxDay", manualVO2maxDay)
             .apply { if (maxHR != null) put("maxHR", maxHR) }
         return SwiftCore.call("training.load", args.toString())?.let(::parse)
+    }
+
+    /** Prices the cardio history again with the current maximum heart rate (`training.recomputeCardio`). Blocking. */
+    fun recomputeCardio(maxHR: Double, sex: String, dismissedWorkouts: List<String>): Boolean {
+        if (!SwiftCore.available) return false
+        val text = SwiftCore.call("training.recomputeCardio", JSONObject().put("maxHR", maxHR).put("sex", sex)
+            .put("dismissedWorkouts", JSONArray(dismissedWorkouts)).toString())
+        return runCatching { JSONObject(text ?: return false).optBoolean("ok") }.getOrDefault(false)
     }
 
     internal fun parse(json: String): Output? {
@@ -142,7 +154,7 @@ object CoreTrainingLoad {
         x.str("band"), x.str("guardState"), x.optInt("daysBelowUsual"), x.str("readingDay"),
         x.optString("maturity", "immediate"), x.optBoolean("isLowerBound"), x.dbl("monotony"), x.dbl("strain"),
         x.dbl("weekOverWeek"), x.optInt("measuredCount"), x.optInt("possibleCount"), x.dbl("usualLow"), x.dbl("usualHigh"),
-        x.dbl("scalePosition"))
+        x.dbl("scalePosition"), if (x.isNull("fewEasierDays")) null else x.getBoolean("fewEasierDays"))
 
     private fun JSONArray?.objects(): List<JSONObject> = if (this == null) emptyList() else (0 until length()).map { getJSONObject(it) }
     private fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }

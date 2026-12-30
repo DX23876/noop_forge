@@ -190,6 +190,14 @@ public enum CardioLoadPricing {
     /// only as a provisional row and computed again; one computed after this is final.
     public static let cardioLoadFinalAfterSeconds = 7 * 86_400
 
+    /// How many stored loads were priced with another maximum heart rate than the current one. Both phones offer the
+    /// recalculation by this one count.
+    public static func rowsPricedWithOtherHRmax(store: WhoopStore, maxHR: Double) async -> Int {
+        let rows = (try? await store.trainingSessionLoads(from: 0, to: Int.max, method: cardioLoadMethod,
+                                                          methodVersion: cardiovascularLoadRecipeVersion)) ?? []
+        return rows.filter { $0.trimp != nil && abs($0.hrmaxUsed - maxHR) >= 0.5 }.count
+    }
+
     /// The shared pricing pass, moved from `Repository` (the app passes the wearer's maximum and sex, its data
     /// revision for the memo key, and its cache). `recompute` ignores the ledger's answers (while keeping any row whose raw
     /// heart rate can no longer be read); otherwise final rows answer and only the rest is computed.

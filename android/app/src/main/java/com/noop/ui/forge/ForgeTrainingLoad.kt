@@ -72,11 +72,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreRead
 import com.noop.core.CoreTrainingLoad
+import com.noop.core.StudioText
 import com.noop.ui.ProfileStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -90,10 +92,13 @@ import kotlin.math.roundToInt
 
 /** A titled section with the iOS section gap above it (`SectionHeader` then its card). */
 @Composable
-private fun LoadSection(title: String, overline: String, content: @Composable () -> Unit) {
+private fun LoadSection(title: String, overline: String, trailing: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
     Column(Modifier.padding(top = ForgeMetrics.sectionGap - ForgeMetrics.gap),
            verticalArrangement = Arrangement.spacedBy(ForgeMetrics.gap)) {
-        OverlineHeader(title, overline)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) { OverlineHeader(title, overline) }
+            trailing?.invoke()
+        }
         content()
     }
 }
@@ -157,7 +162,7 @@ fun ForgeTrainingLoadPage(onClose: () -> Unit, onStrength: (() -> Unit)? = null,
     BackHandler { if (detail != null) detail = null else onClose() }
     val o = output
     detail?.let { d ->
-        if (o != null) { LoadDetailPage(o, d) { detail = null }; return }
+        if (o != null) { LoadDetailPage(o, d, onReload = { reload++ }) { detail = null }; return }
     }
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_tl_title), onClose)
@@ -324,11 +329,11 @@ private fun LoadExplainers(o: CoreTrainingLoad.Output, open: (LoadDetail) -> Uni
     run {
         val maturity = maturity(o)
         ExplainerRows(listOf(
-            ExplainerItem("maturity", maturityIcon(maturity), maturityTitle(maturity), maturityDetail(maturity)),
+            ExplainerItem("maturity", maturityIcon(maturity), maturityTitle(maturity), StudioText.t("How your usual range is set")),
             ExplainerItem("basis", Icons.Rounded.Verified, stringResource(R.string.forge_tl_rests_on),
-                          stringResource(R.string.forge_tl_data_coverage)),
+                          StudioText.t("How much of each figure was measured")),
             ExplainerItem("method", Icons.Rounded.Functions, stringResource(R.string.forge_tl_each_number),
-                          stringResource(R.string.forge_tl_transparent)),
+                          StudioText.t("The method and its sources")),
         )) { item ->
             open(when (item.id) { "maturity" -> LoadDetail.Maturity; "basis" -> LoadDetail.Basis; else -> LoadDetail.Method })
         }
@@ -461,7 +466,9 @@ private fun ForgeDevelopment(o: CoreTrainingLoad.Output, open: (LoadDetail) -> U
                 open(LoadDetail.Recovery)
             }
             DevelopmentRow(Icons.Rounded.HowToReg, TrainingTint.cyan, stringResource(R.string.forge_tl_session_load),
-                           sessionText(o.session), note = answerNote) { open(LoadDetail.Session) }
+                           if (o.session.measuredCount <= 0) "—"
+                           else StudioText.t("%lld points from how hard and how long you trained, last seven days", o.session.sevenDayTotal.roundToInt()),
+                           note = answerNote) { open(LoadDetail.Session) }
         }
     }
 }
@@ -714,6 +721,7 @@ private fun VerdictTile(title: String, verdict: CoreTrainingLoad.Verdict?, lane:
 @Composable
 private fun RoomCard(o: CoreTrainingLoad.Output) {
     if (o.strengthRoom == null && o.cardioRoom == null && o.strengthSettles == null && o.cardioSettles == null) return
+    if (ForgeDesign.preview) { RoomToday(o); return }
     ForgeCard(Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.forge_tl_personal_range), style = Forge.type.overline,
              color = Forge.colors.textSecondary)
@@ -726,6 +734,56 @@ private fun RoomCard(o: CoreTrainingLoad.Output) {
     }
 }
 
+/** How much more each lane takes today, as two figures side by side (iOS `roomTile`). */
+@Composable
+private fun RoomToday(o: CoreTrainingLoad.Output) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.forge_tl_room_today), Modifier.weight(1f), style = Forge.type.headline, color = Forge.colors.text)
+            ExplainerInfoButton(stringResource(R.string.forge_tl_room_today), stringResource(R.string.forge_tl_room_caption)) { }
+        }
+        Text(StudioText.t("Up to this much more today keeps your week within your usual range"), style = Forge.type.caption,
+             color = Forge.colors.textSecondary)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            RoomTile(TrainingLane.Strength, o.strengthRoom, o.strengthSettles, stringResource(R.string.forge_tl_weighted_sets_unit), Modifier.weight(1f))
+            RoomTile(TrainingLane.Cardio, o.cardioRoom, o.cardioSettles, stringResource(R.string.forge_load_cardio_unit), Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun RoomTile(lane: TrainingLane, room: CoreTrainingLoad.Room?, settles: String?, unit: String, modifier: Modifier) {
+    Column(modifier.semantics(mergeDescendants = true) { }, verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            Icon(lane.icon, contentDescription = null, tint = lane.color, modifier = Modifier.size(16.dp))
+            Text(lane.title, style = Forge.type.subhead, color = Forge.colors.text)
+        }
+        if (room != null && room.beforeAbove > 0) {
+            Text("+" + roomAmount(room.beforeAbove), style = numberStyle(Forge.type.heroNumber, 28), color = Forge.colors.text, maxLines = 1)
+            Text(unit, style = Forge.type.caption, color = Forge.colors.textSecondary)
+        } else if (room != null) Text(roomText(room, unit), style = Forge.type.subhead, color = Forge.colors.text)
+        else Text("—", style = numberStyle(Forge.type.heroNumber, 28), color = Forge.colors.textTertiary)
+        settles?.let { Text(settlesText(it), style = Forge.type.caption, color = Forge.colors.textSecondary) }
+    }
+}
+
+@Composable
+private fun roomText(r: CoreTrainingLoad.Room, unit: String): String {
+    val above = roomAmount(r.beforeAbove)
+    val well = r.beforeWellAbove
+    return when {
+        r.beforeAbove > 0 && well != null -> stringResource(R.string.forge_tl_room_both, above, unit, roomAmount(well))
+        r.beforeAbove > 0 -> stringResource(R.string.forge_tl_room_above, above, unit)
+        well != null && well > 0 -> stringResource(R.string.forge_tl_room_past_above, roomAmount(well), unit)
+        else -> stringResource(R.string.forge_tl_room_past)
+    }
+}
+
+@Composable
+private fun settlesText(day: String): String = stringResource(R.string.forge_tl_settles, runCatching {
+    LocalDate.parse(day).format(DateTimeFormatter.ofPattern(com.noop.ui.displayDatePattern("EEEEdMMM"), Locale.getDefault()))
+}.getOrDefault(day))
+
 private fun roomAmount(v: Double): String = NumberFormat.getIntegerInstance(Locale.getDefault()).format(floor(v).toLong())
 
 @Composable
@@ -735,24 +793,8 @@ private fun RoomRow(lane: TrainingLane, room: CoreTrainingLoad.Room?, settles: S
         Icon(lane.icon, contentDescription = null, tint = lane.color, modifier = Modifier.width(20.dp).size(16.dp))
         Spacer(Modifier.width(ForgeMetrics.space2))
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
-            room?.let { r ->
-                val above = roomAmount(r.beforeAbove)
-                val well = r.beforeWellAbove
-                val text = when {
-                    r.beforeAbove > 0 && well != null -> stringResource(R.string.forge_tl_room_both, above, unit, roomAmount(well))
-                    r.beforeAbove > 0 -> stringResource(R.string.forge_tl_room_above, above, unit)
-                    well != null && well > 0 -> stringResource(R.string.forge_tl_room_past_above, roomAmount(well), unit)
-                    else -> stringResource(R.string.forge_tl_room_past)
-                }
-                Text(text, style = Forge.type.subhead, color = Forge.colors.text)
-            }
-            settles?.let {
-                val date = runCatching {
-                    LocalDate.parse(it).format(DateTimeFormatter.ofPattern(com.noop.ui.displayDatePattern("EEEEdMMM"), Locale.getDefault()))
-                }.getOrDefault(it)
-                Text(stringResource(R.string.forge_tl_settles, date), style = Forge.type.caption,
-                     color = Forge.colors.textSecondary)
-            }
+            room?.let { Text(roomText(it, unit), style = Forge.type.subhead, color = Forge.colors.text) }
+            settles?.let { Text(settlesText(it), style = Forge.type.caption, color = Forge.colors.textSecondary) }
         }
     }
 }
@@ -832,7 +874,8 @@ private fun SustainedCard(o: CoreTrainingLoad.Output) {
 
 @Composable
 private fun adaptation(state: String): Triple<ImageVector, String, Color> = when (state) {
-    "improving" -> Triple(Icons.Rounded.NorthEast, stringResource(R.string.forge_tl_a_improving), TrainingTint.positive)
+    // The performance direction only: "productive" beside a lane that holds below its usual read as a contradiction.
+    "improving" -> Triple(Icons.Rounded.NorthEast, StudioText.t("Performance improving"), TrainingTint.positive)
     "declining" -> Triple(Icons.Rounded.SouthEast, stringResource(R.string.forge_tl_a_declining), TrainingTint.warning)
     "stable" -> Triple(Icons.Rounded.DragHandle, stringResource(R.string.forge_tl_a_stable), TrainingTint.cyan)
     "unclear" -> Triple(Icons.Rounded.Remove, stringResource(R.string.forge_tl_a_unclear), Forge.colors.textSecondary)
@@ -842,7 +885,8 @@ private fun adaptation(state: String): Triple<ImageVector, String, Color> = when
 @Composable
 private fun recoverySummary(o: CoreTrainingLoad.Output): String = when (o.recoveryState) {
     "strained" -> stringResource(R.string.forge_tl_recovery_strained, o.strainedNights, o.nightsRead)
-    "holding" -> stringResource(R.string.forge_tl_recovery_holding, o.strainedNights, o.nightsRead)
+    "holding" -> if (o.strainedNights == 0) StudioText.t("Keeping up: no signal stood out this week.")
+        else StudioText.t("Keeping up. Nights where a signal stood out: %lld of %lld, too few to call it strained.", o.strainedNights, o.nightsRead)
     else -> stringResource(R.string.forge_tl_recovery_unknown)
 }
 
@@ -1073,15 +1117,21 @@ private fun EvidenceRow(o: CoreTrainingLoad.Output) {
     }
     val text = when (o.evidenceSource) {
         "appleVO2max" -> stringResource(R.string.forge_tl_evidence_apple, direction)
-        "heartRateEfficiency" -> stringResource(R.string.forge_tl_evidence_efficiency, o.evidenceSport ?: "",
-                                                o.evidenceSessions ?: 0, direction)
+        "heartRateEfficiency" -> {
+            val sport = com.noop.ui.WorkoutEditing.shownSport(o.evidenceSport.orEmpty())
+            when (o.evidence) {
+                "rising" -> StudioText.t("%@: your heart now beats less often per kilometre than it used to.", sport)
+                "falling" -> StudioText.t("%@: your heart now beats more often per kilometre than it used to.", sport)
+                else -> StudioText.t("%@: your heart beats about as often per kilometre as before.", sport)
+            }
+        }
         else -> stringResource(R.string.forge_tl_evidence_none)
     }
     Row(verticalAlignment = Alignment.Top) {
         StatusBadge(icon, color, 26.dp)
         Spacer(Modifier.width(ForgeMetrics.space3))
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.forge_tl_performance_evidence), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+            Text(StudioText.t("What your heart shows"), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = Forge.colors.text)
             Text(text, style = Forge.type.caption, color = Forge.colors.textSecondary)
         }
@@ -1090,30 +1140,78 @@ private fun EvidenceRow(o: CoreTrainingLoad.Output) {
 
 // MARK: - Shape of the week
 
-@Composable
+/** The week's shape in everyday words, one sentence per fact (iOS `plainShapeText`). */
 private fun shapeText(l: CoreTrainingLoad.Lane): String {
     val parts = mutableListOf<String>()
-    l.weekOverWeek?.let { parts += stringResource(R.string.forge_tl_against_last_week, signedPercent(it)) }
-    if (l.monotony != null && l.strain != null) {
-        val monotony = NumberFormat.getNumberInstance(Locale.getDefault()).apply { minimumFractionDigits = 1; maximumFractionDigits = 1 }
-            .format(l.monotony)
-        parts += stringResource(R.string.forge_tl_monotony_strain, monotony, l.strain.roundToInt().toString())
+    l.weekOverWeek?.let {
+        val percent = abs(it).roundToInt()
+        parts += when {
+            percent < 5 -> StudioText.t("About as much as last week.")
+            it > 0 -> StudioText.t("%lld %% more than last week.", percent)
+            else -> StudioText.t("%lld %% less than last week.", percent)
+        }
     }
-    return if (parts.isEmpty()) stringResource(R.string.forge_tl_shape_empty) else parts.joinToString(" · ")
+    l.fewEasierDays?.let {
+        parts += if (it) StudioText.t("Almost the same load every day, few easier days.") else StudioText.t("Spread with easier days in between.")
+    }
+    return if (parts.isEmpty()) StudioText.t("Not enough known days yet to describe this week's shape") else parts.joinToString(" ")
+}
+
+/** The method and the figures, for whoever wants them (iOS `shapeExplainer`). */
+@Composable
+private fun shapeExplainer(o: CoreTrainingLoad.Output): String {
+    val head = StudioText.t("How evenly the week's load fell across its days. Training science calls this monotony: the daily average divided by how much the days differ. From 2 on, almost every day carries the same load and easier days are missing. Strain is the week's total multiplied by monotony. Neither judges the week.")
+    val one = NumberFormat.getNumberInstance(Locale.getDefault()).apply { minimumFractionDigits = 1; maximumFractionDigits = 1 }
+    val lanes = listOf(TrainingLane.Strength.title to o.strength, TrainingLane.Cardio.title to o.cardio).mapNotNull { (title, l) ->
+        val monotony = l.monotony ?: return@mapNotNull null
+        StudioText.t("%@: monotony %@, strain %@.", title, one.format(monotony), l.strain?.roundToInt()?.toString().orEmpty())
+    }
+    return (listOf(head) + lanes).joinToString("\n\n")
+}
+
+/** Offered only while stored loads were priced with another maximum heart rate: a changed profile never rewrites history on its own. */
+@Composable
+private fun RecomputeCardioHistory(sessions: Int, onDone: () -> Unit) {
+    val context = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var asking by remember { mutableStateOf(false) }
+    var running by remember { mutableStateOf(false) }
+    Text(StudioText.t("Recalculate cardio history"), style = Forge.type.headline, color = Forge.colors.text)
+    Text(StudioText.t("%lld stored sessions were priced with a different maximum heart rate. Recalculating uses your current one wherever the heart rate is still stored; sessions whose heart rate is gone keep their load.", sessions),
+         style = Forge.type.subhead, color = Forge.colors.textSecondary)
+    if (running) androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+    else TextButton(onClick = { asking = true }) { Text(StudioText.t("Recalculate"), color = Forge.colors.charge) }
+    if (asking) androidx.compose.material3.AlertDialog(onDismissRequest = { asking = false },
+        title = { Text(StudioText.t("Recalculate cardio history")) },
+        confirmButton = {
+            TextButton(onClick = {
+                asking = false; running = true
+                scope.launch {
+                    withContext(Dispatchers.IO) {
+                        val profile = ProfileStore.from(context)
+                        CoreTrainingLoad.recomputeCardio(profile.hrMax.toDouble(), profile.sex, dismissedTrainingWorkouts(context))
+                    }
+                    com.noop.core.CoreShadow.noteDataChanged()
+                    running = false
+                    onDone()
+                }
+            }) { Text(StudioText.t("Recalculate")) }
+        },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text(StudioText.t("Cancel")) } })
 }
 
 @Composable
 private fun ShapeCard(o: CoreTrainingLoad.Output) {
     val lanes = listOf(o.strength, o.cardio)
     if (lanes.none { it.monotony != null || it.weekOverWeek != null }) return
-    LoadSection(stringResource(R.string.forge_tl_shape), stringResource(R.string.forge_tl_spread_ramp)) { ForgeCard(Modifier.fillMaxWidth()) {
+    val explained = shapeExplainer(o)
+    LoadSection(StudioText.t("Shape of the week"), "", trailing = { ExplainerInfoButton(StudioText.t("Shape of the week"), explained) { } }) { ForgeCard(Modifier.fillMaxWidth()) {
         ShapeRow(Icons.Rounded.Dumbbell, stringResource(R.string.forge_th_strength), o.strength)
         Spacer(Modifier.height(ForgeMetrics.space3))
         androidx.compose.material3.HorizontalDivider(color = Forge.colors.border.copy(alpha = 0.5f), thickness = ForgeMetrics.hairline)
         Spacer(Modifier.height(ForgeMetrics.space3))
         ShapeRow(Icons.Rounded.Favorite, stringResource(R.string.forge_tl_cardiovascular), o.cardio)
         Spacer(Modifier.height(ForgeMetrics.space3))
-        Text(stringResource(R.string.forge_tl_shape_caption), style = Forge.type.caption, color = Forge.colors.textTertiary)
     }
     }
 }
@@ -1133,7 +1231,7 @@ private fun ShapeRow(icon: ImageVector, title: String, l: CoreTrainingLoad.Lane)
 // MARK: - Detail pages
 
 @Composable
-private fun LoadDetailPage(o: CoreTrainingLoad.Output, d: LoadDetail, onClose: () -> Unit) {
+private fun LoadDetailPage(o: CoreTrainingLoad.Output, d: LoadDetail, onReload: () -> Unit, onClose: () -> Unit) {
     val title = when (d) {
         LoadDetail.Adaptation -> stringResource(R.string.forge_tl_adaptation)
         LoadDetail.Recovery -> stringResource(R.string.forge_tl_recovery)
@@ -1231,6 +1329,10 @@ private fun LoadDetailPage(o: CoreTrainingLoad.Output, d: LoadDetail, onClose: (
                     Text(stringResource(t), style = Forge.type.headline, color = Forge.colors.text)
                     Spacer(Modifier.height(4.dp))
                     Text(stringResource(d), style = Forge.type.subhead, color = Forge.colors.textSecondary)
+                }
+                if (o.otherHRmaxSessions > 0) {
+                    Spacer(Modifier.height(ForgeMetrics.space4))
+                    RecomputeCardioHistory(o.otherHRmaxSessions, onReload)
                 }
             }
         }

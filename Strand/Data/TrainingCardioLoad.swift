@@ -193,10 +193,7 @@ extension Repository {
     func cardioLoadRowsWithOtherHRmax() async -> Int {
         guard let store = await storeHandle() else { return 0 }
         let current = Self.cardioLoadMaxHR(strainProfile)
-        let rows = (try? await store.trainingSessionLoads(
-            from: 0, to: Int.max, method: CardioLoadPricing.cardioLoadMethod,
-            methodVersion: CardioLoadPricing.cardiovascularLoadRecipeVersion)) ?? []
-        return rows.filter { $0.trimp != nil && abs($0.hrmaxUsed - current) >= 0.5 }.count
+        return await CardioLoadPricing.rowsPricedWithOtherHRmax(store: store, maxHR: current)
     }
 
     /// Recomputes every stored load with the current HR maximum, wherever the heart rate is still

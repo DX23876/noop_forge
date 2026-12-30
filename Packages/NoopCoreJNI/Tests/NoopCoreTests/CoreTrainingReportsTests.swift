@@ -2,6 +2,7 @@ import XCTest
 @testable import NoopCore
 import StrandAnalytics
 import StrandCore
+import WhoopProtocol
 import WhoopStore
 
 final class CoreTrainingReportsTests: XCTestCase {
@@ -53,6 +54,37 @@ final class CoreTrainingReportsTests: XCTestCase {
         XCTAssertEqual(load.recoveryState, "holding")
         XCTAssertGreaterThan(load.nightsRead, 0, "Training Load must read computed physiology, not only imports")
     }
+    /// A changed maximum heart rate never rewrites the history on its own; the wearer asks, and only sessions whose heart
+    /// rate is still stored are priced again.
+    func testTheCardioHistoryIsRecalculatedOnlyOnRequest() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "strap-a", registeredWhoopIds: [])
+        let now = Int(Date().timeIntervalSince1970)
+        // Older than the week in which a load is still provisional and priced again anyway.
+        let start = now - 10 * 86_400
+        _ = try await store.upsertWorkouts([WorkoutRow(startTs: start, endTs: start + 1_800, sport: "Running", source: "manual",
+            durationS: 1_800, energyKcal: nil, avgHr: 150, maxHr: 165, strain: nil, distanceM: 5_000, zonesJSON: nil,
+            notes: nil, steps: nil)], deviceId: "strap-a")
+        _ = try await store.insert(Streams(hr: (0..<1_800).map { HRSample(ts: start + $0, bpm: 150) }), deviceId: "strap-a")
+        func trimp() async throws -> Double {
+            let rows = try await store.trainingSessionLoads(from: 0, to: Int.max, method: CardioLoadPricing.cardioLoadMethod,
+                                                            methodVersion: CardioLoadPricing.cardiovascularLoadRecipeVersion)
+            return try XCTUnwrap(rows.first?.trimp)
+        }
+        let first = await CoreTrainingLoad.read(reader: reader, maxHR: 190, sex: "male", dismissedWorkoutSpans: [], now: now)
+        XCTAssertEqual(first.otherHRmaxSessions, 0)
+        let priced = try await trimp()
+        let changed = await CoreTrainingLoad.read(reader: reader, maxHR: 180, sex: "male", dismissedWorkoutSpans: [], now: now)
+        XCTAssertEqual(changed.otherHRmaxSessions, 1, "the stored load was priced with 190, not 180")
+        let kept = try await trimp()
+        XCTAssertEqual(kept, priced, accuracy: 0.001, "history is not rewritten unasked")
+        await CoreTrainingLoad.recomputeCardioHistory(reader: reader, maxHR: 180, sex: "male", dismissedWorkoutSpans: [], now: now)
+        let after = await CoreTrainingLoad.read(reader: reader, maxHR: 180, sex: "male", dismissedWorkoutSpans: [], now: now)
+        XCTAssertEqual(after.otherHRmaxSessions, 0)
+        let again = try await trimp()
+        XCTAssertGreaterThan(again, priced, "the same pulse is harder under a lower maximum")
+    }
+
     private func clock() throws -> Int {
         Int(try XCTUnwrap(Calendar.current.date(from:
             DateComponents(year: 2026, month: 10, day: 26, hour: 12))).timeIntervalSince1970)
