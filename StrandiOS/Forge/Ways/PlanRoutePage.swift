@@ -89,6 +89,7 @@ struct PlanRoutePage: View {
 /// How far, how long and how much up, with what is to be known about the line. Before the first point: what to do.
 struct PlanRouteFigures: View {
     let model: PlanRouteModel
+    @FollowsSettings(UnitPrefs.distanceSystemKey, UnitPrefs.systemKey) private var followed
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
