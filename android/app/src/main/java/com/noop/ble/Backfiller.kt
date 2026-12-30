@@ -371,6 +371,10 @@ class Backfiller(
     var sessionWhoop4Tail = com.noop.protocol.Whoop4TailProbe()
         private set
 
+    /** Whether this session has seen a HISTORY_START, and whether an END without one was already named. */
+    private var sawStart = false
+    private var loggedNoStart = false
+
     /**
      * Called by [WhoopBleClient] when the strap signals a historical offload is beginning.
      * chunkOpen starts TRUE: the biometric replay streams records immediately and sends one
@@ -383,6 +387,8 @@ class Backfiller(
         this.strapOffWrist = strapOffWrist
         isBackfilling = true
         session += 1
+        sawStart = false
+        loggedNoStart = false
         sessionRowsPersisted = 0
         sessionPpgWindows = 0
         sessionPpgWithBase = 0
@@ -433,12 +439,21 @@ class Backfiller(
             when (val meta = classifyHistoricalMeta(Framing.parseFrame(frame, family))) {
                 is HistoricalMeta.Start -> {
                     isBackfilling = true
+                    sawStart = true
                     synchronized(chunkLock) {
                         chunk.clear()
                         chunkOpen = true
                     }
                 }
-                is HistoricalMeta.End -> finishChunk(meta.unix, meta.trim, frame)
+                is HistoricalMeta.End -> {
+                    // Twin of Swift: a log must show it if a strap ever sends the rest of an older chunk.
+                    if (!sawStart && !loggedNoStart) {
+                        loggedNoStart = true
+                        val held = synchronized(chunkLock) { chunk.size }
+                        log("Backfill: a chunk ended (trim=${meta.trim}, $held frames) before this session saw a HISTORY_START")
+                    }
+                    finishChunk(meta.unix, meta.trim, frame)
+                }
                 is HistoricalMeta.Complete -> {
                     isBackfilling = false
                     synchronized(chunkLock) {

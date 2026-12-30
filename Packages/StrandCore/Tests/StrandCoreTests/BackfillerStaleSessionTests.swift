@@ -140,4 +140,19 @@ final class BackfillerStaleSessionTests: XCTestCase {
         XCTAssertTrue(r.acked().isEmpty, "a later END of the same session is held too")
         XCTAssertEqual(r.lines().filter { $0.contains("replaced by a restore") }.count, 1, "said once per session")
     }
+
+    /// A strap that is no longer the active one gets no ack for what it still sends, so it keeps it.
+    func testAStrapThatIsLeftGetsNoAck() async {
+        let r = rig()
+        r.backfiller.begin(family: .whoop4)
+        await r.backfiller.ingest(historyEnd(trim: 1))
+        XCTAssertEqual(r.acked(), [1])
+        XCTAssertEqual(r.lines().filter { $0.contains("before this session saw a HISTORY_START") }.count, 1)
+        r.backfiller.strapChanges(to: "other")
+        await r.backfiller.ingest(historyEnd(trim: 2))
+        XCTAssertEqual(r.acked(), [1])
+        r.backfiller.begin(family: .whoop4)
+        await r.backfiller.ingest(historyEnd(trim: 3))
+        XCTAssertEqual(r.acked(), [1, 3])
+    }
 }

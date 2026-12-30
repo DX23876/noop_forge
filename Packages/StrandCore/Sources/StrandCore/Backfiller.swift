@@ -356,12 +356,30 @@ public final class Backfiller {
     /// Called by BLEManager when the strap signals a historical offload is beginning.
     /// chunkOpen starts TRUE: the high-freq-sync biometric replay streams records immediately and
     /// sends one HISTORY_START then repeated HISTORY_ENDs, so we must accumulate from the outset.
+    /// The strap this offload session belongs to, once another one became the active one while it still ran.
+    private var leavingStrap: String?
+    /// Whether this session has seen a HISTORY_START, and whether an END without one was already named.
+    private var sawStart = false
+    private var loggedNoStart = false
+
+    /// Another strap becomes the active one. A chunk still being written belongs to the strap that sent it, and that
+    /// link is about to go: its rows are kept under its own id and nothing more of it is acked, so it sends the rest
+    /// again. Not for a strap whose rows moved to a new id.
+    public func strapChanges(to id: String) {
+        guard id != deviceId else { return }
+        if isBackfilling, leavingStrap == nil { leavingStrap = deviceId }
+        deviceId = id
+    }
+
     public func begin(family: DeviceFamily, continuedAfterRows: Bool = false, strapOffWrist: Bool = false) {
         self.family = family
         self.continuedAfterRows = continuedAfterRows
         self.strapOffWrist = strapOffWrist
         isBackfilling = true
         session &+= 1
+        leavingStrap = nil
+        sawStart = false
+        loggedNoStart = false
         persistStalled = false   // #57: fresh session starts un-stalled
         chunk.removeAll(keepingCapacity: true)
         chunkOpen = true
@@ -404,9 +422,16 @@ public final class Backfiller {
         switch classifyHistoricalMeta(parseFrame(frame, family: family)) {
         case .start:
             isBackfilling = true
+            sawStart = true
             chunk.removeAll(keepingCapacity: true)
             chunkOpen = true
         case .end(let unix, let trim):
+            // Whether a strap ever sends the rest of an older chunk after a quick restart is not known. Acking it
+            // would free records whose beginning never arrived, so a log must show it if it happens.
+            if !sawStart, !loggedNoStart {
+                loggedNoStart = true
+                log?("Backfill: a chunk ended (trim=\(trim), \(chunk.count) frames) before this session saw a HISTORY_START")
+            }
             await finishChunk(unix: unix, trim: trim, endFrame: frame)
         case .complete:
             isBackfilling = false
@@ -637,7 +662,7 @@ public final class Backfiller {
             // before anything is decoded, and an answer that cannot be had holds the chunk like a failed write: the
             // records may be somebody else's.
             let pairing: StrapPairing?
-            do { pairing = try await olderRecords?.strapPairing(strapId: deviceId) } catch {
+            do { pairing = try await olderRecords?.strapPairing(strapId: leavingStrap ?? deviceId) } catch {
                 if outlived(token, trim: trim, stored: false) { return }
                 log?("Backfill: could not read when this strap was paired (trim=\(trim)): \(error) — holding ack so the strap re-sends this chunk.")  // i18n: ignore strap log
                 persistStalled = true
@@ -961,7 +986,7 @@ public final class Backfiller {
             // has already absorbed part of it.
             let rrCensus = RrEmissionStats.compute(decoded.rr.map { (ts: $0.ts, rrMs: $0.rrMs) })
             do {
-                counts = try await store.insert(decoded, deviceId: deviceId)
+                counts = try await store.insert(decoded, deviceId: leavingStrap ?? deviceId)
             } catch {
                 if outlived(token, trim: trim, stored: false) { return }   // not this session's stall
                 // Diag (#601): the decoded rows couldn't be written — this is the "history stalls but live HR
@@ -1023,8 +1048,8 @@ public final class Backfiller {
             #if canImport(Compression)
             if enableRawCapture, !frames.isEmpty {
                 let meta = RawBatchMeta(
-                    batchId: "hist-\(deviceId)-\(trim)",
-                    deviceId: deviceId,
+                    batchId: "hist-\(leavingStrap ?? deviceId)-\(trim)",
+                    deviceId: leavingStrap ?? deviceId,
                     clockRef: ref,
                     capturedAt: Int(Date().timeIntervalSince1970),
                     startTs: ref.wall,
@@ -1079,7 +1104,7 @@ public final class Backfiller {
         let noted = Int(Date().timeIntervalSince1970)
         if broughtSomethingNew, abs(noted - arrivalNotedAt) >= 60 {
             arrivalNotedAt = noted
-            try? await store.setCursor(WhoopStore.historyArrivedCursor(deviceId: deviceId), noted)
+            try? await store.setCursor(WhoopStore.historyArrivedCursor(deviceId: leavingStrap ?? deviceId), noted)
         }
 
         do { try await store.setCursor("strap_trim", Int(trim)) } catch {
@@ -1097,6 +1122,10 @@ public final class Backfiller {
         // The cursor write is the last await. `strap_trim` is written and never read back, so a stale one is
         // harmless, but the ack and `lastAckedTrim` must not follow it.
         if outlived(token, trim: trim, stored: !received.isEmpty) { return }
+        guard leavingStrap == nil else {
+            log?("Backfill: another strap became the active one, so trim=\(trim) is not acked; this one sends it again")
+            return
+        }
         // Asked again here: a restore can swap the file while this END was still writing, and then its rows went
         // into the removed file whatever the writes reported.
         if holdForReplacedStore(trim: trim) { return }

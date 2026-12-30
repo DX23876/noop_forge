@@ -3373,13 +3373,19 @@ class WhoopBleClient(
     }
 
     /** Fired if a scan finds nothing in [SCAN_TIMEOUT_MS]; stops scanning and explains why. */
+    private fun noStrapFoundText() =
+        com.noop.core.StudioText.t("No strap found. Check that it is charged and on your wrist. No other app may be connected to it. Then search again.")
+
+    /** How often this search has changed the family without hearing a strap. */
+    private var scanRounds = 0
+
     private val scanTimeoutRunnable = Runnable {
         if (scanning && !_state.value.connected) {
             stopScan()
             log("No WHOOP strap found within ${SCAN_TIMEOUT_MS / 1000}s")
             _state.update { it.copy(
                 scanning = false,
-                statusNote = com.noop.core.StudioText.t("No strap found. Check that it is charged and on your wrist. No other app may be connected to it. Then search again."),
+                statusNote = noStrapFoundText(),
             ) }
         }
     }
@@ -3391,8 +3397,11 @@ class WhoopBleClient(
         if (scanning && !_state.value.connected) {
             val fallback = selectedModel.fallbackScanModel
             log("No ${selectedModel.displayName} found yet — trying ${fallback.displayName}")
+            val rounds = scanRounds + 1
             stopScan()   // clears the scanning flag + the LE scan; startScan re-arms both
-            startScan(fallback, allowFallback = true)
+            startScan(fallback, allowFallback = true, rounds = rounds)
+            // Each round starts the limit anew, so the words never came. The search goes on, more quietly.
+            if (scanning && rounds * SCAN_FALLBACK_DELAY_MS >= SCAN_TIMEOUT_MS) _state.update { it.copy(statusNote = noStrapFoundText()) }
         }
     }
 
@@ -4350,7 +4359,8 @@ class WhoopBleClient(
      * and this method's own family-rotation timeout, which cannot start a scan that one of those did not.
      * Gating here as well would block the user's explicit Connect.
      */
-    private fun startScan(model: WhoopModel, allowFallback: Boolean) {
+    private fun startScan(model: WhoopModel, allowFallback: Boolean, rounds: Int = 0) {
+        scanRounds = rounds
         // #1635: one advertisement line per SCAN, not per process. The question this answers is whether
         // a strap advertises differently in pairing mode, which is only visible by comparing a scan
         // before it was put into pairing mode against one after — so the latch has to reopen here.
@@ -4388,9 +4398,10 @@ class WhoopBleClient(
         // the lower-power BALANCED mode so an out-of-range strap stops pinning the radio at full power. A
         // user Connect resets the streak to 0, so a manual reconnect always scans at LOW_LATENCY.
         // We do NOT allow duplicates (CBCentralManagerScanOptionAllowDuplicatesKey: false).
-        val scanMode = scanModeForReconnectAttempts(failedReconnectAttempts)
+        val scanMode = if (rounds * SCAN_FALLBACK_DELAY_MS >= SCAN_TIMEOUT_MS) ScanSettings.SCAN_MODE_BALANCED
+            else scanModeForReconnectAttempts(failedReconnectAttempts)
         if (scanMode != ScanSettings.SCAN_MODE_LOW_LATENCY) {
-            log("Scan: backing off to lower-power mode after $failedReconnectAttempts involuntary reconnects (PR #588)")
+            log("Scan: lower-power mode after $failedReconnectAttempts involuntary reconnects and $rounds rounds (PR #588)")
         }
         val settings = ScanSettings.Builder()
             .setScanMode(scanMode)

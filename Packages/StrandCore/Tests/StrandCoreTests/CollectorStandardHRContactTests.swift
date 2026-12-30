@@ -9,6 +9,7 @@ final class CollectorStandardHRContactTests: XCTestCase {
         enum Failure: Error { case requested }
 
         var inserted: [Streams] = []
+        var under: [String] = []
         var failNextInsert = false
 
         func insert(_ streams: Streams, deviceId: String) async throws
@@ -19,6 +20,7 @@ final class CollectorStandardHRContactTests: XCTestCase {
                 throw Failure.requested
             }
             inserted.append(streams)
+            under.append(deviceId)
             return (streams.hr.count, streams.rr.count, streams.events.count,
                     streams.battery.count, streams.spo2.count, streams.skinTemp.count,
                     streams.resp.count, streams.gravity.count)
@@ -29,6 +31,31 @@ final class CollectorStandardHRContactTests: XCTestCase {
         func enqueueRawBatch(_ meta: RawBatchMeta, frames: [[UInt8]]) async throws {}
 
         #endif
+    }
+
+    /// The last seconds of a strap stay its own when another one becomes the active one, also after a refused write.
+    func testRowsStayWithTheStrapThatSentThem() async {
+        let store = CaptureStore()
+        let collector = Collector(store: store, deviceId: "whoop-a")
+        collector.ingestStandardHR(hr: 60, rr: [], at: 1_750_000_000)
+        collector.strapChanges(to: "whoop-b")
+        collector.ingestStandardHR(hr: 90, rr: [], at: 1_750_000_001)
+        store.failNextInsert = true
+        await collector.flushLeftBehind()
+        XCTAssertTrue(store.inserted.isEmpty)
+        await collector.flushStandardHR()
+        XCTAssertEqual(store.under, ["whoop-a", "whoop-b"])
+        XCTAssertEqual(store.inserted.map { $0.hr.map(\.bpm) }, [[60], [90]])
+    }
+
+    /// Rows that moved to a new id take the buffer with them: a plain re-point, as before.
+    func testAMovedEntryTakesTheBufferWithIt() async {
+        let store = CaptureStore()
+        let collector = Collector(store: store, deviceId: "my-whoop")
+        collector.ingestStandardHR(hr: 60, rr: [], at: 1_750_000_000)
+        collector.deviceId = "whoop-serial"
+        await collector.flushStandardHR()
+        XCTAssertEqual(store.under, ["whoop-serial"])
     }
 
     /// Repinned for change-only contact recording: only TRANSITIONS record, so thirty identical

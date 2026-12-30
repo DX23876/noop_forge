@@ -123,4 +123,12 @@ final class ReleasedStrapReconnectTests: XCTestCase {
         coordinator.activeDeviceChanged(to: "whoop-readded")
         XCTAssertEqual(starts, 0, "adopt-in-place is right while the link really is up (#74)")
     }
+
+    /// A link that names no characteristic is dropped twice in a row at most, never one that has answered.
+    func testASilentLinkIsDroppedOnlyWhileItSaysNothing() {
+        XCTAssertTrue(BLEManager.dropsSilentLink(sameLink: true, answered: false, retries: 0))
+        XCTAssertFalse(BLEManager.dropsSilentLink(sameLink: true, answered: true, retries: 0))
+        XCTAssertFalse(BLEManager.dropsSilentLink(sameLink: false, answered: false, retries: 0))
+        XCTAssertFalse(BLEManager.dropsSilentLink(sameLink: true, answered: false, retries: BLEManager.discoveryRetryLimit))
+    }
 }

@@ -896,6 +896,9 @@ public final class BLEManager: NSObject, ObservableObject {
     /// `===` identity check would NOT tell a healthy session apart from a later loop cycle. Named distinctly
     /// from Repository.swift's v7.0.3 refreshGen publish token so the two never get confused.
     private var connectGeneration = 0
+    /// Whether this link has named a characteristic, and how many silent links were dropped in a row.
+    private var discoveryAnswered = false
+    private var discoveryRetries = 0
     // MARK: Connection & Sync test mode (Test Centre) - diagnostic-only counters
     //
     // These exist purely to feed the .connection-tagged diagnostic lines + readout when that test mode is
@@ -2654,6 +2657,14 @@ public final class BLEManager: NSObject, ObservableObject {
     /// path invokes it, so with one WHOOP the id stays "my-whoop" throughout.
     public func setActiveDeviceId(_ id: String) {
         guard !id.isEmpty else { return }
+        // The previous entry is still there and is a strap: what it sent and what is not written yet stays its own.
+        // Gone, its rows moved to `id` (a serial adopted, two entries folded), so the unwritten ones follow them.
+        if id != deviceId, let rows = try? registryStore?.all(),
+           rows.contains(where: { $0.id == deviceId && SourceIdentity.isWhoop($0) }) {
+            collector?.strapChanges(to: id)
+            backfiller?.strapChanges(to: id)
+            Task { @MainActor [weak self] in await self?.collector?.flushLeftBehind() }
+        }
         deviceId = id
         collector?.deviceId = id
         backfiller?.deviceId = id
@@ -2721,14 +2732,8 @@ public final class BLEManager: NSObject, ObservableObject {
     ///   • the matched row is not a WHOOP → leave it alone; nothing else reaches this delegate.
     ///   • already correct → no write.
     ///
-    /// Known narrow residual: the disconnect handler flushes buffered 0x2A37 HR in a deliberately
-    /// fire-and-forget `Task`, and the Collector reads `deviceId` at PERSIST time — so a flush still in
-    /// flight when the next link re-points the id would attribute the previous link's tail to the new
-    /// strap. It needs a re-point to happen at all, which only occurs when the resolved row differs from
-    /// the current id: never on a settled single-WHOOP install. In the reported case the move is from the
-    /// ring to the strap, and those buffered rows are the STRAP's, so the new attribution is the correct
-    /// one. The genuinely wrong case is two WHOOPs where A's tail lands on B — a pre-existing hazard of
-    /// `setActiveDeviceId`, which the coordinator already calls on a WHOOP→WHOOP switch.
+    /// Rows the previous link left unwritten stay with the previous strap (`setActiveDeviceId`). When the move is
+    /// from a ring to the strap, those rows are the STRAP's and follow the id.
     private func adoptSourceIdentity(for peripheral: CBPeripheral) {
         guard let registry = registryStore, let rows = try? registry.all() else { return }
         guard let resolved = SourceIdentity.resolve(address: peripheral.identifier.uuidString,
@@ -7386,6 +7391,30 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         modelStamped = true
     }
 
+    /// How long a link may stay up without naming a single characteristic, and how often it is then dropped in a row.
+    static let discoveryLimit: TimeInterval = 20
+    static let discoveryRetryLimit = 2
+
+    /// Whether a link that said "connected" and then nothing is dropped, so the usual reconnect builds a new one.
+    /// It asks only about the discovery, which comes before any pairing: a strap that is deliberately not bonded has
+    /// answered it.
+    nonisolated static func dropsSilentLink(sameLink: Bool, answered: Bool, retries: Int) -> Bool {
+        sameLink && !answered && retries < discoveryRetryLimit
+    }
+
+    private func watchDiscovery(of peripheral: CBPeripheral) {
+        discoveryAnswered = false
+        let link = connectGeneration
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.discoveryLimit) { [weak self] in
+            guard let self else { return }
+            let same = self.connectGeneration == link && self.state.connected && self.peripheral === peripheral
+            guard Self.dropsSilentLink(sameLink: same, answered: self.discoveryAnswered, retries: self.discoveryRetries) else { return }
+            self.discoveryRetries += 1
+            self.log("Connected for \(Int(Self.discoveryLimit)) s without a single characteristic; dropping this link once to build a new one")
+            self.central.cancelPeripheralConnection(peripheral)
+        }
+    }
+
     public func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
         cancelScanFallback()
         // The last disconnect emptied the battery buffer; read the stored discharge back for this link.
@@ -7442,6 +7471,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         // i.e. it survives past the loop's quick-timeout window (below), or on a clean teardown
         // (disconnect() resets the detector and clears the guide too).
         connectGeneration &+= 1
+        watchDiscovery(of: peripheral)
         if postBondLoop.tripped {
             let gen = connectGeneration
             DispatchQueue.main.asyncAfter(deadline: .now() + postBondLoop.quickTimeoutWindow + 1) { [weak self] in
@@ -8165,6 +8195,8 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
             return
         }
         guard let chars = service.characteristics else { return }
+        discoveryAnswered = true
+        discoveryRetries = 0
         // #1635: dump what the strap actually OFFERS, once per peripheral. Every characteristic below is
         // matched against a UUID someone hardcoded, so anything a 5/MG exposes that nobody guessed has
         // never been visible. Sends nothing — the tree has already been discovered, so this reads a local

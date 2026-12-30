@@ -116,6 +116,8 @@ public final class Collector {
     /// Standard 0x2A37 HR/RR/contact buffer — the reliable, always-on stream, recorded continuously
     /// (independent of the custom realtime stream or which screen is open).
     private var stdHR: [HRSample] = []
+    /// What a strap left behind when another one became the active one: written under its own id.
+    private var leftBehind: [(streams: Streams, deviceId: String)] = []
     private var stdRR: [RRInterval] = []
     private var stdContact: [WhoopEvent] = []
     /// Last contact state buffered, so only transitions are recorded. See `shouldRecordContact`.
@@ -248,6 +250,38 @@ public final class Collector {
     }
 
 
+    /// Another strap becomes the active one. The buffers hold the last seconds of the previous one, and both flushes
+    /// read `deviceId` when they write, so its rows would land under the new strap. They are set aside under their
+    /// own id here and written by `flushLeftBehind()`. Frames without a clock reference are dropped: the only one
+    /// that could still arrive is the new strap's.
+    /// Not for a strap whose rows MOVED to a new id (a serial adopted, two entries folded): there the buffer moves too.
+    public func strapChanges(to id: String) {
+        guard id != deviceId else { return }
+        if !stdHR.isEmpty || !stdRR.isEmpty || !stdContact.isEmpty {
+            leftBehind.append((Streams(hr: stdHR, rr: stdRR, events: stdContact), deviceId))
+            stdHR.removeAll(keepingCapacity: true)
+            stdRR.removeAll(keepingCapacity: true)
+            stdContact.removeAll(keepingCapacity: true)
+        }
+        if let ref = clockRef, !buffer.isEmpty {
+            leftBehind.append((extractStreams(buffer.map(\.parsed), deviceClockRef: ref.device, wallClockRef: ref.wall,
+                                              family: family), deviceId))
+        }
+        buffer.removeAll(keepingCapacity: true)
+        deviceId = id
+    }
+
+    /// Writes what `strapChanges(to:)` set aside; what cannot be written stays for the next flush.
+    public func flushLeftBehind() async {
+        while !leftBehind.isEmpty {
+            let part = leftBehind.removeFirst()
+            do { _ = try await store.insert(part.streams, deviceId: part.deviceId) } catch {
+                leftBehind.insert(part, at: 0)
+                return
+            }
+        }
+    }
+
     /// Persist + queue everything buffered. No-op when empty or before a clock ref exists.
     /// Buffer is snapshotted and cleared SYNCHRONOUSLY before the first await so that any
     /// concurrent ingest() calls during persistence accumulate into the NEXT batch cleanly.
@@ -358,6 +392,7 @@ public final class Collector {
         if reason != .cadence, reason != .explicit {
             for line in hostReceived.close() { log?(line) }
         }
+        await flushLeftBehind()
         guard !stdHR.isEmpty || !stdRR.isEmpty || !stdContact.isEmpty else { return }
         let hr = stdHR, rr = stdRR, contact = stdContact
         stdHR.removeAll(keepingCapacity: true)
