@@ -4,6 +4,8 @@ usage: python3 Tools/exercise3d/export.py <kit folder> <library page> [exercise 
 The kit itself is not part of the repository."""
 import base64, gzip, json, os, re, shutil, sys
 
+import pack
+
 HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(HERE, "Exercise3D")
 CATALOG = os.path.join(HERE, "Packages/StrandTraining/Sources/StrandTraining/Resources/exercise-catalog.json")
@@ -18,8 +20,7 @@ def main(kit, page_path, wanted):
     rows, moves = constant(page, ",ROWS"), constant(page, ",DATA")
     by_title = {row[0].lower(): row[1] for row in rows if not row[6]}
     shutil.rmtree(os.path.join(OUT, "moves"), ignore_errors=True)
-    os.makedirs(os.path.join(OUT, "moves"))
-    index = {}
+    index, places, body, worst, bones = {}, {}, bytearray(), (0, 0), constant(page, ",BONES")
     for exercise in json.load(open(CATALOG))["exercises"]:
         if wanted and exercise["sourceId"] not in wanted:
             continue
@@ -28,10 +29,18 @@ def main(kit, page_path, wanted):
             print("no animation:", exercise["sourceId"], exercise["title"])
             continue
         index[exercise["mediaId"]] = move
-        with open(os.path.join(OUT, "moves", move + ".gz"), "wb") as f:
-            f.write(base64.b64decode(moves[move]))
+        if move in places:
+            continue
+        packed, errors = pack.pack(base64.b64decode(moves[move]), bones)
+        worst = tuple(max(a, b) for a, b in zip(worst, errors))
+        places[move] = [len(body), len(packed)]
+        body += packed
+    with open(os.path.join(OUT, "moves.bin"), "wb") as f:
+        f.write(body)
+    json.dump(places, open(os.path.join(OUT, "moves.json"), "w"), separators=(",", ":"), sort_keys=True)
+    print(f"largest error {worst[0] * 1000:.2f} mm, {worst[1] * 57.2958:.2f} degrees")
     json.dump(index, open(os.path.join(OUT, "index.json"), "w"), indent=1, sort_keys=True)
-    json.dump({"bones": constant(page, ",BONES"), "rest": constant(page, "const REST")}, open(os.path.join(OUT, "bones.json"), "w"))
+    json.dump({"bones": bones, "parents": pack.parents(bones), "rest": constant(page, "const REST")}, open(os.path.join(OUT, "bones.json"), "w"))
     shutil.copy(os.path.join(kit, "figure.json"), OUT)
     with open(os.path.join(OUT, "figure.bin.gz"), "wb") as f:
         f.write(gzip.compress(open(os.path.join(kit, "figure.bin"), "rb").read(), 9, mtime=0))

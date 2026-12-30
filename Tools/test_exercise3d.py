@@ -11,12 +11,17 @@ FOLDER = ROOT / "Exercise3D"
 CATALOG = ROOT / "Packages/StrandTraining/Sources/StrandTraining/Resources/exercise-catalog.json"
 
 
-def read_move(path):
-    """The header and the numbers of one movement, as app.js reads them."""
-    data = gzip.decompress(path.read_bytes())
+def read_move(data):
+    """The header and the numbers of one movement, as moves.js reads them: each value of a bone over all pictures, then the next."""
+    data = gzip.decompress(data)
     length = struct.unpack_from("<I", data)[0]
-    body = data[4 + length:]
-    return json.loads(data[4:4 + length]), struct.unpack(f"<{len(body) // 2}h", body)
+    head, body = json.loads(data[4:4 + length]), data[4 + length:]
+    half, numbers = len(body) // 2, []
+    for at in range(half):
+        z = body[at] | body[half + at] << 8
+        step = z >> 1 ^ -(z & 1)
+        numbers.append(step + (numbers[-1] if at % head["n"] else 0))
+    return head, numbers
 
 
 class Exercise3DTests(unittest.TestCase):
@@ -27,7 +32,9 @@ class Exercise3DTests(unittest.TestCase):
         exercises = json.loads(CATALOG.read_text())["exercises"]
         cls.without_main = {cls.index[e["mediaId"]] for e in exercises
                             if e.get("mediaId") in cls.index and not e.get("primaryMuscleId")}
-        cls.moves = {p.stem: read_move(p) for p in (FOLDER / "moves").glob("*.gz")}
+        cls.places = json.loads((FOLDER / "moves.json").read_text())
+        cls.packed = (FOLDER / "moves.bin").read_bytes()
+        cls.moves = {name: read_move(cls.packed[at:at + size]) for name, (at, size) in cls.places.items()}
 
     def test_every_figure_belongs_to_an_exercise_of_the_catalogue(self):
         known = {e["mediaId"] for e in json.loads(CATALOG.read_text())["exercises"] if e.get("mediaId")}
@@ -36,6 +43,31 @@ class Exercise3DTests(unittest.TestCase):
 
     def test_index_and_movements_name_each_other(self):
         self.assertEqual(set(self.index.values()), set(self.moves))
+
+    def test_the_movements_fill_their_file_without_a_gap(self):
+        end = 0
+        for at, size in sorted(self.places.values()):
+            self.assertEqual(at, end)
+            end = at + size
+        self.assertEqual(end, len(self.packed))
+
+    def test_the_page_asks_only_for_files_that_are_there(self):
+        page = (FOLDER / "app.js").read_text()
+        asked = re.findall(r"(?:fetch|unzip)\(['`]([^'`]+)['`]\)", page)
+        self.assertGreaterEqual(len(asked), 6)
+        for name in asked:
+            self.assertTrue((FOLDER / name).is_file(), name)
+
+    def test_every_bone_hangs_on_another_up_to_the_pelvis(self):
+        parents = self.bones["parents"]
+        self.assertEqual(len(parents), len(self.bones["bones"]))
+        self.assertEqual([self.bones["bones"][i] for i, p in enumerate(parents) if p < 0], ["sp0"])
+        for i in range(len(parents)):
+            seen = set()
+            while i >= 0:
+                self.assertNotIn(i, seen)
+                seen.add(i)
+                i = parents[i]
 
     def test_the_whole_catalogue_has_figures_or_only_the_trial(self):
         """The library hides its "with a figure" filter from 1,000 figures on, so from there none may be missing."""
@@ -59,9 +91,11 @@ class Exercise3DTests(unittest.TestCase):
 
     def test_rotations_are_rotations(self):
         for name, (head, numbers) in self.moves.items():
-            for at in range(0, len(numbers), 7):
-                size = sum((v / 32000) ** 2 for v in numbers[at + 3:at + 7])
-                self.assertAlmostEqual(size, 1, delta=.01, msg=f"{name}, value {at}")
+            n = head["n"]
+            for bone in range(len(self.bones["bones"])):
+                turn = [numbers[(bone * 7 + k) * n:(bone * 7 + k + 1) * n] for k in range(3, 7)]
+                for picture in zip(*turn):
+                    self.assertAlmostEqual(sum((v / 4096) ** 2 for v in picture), 1, delta=.01, msg=f"{name}, bone {bone}")
 
     def test_figure_has_all_its_parts(self):
         size = len(gzip.decompress((FOLDER / "figure.bin.gz").read_bytes()))
@@ -73,7 +107,7 @@ class Exercise3DTests(unittest.TestCase):
         self.assertIn("default-src 'none'", policy)
         # 'self' is Android's own asset address, which the app answers itself.
         self.assertIn("connect-src forge3d: 'self';", policy)
-        for name in ("app.js", "viewer.js", "orbit.js", "RoomEnvironment.js"):
+        for name in ("app.js", "moves.js", "viewer.js", "orbit.js", "RoomEnvironment.js"):
             text = (FOLDER / name).read_text()
             for source in re.findall(r"""(?:from\s*|import\s*\(?\s*|fetch\()['"]([^'"]+)""", text):
                 self.assertNotRegex(source, r"^(https?:)?//", name)

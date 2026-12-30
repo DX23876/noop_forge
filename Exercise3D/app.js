@@ -2,6 +2,7 @@
 // forge.show(<animation>, <free>), so the figure itself is read and prepared only once.
 import { THREE, decode, studio, Figure } from './viewer.js';
 import { OrbitControls } from './orbit.js';
+import { read } from './moves.js';
 
 const tell = (kind, detail) => {
   const text = String(detail ?? '');
@@ -17,9 +18,9 @@ const unzip = async name => {
 };
 
 try {
-  const [header, figureBytes, { bones, rest }, index] = await Promise.all([
+  const [header, figureBytes, { bones, parents, rest }, index, places] = await Promise.all([
     fetch('figure.json').then(a => a.json()), unzip('figure.bin.gz'), fetch('bones.json').then(a => a.json()),
-    fetch('index.json').then(a => a.json()),
+    fetch('index.json').then(a => a.json()), fetch('moves.json').then(a => a.json()),
   ]);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -33,19 +34,24 @@ try {
   const camera = new THREE.PerspectiveCamera(30, 1, .05, 40), orbit = new OrbitControls(camera, renderer.domElement);
   Object.assign(orbit, { enableDamping: true, enablePan: false, minDistance: .35, maxDistance: 9, maxPolarAngle: 1.62 });
 
-  const width = bones.length * 7, box = new THREE.Box3(), point = new THREE.Vector3();
+  const box = new THREE.Box3(), point = new THREE.Vector3();
+  // Weights in the hands reach further than the body: their corners, which must stay in the picture as well.
+  const HELD = new Set(['bar', 'ez', 'hbar', 'db', 'kb']);
+  let held = [];
   let exercise = null, free = false, playing = false, awake = true, wanted = 0, fresh = false;
   let time = 0, last = 0, drawn = 0, still = 0, touched = 0;
   const wake = () => { still = 0; };
 
-  const read = bytes => {
-    const length = new DataView(bytes).getUint32(0, true);
-    const move = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 4, length)));
-    const numbers = new Int16Array(bytes.slice(4 + length));
-    move.bones = bones;
-    move.frames = Array.from({ length: move.n }, (_, i) =>
-      Array.from({ length: width }, (_, k) => numbers[i * width + k] / (k % 7 < 3 ? 8000 : 32000)));
-    return move;
+  // All movements lie in one file; it is read once, each movement only when it is asked for.
+  let packed = null;
+  const movement = async name => {
+    const place = places[name];
+    if (!place) throw new Error(`${name}: no movement`);
+    packed ??= fetch('moves.bin').then(answer => { if (!answer.ok) throw new Error(`moves.bin: ${answer.status}`); return answer.arrayBuffer(); });
+    let bytes;
+    try { bytes = await packed; } catch (error) { packed = null; throw error; }
+    const part = new Response(bytes.slice(place[0], place[0] + place[1])).body.pipeThrough(new DecompressionStream('gzip'));
+    return read(await new Response(part).arrayBuffer(), bones, parents);
   };
 
   function look() {
@@ -57,7 +63,13 @@ try {
       const centre = box.getCenter(new THREE.Vector3()), radius = box.getSize(new THREE.Vector3()).length() / 2;
       const away = new THREE.Vector3(x, y - aim, z).normalize(), half = Math.tan(camera.fov * Math.PI / 360);
       orbit.target.copy(centre);
-      camera.position.copy(centre).addScaledVector(away, radius / half / Math.min(1, camera.aspect) * .98 + .1);
+      const right = new THREE.Vector3(0, 1, 0).cross(away).normalize(), up = away.clone().cross(right);
+      let distance = radius / half / Math.min(1, camera.aspect) * .98 + .1;
+      for (const corner of held) {
+        point.copy(corner).sub(centre);
+        distance = Math.max(distance, point.dot(away) + 1.04 * Math.max(Math.abs(point.dot(up)), Math.abs(point.dot(right)) / camera.aspect) / half);
+      }
+      camera.position.copy(centre).addScaledVector(away, distance);
     }
     orbit.update();
     // The first moments of a scroll arrive here as a drag too, they must not tilt the figure beside text.
@@ -80,17 +92,26 @@ try {
     const mine = ++wanted;
     try {
       if (exercise?.name3d !== name) {
-        const move = read(await unzip(`moves/${name}.gz`));
+        const move = await movement(name);
         if (mine !== wanted) return;
         figure.load(move);
         move.name3d = name;
         exercise = move;
         time = 0;
         box.makeEmpty();
+        held = [];
         for (const at of [0, .25, .5, .75]) {
           figure.pose(at);
           figure.group.updateMatrixWorld(true);
           figure.bones.forEach((bone, i) => { for (const p of rest[i]) box.expandByPoint(bone.localToWorld(point.fromArray(p))); });
+          for (const [part, group] of figure.dyn) {
+            if (HELD.has(part.t)) group.traverse(mesh => {
+              if (!mesh.geometry) return;
+              mesh.geometry.computeBoundingBox();
+              const { min, max } = mesh.geometry.boundingBox;
+              for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) held.push(mesh.localToWorld(new THREE.Vector3(x, y, z)));
+            });
+          }
         }
         box.expandByScalar(.03);
       }
@@ -152,7 +173,7 @@ try {
   };
   // The figure is drawn once out of sight: what the graphics chip has to prepare for it is then done before
   // the first exercise is on the screen.
-  figure.load(read(await unzip(`moves/${Object.values(index)[0]}.gz`)));
+  figure.load(await movement(Object.values(index)[0]));
   figure.pose(0);
   renderer.render(scene, camera);
   renderer.setAnimationLoop(frame);
