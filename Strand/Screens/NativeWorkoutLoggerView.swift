@@ -611,11 +611,8 @@ struct NativeWorkoutLoggerView: View {
         let started = exercise.sets.contains(where: \.isCompleted)
         return Button(action: action) {
             HStack(spacing: NoopMetrics.space3) {
-                if let definition, media.isAvailable,
-                   TrainingMediaPresentation(rawValue: mediaPresentationRaw) != .hidden,
-                   let item = ExerciseMediaRegistry.shared.media(for: definition, variant: .still) {
-                    ExerciseMediaView(media: item, minHeight: 44, maxHeight: 44)
-                        .frame(width: 44, height: 44)
+                if let definition, let still = stillURL(definition) {
+                    ExerciseMediaThumbnail(url: still, side: 44)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Group {
@@ -881,7 +878,7 @@ struct NativeWorkoutLoggerView: View {
         return NoopCard {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: NoopMetrics.space3) {
-                    if let definition, !(forgeSkin && mediaOpen) { mediaThumbnail(definition, exerciseId: exercise.id) }
+                    if let definition, !(forgeSkin && mediaOpen) || Exercise3DCatalog.animation(for: definition) != nil { mediaThumbnail(definition, exerciseId: exercise.id) }
                     // The name opens the exercise's page: how to do it, records and recent sessions.
                     Button { detailExercise = definition } label: {
                         VStack(alignment: .leading, spacing: 2) {
@@ -985,7 +982,8 @@ struct NativeWorkoutLoggerView: View {
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.metricCyan)
                 }
                 if let definition, mediaOpen {
-                    if forgeSkin {
+                    // The figure takes the touches itself; the small picture beside the name closes it.
+                    if forgeSkin, Exercise3DCatalog.animation(for: definition) == nil {
                         Button { toggleMedia(exercise) } label: { workoutMedia(definition, animated: true) }
                             .buttonStyle(.plain)
                     } else {
@@ -1007,16 +1005,22 @@ struct NativeWorkoutLoggerView: View {
         .id(exercise.id)
     }
 
-    /// In the new design the exercise being logged shows its picture until it is closed; any other exercise,
-    /// like every exercise in the shipped design, shows it only once opened.
+    /// In the new design the exercise being logged shows its downloaded picture until it is closed, and so does
+    /// the one exercise of the focus layout. The turnable figure waits behind its small picture in the list,
+    /// since every exercise has one and an open figure pushes the sets out of view.
+    private func startsOpen(_ exercise: NativeWorkoutExercise) -> Bool {
+        guard forgeSkin else { return false }
+        if layout == .focus { return true }
+        return isCurrentExercise(exercise) && exerciseDefinition(of: exercise).flatMap(Exercise3DCatalog.animation(for:)) == nil
+    }
+
     private func isMediaOpen(_ exercise: NativeWorkoutExercise) -> Bool {
-        if forgeSkin, layout == .focus || isCurrentExercise(exercise) { return !closedMedia.contains(exercise.id) }
-        return expandedMedia.contains(exercise.id)
+        startsOpen(exercise) ? !closedMedia.contains(exercise.id) : expandedMedia.contains(exercise.id)
     }
 
     private func toggleMedia(_ exercise: NativeWorkoutExercise) {
         withAnimation(.snappy) {
-            if forgeSkin, layout == .focus || isCurrentExercise(exercise) {
+            if startsOpen(exercise) {
                 if closedMedia.contains(exercise.id) { closedMedia.remove(exercise.id) } else { closedMedia.insert(exercise.id) }
             } else if expandedMedia.contains(exercise.id) {
                 expandedMedia.remove(exercise.id)
@@ -1395,22 +1399,40 @@ struct NativeWorkoutLoggerView: View {
     /// show a still, so a list of exercises never decodes several animations at once.
     /// A still beside the title; tapping it opens or closes the full demonstration under the title.
     @ViewBuilder private func mediaThumbnail(_ exercise: TrainingExercise, exerciseId: UUID) -> some View {
-        let presentation = TrainingMediaPresentation(rawValue: mediaPresentationRaw) ?? .large
-        if presentation != .hidden, media.isAvailable,
-           let item = ExerciseMediaRegistry.shared.media(for: exercise, variant: .still) {
+        if let still = stillURL(exercise) {
             Button {
                 if let exercise = model.draft.exercises.first(where: { $0.id == exerciseId }) { toggleMedia(exercise) }
             } label: {
-                ExerciseMediaView(media: item, minHeight: 48, maxHeight: 48)
-                    .frame(width: 48, height: 48)
+                ExerciseMediaThumbnail(url: still, side: 48)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Exercise demonstration for \(ExerciseNameText.title(exercise))"))
         }
     }
 
+    /// The figure's small picture, else the media pack's still; nil when pictures are hidden.
+    private func stillURL(_ exercise: TrainingExercise) -> URL? {
+        guard TrainingMediaPresentation(rawValue: mediaPresentationRaw) != .hidden else { return nil }
+        return Exercise3DCatalog.still(for: exercise)
+            ?? (media.isAvailable ? ExerciseMediaRegistry.shared.media(for: exercise, variant: .still)?.url : nil)
+    }
+
     @ViewBuilder private func workoutMedia(_ exercise: TrainingExercise, animated: Bool) -> some View {
         let presentation = TrainingMediaPresentation(rawValue: mediaPresentationRaw) ?? .large
+        #if os(iOS)
+        if presentation != .hidden, let figure = Exercise3DCatalog.animation(for: exercise) {
+            Exercise3DCard(animation: figure, title: ExerciseNameText.title(exercise),
+                           height: presentation == .large ? 260 : 150)
+        } else {
+            packMedia(exercise, animated: animated, presentation: presentation)
+        }
+        #else
+        packMedia(exercise, animated: animated, presentation: presentation)
+        #endif
+    }
+
+    @ViewBuilder private func packMedia(_ exercise: TrainingExercise, animated: Bool,
+                                        presentation: TrainingMediaPresentation) -> some View {
         if presentation != .hidden, media.isAvailable,
            let item = ExerciseMediaRegistry.shared.media(for: exercise, variant: animated ? .animation : .still) {
             VStack(alignment: .trailing, spacing: 2) {

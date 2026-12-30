@@ -1789,6 +1789,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             speak = { speaking = exercise.id }))
     }
 
+    var openFigure by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
+
     @Composable
     fun ExerciseCard(exercise: CoreTraining.DraftExercise, compact: Boolean) {
         val definition = definitions[exercise.exerciseId]
@@ -1802,7 +1804,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         val previousColumn = showsPreviousColumn(mode)
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                LoggerExerciseHeader(title, if (compact) null else definition?.primaryMuscle?.let { muscleName(it) }) {
+                LoggerExerciseHeader(title, if (compact) null else definition?.primaryMuscle?.let { muscleName(it) }, picture = {
+                    ForgeFigureThumb(exercise.exerciseId, title) { openFigure = if (openFigure == exercise.id) null else exercise.id }
+                }) {
                     if (compact) {
                         Text(stringResource(R.string.forge_count_of, exercise.sets.count { it.done }, exercise.sets.size),
                              style = Forge.type.caption, color = Forge.colors.textSecondary)
@@ -1878,7 +1882,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         Spacer(Modifier.width(4.dp))
                         Text(stringResource(R.string.forge_session_superset), style = Forge.type.caption, color = Forge.colors.accent)
                     }
-                    ForgeLocalExerciseMedia(exercise.exerciseId, definition?.title.orEmpty())
+                    // One figure at a time, behind the small picture beside the name: each is a page of its own to draw.
+                    ForgeWorkoutFigure(exercise.exerciseId, title, open = openFigure == exercise.id)
                     exercise.note?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary, maxLines = 2) }
                     LoggerChips(stringResource(R.string.forge_lg_rest_chip, restText(exercise.restSeconds)),
                                 onRest = { restRequest = exercise }, onNote = { noteRequest = exercise },

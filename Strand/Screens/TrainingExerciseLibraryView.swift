@@ -59,7 +59,7 @@ struct TrainingExerciseLibraryView: View {
 
     var body: some View {
         List {
-            ExerciseMediaDownloadCard(dismissible: true)
+            if !Exercise3DCatalog.coversCatalog { ExerciseMediaDownloadCard(dismissible: true) }
             Section {
                 Button { showingMusclePicker = true } label: {
                     Label("Find by muscle", systemImage: "figure.stand")

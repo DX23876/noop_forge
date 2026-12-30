@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.noop.core.CoreTrainingLibrary
@@ -62,8 +63,22 @@ import java.io.ByteArrayInputStream
 internal object Exercise3DCatalog {
     const val FOLDER = "Exercise3D"
     @Volatile private var animations: Map<String, String>? = null
+    @Volatile private var mediaIds: Map<String, String>? = null
 
     fun animation(context: Context, exercise: CoreTrainingLibrary.Row): String? = exercise.mediaId?.let { all(context)[it] }
+
+    /** The same by the exercise's own id; reads the core's catalogue once, so never on the main thread. */
+    fun animation(context: Context, exerciseId: String): String? {
+        val ids = mediaIds ?: CoreTrainingLibrary.catalog()?.exercises
+            ?.mapNotNull { row -> row.mediaId?.let { row.id to it } }?.toMap()?.also { mediaIds = it } ?: return null
+        return ids[exerciseId]?.let { all(context)[it] }
+    }
+
+    /** The asset with the figure's small picture for lists. */
+    fun still(animation: String): String = "$FOLDER/stills/$animation.webp"
+
+    /** True where the figure shows the whole catalogue, so nothing has to be downloaded to see an exercise. */
+    fun coversCatalog(context: Context): Boolean = all(context).size >= 1000
 
     /** True while only some exercises have a figure, so the library offers to list just those. */
     fun isPartial(context: Context): Boolean = all(context).size in 1..999
@@ -76,13 +91,13 @@ internal object Exercise3DCatalog {
 
 /** The figure in an exercise's instructions: it plays on its own, a sideways drag turns it, the button opens it large. */
 @Composable
-internal fun Exercise3DCard(animation: String, title: String, otherwise: @Composable () -> Unit) {
+internal fun Exercise3DCard(animation: String, title: String, height: Dp = 340.dp, otherwise: @Composable () -> Unit) {
     val still = rememberPoseStill()
     var large by rememberSaveable(animation) { mutableStateOf(false) }
     var failed by remember(animation) { mutableStateOf(false) }
     if (failed) { otherwise(); return }
     val zoom = StudioText.t("Zoom in")
-    Box(Modifier.fillMaxWidth().height(340.dp).clip(RoundedCornerShape(ForgeMetrics.cardRadius))) {
+    Box(Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(ForgeMetrics.cardRadius))) {
         // Two pages never draw at the same time.
         Exercise3DFigure(animation, title, free = false, playing = !still, asleep = large, resets = 0, onFailed = { failed = true })
         IconButton(onClick = { large = true }, modifier = Modifier.align(Alignment.BottomEnd).padding(ForgeMetrics.space2)

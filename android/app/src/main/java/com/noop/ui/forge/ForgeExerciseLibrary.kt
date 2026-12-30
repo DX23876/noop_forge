@@ -271,7 +271,7 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
                     items(c.regions) { id -> LibraryChip(region == id, { region = if (region == id) null else id }, regionName(id)) }
                 }
             }
-            section { ExerciseMediaCard { mediaSettings = true } }
+            if (!Exercise3DCatalog.coversCatalog(context)) section { ExerciseMediaCard { mediaSettings = true } }
             section {
                 GroupedRow(Icons.Rounded.AccessibilityNew, stringResource(R.string.forge_library_find_muscle)) { musclePicker = true }
             }
@@ -620,7 +620,7 @@ private fun LibraryExercisePage(id: String, favorite: Boolean, toggleFavorite: (
             }
         } }
         // The turnable figure stands in for the downloaded picture where the app has one.
-        Exercise3DCatalog.animation(context, e)?.let { Exercise3DCard(it, e.title, picture) } ?: picture()
+        Exercise3DCatalog.animation(context, e)?.let { Exercise3DCard(it, e.title, otherwise = picture) } ?: picture()
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(e.title, style = Forge.type.title1, color = colors.text, modifier = Modifier.weight(1f))
             IconButton(onClick = toggleFavorite) { Icon(if (favorite) Icons.Rounded.Star else Icons.Rounded.StarBorder,

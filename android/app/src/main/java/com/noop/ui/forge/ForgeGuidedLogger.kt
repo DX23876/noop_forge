@@ -84,7 +84,7 @@ internal fun GuidedSetPage(step: CoreWorkoutDetail.Step, figures: CoreTraining.F
         GuidedProgress(step.progress, figures, actions.undo)
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
-                ForgeLocalExerciseMedia(exercise.exerciseId, title)
+                ForgeWorkoutFigure(exercise.exerciseId, title)
                 Column {
                     Text(title, style = Forge.type.title1, color = Forge.colors.text, modifier = Modifier.semantics { heading() })
                     Text(step.label, style = Forge.type.headline, color = Forge.colors.textSecondary)

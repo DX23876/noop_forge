@@ -340,7 +340,7 @@ fun MiniMusclePreview(values: Map<String, Double>, height: Dp = 82.dp) {
 }
 
 /**
- * The picture a row shows for one exercise: the demonstration when the media pack is there, otherwise
+ * The picture a row shows for one exercise: the figure doing it, else a downloaded pack's still, otherwise
  * the body with the muscles it works, on a plate of the row's own shape (`TrainingExercisePicture`).
  *
  * Every list of exercises carried one of four glyphs, a dumbbell, a stopwatch, a route or a gymnast,

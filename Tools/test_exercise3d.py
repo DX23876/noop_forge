@@ -51,6 +51,9 @@ class Exercise3DTests(unittest.TestCase):
             end = at + size
         self.assertEqual(end, len(self.packed))
 
+    def test_every_movement_has_its_small_picture(self):
+        self.assertEqual({p.stem for p in (FOLDER / "stills").glob("*.webp")}, set(self.places))
+
     def test_the_page_asks_only_for_files_that_are_there(self):
         page = (FOLDER / "app.js").read_text()
         asked = re.findall(r"(?:fetch|unzip)\(['`]([^'`]+)['`]\)", page)

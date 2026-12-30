@@ -17,6 +17,15 @@ enum Exercise3DCatalog {
         exercise.mediaId.flatMap { animations[$0] }
     }
 
+    /// The small picture of the figure for lists, nil where the exercise has none.
+    static func still(for exercise: TrainingExercise) -> URL? {
+        guard let folder, let name = animation(for: exercise) else { return nil }
+        return folder.appendingPathComponent("stills/\(name).webp")
+    }
+
+    /// True where the figure shows the whole catalogue, so nothing has to be downloaded to see an exercise.
+    static var coversCatalog: Bool { animations.count >= 1000 }
+
     /// True while only some exercises have a figure, so the library offers to list just those.
     static var isPartial: Bool { !animations.isEmpty && animations.count < 1000 }
 }
@@ -29,6 +38,7 @@ import WebKit
 struct Exercise3DCard: View {
     let animation: String
     let title: String
+    var height: CGFloat = 340
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject private var motion = NoopMotionState.shared
     @State private var isLarge = false
@@ -37,7 +47,7 @@ struct Exercise3DCard: View {
         Exercise3DFigure(animation: animation, isFree: false,
                          isPlaying: !motion.poseStill(reduceMotion))
             .frame(maxWidth: .infinity)
-            .frame(height: 340)
+            .frame(height: height)
             .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous))
             .overlay(alignment: .bottomTrailing) {
                 Button { isLarge = true } label: {

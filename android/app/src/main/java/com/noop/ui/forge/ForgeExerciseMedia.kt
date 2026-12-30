@@ -8,14 +8,17 @@ import android.graphics.drawable.Drawable
 import android.widget.ImageView
 import android.widget.VideoView
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.noop.R
@@ -194,7 +197,8 @@ internal fun ForgeLocalExerciseMedia(exerciseId: String, title: String, thumbnai
 }
 
 /**
- * The exercise's still decoded to a small tile (`ExerciseMediaThumbnail`), or null while there is none: no pack, the
+ * The exercise's still decoded to a small tile (`ExerciseMediaThumbnail`): the figure's own picture, else the downloaded
+ * pack's. Null while there is none: neither of them, the
  * presentation hidden, or a file that will not decode. Decoded at the tile's size, so scrolling the library never
  * decodes an animation.
  */
@@ -206,6 +210,10 @@ internal fun rememberExerciseStill(exerciseId: String, sizePx: Int): androidx.co
     LaunchedEffect(exerciseId, mediaRevision) {
         still = withContext(Dispatchers.IO) {
             if (NoopPrefs.of(context).getString("training.mediaPresentation", "large") == "hidden") return@withContext null
+            Exercise3DCatalog.animation(context, exerciseId)?.let { figure ->
+                runCatching { context.assets.open(Exercise3DCatalog.still(figure)).use(android.graphics.BitmapFactory::decodeStream) }
+                    .getOrNull()?.let { return@withContext it.asImageBitmap() }
+            }
             val file = CoreExerciseMedia.resolve(context, exerciseId, true)?.let(::File) ?: return@withContext null
             if (file.extension.lowercase() in listOf("mp4", "mov", "m4v")) return@withContext null
             runCatching {
@@ -217,6 +225,36 @@ internal fun rememberExerciseStill(exerciseId: String, sizePx: Int): androidx.co
         }
     }
     return still
+}
+
+/** The figure's small picture beside an exercise's name in the logger; a tap opens or closes the figure. Nothing without one. */
+@Composable
+internal fun ForgeFigureThumb(exerciseId: String, title: String, onTap: () -> Unit) {
+    val context = LocalContext.current
+    val figure by produceState<String?>(null, exerciseId) { value = withContext(Dispatchers.IO) { Exercise3DCatalog.animation(context, exerciseId) } }
+    val still = rememberExerciseStill(exerciseId, 144) ?: return
+    if (figure == null) return
+    val label = com.noop.core.StudioText.t("Exercise demonstration for %@", title)
+    androidx.compose.foundation.Image(still, contentDescription = label, modifier = Modifier.padding(end = ForgeMetrics.space3).size(48.dp)
+        .clip(androidx.compose.foundation.shape.RoundedCornerShape(ForgeMetrics.innerRadius)).clickable(onClick = onTap))
+}
+
+/** The turnable figure of an exercise during a workout, else its downloaded animation; nothing when pictures
+ *  are hidden or the figure is not [open]. */
+@Composable
+internal fun ForgeWorkoutFigure(exerciseId: String, title: String, open: Boolean = true) {
+    val context = LocalContext.current
+    val presentation = NoopPrefs.of(context).getString("training.mediaPresentation", "large")
+    if (presentation == "hidden") return
+    var looked by remember(exerciseId) { mutableStateOf(false) }
+    var figure by remember(exerciseId) { mutableStateOf<String?>(null) }
+    LaunchedEffect(exerciseId) {
+        figure = withContext(Dispatchers.IO) { Exercise3DCatalog.animation(context, exerciseId) }
+        looked = true
+    }
+    if (!looked || figure != null && !open) return
+    val pack: @Composable () -> Unit = { ForgeLocalExerciseMedia(exerciseId, title) }
+    figure?.let { Exercise3DCard(it, title, height = if (presentation == "small") 150.dp else 260.dp, otherwise = pack) } ?: pack()
 }
 
 private fun mediaErrorResource(code: String): Int = when (code) {

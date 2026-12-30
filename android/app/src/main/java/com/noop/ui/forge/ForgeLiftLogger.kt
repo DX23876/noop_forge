@@ -242,8 +242,9 @@ internal fun NoteDialog(title: String, note: String, onSave: (String) -> Unit, o
 
 /** The exercise's name in the accent, its main muscle under it, and the options menu at the end. */
 @Composable
-internal fun LoggerExerciseHeader(title: String, muscle: String?, trailing: @Composable RowScope.() -> Unit) {
+internal fun LoggerExerciseHeader(title: String, muscle: String?, picture: @Composable () -> Unit = {}, trailing: @Composable RowScope.() -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
+        picture()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, style = Forge.type.headline, color = Forge.colors.accent)
             if (!muscle.isNullOrEmpty()) Text(muscle, style = Forge.type.caption, color = Forge.colors.textTertiary)

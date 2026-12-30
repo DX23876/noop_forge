@@ -94,8 +94,8 @@ struct TrainingMusclePicture: View {
     }
 }
 
-/// The picture a row shows for one exercise: the demonstration when the media pack is there, otherwise
-/// the body with its muscles lit. One decision, made once, so every list that shows exercises shows the
+/// The picture a row shows for one exercise: the figure doing it, else the still of a downloaded media
+/// pack, else the body with its muscles lit. One decision, made once, so every list that shows exercises shows the
 /// same thing.
 struct TrainingExercisePicture: View {
     let exercise: TrainingExercise
@@ -106,7 +106,8 @@ struct TrainingExercisePicture: View {
 
     var body: some View {
         Group {
-            if media.isAvailable, let still = media.mediaURL(for: exercise, variant: .still) {
+            if let still = Exercise3DCatalog.still(for: exercise)
+                ?? (media.isAvailable ? media.mediaURL(for: exercise, variant: .still) : nil) {
                 ExerciseMediaThumbnail(url: still, side: side)
             } else {
                 let shape = RoundedRectangle(cornerRadius: ExerciseMediaThumbnail.cornerRadius)
