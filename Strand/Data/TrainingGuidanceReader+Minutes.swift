@@ -74,19 +74,8 @@ extension TrainingGuidanceReader {
             // Measured by another trace (an Apple Watch workout) while the strap was off: the daily pass, which reads
             // the strap alone, has none of these minutes, so they are counted from the session's own trace.
             guard let load, load.source != .noopBand else { continue }
-            let strap = await strapSamples(reader: reader, span: span)
-            guard strap.count < (span.count / 4) else { continue }
-            let trace = await reader.hrSamples(from: span.lowerBound, to: span.upperBound, limit: Int.max)
-            let m = ActiveMinutes.day(hr: trace, steps: [], sessions: [span], restingHR: resting, maxHR: options.maxHR)
-            var minutes = m.equivalentMinutes
-            if minutes == 0, !trace.isEmpty, options.maxHR > resting + 10 {
-                // A sparse trace (a sample every few seconds is not enough per minute): its average speaks for it.
-                let average = Double(trace.map(\.bpm).reduce(0, +)) / Double(trace.count)
-                let share = (average - resting) / (options.maxHR - resting)
-                if share >= ActiveMinutes.vigorousReserve { minutes = 2 * load.coveredMinutes }
-                else if share >= ActiveMinutes.moderateReserve { minutes = load.coveredMinutes }
-            }
-            traceByDay[day, default: 0] += minutes
+            traceByDay[day, default: 0] += await otherDeviceMinutes(reader: reader, span: span, covered: load.coveredMinutes,
+                                                                    resting: resting, maxHR: options.maxHR)
         }
 
         // Lifting: the strap's minutes inside strength sessions, except where a cardio session ran at the same time.
@@ -160,15 +149,31 @@ extension TrainingGuidanceReader {
     static func strapMinutes(reader: StoreReader, span: Range<Int>, outside: [Range<Int>], resting: Double,
                              maxHR: Double) async -> Int {
         let key = "\(reader.activeDeviceId)|\(span)|\(outside)|\(Int(resting))|\(Int(maxHR))"
-        if let known = await SpanMinutes.shared.value(key) { return known }
-        let strap = await strapSamples(reader: reader, span: span)
-        let m = ActiveMinutes.day(hr: strap.filter { s in !outside.contains { $0.contains(s.ts) } }, steps: [],
-                                  sessions: [span], restingHR: resting, maxHR: maxHR)
-        // Samples still arrive for a day or two while the strap hands over its history.
-        if span.upperBound < Int(Date().timeIntervalSince1970) - 2 * 86_400, !strap.isEmpty {
-            await SpanMinutes.shared.keep(m.equivalentMinutes, key)
+        return await SpanMinutes.shared.minutes(key, end: span.upperBound, store: ObjectIdentifier(reader.store), settledAfterDays: 2) {
+            let strap = await strapSamples(reader: reader, span: span)
+            let m = ActiveMinutes.day(hr: strap.filter { s in !outside.contains { $0.contains(s.ts) } }, steps: [],
+                                      sessions: [span], restingHR: resting, maxHR: maxHR)
+            return (m.equivalentMinutes, !strap.isEmpty)
         }
-        return m.equivalentMinutes
+    }
+
+    /// The minutes of a session another device measured, from its own trace. None where the strap measured it too.
+    static func otherDeviceMinutes(reader: StoreReader, span: Range<Int>, covered: Int, resting: Double, maxHR: Double) async -> Int {
+        let key = "trace|\(reader.activeDeviceId)|\(span)|\(covered)|\(Int(resting))|\(Int(maxHR))"
+        // A strap that lay in a drawer hands its history over for up to two weeks, and then this session is the strap's.
+        return await SpanMinutes.shared.minutes(key, end: span.upperBound, store: ObjectIdentifier(reader.store), settledAfterDays: 14) {
+            let strap = await strapSamples(reader: reader, span: span)
+            guard strap.count < (span.count / 4) else { return (0, true) }
+            let trace = await reader.hrSamples(from: span.lowerBound, to: span.upperBound, limit: Int.max)
+            guard !trace.isEmpty else { return (0, false) }
+            let m = ActiveMinutes.day(hr: trace, steps: [], sessions: [span], restingHR: resting, maxHR: maxHR)
+            guard m.equivalentMinutes == 0, maxHR > resting + 10 else { return (m.equivalentMinutes, true) }
+            // A sparse trace (a sample every few seconds is not enough per minute): its average speaks for it.
+            let average = Double(trace.map(\.bpm).reduce(0, +)) / Double(trace.count)
+            let share = (average - resting) / (maxHR - resting)
+            if share >= ActiveMinutes.vigorousReserve { return (2 * covered, true) }
+            return (share >= ActiveMinutes.moderateReserve ? covered : 0, true)
+        }
     }
 }
 
@@ -177,8 +182,30 @@ extension TrainingGuidanceReader {
 private actor SpanMinutes {
     static let shared = SpanMinutes()
     static let key = "training.spanMinutes", limit = 600
+    /// An answer that may still change: a span without samples, or one whose samples can still arrive.
+    private struct Passing { let value: Int; let store: ObjectIdentifier; let until: Date }
+    private static let passingSeconds = 600.0
+    private var passing: [String: Passing] = [:]
     private var values: [String: Int]?
     private var changed = false
+
+    /// The minutes for `key`, worked out once. What was read from samples long since complete is kept; the rest of a
+    /// session older than two days answers for ten minutes, so a page opened again does not ask for every session anew.
+    func minutes(_ key: String, end: Int, store: ObjectIdentifier, settledAfterDays: Int,
+                 _ work: @Sendable () async -> (value: Int, read: Bool)) async -> Int {
+        let now = Date(), age = Int(now.timeIntervalSince1970) - end
+        if let known = load()[key] { return known }
+        if let entry = passing[key], entry.store == store, entry.until > now { return entry.value }
+        let (value, read) = await work()
+        if read, age > settledAfterDays * 86_400 {
+            passing[key] = nil
+            keep(value, key)
+        } else if age > 2 * 86_400 {
+            if passing.count >= Self.limit { passing.removeAll() }
+            passing[key] = Passing(value: value, store: store, until: now.addingTimeInterval(Self.passingSeconds))
+        }
+        return value
+    }
 
     private func load() -> [String: Int] {
         if let values { return values }
@@ -187,9 +214,7 @@ private actor SpanMinutes {
         return read
     }
 
-    func value(_ key: String) -> Int? { load()[key] }
-
-    func keep(_ value: Int, _ key: String) {
+    private func keep(_ value: Int, _ key: String) {
         var all = load()
         if all.count >= Self.limit { all.removeAll() }
         all[key] = value
