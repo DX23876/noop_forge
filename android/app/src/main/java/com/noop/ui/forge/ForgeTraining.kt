@@ -367,6 +367,11 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             TrainingGroupRow(Icons.Rounded.SportsGymnastics, Forge.colors.effort, stringResource(R.string.forge_library_title),
                              stringResource(R.string.forge_library_subtitle), false) { page = TrainingPage.Library }
         }
+        // The way to the routes, for the run, the walk and the ride (iOS `routesRow`).
+        if (showW && ForgeDesign.preview) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+            TrainingGroupRow(MoreDest.Ways.icon, Forge.colors.effort, MoreDest.Ways.pageTitle(),
+                             com.noop.core.StudioText.t("Plan a route or take one of yours"), false) { more.push(MoreRoute.Dest(MoreDest.Ways)) }
+        }
         // The morning after a workout: how the night went, one row that opens it (iOS `morningRow`).
         val morning by androidx.compose.runtime.produceState<com.noop.core.CoreSessionEcho.Morning?>(null, coreRevision, workouts) {
             val dismissed = dismissedTrainingWorkouts(context)

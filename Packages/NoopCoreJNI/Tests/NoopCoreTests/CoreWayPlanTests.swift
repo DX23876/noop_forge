@@ -29,10 +29,12 @@ final class CoreWayPlanTests: XCTestCase {
         let own = await CoreOwnRoutes.run(["now": 1_790_000_000, "timeZone": "UTC"], store: store)
         let list = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(own.utf8)) as? [String: Any])
         let planned = try XCTUnwrap((list["planned"] as? [[String: Any]])?.first)
-        XCTAssertEqual(planned["title"] as? String, "Canal"); XCTAssertEqual(planned["polyline"] as? String, state["polyline"] as? String); XCTAssertEqual(planned["canBeFollowed"] as? Bool, true)
+        XCTAssertEqual(planned["title"] as? String, "Canal"); XCTAssertEqual(planned["name"] as? String, "Canal"); XCTAssertEqual(planned["polyline"] as? String, state["polyline"] as? String); XCTAssertEqual(planned["canBeFollowed"] as? Bool, true)
 
         let file = home.appendingPathComponent("a.gpx").path
         let written = try await call("wayplan.file", ["id": id, "whole": true, "title": "Walk", "path": file]); XCTAssertEqual(written["ok"] as? Bool, true)
+        let named = try await call("wayplan.file", ["id": id, "whole": true, "title": "Walk", "directory": home.path]), place = try XCTUnwrap(named["path"] as? String)
+        XCTAssertTrue(place.hasPrefix(home.path) && place.hasSuffix(".gpx") && FileManager.default.fileExists(atPath: place), place)
         let again = try await call("wayplan.bring", ["file": file, "name": "a.gpx", "family": "walking"]); XCTAssertEqual(again["id"] as? String, id)
         let open = try await call("wayplan.open", ["id": id]); XCTAssertEqual(open["name"] as? String, "Canal"); XCTAssertEqual(((open["state"] as? [String: Any])?["points"] as? [Any])?.count, 2)
         _ = try await call("wayplan.delete", ["id": id])

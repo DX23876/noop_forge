@@ -69,7 +69,7 @@ enum ForgeRoute: Hashable, Codable {
     /// What a person has to want first, each with its switch and its lock.
     case extras
     /// The pages of round B. Each is filled by its package; `PageReady` says which can already be found.
-    case daySession, runWalk, planPause, speed, heat, strengthTest, ways, privatePlaces, newRoutes, yearInSport
+    case daySession, runWalk, planPause, speed, heat, strengthTest, ways, planRoute, privatePlaces, newRoutes, yearInSport
     case mealPlan, shoppingList, labReport, ageSliders, strapHelp, forgecore
     /// The private pages. They open behind their switch and their lock.
     case sober, medication, bodyScan
@@ -131,6 +131,7 @@ extension View {
             case .heat: ForgeHeatPage()
             case .strengthTest: StrengthTestWeekPage()
             case .ways: ForgeWaysPage()
+            case .planRoute: PlanRoutePage()
             case .privatePlaces: ForgePrivatePlacesPage()
             case .newRoutes: ForgeNewRoutesPage()
             case .yearInSport: ForgeYearInSportPage()

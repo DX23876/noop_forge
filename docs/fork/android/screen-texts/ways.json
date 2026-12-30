@@ -1,0 +1,13 @@
+{"open_at_most": 0, "texts": [
+  {"text": "Let the line follow paths?", "file": "PlanRouteConsent.swift", "why": "iphone: Apple Maps is asked on the iPhone only. Android takes the map data on the phone or straight lines and asks nobody"},
+  {"text": "Forge can ask Apple Maps for the way between the points you set. Without it you get straight lines.", "file": "PlanRouteConsent.swift", "why": "iphone: Apple Maps is asked on the iPhone only. Android takes the map data on the phone or straight lines and asks nobody"},
+  {"text": "Apple gets the points of the route you plan and whether you ride or go on foot.", "file": "PlanRouteConsent.swift", "why": "iphone: Apple Maps is asked on the iPhone only. Android takes the map data on the phone or straight lines and asks nobody"},
+  {"text": "Your name, your workouts and your health data are not sent.", "file": "PlanRouteConsent.swift", "why": "iphone: Apple Maps is asked on the iPhone only. Android takes the map data on the phone or straight lines and asks nobody"},
+  {"text": "It needs the internet. Apple sees the address of your connection, as every website does.", "file": "PlanRouteConsent.swift", "why": "iphone: Apple Maps is asked on the iPhone only. Android takes the map data on the phone or straight lines and asks nobody"},
+  {"text": "Follow paths", "file": "PlanRouteConsent.swift", "why": "iphone: Apple Maps is asked on the iPhone only. Android takes the map data on the phone or straight lines and asks nobody"},
+  {"text": "Straight lines", "file": "PlanRouteConsent.swift", "why": "iphone: Apple Maps is asked on the iPhone only. Android takes the map data on the phone or straight lines and asks nobody"},
+  {"text": "You can change this under the map at any time.", "file": "PlanRouteConsent.swift", "why": "iphone: Apple Maps is asked on the iPhone only. Android takes the map data on the phone or straight lines and asks nobody"},
+  {"text": "Apple Maps did not answer. The rest is straight lines for now.", "file": "PlanRoutePage.swift", "why": "iphone: Apple Maps is asked on the iPhone only. Android takes the map data on the phone or straight lines and asks nobody"},
+  {"text": "The line follows ways for walking. Check whether you may ride there.", "file": "PlanRoutePage.swift", "why": "iphone: Apple Maps is asked on the iPhone only. Android takes the map data on the phone or straight lines and asks nobody"},
+  {"text": "Follow paths with Apple Maps", "file": "PlanRoutePage.swift", "why": "iphone: Apple Maps is asked on the iPhone only. Android takes the map data on the phone or straight lines and asks nobody"}
+]}

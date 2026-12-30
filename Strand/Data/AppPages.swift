@@ -33,7 +33,7 @@ enum AppPages {
         // Things to do rather than pages: the search carries them out (`HelpTarget`)
         case startWorkout, status, addDevice
         // Round B (`PageReady`): in no list and in no search until the page has its content
-        case daySession, runWalk, planPause, speed, heat, strengthTest, ways, privatePlaces, newRoutes, yearInSport
+        case daySession, runWalk, planPause, speed, heat, strengthTest, ways, planRoute, privatePlaces, newRoutes, yearInSport
         case mealPlan, shoppingList, labReport, sober, medication, ageSliders, strapHelp, forgecore, bodyScan
         // What a person has to want first, behind one row in You
         case extras
@@ -122,6 +122,7 @@ enum AppPages {
             case .heat: return PageReady.heat
             case .strengthTest: return PageReady.strengthTest
             case .ways: return PageReady.ways
+            case .planRoute: return PageReady.planRoute
             case .privatePlaces: return PageReady.privatePlaces
             case .newRoutes: return PageReady.newRoutes
             case .yearInSport: return PageReady.yearInSport
@@ -231,7 +232,8 @@ enum AppPages {
         case .speed: return String(localized: "Speed and best times")
         case .heat: return String(localized: "Used to heat")
         case .strengthTest: return String(localized: "Find your weights")
-        case .ways: return String(localized: "Your ways")
+        case .ways: return String(localized: "Routes")
+        case .planRoute: return String(localized: "Plan a route")
         case .privatePlaces: return String(localized: "Private places")
         case .newRoutes: return String(localized: "New routes")
         case .yearInSport: return String(localized: "Your year in sport")
@@ -254,7 +256,7 @@ enum AppPages {
         case .food where !nutritionTab: return String(localized: "You")
         case .charge, .momentum, .messages, .arrangeToday, .status, .forgecore: return String(localized: "Today")
         case .trainingStudio, .race, .exercises, .weekPlan, .routines, .goals, .workouts, .strength, .muscles, .endurance, .trainingLoad, .fitness,
-             .trainingSettings, .startWorkout, .daySession, .runWalk, .planPause, .speed, .heat, .strengthTest, .ways, .privatePlaces,
+             .trainingSettings, .startWorkout, .daySession, .runWalk, .planPause, .speed, .heat, .strengthTest, .ways, .planRoute, .privatePlaces,
              .newRoutes, .yearInSport:
             return String(localized: "Training")
         case .energyDay, .energyPlan, .water, .foodData, .food, .mealPlan, .shoppingList: return String(localized: "Nutrition")
@@ -378,7 +380,8 @@ enum AppPages {
         case .speed: return ["best times", "personal best", "5k", "10k", "marathon time", "am I getting fitter", "segments"]
         case .heat: return ["heat", "hot", "acclimatisation"]
         case .strengthTest: return ["test week", "one rep max", "find weights"]
-        case .ways: return ["map", "routes", "heatmap", "where I ran"]
+        case .ways: return ["map", "ways", "heatmap", "where I ran", "GPX"]
+        case .planRoute: return ["route planner", "draw a route", "GPX", "run", "ride", "walk"]
         case .privatePlaces: return ["private place", "home", "hide"]
         case .newRoutes: return ["new route", "loop"]
         case .yearInSport: return ["year", "wrapped", "year in review"]

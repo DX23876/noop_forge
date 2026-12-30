@@ -498,6 +498,8 @@ private fun ExportRow(row: WorkoutRow, route: List<RouteMath.LatLng>) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var choosing by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(choosing) { if (choosing) note = com.noop.core.CoreWayPlan.files(context).json?.optString("noteText") }
     fun export(format: RouteExport.Format) {
         choosing = false
         scope.launch { RouteExportShare.share(context, format, route, row) }
@@ -505,9 +507,9 @@ private fun ExportRow(row: WorkoutRow, route: List<RouteMath.LatLng>) {
     ActionRow(Icons.Rounded.IosShare, StudioText.t("Export workout"), StudioText.t("For Strava, Garmin Connect and other apps"), menu = {
         DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
             if (route.size >= 2) {
-                // The picture hides home, the file does not: said before it is sent.
-                Text(StudioText.t("The file holds the whole way, with its start and end."), Modifier.widthIn(max = 280.dp).padding(horizontal = 12.dp, vertical = 8.dp),
-                     style = Forge.type.caption, color = Forge.colors.textSecondary)
+                // Whether the file leaves out home: said before it is sent.
+                note?.let { Text(it, Modifier.widthIn(max = 280.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+                                  style = Forge.type.caption, color = Forge.colors.textSecondary) }
                 DropdownMenuItem(text = { Text(StudioText.t("GPX — Strava, Garmin, most apps")) }, onClick = { export(RouteExport.Format.GPX) })
             }
             DropdownMenuItem(text = { Text(StudioText.t("FIT — Garmin Connect")) }, onClick = { export(RouteExport.Format.FIT) })

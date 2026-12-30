@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Check
@@ -64,10 +65,14 @@ import com.noop.ui.forge.ForgeAround
 import com.noop.ui.forge.ForgePlainPage
 import com.noop.ui.forge.ForgeWay
 import com.noop.ui.forge.ForgeWayMap
+import com.noop.ui.forge.MoreDest
 import com.noop.ui.forge.OwnWays
+import com.noop.ui.forge.PlanRouteOverlay
+import com.noop.ui.forge.PlannedRoutes
 import com.noop.ui.forge.ShownWay
 import com.noop.ui.forge.WayShape
 import com.noop.ui.forge.WaysWindow
+import com.noop.ui.forge.pageTitle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -239,28 +244,31 @@ internal fun LaneMenu(lane: Int, onChoose: (Int) -> Unit) {
 }
 
 /**
- * What the start panel offers beside the recording: a route to follow once there is one, and laps on a running track under "More".
- * Nothing of it shows for a sport it does not fit.
+ * What the start panel offers beside the recording: a route to follow, and laps on a running track under "More".
+ * Nothing of it shows for a sport it does not fit. A run, a walk and a ride always have the route: without one it leads to planning one.
  */
 @Composable
 internal fun WorkoutStartExtras(sport: String, isOutdoor: Boolean, gpsEnabled: Boolean, choice: LiveExtras.Choice, onChoice: (LiveExtras.Choice) -> Unit) {
     if (!isOutdoor) return
     val c = LocalContext.current
     var ways by remember { mutableStateOf<List<ShownWay>>(emptyList()) }
-    var isRun by remember(sport) { mutableStateOf(false) }
+    var family by remember(sport) { mutableStateOf<String?>(null) }
+    val isRun = family == "running"
+    val plansRoutes = family in PlannedRoutes.FAMILIES
     var words by remember { mutableStateOf<Pair<String, String>?>(null) }
-    LaunchedEffect(sport) {
-        val family = withContext(Dispatchers.IO) { SwiftCore.call("workout.voice.sport", JSONObject().put("sport", sport).toString())?.let { runCatching { JSONObject(it).str("family") }.getOrNull() } }
-        isRun = family == "running"
+    LaunchedEffect(sport, PlannedRoutes.changes) {
+        val read = withContext(Dispatchers.IO) { SwiftCore.call("workout.voice.sport", JSONObject().put("sport", sport).toString())?.let { runCatching { JSONObject(it).str("family") }.getOrNull() } }
+        family = read
         withContext(Dispatchers.IO) { CoreStudio.load(c) }
         CoreRoutes.own(c).json?.let { own ->
             val all = OwnWays.of(own, UnitPrefs.distanceSystem(c))
-            // The routes of this sport first.
-            ways = all.routes.sortedBy { if (it.first == family) 0 else 1 }.map { it.second } + all.courses
+            // What was planned first, and of each the routes of this sport.
+            ways = all.planned.filter { it.canBeFollowed }.sortedBy { if (it.family == read) 0 else 1 } + all.routes.sortedBy { if (it.first == read) 0 else 1 }.map { it.second } + all.courses
         }
     }
     var picks by remember { mutableStateOf(false) }
-    if (gpsEnabled && ways.isNotEmpty()) {
+    var plans by remember { mutableStateOf(false) }
+    if (gpsEnabled && (ways.isNotEmpty() || plansRoutes)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { picks = true }, verticalAlignment = Alignment.CenterVertically) {
             Text(StudioText.t("Route"), style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
             Text(choice.follow?.title ?: StudioText.t("None"), style = NoopType.body, color = Palette.textSecondary)
@@ -296,12 +304,25 @@ internal fun WorkoutStartExtras(sport: String, isOutdoor: Boolean, gpsEnabled: B
     if (picks) WaysWindow({ picks = false }) {
         ForgePlainPage(StudioText.t("Route"), onBack = { picks = false }) {
             PickRow(StudioText.t("None"), null, null, choice.follow == null) { onChoice(choice.copy(follow = null)); picks = false }
+            if (plansRoutes) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { plans = true }, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Rounded.Add, contentDescription = null, tint = Palette.accent); Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(MoreDest.PlanRoute.pageTitle(), style = NoopType.body, color = Palette.textPrimary)
+                        if (ways.isEmpty()) Text(StudioText.t("Set points on the map and follow the line in this workout."), style = NoopType.footnote, color = Palette.textSecondary)
+                    }
+                }
+            }
             ways.forEach { way ->
                 PickRow(way.title, way.taken ?: way.summary, way.line, choice.follow?.id == way.id) {
                     onChoice(choice.copy(follow = LiveExtras.Follow(way.id, way.title, way.polyline))); picks = false
                 }
             }
         }
+        // A route planned from here is the one to follow.
+        if (plans) PlanRouteOverlay(family = family, onSaved = { way ->
+            if (way.canBeFollowed) { onChoice(choice.copy(follow = LiveExtras.Follow(way.id, way.title, way.polyline))); picks = false }
+        }) { plans = false }
     }
 }
 

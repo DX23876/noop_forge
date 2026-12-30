@@ -93,7 +93,7 @@ final class CoreAppPagesTests: XCTestCase {
     func testAPageWithoutContentIsFoundNowhere() {
         let ready: [AppPages.ID: Bool] = [
             .daySession: PageReady.daySession, .runWalk: PageReady.runWalk, .planPause: PageReady.planPause, .speed: PageReady.speed,
-            .heat: PageReady.heat, .strengthTest: PageReady.strengthTest, .ways: PageReady.ways, .privatePlaces: PageReady.privatePlaces,
+            .heat: PageReady.heat, .strengthTest: PageReady.strengthTest, .ways: PageReady.ways, .planRoute: PageReady.planRoute, .privatePlaces: PageReady.privatePlaces,
             .newRoutes: PageReady.newRoutes, .yearInSport: PageReady.yearInSport, .mealPlan: PageReady.mealPlan,
             .shoppingList: PageReady.shoppingList, .labReport: PageReady.labReport, .sober: PageReady.sober, .medication: PageReady.medication,
             .ageSliders: PageReady.ageSliders, .strapHelp: PageReady.strapHelp, .forgecore: PageReady.forgecore, .bodyScan: PageReady.bodyScan]

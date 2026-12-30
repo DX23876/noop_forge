@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.noop.R
 import com.noop.analytics.RouteMath.LatLng
 import com.noop.core.CoreLoops
 import com.noop.core.CoreStudio.objects
@@ -47,7 +48,7 @@ import kotlin.math.roundToInt
 
 /**
  * New loops from here, out of map data on the phone (`CoreLoops`): what they should be like, what was found, and the map data itself.
- * While no map data is published and none lies on the phone, the page says that and what works without it. The iPhone's
+ * While no map data is published and none lies on the phone, the page says that and offers a loop set by hand instead. The iPhone's
  * `ForgeNewRoutesPage`.
  *
  * Analysis migration required: no.
@@ -62,16 +63,21 @@ internal fun NewRoutes(session: JSONObject?, onBack: () -> Unit) {
     val context = LocalContext.current
     val shelf = RegionShelf
     var round by remember { mutableIntStateOf(0) }
+    var plans by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(round) { shelf.read(context) }
     ForgePlainPage(MoreDest.NewRoutes.pageTitle(), onBack) {
         val installed = shelf.installed
         val host = shelf.host
         when {
             installed == null || host == null -> ForgeCard(Modifier.fillMaxWidth()) { ForgeStateLine(if (shelf.failed) ForgeShown.Failed { round++ } else ForgeShown.Loading()) }
-            installed.isEmpty() && shelf.address == null -> ForgeCard(Modifier.fillMaxWidth()) {
-                Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                    Text(host.optString("notYetText"), style = Forge.type.body, color = Forge.colors.text)
-                    ForgeQuietText(host.optString("nextText"))
+            installed.isEmpty() && shelf.address == null -> {
+                RoutePhotoCard(R.drawable.route_photo_loop, StudioText.t("Set your loop yourself"), StudioText.t("Two or three points are enough. Forge closes the loop and tells you how long it is."))
+                ForgeCardButtons(MoreDest.PlanRoute.pageTitle(), tint = Forge.colors.trainingAccent) { plans = true }
+                ForgeCard(Modifier.fillMaxWidth()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                        Text(host.optString("notYetText"), style = Forge.type.body, color = Forge.colors.text)
+                        ForgeQuietText(host.optString("nextText"))
+                    }
                 }
             }
             else -> {
@@ -80,6 +86,7 @@ internal fun NewRoutes(session: JSONObject?, onBack: () -> Unit) {
             }
         }
     }
+    if (plans) PlanRouteOverlay(shape = "loop") { plans = false }
 }
 
 private enum class LoopPhase { Idle, Searching, Failed, Answered }

@@ -34,6 +34,10 @@ once, the phone asks Open-Meteo, a free weather service without an account, for 
 earlier years. The request holds a place rounded to about 10 km and dates, nothing about the wearer. Everything that
 uses it works without it.
 
+**Ways between the points of a planned route** (iPhone only) are one more, default off: after the wearer said yes once, the points they set
+go to Apple Maps, which answers with the way between them. Without it the points are joined by map data on the phone or by straight lines.
+Android asks no service.
+
 **Sending things from this device.** The Project page can also send, but only when the person acts: a vote
 on a roadmap item, a wish, a problem report (optionally with a redacted log they review first) and, from
 Help build it, a short recording of raw wrist motion for a sport detector. Nothing is sent at install, in

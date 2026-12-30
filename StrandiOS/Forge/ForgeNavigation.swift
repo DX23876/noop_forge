@@ -199,6 +199,7 @@ extension AppPages.ID {
         case .heat: return "thermometer.sun"
         case .strengthTest: return "scalemass"
         case .ways: return "map"
+        case .planRoute: return "point.topleft.down.to.point.bottomright.curvepath"
         case .privatePlaces: return "eye.slash"
         case .newRoutes: return "point.topleft.down.to.point.bottomright.curvepath"
         case .yearInSport: return "sparkles.rectangle.stack"
@@ -294,6 +295,7 @@ extension AppPages.ID {
         case .heat: return .forge(.heat)
         case .strengthTest: return .forge(.strengthTest)
         case .ways: return .forge(.ways)
+        case .planRoute: return .forge(.planRoute)
         case .privatePlaces: return .forge(.privatePlaces)
         case .newRoutes: return .forge(.newRoutes)
         case .yearInSport: return .forge(.yearInSport)

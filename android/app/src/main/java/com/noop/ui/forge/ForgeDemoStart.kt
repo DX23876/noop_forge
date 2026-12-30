@@ -197,7 +197,7 @@ object ForgeDemoStart {
         // Round B: opened by name before they have their content, so that a package sees its page while it builds it.
         "extras" to MoreDest.Extras, "daysession" to MoreDest.DaySession, "runwalk" to MoreDest.RunWalk, "planpause" to MoreDest.PlanPause,
         "speed" to MoreDest.Speed, "heat" to MoreDest.Heat, "strengthtest" to MoreDest.StrengthTest, "ways" to MoreDest.Ways,
-        "privateplaces" to MoreDest.PrivatePlaces, "newroutes" to MoreDest.NewRoutes, "yearinsport" to MoreDest.YearInSport, "mealplan" to MoreDest.MealPlan,
+        "planroute" to MoreDest.PlanRoute, "privateplaces" to MoreDest.PrivatePlaces, "newroutes" to MoreDest.NewRoutes, "yearinsport" to MoreDest.YearInSport, "mealplan" to MoreDest.MealPlan,
         "shoppinglist" to MoreDest.ShoppingList, "labreport" to MoreDest.LabReport, "sober" to MoreDest.Sober, "medication" to MoreDest.Medication,
         "agesliders" to MoreDest.AgeSliders, "straphelp" to MoreDest.StrapHelp, "forgecore" to MoreDest.Forgecore, "bodyscan" to MoreDest.BodyScan,
     )

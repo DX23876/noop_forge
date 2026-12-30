@@ -14,7 +14,8 @@ enum CoreOwnRoutes {
     struct RouteWire: Encodable { var route: OwnRoutes.Own; var polyline: String; var usesText: String; var climbUnknownText: String? }
     struct CourseWire: Encodable { var course: OwnRouteBook.Course; var polyline: String }
     /// A way the wearer planned. `title` is their name for it, or the sport's word.
-    struct PlannedWire: Encodable { var id: String, title: String, family: String, distanceM: Double, climbText: String, isLoop: Bool, canBeFollowed: Bool, polyline: String, creditText: String? }
+    /// `name` is empty for a route without one; `title` then says the sport.
+    struct PlannedWire: Encodable { var id: String, name: String, title: String, family: String, distanceM: Double, climbAboutM: Int?, climbText: String, isLoop: Bool, canBeFollowed: Bool, polyline: String, creditText: String? }
     struct Wire: Encodable { var routes: [RouteWire]; var courses: [CourseWire]; var planned: [PlannedWire]; var families: [FamilyWire]; var emptyText = CorePhrase.text(RouteSuggestionText.missing(.noRoutes)) }
 
     static func run(_ args: [String: Any], store: WhoopStore) async -> String {
@@ -30,8 +31,8 @@ enum CoreOwnRoutes {
             bare.line = []
             return CourseWire(course: bare, polyline: RouteMatch.encode(c.line))
         }, planned: page.planned.map { p in
-            PlannedWire(id: p.id, title: p.name.isEmpty ? StudioKind.name(p.family) : p.name, family: p.family.rawValue, distanceM: p.distanceM,
-                        climbText: CorePhrase.text(RoutePlanText.climb(p.climbAboutM.map(Double.init))), isLoop: p.isLoop, canBeFollowed: p.canBeFollowed,
+            PlannedWire(id: p.id, name: p.name, title: p.name.isEmpty ? StudioKind.name(p.family) : p.name, family: p.family.rawValue, distanceM: p.distanceM,
+                        climbAboutM: p.climbAboutM, climbText: CorePhrase.text(RoutePlanText.climb(p.climbAboutM.map(Double.init))), isLoop: p.isLoop, canBeFollowed: p.canBeFollowed,
                         polyline: RouteMatch.encode(p.line), creditText: p.usesMapData ? CorePhrase.text(RouteCredits.line) : nil)
         }, families: page.families.map(FamilyWire.init)))
     }

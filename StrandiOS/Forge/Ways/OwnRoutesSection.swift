@@ -3,7 +3,7 @@ import SwiftUI
 import StrandCore
 import StrandTraining
 
-/// The routes the wearer took, the often used first, and the courses of their races. A few on the page, all of them behind it.
+/// The routes the wearer planned, those they took, the often used first, and the courses of their races. A few on the page, all of them behind it.
 struct OwnRoutesSection: View {
     let own: OwnRouteBook.Page?
     let failed: Bool
@@ -13,9 +13,9 @@ struct OwnRoutesSection: View {
 
     var body: some View {
         ForgeSectionTitle(title: "Your routes")
-        if let own, !own.routes.isEmpty || !own.courses.isEmpty {
+        if let own, !own.routes.isEmpty || !own.courses.isEmpty || !own.planned.isEmpty {
             ForgeGroup {
-                let ways = own.courses.map { ShownWay($0) } + own.routes.prefix(Self.few).map { ShownWay($0) }
+                let ways = own.planned.map { ShownWay($0) } + own.courses.map { ShownWay($0) } + own.routes.prefix(Self.few).map { ShownWay($0) }
                 ForEach(ways) { way in
                     if way.id != ways.first?.id { ForgeRowDivider(inset: 76) }
                     WayRow(way: way)

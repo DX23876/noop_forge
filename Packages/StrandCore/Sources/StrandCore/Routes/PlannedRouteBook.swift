@@ -191,6 +191,8 @@ public enum RoutePlanText {
         let aboutM = LoopRoutes.about(meters)
         return aboutM == 0 ? CatalogPhrase("loops.climb.none", "Hardly any climb") : CatalogPhrase("loops.climb.about", "About %lld m of climb", [.int(aboutM)])
     }
+    /// Rounded as every climb out of map data, for a host that says it in the wearer's unit.
+    public static func climbAboutM(_ meters: Double?) -> Int? { meters.map(LoopRoutes.about) }
     public static let climbUnknown = CatalogPhrase("routePlan.climbUnknown", "Climb not known")
     public static let paceUnknown = CatalogPhrase("routePlan.paceUnknown", "The time appears once you have recorded a route in this sport.")
     public static let paceMethod = CatalogPhrase("routePlan.paceMethod", "The time comes from your usual pace.")

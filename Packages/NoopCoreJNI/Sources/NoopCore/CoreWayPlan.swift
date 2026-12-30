@@ -12,13 +12,16 @@ import WhoopStore
 enum CoreWayPlan {
     struct Choice: Encodable { var id: String, text: String }
     struct Point: Encodable { var lat: Double, lon: Double }
+    /// One stretch between two points; a straight one follows no path.
+    struct Piece: Encodable { var polyline: String, isStraight: Bool }
     struct PlanWire: Encodable {
         var plan: RoutePlan
-        var points: [Point], polyline: String
+        var points: [Point], pieces: [Piece], polyline: String
         var shapes = RoutePlan.Shape.allCases.map { Choice(id: $0.rawValue, text: CorePhrase.text(RoutePlanText.shape($0))) }
         var shape: String, family: String
         var meters: Double
-        var climbText: String
+        /// Metres, rounded; nil when they are not known. `climbText` says the same in words for that case and for none at all.
+        var climbAboutM: Int?, climbText: String
         /// At the wearer's own pace; nil when it is not known (`paceText`).
         var seconds: Double?, paceText: String
         var noteTexts: [String]
@@ -30,6 +33,7 @@ enum CoreWayPlan {
     }
     struct OpenWire: Encodable { var id: String, name: String, state: PlanWire }
     struct FilesWire: Encodable { var hides: Bool, titleText = CorePhrase.text(RouteFiles.title), detailText = CorePhrase.text(RouteFiles.detail), noteText: String }
+    struct FileWire: Encodable { var ok = true, path: String }
     struct GroundWire: Encodable { var roads: [String], ways: [String], creditText = CorePhrase.text(RouteCredits.line) }
 
     static func run(_ op: String, _ args: [String: Any], store: WhoopStore) async -> String {
@@ -78,12 +82,14 @@ enum CoreWayPlan {
                 let r = try await PlannedRouteBook.bring(data, fileName: args["name"] as? String ?? "", family: family, store: store, now: clock.now)
                 return CoreRead.json(["id": r.id])
             case "wayplan.file":
-                guard let id = args["id"] as? String, let out = path("path") else { return badArgs }
-                guard let data = try await PlannedRouteBook.gpx(id, whole: args["whole"] as? Bool ?? false, title: args["title"] as? String ?? "", store: store, now: clock.now, timeZone: clock.timeZone) else {
+                guard let id = args["id"] as? String else { return badArgs }
+                let title = args["title"] as? String ?? ""
+                guard let out = path("path") ?? path("directory")?.appendingPathComponent(PlannedRouteBook.fileName(title)) else { return badArgs }
+                guard let data = try await PlannedRouteBook.gpx(id, whole: args["whole"] as? Bool ?? false, title: title, store: store, now: clock.now, timeZone: clock.timeZone) else {
                     return CoreRead.json(["error": "nothing", "text": CorePhrase.text(WayText.nothingToShare)])
                 }
                 try data.write(to: out)
-                return #"{"ok":true}"#
+                return CoreRead.json(FileWire(path: out.path))
             case "wayplan.ground":
                 guard let folder, let lat = number("lat"), let lon = number("lon"), abs(lat) <= 90, abs(lon) <= 180 else { return badArgs }
                 let g = await RoutePaths.ground(around: RouteFix(lat: lat, lon: lon), reach: number("reachM") ?? 2_000, folder: folder)
@@ -106,8 +112,9 @@ enum CoreWayPlan {
         let climb = RoutePlanText.climb(p.climb)
         let seconds = p.seconds(metersPerSecond: pace)
         let hasMap = folder.map { f in p.points.last.map { RoutePaths.covers($0, folder: f) } ?? false } ?? false
-        return PlanWire(plan: p, points: p.points.map { Point(lat: $0.lat, lon: $0.lon) }, polyline: RouteMatch.encode(p.line), shape: p.shape.rawValue, family: p.family.rawValue,
-                        meters: p.meters, climbText: CorePhrase.text(climb), seconds: seconds,
+        let pieces = p.legs.map { Piece(polyline: RouteMatch.encode($0.line), isStraight: $0.source == .straight || $0.source == .open) }
+        return PlanWire(plan: p, points: p.points.map { Point(lat: $0.lat, lon: $0.lon) }, pieces: pieces, polyline: RouteMatch.encode(p.line), shape: p.shape.rawValue, family: p.family.rawValue,
+                        meters: p.meters, climbAboutM: RoutePlanText.climbAboutM(p.climb), climbText: CorePhrase.text(climb), seconds: seconds,
                         paceText: CorePhrase.text(pace == nil ? RoutePlanText.paceUnknown : RoutePlanText.paceMethod),
                         noteTexts: RoutePlanText.notes(p).map(CorePhrase.text), isReady: p.isReady, canBeFollowed: p.canBeFollowed, isFull: p.isFull,
                         creditText: p.usesMapData ? CorePhrase.text(RouteCredits.line) : nil, hasMapData: hasMap)

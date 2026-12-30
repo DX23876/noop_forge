@@ -6,7 +6,7 @@ struct WayRow: View {
     let way: ShownWay
 
     var body: some View {
-        NavigationLink(destination: WayPage(way: way)) {
+        NavigationLink { page } label: {
             HStack(spacing: 12) {
                 WayShape(line: way.line).frame(width: 48, height: 48)
                 VStack(alignment: .leading, spacing: 2) {
@@ -23,6 +23,10 @@ struct WayRow: View {
             .accessibilityElement(children: .combine)
         }
         .buttonStyle(.plain)
+    }
+
+    @ViewBuilder private var page: some View {
+        if let id = way.plannedId { PlannedWayPage(id: id, way: way) } else { WayPage(way: way) }
     }
 }
 #endif
