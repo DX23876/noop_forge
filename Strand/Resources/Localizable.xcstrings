@@ -1108773,6 +1108773,64 @@
         }
       }
     },
+    "%@. The log names it too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Im Log steht sie auch."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. También figura en el registro."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Elle figure aussi dans le journal."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. È indicata anche nel log."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Jest też w logu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Também consta do registo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. Она указана и в журнале."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@。日志中也包含此信息。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@。記錄檔中也包含此資訊。"
+          }
+        }
+      }
+    },
     "Not used yet. The next session over it counts." : {
       "localizations" : {
         "de" : {
@@ -1121475,6 +1121533,64 @@
         }
       }
     },
+    "* on-device estimate: skin temp is a nightly ±°C deviation (firmware-dependent); no steps over Bluetooth on a 4.0. Blood oxygen is experimental and not confirmed; import a WHOOP CSV for a confirmed %." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Auf dem Gerät geschätzt: Die Hauttemperatur ist eine nächtliche Abweichung in ±°C (je nach Firmware). Beim 4.0 gibt es keine Schritte über Bluetooth. Blutsauerstoff ist experimentell und nicht bestätigt; importiere eine WHOOP-CSV für einen bestätigten Wert in %."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Estimación en el dispositivo: la temperatura de la piel es una desviación nocturna en ±°C (según el firmware). El 4.0 no da pasos por Bluetooth. El oxígeno en sangre es experimental y no está confirmado; importa un CSV de WHOOP para un valor confirmado en %."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Estimation sur l'appareil : la température de la peau est un écart nocturne en ±°C (selon le firmware). Le 4.0 ne donne pas de pas par Bluetooth. L’oxygène sanguin est expérimental et non confirmé ; importe un CSV WHOOP pour une valeur confirmée en %."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Stima sul dispositivo: la temperatura della pelle è una deviazione notturna in ±°C (dipende dal firmware). Il 4.0 non fornisce passi via Bluetooth. L’ossigeno nel sangue è sperimentale e non confermato; importa un CSV WHOOP per un valore confermato in %."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Szacunek na urządzeniu: temperatura skóry to nocne odchylenie w ±°C (zależnie od oprogramowania). Model 4.0 nie podaje kroków przez Bluetooth. Natlenienie krwi jest eksperymentalne i niepotwierdzone; zaimportuj plik CSV WHOOP, aby zobaczyć potwierdzoną wartość w %."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Estimativa no dispositivo: a temperatura da pele é um desvio noturno em ±°C (consoante o firmware). O 4.0 não dá passos por Bluetooth. O oxigénio no sangue é experimental e não está confirmado; importa um CSV da WHOOP para um valor confirmado em %."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* Оценка на устройстве: температура кожи показана как ночное отклонение в ±°C (зависит от прошивки). У 4.0 нет шагов по Bluetooth. Кислород в крови экспериментальный и не подтверждён; импортируй CSV WHOOP, чтобы получить подтверждённое значение в %."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* 设备端估算：皮肤温度为每晚 ±°C 的偏差（取决于固件）。4.0 无法通过蓝牙获取步数。血氧为实验性数值，未经确认；导入 WHOOP CSV 可获得已确认的 % 数值。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "* 裝置端估算：皮膚溫度為每晚 ±°C 的偏差（視韌體而定）。4.0 無法透過藍牙取得步數。血氧為實驗性數值，未經確認；匯入 WHOOP CSV 可取得已確認的 % 數值。"
+          }
+        }
+      }
+    },
     "Choose at least two days to start." : {
       "localizations" : {
         "de" : {
@@ -1124513,6 +1124629,64 @@
         }
       }
     },
+    "Look at it first: a picture of the app can show your health values." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schau es dir vorher an: Ein Bild der App kann deine Gesundheitswerte zeigen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Míralo antes: una imagen de la app puede mostrar tus datos de salud."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regarde-la d'abord : une image de l'app peut montrer tes données de santé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardala prima: un'immagine dell'app può mostrare i tuoi dati di salute."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Najpierw ją obejrzyj: obraz aplikacji może pokazywać twoje dane zdrowotne."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vê-a primeiro: uma imagem da app pode mostrar os teus dados de saúde."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сначала посмотри: на снимке приложения могут быть видны твои данные о здоровье."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先查看：应用截图可能显示你的健康数据。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請先查看：App 截圖可能顯示你的健康數據。"
+          }
+        }
+      }
+    },
     "Lucky Anyway" : {
       "localizations" : {
         "de" : {
@@ -1125383,6 +1125557,64 @@
         }
       }
     },
+    "Minutes per stage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuten je Phase"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos por fase"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes par stade"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuti per fase"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minuty na fazę"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutos por fase"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минуты по стадиям"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各阶段分钟数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各階段分鐘數"
+          }
+        }
+      }
+    },
     "Mobility sessions" : {
       "localizations" : {
         "de" : {
@@ -1125901,6 +1126133,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重訓比平時多很多"
+          }
+        }
+      }
+    },
+    "Name the version" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version nennen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indicar la versión"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indiquer la version"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indica la versione"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podaj wersję"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indicar a versão"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Указать версию"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "注明版本"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "註明版本"
           }
         }
       }
@@ -1126787,6 +1127077,64 @@
         }
       }
     },
+    "Not from this strap. Blood oxygen can also come from a WHOOP or Health export. A WHOOP 4.0 may show an experimental value that is not confirmed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht von diesem Strap. Blutsauerstoff kann auch aus einem WHOOP- oder Health-Export kommen. Ein WHOOP 4.0 zeigt eventuell einen experimentellen Wert, der nicht bestätigt ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No de esta correa. El oxígeno en sangre también puede venir de una exportación de WHOOP o Salud. Un WHOOP 4.0 puede mostrar un valor experimental sin confirmar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas avec ce bracelet. L’oxygène sanguin peut aussi venir d’un export WHOOP ou Santé. Un WHOOP 4.0 peut afficher une valeur expérimentale non confirmée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non da questo cinturino. L’ossigeno nel sangue può arrivare anche da un’esportazione WHOOP o Salute. Un WHOOP 4.0 può mostrare un valore sperimentale non confermato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie z tej opaski. Natlenienie krwi może też pochodzić z eksportu WHOOP lub Zdrowia. WHOOP 4.0 może pokazywać wartość eksperymentalną, która nie jest potwierdzona."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não desta pulseira. O oxigénio no sangue também pode vir de uma exportação WHOOP ou Saúde. Um WHOOP 4.0 pode mostrar um valor experimental não confirmado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не с этого браслета. Кислород в крови можно получить и из экспорта WHOOP или «Здоровья». WHOOP 4.0 может показывать экспериментальное, неподтверждённое значение."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此手环不提供。血氧也可来自 WHOOP 或健康导出。WHOOP 4.0 可能会显示未经确认的实验性数值。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此手環不提供。血氧也可來自 WHOOP 或健康匯出。WHOOP 4.0 可能會顯示未經確認的實驗性數值。"
+          }
+        }
+      }
+    },
     "Nothing so far" : {
       "localizations" : {
         "de" : {
@@ -1127027,6 +1127375,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關閉後,主題始終保持你正在編輯的版本。"
+          }
+        }
+      }
+    },
+    "Offers a report with a picture of the screen. Not during a workout." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bietet eine Meldung mit einem Bild vom Bildschirm an. Nicht während eines Trainings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ofrece un informe con una imagen de la pantalla. No durante un entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propose un rapport avec une image de l'écran. Pas pendant un entraînement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propone una segnalazione con un'immagine dello schermo. Non durante un allenamento."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proponuje zgłoszenie z obrazem ekranu. Nie podczas treningu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Propõe um relatório com uma imagem do ecrã. Não durante um treino."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Предлагает отправить отчёт со снимком экрана. Не во время тренировки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提供附带屏幕截图的报告。训练期间不会出现。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提供附帶螢幕截圖的回報。訓練期間不會出現。"
           }
         }
       }
@@ -1128621,6 +1129027,64 @@
         }
       }
     },
+    "Report a problem?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Problem melden?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Informar de un problema?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler un problème ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segnalare un problema?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zgłosić problem?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comunicar um problema?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сообщить о проблеме?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告问题？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回報問題？"
+          }
+        }
+      }
+    },
     "Reset to original" : {
       "localizations" : {
         "en" : {
@@ -1129097,6 +1129561,64 @@
         }
       }
     },
+    "Set this stretch to" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Abschnitt ändern in"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiar este tramo a"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer ce passage en"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta questo tratto su"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zmień ten odcinek na"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mudar este trecho para"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изменить этот отрезок на"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将这一段设为"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將這一段設為"
+          }
+        }
+      }
+    },
     "Seven Moons" : {
       "localizations" : {
         "de" : {
@@ -1129151,6 +1129673,180 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "七夜月"
+          }
+        }
+      }
+    },
+    "Shake to report a problem" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schütteln, um ein Problem zu melden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agitar para informar de un problema"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secouer pour signaler un problème"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scuoti per segnalare un problema"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Potrząśnij, aby zgłosić problem"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agitar para comunicar um problema"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Встряхнуть, чтобы сообщить о проблеме"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "摇一摇报告问题"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搖一搖回報問題"
+          }
+        }
+      }
+    },
+    "Share it yourself" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selbst teilen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartirlo tú"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le partager toi-même"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividilo tu"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępnij samodzielnie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilhar por ti"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделиться самостоятельно"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自行分享"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自行分享"
+          }
+        }
+      }
+    },
+    "Share with the log" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dem Log teilen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compartir con el registro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager avec le journal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Condividi con il log"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udostępnij z logiem"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partilhar com o registo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поделиться с журналом"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连同日志分享"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連同記錄檔分享"
           }
         }
       }
@@ -1135561,6 +1136257,64 @@
         }
       }
     },
+    "A picture of this page, the version and your log can go with it. You see each part first and can leave it out." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Bild dieser Seite, die Version und dein Log können mitgehen. Du siehst jeden Teil vorher und kannst ihn weglassen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pueden ir una imagen de esta página, la versión y tu registro. Ves cada parte antes y puedes quitarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une image de cette page, la version et ton journal peuvent être joints. Tu vois chaque élément avant et tu peux le retirer."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possono essere allegati un'immagine di questa pagina, la versione e il tuo log. Vedi prima ogni parte e puoi toglierla."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Można dołączyć obraz tej strony, wersję i twój log. Najpierw widzisz każdą część i możesz ją pominąć."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podem seguir uma imagem desta página, a versão e o teu registo. Vês cada parte antes e podes retirá-la."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Можно приложить снимок этой страницы, версию и твой журнал. Ты сначала видишь каждую часть и можешь её убрать."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以附上此页面的截图、版本和你的日志。你会先看到每一部分，也可以去掉。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可以附上此頁面的截圖、版本和你的記錄檔。你會先看到每一部分，也可以移除。"
+          }
+        }
+      }
+    },
     "A plan as a photo, PDF or text needs the coach." : {
       "localizations" : {
         "de" : {
@@ -1136083,6 +1136837,64 @@
         }
       }
     },
+    "All stretches" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Abschnitte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos los tramos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les passages"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutti i tratti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystkie odcinki"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todos os trechos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Все отрезки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有时段"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有時段"
+          }
+        }
+      }
+    },
     "All your recorded walks added up." : {
       "localizations" : {
         "de" : {
@@ -1136547,6 +1137359,64 @@
         }
       }
     },
+    "As a file, to wherever you choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Datei, wohin du willst"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como archivo, a donde elijas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En fichier, où tu veux"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come file, dove preferisci"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jako plik, dokąd chcesz"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como ficheiro, para onde quiseres"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файлом, куда выберешь"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以文件形式，发送到你选择的地方"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以檔案形式，傳送到你選擇的地方"
+          }
+        }
+      }
+    },
     "At the time" : {
       "localizations" : {
         "de" : {
@@ -1136723,6 +1137593,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重新開始"
+          }
+        }
+      }
+    },
+    "Back to measured" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück zur Messung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volver a lo medido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revenir aux mesures"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torna ai dati misurati"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wróć do pomiaru"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voltar ao medido"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вернуть измеренное"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复测量结果"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢復測量結果"
           }
         }
       }
@@ -1137245,6 +1138173,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完整記錄的日子"
+          }
+        }
+      }
+    },
+    "Correct sleep stages" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlafphasen korrigieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corregir las fases del sueño"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corriger les stades du sommeil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correggi le fasi del sonno"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Popraw fazy snu"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Corrigir as fases do sono"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Исправить стадии сна"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更正睡眠阶段"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更正睡眠階段"
           }
         }
       }
@@ -1138249,6 +1139235,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不評價我的訓練量"
+          }
+        }
+      }
+    },
+    "Drag over the night to choose a stretch, or tap one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieh über die Nacht, um einen Abschnitt zu wählen, oder tippe auf einen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrastra sobre la noche para elegir un tramo o toca uno."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fais glisser le doigt sur la nuit pour choisir un passage ou touche-en un."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trascina sulla notte per scegliere un tratto oppure toccane uno."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeciągnij po nocy, aby wybrać odcinek, lub dotknij jednego."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrasta sobre a noite para escolher um trecho ou toca num."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проведи по ночи, чтобы выбрать отрезок, или коснись одного."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在夜晚图上拖动选择一段，或点按某一段。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在夜晚圖上拖曳選擇一段，或點按某一段。"
           }
         }
       }
@@ -1144501,6 +1145545,354 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "實驗性，尚未證實"
+          }
+        }
+      }
+    },
+    "Stages corrected by you" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phasen von dir korrigiert"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fases corregidas por ti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stades corrigés par toi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasi corrette da te"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazy poprawione przez ciebie"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fases corrigidas por ti"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стадии исправлены тобой"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "阶段已由你更正"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "階段已由你更正"
+          }
+        }
+      }
+    },
+    "The night needs some sleep in it. To remove it, use Edit sleep times and delete it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nacht braucht etwas Schlaf. Wenn du sie entfernen willst, lösche sie unter „Schlafzeiten bearbeiten“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La noche necesita algo de sueño. Para quitarla, bórrala en «Editar horarios de sueño»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La nuit doit contenir un peu de sommeil. Pour la retirer, supprime-la dans « Modifier les horaires de sommeil »."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La notte deve contenere un po' di sonno. Per rimuoverla, eliminala in «Modifica orari del sonno»."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noc musi zawierać trochę snu. Aby ją usunąć, użyj „Edytuj godziny snu” i usuń ją tam."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A noite precisa de algum sono. Para a remover, apaga-a em «Editar horários de sono»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В ночи должно быть хоть немного сна. Чтобы убрать её, удали её в «Изменить время сна»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一晚需要有一些睡眠。要移除它，请在“编辑睡眠时间”中删除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這一晚需要有一些睡眠。要移除它，請在「編輯睡眠時間」中刪除。"
+          }
+        }
+      }
+    },
+    "The picture that goes with your report" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Bild, das mit deiner Meldung mitgeht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La imagen que acompaña tu informe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'image jointe à ton rapport"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'immagine allegata alla segnalazione"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obraz dołączony do zgłoszenia"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A imagem que segue com o teu relatório"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снимок, приложенный к отчёту"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "随报告附上的图片"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隨回報附上的圖片"
+          }
+        }
+      }
+    },
+    "This night has only the minutes per stage and no times, so its stages cannot be changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Nacht hat nur die Minuten je Phase und keine Uhrzeiten. Ihre Phasen lassen sich deshalb nicht ändern."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta noche solo tiene los minutos por fase y no las horas, así que sus fases no se pueden cambiar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette nuit ne contient que les minutes par stade, sans les heures. Ses stades ne peuvent donc pas être modifiés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa notte ha solo i minuti per fase e non gli orari, quindi le fasi non si possono modificare."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta noc ma tylko minuty na fazę, bez godzin, więc jej faz nie można zmienić."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta noite só tem os minutos por fase e não as horas, por isso as fases não podem ser alteradas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У этой ночи есть только минуты по стадиям без времени, поэтому изменить стадии нельзя."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一晚只有各阶段的分钟数，没有具体时间，因此无法更改阶段。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這一晚只有各階段的分鐘數，沒有具體時間，因此無法更改階段。"
+          }
+        }
+      }
+    },
+    "With a picture and your log, if you want. Or shake your phone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Bild und Log, wenn du willst. Oder schüttle dein Handy."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con una imagen y tu registro, si quieres. O agita el teléfono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec une image et ton journal, si tu veux. Ou secoue ton téléphone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con un'immagine e il tuo log, se vuoi. Oppure scuoti il telefono."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z obrazem i logiem, jeśli chcesz. Albo potrząśnij telefonem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Com uma imagem e o teu registo, se quiseres. Ou agita o telemóvel."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Со снимком и журналом, если хочешь. Или встряхни телефон."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可附上图片和日志。也可以摇一摇手机。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可附上圖片和記錄檔。也可以搖一搖手機。"
+          }
+        }
+      }
+    },
+    "Your stages stay when the strap syncs again, and your scores follow them. The measured ones are kept." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Phasen bleiben, wenn der Strap wieder synchronisiert. Deine Werte richten sich danach. Die gemessenen bleiben gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus fases se mantienen cuando la correa vuelve a sincronizar y tus puntuaciones se basan en ellas. Las medidas se conservan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes stades restent quand le bracelet se synchronise à nouveau et tes scores en tiennent compte. Les stades mesurés sont conservés."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le tue fasi restano quando il cinturino si sincronizza di nuovo e i punteggi ne tengono conto. Quelle misurate vengono conservate."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje fazy zostają po kolejnej synchronizacji opaski, a wyniki są liczone według nich. Zmierzone pozostają zapisane."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As tuas fases mantêm-se quando a bracelete volta a sincronizar e as pontuações seguem-nas. As medidas ficam guardadas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои стадии останутся после новой синхронизации ремешка, и оценки считаются по ним. Измеренные сохраняются."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手环再次同步时，你设定的阶段会保留，评分也以此为准。测量的阶段仍会保存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手環再次同步時，你設定的階段會保留，評分也以此為準。測量的階段仍會保存。"
           }
         }
       }
