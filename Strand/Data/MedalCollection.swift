@@ -15,6 +15,8 @@ struct MedalCollection: Equatable, Encodable {
         let unit: String?
         /// The look, 1 to 5.
         let stage: Int
+        /// How hard it is to earn, in words ("Rare medal").
+        let rarity: String
         /// The day it was reached ("12 Mar 2026").
         let day: String
         let isNew: Bool
@@ -60,14 +62,15 @@ struct MedalCollection: Equatable, Encodable {
     private static func series(_ s: MedalSeries.Standing) -> Series {
         let ahead = s.next.map { mark -> Step in
             let (figure, unit) = onTheMedal(Double(mark), s.series.unit)
-            return Step(id: s.series.medalId(mark), figure: figure, unit: unit, stage: s.series.stage(mark), day: "", isNew: false)
+            return Step(id: s.series.medalId(mark), figure: figure, unit: unit, stage: s.series.stage(mark), rarity: MedalSeriesText.rarity(s.series.rarity(mark)).words, day: "", isNew: false)
         }
         return Series(id: s.series.rawValue, area: s.series.area.rawValue, title: MedalSeriesText.title(s.series).words,
                       line: MedalSeriesText.line(s.series).words, have: words(s.have, s.series.unit),
                       next: s.next.map { String(localized: "Next at \(words(Double($0), s.series.unit))") }, share: s.share,
                       steps: s.medals.map { m in
                           let (figure, unit) = onTheMedal(Double(m.mark), s.series.unit)
-                          return Step(id: m.id, figure: figure, unit: unit, stage: m.stage, day: DayWords.full(m.earnedDay), isNew: m.isNew)
+                          return Step(id: m.id, figure: figure, unit: unit, stage: m.stage, rarity: MedalSeriesText.rarity(s.series.rarity(m.mark)).words,
+                                      day: DayWords.full(m.earnedDay), isNew: m.isNew)
                       }, ahead: ahead)
     }
 

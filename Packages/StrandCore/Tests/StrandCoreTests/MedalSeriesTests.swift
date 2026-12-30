@@ -187,4 +187,16 @@ final class MedalSeriesTests: XCTestCase {
         XCTAssertEqual(Medals.reconcile(TrainingFacts(), awarded: rows, today: "2026-03-31", now: 99, quiet: false).remove, ["records.5"])
         XCTAssertEqual(change(MedalFacts(), rows).remove, ["series.runs.1"])
     }
+
+    func testRarityFollowsWhatAMedalAsksFor() {
+        XCTAssertEqual(MedalSeries.workouts.rarity(1), .common)
+        XCTAssertEqual(MedalSeries.workouts.rarity(2_500), .legendary)
+        XCTAssertEqual(MedalSeries.runsMarathon.rarity(1), .epic)
+        XCTAssertEqual(MedalSeries.leapDay.rarity(1), .legendary)
+        XCTAssertEqual(MedalSeries.comebacks.rarity(5), .common, "being away is nothing to collect")
+        for s in MedalSeries.allCases {
+            let steps = s.marks.map { s.rarity($0).rawValue }
+            XCTAssertEqual(steps, steps.sorted(), "\(s.rawValue) never gets easier")
+        }
+    }
 }

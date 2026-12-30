@@ -136,6 +136,24 @@ public enum MedalSeries: String, Codable, CaseIterable, Sendable {
         return 1 + Int((Double(i) * 4 / Double(marks.count - 1)).rounded())
     }
 
+    /// How hard a medal is to earn. Fixed by what it asks for, never a share of other people: the app knows nobody else.
+    public enum Rarity: Int, CaseIterable, Sendable { case common = 1, uncommon, rare, epic, legendary }
+
+    /// It grows with the look, and what is hard from the first one on starts higher: a first marathon is no first workout.
+    public func rarity(_ mark: Int) -> Rarity {
+        let start: Int
+        switch self {
+        case .runs10, .bestStepDay, .fullMonths, .goals, .midsummer, .newYear: start = 1
+        case .runsHalf, .trainingYears: start = 2
+        case .runsMarathon: start = 3
+        case .leapDay: start = 4
+        // Being away is nothing to collect.
+        case .comebacks: return .common
+        default: start = 0
+        }
+        return Rarity(rawValue: min(stage(mark) + start, Rarity.allCases.count)) ?? .common
+    }
+
     public func medalId(_ mark: Int) -> String { "\(Self.idPrefix)\(rawValue).\(mark)" }
 
     // MARK: What counts

@@ -203,6 +203,7 @@ private fun MedalSheet(series: CoreMedals.Series, onDismiss: () -> Unit) {
             step?.let { TurningMedal(series, it, earned) }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(series.title, style = Forge.type.title2, color = Forge.colors.text, textAlign = TextAlign.Center)
+                step?.let { Text(it.rarity, style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text) }
                 Text(series.line, style = Forge.type.subhead, color = Forge.colors.textSecondary, textAlign = TextAlign.Center)
             }
             ForgeCard(Modifier.fillMaxWidth()) {

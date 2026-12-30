@@ -112,6 +112,16 @@ public enum MedalSeriesText {
         }
     }
 
+    public static func rarity(_ r: MedalSeries.Rarity) -> CatalogPhrase {
+        switch r {
+        case .common: return CatalogPhrase("medal.rarity.common", "Common medal")
+        case .uncommon: return CatalogPhrase("medal.rarity.uncommon", "Uncommon medal")
+        case .rare: return CatalogPhrase("medal.rarity.rare", "Rare medal")
+        case .epic: return CatalogPhrase("medal.rarity.epic", "Epic medal")
+        case .legendary: return CatalogPhrase("medal.rarity.legendary", "Legendary medal")
+        }
+    }
+
     public static func area(_ a: MedalSeries.Area) -> CatalogPhrase {
         switch a {
         case .strength: return CatalogPhrase("medal.area.strength", "Strength")

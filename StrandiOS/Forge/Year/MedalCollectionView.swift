@@ -225,7 +225,10 @@ private struct MedalSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 20) {
-                    if let step { medal(step) }
+                    if let step {
+                        medal(step)
+                        Text(verbatim: step.rarity).font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.text)
+                    }
                     Text(verbatim: series.line).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     progress
                     if earned { steps }
