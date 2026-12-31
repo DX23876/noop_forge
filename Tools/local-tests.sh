@@ -61,12 +61,11 @@ if [ "$APP" = 1 ] && ! xcrun simctl list devices available 2>/dev/null |
   exit 1
 fi
 
-for pkg in "${PACKAGES[@]-}"; do
-  [ -n "$pkg" ] || continue
-  echo "local-tests: swift test in $pkg"
-  (cd "$pkg" && swift test)
-  RAN+=("pkg:$pkg")
-done
+if [ "${#PACKAGES[@]}" -gt 0 ]; then
+  echo "local-tests: swift test in ${#PACKAGES[@]} packages, side by side"
+  python3 Tools/run_package_tests.py "${PACKAGES[@]}"
+  for pkg in "${PACKAGES[@]}"; do RAN+=("pkg:$pkg"); done
+fi
 
 if [ "$APP" = 1 ]; then
   echo "local-tests: xcodegen generate"
