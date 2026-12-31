@@ -632,5 +632,21 @@
   "iphone": [
    "Strand/Screens/WorkoutsView.swift: StrandPressableButtonStyle"
   ]
+ },
+ "Quiet landscapes": {
+  "iphone": [
+   "Strand/Screens/SettingsView+Appearance.swift: Text(\"Coast\").tag(SceneMotif.coast.rawValue)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsAppearance.kt: SceneMotif.Coast -> StudioText.t(\"Coast\")"
+  ]
+ },
+ "Food from a file": {
+  "iphone": [
+   "Strand/Screens/DataSourcesView.swift: NutritionCsvImporter.parse(data: data)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ingest/NutritionCsvImporter.kt: CoreImport.Kind.NUTRITION"
+  ]
  }
 }

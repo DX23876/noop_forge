@@ -1149721,6 +1149721,64 @@
         }
       }
     },
+    "Backups in Files, also in a folder you chose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups in Dateien, auch in einem Ordner deiner Wahl"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copias en Archivos, también en una carpeta que elegiste"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauvegardes dans Fichiers, aussi dans un dossier choisi par toi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup in File, anche in una cartella scelta da te"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie w Plikach, także w wybranym przez ciebie folderze"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cópias em Ficheiros, também numa pasta que escolheste"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Резервные копии в «Файлах», в том числе в выбранной тобой папке"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“文件”中的备份，包括你选择的文件夹"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「檔案」中的備份，包括你選擇的資料夾"
+          }
+        }
+      }
+    },
     "Balanced weeks" : {
       "localizations" : {
         "de" : {
@@ -1150355,6 +1150413,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "騎行次數"
+          }
+        }
+      }
+    },
+    "Body fat has to be between %lld and %lld %%." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Körperfett muss zwischen %lld und %lld %% liegen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La grasa corporal debe estar entre %lld y %lld %%."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La masse grasse doit être entre %lld et %lld %%."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il grasso corporeo deve essere tra %lld e %lld %%."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tkanka tłuszczowa musi wynosić od %lld do %lld %%."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A gordura corporal tem de estar entre %lld e %lld %%."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Процент жира должен быть от %lld до %lld %%."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体脂率须在 %lld 到 %lld%% 之间。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "體脂率須在 %lld 到 %lld%% 之間。"
           }
         }
       }

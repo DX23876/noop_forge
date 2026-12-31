@@ -23,7 +23,7 @@ object CoreBody {
     data class Snapshot(
         val weight: List<Reading>, val weighIns: List<Reading>, val bodyFat: List<Reading>, val height: Reading?,
         val measured: List<Site>, val unmeasured: List<Site>, val changes: List<Change>, val weightChangeKg: Double?,
-        val navyEstimate: Double?, val navyMissing: List<String>,
+        val navyEstimate: Double?, val navyMissing: List<String>, val bodyFatFrom: Double, val bodyFatTo: Double,
         val siteSeries: Map<String, List<Reading>> = emptyMap(), val growingSites: Int = 0, val shrinkingSites: Int = 0,
         val comparedSites: Int = 0, val lostCm: Double? = null, val gainedCm: Double? = null, val navyErrorBand: Double = 4.0,
     )
@@ -119,6 +119,7 @@ object CoreBody {
                        it.optDouble("toValue", 0.0), it.optBoolean("exceedsTypicalStep"))
             },
             weightChangeKg = o.dbl("weightChangeKg"), navyEstimate = o.dbl("navyEstimate"),
+            bodyFatFrom = o.optDouble("bodyFatFrom", 0.0), bodyFatTo = o.optDouble("bodyFatTo", 100.0),
             navyMissing = if (missing == null) emptyList() else (0 until missing.length()).map { missing.getString(it) },
             siteSeries = o.optJSONObject("siteSeries")?.let { m ->
                 m.keys().asSequence().associateWith { k -> m.optJSONArray(k).objects().map(::reading) }

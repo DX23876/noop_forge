@@ -69,6 +69,11 @@ struct BodyCaptureSheet: View {
                         #endif
                         Text("%").foregroundStyle(StrandPalette.textTertiary)
                     }
+                    if bodyFatRefused {
+                        Text("Body fat has to be between \(Int(NavyBodyFat.plausibleRange.lowerBound)) and \(Int(NavyBodyFat.plausibleRange.upperBound)) %.")
+                            .font(StrandFont.caption)
+                            .foregroundStyle(StrandPalette.statusWarning)
+                    }
                     Picker("Measured with", selection: $bodyFatSource) {
                         ForEach(bodyFatSources, id: \.0) { Text($0.1).tag($0.0) }
                     }
@@ -109,7 +114,7 @@ struct BodyCaptureSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { Task { await save() } }
-                        .disabled(saving || !hasAnything)
+                        .disabled(saving || !hasAnything || bodyFatRefused)
                 }
             }
         }
@@ -167,6 +172,11 @@ struct BodyCaptureSheet: View {
         guard !cleaned.isEmpty, let value = Double(cleaned),
               NavyBodyFat.plausibleRange.contains(value) else { return nil }
         return value
+    }
+
+    /// Something stands in the body fat field that cannot be stored. Saving the rest would drop it unseen.
+    private var bodyFatRefused: Bool {
+        !bodyFatText.trimmingCharacters(in: .whitespaces).isEmpty && parsedBodyFat() == nil
     }
 
     private func save() async {

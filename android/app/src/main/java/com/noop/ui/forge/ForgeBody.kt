@@ -722,12 +722,19 @@ private fun MeasureCard(b: CoreBody.Snapshot, onCancel: () -> Unit, onSave: (Bod
     var fatText by rememberSaveable { mutableStateOf("") }
     var fatSource by rememberSaveable { mutableIntStateOf(0) }
     var note by rememberSaveable { mutableStateOf("") }
+    val fat = fatText.replace(',', '.').toDoubleOrNull()
+    // Something stands in the field that cannot be stored. Saving the rest would drop it unseen.
+    val fatRefused = fatText.isNotBlank() && (fat == null || fat < b.bodyFatFrom || fat > b.bodyFatTo)
     ForgeTitledCard(title = stringResource(R.string.forge_body_fat), blurb = null) {
         OutlinedTextField(value = fatText, onValueChange = { v -> fatText = v.filter { it.isDigit() || it == '.' || it == ',' }.take(5) },
                           singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                           // The last reading as a reference, never as a default.
                           placeholder = { Text(b.bodyFat.lastOrNull()?.let { one(it.value) } ?: "—") },
                           suffix = { Text("%") }, modifier = Modifier.fillMaxWidth(), colors = forgeFieldColors())
+        if (fatRefused) {
+            Text(StudioText.t("Body fat has to be between %lld and %lld %%.", b.bodyFatFrom.toInt(), b.bodyFatTo.toInt()),
+                 style = Forge.type.caption, color = ForgeTokens.Color.systemOrange.resolve())
+        }
         Text(StudioText.t("Measured with"), style = Forge.type.subhead, color = Forge.colors.textSecondary)
         ForgeSegmented(BODY_FAT_SOURCES.map { sourceLabel(it) }, fatSource, Modifier.fillMaxWidth()) { fatSource = it }
         Text(StudioText.t("For a value you had measured. The tape estimate on the Body page is kept separate — a DEXA result and a circumference estimate are different measurements and never share a line."),
@@ -749,12 +756,10 @@ private fun MeasureCard(b: CoreBody.Snapshot, onCancel: () -> Unit, onSave: (Bod
                           placeholder = { Text(StudioText.t("Optional")) }, maxLines = 4,
                           modifier = Modifier.fillMaxWidth(), colors = forgeFieldColors())
         val sites = values.mapNotNull { (k, v) -> v.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }?.let { k to com.noop.ui.UnitFormatter.centimetersFromLength(it, units) } }.toMap()
-        // The range itself is the core's to judge; an empty or zero field is not a value.
-        val fat = fatText.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
         Row {
             TextButton(onClick = onCancel) { Text(stringResource(R.string.forge_body_cancel)) }
             Spacer(Modifier.weight(1f))
-            TextButton(enabled = sites.isNotEmpty() || fat != null, onClick = {
+            TextButton(enabled = !fatRefused && (sites.isNotEmpty() || fat != null), onClick = {
                 onSave(BodySession(sites, fat, BODY_FAT_SOURCES[fatSource], note.trim().ifEmpty { null }))
             }) { Text(stringResource(R.string.forge_energy_save)) }
         }

@@ -1,6 +1,6 @@
 {"open_at_most": 0, "texts": [
   {"text": "Removes all of Forge's data from {}. Forge starts again with setup.", "file": "DeleteEverythingView.swift", "why": "words: Strap data, logs, coach and settings. Forge starts again with setup."},
-  {"text": "Backups in Forge's folder in Files", "file": "DeleteEverythingView.swift", "why": "words: What stays: backups in the folder you chose, and what Forge wrote into Health Connect. Delete those there if you want them gone too."},
+  {"text": "Backups in Files, also in a folder you chose", "file": "DeleteEverythingView.swift", "why": "words: What stays: backups in the folder you chose, and what Forge wrote into Health Connect. Delete those there if you want them gone too."},
   {"text": "Delete them in the Files app if you want them gone too.", "file": "DeleteEverythingView.swift", "why": "words: What stays: backups in the folder you chose, and what Forge wrote into Health Connect. Delete those there if you want them gone too."},
   {"text": "What Forge wrote into Apple Health", "file": "DeleteEverythingView.swift", "why": "words: What stays: backups in the folder you chose, and what Forge wrote into Health Connect. Delete those there if you want them gone too."},
   {"text": "It belongs to Health now. Delete it in the Health app.", "file": "DeleteEverythingView.swift", "why": "words: What stays: backups in the folder you chose, and what Forge wrote into Health Connect. Delete those there if you want them gone too."},

@@ -27,7 +27,7 @@ struct DeleteEverythingView: View {
                          Text("Your profile, alarms, reminders, layout and every other choice."))
                 }
                 SettingsListGroup(title: "What stays") {
-                    line("folder", Text("Backups in Forge's folder in Files"),
+                    line("folder", Text("Backups in Files, also in a folder you chose"),
                          Text("Delete them in the Files app if you want them gone too."))
                     line("heart.text.square", Text("What Forge wrote into Apple Health"),
                          Text("It belongs to Health now. Delete it in the Health app."))

@@ -42,6 +42,9 @@ enum CoreBody {
         var weightChangeKg: Double?
         var navyEstimate: Double?
         var navyMissing: [String]
+        /// The body fat values that can be stored, in percent.
+        var bodyFatFrom = NavyBodyFat.plausibleRange.lowerBound
+        var bodyFatTo = NavyBodyFat.plausibleRange.upperBound
     }
 
     @MainActor
