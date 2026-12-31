@@ -56,7 +56,9 @@ public struct TarnAir: Sendable {
         let pm: Float = 3 / (8 * Float.pi) * ahead / ((2 + gg) * spread)
         var od = V(), lr = V(), lm = V(), ms = V(); let high = 0.30 + 0.70 * soft(-0.02, 0.22, sd.y)
         for s in steps {
-            let p = ro + rd * (s.t * tm), r = Self.length(p), h = r - ground, d = dense(h) * (s.dt * tm); od += d
+            let p = ro + rd * (s.t * tm), r = Self.length(p), h = r - ground
+            let step = V(repeating: s.dt * tm)      // typed, for the same older compiler
+            let d: V = dense(h) * step; od += d
             let c = Self.dot(p, sd) / r, q = ground / r, hc = -sqrtf(max(0, 1 - q * q)), T = through(od), vis = soft(-0.012, 0.012, c - hc)
             if vis > 0 { let L = vis * through(farDepth(h, c)) * T; lr += L * d.x; lm += L * d.y }
             let vs = soft(-0.16, 0.10, c - hc); if vs > 0 {
@@ -101,7 +103,8 @@ public struct TarnAir: Sendable {
         if lit { byNight = Self.colour(n(0.3, 0.3, -0.9), moon) * mt }
         let h: V = byDay + byNight + night * 1.4
         let moonFactor: Float = 22 * 0.30 * power
-        let mo: V = Self.arrive(0.5, moonAlt) * moonFactor * V(0.72, 0.88, 1.12)
+        let ofMoonlight: V = Self.arrive(0.5, moonAlt) * V(repeating: moonFactor)
+        let mo: V = ofMoonlight * V(0.72, 0.88, 1.12)
         let ofSky: Float = Self.lum(z * 1.4 + h * 1.2), ofSun: Float = Self.lum(Self.arrive(0.8, sunAlt) * 6.6)
         let ofMoon: Float = Self.lum(Self.arrive(0.5, moonAlt) * (6.6 * power))
         let L: Float = ofSky + 0.10 * ofSun + 0.12 * ofMoon
