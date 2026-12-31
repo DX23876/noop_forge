@@ -125,7 +125,7 @@ enum CoreStudioKit {
             var out: [String: Any] = [
                 "id": week.id, "total": week.total, "lighter": week.lighter, "start": week.start,
                 "parts": week.minutes.map { ["family": $0.family.rawValue, "tint": StudioKind.tint($0.family).token,
-                                              "minutes": $0.minutes] },
+                                              "name": StudioKind.name($0.family), "minutes": $0.minutes] },
             ]
             if let phase = week.phase { out["phase"] = phase.rawValue }
             return out

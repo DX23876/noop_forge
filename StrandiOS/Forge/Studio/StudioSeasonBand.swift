@@ -30,46 +30,65 @@ struct StudioSeasonBand: View {
     private var curveHeight: CGFloat { compact ? 40 : 120 }
 
     var body: some View {
-        ScrollViewReader { reader in
-            ScrollView(.horizontal, showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 8) {
-                    if !compact {
-                        phaseStrip.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stripHeight = $0 }
-                    }
-                    HStack(spacing: 0) {
-                        ForEach(weeks) { week in column(week).id(week.id) }
-                    }
-                    .background(alignment: .top) {
-                        StudioSeasonCurve(weeks: weeks, selected: selected, eventWeek: eventWeek, slot: slot,
-                                          maxMinutes: maxMinutes, labelled: !compact)
-                            .frame(width: CGFloat(weeks.count) * slot, height: curveHeight)
-                    }
-                }
-            }
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { available = $0 }
-            // The scale's words at the band's visible right edge, outside the scrolling season, so a long season at a
-            // large text size still shows what its lines mean.
-            .overlay(alignment: .topTrailing) {
-                if !compact {
-                    ZStack(alignment: .topTrailing) {
-                        ForEach([maxMinutes, maxMinutes / 2], id: \.self) { level in
-                            StudioSeasonCurve.scaleLabel(level)
-                                .offset(y: stripHeight + 8 + StudioSeasonCurve.levelY(level, of: maxMinutes,
-                                                                                         height: curveHeight) + 4)
+        VStack(alignment: .leading, spacing: 8) {
+            ScrollViewReader { reader in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        if !compact {
+                            phaseStrip.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stripHeight = $0 }
+                        }
+                        HStack(spacing: 0) {
+                            ForEach(weeks) { week in column(week).id(week.id) }
+                        }
+                        .background(alignment: .top) {
+                            StudioSeasonCurve(weeks: weeks, selected: selected, eventWeek: eventWeek, slot: slot,
+                                              maxMinutes: maxMinutes, labelled: !compact)
+                                .frame(width: CGFloat(weeks.count) * slot, height: curveHeight)
                         }
                     }
-                    .padding(.trailing, 4)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { available = $0 }
+                // The scale's words at the band's visible right edge, outside the scrolling season, so a long season at a
+                // large text size still shows what its lines mean.
+                .overlay(alignment: .topTrailing) {
+                    if !compact {
+                        ZStack(alignment: .topTrailing) {
+                            ForEach([maxMinutes, maxMinutes / 2], id: \.self) { level in
+                                StudioSeasonCurve.scaleLabel(level)
+                                    .offset(y: stripHeight + 8 + StudioSeasonCurve.levelY(level, of: maxMinutes,
+                                                                                             height: curveHeight) + 4)
+                            }
+                        }
+                        .padding(.trailing, 4)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                    }
+                }
+                .onAppear { reader.scrollTo(currentWeek ?? selected, anchor: .center) }
+                .onChange(of: selected) { _, week in
+                    withAnimation(reduceMotion ? nil : .snappy) { reader.scrollTo(week, anchor: .center) }
                 }
             }
-            .onAppear { reader.scrollTo(currentWeek ?? selected, anchor: .center) }
-            .onChange(of: selected) { _, week in
-                withAnimation(reduceMotion ? nil : .snappy) { reader.scrollTo(week, anchor: .center) }
-            }
+            if !compact { legend }
         }
         .strandHaptic(.selection, trigger: selected)
         .accessibilityElement(children: .contain)
+    }
+
+    /// What the colours stand for, in the order they are stacked. One kind needs no telling apart.
+    @ViewBuilder private var legend: some View {
+        let families = StudioSeasonWeek.order.filter { f in weeks.contains { $0.minutes.contains { $0.family == f } } }
+        if families.count > 1 {
+            ForgeFlowLayout(spacing: 12) {
+                ForEach(families, id: \.self) { family in
+                    HStack(spacing: 4) {
+                        Circle().fill(StudioKind.tint(family).color).frame(width: 8, height: 8)
+                        Text(verbatim: StudioKind.name(family)).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    }
+                }
+            }
+            .accessibilityHidden(true)
+        }
     }
 
     private func column(_ week: StudioSeasonWeek) -> some View {

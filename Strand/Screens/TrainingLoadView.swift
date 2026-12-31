@@ -159,28 +159,25 @@ struct TrainingLoadView: View {
         duplicateReviewCard
         if repo.trainingGuidance?.detailMode != .simple {
             NoopCard {
-                DisclosureGroup("Your usual range") {
+                DisclosureGroup {
                     forgeStandingCard
                     roomCard
                     maturityLine
-                }
-                .font(StrandFont.headline)
+                } label: { disclosureTitle("Your usual range") }
                 .tint(StrandPalette.textSecondary)
             }
             NoopCard {
-                DisclosureGroup("Load history") {
+                DisclosureGroup {
                     historyCard
                     shapeCard.id("shape")
                     TrainingHistoryLink(focus: .all) {
                         TrainingHistoryRow(subtitle: String(localized: "Strength, cardio and session load over months and years"))
                     }
-                }
-                .font(StrandFont.headline)
+                } label: { disclosureTitle("Load history") }
                 .tint(StrandPalette.textSecondary)
             }
             NoopCard {
-                DisclosureGroup("Development") { forgeDevelopment.id("lifts") }
-                    .font(StrandFont.headline)
+                DisclosureGroup { forgeDevelopment.id("lifts") } label: { disclosureTitle("Development") }
                     .tint(StrandPalette.textSecondary)
             }
             if labInstruments { TrainingInstrumentsCard() }
@@ -191,6 +188,11 @@ struct TrainingLoadView: View {
             .buttonStyle(.noopBordered)
         #endif
         explainers.id("method")
+    }
+
+    /// The title of a fold, in the row's own ink: the tint of the group is for its arrow.
+    private func disclosureTitle(_ title: LocalizedStringKey) -> some View {
+        Text(title).font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
     }
 
     private var forgeWeekSummary: some View {

@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -111,57 +113,78 @@ fun StudioSeasonBand(weeks: List<JSONObject>, currentWeek: Int?, eventWeek: Int?
     fun phaseName(week: JSONObject): String? =
         week.str("phaseName") ?: week.str("phase")?.let { words?.optJSONObject("phases")?.str(it) }
 
-    BoxWithConstraints(Modifier.fillMaxWidth().semantics(mergeDescendants = false) {}) {
-        val available = maxWidth
-        // One week's width in the band: the band's width shared out, never narrower than a readable week number.
-        val slot = if (weeks.isEmpty()) minimumSlot else maxOf(minimumSlot, available / weeks.size)
-        val scroll = rememberScrollState()
-        val slotPx = with(density) { slot.toPx() }
-        val availablePx = with(density) { available.toPx() }
-        fun target(index: Int) = (index * slotPx - (availablePx - slotPx) / 2).roundToInt().coerceAtLeast(0)
-        LaunchedEffect(Unit) {
-            val start = weeks.indexOfFirst { it.optInt("id") == (currentWeek ?: selected) }
-            if (start >= 0) scroll.scrollTo(target(start))
-        }
-        var first by remember { mutableStateOf(true) }
-        LaunchedEffect(selected) {
-            if (first) { first = false; return@LaunchedEffect }
-            ForgeHaptic.SELECTION.play(view)
-            val index = weeks.indexOfFirst { it.optInt("id") == selected }
-            if (index >= 0) scroll.animateScrollTo(target(index))
-        }
-        Box(Modifier.horizontalScroll(scroll)) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!compact) {
-                    Box(Modifier.onSizeChanged { stripHeight = with(density) { it.height.toDp() } }) {
-                        PhaseStrip(weeks, selected, slot, ::phaseName)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().semantics(mergeDescendants = false) {}) {
+            val available = maxWidth
+            // One week's width in the band: the band's width shared out, never narrower than a readable week number.
+            val slot = if (weeks.isEmpty()) minimumSlot else maxOf(minimumSlot, available / weeks.size)
+            val scroll = rememberScrollState()
+            val slotPx = with(density) { slot.toPx() }
+            val availablePx = with(density) { available.toPx() }
+            fun target(index: Int) = (index * slotPx - (availablePx - slotPx) / 2).roundToInt().coerceAtLeast(0)
+            LaunchedEffect(Unit) {
+                val start = weeks.indexOfFirst { it.optInt("id") == (currentWeek ?: selected) }
+                if (start >= 0) scroll.scrollTo(target(start))
+            }
+            var first by remember { mutableStateOf(true) }
+            LaunchedEffect(selected) {
+                if (first) { first = false; return@LaunchedEffect }
+                ForgeHaptic.SELECTION.play(view)
+                val index = weeks.indexOfFirst { it.optInt("id") == selected }
+                if (index >= 0) scroll.animateScrollTo(target(index))
+            }
+            Box(Modifier.horizontalScroll(scroll)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!compact) {
+                        Box(Modifier.onSizeChanged { stripHeight = with(density) { it.height.toDp() } }) {
+                            PhaseStrip(weeks, selected, slot, ::phaseName)
+                        }
                     }
-                }
-                Box {
-                    StudioSeasonCurve(weeks = weeks, selected = selected, eventWeek = eventWeek, slot = slot,
-                        maxMinutes = maxMinutes, labelled = !compact,
-                        modifier = Modifier.width(slot * weeks.size).height(curveHeight))
-                    Row {
-                        for (week in weeks) {
-                            SeasonColumn(week, selected, currentWeek, eventWeek, slot, curveHeight, phaseName(week)) {
-                                onSelectedChange(week.optInt("id"))
+                    Box {
+                        StudioSeasonCurve(weeks = weeks, selected = selected, eventWeek = eventWeek, slot = slot,
+                            maxMinutes = maxMinutes, labelled = !compact,
+                            modifier = Modifier.width(slot * weeks.size).height(curveHeight))
+                        Row {
+                            for (week in weeks) {
+                                SeasonColumn(week, selected, currentWeek, eventWeek, slot, curveHeight, phaseName(week)) {
+                                    onSelectedChange(week.optInt("id"))
+                                }
                             }
                         }
                     }
                 }
             }
-        }
-        // The scale's words at the band's visible right edge, outside the scrolling season, so a long season at a
-        // large text size still shows what its lines mean.
-        if (!compact) {
-            val durations = words?.optJSONArray("durations").strings()
-            Box(Modifier.align(Alignment.TopEnd).padding(end = 4.dp).clearAndSetSemantics {}) {
-                listOf(maxMinutes, maxMinutes / 2).forEachIndexed { i, level ->
-                    val text = durations.getOrNull(i) ?: return@forEachIndexed
-                    val y = stripHeight + 8.dp +
-                        with(density) { studioSeasonLevelY(level, maxMinutes, curveHeight.toPx()).toDp() } + 4.dp
-                    StudioSeasonScaleLabel(text, Modifier.offset(y = y))
+            // The scale's words at the band's visible right edge, outside the scrolling season, so a long season at a
+            // large text size still shows what its lines mean.
+            if (!compact) {
+                val durations = words?.optJSONArray("durations").strings()
+                Box(Modifier.align(Alignment.TopEnd).padding(end = 4.dp).clearAndSetSemantics {}) {
+                    listOf(maxMinutes, maxMinutes / 2).forEachIndexed { i, level ->
+                        val text = durations.getOrNull(i) ?: return@forEachIndexed
+                        val y = stripHeight + 8.dp +
+                            with(density) { studioSeasonLevelY(level, maxMinutes, curveHeight.toPx()).toDp() } + 4.dp
+                        StudioSeasonScaleLabel(text, Modifier.offset(y = y))
+                    }
                 }
+            }
+        }
+        if (!compact) SeasonLegend(weeks)
+    }
+}
+
+/** What the colours stand for, in the order they are stacked. One kind needs no telling apart. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SeasonLegend(weeks: List<JSONObject>) {
+    val order = listOf("strength", "walking", "hiking", "running", "cycling", "swimming", "rowing", "hiit", "mobility", "other")
+    val kinds = weeks.flatMap { it.optJSONArray("parts").objects() }.distinctBy { it.optString("family") }
+        .sortedBy { order.indexOf(it.optString("family")).let { i -> if (i < 0) order.size else i } }
+    if (kinds.size < 2) return
+    FlowRow(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        kinds.forEach { kind ->
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).background(studioTint(kind.str("tint")), CircleShape))
+                Text(kind.optString("name"), style = Forge.type.caption, color = Forge.colors.textSecondary)
             }
         }
     }

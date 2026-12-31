@@ -47,6 +47,8 @@ enum GoalOffers {
                                   threshold: metric.defaultThreshold)
             let advice = PeriodGoalTracker.recommendation(for: goal, inputs: inputs, now: now, calendar: calendar)
             if let advice { goal.target = advice.recommended.value }
+            // "7 protein days, usually 7" asks for what already happens by itself: nothing to win.
+            if let usual = advice?.usual, usual >= goal.target { return nil }
             var existing: PeriodGoal?
             if case .duplicate(let id)? = periods.canAdd(goal) { existing = periods.openGoals.first { $0.id == id } }
             let conflict = existing != nil ? nil : GoalConflicts.notes(adding: goal, actions: actions, period: periods.goals,
