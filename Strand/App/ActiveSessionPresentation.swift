@@ -101,7 +101,8 @@ private struct ActiveSessionScreen: View {
     @ObservedObject private var strap = StrapWorkoutControl.shared
 
     var body: some View {
-        page
+        // The stack always stands: a page may come out empty for a moment and would take the question with it.
+        ZStack { page }
             // Asked over the running workout. On the shell it came up between the start and this page, which then never opened.
             .alert(Text("Keep tracking in the background"), isPresented: $session.showsHealthBackgroundHint) {
                 #if os(iOS)

@@ -21,4 +21,4 @@
 # Two of Apple's cannot be one: the time a long sync has to go starts at 2 minutes and at 2 hours (`HistoryCatchUp.rounded`).
 
 android 37
-apple 114
+apple 80

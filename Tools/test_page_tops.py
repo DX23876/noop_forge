@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FOLDERS = ("StrandiOS/Forge", "StrandiOS/IntervalsICU", "StrandiOS/Push", "Strand/Screens")
 
 TOPS = re.compile(r"\bScreenScaffold\(|\.pageTopBar\(|\.forgeDetailBar\(|\.settingsHeader\(|\.studioPhotoPage\("
-                  r"|\bForgeStatusBarScrim\(|\.toolbarBackground\(heroGone")
+                  r"|\bForgeStatusBarScrim\(|\.toolbarBackground\(heroGone|\.ownNameTitle\(")
 NAV_TITLE = re.compile(r"\.navigationTitle\((.*)")
 EMPTY_TITLE = re.compile(r'^""\)|^Text\(verbatim: ""\)|\? (?:Text\(verbatim: )?""')
 TYPE = re.compile(r"^(?:@\w+(?:\([^)\n]*\))?\s+)*(?:(?:private|fileprivate|public|internal|final)\s+)*"
