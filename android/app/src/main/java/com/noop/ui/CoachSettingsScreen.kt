@@ -542,6 +542,10 @@ private fun MorningBriefCard(vm: CoachViewModel) {
                     stringResource(R.string.coach_morning_brief_best_effort),
                     style = NoopType.caption, color = Palette.textTertiary,
                 )
+                if (!androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+                    Text(StudioText.t("Notifications are off for NOOP Forge, so a scheduled brief could not be delivered. Turn them on in Settings."),
+                         style = NoopType.footnote, color = Palette.statusCritical)
+                }
                 CoachPrimaryButton(
                     label = if (generating) stringResource(R.string.coach_generating) else stringResource(R.string.coach_generate_now),
                     enabled = !generating,

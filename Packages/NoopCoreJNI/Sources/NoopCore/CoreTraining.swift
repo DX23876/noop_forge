@@ -24,6 +24,8 @@ public enum CoreTraining {
         public var fourWeekChange: Int?
         /// The first day of the oldest and of the newest week in `weeklyTonnes`, in seconds.
         public var weeklyTonnesEnds: [Int] = []
+        /// "Ask coach" on the training plan (`TrainingCoachCards.plan`), nil without a routine.
+        public var planCoach: CoreTrainingReports.CoachCard?
         public var muscleLoad: [String: Double]
         public var workingSets: Int, mappedSets: Int
         /// The seven days of the current week with the routines planned on each (`TrainingPlan.effectiveRoutineIds`:
@@ -114,6 +116,8 @@ public enum CoreTraining {
         public var day: String, weekday: Int, isToday: Bool, routineIds: [String]
         /// `routineIds` less the ones a workout of that day was run from (`PlannedToday`): what is still to do.
         public var openRoutineIds: [String] = []
+        /// "rest" or "routines" where the wearer changed this one date; nil while the weekly schedule decides.
+        public var change: String?
     }
 
     /// The current week as the Training tab's strip shows it, starting on the plan's first weekday.
@@ -133,7 +137,8 @@ public enum CoreTraining {
             let open = PlannedToday.openRoutineIds(ids, day: key, workouts: workouts)
                 .filter { date != today || !skippedToday.contains($0) }
             return PlannedDay(day: key, weekday: iso, isToday: date == today, routineIds: ids.map(\.uuidString),
-                              openRoutineIds: open.map(\.uuidString))
+                              openRoutineIds: open.map(\.uuidString),
+                              change: plan.overrides.last { $0.day == key }.map { $0.isRest ? "rest" : "routines" })
         }
     }
 
@@ -235,12 +240,14 @@ public enum CoreTraining {
         let tonnes = StrengthWeeklyVolume.tonnes(sessions.map { .init(startTs: $0.startTs, volumeKg: $0.volumeKg) },
                                                  now: Date(timeIntervalSince1970: TimeInterval(now)),
                                                  firstWeekday: weekStartsOn == .sunday ? 1 : 2)
+        let recent = history.sessions.filter { $0.startTs >= now - 28 * 86_400 }.count
         // Names in the app's language for the screens (`ExerciseTitles`); Kotlin reads them and sends none back.
         return Snapshot(exercises: exercises.map(shown), plan: plan, workouts: workouts, draft: draft, strength: sessions,
                         weeklyTonnes: tonnes, fourWeekChange: StrengthWeeklyVolume.fourWeekChange(tonnes),
                         weeklyTonnesEnds: StrengthWeeklyVolume.ends(now: Date(timeIntervalSince1970: TimeInterval(now)),
                                                                     firstWeekday: weekStartsOn == .sunday ? 1 : 2)
                             .map { Int($0.timeIntervalSince1970) },
+                        planCoach: TrainingCoachCards.plan(plan, completed: recent).map(CoreTrainingReports.CoachCard.init),
                         muscleLoad: load.byMuscle, workingSets: load.workingSets, mappedSets: load.mappedSets,
                         week: week(plan: plan, workouts: workouts,
                                    skippedToday: await PlanSkipping.skipped(store: store,
@@ -352,6 +359,18 @@ public enum CoreTraining {
         return (try? await store.replaceTrainingSchedule(schedule)) != nil
     }
 
+    /// Changes one date only (`TrainingDayEditorView`): a rest day, or these routines. The weekly schedule stays.
+    static func setDay(store: WhoopStore, day: String, routineIds: [String], isRest: Bool) async -> Bool {
+        guard !day.isEmpty else { return false }
+        let ids = routineIds.compactMap(UUID.init(uuidString:))
+        return (try? await store.replaceTrainingDayOverride(.init(day: day, routineIds: ids, isRest: isRest))) != nil
+    }
+
+    /// The date follows the weekly schedule again.
+    static func resetDay(store: WhoopStore, day: String) async -> Bool {
+        (try? await store.deleteTrainingDayOverride(day: day)) != nil
+    }
+
     public static func deleteRoutine(store: WhoopStore, id: String) async -> Bool {
         guard let uuid = UUID(uuidString: id) else { return false }
         return (try? await store.deleteTrainingRoutine(id: uuid)) != nil
@@ -394,6 +413,17 @@ public enum CoreTraining {
         -> WorkoutDraft? {
         let store = reader.store
         await prepare(store: store)
+        let (routines, context) = await startContext(reader: reader, routineIds: routineIds,
+                                                     dismissedWorkoutSpans: dismissedWorkoutSpans)
+        let draft = StrengthDraftBuilder.draft(routines: routines, tracker: nil, context: context)
+        guard (try? await store.saveWorkoutDraft(draft)) != nil else { return nil }
+        return draft
+    }
+
+    /// The routines with `routineIds`, under the names they are shown with, and everything a session is prefilled from.
+    static func startContext(reader: StoreReader, routineIds: [String], dismissedWorkoutSpans: [String]) async
+        -> (routines: [TrainingRoutine], context: TrainingStartContext) {
+        let store = reader.store
         let now = Int(Date().timeIntervalSince1970)
         let days = TrainingHistoryWindow.allDays
         let exercises = (try? await store.trainingExercises()) ?? []
@@ -419,9 +449,7 @@ public enum CoreTraining {
                                            performance: TrainingPerformanceHistory(native: workouts, resolved: history,
                                                                                    exercises: exercises),
                                            muscleFeedback: (try? await store.muscleFeedback()) ?? [])
-        let draft = StrengthDraftBuilder.draft(routines: routines, tracker: nil, context: context)
-        guard (try? await store.saveWorkoutDraft(draft)) != nil else { return nil }
-        return draft
+        return (routines, context)
     }
 
     /// What the wearer has lifted on every exercise so far, logged here and imported.
@@ -534,6 +562,19 @@ public enum CoreTraining {
         public let totalSets: Int
         /// The set a check or a strap tap completes next (`NativeWorkoutEngine.nextOpenSet`), ringed in the logger.
         public let nextSetId: String?
+    }
+
+    /// The running session's heart rate from the strap's stored samples, its pauses left out: the Effort so far and a
+    /// thinned line of `[ts, bpm]`, as the iPhone's `StrengthLiveEffort` reads them.
+    struct DraftHeart: Encodable { let strain: Double?, trace: [[Int]] }
+
+    static func draftHeart(reader: StoreReader, maxHR: Double, now: Int = Int(Date().timeIntervalSince1970)) async -> DraftHeart? {
+        guard let draft = (try? await reader.store.workoutDraft()) ?? nil else { return nil }
+        let pauses = (draft.pauseIntervals ?? []).map { ($0.startedAtTs, $0.endedAtTs ?? now) }
+        let stored = await reader.hrSamples(from: draft.startedAt, to: now, limit: 20_000)
+        let active = StrengthSessionHeartRate.activeSamples(stored, pauses: pauses)
+        let soFar = StrengthSessionHeartRate.soFar(active, maxHR: maxHR)
+        return DraftHeart(strain: soFar.strain, trace: soFar.trace.map { [$0.ts, $0.bpm] })
     }
 
     public static func draftFigures(store: WhoopStore, now: Int = Int(Date().timeIntervalSince1970)) async -> DraftFigures? {
@@ -688,6 +729,19 @@ public enum CoreTraining {
                     forKey: TrainingPreferences.warmupRestKey) as? Int ?? TrainingPreferences.defaultWarmupRestSeconds
             }
             if let last = draft.exercises.last, last.sets.isEmpty { try? NativeWorkoutEngine.appendSet(to: last.id, in: &draft) }
+        case "addRoutine":
+            // A routine joins the running session, prefilled like a fresh start (`NativeWorkoutSessionModel.addRoutine`).
+            guard let reader, let id = args["routineId"] as? String else { return draft }
+            let start = await startContext(reader: reader, routineIds: [id], dismissedWorkoutSpans: dismissedWorkoutSpans)
+            guard let routine = start.routines.first else { return draft }
+            let added = StrengthDraftBuilder.exercises(adding: routine, to: draft, context: start.context)
+            guard !added.isEmpty else { return draft }
+            draft.exercises.append(contentsOf: added)
+            if let circuits = routine.circuits, !circuits.isEmpty {
+                let runs: [CircuitRun] = circuits.map { CircuitRun(plan: $0) }
+                draft.circuits = (draft.circuits ?? []) + runs
+            }
+            if !draft.routineIds.contains(routine.id) { draft.routineIds.append(routine.id) }
         case "togglePause":
             // Pauses or resumes the workout (`NativeWorkoutSessionModel.toggleWorkoutPause`), and with it a timed set
             // that is running. Android's rest runs on the page and is not part of the draft.

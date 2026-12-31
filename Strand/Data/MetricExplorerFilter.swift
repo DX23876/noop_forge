@@ -20,6 +20,32 @@ enum MetricExplorerAvailability: String, CaseIterable, Identifiable {
     }
 }
 
+/// The new design's source filter over the catalog.
+enum MetricExplorerSource: String, CaseIterable, Identifiable {
+    case all, strap, appleHealth, miBand, logged
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .all: return String(localized: "All")
+        case .strap: return String(localized: "Strap")
+        case .appleHealth: return "Apple Health"
+        case .miBand: return "Mi Band"
+        case .logged: return String(localized: "Logged")
+        }
+    }
+
+    func includes(_ metric: MetricDescriptor) -> Bool {
+        switch self {
+        case .all: return true
+        case .appleHealth: return metric.source == "apple-health"
+        case .miBand: return metric.source == "xiaomi-band"
+        case .logged: return ["nutrition-csv", "noop-mood", "noop-weight"].contains(metric.source)
+        case .strap: return !["apple-health", "xiaomi-band", "nutrition-csv", "noop-mood", "noop-weight"].contains(metric.source)
+        }
+    }
+}
+
 enum MetricExplorerFilter {
     /// Remembered `All` / `With Data` choice.
     static let availabilityKey = "explore.availabilityFilter"

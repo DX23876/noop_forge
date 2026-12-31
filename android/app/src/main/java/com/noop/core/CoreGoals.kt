@@ -49,6 +49,8 @@ object CoreGoals {
         val weekLine: Double? = null,
         /** Its entries are workouts, which can be counted or left out one by one. */
         val isWorkoutBased: Boolean = false,
+        /** Set for this one week or month alone. */
+        val isOneOff: Boolean = false,
         /** The weekdays without training (1 = Sunday); null when the goal knows no rest days. */
         val restWeekdays: List<Int>? = null, val hasOwnRestDays: Boolean = false,
         /** How Today's goals card draws and words this goal, the same as on the iPhone. */
@@ -104,7 +106,9 @@ object CoreGoals {
                       /** "Still open from the last days" (`GoalMissedQuestions`), worded by the core. */
                       val missed: List<Missed> = emptyList(),
                       /** The page's questions (`GoalOffers`) and whether there are more weekly goals than are easy to follow. */
-                      val offers: List<Offer> = emptyList(), val crowded: Boolean = false)
+                      val offers: List<Offer> = emptyList(), val crowded: Boolean = false,
+                      /** The own daily goals, the first proposal, the look back in words and the open workout question. */
+                      val board: CoreGoalActions.Board? = null)
 
     /** "link": a weekly goal that steps up under a long-term rate; "chain": a weekly goal whose long-term goal has ended. */
     data class Offer(val kind: String, val goalId: String, val text: String)
@@ -250,10 +254,19 @@ object CoreGoals {
     }
 
     fun addPeriodGoal(metric: String, period: String, target: Double, threshold: Double?,
-                      habitKey: String? = null, habitWantsYes: Boolean = true, sports: List<String> = emptyList()): Change =
-        change("goals.addPeriod", JSONObject().put("metric", metric).put("period", period).put("target", target)
+                      habitKey: String? = null, habitWantsYes: Boolean = true, sports: List<String> = emptyList(), once: Boolean = false): Change =
+        change("goals.addPeriod", JSONObject().put("once", once).put("metric", metric).put("period", period).put("target", target)
             .put("habitWantsYes", habitWantsYes).put("sports", JSONArray(sports))
             .apply { if (threshold != null) put("threshold", threshold); if (habitKey != null) put("habitKey", habitKey) })
+
+    /** What to know before creating a goal: a volume well above the usual, or another goal asking for something else. */
+    fun periodNotes(metric: String, period: String, target: Double, threshold: Double?, sports: List<String>, usual: Double?): List<String> {
+        if (!SwiftCore.available) return emptyList()
+        val json = SwiftCore.call("goals.periodNotes", JSONObject().put("metric", metric).put("period", period).put("target", target)
+            .put("sports", JSONArray(sports))
+            .apply { if (threshold != null) put("threshold", threshold); if (usual != null) put("usual", usual) }.toString())
+        return runCatching { JSONArray(json) }.getOrNull()?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+    }
 
     /**
      * "setTarget", "pause", "resume", "end" or "remove", as the Apple detail page offers them; "takeRamp" and
@@ -415,7 +428,7 @@ object CoreGoals {
                     },
                     todayClosed = p.optBoolean("todayClosed"), rampSuggestion = p.dbl("rampSuggestion"),
                     projected = p.dbl("projected"), weekLine = p.dbl("weekLine"),
-                    isWorkoutBased = p.optBoolean("isWorkoutBased"),
+                    isWorkoutBased = p.optBoolean("isWorkoutBased"), isOneOff = p.optBoolean("isOneOff"),
                     restWeekdays = p.optJSONArray("restWeekdays")?.let { a -> (0 until a.length()).map(a::getInt) },
                     hasOwnRestDays = p.optBoolean("hasOwnRestDays"),
                     shape = p.optJSONObject("shape")?.let(::shape),
@@ -461,6 +474,7 @@ object CoreGoals {
             },
             offers = o.optJSONArray("offers").objects().map { Offer(it.getString("kind"), it.getString("goalId"), it.getString("text")) },
             crowded = o.optBoolean("crowded"),
+            board = o.optJSONObject("board")?.let(CoreGoalActions::board),
         )
     }
 

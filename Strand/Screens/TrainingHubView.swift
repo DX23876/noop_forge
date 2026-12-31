@@ -689,45 +689,8 @@ struct TrainingHubView: View {
     }
 
     private var coachContext: CoachCardContext? {
-        guard !model.plan.routines.isEmpty else { return nil }
-        let scheduled = TrainingWeekday.allCases.compactMap { weekday -> String? in
-            // A session that takes turns (A/B, L7) names every routine of its turn, not just the first.
-            let names = (model.plan.schedule[weekday] ?? []).compactMap { id -> String? in
-                if let rotation = model.plan.rotations?.first(where: { $0.routineIds.contains(id) }) {
-                    let titles = rotation.routineIds.compactMap { r in model.plan.routines.first { $0.id == r }?.title }
-                    return titles.isEmpty ? nil : titles.joined(separator: " / ")
-                }
-                return model.plan.routines.first { $0.id == id }?.title
-            }
-            guard !names.isEmpty else { return nil }
-            return "\(weekday.title): \(names.joined(separator: " + "))"
-        }
-        let methods = Set(model.plan.routines.map { progressionName($0.defaultProgression.policy) })
-            .sorted().joined(separator: ", ")
-        let recent = model.resolvedHistory.sessions.filter {
-            $0.startTs >= Int(Date().timeIntervalSince1970) - 28 * 86_400
-        }.count
-        let summary = String(localized: "Routines: \(model.plan.routines.count). Schedule: \(scheduled.joined(separator: "; ")). Progression: \(methods). Completed in the past 28 days: \(recent).")
-        return CoachCardContext(
-            title: String(localized: "Training plan"), summary: summary,
-            suggestions: [
-                String(localized: "Review the balance of my training plan."),
-                String(localized: "How should I adjust this plan to my recent recovery?"),
-                String(localized: "Which muscle groups may be missing from this plan?")
-            ],
-            requiredPurposes: [.planning, .workouts])
-    }
-
-    private func progressionName(_ policy: ProgressionPolicy) -> String {
-        switch policy {
-        case .off: return String(localized: "Manual")
-        case .linear: return String(localized: "Linear")
-        case .doubleProgression: return String(localized: "Double progression")
-        case .tripleProgression: return String(localized: "Triple progression")
-        case .trainingMax: return String(localized: "Training max")
-        case .greyskullLP: return "Greyskull LP"
-        case .time: return String(localized: "Time progression")
-        }
+        let since = Int(Date().timeIntervalSince1970) - 28 * 86_400
+        return TrainingCoachCards.plan(model.plan, completed: model.resolvedHistory.sessions.filter { $0.startTs >= since }.count)
     }
 
     private var weekDates: [Date] {

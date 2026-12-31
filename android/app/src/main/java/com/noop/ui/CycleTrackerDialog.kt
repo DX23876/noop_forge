@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import com.noop.core.CycleTypes
+import com.noop.core.StudioText
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -70,7 +71,7 @@ fun CycleTrackerDialog(
                     Spacer(Modifier.weight(1f))
                     cycleTrackerDay(result)?.let { Text(it, style = NoopType.bodyNumber, color = Palette.textSecondary) }
                 }
-                Text(result.note, style = NoopType.subhead, color = Palette.textSecondary)
+                Text(cycleTrackerStatus(result), style = NoopType.subhead, color = Palette.textSecondary)
                 result.nextPeriodWindow?.let {
                     Text(
                         uiString(com.noop.R.string.cycle_tracker_likely_window, cycleTrackerPrettyDay(it.earliestDay), cycleTrackerPrettyDay(it.latestDay)),
@@ -80,6 +81,7 @@ fun CycleTrackerDialog(
                 }
 
                 HorizontalDivider(color = Palette.hairline)
+                val dateLabel = StudioText.t("Period started on")
                 Text(uiString(com.noop.R.string.cycle_tracker_log_heading).uppercase(Locale.getDefault()), style = NoopType.overline, color = Palette.textTertiary)
                 Row(
                     modifier = Modifier
@@ -100,6 +102,7 @@ fun CycleTrackerDialog(
                     horizontalArrangement = Arrangement.spacedBy(Metrics.space8),
                 ) {
                     Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = Palette.restColor, modifier = Modifier.size(Metrics.iconSmall))
+                    Text(dateLabel, style = NoopType.body, color = Palette.textSecondary, modifier = Modifier.weight(1f))
                     Text(selectedDay.format(cycleTrackerDateFormatter()), style = NoopType.body, color = Palette.textPrimary)
                 }
                 TextButton(onClick = { onLog(selectedKey) }, enabled = !alreadyLogged) {
@@ -255,6 +258,22 @@ private fun cycleTrackerPhase(phase: CycleTypes.Phase): String = when (phase) {
     CycleTypes.Phase.UNKNOWN -> uiString(com.noop.R.string.cycle_phase_unclear)
     CycleTypes.Phase.LEARNING -> uiString(com.noop.R.string.cycle_phase_learning)
     CycleTypes.Phase.UNAVAILABLE -> uiString(com.noop.R.string.cycle_phase_unavailable)
+}
+
+/**
+ * What the phase means in the app's language (iOS `localizedCycleStatus`): the engine's own `note` is English on both
+ * phones, so it only says which sentence applies and is never shown.
+ */
+private fun cycleTrackerStatus(result: CycleTypes.Result): String = if (result.note.contains("different time")) {
+    StudioText.t("Your temperature shift came at a different time than your logged date – the logged start may be off.")
+} else when (result.phase) {
+    CycleTypes.Phase.FOLLICULAR -> StudioText.t("Follicular range – temperature is near your baseline.")
+    CycleTypes.Phase.PERI_OVULATORY -> StudioText.t("Around your mid-cycle shift – temperature is changing.")
+    CycleTypes.Phase.LUTEAL -> StudioText.t("Luteal range – temperature is above your baseline.")
+    CycleTypes.Phase.UNKNOWN, CycleTypes.Phase.UNAVAILABLE ->
+        StudioText.t("No clear temperature pattern yet. This can happen with irregular cycles, hormonal contraception or shift work.")
+    CycleTypes.Phase.LEARNING ->
+        StudioText.t("Learning your pattern from your nightly temperature. Keep wearing your device overnight.")
 }
 
 private fun cycleTrackerDay(result: CycleTypes.Result): String? {

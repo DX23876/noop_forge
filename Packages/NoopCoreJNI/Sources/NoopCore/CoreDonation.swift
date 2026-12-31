@@ -14,15 +14,21 @@ enum CoreDonation {
         let settings = RawDonationSettings.standard
         switch op {
         case "donation.settings":
+            struct Choice: Encodable { let name: String; let on: Bool }
             struct Wire: Encodable {
                 let sports: [String]
+                let outdoor: [Choice]
+                let indoor: [Choice]
                 let keepCopy: Bool
                 let windowSeconds: Int
                 let windowCount: Int
                 let approximateBytes: Int
             }
             let plan = RawDonationPlan.windows(expected: 2700)
+            func choices(_ names: [String]) -> [Choice] { names.map { Choice(name: $0, on: settings.isOn($0)) } }
             return CoreRead.json(Wire(sports: settings.sports().sorted(),
+                                      outdoor: choices(RawDonationSettings.outdoorSports),
+                                      indoor: choices(RawDonationSettings.indoorSports),
                                       keepCopy: settings.keepsLocalCopy,
                                       windowSeconds: Int(RawDonationPlan.windowSeconds),
                                       windowCount: RawDonationPlan.windowCount,

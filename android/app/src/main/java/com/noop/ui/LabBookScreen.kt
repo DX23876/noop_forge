@@ -126,6 +126,8 @@ fun LabBookScreen(vm: AppViewModel) {
     var csvImporting by remember { mutableStateOf(false) }
     var csvSummary by remember { mutableStateOf<String?>(null) }
     var csvFailed by remember { mutableStateOf(false) }
+    // A reading typed by hand is the one thing here nobody can get back, so a refused write is said (iOS `save`).
+    var notSaved by remember { mutableStateOf(false) }
 
     suspend fun reload() {
         val all = mutableListOf<LabMarkerRow>()
@@ -173,7 +175,7 @@ fun LabBookScreen(vm: AppViewModel) {
     // `when {}` item (it's a user-entered, bounded set, not unbounded history), so its appearance is
     // byte-identical; the sheets below the scaffold are untouched.
     LazyScreenScaffold(
-        title = uiString(R.string.l10n_lab_book_screen_lab_book_f966c140),
+        title = StudioText.t("Lab values and blood pressure"),
         subtitle = uiString(R.string.l10n_lab_book_screen_your_bloods_bp_and_body_numbers_kept_pri),
     ) {
         // Header card: count + scope + add action.
@@ -203,7 +205,7 @@ fun LabBookScreen(vm: AppViewModel) {
                             .size(28.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .clickable { showDisclaimer = true }
-                            .semantics { contentDescription = uiString(R.string.l10n_lab_book_screen_what_lab_book_is_and_isn_f28686df) },
+                            .semantics { contentDescription = StudioText.t("What your health records are (and aren't)") },
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(Icons.Filled.Info, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(18.dp))
@@ -214,6 +216,8 @@ fun LabBookScreen(vm: AppViewModel) {
                     style = NoopType.subhead,
                     color = Palette.textSecondary,
                 )
+                if (notSaved) Text(StudioText.t("That reading was not saved. Note the number and try again."),
+                                   style = NoopType.subhead, color = Palette.statusWarningForeground)
                 PrimaryActionButton(StudioText.t("Add a reading"), Icons.Filled.Add) { showEditor = true }
                 ForgeTextAction(StudioText.t("Read a report")) { readsReport = true }
             }
@@ -244,7 +248,7 @@ fun LabBookScreen(vm: AppViewModel) {
                     color = Palette.textSecondary,
                 )
                 PrimaryActionButton(
-                    if (csvImporting) "Importing…" else StudioText.t("Choose CSV…"),
+                    if (csvImporting) StudioText.t("Importing…") else StudioText.t("Choose CSV…"),
                     Icons.Filled.FileUpload,
                     enabled = !csvImporting,
                 ) { csvImportLauncher.launch(arrayOf("*/*")) }
@@ -307,7 +311,7 @@ fun LabBookScreen(vm: AppViewModel) {
                 color = Palette.accent,
                 modifier = Modifier
                     .clickable { showDisclaimer = true }
-                    .semantics { contentDescription = uiString(R.string.l10n_lab_book_screen_read_the_full_lab_book_note_3a250750) },
+                    .semantics { contentDescription = StudioText.t("Read the full note about your health records") },
             )
         }
         }
@@ -325,7 +329,7 @@ fun LabBookScreen(vm: AppViewModel) {
             onDismiss = { showEditor = false },
             onSave = { drafts ->
                 scope.launch {
-                    vm.repo.upsertLabMarkers(drafts)
+                    notSaved = runCatching { vm.repo.upsertLabMarkers(drafts) }.isFailure
                     reloadSeq++
                 }
                 showEditor = false
@@ -486,6 +490,7 @@ private fun MarkerDetailSheet(
                                 selection = window,
                                 label = { it.label },
                                 onSelect = { window = it },
+                                accessibilityLabel = StudioText.t("Trailing window"),
                             )
                         }
                         CorrelationResult(
@@ -641,14 +646,14 @@ private fun HistoryRow(markerKey: String, row: LabMarkerRow, onDelete: (String) 
 private fun LabBookDisclaimerSheet(ratingNote: String?, onDismiss: () -> Unit) {
     NoopBottomSheet(onDismiss = onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(uiString(R.string.l10n_lab_book_screen_about_lab_book_37bf2691), style = NoopType.title2, color = Palette.textPrimary)
+            Text(StudioText.t("About your health records"), style = NoopType.title2, color = Palette.textPrimary)
             Text(uiString(R.string.l10n_lab_book_screen_a_private_notebook_not_a_medical_f63242cb), style = NoopType.subhead, color = Palette.textSecondary)
-            DisclaimerBullet(StudioText.t("Forge stores and lines up the numbers you enter yourself. It does not test you, give medical advice, or diagnose anything."))
+            DisclaimerBullet(StudioText.t("Forge stores and lines up the numbers you confirm yourself. It can recognise text locally for review, but does not give medical advice or diagnose anything."))
             DisclaimerBullet(StudioText.t("Anything you see here (including any side-by-side trend) is your own information shown back to you. It's an association, never a cause, and never a medical finding."))
             ratingNote?.let { DisclaimerBullet(it) }
-            DisclaimerBullet("Your records never leave this phone. There's no account, no cloud, no Forge server. Because Forge is an independent app you run yourself (not a healthcare provider), it isn't \"HIPAA-covered,\" and that protection doesn't apply here; the safety comes from the data being local-only and yours.")
+            DisclaimerBullet(StudioText.t("Your records never leave %@. There's no account, no cloud, no Forge server. Because Forge is an independent app you run yourself (not a healthcare provider), it isn't \"HIPAA-covered,\" and that protection doesn't apply here; the safety comes from the data being local-only and yours.", StudioText.t("this device")))
             DisclaimerBullet(StudioText.t("Always rely on your doctor, pharmacist, or a qualified professional to interpret results and make decisions. If a number worries you, talk to them, not to an app."))
-            PrimaryActionButton("Got it", Icons.Filled.Check, onClick = onDismiss)
+            PrimaryActionButton(StudioText.t("Got it"), Icons.Filled.Check, onClick = onDismiss)
         }
     }
 }

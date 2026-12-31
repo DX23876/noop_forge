@@ -113,7 +113,7 @@ fun FusedRecordScreen(
         StudioText.t("%@ · your record, on %@.", dayLabel, deviceNoun)
     }
 
-    ScreenScaffold(title = uiString(R.string.l10n_fused_record_screen_your_data_fused_a740fd4a), subtitle = subtitle, modifier = modifier) {
+    ScreenScaffold(title = StudioText.t("Values by source"), subtitle = subtitle, modifier = modifier) {
         if (isMultiSource) DayBadgeRow(record.dayOwner)
 
         if (record.rows.isEmpty()) {

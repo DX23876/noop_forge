@@ -76,7 +76,7 @@ private fun rangeName(range: VitalDetailRange): String = stringResource(when (ra
 @Composable
 internal fun VitalStatTiles(insights: CoreMetricDetail.Insights, values: List<Double>, range: VitalDetailRange,
                             latest: String, latestCaption: String, accent: androidx.compose.ui.graphics.Color,
-                            format: (Double) -> String, signed: (Double) -> String) {
+                            format: (Double) -> String, signed: (Double) -> String, countCaption: String? = null) {
     val dash = "—"
     val hasDelta = insights.delta != null
     val deltaCaption = when {
@@ -86,7 +86,7 @@ internal fun VitalStatTiles(insights: CoreMetricDetail.Insights, values: List<Do
     }
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         StatTile(stringResource(R.string.forge_md_average), insights.mean?.let(format) ?: dash, Modifier.fillMaxWidth(),
-                 caption = pluralStringResource(R.plurals.trends_n_days, insights.n, insights.n), accent = accent,
+                 caption = countCaption ?: pluralStringResource(R.plurals.trends_n_days, insights.n, insights.n), accent = accent,
                  sparkline = values.takeIf { it.size > 1 })
         Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap)) {
             StatTile(stringResource(R.string.forge_md_min), insights.min?.let(format) ?: dash, Modifier.weight(1f))

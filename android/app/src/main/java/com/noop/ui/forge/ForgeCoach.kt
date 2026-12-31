@@ -11,9 +11,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Info
@@ -35,11 +40,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreCoach
 import com.noop.core.CoreRead
+import com.noop.core.StudioText
 import com.noop.ui.UnitPrefs
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -100,6 +108,14 @@ internal fun ForgeCoachHistoryPage(onBack: () -> Unit, onPicked: () -> Unit) {
                 list.forEachIndexed { i, c ->
                     ConversationRow(c, onPick = { op("switch", c.id, picked = true) }, onRename = { renaming = c },
                                     onPin = { op("pin", c.id, value = !c.pinned) },
+                                    onShare = {
+                                        scope.launch {
+                                            val text = withContext(Dispatchers.IO) { CoreCoach.exportChat(id = c.id) }
+                                            if (text.isNotBlank()) context.startActivity(android.content.Intent.createChooser(
+                                                android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                                                    .putExtra(android.content.Intent.EXTRA_TEXT, text), null))
+                                        }
+                                    },
                                     onArchive = { op("archive", c.id, value = !c.archived) },
                                     onDelete = { op("delete", c.id) })
                     if (i < list.lastIndex) RowDivider()
@@ -126,7 +142,7 @@ internal fun ForgeCoachHistoryPage(onBack: () -> Unit, onPicked: () -> Unit) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ConversationRow(c: CoreCoach.Conversation, onPick: () -> Unit, onRename: () -> Unit, onPin: () -> Unit,
+private fun ConversationRow(c: CoreCoach.Conversation, onPick: () -> Unit, onRename: () -> Unit, onPin: () -> Unit, onShare: () -> Unit,
                             onArchive: () -> Unit, onDelete: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Box {
@@ -150,6 +166,7 @@ private fun ConversationRow(c: CoreCoach.Conversation, onPick: () -> Unit, onRen
             DropdownMenuItem(text = { Text(stringResource(R.string.forge_ch_rename)) }, onClick = { menu = false; onRename() })
             DropdownMenuItem(text = { Text(stringResource(if (c.pinned) R.string.forge_ch_unpin else R.string.forge_ch_pin)) },
                              onClick = { menu = false; onPin() })
+            DropdownMenuItem(text = { Text(StudioText.t("Share as text")) }, onClick = { menu = false; onShare() })
             DropdownMenuItem(text = { Text(stringResource(if (c.archived) R.string.forge_ch_unarchive else R.string.forge_ch_archive)) },
                              onClick = { menu = false; onArchive() })
             DropdownMenuItem(text = { Text(stringResource(R.string.forge_ch_delete), color = ForgeTokens.Color.systemRed.resolve()) },
@@ -180,10 +197,11 @@ internal fun ForgeCoachPlanPage(onBack: () -> Unit) {
         loaded = true
     }
     fun act(op: String, row: CoreCoach.PlanRow, reason: String? = null, feedback: String? = null, time: Long? = null,
-            day: String? = null, sport: String? = null, intent: String? = null) {
+            day: String? = null, sport: String? = null, intent: String? = null, note: String? = null,
+            workout: String? = null, goalIds: List<String>? = null) {
         scope.launch {
             withContext(Dispatchers.IO) {
-                CoreCoach.plan(scale, op, row.id, reason, feedback, time, day, sport, intent)
+                CoreCoach.plan(scale, op, row.id, reason, feedback, time, day, sport, intent, note, workout, goalIds)
                     // A changed time, day or status moves or drops its reminder (`PlanReminder.schedule`).
                     .also { com.noop.ui.CoachReminders.reschedulePlan(context, scale) }
             }?.let { plan = it }
@@ -195,6 +213,29 @@ internal fun ForgeCoachPlanPage(onBack: () -> Unit) {
         if (p == null) {
             if (!loaded) ForgePageLoading(3)
             return@SettingsColumn
+        }
+        // Only the wearer can say whether these happened: a workout that may be the session, or a day that has passed.
+        if (p.checks.isNotEmpty()) {
+            ForgeTitledCard(title = StudioText.t("Needs your check"), blurb = null) {
+                p.checks.forEachIndexed { i, check ->
+                    PlanCheckRows(check, onLink = { act("confirmWorkout", check.row, workout = it) },
+                                  onNotThis = { act("rejectWorkout", check.row, workout = it) },
+                                  onDone = { act("complete", check.row) }, onMove = { moving = check.row },
+                                  onSkip = { skipping = check.row })
+                    if (i < p.checks.lastIndex) RowDivider()
+                }
+            }
+        }
+        ForgeTitledCard(
+            title = if (p.goals.isEmpty()) StudioText.t("No goal set") else StudioText.t("Working towards"),
+            blurb = if (p.goals.isEmpty()) StudioText.t("These sessions aren't tied to a target yet. Set a goal under Goal & Journey and the coach plans towards it.") else null,
+        ) {
+            p.goals.forEach { (_, title, line) ->
+                Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+                    Text(title, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                    Text(line, style = Forge.type.caption, color = Forge.colors.textTertiary)
+                }
+            }
         }
         if (p.pending.isNotEmpty()) {
             ForgeTitledCard(title = stringResource(R.string.forge_cp_waiting), blurb = null) {
@@ -265,9 +306,12 @@ internal fun ForgeCoachPlanPage(onBack: () -> Unit) {
         }
     }
     timing?.let { (row, accepting) ->
-        TimeDialog(row, accepting, onDismiss = { timing = null },
-                   onSet = { ts -> timing = null; act(if (accepting) "accept" else "setTime", row, time = ts) },
-                   onUntimed = { timing = null; act(if (accepting) "accept" else "clearTime", row) })
+        TimeDialog(row, accepting, plan?.goals.orEmpty(), onDismiss = { timing = null },
+                   onSet = { ts, goals -> timing = null; act(if (accepting) "accept" else "setTime", row, time = ts, goalIds = goals) },
+                   onUntimed = { goals ->
+                       timing = null
+                       if (accepting) act("accept", row, goalIds = goals) else act("clearTime", row)
+                   })
     }
     moving?.let { row ->
         MoveDialog(row, onDismiss = { moving = null }) { day -> moving = null; act("reschedule", row, day = day, time = row.time) }
@@ -278,10 +322,70 @@ internal fun ForgeCoachPlanPage(onBack: () -> Unit) {
         }
     }
     rating?.let { row ->
-        ChoiceDialog(stringResource(R.string.forge_cp_afterwards), plan?.feedbacks.orEmpty(), onDismiss = { rating = null }) { feedback ->
-            rating = null; act("feedback", row, feedback = feedback)
+        EffectDialog(row, plan?.feedbacks.orEmpty(), onDismiss = { rating = null }) { feedback, note ->
+            rating = null; act("feedback", row, feedback = feedback, note = note)
         }
     }
+}
+
+/** iOS `reconciliationCard`: the session, what is open about it, and the answers. */
+@Composable
+private fun PlanCheckRows(check: CoreCoach.PlanCheck, onLink: (String) -> Unit, onNotThis: (String) -> Unit,
+                          onDone: () -> Unit, onMove: () -> Unit, onSkip: () -> Unit) {
+    PlanHeader(check.row)
+    Text(if (check.overdue) StudioText.t("This date has passed, but nothing has been assumed.")
+         else StudioText.t("A recorded workout may belong to this plan."),
+         style = Forge.type.footnote, color = Forge.colors.textTertiary)
+    if (check.overdue) {
+        Row {
+            TextButton(onClick = onDone) { Text(stringResource(R.string.forge_cp_done)) }
+            TextButton(onClick = onMove) { Text(stringResource(R.string.forge_cp_move_day)) }
+            TextButton(onClick = onSkip) { Text(stringResource(R.string.forge_cp_didnt), color = Forge.colors.textSecondary) }
+        }
+    }
+    check.candidates.forEach { (key, line) ->
+        Text(line, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        Row {
+            TextButton(onClick = { onLink(key) }) { Text(StudioText.t("Yes, link it")) }
+            TextButton(onClick = { onNotThis(key) }) {
+                Text(StudioText.t("Not this workout"), color = Forge.colors.textSecondary)
+            }
+        }
+    }
+}
+
+/** iOS `PlanEffectFeedbackSheet`: how it went afterwards, with a note of the wearer's own. */
+@Composable
+private fun EffectDialog(row: CoreCoach.PlanRow, choices: List<Pair<String, String>>, onDismiss: () -> Unit,
+                         onSave: (String, String) -> Unit) {
+    var chosen by remember(row.id) { mutableStateOf(row.feedback) }
+    var note by remember(row.id) { mutableStateOf(row.feedbackNote.orEmpty()) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.forge_cp_afterwards)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                Text(row.summary, style = Forge.type.subhead, color = Forge.colors.text)
+                Text(StudioText.t("Completion and effect are stored separately. Missing feedback stays missing and is never treated as “no effect”."),
+                     style = Forge.type.footnote, color = Forge.colors.textTertiary)
+                choices.forEach { (id, label) ->
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(chosen == id, role = Role.RadioButton) { chosen = id },
+                        verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.material3.RadioButton(selected = chosen == id, onClick = null)
+                        Spacer(Modifier.width(ForgeMetrics.space2))
+                        Text(label)
+                    }
+                }
+                OutlinedTextField(value = note, onValueChange = { note = it }, minLines = 2, colors = forgeFieldColors(),
+                                  label = { Text(StudioText.t("Optional note")) },
+                                  placeholder = { Text(StudioText.t("What did you notice?")) }, modifier = Modifier.fillMaxWidth())
+            }
+        },
+        confirmButton = {
+            TextButton(enabled = chosen != null, onClick = { chosen?.let { onSave(it, note) } }) { Text(StudioText.t("Save")) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_ch_cancel)) } },
+    )
 }
 
 @Composable
@@ -321,24 +425,46 @@ private fun ChoiceDialog(title: String, choices: List<Pair<String, String>>, onD
 /** `PlanTimeSheet`: a time on the session's day, or none (accepting untimed, or removing the time). */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun TimeDialog(row: CoreCoach.PlanRow, accepting: Boolean, onDismiss: () -> Unit, onSet: (Long) -> Unit, onUntimed: () -> Unit) {
+private fun TimeDialog(row: CoreCoach.PlanRow, accepting: Boolean, goals: List<Triple<String, String, String>>, onDismiss: () -> Unit,
+                       onSet: (Long, List<String>) -> Unit, onUntimed: (List<String>) -> Unit) {
+    var supported by remember(row.id) { mutableStateOf(row.goalIds) }
     val zone = java.time.ZoneId.systemDefault()
     val start = row.time?.let { java.time.Instant.ofEpochSecond(it).atZone(zone).toLocalTime() } ?: java.time.LocalTime.of(18, 0)
     val state = androidx.compose.material3.rememberTimePickerState(start.hour, start.minute, com.noop.ui.ClockPrefs.uses24Hour(LocalContext.current))
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(row.summary) },
-        text = { androidx.compose.material3.TimePicker(state) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                androidx.compose.material3.TimePicker(state)
+                // One session can serve several goals; the core suggests, the wearer confirms.
+                if (goals.isNotEmpty()) {
+                    Text(StudioText.t("Which goals does this support?"), style = Forge.type.subhead, color = Forge.colors.text)
+                    Text(StudioText.t("One activity can support several goals. Confirm the suggestions before saving."),
+                         style = Forge.type.caption, color = Forge.colors.textTertiary)
+                    goals.forEach { (id, title, _) ->
+                        val on = id in supported
+                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .toggleable(on, role = Role.Checkbox) { supported = if (it) supported + id else supported - id },
+                            verticalAlignment = Alignment.CenterVertically) {
+                            androidx.compose.material3.Checkbox(checked = on, onCheckedChange = null)
+                            Spacer(Modifier.width(ForgeMetrics.space2))
+                            Text(title, style = Forge.type.footnote, color = Forge.colors.text)
+                        }
+                    }
+                }
+            }
+        },
         confirmButton = {
             TextButton(onClick = {
                 val day = runCatching { java.time.LocalDate.parse(row.day) }.getOrDefault(java.time.LocalDate.now())
-                onSet(day.atTime(state.hour, state.minute).atZone(zone).toEpochSecond())
+                onSet(day.atTime(state.hour, state.minute).atZone(zone).toEpochSecond(), supported)
             }) { Text(stringResource(R.string.forge_cp_set)) }
         },
         dismissButton = {
             Row {
-                if (accepting) TextButton(onClick = onUntimed) { Text(stringResource(R.string.forge_cp_accept_untimed)) }
-                else if (row.time != null) TextButton(onClick = onUntimed) { Text(stringResource(R.string.forge_cp_remove_time)) }
+                if (accepting) TextButton(onClick = { onUntimed(supported) }) { Text(stringResource(R.string.forge_cp_accept_untimed)) }
+                else if (row.time != null) TextButton(onClick = { onUntimed(supported) }) { Text(stringResource(R.string.forge_cp_remove_time)) }
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_ch_cancel)) }
             }
         },

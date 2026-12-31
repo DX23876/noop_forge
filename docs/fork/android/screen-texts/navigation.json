@@ -1,8 +1,4 @@
-{"open_at_most": 6, "texts": [
-  {"text": "Opens Experiments, where this can be switched off.", "file": "ForgeNavigation.swift", "why": "open"},
-  {"text": "Strength in Effort", "file": "ForgeNavigation.swift", "why": "open"},
-  {"text": "Blood oxygen on a WHOOP 4.0", "file": "ForgeNavigation.swift", "why": "open"},
-  {"text": "Training-based VO₂max", "file": "ForgeNavigation.swift", "why": "open"},
-  {"text": "This session is no longer stored.", "file": "ForgeNavigation.swift", "why": "open"},
-  {"text": "Opens the iPhone's settings", "file": "ForgePermissions.swift", "why": "open"}
+{"open_at_most": 0, "texts": [
+  {"text": "This session is no longer stored.", "file": "ForgeNavigation.swift", "why": "iphone: read again by its id there; Android hands the opened session itself to the page (StrengthDetailsPage in ForgeTrainingReports.kt)"},
+  {"text": "Opens the iPhone's settings", "file": "ForgePermissions.swift", "why": "iphone: a VoiceOver hint; Android's row says its name, purpose and state and opens the system page (ForgePermissions.kt)"}
 ]}

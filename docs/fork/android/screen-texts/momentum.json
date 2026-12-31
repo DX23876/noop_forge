@@ -1,9 +1,7 @@
-{"open_at_most": 7, "texts": [
-  {"text": "Rating {} of 10", "file": "MomentumAnswers.swift", "why": "open"},
-  {"text": "Momentum — open all {} insights", "file": "MomentumCard.swift", "why": "open"},
-  {"text": "Going well", "file": "MomentumView.swift", "why": "open"},
-  {"text": "Right now", "file": "MomentumView.swift", "why": "open"},
-  {"text": "Running out of time", "file": "MomentumView.swift", "why": "open"},
-  {"text": "Training and recovery", "file": "MomentumView.swift", "why": "open"},
-  {"text": "Worth noting", "file": "MomentumView.swift", "why": "open"}
+{"open_at_most": 0, "texts": [
+  {"text": "Momentum — open all {} insights", "file": "MomentumCard.swift", "why": "unshown: no iPhone page opens MomentumCard"},
+  {"text": "Right now", "file": "MomentumView.swift", "why": "unshown: no iPhone page opens MomentumTier"},
+  {"text": "Running out of time", "file": "MomentumView.swift", "why": "unshown: no iPhone page opens MomentumTier"},
+  {"text": "Training and recovery", "file": "MomentumView.swift", "why": "unshown: no iPhone page opens MomentumTier"},
+  {"text": "Worth noting", "file": "MomentumView.swift", "why": "unshown: no iPhone page opens MomentumTier"}
 ]}

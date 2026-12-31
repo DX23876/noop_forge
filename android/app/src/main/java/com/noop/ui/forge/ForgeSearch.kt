@@ -229,11 +229,12 @@ private fun SearchScreenRows(dests: List<MoreDest>, onOpen: (MoreDest) -> Unit) 
 }
 
 @Composable
-internal fun SearchField(query: String, modifier: Modifier = Modifier, onSearch: () -> Unit = {}, onChange: (String) -> Unit) {
+internal fun SearchField(query: String, modifier: Modifier = Modifier, onSearch: () -> Unit = {},
+                         placeholder: String = StudioText.t("Values, pages, settings"), onChange: (String) -> Unit) {
     val colors = Forge.colors
     OutlinedTextField(
         value = query, onValueChange = onChange, singleLine = true,
-        placeholder = { Text(StudioText.t("Values, pages, settings")) },
+        placeholder = { Text(placeholder) },
         leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
         trailingIcon = if (query.isEmpty()) null else ({
             val clear = StudioText.t("Clear search")

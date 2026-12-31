@@ -55,8 +55,12 @@ object CoreBody {
                                val heightCm: Double, val revision: Long, val day: String)
     private val memo = HashMap<MemoKey, Snapshot>()
 
-    /** Writes one measurement session through the lab-marker lane; true when every row landed. */
-    suspend fun record(context: Context, values: Map<String, Double>): Boolean = write(context, values, null, null)
+    /**
+     * Writes one measurement session through the lab-marker lane; true when every row landed. [source] says how a
+     * body-fat value was measured, [takenAt] (unix seconds) is the one instant the whole session shares.
+     */
+    suspend fun record(context: Context, values: Map<String, Double>, takenAt: Long? = null, note: String? = null,
+                       source: String? = null): Boolean = write(context, values, null, takenAt, note, source)
 
     /**
      * Changes one reading in place, as iOS's `updateBodyMeasurement`: the same row id with the new value and the
@@ -65,11 +69,16 @@ object CoreBody {
     suspend fun update(context: Context, id: String, key: String, value: Double, takenAt: Long): Boolean =
         write(context, mapOf(key to value), id, takenAt)
 
-    private suspend fun write(context: Context, values: Map<String, Double>, id: String?, takenAt: Long?): Boolean {
+    private suspend fun write(context: Context, values: Map<String, Double>, id: String?, takenAt: Long?,
+                              note: String? = null, source: String? = null): Boolean {
         if (!SwiftCore.available || values.isEmpty()) return false
         val app = context.applicationContext as NoopApplication
         val json = SwiftCore.call("body.rows", JSONObject().put("values", JSONObject(values))
-            .put("deviceId", app.activeDeviceId).apply { takenAt?.let { put("takenAt", it) } }.toString()) ?: return false
+            .put("deviceId", app.activeDeviceId).apply {
+                takenAt?.let { put("takenAt", it) }
+                note?.let { put("note", it) }
+                source?.let { put("source", it) }
+            }.toString()) ?: return false
         val rows = runCatching { JSONArray(json) }.getOrNull() ?: return false
         val markers = (0 until rows.length()).map { rows.getJSONObject(it) }.map {
             LabMarkerRow(id = id ?: it.getString("id"), deviceId = it.getString("deviceId"), markerKey = it.getString("markerKey"),
@@ -85,8 +94,9 @@ object CoreBody {
         runCatching { (context.applicationContext as NoopApplication).repository.deleteLabMarker(id) }.getOrDefault(false)
             .also { if (it) CoreShadow.noteDataChanged() }
 
-    fun logWeight(context: Context, kg: Double): Boolean =
-        SwiftCore.available && CoreWeight.written(context, SwiftCore.call("body.logWeight", JSONObject().put("kg", kg).toString()))
+    fun logWeight(context: Context, kg: Double, takenAt: Long? = null): Boolean =
+        SwiftCore.available && CoreWeight.written(context, SwiftCore.call("body.logWeight",
+            JSONObject().put("kg", kg).apply { takenAt?.let { put("takenAt", it) } }.toString()))
     fun deleteWeight(context: Context, id: String): Boolean =
         SwiftCore.available && CoreWeight.written(context, SwiftCore.call("body.deleteWeight", JSONObject().put("id", id).toString()))
 

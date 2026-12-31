@@ -25,6 +25,48 @@ final class CoachMemoryOpsTests: XCTestCase {
         XCTAssertTrue(cleared.contains(#""facts":[]"#), cleared)
     }
 
+    /// A pinned fact moves under "Frames every reply", is counted in the reach line and named in the last warning.
+    func testAPinnedFactFramesEveryReply() async throws {
+        CoreCoach.resetForTesting()
+        defer { CoachMemory.shared.clearAll(); CoreCoach.resetForTesting() }
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        CoachMemory.shared.clearAll()
+
+        let empty = try object(await CoreCoach.run("coach.memory", args: [:], reader: reader))
+        XCTAssertNil(empty["reach"] as? String, "an empty memory reaches nobody")
+
+        let added = try object(await CoreCoach.run("coach.memory.add",
+                                                   args: ["text": "Left knee: no deep squats", "category": "health"], reader: reader))
+        let fact = try XCTUnwrap((added["facts"] as? [[String: Any]])?.first)
+        let id = try XCTUnwrap(fact["id"] as? String)
+        XCTAssertEqual(added["saved"] as? Bool, true)
+        XCTAssertFalse((fact["details"] as? [String] ?? []).isEmpty, "every fact says where it came from")
+
+        let unpinned = try object(await CoreCoach.run("coach.memory.unpin", args: ["id": id], reader: reader))
+        let pinned = try object(await CoreCoach.run("coach.memory.pin", args: ["id": id], reader: reader))
+        XCTAssertEqual((pinned["facts"] as? [[String: Any]])?.first?["pinned"] as? Bool, true)
+        XCTAssertEqual((unpinned["facts"] as? [[String: Any]])?.first?["pinned"] as? Bool, false)
+        XCTAssertNotEqual(pinned["reach"] as? String, unpinned["reach"] as? String)
+        XCTAssertNotEqual(pinned["forgetWarning"] as? String, unpinned["forgetWarning"] as? String)
+    }
+
+    /// The starter questions come from the same list as the iPhone's: the fixed ones while nothing is known.
+    func testTheStarterQuestionsAreTheSharedOnes() async throws {
+        CoreCoach.resetForTesting()
+        defer { CoreCoach.resetForTesting() }
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let answer = try object(await CoreCoach.run("coach.prompts", args: [:], reader: reader))
+        let prompts = try XCTUnwrap(answer["suggestions"] as? [String])
+        XCTAssertFalse(prompts.isEmpty)
+        XCTAssertLessThanOrEqual(prompts.count, CoachPrompts.maxSuggestions)
+    }
+
+    private func object(_ json: String) throws -> [String: Any] {
+        try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any], json)
+    }
+
     func testTheSemanticOpsAnswerStatus() async throws {
         CoreCoach.resetForTesting()
         defer { CoreCoach.resetForTesting() }

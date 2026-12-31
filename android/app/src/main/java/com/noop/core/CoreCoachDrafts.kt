@@ -19,7 +19,9 @@ object CoreCoachDrafts {
     data class WorkoutCard(val label: String, val title: String, val date: String, val exercises: List<Exercise>, val volume: String)
     data class Workout(val id: String, val header: String, val cards: List<WorkoutCard>, val createNote: String?, val error: String?)
     data class Drafts(val routine: Routine?, val workout: Workout?, val goalId: String?, val sent: String?, val error: String?,
-                      val labels: Map<String, String>)
+                      val labels: Map<String, String>, val goals: List<GoalDraft> = emptyList())
+    /** A goal and routine draft waiting, as the goals page lists it. */
+    data class GoalDraft(val id: String, val title: String, val summary: String)
 
     /** kg or lb for the logged sets, as the training screens choose it. */
     fun weightUnit(context: Context): String =
@@ -58,7 +60,8 @@ object CoreCoachDrafts {
                                     exercises(c.optJSONArray("exercises")), c.getString("volume")) },
                     w.str("createNote"), w.str("error"))
         }
-        return Drafts(routine, workout, o.str("goalId"), o.str("sent"), o.str("error"), labels(o.optJSONObject("labels")))
+        return Drafts(routine, workout, o.str("goalId"), o.str("sent"), o.str("error"), labels(o.optJSONObject("labels")),
+                      o.optJSONArray("goals").jsonObjects().map { GoalDraft(it.getString("id"), it.optString("title"), it.optString("summary")) })
     }
 
     // MARK: - Goal and routine draft (`CoachGoalSetupReviewView`)

@@ -15,22 +15,10 @@ enum PlanReconciliationCoordinator {
         // display-only HR reconcile would put one query per candidate workout on the launch path for
         // nothing. See `Repository.workoutRows(days:reconcileHrCap:)`.
         let workouts = await repo.planMatchingWorkouts(days: 45)
-        let result = PlanWorkoutMatcher.match(proposals: store.proposals, workouts: workouts, now: now)
-        for match in result.automatic {
-            let proposal = store.proposals.first { $0.id == match.proposalId }
-            store.complete(match.proposalId,
-                           evidence: match.workout.completionEvidence(method: .automatic,
-                                                                        matchedAt: now))
-            if let proposal {
-                CoachNotifier.postAutomaticCompletion(proposal: proposal, workout: match.workout,
-                                                       now: now)
-            }
+        for match in store.reconcile(with: workouts, now: now) {
+            CoachNotifier.postAutomaticCompletion(proposal: match.proposal, workout: match.workout, now: now)
         }
-        // Re-run after mutations so conflicts freed by an automatic match and every transient question
-        // reflect the persisted state rather than the pre-mutation snapshot.
-        let final = PlanWorkoutMatcher.match(proposals: store.proposals, workouts: workouts, now: now)
-        store.setReconciliationResolutions(final.resolutions)
-        CoachNotifier.syncPlanReconciliation(final.resolutions, proposals: store.proposals, now: now)
-        return final.resolutions
+        CoachNotifier.syncPlanReconciliation(store.reconciliationResolutions, proposals: store.proposals, now: now)
+        return store.reconciliationResolutions
     }
 }

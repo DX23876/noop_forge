@@ -2,6 +2,7 @@ import SwiftUI
 #if os(iOS)
 import UIKit
 #endif
+import StrandAnalytics
 import StrandDesign
 import StrandTraining
 import StrandCore

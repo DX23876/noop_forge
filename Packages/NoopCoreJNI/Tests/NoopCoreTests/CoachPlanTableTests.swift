@@ -1,5 +1,6 @@
 import Foundation
 import XCTest
+import StrandCore
 import StrandTraining
 import WhoopStore
 @testable import NoopCore
@@ -176,5 +177,37 @@ final class CoachPlanTableTests: XCTestCase {
         XCTAssertTrue(relaunched.proposals.isEmpty)
         let row = try await db.plannedDay(id: a.id.uuidString)
         XCTAssertNil(row)
+    }
+
+    /// Android's plan book: a session trained on its day is ticked off by the workout, a passed one asks, and the
+    /// wearer's note goes with the answer.
+    func testThePlanBookMatchesTheWorkoutsAndAsksAboutTheRest() async throws {
+        let shared = CoachPlanStore.shared
+        let now = Date()
+        let start = now.addingTimeInterval(-90 * 60)
+        let trained = proposal(StoreReader.localDayKey(start), created: now.timeIntervalSince1970 - 86_400)
+        let missed = proposal(StoreReader.localDayKey(now.addingTimeInterval(-3 * 86_400)), sport: "Easy run",
+                              family: .running, created: now.timeIntervalSince1970 - 5 * 86_400)
+        for old in shared.proposals { shared.remove(old.id) }
+        XCTAssertTrue(shared.propose(missed))
+        XCTAssertTrue(shared.propose(trained))
+        defer { for p in shared.proposals { shared.remove(p.id) }; shared.setReconciliationResolutions([]) }
+        let db = try await WhoopStore.inMemory()
+        let from = Int(start.timeIntervalSince1970)
+        _ = try await db.upsertWorkouts([WorkoutRow(startTs: from, endTs: from + 2_700, sport: "Cycling", source: "manual",
+                                                    durationS: 2_700, energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil,
+                                                    distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)],
+                                        deviceId: "my-whoop")
+        let reader = StoreReader(store: db, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let settings = CoreGoals.Settings(profileSex: "male", lastSync: nil, agelessEnabled: false, dismissedWorkoutSpans: [])
+        await CorePlan.reconcile(reader: reader, settings: settings, now: now)
+
+        XCTAssertEqual(shared.proposals.first { $0.id == trained.id }?.status, .completed)
+        XCTAssertEqual(shared.reconciliationResolutions.map(\.proposalId), [missed.id])
+        let output = CorePlan.output(store: shared, scale: .hundred, now: now)
+        XCTAssertEqual(output.checks.map(\.overdue), [true])
+
+        CorePlan.apply("coach.plan.feedback", args: ["id": trained.id.uuidString, "feedback": "helpful", "note": "Slept well"])
+        XCTAssertEqual(shared.proposals.first { $0.id == trained.id }?.feedbackNote, "Slept well")
     }
 }

@@ -1,5 +1,6 @@
 import XCTest
 import NoopCore
+import StrandAnalytics
 
 /// What the Android app gets from the core through the JNI entry points, checked without JNI.
 final class BridgeTests: XCTestCase {
@@ -33,6 +34,18 @@ final class BridgeTests: XCTestCase {
     func testMissingProtocolAssetRejectsResourceSetupBeforeASessionStarts() async {
         let answer = await CoreCall.run("core.setResources", #"{"dir":"/nonexistent-protocol-resources"}"#)
         XCTAssertEqual(answer, #"{"error":"protocolSchemaUnavailable"}"#)
+    }
+
+    func testTheWatchFillSwitchReachesTheWholeProcess() {
+        defer { SparseHeartRateFill.setEnabled(false) }
+        var settings = CoreAnalysis.Settings.standard
+        var profile = CoreAnalysis.Profile(age: 30, sex: "male", weightKg: 70, heightCm: 175, hrMaxOverride: 0)
+        CoreAnalysis.applyExtras(#"{"watchEffortFill":true}"#, to: &settings, profile: &profile)
+        XCTAssertTrue(SparseHeartRateFill.isEnabled)
+        CoreAnalysis.applyExtras("{}", to: &settings, profile: &profile)
+        XCTAssertTrue(SparseHeartRateFill.isEnabled, "a caller that says nothing about it leaves it alone")
+        CoreAnalysis.applyExtras(#"{"watchEffortFill":false}"#, to: &settings, profile: &profile)
+        XCTAssertFalse(SparseHeartRateFill.isEnabled)
     }
 
     func testSleepMethodExtrasOverrideLegacyABIWithoutLosingFallback() {

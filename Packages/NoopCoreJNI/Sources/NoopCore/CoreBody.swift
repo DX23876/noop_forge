@@ -80,8 +80,12 @@ enum CoreBody {
     }
 
     /// The rows for one measurement session, in Room's column shape, for the host to write through its lane.
-    static func rows(values: [String: Double], deviceId: String, takenAt: Date, note: String?) -> [LabMarkerRow] {
-        BodyPreparation.measurementRows(values, deviceId: deviceId, takenAt: takenAt, source: "manual", note: note)
+    /// `source` says how a body-fat value was measured (`dexa`, `caliper`, `bia`, `inbody`), so each keeps its own line; a
+    /// body fat outside what a body can have is left out, as Apple's sheet leaves it out.
+    static func rows(values: [String: Double], deviceId: String, takenAt: Date, note: String?,
+                     source: String = "manual") -> [LabMarkerRow] {
+        let plausible = values.filter { $0.key != "body_fat" || NavyBodyFat.plausibleRange.contains($0.value) }
+        return BodyPreparation.measurementRows(plausible, deviceId: deviceId, takenAt: takenAt, source: source, note: note)
     }
 
     /// A weigh-in on NOOP's own weight lane, as Apple's `logWeight` writes it; the store re-projects the day.

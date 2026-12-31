@@ -85,6 +85,8 @@ public enum CoreGoals {
         public var restWeekdays: [Int]? = nil
         /// Those days are the goal's own and not the wearer's usual ones.
         public var hasOwnRestDays = false
+        /// Set for this one week or month alone.
+        public var isOneOff = false
         /// How Today's goals card draws and words this goal (`GoalTodayShape`), the same as on the iPhone.
         var shape: GoalTodayShape? = nil
     }
@@ -160,6 +162,8 @@ public enum CoreGoals {
         public var offers: [Offer] = []
         /// More weekly goals than are easy to follow, not said before (`GoalPrefs.crowdThreshold`).
         public var crowded = false
+        /// The own daily goals, the first proposal, the look back in words, the ended goals and the open workout question.
+        public var board: CoreGoalBoard? = nil
     }
 
     public struct Offer: Encodable {
@@ -334,6 +338,14 @@ public enum CoreGoals {
         let host = Host(reader: reader, settings: settings, motivationEnabled: state.motivationEnabled, now: now)
         let source = await GoalInputLoader.source(reader: host, now: now, goals: state.goals,
                                                   actions: state.actions, periodGoals: state.periodGoals)
+        // The day's water against its goal, read only while the wearer tracks it.
+        var water: (ml: Double?, goal: Double)?
+        if settings.hydrationEnabled {
+            let effort = await host.goalDays().first { $0.day == today }?.strain
+            let drunk = await host.goalHydrationHistory(days: 1, now: now).first { $0.day == today }?.value
+            water = (ml: drunk, goal: Double(HydrationGoal.dailyGoalML(sex: settings.profileSex, effort: effort)))
+        }
+        let waterToday = water
         return try await CoreGoalState.change(store: reader.store) { context in
             let model = evaluate(source: source, context: context, now: now)
             model.applyFollowingWeeklyTargets(now: now, calendar: source.calendar)
@@ -359,7 +371,8 @@ public enum CoreGoals {
                               + GoalOffers.linkCandidates(goals: context.goals, periods: context.periods)
                               .map { Offer(kind: "link", goalId: $0.id.uuidString, text: GoalOffers.linkText($0)) },
                           crowded: !GoalPreferences.standard.bool(forKey: GoalPrefs.crowdHintShownKey)
-                              && context.periods.openGoals.filter { $0.period == .week && $0.status == .active }.count > GoalPrefs.crowdThreshold)
+                              && context.periods.openGoals.filter { $0.period == .week && $0.status == .active }.count > GoalPrefs.crowdThreshold,
+                          board: CoreGoalBoard.make(model: model, context: context, today: today, now: now, water: waterToday))
         }
     }
 
@@ -407,8 +420,10 @@ public enum CoreGoals {
     @MainActor
     static func evaluate(source: GoalTrackingModel.Source, context: CoreGoalState.Context, now: Date) -> GoalTrackingModel {
         let model = GoalTrackingModel()
-        // Coach plans are not on Android yet: no proposals and no open reconciliation questions.
-        model.refresh(source: source, now: now, goals: context.goals.goals, proposals: [], unresolved: [],
+        // The sessions agreed with the coach count in a goal's weeks, as on Apple.
+        let plans = CoachPlanStore.shared
+        model.refresh(source: source, now: now, goals: context.goals.goals, proposals: plans.proposals,
+                      unresolved: Set(plans.reconciliationResolutions.map(\.proposalId)),
                       actions: context.actions.actions, checkoffs: context.actions.checkoffs,
                       contributions: context.contributions.contributions,
                       dismissedWorkoutKeys: context.contributions.dismissedWorkoutKeys)
@@ -532,13 +547,31 @@ public enum CoreGoals {
         }
     }
 
+    /// What the setup's preview says about a new weekly or monthly goal before it is created: a volume well above the
+    /// wearer's usual and other goals asking for something else. Notes, never a block.
+    @MainActor
+    public static func periodNotes(store: WhoopStore, metric: String, period: String, target: Double, threshold: Double?,
+                                   sports: [String], usual: Double?, now: Date = Date()) async throws -> [String] {
+        guard let metric = PeriodMetric(rawValue: metric), let period = PeriodGoal.Period(rawValue: period) else { return [] }
+        let draft = PeriodGoal(metric: metric, period: period, target: target,
+                               threshold: metric.hasThreshold ? (threshold ?? metric.defaultThreshold) : nil,
+                               sportFilter: metric.isWorkoutBased ? sports : [], createdAt: now)
+        var notes: [String] = []
+        if let warning = GoalConflicts.volumeWarning(metric, target: target, usual: usual) { notes.append(warning) }
+        let conflicts = try await CoreGoalState.read(store: store) { context -> [String] in
+            GoalConflicts.notes(adding: draft, actions: context.actions.actions, period: context.periods.goals,
+                                longTerm: context.goals.goals, today: StoreReader.localDayKey(now))
+        }
+        return notes + conflicts
+    }
+
     // MARK: Change
 
     /// Adds a weekly or monthly goal as the Apple setup's Create button does (`canAdd`, then `commit`).
     @MainActor
     public static func addPeriodGoal(store: WhoopStore, metric: String, period: String, target: Double,
                                      threshold: Double?, habitKey: String? = nil, habitWantsYes: Bool = true,
-                                     sports: [String] = [], now: Date = Date()) async -> Change {
+                                     sports: [String] = [], once: Bool = false, now: Date = Date()) async -> Change {
         guard let metric = PeriodMetric(rawValue: metric), let period = PeriodGoal.Period(rawValue: period) else {
             return Change(ok: false, error: "invalid")
         }
@@ -547,11 +580,14 @@ public enum CoreGoals {
         if metric == .habitDays && (habit ?? "").isEmpty { return Change(ok: false, error: "invalid") }
         do {
             return try await CoreGoalState.change(store: store) { context in
+                // "Only this week": a goal for the running period alone.
+                let start = once ? PeriodGoalTracker.periodDays(period, containing: StoreReader.localDayKey(now),
+                                                                calendar: TrainingPreferences.weekCalendar).first : nil
                 let goal = PeriodGoal(metric: metric, period: period, target: target,
                                       threshold: metric.hasThreshold ? (threshold ?? metric.defaultThreshold) : nil,
                                       sportFilter: metric.isWorkoutBased ? sports : [],
                                       habitKey: metric == .habitDays ? habit : nil, habitWantsYes: habitWantsYes,
-                                      createdAt: now)
+                                      oneOffPeriodStart: start, createdAt: now)
                 switch context.periods.canAdd(goal) {
                 case .limitReached?: return Change(ok: false, error: "limitReached")
                 case .duplicate?: return Change(ok: false, error: "duplicate")
@@ -714,7 +750,7 @@ public enum CoreGoals {
             weekLine: goal.metric.aggregation == .hitDays ? goal.threshold ?? goal.metric.defaultThreshold : nil,
             isWorkoutBased: goal.metric.isWorkoutBased,
             restWeekdays: goal.metric.usesRestDays ? goal.restWeekdaysOverride ?? GoalPrefs.restWeekdays : nil,
-            hasOwnRestDays: goal.restWeekdaysOverride != nil,
+            hasOwnRestDays: goal.restWeekdaysOverride != nil, isOneOff: goal.oneOffPeriodStart != nil,
             shape: GoalTodayShape(s))
     }
 

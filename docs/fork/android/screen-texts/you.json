@@ -1,4 +1,3 @@
-{"open_at_most": 2, "texts": [
-  {"text": "Not set yet", "file": "ForgeYouView.swift", "why": "open"},
-  {"text": "Opens alarms, where the wake time is set.", "file": "ForgeYouView.swift", "why": "open"}
+{"open_at_most": 0, "texts": [
+  {"text": "Not set yet", "file": "ForgeYouView.swift", "why": "iphone: Android always counts from a wake time, the alarm's own or its start value, and names it (YouGroundFacts)"}
 ]}

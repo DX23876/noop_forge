@@ -199,6 +199,16 @@ fun MuscleAnalyticsSurface(muscles: CoreTraining.MuscleAnalytics, compact: Boole
             CoverageRow(muscles, mode)
             if (!compact) {
                 Column {
+                    // What the figures in the list measure, said once above it (iOS `listHeading`).
+                    val heading = when (mode) {
+                        MuscleMode.Balance -> com.noop.core.StudioText.t("Share of your recent work")
+                        MuscleMode.Fatigue -> com.noop.core.StudioText.t("Against a typical session")
+                        MuscleMode.Strength -> null
+                    }
+                    heading?.let {
+                        Text(it, Modifier.fillMaxWidth().padding(bottom = ForgeMetrics.space1), style = Forge.type.caption,
+                             color = colors.textSecondary, textAlign = androidx.compose.ui.text.style.TextAlign.End)
+                    }
                     ids.take(12).forEach { id ->
                         Row(Modifier.fillMaxWidth().clickable { onOpen(mode, id) }.padding(vertical = ForgeMetrics.space2),
                             verticalAlignment = Alignment.CenterVertically) {
@@ -303,14 +313,16 @@ internal fun strengthSlopesByFigureMuscle(readings: List<CoreTraining.Strength>)
     return merged
 }
 
+private fun wholePercent(share: Double): String = java.text.NumberFormat.getPercentInstance(Locale.getDefault()).format(share)
+
 @Composable
 private fun summary(m: CoreTraining.MuscleAnalytics, mode: MuscleMode, id: String): String {
     val locale = Locale.getDefault()
     return when (mode) {
         MuscleMode.Balance -> m.balance.firstOrNull { it.muscleId == id }
-            ?.let { stringResource(R.string.forge_th_share_recent, it.share * 100) } ?: "—"
+            ?.let { wholePercent(it.share) } ?: "—"
         MuscleMode.Fatigue -> m.fatigue.firstOrNull { it.muscleId == id }
-            ?.let { stringResource(R.string.forge_th_share_typical, it.relative * 100) } ?: "—"
+            ?.let { wholePercent(it.relative) } ?: "—"
         MuscleMode.Strength -> {
             val r = m.strength.firstOrNull { it.muscleId == id }
             when {

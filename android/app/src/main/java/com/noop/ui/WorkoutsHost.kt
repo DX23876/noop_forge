@@ -178,7 +178,7 @@ internal class WorkoutsHost(private val app: NoopApplication) : StrapWorkoutPhon
     override fun remember(sport: Sport, route: Boolean) = QuickStartPrefs.setRoute(app, sport.name, route)
 
     override fun start(sport: Sport, route: Boolean): Boolean {
-        controller.startWorkout(sport, gpsEnabled = route, fromStrap = true)
+        controller.startWorkout(sport, gpsEnabled = route, targetZone = QuickStartPrefs.targetZone(app, sport.name), fromStrap = true)
         if (controller.activeWorkout.value == null) return false
         RecentSportsPrefs.record(app, sport.name)
         return true

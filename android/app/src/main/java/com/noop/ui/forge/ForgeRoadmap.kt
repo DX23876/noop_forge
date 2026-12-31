@@ -274,6 +274,7 @@ internal fun ProjectHubSection(
     val (page, loaded) = rememberProjectPage()
     val planned = page.items("now").size + page.items("next").size + page.items("later").size
 
+    PageLine("What is planned, what is broken, and what you would like")
     // The same words the Apple hub uses. A bare "7" under a card is the count that reads as an
     // alarm, which is the one thing these pages are not for, and it sat beside a card that says
     // "8 reported, 1 being worked on" in a sentence.
@@ -359,6 +360,12 @@ private fun ProjectStamp(page: RoadmapPage, loaded: Boolean) {
     }
 }
 
+/** The sentence under a page's title that says what the page holds, as the iPhone's subtitle. */
+@Composable
+private fun PageLine(key: String) {
+    Text(com.noop.core.StudioText.t(key), style = Forge.type.subhead, color = Forge.sceneInk.secondary)
+}
+
 /** The plan: what is being built now, next, later. Nothing else. */
 @Composable
 internal fun RoadmapPlanSection() {
@@ -382,6 +389,7 @@ internal fun RoadmapPlanSection() {
 internal fun ProblemsSection(onOpenTestCentre: () -> Unit, onOpenTracker: () -> Unit,
                              viewModel: com.noop.ui.AppViewModel) {
     val (page, loaded) = rememberProjectPage()
+    PageLine("Reported by the people using Forge")
     ProjectScene(R.drawable.scene_problems)
     // First on the page: somebody who opens this because something is broken should not have to read
     // everyone else's problems to find out where to say so.
@@ -411,6 +419,8 @@ internal fun ProblemsSection(onOpenTestCentre: () -> Unit, onOpenTracker: () -> 
             }
             if (expanded) page.reported.forEach { IssueRow(it) }
         }
+        Text(com.noop.core.StudioText.t("Open reports on the project's issue tracker."), style = Forge.type.caption,
+             color = Forge.colors.textSecondary, modifier = Modifier.padding(horizontal = ForgeMetrics.space2))
     }
 
     IssueGroup(R.string.forge_roadmap_fixed, page.fixed, null)
@@ -435,7 +445,7 @@ internal fun ProblemsSection(onOpenTestCentre: () -> Unit, onOpenTracker: () -> 
 /** Ask for something, and back what other people asked for. */
 @Composable
 internal fun WishesSection() {
-    val (initial, _) = rememberProjectPage()
+    val (initial, loaded) = rememberProjectPage()
     var page by remember(initial) { mutableStateOf(initial) }
     var counts by remember { mutableStateOf(emptyMap<String, Int>()) }
     var draft by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
@@ -521,6 +531,13 @@ internal fun WishesSection() {
         }
     }
 
+    if (page.suggestions.isEmpty() && loaded) {
+        SectionHeader(com.noop.core.StudioText.t("Nothing published yet"))
+        ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+            Text(com.noop.core.StudioText.t("Wishes appear here once they have been read. Yours can be the first."),
+                 style = Forge.type.body, color = Forge.colors.textSecondary)
+        }
+    }
     if (page.suggestions.isNotEmpty()) {
         SectionHeader(stringResource(R.string.forge_roadmap_suggestions))
         page.suggestions.forEach { suggestion ->

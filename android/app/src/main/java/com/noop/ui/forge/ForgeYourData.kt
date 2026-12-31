@@ -1,5 +1,7 @@
 package com.noop.ui.forge
 
+import com.noop.core.StudioText
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -199,6 +201,9 @@ internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit
                     }
                     RowDivider()
                     ActionRow(null, stringResource(R.string.e_delete_title), destructive = true) { onOpen(ForgeSettingsSub.DeleteEverything) }
+                    Text(StudioText.t("Strap data, logs, coach and settings. Forge starts again with setup."),
+                         style = Forge.type.footnote, color = Forge.colors.textSecondary,
+                         modifier = Modifier.padding(bottom = ForgeMetrics.space2))
                 }
             }
         }
@@ -211,22 +216,37 @@ internal fun YourDataPage(onBack: () -> Unit, onOpen: (ForgeSettingsSub) -> Unit
  * (`ActivityManager.clearApplicationUserData`), which ends the app; the next start shows setup.
  */
 @Composable
-internal fun DeleteEverythingPage(onBack: () -> Unit, onExportFirst: () -> Unit) {
+internal fun DeleteEverythingPage(onBack: () -> Unit, onExportFirst: () -> Unit, onBackupFirst: () -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
     val critical = ForgeTokens.StrandPalette.statusCritical.resolve()
     var confirming by rememberSaveable { mutableStateOf(false) }
     SettingsColumn {
         PageTitle(stringResource(R.string.e_delete_title), onBack)
-        SettingsCard(title = null, blurb = null) {
-            Column(Modifier.padding(vertical = ForgeMetrics.space2), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                Text(stringResource(R.string.e_delete_goes), style = Forge.type.body, color = colors.text)
-                Text(stringResource(R.string.e_delete_stays), style = Forge.type.body, color = colors.textSecondary)
-            }
+        SettingsCard(title = StudioText.t("What goes"), blurb = null) {
+            DeletedLine(Icons.Rounded.MonitorHeart, StudioText.t("All strap data"),
+                        StudioText.t("Every night, day, workout and heart rate reading Forge received or worked out."))
+            RowDivider()
+            DeletedLine(Icons.Rounded.Edit, StudioText.t("Everything you logged"),
+                        StudioText.t("Journal, food, weight, lab values, goals and imports."))
+            RowDivider()
+            DeletedLine(Icons.Rounded.AutoAwesome, StudioText.t("The coach"),
+                        StudioText.t("Conversations, what it remembers and the keys you entered."))
+            RowDivider()
+            DeletedLine(Icons.Rounded.Settings, StudioText.t("Settings"),
+                        StudioText.t("Your profile, alarms, reminders, layout and every other choice."))
         }
-        SettingsCard(title = null, blurb = null) {
+        SettingsCard(title = StudioText.t("What stays"), blurb = null) {
+            Text(stringResource(R.string.e_delete_stays), style = Forge.type.body, color = colors.text,
+                 modifier = Modifier.padding(vertical = ForgeMetrics.space2))
+        }
+        SettingsCard(title = StudioText.t("Before you delete"),
+                     blurb = StudioText.t("Once deleted, nothing can bring it back except a backup you made.")) {
             LinkRow(stringResource(R.string.e_delete_export_first), stringResource(R.string.e_export_row_detail), onClick = onExportFirst)
             RowDivider()
+            LinkRow(StudioText.t("Make a backup first"), StudioText.t("A file you can restore on this or another phone."), onClick = onBackupFirst)
+        }
+        SettingsCard(title = null, blurb = null) {
             ActionRow(null, stringResource(R.string.e_delete_title), destructive = true) { confirming = true }
         }
     }
@@ -249,6 +269,19 @@ internal fun DeleteEverythingPage(onBack: () -> Unit, onExportFirst: () -> Unit)
             TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.forge_cancel), color = colors.textSecondary) }
         },
     )
+}
+
+/** One thing that goes, by name and what it holds. */
+@Composable
+private fun DeletedLine(icon: ImageVector, title: String, detail: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space2).semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+        Icon(icon, contentDescription = null, tint = Forge.colors.textSecondary, modifier = Modifier.size(20.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = Forge.type.body, color = Forge.colors.text)
+            Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        }
+    }
 }
 
 /**

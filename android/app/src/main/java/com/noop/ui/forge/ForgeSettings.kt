@@ -820,7 +820,8 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.Storage -> StorageSettingsPage(onBack)
         ForgeSettingsSub.YourData -> YourDataPage(onBack, onOpen, onOpenPage)
         ForgeSettingsSub.ExportEverything -> ExportEverythingPage(onBack)
-        ForgeSettingsSub.DeleteEverything -> DeleteEverythingPage(onBack) { onOpen(ForgeSettingsSub.ExportEverything) }
+        ForgeSettingsSub.DeleteEverything -> DeleteEverythingPage(onBack, onExportFirst = { onOpen(ForgeSettingsSub.ExportEverything) },
+                                                                          onBackupFirst = { onOpen(ForgeSettingsSub.BackupSync) })
         ForgeSettingsSub.ConversationDial -> ForgeConversationDialPage(onBack)
         ForgeSettingsSub.Learned -> ForgeLearnedPage(onBack)
         ForgeSettingsSub.ProjectRoadmap -> SettingsColumn {

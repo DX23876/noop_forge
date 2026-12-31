@@ -102,3 +102,14 @@ enum DailyGoalSlot: String, CaseIterable, Identifiable {
         store.upsert(action)
     }
 }
+
+extension DailyGoalSlot {
+    /// The value with its unit, as the daily goals say it.
+    func format(_ value: Double) -> String {
+        switch self {
+        case .steps: return String(localized: "\(Int(value).formatted()) steps")
+        case .activeCalories: return String(localized: "\(Int(value).formatted()) kcal")
+        case .sleep: return String(localized: "\(value.formatted(.number.precision(.fractionLength(0...2)))) h")
+        }
+    }
+}

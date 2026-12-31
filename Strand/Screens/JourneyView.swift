@@ -194,29 +194,7 @@ struct JourneyView: View {
     private func courseSummary(_ snapshot: GoalTrackingSnapshot?) -> String? {
         guard let snapshot, let course = snapshot.course, let goal = goalStore.goal(id: goalId)
         else { return nil }
-        let unit = goal.kind.shownUnit
-        let planned = String(format: "%.1f", goal.kind.shown(course.plannedNow))
-        switch course.verdict {
-        case .notEnoughData:
-            return String(localized: "Plan says \(planned) \(unit) today. Not enough measured history yet to judge the pace.")
-        case .onCourse:
-            return String(localized: "Plan says \(planned) \(unit) today — you're on course.")
-        case .movingAway:
-            return String(localized: "Plan says \(planned) \(unit) today. The recent trend moves away from the target, so there's no arrival date to give.")
-        case .unforeseeable:
-            return String(localized: "Plan says \(planned) \(unit) today. The current pace is too slow to project an arrival.")
-        case .ahead, .behind:
-            let off = String(format: "%.1f", goal.kind.shown(abs(course.deviation)))
-            let word = course.verdict == .ahead
-                ? String(localized: "ahead of plan") : String(localized: "behind plan")
-            guard let projected = course.projectedDate, let late = course.daysLate else {
-                return String(localized: "Plan says \(planned) \(unit) today — \(off) \(unit) \(word).")
-            }
-            let dateText = projected.formatted(.dateTime.day().month(.abbreviated))
-            return late > 0
-                ? String(localized: "Plan says \(planned) \(unit) today — \(off) \(unit) \(word). At this pace: \(dateText), about \(late) days late.")
-                : String(localized: "Plan says \(planned) \(unit) today — \(off) \(unit) \(word). At this pace: \(dateText), about \(abs(late)) days early.")
-        }
+        return JourneyText.course(course, goal: goal)
     }
 
     /// Matter-of-fact closure (milestone aesthetics, no gamification — setbacks are never shamed), or
@@ -387,25 +365,7 @@ struct JourneyView: View {
     /// against the engine's `(sessions − baseline) / (target − baseline)`), so the same goal read 67%
     /// here and 50% two screens away. One rule, one place, no second opinion.
     private func measuredProgress(_ goal: CoachGoal) -> (fraction: Double?, line: String)? {
-        guard let snapshot = trackingStore.snapshot(for: goal.id),
-              let measurement = snapshot.measurement else { return nil }
-        let value = goal.kind.shown(measurement.value)
-        let unit = goal.kind.shownUnit
-        // Held, not scored: the kinds NOOP can put a number on without knowing what "on track" would
-        // mean for them. A number with no bar and no percentage, said in as many words.
-        guard goal.kind.isQuantified else {
-            return (nil, String(format: "Currently %.1f %@ — held, not scored.", value, unit))
-        }
-        guard let baseline = goal.baseline, let target = goal.target, target != baseline else {
-            return (nil, String(format: "Currently %.1f %@. Set a starting point and target to see a "
-                                + "progress bar.", value, unit))
-        }
-        let line = goal.kind == .consistency
-            ? String(format: "Averaging %.1f %@, from %.1f toward %.1f.", value, unit,
-                     goal.kind.shown(baseline), goal.kind.shown(target))
-            : String(format: "%.1f %@ now, from %.1f toward %.1f %@.", value, unit,
-                     goal.kind.shown(baseline), goal.kind.shown(target), unit)
-        return (snapshot.progressFraction, line)
+        trackingStore.snapshot(for: goal.id).flatMap { JourneyText.measured($0, goal: goal) }
     }
 
     // MARK: - Explanations & manual logging
@@ -455,7 +415,7 @@ struct JourneyView: View {
     private func logSessionRow(_ goal: CoachGoal) -> some View {
         if showLogSession {
             VStack(alignment: .leading, spacing: 8) {
-                TextField(logPlaceholder(goal.kind), text: $logSessionText)
+                TextField(JourneyText.logPlaceholder(goal.kind), text: $logSessionText)
                     .textFieldStyle(.plain)
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
                     .padding(.horizontal, 10).padding(.vertical, 7)
@@ -486,15 +446,6 @@ struct JourneyView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Log something you did for this goal")
-        }
-    }
-
-    private func logPlaceholder(_ kind: CoachGoal.Kind) -> String {
-        switch kind {
-        case .stress:   return String(localized: "e.g. 10 min breathing")
-        case .recovery: return String(localized: "e.g. full rest day")
-        case .strength: return String(localized: "e.g. full-body session")
-        default:        return String(localized: "what you did")
         }
     }
 
@@ -581,7 +532,7 @@ struct JourneyView: View {
                     Text("Goal-week tracking is loading.")
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                 }
-                explanation(id: "goal-weeks", text: String(localized: "Execution and outcome stay separate. A completed calendar week counts when both non-empty lanes — planned sessions and due daily actions — reach at least 80%. Paused weeks and weeks protected by illness, pain or travel neither extend nor break the run. Weeks with nothing due are neutral."))
+                explanation(id: "goal-weeks", text: JourneyText.weeksExplanation)
             }
         }
     }
@@ -607,20 +558,8 @@ struct JourneyView: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isCurrent
-                            ? "This week: " + weekAccessibility(week)
-                            : weekAccessibility(week))
-    }
-
-    private func weekAccessibility(_ week: GoalTrackingSnapshot.GoalWeek) -> String {
-        let state: String
-        switch week.state {
-        case .successful: state = "successful"
-        case .unsuccessful: state = "below plan"
-        case .protected: state = "protected"
-        case .neutral: state = "neutral"
-        case .pending: state = "waiting for a decision"
-        }
-        return "Week of \(week.start.formatted(date: .abbreviated, time: .omitted)): \(state), \(week.completed) of \(week.planned) completed"
+                            ? "This week: " + JourneyText.week(week)
+                            : JourneyText.week(week))
     }
 
     // MARK: - Milestones
@@ -697,17 +636,9 @@ struct JourneyView: View {
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                explanation(id: "milestones", text: milestoneExplanation(goal))
+                explanation(id: "milestones", text: JourneyText.reachedExplanation(goal.kind))
             }
         }
-    }
-
-    /// What this card records — facts about what happened, not a streak or a score — and which inputs
-    /// each one reads. Mirrors `JourneyMilestones.achieved`. Deliberately worded WITHOUT the word
-    /// "milestone", which on this page belongs to the dated waypoints under "Your route".
-    private func milestoneExplanation(_ goal: CoachGoal) -> String {
-        let rule = JourneyExplain.sessionRule(for: goal.kind)
-        return String(localized: "These are statements about what has already happened, never streaks or scores: a first week with at least one \(rule.localizedNoun) done, the \(rule.localizedPluralNoun) you've completed, your longest recorded run, a week without a pain or illness skip, and a week whose average Charge ran higher than the one before it. The dated waypoints ahead of you live under Your route.")
     }
 
     private func milestoneInputs(_ goal: CoachGoal) -> JourneyMilestones.Inputs {
@@ -738,7 +669,7 @@ struct JourneyView: View {
                 HStack(spacing: 8) {
                     Text("Readiness").strandOverline()
                     Spacer()
-                    Text(readinessLabel(readiness.level))
+                    Text(JourneyText.readinessWord(readiness.level))
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textPrimary)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(Capsule().fill(StrandPalette.surfaceInset))
@@ -750,16 +681,6 @@ struct JourneyView: View {
                 // whole point of the note.
                 explanation(id: "readiness", text: JourneyExplain.readinessExplanation)
             }
-        }
-    }
-
-    /// Mirrors `LiquidTodayView.readinessWord` so this page can never disagree with what Today shows.
-    private func readinessLabel(_ level: ReadinessEngine.Level) -> String {
-        switch level {
-        case .primed:                  return "Push"
-        case .balanced:                 return "Maintain"
-        case .strained, .rundown:      return "Rest"
-        case .insufficient:            return "Calibrating"
         }
     }
 
@@ -802,13 +723,13 @@ struct JourneyView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text(p.summary(effortScale: effortScale)).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                Text(planStatusLine(p)).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                Text(JourneyText.planStatus(p)).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
             }
             Spacer(minLength: 4)
             Text(p.day).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(p.summary(effortScale: effortScale)), \(planStatusLine(p)), \(p.day)")
+        .accessibilityLabel("\(p.summary(effortScale: effortScale)), \(JourneyText.planStatus(p)), \(p.day)")
     }
 
     private func planIcon(_ status: PlanProposal.Status) -> String {
@@ -821,22 +742,6 @@ struct JourneyView: View {
         case .rescheduled:    return "calendar.badge.clock"
         case .accepted:       return "calendar"
         case .proposed:       return "sparkles"
-        }
-    }
-
-    /// Same restructuring as `CoachPlanView.statusLine` (#P14): every branch resolves via
-    /// `String(localized:)`, with `SkipReason.label` pre-resolved through `.localizedCatalogValue` so the
-    /// embedded word follows the system language too, not just the sentence around it.
-    private func planStatusLine(_ p: PlanProposal) -> String {
-        switch p.status {
-        case .skipped:
-            if let reason = p.skipReason {
-                return String(localized: "didn't happen — \(reason.label.localizedCatalogValue)")
-            }
-            return String(localized: "didn't happen")
-        case .declined:    return String(localized: "passed on this one")
-        case .rescheduled: return String(localized: "moved to another day")
-        default:           return p.status.rawValue
         }
     }
 

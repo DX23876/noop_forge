@@ -21,6 +21,8 @@ data class ChatMsg(
     /** The evidence chain: its header and the sources the reply read. */
     val evidenceHeader: String? = null,
     val evidence: List<String> = emptyList(),
+    /** What each source contributed, in the order of [evidence]; empty when the core only names them. */
+    val evidenceDetails: List<String> = emptyList(),
     /** A chart (`plot_metric`) or a card (`show_card`) the coach showed in place of text. */
     val chart: Chart? = null,
     val card: Card? = null,

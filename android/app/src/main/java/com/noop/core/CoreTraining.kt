@@ -17,9 +17,10 @@ object CoreTraining {
                        val muscles: Map<String, Double>, val weekdays: List<Int>, val planTitle: String? = null) {
         val exerciseCount get() = exerciseIds.size
     }
-    /** [openRoutineIds]: the planned routines no workout of that day was run from yet (core `PlannedToday`). */
+    /** [openRoutineIds]: the planned routines no workout of that day was run from yet (core `PlannedToday`).
+     *  [change]: "rest" or "routines" where this one date was changed by hand. */
     data class PlannedDay(val day: String, val weekday: Int, val isToday: Boolean, val routineIds: List<String>,
-                          val openRoutineIds: List<String> = routineIds)
+                          val openRoutineIds: List<String> = routineIds, val change: String? = null)
     data class SetLine(val weightKg: Double?, val reps: Int?, val durationS: Double?, val distanceM: Double?)
     data class ExerciseLine(val title: String, val sets: List<SetLine>)
     data class Session(val id: String, val title: String, val startTs: Long, val durationS: Double,
@@ -48,7 +49,9 @@ object CoreTraining {
                         /** The next planned session after today, for a day without one of its own (core `TrainingPlan.nextRoutine`). */
                         val next: NextRoutine? = null,
                         /** The routines of the plans the wearer holds and is not following. */
-                        val resting: List<Routine>)
+                        val resting: List<Routine>,
+                        /** "Ask coach" on the training plan, null without a routine. */
+                        val planCoach: CoreTrainingReports.CoachCard? = null)
     data class NextRoutine(val day: String, val routineId: String)
     data class Starter(val index: Int, val title: String, val exercises: List<String>)
 
@@ -202,6 +205,19 @@ object CoreTraining {
         }.getOrNull()
     }
 
+    /** The running session's Effort so far (0 to 100, null without enough heart rate) and its thinned heart-rate line. */
+    data class DraftHeart(val strain: Double?, val trace: List<Pair<Long, Int>>)
+
+    fun draftHeart(maxHR: Double): DraftHeart? =
+        call("training.draftHeart", JSONObject().put("maxHR", maxHR))?.takeIf { it != "null" }?.let { json ->
+            runCatching {
+                val o = JSONObject(json)
+                val line = o.optJSONArray("trace") ?: JSONArray()
+                DraftHeart(if (o.has("strain") && !o.isNull("strain")) o.getDouble("strain") else null,
+                           (0 until line.length()).map { line.getJSONArray(it).let { p -> p.getLong(0) to p.getInt(1) } })
+            }.getOrNull()
+        }
+
     /** [effortScale]/[effortValue]: last time's effort, already on the scale the wearer reads (null when none). */
     data class PreviousSet(val weightKg: Double?, val reps: Int?, val leftReps: Int?, val rightReps: Int?,
                            val durationS: Int?, val distanceM: Double?,
@@ -269,6 +285,11 @@ object CoreTraining {
     fun addExercise(exerciseId: String): Draft? =
         call("training.changeDraft", JSONObject().put("change", "addExercise").put("exerciseId", exerciseId))
             ?.let(::parseDraft)
+
+    /** Adds a routine's exercises to the running session, prefilled like a fresh start. */
+    fun addRoutine(routineId: String, dismissedWorkouts: List<String>): Draft? =
+        change(JSONObject().put("change", "addRoutine").put("routineId", routineId)
+            .put("dismissedWorkouts", JSONArray(dismissedWorkouts)))
 
     /** Swaps an exercise (Q29, `NativeWorkoutEngine.replaceExercise` in the core). [standIn]: only because the machine was
      *  taken; [movesOn]: the guided page goes on with the replacement; [stepPrefs]: the wearer's weight steps. */
@@ -374,6 +395,15 @@ object CoreTraining {
             days.forEach { (weekday, ids) -> put(weekday.toString(), JSONArray(ids)) }
         }))?.contains("true") == true
 
+    /** Changes one date only, a rest day or these routines; the weekly schedule stays. */
+    fun setDay(day: String, routineIds: List<String>, isRest: Boolean): Boolean =
+        call("training.setDay", JSONObject().put("day", day).put("routineIds", JSONArray(routineIds))
+            .put("isRest", isRest))?.contains("true") == true
+
+    /** The date follows the weekly schedule again. */
+    fun resetDay(day: String): Boolean =
+        call("training.resetDay", JSONObject().put("day", day))?.contains("true") == true
+
     fun deleteRoutine(id: String): Boolean =
         call("training.deleteRoutine", JSONObject().put("id", id))?.contains("true") == true
 
@@ -393,7 +423,8 @@ object CoreTraining {
     private fun JSONArray?.plannedDays() = objects().map {
         PlannedDay(it.getString("day"), it.getInt("weekday"), it.getBoolean("isToday"),
                    it.optJSONArray("routineIds").strings(),
-                   (it.optJSONArray("openRoutineIds") ?: it.optJSONArray("routineIds")).strings())
+                   (it.optJSONArray("openRoutineIds") ?: it.optJSONArray("routineIds")).strings(),
+                   it.optStringOrNull("change"))
     }
 
     internal fun parseSnapshot(json: String): Snapshot? {
@@ -458,7 +489,7 @@ object CoreTraining {
                         tonnes, change,
                         o.optJSONArray("weeklyTonnesEnds")?.let { a -> (0 until a.length()).map(a::getLong) }.orEmpty(),
                         o.optJSONObject("next")?.let { NextRoutine(it.getString("day"), it.getString("routineId")) },
-                        resting)
+                        resting, CoreTrainingReports.coachCard(o.optJSONObject("planCoach")))
     }
 
     internal fun parseDraft(json: String): Draft? {

@@ -1035,7 +1035,8 @@ internal fun ForgeFitnessProfileCard(revision: Int, workoutRunning: Boolean, onS
                                          "worse" -> Icons.Rounded.SouthEast
                                          "same" -> Icons.Rounded.DragHandle
                                          else -> Icons.Rounded.HourglassEmpty
-                                     }, r.shortText,
+                                     },
+                                     if (r.dimension == "endurance" && r.direction == "unknown") com.noop.core.StudioText.t("No VO₂max yet") else r.shortText,
                                      when (r.direction) { "better" -> green; "worse" -> colors.effort; else -> colors.textSecondary },
                                      colors.inset)
                         }

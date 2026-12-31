@@ -1,6 +1,6 @@
-{"open_at_most": 4, "texts": [
-  {"text": "Waiting for you", "file": "UpdatesInboxView.swift", "why": "open"},
-  {"text": "Waiting for your decision", "file": "UpdatesInboxView.swift", "why": "open"},
-  {"text": "Declined", "file": "UpdatesInboxView.swift", "why": "open"},
-  {"text": "Rescheduled", "file": "UpdatesInboxView.swift", "why": "open"}
+{"open_at_most": 0, "texts": [
+  {"text": "Waiting for you", "file": "UpdatesInboxView.swift", "why": "iphone: one label over three groups; on Android each group has its own heading (activity suggestions, yesterday's check, plan questions)"},
+  {"text": "Waiting for your decision", "file": "UpdatesInboxView.swift", "why": "words: Waiting for your call"},
+  {"text": "Declined", "file": "UpdatesInboxView.swift", "why": "iphone: an answered plan offer leaves Android's inbox at once (CoachPlanActions in UpdatesInboxScreen.kt); the coach's plan book keeps the answer"},
+  {"text": "Rescheduled", "file": "UpdatesInboxView.swift", "why": "iphone: an answered plan offer leaves Android's inbox at once (CoachPlanActions in UpdatesInboxScreen.kt); the coach's plan book keeps the answer"}
 ]}

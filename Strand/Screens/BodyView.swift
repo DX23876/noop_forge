@@ -73,6 +73,8 @@ struct BodyView: View {
                 header
                 if model.loaded && model.metrics.measuredKeys.isEmpty {
                     emptyState
+                    // The first measurement starts here too: the new design's header carries no Measure button.
+                    if NoopVisualStyle.skin == .forge { measureButton }
                 } else if NoopVisualStyle.skin == .forge {
                     // The new design (prototype board "BodyFull"): today's figures, the one action, then
                     // what changed, body fat, the comparison and the sites.

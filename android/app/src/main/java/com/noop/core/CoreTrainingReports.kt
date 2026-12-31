@@ -35,6 +35,12 @@ object CoreTrainingReports {
     /** The week's trained muscles against the researched span of weekly sets. */
     data class VolumeRange(val below: Int, val inside: Int, val above: Int, val trained: Int)
     data class OffAxis(val sets: Int, val groups: List<String>)
+    /** One bar of the load chart; [value] null for a day still to come, [containsUnknown] where part of it could not be priced. */
+    data class LoadBar(val start: String, val value: Double?, val containsUnknown: Boolean, val isSelected: Boolean)
+    /** The load chart's three spans and the usual week, null before eight complete weeks (core `LoadHistoryBuckets`). */
+    data class LoadBars(val week: List<LoadBar>, val fourWeeks: List<LoadBar>, val twelveWeeks: List<LoadBar>, val usual: Range?)
+    /** What "Ask coach" hands over, worded in the core (`TrainingCoachCards`). */
+    data class CoachCard(val title: String, val summary: String, val questions: List<String>)
     data class LoggedSet(val type: String, val countsAsWork: Boolean, val weightKg: Double?, val reps: Int?, val rpe: Double?,
                          val durationS: Double?, val distanceM: Double?)
     data class LoggedExercise(val title: String, val sets: List<LoggedSet>)
@@ -50,7 +56,9 @@ object CoreTrainingReports {
                         /** The running week's day, 1 to 6; null for a finished week. */
                         val weekDay: Int? = null, val volumeRange: VolumeRange? = null, val offAxis: OffAxis? = null,
                         /** Too few sets of the last seven days carry an RPE for the weighting to be trusted; decided in the core. */
-                        val thinlyRated: Boolean = false)
+                        val thinlyRated: Boolean = false, val loadBars: LoadBars? = null, val coach: CoachCard? = null,
+                        /** The one wish "Adjust routine" asks with the same figures. */
+                        val routineQuestions: List<String> = emptyList())
     data class EntryDraft(val title: String = "", val workSets: Int = 3, val muscle: String = "other",
                           val effort: String = "", val usesRIR: Boolean = true) {
         fun json(): JSONObject = JSONObject().put("title", title).put("workSets", workSets)
@@ -63,7 +71,7 @@ object CoreTrainingReports {
                              val durationS: Double?, val distanceM: Double?, val avgHr: Int?,
                              val maxHr: Int?, val energyKcal: Double?, val strain: Double?,
                              val cardioLoad: Double?, val paceSecPerKm: Double?, val paceSecPer100m: Double?,
-                             val speedKmh: Double?)
+                             val speedKmh: Double?, val beatsPerKm: Double? = null)
     data class Sport(val name: String, val modality: String, val sessions: Int,
                      val minutes: Double, val distanceM: Double, val energyKcal: Double)
     data class SportShare(val sport: String, val modality: String, val load: Double, val share: Double)
@@ -89,7 +97,7 @@ object CoreTrainingReports {
                        */
                       val loadReadout: String?, val loadReadsLow: Boolean,
                       /** The fitness test row: the last valid test, or the offer. */
-                      val fitnessTest: TestRow? = null)
+                      val fitnessTest: TestRow? = null, val loadBars: LoadBars? = null, val coach: CoachCard? = null)
 
     /** Blocking JNI call; callers open the core store and run this on Dispatchers.IO. [weekOffset] null: the wearer
      *  chose no week, the core picks the one to open on (`WeeklyDigestEngine.openingWeekOffset`). */
@@ -177,7 +185,8 @@ object CoreTrainingReports {
             if (o.isNull("weekDay")) null else o.getInt("weekDay"),
             o.objectOrNull("volumeRange")?.let { VolumeRange(it.getInt("below"), it.getInt("inside"), it.getInt("above"), it.getInt("trained")) },
             o.objectOrNull("offAxis")?.let { OffAxis(it.getInt("sets"), it.strings("groups")) },
-            o.optBoolean("thinlyRated", false))
+            o.optBoolean("thinlyRated", false), o.objectOrNull("loadBars")?.let(::loadBars), coachCard(o.objectOrNull("coach")),
+            o.strings("routineQuestions"))
     }
 
     internal fun parseCardio(json: String): Cardio? = parse(json) { o ->
@@ -188,7 +197,7 @@ object CoreTrainingReports {
                 it.getString("modality"), it.getString("family"), it.double("durationS"),
                 it.double("distanceM"), it.int("avgHr"), it.int("maxHr"), it.double("energyKcal"),
                 it.double("strain"), it.double("cardioLoad"), it.double("paceSecPerKm"),
-                it.double("paceSecPer100m"), it.double("speedKmh")) },
+                it.double("paceSecPer100m"), it.double("speedKmh"), it.double("beatsPerKm")) },
             o.getInt("weekSessions"), o.getDouble("minutes"), o.getDouble("distanceM"),
             o.getDouble("energyKcal"), o.double("effort"), o.getInt("sessionsWithDistance"),
             o.objectOrNull("typicalMinutes")?.let(::range), o.double("averageHr"),
@@ -207,7 +216,19 @@ object CoreTrainingReports {
                     bests.keys().asSequence().associateWith { key -> best(bests.getJSONObject(key)) }
                 }.orEmpty()),
             o.string("loadReadout"), o.optBoolean("loadReadsLow", false),
-            o.objectOrNull("fitnessTest")?.let { TestRow(it.getString("title"), it.getString("subtitle")) })
+            o.objectOrNull("fitnessTest")?.let { TestRow(it.getString("title"), it.getString("subtitle")) },
+            o.objectOrNull("loadBars")?.let(::loadBars), coachCard(o.objectOrNull("coach")))
+    }
+
+    private fun loadBars(o: JSONObject): LoadBars {
+        fun bars(key: String) = o.array(key).map {
+            LoadBar(it.getString("start"), it.double("value"), it.optBoolean("containsUnknown"), it.optBoolean("isSelected"))
+        }
+        return LoadBars(bars("week"), bars("fourWeeks"), bars("twelveWeeks"), o.objectOrNull("usual")?.let(::range))
+    }
+
+    internal fun coachCard(o: JSONObject?): CoachCard? = o?.let {
+        CoachCard(it.getString("title"), it.getString("summary"), it.strings("questions"))
     }
 
     /** "Your running times" and the pace zones (`studio.running.paces`). */

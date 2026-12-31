@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -50,6 +51,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreCoachDrafts
 import com.noop.core.CoreRead
+import com.noop.core.StudioText
 import com.noop.ui.ProfileStore
 import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
@@ -610,4 +612,31 @@ private fun GoalDatePicker(seconds: Double, onDismiss: () -> Unit, onPick: (Doub
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(androidx.compose.ui.res.stringResource(android.R.string.cancel)) } },
     ) { androidx.compose.material3.DatePicker(state) }
+}
+
+/**
+ * The coach's goal drafts still waiting, on the goals page too (iOS `CoachSetupDraftsCard`), so a draft is never only
+ * reachable from the chat. Read again whenever [revision] changes; nothing while none waits.
+ */
+@Composable
+internal fun CoachGoalDraftsCard(revision: Any?, onOpen: (String) -> Unit) {
+    val context = LocalContext.current
+    var drafts by remember { mutableStateOf<List<CoreCoachDrafts.GoalDraft>>(emptyList()) }
+    LaunchedEffect(revision) {
+        drafts = withContext(Dispatchers.IO) { CoreRead.open(context); CoreCoachDrafts.drafts(context)?.goals }.orEmpty()
+    }
+    if (drafts.isEmpty()) return
+    ForgeTitledCard(StudioText.t("Coach drafts"), StudioText.t("Nothing changes until you review and confirm.")) {
+        drafts.forEachIndexed { i, d ->
+            Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget).clickable(role = Role.Button) { onOpen(d.id) },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                Column(Modifier.weight(1f)) {
+                    Text(d.title, style = Forge.type.body, color = Forge.colors.text)
+                    Text(d.summary, style = Forge.type.caption, color = Forge.colors.textSecondary)
+                }
+                Text(StudioText.t("Review"), style = Forge.type.subhead, color = Forge.colors.accent)
+            }
+            if (i < drafts.lastIndex) RowDivider()
+        }
+    }
 }

@@ -469,10 +469,9 @@ extension CoachSettingsView {
                 }
 
                 if let outcome = summarizeOutcome {
-                    Text(Self.summarizeOutcomeLine(outcome))
+                    Text(verbatim: outcome.line)
                         .settingsCaption()
                         .frame(maxWidth: .infinity, alignment: .trailing)
-                        .accessibilityLabel(Self.summarizeOutcomeLine(outcome))
                 }
             }
         }

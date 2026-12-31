@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -70,10 +71,12 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.noop.R
+import com.noop.core.CoreGoalActions
 import com.noop.core.CoreGoals
 import com.noop.core.StudioText
 import com.noop.core.CoreLongTermGoals
 import com.noop.core.CoreRead
+import com.noop.ui.UnitPrefs
 import com.noop.ui.legibleText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -199,6 +202,7 @@ internal fun LongTermSetupPage(onBack: () -> Unit, onCreated: () -> Unit, prefil
         }
         when (step) {
             SetupStep.Area -> {
+                LongTermPacks(onAdded = onCreated)
                 ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
                     c.areas.forEachIndexed { i, a ->
                         Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { area = a; step = SetupStep.Template }
@@ -688,7 +692,7 @@ internal fun LongTermGoalPage(goal: CoreGoals.LongTerm?, read: Boolean, periods:
         val colors = Forge.colors
         val p = page
         if (p == null) {
-            // A goal without a catalog reading keeps its summary, as Apple keeps its journey page.
+            // A goal without a catalog reading keeps its summary; its progress, route and weeks are on its journey page.
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
                 LongTermRow(goal)
                 if (goal.reason.isNotBlank()) {
@@ -753,24 +757,9 @@ internal fun LongTermGoalPage(goal: CoreGoals.LongTerm?, read: Boolean, periods:
             GoalAction(stringResource(R.string.forge_goals_delete), ForgeTokens.Color.systemRed.resolve()) { confirmDelete = true }
         }
     }
-    if (choosingAside) {
-        AlertDialog(
-            onDismissRequest = { choosingAside = false },
-            title = { Text(stringResource(R.string.forge_lt_set_aside)) },
-            text = {
-                Column {
-                    listOf(R.string.forge_lt_aside_injury to "injury or health", R.string.forge_lt_aside_busy to "life got busy",
-                           R.string.forge_lt_aside_priorities to "priorities changed", R.string.forge_lt_aside_none to "")
-                        .forEach { (label, reason) ->
-                            TextButton(onClick = { choosingAside = false; change("setAside", reason = reason, after = onRemoved) }) {
-                                Text(stringResource(label))
-                            }
-                        }
-                }
-            },
-            confirmButton = {},
-            dismissButton = { TextButton(onClick = { choosingAside = false }) { Text(stringResource(android.R.string.cancel)) } },
-        )
+    if (choosingAside) SetAsideDialog(onDismiss = { choosingAside = false }) { reason ->
+        choosingAside = false
+        change("setAside", reason = reason, after = onRemoved)
     }
     if (confirmDelete) {
         AlertDialog(
@@ -891,9 +880,26 @@ private fun LongTermJourneyPage(id: String, onBack: () -> Unit, onChanged: () ->
         return
     }
     var read by remember { mutableStateOf(false) }
+    var cards by remember { mutableStateOf<CoreGoalActions.Journey?>(null) }
+    var placing by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(id, revision) {
         journey = withContext(Dispatchers.IO) { CoreLongTermGoals.journey(context, dismissedTrainingWorkouts(context), id) }
         read = true
+        cards = withContext(Dispatchers.IO) {
+            CoreGoalActions.journey(context, dismissedTrainingWorkouts(context), id, UnitPrefs.effortScale(context).raw)
+        }
+    }
+    fun changeRoute(what: JourneyChange) = scope.launch {
+        withContext(Dispatchers.IO) {
+            when (what) {
+                is JourneyChange.Log -> CoreGoalActions.log(id, what.text)
+                is JourneyChange.Move -> CoreGoalActions.waypoint(id, "move", what.waypoint, what.value, what.day)
+                is JourneyChange.Remove -> CoreGoalActions.waypoint(id, "remove", what.waypoint)
+                JourneyChange.Reset -> CoreGoalActions.waypoint(id, "reset")
+            }
+        }
+        revision++
+        onChanged()
     }
     fun change(action: String, reason: String? = null) = scope.launch {
         withContext(Dispatchers.IO) { CoreLongTermGoals.change(id, action, reason) }
@@ -932,12 +938,15 @@ private fun LongTermJourneyPage(id: String, onBack: () -> Unit, onChanged: () ->
                 Text(stringResource(R.string.forge_lj_pace_ack, it), style = Forge.type.caption, color = colors.textTertiary)
             }
         }
+        cards?.let { GoalJourneyCards(it) { what -> changeRoute(what) } }
         if (j.activities.isNotEmpty()) {
             GoalSectionHeader(stringResource(R.string.forge_lj_activities))
             ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
                 Text(stringResource(R.string.forge_lj_activities_text), style = Forge.type.caption, color = colors.textTertiary)
                 j.activities.forEach { a ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+                            .clickable(role = Role.Button, onClickLabel = StudioText.t("Link activity")) { placing = a.key },
+                        verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.CheckCircleOutline, contentDescription = null, tint = colors.accent,
                              modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(ForgeMetrics.space2))
@@ -960,18 +969,28 @@ private fun LongTermJourneyPage(id: String, onBack: () -> Unit, onChanged: () ->
             }
         }
     }
-    if (choosingAside) {
-        AlertDialog(
-            onDismissRequest = { choosingAside = false },
-            title = { Text(stringResource(R.string.forge_lt_set_aside)) },
-            confirmButton = {
-                TextButton(onClick = { choosingAside = false; change("setAside", "") }) {
-                    Text(stringResource(R.string.forge_lt_set_aside))
-                }
-            },
-            dismissButton = { TextButton(onClick = { choosingAside = false }) { Text(stringResource(R.string.forge_cancel)) } },
-        )
-    }
+    placing?.let { key -> WorkoutPlacementDialog(key, onDismiss = { placing = null }, onChanged = { revision++; onChanged() }) }
+    if (choosingAside) SetAsideDialog(onDismiss = { choosingAside = false }) { reason -> choosingAside = false; change("setAside", reason) }
+}
+
+/** Why a goal is set aside, kept with the goal, or no reason at all; it stays in the history either way. */
+@Composable
+private fun SetAsideDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(StudioText.t("Set this goal aside?")) },
+        text = {
+            Column {
+                Text(StudioText.t("It stays in your history — nothing is lost, and there's nothing to justify."),
+                     style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                listOf(R.string.forge_lt_aside_injury to "injury or health", R.string.forge_lt_aside_busy to "life got busy",
+                       R.string.forge_lt_aside_priorities to "priorities changed", R.string.forge_lt_aside_none to "")
+                    .forEach { (label, reason) -> TextButton(onClick = { onPick(reason) }) { Text(stringResource(label)) } }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_cancel)) } },
+    )
 }
 
 @Composable

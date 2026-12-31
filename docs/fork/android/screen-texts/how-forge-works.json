@@ -1,19 +1,11 @@
-{"open_at_most": 16, "texts": [
-  {"text": "SCORES", "file": "HowNoopWorksView.swift", "why": "open"},
-  {"text": "A baseline-normalized recovery score: your resting heart rate, sleep quality and night-to-night consistency, weighted against your own baseline, with heart-rate variability (rMSSD) leading wherever the strap gives us a clean reading.", "file": "HowNoopWorksView.swift", "why": "open"},
-  {"text": "A cardiovascular load: each minute of heart rate weighs more the closer it sits to your maximum heart rate, summed over the day and placed on a 0-100 curve fitted on 3,760 workouts. The day counts heart rate above half your heart-rate reserve and never reads less than its strongest workout.", "file": "HowNoopWorksView.swift", "why": "open"},
-  {"text": "Sleep scored from how long you slept versus how much you needed, how efficient the night was, and the restorative (deep and REM) share of it.", "file": "HowNoopWorksView.swift", "why": "open"},
-  {"text": "An estimated VO2max from the Nes / HUNT Fitness Study model (resting heart rate, age and activity), read against population norms to express it as a fitness age.", "file": "HowNoopWorksView.swift", "why": "open"},
-  {"text": "RESTING HR + SLEEP + HRV", "file": "HowNoopWorksView.swift", "why": "open"},
-  {"text": "HR RESERVE · FITTED CURVE", "file": "HowNoopWorksView.swift", "why": "open"},
-  {"text": "DURATION + EFFICIENCY + STAGES", "file": "HowNoopWorksView.swift", "why": "open"},
-  {"text": "NES / HUNT VO2MAX", "file": "HowNoopWorksView.swift", "why": "open"},
-  {"text": "METHOD", "file": "HowNoopWorksView.swift", "why": "open"},
-  {"text": "Each score follows a published method, computed on your device. We name the method family so you can read up on it, and we never claim to reproduce another company's number exactly.", "file": "HowNoopWorksView.swift", "why": "open"},
-  {"text": "Building from your strap", "file": "IntelligenceView.swift", "why": "open"},
-  {"text": "Recompute", "file": "IntelligenceView.swift", "why": "open"},
-  {"text": "Tomorrow's Charge estimate {} plus or minus {}", "file": "IntelligenceView.swift", "why": "open"},
-  {"text": "{}: {} of Charge", "file": "IntelligenceView.swift", "why": "open"},
-  {"text": "What each WHOOP can read", "file": "NoopLimitationsView.swift", "why": "open"},
+{"open_at_most": 0, "texts": [
+  {"text": "SCORES", "file": "HowNoopWorksView.swift", "why": "iphone: a small label over the card's own heading, which says the same"},
+  {"text": "A baseline-normalized recovery score: your resting heart rate, sleep quality and night-to-night consistency, weighted against your own baseline, with heart-rate variability (rMSSD) leading wherever the strap gives us a clean reading.", "file": "HowNoopWorksView.swift", "why": "words: Recovery compares five signals with your own usual: overnight HRV counts most, then resting heart rate, sleep, breathing rate and skin temperature. Higher HRV and a lower resting heart rate raise it, a large change in skin temperature in either direction lowers it. If a signal is missing, the others count for more, so the score only uses what was measured."},
+  {"text": "HR RESERVE · FITTED CURVE", "file": "HowNoopWorksView.swift", "why": "iphone: a tag beside the score's name that repeats the sentence under it; Android keeps the sentence"},
+  {"text": "DURATION + EFFICIENCY + STAGES", "file": "HowNoopWorksView.swift", "why": "iphone: a tag beside the score's name that repeats the sentence under it; Android keeps the sentence"},
+  {"text": "NES / HUNT VO2MAX", "file": "HowNoopWorksView.swift", "why": "iphone: a tag beside the score's name that repeats the sentence under it; Android keeps the sentence"},
+  {"text": "METHOD", "file": "HowNoopWorksView.swift", "why": "iphone: a small label over the card's own heading, which says the same"},
+  {"text": "Building from your strap", "file": "IntelligenceView.swift", "why": "iphone: a heading over the note; Android shows the same note without it (EmptyNote in IntelligenceScreen.kt)"},
+  {"text": "What each WHOOP can read", "file": "NoopLimitationsView.swift", "why": "unshown: only the classic design draws it (NoopLimitationsView.body)"},
   {"text": "THE THREE SCORES", "file": "ScoringGuideView.swift", "why": "unshown: drawn only outside the Forge look"}
 ]}

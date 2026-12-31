@@ -63,6 +63,26 @@ final class CoreFoodLogCartTests: XCTestCase {
         XCTAssertNil(try entries(usual).first?["photoId"] as? String)
     }
 
+    /// The evening sentence names the food group the plan keeps rare once it brought a quarter of the day, and
+    /// says nothing about a plan that is not there.
+    func testTheEveningSentenceNamesWhatThePlanKeepsRare() async throws {
+        let store = try await WhoopStore.inMemory()
+        let logged = await CoreFood.run("food.logCart", args: [
+            "items": [try wire(oats, grams: 300)], "at": at.timeIntervalSince1970], store: store)
+        let day = try XCTUnwrap(try entries(logged).first?["day"] as? String)
+        // As Kotlin's `CoreDietPlan.Plan.json` writes it.
+        let plan = """
+        {"goal":"lose","mode":"simple","pacePercent":0.5,"form":"keto","strength":false,"steering":"coached","keep":[],
+         "startDay":"2025-11-01","startWeightKg":90,"adjustmentKcal":0,"hideNumbers":false,"pregnantOrNursing":false}
+        """
+        let args: [String: Any] = ["day": day, "sex": "male", "age": 40]
+        let with = await CoreFood.run("food.sentence", args: args.merging(["plan": plan]) { $1 }, store: store)
+        let read = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(with.utf8)) as? [String: Any], with)
+        XCTAssertEqual(read["offPlan"] as? String, "grains")
+        let without = await CoreFood.run("food.sentence", args: args, store: store)
+        XCTAssertFalse(without.contains("offPlan"), without)
+    }
+
     func testAnOnlineResultThroughTheOpIsKeptOnceAsTheWearersOwn() async throws {
         let store = try await WhoopStore.inMemory()
         for grams in [60.0, 30.0] {

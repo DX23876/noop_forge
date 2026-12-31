@@ -807,25 +807,3 @@ final class WatchHeartRateFeed: ObservableObject {
         bpm = nil
     }
 }
-
-/// Pure helpers for reading a strength session's heart rate from stored samples.
-enum StrengthSessionHeartRate {
-    static func activeSamples(_ samples: [HRSample], pauses: [(Int, Int)]) -> [HRSample] {
-        guard !pauses.isEmpty else { return samples }
-        return samples.filter { sample in !pauses.contains { sample.ts >= $0.0 && sample.ts < $0.1 } }
-    }
-
-    static func activeSeconds(start: Int, end: Int, pauses: [(Int, Int)]) -> Int {
-        let paused = pauses.reduce(0) { total, pause in
-            let lo = max(start, pause.0), hi = min(end, pause.1)
-            return total + max(0, hi - lo)
-        }
-        return max(0, end - start - paused)
-    }
-
-    /// Share of active seconds that carry a sample, or nil when there is nothing to report.
-    static func coverage(sampleCount: Int, activeSeconds: Int) -> Double? {
-        guard sampleCount > 0, activeSeconds > 0 else { return nil }
-        return min(1, Double(sampleCount) / Double(activeSeconds))
-    }
-}

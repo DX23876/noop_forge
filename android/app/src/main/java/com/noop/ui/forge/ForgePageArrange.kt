@@ -335,7 +335,7 @@ private fun sectionLabel(page: String, id: String): Pair<String, ImageVector> = 
         HealthPageBlock.Vitals -> stringResource(R.string.forge_health_vitals) to Icons.Rounded.MonitorHeart
         HealthPageBlock.Cycle -> stringResource(R.string.forge_w_cycle) to Icons.Rounded.WaterDrop
         HealthPageBlock.LongTerm -> stringResource(R.string.forge_health_long_term) to Icons.Rounded.ShowChart
-        HealthPageBlock.Areas -> stringResource(R.string.forge_hh_areas) to Icons.Rounded.GridView
+        HealthPageBlock.Areas -> com.noop.core.StudioText.t("All in Health") to Icons.Rounded.GridView
         null -> id to Icons.Rounded.GridView
     }
     else -> id to Icons.Rounded.GridView
