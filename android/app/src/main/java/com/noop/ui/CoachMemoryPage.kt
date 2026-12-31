@@ -3,14 +3,19 @@ package com.noop.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -191,7 +196,25 @@ private fun FactRow(f: CoreCoach.Fact, onConfirm: () -> Unit, onPin: () -> Unit,
     var details by remember(f.id) { mutableStateOf(false) }
     NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         Column(Modifier.fillMaxWidth().clickable { menu = true }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(f.text, style = NoopType.body, color = if (f.active) Palette.textPrimary else Palette.textTertiary)
+            Row(verticalAlignment = Alignment.Top) {
+                Text(f.text, style = NoopType.body, color = if (f.active) Palette.textPrimary else Palette.textTertiary,
+                     modifier = Modifier.weight(1f))
+                // What can be done with a fact stands beside it: a tap on the card opens the same menu here.
+                Box {
+                    IconButton(onClick = { menu = true }) {
+                        Icon(Icons.Rounded.MoreHoriz, contentDescription = stringResource(R.string.jb_options), tint = Palette.textSecondary)
+                    }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(text = { Text(if (f.pinned) StudioText.t("Unpin") else StudioText.t("Pin")) }, onClick = { menu = false; onPin() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.coach_memory_edit)) }, onClick = { menu = false; onEdit() })
+                        DropdownMenuItem(
+                            text = { Text(stringResource(if (f.expires != null) R.string.coach_memory_unexpire else R.string.coach_memory_expire)) },
+                            onClick = { menu = false; onExpire() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.coach_memory_delete), color = Palette.statusCritical) },
+                                         onClick = { menu = false; onDelete() })
+                    }
+                }
+            }
             Text("${f.categoryLabel} · ${f.source}", style = NoopType.caption, color = Palette.textTertiary)
             if (details) f.details.drop(1).forEach { Text(it, style = NoopType.caption, color = Palette.textTertiary) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -203,15 +226,6 @@ private fun FactRow(f: CoreCoach.Fact, onConfirm: () -> Unit, onPin: () -> Unit,
             if (!f.active) {
                 Text(stringResource(R.string.coach_memory_expired), style = NoopType.caption, color = Palette.textTertiary,
                      modifier = Modifier.clip(RoundedCornerShape(50)).background(Palette.surfaceInset).padding(horizontal = 8.dp, vertical = 2.dp))
-            }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text(if (f.pinned) StudioText.t("Unpin") else StudioText.t("Pin")) }, onClick = { menu = false; onPin() })
-                DropdownMenuItem(text = { Text(stringResource(R.string.coach_memory_edit)) }, onClick = { menu = false; onEdit() })
-                DropdownMenuItem(
-                    text = { Text(stringResource(if (f.expires != null) R.string.coach_memory_unexpire else R.string.coach_memory_expire)) },
-                    onClick = { menu = false; onExpire() })
-                DropdownMenuItem(text = { Text(stringResource(R.string.coach_memory_delete), color = Palette.statusCritical) },
-                                 onClick = { menu = false; onDelete() })
             }
         }
     }

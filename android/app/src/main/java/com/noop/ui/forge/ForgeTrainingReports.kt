@@ -50,6 +50,7 @@ import androidx.compose.material.icons.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -818,9 +819,12 @@ internal fun ReportPicker(title: String, choices: List<String>, choose: (Int) ->
     Row(Modifier.fillMaxWidth().clickable(enabled = choices.isNotEmpty()) { expanded = true }.padding(vertical = ForgeMetrics.space2),
         verticalAlignment = Alignment.CenterVertically) {
         Text(title, style = Forge.type.headline, color = Forge.colors.text, modifier = Modifier.weight(1f))
-        Icon(Icons.Rounded.KeyboardArrowRight, null, tint = Forge.colors.textSecondary)
-        DropdownMenu(expanded, { expanded = false }, Modifier.heightIn(max = ForgeMetrics.chartHeight)) {
-            choices.forEachIndexed { index, choice -> DropdownMenuItem(text = { Text(choice) }, onClick = { expanded = false; choose(index) }) }
+        // The menu opens at the arrows, on the side the row is read to, and not at the row's start.
+        Box {
+            Icon(Icons.Rounded.UnfoldMore, null, tint = Forge.colors.textSecondary)
+            DropdownMenu(expanded, { expanded = false }, Modifier.heightIn(max = ForgeMetrics.chartHeight)) {
+                choices.forEachIndexed { index, choice -> DropdownMenuItem(text = { Text(choice) }, onClick = { expanded = false; choose(index) }) }
+            }
         }
     }
 }

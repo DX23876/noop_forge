@@ -3,6 +3,7 @@ package com.noop.ui
 import android.content.Context
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -151,30 +152,33 @@ fun IntervalStartPicker(gpsOn: Boolean) {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { open = true },
             verticalAlignment = Alignment.CenterVertically) {
             Text(words.optString("title"), style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
-            Text(selected?.optString("name") ?: words.optString("none"), style = NoopType.body, color = Palette.trainingTint.legibleText(), maxLines = 1)
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-                DropdownMenuItem(text = { Text(words.optString("none")) }, onClick = { open = false; choose(null) })
-                templates.forEach { t ->
-                    DropdownMenuItem(text = {
-                        Column {
-                            Text(t.optString("name"), style = NoopType.body)
-                            // A workout from the wearer's intervals.icu plan says where it came from.
-                            if (t.optBoolean("intervalsICU")) {
-                                Text(androidx.compose.ui.res.stringResource(com.noop.R.string.icu_from_intervals),
-                                     style = NoopType.caption, color = Palette.trainingTint.legibleText())
+            // The menu hangs on the value, not on the row's start.
+            Box {
+                Text(selected?.optString("name") ?: words.optString("none"), style = NoopType.body, color = Palette.trainingTint.legibleText(), maxLines = 1)
+                DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                    DropdownMenuItem(text = { Text(words.optString("none")) }, onClick = { open = false; choose(null) })
+                    templates.forEach { t ->
+                        DropdownMenuItem(text = {
+                            Column {
+                                Text(t.optString("name"), style = NoopType.body)
+                                // A workout from the wearer's intervals.icu plan says where it came from.
+                                if (t.optBoolean("intervalsICU")) {
+                                    Text(androidx.compose.ui.res.stringResource(com.noop.R.string.icu_from_intervals),
+                                         style = NoopType.caption, color = Palette.trainingTint.legibleText())
+                                }
+                                Text(t.optString("summary"), style = NoopType.caption, color = Palette.textSecondary)
                             }
-                            Text(t.optString("summary"), style = NoopType.caption, color = Palette.textSecondary)
-                        }
-                    }, onClick = { open = false; choose(t) })
+                        }, onClick = { open = false; choose(t) })
+                    }
+                    HorizontalDivider()
+                    DropdownMenuItem(text = { Text(words.optString("newTemplate"), color = Palette.trainingTint.legibleText()) },
+                                     onClick = {
+                                         open = false
+                                         scope.launch { editing = withContext(Dispatchers.IO) { IntervalCore.blank() } }
+                                     })
+                    DropdownMenuItem(text = { Text(words.optString("edit"), color = Palette.trainingTint.legibleText()) },
+                                     onClick = { open = false; listing = true })
                 }
-                HorizontalDivider()
-                DropdownMenuItem(text = { Text(words.optString("newTemplate"), color = Palette.trainingTint.legibleText()) },
-                                 onClick = {
-                                     open = false
-                                     scope.launch { editing = withContext(Dispatchers.IO) { IntervalCore.blank() } }
-                                 })
-                DropdownMenuItem(text = { Text(words.optString("edit"), color = Palette.trainingTint.legibleText()) },
-                                 onClick = { open = false; listing = true })
             }
         }
         selected?.let { t ->

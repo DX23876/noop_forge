@@ -487,9 +487,12 @@ private fun ActionRow(icon: androidx.compose.ui.graphics.vector.ImageVector, tit
                 Text(title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
                 Text(detail, style = Forge.type.footnote, color = Forge.colors.textSecondary)
             }
-            Icon(Icons.Rounded.ChevronRight, null, tint = Forge.colors.textTertiary)
+            // A menu opens at the end of the row it belongs to.
+            Box {
+                Icon(Icons.Rounded.ChevronRight, null, tint = Forge.colors.textTertiary)
+                menu()
+            }
         }
-        menu()
     }
 }
 
