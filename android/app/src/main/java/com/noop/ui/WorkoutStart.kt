@@ -59,7 +59,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 /** So many routines stand on the start page before "Show all" (iOS `inlineRoutineLimit`). */
-private const val INLINE_ROUTINES = 3
+private const val INLINE_ROUTINES = 2
 
 /** Strength on top of the start page, as iOS's `StrengthStartSection`: today's plan, a freestyle session and the routines. */
 data class StrengthStart(val todayTitles: List<String>, val onStart: () -> Unit, val onFreestyle: () -> Unit,
@@ -70,8 +70,8 @@ data class StrengthStart(val todayTitles: List<String>, val onStart: () -> Unit,
 
 /**
  * The one start page (iOS `WorkoutSelectionScreen`, owner 2026-12-13: the same page on both phones): a full page with
- * the heading and explainer, strength first when the caller offers it, then the activities with the target zone, the
- * search, the recent sports and the catalogue, and the start panel at the bottom.
+ * the heading and explainer, the search and the recent sports, strength when the caller offers it, then the
+ * catalogue, and the start panel with the target zone at the bottom.
  *
  * Live and Workouts share this picker (#115). A GPS start requests location permission and records without a
  * route if denied (#101). [onDismiss] closes the page on cancellation or when the workout flow takes over.
@@ -145,7 +145,23 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 }
                 Text(androidx.compose.ui.res.stringResource(R.string.ws_explainer), style = NoopType.footnote,
                      color = Palette.textSecondary)
-                if (strength != null) {
+                // The quick ways first (iOS): a word or a sport done lately, then strength, then every activity. The target zone
+                // is asked in the start panel, once an activity is chosen.
+                OutlinedTextField(
+                    colors = noopFieldColors(),
+                    value = query, onValueChange = { query = it },
+                    label = { Text(uiString(R.string.l10n_workout_start_search_sport_004b7928)) }, singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                if (recents.isNotEmpty()) {
+                    Overline(uiString(R.string.cx_recent))
+                    recents.forEach { sp ->
+                        StartSportRow(sp, isSelected = sp == selected) { selected = sp; gpsOn = sp.isDistanceSport; picked = true }
+                    }
+                    if (strength == null) Overline(uiString(R.string.cx_all_sports))
+                }
+                // A search goes straight to what it finds.
+                if (strength != null && query.isBlank()) {
                     if (strength.todayTitles.isNotEmpty()) {
                         StartCard(Icons.Rounded.CalendarMonth, androidx.compose.ui.res.stringResource(R.string.forge_th_start_today),
                                   strength.todayTitles.joinToString(" · "), Palette.trainingTint) { onDismiss(); strength.onStart() }
@@ -169,22 +185,6 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                     Text(androidx.compose.ui.res.stringResource(R.string.ws_activities), style = NoopType.title2,
                          color = Palette.textPrimary, modifier = Modifier.padding(top = 6.dp))
                 }
-                // The target zone, as iOS's zone picker on the start screen; remembered for the next workout.
-                var target by remember { mutableStateOf(WorkoutVoicePrefs.targetZone(context)) }
-                TargetZoneRow(target) { z -> target = z; WorkoutVoicePrefs.setTargetZone(context, z) }
-                OutlinedTextField(
-                    colors = noopFieldColors(),
-                    value = query, onValueChange = { query = it },
-                    label = { Text(uiString(R.string.l10n_workout_start_search_sport_004b7928)) }, singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                if (recents.isNotEmpty()) {
-                    Overline(uiString(R.string.cx_recent))
-                    recents.forEach { sp ->
-                        StartSportRow(sp, isSelected = sp == selected) { selected = sp; gpsOn = sp.isDistanceSport; picked = true }
-                    }
-                    Overline(uiString(R.string.cx_all_sports))
-                }
                 if (filtered.isEmpty()) {
                     Text(com.noop.core.StudioText.t("No workouts found"), style = NoopType.headline, color = Palette.textPrimary)
                     Text(com.noop.core.StudioText.t("Try a different activity name."), style = NoopType.footnote, color = Palette.textSecondary)
@@ -195,9 +195,14 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
             }
             // The start panel (iOS `WorkoutStartConfigurationPanel`): route, intervals, voice and the start button.
             if (picked) Column(
-                Modifier.fillMaxWidth().heightIn(max = 420.dp).background(Palette.surfaceRaised).verticalScroll(rememberScrollState()).padding(horizontal = Metrics.screenPadding, vertical = 12.dp),
+                Modifier.fillMaxWidth().background(Palette.surfaceRaised).padding(horizontal = Metrics.screenPadding, vertical = 12.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
             ) {
+            // The choices scroll; the start button under them always stands in sight.
+            Column(Modifier.fillMaxWidth().heightIn(max = 300.dp).verticalScroll(rememberScrollState()),
+                   verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+                var target by remember { mutableStateOf(WorkoutVoicePrefs.targetZone(context)) }
+                TargetZoneRow(target) { z -> target = z; WorkoutVoicePrefs.setTargetZone(context, z) }
                 if (selected.isDistanceSport) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.weight(1f)) {
                         Text(uiString(R.string.l10n_workout_start_track_gps_route_133861c5), style = NoopType.body, color = Palette.textPrimary)
@@ -217,6 +222,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 androidx.compose.material3.TextButton(onClick = { feedbackOpen = true }) {
                     Text(androidx.compose.ui.res.stringResource(R.string.wv_voice), color = Palette.trainingTint.legibleText())
                 }
+            }
                 Button(colors = solidButtonColors(Palette.trainingTint), onClick = startSelected, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text(uiString(R.string.l10n_workout_start_start_selected_name_10603889, WorkoutEditing.shownSport(selected.name)))
                 }

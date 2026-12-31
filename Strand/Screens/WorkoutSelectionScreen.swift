@@ -120,19 +120,18 @@ struct WorkoutSelectionScreen: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: NoopMetrics.space5) {
                     headerCopy
-                    if offersStrength {
+                    // The quick ways first (owner 2026-12-31): a word or a sport done lately, then strength, then every
+                    // activity. The target zone is asked in the start panel, once an activity is chosen.
+                    WorkoutSearchField(query: $query, isFocused: $searchFocused)
+                        .padding(.top, NoopMetrics.space1)
+                    if showRecent {
+                        recentSection
+                    }
+                    // A search goes straight to what it finds.
+                    if offersStrength, trimmedQuery.isEmpty {
                         StrengthStartSection { dismiss() }
                         sectionOverline("Activities")
                             .padding(.top, NoopMetrics.space2)
-                    }
-                    if offersZoneTraining {
-                        ZoneTrainingTargetPicker(selection: $targetZone, zoneSet: profile.hrZoneSet)
-                    }
-                    WorkoutSearchField(query: $query, isFocused: $searchFocused)
-                        .padding(.top, NoopMetrics.space1)
-
-                    if showRecent {
-                        recentSection
                     }
 
                     if filtered.isEmpty {
@@ -258,14 +257,17 @@ struct WorkoutSelectionScreen: View {
 
     @ViewBuilder private var startPanel: some View {
         if configuresRoute, let selectedSport {
-            WorkoutStartConfigurationPanel(
-                sport: selectedSport,
-                gpsEnabled: $gpsEnabled,
-                actionVerb: actionVerb,
-                onStart: startSelected,
-                targetZone: offersZoneTraining ? targetZone : nil,
-                onReady: readyAction
-            )
+            VStack(spacing: NoopMetrics.space2) {
+                if offersZoneTraining { ZoneTrainingTargetPicker(selection: $targetZone, zoneSet: profile.hrZoneSet, compact: true) }
+                WorkoutStartConfigurationPanel(
+                    sport: selectedSport,
+                    gpsEnabled: $gpsEnabled,
+                    actionVerb: actionVerb,
+                    onStart: startSelected,
+                    targetZone: offersZoneTraining ? targetZone : nil,
+                    onReady: readyAction
+                )
+            }
             .padding(.horizontal, NoopMetrics.screenPadding)
             .padding(.vertical, NoopMetrics.space3)
             .background(.ultraThinMaterial)
@@ -306,7 +308,7 @@ private struct StrengthStartSection: View {
     @State private var showsAllRoutines = false
 
     /// Up to this many routines are listed directly; more fold behind one row.
-    private static let inlineRoutineLimit = 3
+    private static let inlineRoutineLimit = 2
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
@@ -482,8 +484,25 @@ private struct StrengthStartCard: View {
 struct ZoneTrainingTargetPicker: View {
     @Binding var selection: Int?
     let zoneSet: HRZoneSet
+    /// Only the row with the choice, for a start panel that is short on room; the choices explain themselves.
+    var compact = false
 
     var body: some View {
+        if compact { choice } else { card }
+    }
+
+    private var choice: some View {
+        HStack(spacing: NoopMetrics.space3) {
+            Text("Target zone")
+                .font(StrandFont.body)
+                .foregroundStyle(StrandPalette.textPrimary)
+            Spacer(minLength: NoopMetrics.space2)
+            SelectionSheetPicker(title: "Target zone", selection: $selection, options: zoneOptions)
+                .fixedSize()
+        }
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             // Title and explanation get the full width; the picker sits on its own row so a long
             // localized title ("Haptischer Zonen-Coach") is never cut to make room for it.
@@ -496,14 +515,7 @@ struct ZoneTrainingTargetPicker: View {
                     .foregroundStyle(StrandPalette.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: NoopMetrics.space3) {
-                Text("Target zone")
-                    .font(StrandFont.body)
-                    .foregroundStyle(StrandPalette.textPrimary)
-                Spacer(minLength: NoopMetrics.space2)
-                SelectionSheetPicker(title: "Target zone", selection: $selection, options: zoneOptions)
-                    .fixedSize()
-            }
+            choice
             if let selection, let range = displayRange(for: selection) {
                 Text("Zone \(selection) · \(range.lower)–\(range.upper) BPM")
                     .font(StrandFont.captionNumber)
