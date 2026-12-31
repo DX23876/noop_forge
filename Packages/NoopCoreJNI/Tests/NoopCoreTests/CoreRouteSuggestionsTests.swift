@@ -21,7 +21,7 @@ final class CoreRouteSuggestionsTests: XCTestCase {
         let first = try XCTUnwrap((page["suggestions"] as? [[String: Any]])?.first)
         XCTAssertNotNil(first["polyline"] as? String); XCTAssertNotNil(first["whyText"] as? String); XCTAssertNotNil(first["climbUnknownText"] as? String)
         XCTAssertEqual(((first["suggestion"] as? [String: Any])?["awayM"] as? Double) ?? 0, 111, accuracy: 20)
-        let list = await CoreOwnRoutes.run(["now": t0, "timeZone": "UTC"], store: store)
+        let list = await CoreOwnRoutes.run("routes.own", ["now": t0, "timeZone": "UTC"], store: store)
         let own = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(list.utf8)) as? [String: Any], list)
         let route = try XCTUnwrap((own["routes"] as? [[String: Any]])?.first)
         XCTAssertEqual((route["route"] as? [String: Any])?["sessionId"] as? String, "strap|\(start)|Running"); XCTAssertNotNil(route["polyline"] as? String); XCTAssertNotNil(route["usesText"] as? String)
