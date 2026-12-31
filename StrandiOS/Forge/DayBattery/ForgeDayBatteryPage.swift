@@ -54,7 +54,7 @@ struct ForgeDayBatteryPage: View {
     private func now(_ r: EnergyBattery.Reading) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 24) {
-                ForgecoreBattery(picture: r.picture, upright: true).frame(width: 104, height: 208)
+                ForgecoreBattery(picture: r.picture, upright: true).frame(width: 84, height: 184)
                 VStack(alignment: .leading, spacing: 2) {
                     Text.forgeFigure(EnergyBatteryText.value(r.now).words, 38).foregroundStyle(ForgeColor.text)
                     Text(verbatim: EnergyBatteryText.morning(r.start).words).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
@@ -174,7 +174,7 @@ struct ForgecoreCurve: View {
 }
 
 /// The battery itself: filled to now, above it what the day took since this morning, and a mark where a calm rest of the
-/// day would end. Lying on Today, standing on its page. Its shares come from the core (`EnergyBattery.Picture`).
+/// day would end. A thin case with the charge lying inside it: slim on Today, standing on its page. Its shares come from the core (`EnergyBattery.Picture`).
 struct ForgecoreBattery: View {
     let picture: EnergyBattery.Picture
     var upright = false
@@ -191,12 +191,14 @@ struct ForgecoreBattery: View {
     var body: some View {
         GeometryReader { g in
             let long = upright ? g.size.height : g.size.width, short = upright ? g.size.width : g.size.height
-            let cap = short * 0.1, wall = short * 0.07, radius = short * 0.26
+            let line: CGFloat = upright ? 2 : 1.5, wall = line + (upright ? 4 : 2.5)
+            let cap: CGFloat = upright ? 6 : 3, radius = short * (upright ? 0.24 : 0.36)
+            let shell = ForgeColor.secondary.opacity(0.45)
             let inner = long - cap - Self.gap - 2 * wall
             ZStack(alignment: upright ? .bottom : .leading) {
-                RoundedRectangle(cornerRadius: radius, style: .continuous).fill(ForgeColor.fill)
+                RoundedRectangle(cornerRadius: radius, style: .continuous).strokeBorder(shell, lineWidth: line)
                     .frame(width: upright ? short : long - cap - Self.gap, height: upright ? long - cap - Self.gap : short)
-                Capsule().fill(ForgeColor.fill)
+                Capsule().fill(shell)
                     .frame(width: upright ? short * 0.36 : cap, height: upright ? cap : short * 0.36)
                     .frame(width: g.size.width, height: g.size.height, alignment: upright ? .top : .trailing)
                 cells(inner)
@@ -237,8 +239,8 @@ struct ForgecoreBattery: View {
     @ViewBuilder private func evening(_ inner: CGFloat) -> some View {
         if let bedtime = picture.bedtime, picture.filled - bedtime > 0.02 {
             Capsule().fill(ForgeColor.onAccent.opacity(0.75))
-                .frame(width: upright ? nil : 3, height: upright ? 3 : nil)
-                .padding(upright ? .horizontal : .vertical, 10)
+                .frame(width: upright ? nil : 2, height: upright ? 2 : nil)
+                .padding(upright ? .horizontal : .vertical, upright ? 12 : 3)
                 .offset(x: upright ? 0 : inner * bedtime, y: upright ? -inner * bedtime : 0)
         }
     }
@@ -274,7 +276,7 @@ struct ForgecoreOnToday: View {
                     HStack(alignment: .firstTextBaseline) { value(r); Spacer(minLength: 12); morning(r) }
                     VStack(alignment: .leading, spacing: 2) { value(r); morning(r) }
                 }
-                ForgecoreBattery(picture: r.picture).frame(height: 56)
+                ForgecoreBattery(picture: r.picture).frame(height: 24)
                 if let evening = r.atBedtime { said(EnergyBatteryText.atBedtime(evening).words) }
             }
         }

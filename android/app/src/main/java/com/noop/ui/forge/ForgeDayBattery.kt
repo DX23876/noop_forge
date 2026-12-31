@@ -159,7 +159,7 @@ private fun ForgecoreCard(content: @Composable ColumnScope.() -> Unit) = ForgeCa
 private fun ForgecoreNow(a: JSONObject, reading: JSONObject) = ForgecoreCard {
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(24.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        ForgecoreBattery(a, upright = true, modifier = Modifier.width(104.dp).height(208.dp))
+        ForgecoreBattery(a, upright = true, modifier = Modifier.width(84.dp).height(184.dp))
         Column(Modifier.weight(1f)) {
             ForgeFigureText(a.str("valueText").orEmpty(), forgeFigureStyle(38f), Forge.colors.text)
             Text(a.str("morningText").orEmpty(), style = Forge.type.body, color = Forge.colors.textSecondary)
@@ -256,7 +256,7 @@ private fun forgecoreColor(cause: String?): Color = when (cause) {
 
 /**
  * The battery itself: filled to now, above it what the day took since this morning, and a mark where a calm rest of the day
- * would end (iOS `ForgecoreBattery`). Lying on Today, standing on its page. Its shares come from the core (`picture`).
+ * would end (iOS `ForgecoreBattery`): a thin case with the charge lying inside it. Slim on Today, standing on its page. Its shares come from the core (`picture`).
  */
 @Composable
 private fun ForgecoreBattery(a: JSONObject, modifier: Modifier, upright: Boolean = false) {
@@ -271,14 +271,18 @@ private fun ForgecoreBattery(a: JSONObject, modifier: Modifier, upright: Boolean
     Canvas(modifier.clearAndSetSemantics {}) {
         val long = if (upright) size.height else size.width
         val short = if (upright) size.width else size.height
-        val gap = 2.dp.toPx(); val cap = short * 0.1f; val wall = short * 0.07f; val radius = short * 0.26f
+        val line = (if (upright) 2.dp else 1.5.dp).toPx(); val wall = line + (if (upright) 4.dp else 2.5.dp).toPx()
+        val gap = 2.dp.toPx(); val cap = (if (upright) 6.dp else 3.dp).toPx(); val radius = short * (if (upright) 0.24f else 0.36f)
+        val shell = colors.textSecondary.copy(alpha = 0.45f)
         val inner = long - cap - gap - 2 * wall
         /** A box from [from] to [to] along the battery, counted from its empty end, and from [inset] across it. */
         fun box(from: Float, to: Float, inset: Float) =
             if (upright) Rect(inset, long - to, short - inset, long - from) else Rect(from, inset, to, short - inset)
         fun round(r: Rect, corner: Float, color: Color) = drawRoundRect(color, r.topLeft, r.size, CornerRadius(corner))
-        round(box(0f, long - cap - gap, 0f), radius, colors.inset)
-        round(box(long - cap, long, short * 0.32f), cap / 2, colors.inset)
+        box(0f, long - cap - gap, 0f).deflate(line / 2).let {
+            drawRoundRect(shell, it.topLeft, it.size, CornerRadius(radius - line / 2), style = Stroke(line))
+        }
+        round(box(long - cap, long, short * 0.32f), cap / 2, shell)
         val cells = Path().apply { addRoundRect(RoundRect(box(wall, wall + inner, wall), CornerRadius(radius - wall))) }
         clipPath(cells) {
             var at = wall
@@ -290,7 +294,7 @@ private fun ForgecoreBattery(a: JSONObject, modifier: Modifier, upright: Boolean
         }
         if (evening != null && filled - evening > 0.02f) {
             val at = wall + inner * evening
-            round(box(at, at + 3.dp.toPx(), wall + 10.dp.toPx()), 1.5.dp.toPx(), colors.onAccent.copy(alpha = 0.75f))
+            round(box(at, at + 2.dp.toPx(), wall + (if (upright) 12.dp else 3.dp).toPx()), 1.dp.toPx(), colors.onAccent.copy(alpha = 0.75f))
         }
     }
 }
@@ -318,7 +322,7 @@ internal fun ForgecoreOnToday(onOpen: () -> Unit) {
                         ForgeFigureText(a.str("valueText").orEmpty(), forgeFigureStyle(32f), Forge.colors.text)
                         Text(a.str("morningText").orEmpty(), Modifier.align(Alignment.Bottom), style = Forge.type.body, color = Forge.colors.textSecondary)
                     }
-                    ForgecoreBattery(a, Modifier.fillMaxWidth().height(56.dp))
+                    ForgecoreBattery(a, Modifier.fillMaxWidth().height(24.dp))
                     a.str("bedtimeText")?.let { Text(it, style = Forge.type.body, color = Forge.colors.textSecondary) }
                 }
             }
