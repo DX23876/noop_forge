@@ -14,6 +14,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,9 +31,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -71,6 +69,8 @@ import com.noop.core.StudioText
 import com.noop.ui.NoopPrefs
 import com.noop.ui.forge.Forge
 import com.noop.ui.forge.ForgeCard
+import com.noop.ui.forge.ForgeEditorSheet
+import com.noop.ui.forge.ForgeMetrics
 import com.noop.ui.forge.ForgeOverlayPage
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.forge.resolve
@@ -255,46 +255,45 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
                     .semantics { if (heroGone) heading() },
                 color = Forge.colors.text, style = Forge.type.headline.copy(fontWeight = FontWeight.Bold),
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            Box {
-                val options = StudioText.t("Plan options")
-                Box(Modifier.size(44.dp).clip(CircleShape)
-                    .background(if (heroGone) Color.Transparent else ForgePhoto.shade.copy(alpha = 0.3f))
-                    .semantics { contentDescription = options; role = Role.Button }
-                    .clickable { menuOpen = true }, contentAlignment = Alignment.Center) {
-                    // White on the photo, the bar's own colour once the photo has gone: never the tab's green.
-                    Icon(studioSymbol("ellipsis"), null, tint = if (heroGone) accent else studioOnPhoto)
-                }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    if (hasRace) MenuRow(StudioText.t("Your race"), "flag.checkered") { menuOpen = false; sub = PlanPage.Race }
-                    MenuRow(p?.optString("auditTitle") ?: "", "checklist") {
-                        menuOpen = false
-                        scope.launch {
-                            audit = planCall(context, "studio.plan.makeAudit", JSONObject().put("plan", shown))
-                            if (audit != null) sub = PlanPage.Audit
-                        }
-                    }
-                    MenuRow(p?.optString("forecastTitle") ?: "", "chart.line.uptrend.xyaxis") {
-                        menuOpen = false; sub = PlanPage.Forecast
-                    }
-                    MenuRow(StudioText.t("What your training shows"), "person.text.rectangle") {
-                        menuOpen = false; sub = PlanPage.Profile
-                    }
-                    MenuRow(StudioText.t("Reminders"), "bell") { menuOpen = false; remindersOpen = true }
-                    if (com.noop.ui.forge.pageReady("runWalk")) {
-                        p?.str("walkBreaksTitle")?.let { title -> MenuRow(title, "figure.walk") { menuOpen = false; walkBreaksOpen = true } }
-                        p?.str("runWalkTitle")?.let { title ->
-                            MenuRow(title, "figure.run") { menuOpen = false; onClose(); openDest?.invoke(com.noop.ui.forge.MoreDest.RunWalk) }
-                        }
-                    }
-                    if (com.noop.ui.forge.pageReady("planPause")) MenuRow(StudioText.t("Pause the plan"), "pause") {
-                        menuOpen = false; onClose(); openDest?.invoke(com.noop.ui.forge.MoreDest.PlanPause)
-                    }
-                    HorizontalDivider()
-                    MenuRow(StudioText.t("Put plan aside"), "pause.circle", destructive = true) {
-                        menuOpen = false; confirmRest = true
-                    }
+            val options = StudioText.t("Plan options")
+            Box(Modifier.size(44.dp).clip(CircleShape)
+                .background(if (heroGone) Color.Transparent else ForgePhoto.shade.copy(alpha = 0.3f))
+                .semantics { contentDescription = options; role = Role.Button }
+                .clickable { menuOpen = true }, contentAlignment = Alignment.Center) {
+                // White on the photo, the bar's own colour once the photo has gone: never the tab's green.
+                Icon(studioSymbol("ellipsis"), null, tint = if (heroGone) accent else studioOnPhoto)
+            }
+        }
+    }
+
+    // The plan's pages and settings, up to nine of them: a sheet in groups, where a menu would run down the screen.
+    if (menuOpen) PlanOptionsSheet(onDismiss = { menuOpen = false }) {
+        OptionGroup {
+            if (hasRace) MenuRow(StudioText.t("Your race"), "flag.checkered") { menuOpen = false; sub = PlanPage.Race }
+            MenuRow(p?.optString("auditTitle") ?: "", "checklist") {
+                menuOpen = false
+                scope.launch {
+                    audit = planCall(context, "studio.plan.makeAudit", JSONObject().put("plan", shown))
+                    if (audit != null) sub = PlanPage.Audit
                 }
             }
+            MenuRow(p?.optString("forecastTitle") ?: "", "chart.line.uptrend.xyaxis") { menuOpen = false; sub = PlanPage.Forecast }
+            MenuRow(StudioText.t("What your training shows"), "person.text.rectangle") { menuOpen = false; sub = PlanPage.Profile }
+        }
+        OptionGroup {
+            MenuRow(StudioText.t("Reminders"), "bell") { menuOpen = false; remindersOpen = true }
+            if (com.noop.ui.forge.pageReady("runWalk")) {
+                p?.str("walkBreaksTitle")?.let { title -> MenuRow(title, "figure.walk") { menuOpen = false; walkBreaksOpen = true } }
+                p?.str("runWalkTitle")?.let { title ->
+                    MenuRow(title, "figure.run") { menuOpen = false; onClose(); openDest?.invoke(com.noop.ui.forge.MoreDest.RunWalk) }
+                }
+            }
+            if (com.noop.ui.forge.pageReady("planPause")) MenuRow(StudioText.t("Pause the plan"), "pause") {
+                menuOpen = false; onClose(); openDest?.invoke(com.noop.ui.forge.MoreDest.PlanPause)
+            }
+        }
+        OptionGroup {
+            MenuRow(StudioText.t("Put plan aside"), "pause.circle", destructive = true) { menuOpen = false; confirmRest = true }
         }
     }
 
@@ -394,11 +393,24 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
     }
 }
 
+/** The options of the plan from its button at the top right (iOS `StudioPlanView.options`). */
+@Composable
+private fun PlanOptionsSheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) =
+    ForgeEditorSheet(onDismissRequest = onDismiss, title = { Text(StudioText.t("Plan options")) }, tall = true,
+        confirmButton = { TextButton(onClick = onDismiss) { Text(StudioText.t("Done"), color = Forge.colors.trainingAccent) } }, text = content)
+
+@Composable
+private fun OptionGroup(content: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.groupedRadius)).background(Forge.colors.surface), content = content)
+
 @Composable
 private fun MenuRow(title: String, symbol: String, destructive: Boolean = false, onClick: () -> Unit) {
     val tint = if (destructive) ForgeTokens.Color.systemRed.resolve() else Forge.colors.text
-    DropdownMenuItem(text = { Text(title, color = tint) }, onClick = onClick,
-        leadingIcon = { Icon(studioSymbol(symbol), null, tint = tint) })
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(studioSymbol(symbol), null, tint = tint, modifier = Modifier.size(20.dp))
+        Text(title, color = tint, style = Forge.type.body)
+    }
 }
 
 /** "Week 3 of 12", its dates, the phase as a capsule, then the week's mix. */
