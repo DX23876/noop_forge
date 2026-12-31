@@ -45,8 +45,8 @@ struct WorkoutRemoval: Equatable {
 private extension View {
     func workoutBottomBar() -> some View {
         padding(NoopMetrics.space3)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: ForgeRadius.panel, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: ForgeRadius.panel, style: .continuous).noopRestingRim())
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous).noopRestingRim())
             .padding(.horizontal, NoopMetrics.screenPadding)
             .padding(.bottom, NoopMetrics.space2)
     }
