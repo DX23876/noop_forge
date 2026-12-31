@@ -147,7 +147,7 @@ struct EnergyOnboardingFlow: View {
                         }
                         .padding(.vertical, 7)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainRow)
                 }
             }
         }

@@ -1073,7 +1073,7 @@ struct ForgeWhatWorksCard: View {
                                 .font(ForgeFont.rowLabel)
                                 .frame(maxWidth: .infinity, minHeight: 44)
                         }
-                        .buttonStyle(.plain).foregroundStyle(ForgeColor.trainingAccent)
+                        .buttonStyle(.plainRow).foregroundStyle(ForgeColor.trainingAccent)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

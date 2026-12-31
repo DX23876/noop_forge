@@ -182,7 +182,7 @@ struct CoachGoalSetupReviewView: View {
                             Text(tag.label.localizedCatalogValue)
                             Spacer()
                         }
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(.plainRow)
                 }
             }
             if let warning = safety?.warning {
@@ -556,7 +556,7 @@ private struct CoachRoutineDraftEditor: View {
                                 Text(goal.title.isEmpty ? goal.kind.label.localizedCatalogValue : goal.title)
                                 Spacer()
                             }
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(.plainRow)
                     }
                 }
             }

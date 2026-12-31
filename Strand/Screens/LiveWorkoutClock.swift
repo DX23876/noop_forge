@@ -15,7 +15,7 @@ struct LiveWorkoutClock: View {
         VStack(spacing: NoopMetrics.space1) {
             HStack(spacing: NoopMetrics.space2) {
                 WorkoutTypeIcon(workoutType: workout.sport, size: 17, weight: .semibold,
-                                color: StrandPalette.effortColor)
+                                color: StrandPalette.trainingTint)
                     .accessibilityHidden(true)
                 Text(WorkoutSource.localizedDisplaySport(workout.sport))
                     .font(StrandFont.headline)
@@ -42,7 +42,7 @@ struct LiveWorkoutClock: View {
     private func clock(_ seconds: Int, size: CGFloat) -> some View {
         Text(ActiveWorkoutClock.clock(seconds))
             .font(StrandFont.number(size)).monospacedDigit()
-            .foregroundStyle(workout.isPaused ? StrandPalette.textTertiary : StrandPalette.effortColor)
+            .foregroundStyle(workout.isPaused ? StrandPalette.textTertiary : StrandPalette.trainingTint)
             .fixedSize(horizontal: true, vertical: false)
             .contentTransition(reduceMotion ? .identity : .numericText())
     }

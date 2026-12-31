@@ -225,7 +225,7 @@ struct UpdatesInboxView: View {
                 .font(StrandFont.subhead.weight(.semibold))
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainRow)
         .disabled(yearLetterLoading)
         .padding(.top, 4)
         .alert(Text("Not enough days yet"), isPresented: $yearLetterMissing) {

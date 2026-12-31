@@ -83,16 +83,6 @@ struct ActiveSessionPresentation: ViewModifier {
                 let started = Date(timeIntervalSince1970: TimeInterval(draft.startedAt))
                 Text("\(draft.title) from \(started.formatted(date: .abbreviated, time: .shortened)) was never finished. Saving ends it at its last logged change.")
             }
-            .alert(Text("Keep tracking in the background"), isPresented: $session.showsHealthBackgroundHint) {
-                #if os(iOS)
-                Button("Open Settings") {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-                }
-                #endif
-                Button("Not now", role: .cancel) {}
-            } message: {
-                Text("Your workout is recording. Allowing Forge to share workouts with Apple Health lets iOS treat it as a running workout while you use other apps.")
-            }
             .alert(Text("Workout"),
                    isPresented: Binding(get: { session.errorMessage != nil },
                                         set: { if !$0 { session.errorMessage = nil } })) {
@@ -112,6 +102,21 @@ private struct ActiveSessionScreen: View {
     @ObservedObject private var strap = StrapWorkoutControl.shared
 
     var body: some View {
+        page
+            // Asked over the running workout. On the shell it came up between the start and this page, which then never opened.
+            .alert(Text("Keep tracking in the background"), isPresented: $session.showsHealthBackgroundHint) {
+                #if os(iOS)
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                }
+                #endif
+                Button("Not now", role: .cancel) {}
+            } message: {
+                Text("Your workout is recording. Allowing Forge to share workouts with Apple Health lets iOS treat it as a running workout while you use other apps.")
+            }
+    }
+
+    @ViewBuilder private var page: some View {
         if let strength = session.strength {
             NativeWorkoutLoggerView(model: strength, exercises: session.context.exercises,
                                     performance: session.context.performance)
@@ -188,9 +193,7 @@ struct StrengthStartSheet: View {
     }
 
     private var todayIds: Set<UUID> {
-        let date = Date()
-        let weekday = TrainingHubModel.weekday(date)
-        return Set(session.context.plan.routines(day: TrainingHubModel.dayString(date), weekday: weekday).map(\.id))
+        Set(TrainingHubModel.openRoutines(in: session.context.plan, on: Date(), workouts: session.context.workouts).map(\.id))
     }
 
     /// Today's scheduled routines first, then the rest in plan order.
@@ -220,7 +223,7 @@ struct ActiveSessionMiniBar: View {
                 .padding(NoopMetrics.space3)
                 .frame(minHeight: 44)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainRow)
         } else if session.hasLiveSession, !session.isPresented {
             if let strength = session.strength {
                 StrengthMiniBarContent(model: strength, onOpen: session.present)
@@ -228,7 +231,7 @@ struct ActiveSessionMiniBar: View {
                 Button(action: session.present) {
                     CardioMiniBarContent()
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainRow)
                 .accessibilityHint(Text("Opens the running workout"))
             }
         }

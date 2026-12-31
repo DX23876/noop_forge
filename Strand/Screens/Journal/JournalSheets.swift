@@ -403,7 +403,7 @@ struct JournalEntryEditor: View {
                             .font(StrandFont.subhead.weight(.medium))
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainRow)
                     .foregroundStyle(StrandPalette.metricRose)
                 }
             }

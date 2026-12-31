@@ -241,7 +241,7 @@ struct DashboardSupplementSections: View {
                         Spacer(); Image(systemName: "chevron.right").foregroundStyle(StrandPalette.textTertiary)
                     }
                 }
-            }.buttonStyle(.plain)
+            }.buttonStyle(.plainRow)
         }
     }
 

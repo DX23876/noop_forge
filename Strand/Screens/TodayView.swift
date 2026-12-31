@@ -2163,7 +2163,7 @@ struct TodayView: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainRow)
         .accessibilityLabel("Start a live session. Beta. Silent strap coaching against today's Charge.")
     }
 

@@ -331,7 +331,7 @@ struct TrainingHubView: View {
 
     /// Today's plan when one is scheduled, otherwise a freestyle session.
     private var strengthEntry: TrainingQuickStartCard.StrengthEntry {
-        let today = model.routines(on: Date())
+        let today = model.openRoutines(on: Date())
         return today.isEmpty ? .freestyle : .today(today)
     }
 

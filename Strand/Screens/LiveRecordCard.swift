@@ -57,7 +57,7 @@ struct LiveRecordCard: View {
 
     private func way(_ p: RecordLivePage) -> some View {
         VStack(spacing: NoopMetrics.space2) {
-            ProgressView(value: p.share).tint(StrandPalette.effortColor).accessibilityHidden(true)
+            ProgressView(value: p.share).tint(StrandPalette.trainingTint).accessibilityHidden(true)
             HStack {
                 Text(verbatim: p.spent ?? "")
                 Spacer(minLength: NoopMetrics.space2)

@@ -45,7 +45,7 @@ struct RhythmAgeSection: View {
                 }
                 .agelessCard()
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainRow)
             .accessibilityHint(Text("See details"))
         }
         .task(id: repo.refreshSeq) { snapshot = await RhythmAgeSnapshot.load(repo: repo).0 }

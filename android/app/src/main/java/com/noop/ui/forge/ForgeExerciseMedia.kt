@@ -256,7 +256,7 @@ internal fun ForgeFigureThumb(exerciseId: String, title: String, onTap: () -> Un
         // Nothing else says that the small picture opens the large, turnable one.
         Icon(Icons.Rounded.OpenInFull, null, tint = Forge.colors.text,
             modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd).offset(4.dp, 4.dp).size(18.dp)
-                .background(Forge.colors.card, androidx.compose.foundation.shape.CircleShape).padding(4.dp))
+                .background(Forge.colors.surface, androidx.compose.foundation.shape.CircleShape).padding(4.dp))
     }
 }
 

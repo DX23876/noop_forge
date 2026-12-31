@@ -677,7 +677,7 @@ struct PeriodGoalDetailView: View {
                                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                             }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.plainRow)
                         if showNotCounted {
                             ForEach(s.notCounted) { item in contributionRow(item, goal: s.goal, counted: false) }
                         }

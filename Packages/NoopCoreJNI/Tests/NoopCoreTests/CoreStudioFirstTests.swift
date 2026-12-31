@@ -82,7 +82,8 @@ final class CoreStudioFirstTests: XCTestCase {
         func marks() async throws -> (card: Bool?, start: String?, board: [Bool]) {
             let entry = try await call("studio.entry.activeCard", [:], r)
             let row = try XCTUnwrap((entry["today"] as? [[String: Any]])?.first, "\(entry)")
-            let page = try await call("studio.plan.page", ["plan": try XCTUnwrap(CoreStudio.encode(plan)), "week": 0], r)
+            let encoded = await CoreStudio.encode(plan)
+            let page = try await call("studio.plan.page", ["plan": try XCTUnwrap(encoded), "week": 0], r)
             let days = try XCTUnwrap((page["week"] as? [String: Any])?["days"] as? [[String: Any]], "\(page)")
             let cards = days.flatMap { $0["sessions"] as? [[String: Any]] ?? [] }.compactMap { $0["card"] as? [String: Any] }
             return ((row["card"] as? [String: Any])?["isDone"] as? Bool, row["start"] as? String,

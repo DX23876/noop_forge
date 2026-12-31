@@ -60,7 +60,7 @@ struct ForgeStrengthView: View {
         let today = cal.startOfDay(for: Date())
         for offset in 0..<7 {
             guard let day = cal.date(byAdding: .day, value: offset, to: today) else { continue }
-            if let routine = hub.routines(on: day).first { return (day, routine) }
+            if let routine = hub.openRoutines(on: day).first { return (day, routine) }
         }
         return nil
     }

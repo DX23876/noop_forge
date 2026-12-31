@@ -103,10 +103,25 @@ final class TrainingHubModel: ObservableObject {
 
     /// The routines planned for `date` that no saved workout of that day was run from (`PlannedToday`).
     func openRoutines(on date: Date) -> [TrainingRoutine] {
-        let planned = routines(on: date)
-        let open = Set(PlannedToday.openRoutineIds(planned.map(\.id), day: Self.dayString(date), workouts: workouts))
-        let skipped = Self.dayString(date) == Repository.localDayKey(Date()) ? skippedToday : []
+        Self.openRoutines(in: plan, on: date, workouts: workouts, skipped: Self.dayString(date) == Repository.localDayKey(Date()) ? skippedToday : [])
+    }
+
+    /// The one answer to "what is still to do on that day": every start and every "next session" asks here, never the plan alone,
+    /// which goes on naming a routine after it was trained.
+    static func openRoutines(in plan: TrainingPlan, on date: Date, workouts: [NativeWorkout], skipped: Set<UUID> = []) -> [TrainingRoutine] {
+        let planned = routines(in: plan, on: date)
+        let open = Set(PlannedToday.openRoutineIds(planned.map(\.id), day: dayString(date), workouts: workouts))
         return planned.filter { open.contains($0.id) && !skipped.contains($0.id) }
+    }
+
+    /// The same for a page that reads the plan without the hub.
+    static func openToday(in plan: TrainingPlan, repo: Repository) async -> [TrainingRoutine] {
+        let today = Date()
+        guard !routines(in: plan, on: today).isEmpty else { return [] }
+        let workouts = await repo.nativeWorkouts(days: 8)
+        var skipped: Set<UUID> = []
+        if let store = await repo.storeHandle() { skipped = await PlanSkipping.skipped(store: store, day: Repository.localDayKey(today)) }
+        return openRoutines(in: plan, on: today, workouts: workouts, skipped: skipped)
     }
 
     /// Today's routine will not happen, with the wearer's reason (L6). The mark is the one the planned week and

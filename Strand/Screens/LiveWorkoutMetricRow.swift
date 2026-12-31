@@ -14,7 +14,8 @@ struct LiveWorkoutMetricRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: NoopMetrics.space2) {
-                Text(value)
+                // At this size the long dash of "no reading yet" is a bar as wide as a number.
+                Text(value == "—" ? "--" : value)
                     .font(StrandFont.number(44)).monospacedDigit()
                     .foregroundStyle(tint.legibleText)
                     .lineLimit(1)

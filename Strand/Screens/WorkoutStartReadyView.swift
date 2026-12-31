@@ -12,9 +12,9 @@ struct WorkoutStartReadyView: View {
         if let ready = strap.ready {
             VStack(spacing: NoopMetrics.space4) {
                 Spacer(minLength: 0)
-                WorkoutTypeIcon(workoutType: ready.sport.name, size: 44, weight: .semibold, color: StrandPalette.effortColor)
+                WorkoutTypeIcon(workoutType: ready.sport.name, size: 44, weight: .semibold, color: StrandPalette.trainingTint)
                     .frame(width: 88, height: 88)
-                    .background(StrandPalette.effortColor.opacity(0.12), in: Circle())
+                    .background(StrandPalette.trainingTint.opacity(0.12), in: Circle())
                     .accessibilityHidden(true)
                 Text("Ready: \(ready.sport.displayName)")
                     .font(StrandFont.title2)

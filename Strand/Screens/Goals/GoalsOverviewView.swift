@@ -781,7 +781,7 @@ struct GoalsOverviewView: View {
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainRow)
             if showPaused {
                 NoopCard(padding: 14) {
                     VStack(alignment: .leading, spacing: 12) {

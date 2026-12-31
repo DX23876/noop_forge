@@ -252,13 +252,14 @@ struct ForgeNextSessionWidget: View {
             async let planRead = repo.nativeTrainingPlan()
             async let exercisesRead = repo.nativeTrainingExercises()
             let (plan, exercises) = await (planRead, exercisesRead)
+            let openToday = await TrainingHubModel.openToday(in: plan, repo: repo).first
             guard !Task.isCancelled else { return }
             names = Dictionary(exercises.map { ($0.id, ExerciseNameText.title($0)) }, uniquingKeysWith: { a, _ in a })
             let cal = Calendar.current
             let today = cal.startOfDay(for: Date())
             week = (0..<7).compactMap { offset in
                 guard let day = cal.date(byAdding: .day, value: offset, to: today) else { return nil }
-                return (day, TrainingHubModel.routines(in: plan, on: day).first)
+                return (day, offset == 0 ? openToday : TrainingHubModel.routines(in: plan, on: day).first)
             }
             loaded = true
             ForgeLastValues.keep(Kept(week: week, names: names), ForgeLastValues.dayKey("nextSession"))

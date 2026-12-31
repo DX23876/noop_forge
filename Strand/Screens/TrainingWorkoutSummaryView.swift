@@ -64,23 +64,8 @@ struct StrengthWorkoutSummaryView: View {
                     // Its answer changes every figure below, so the summary closes and the workout's page shows the new ones.
                     if let canonicalRow { WorkoutStopSlot(row: canonicalRow) { _ in dismiss() } }
                     #endif
-                    NoopCard(tint: StrandPalette.chargeColor) {
-                        VStack(spacing: NoopMetrics.space3) {
-                            Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 46)).foregroundStyle(StrandPalette.chargeColor)
-                            Text("Workout complete").font(StrandFont.title1.weight(.bold))
-                            Text(workout.title).font(StrandFont.subhead)
-                                .foregroundStyle(StrandPalette.textSecondary)
-                            if let takeaway {
-                                Text(takeaway).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                            }
-                            HStack(spacing: NoopMetrics.space4) {
-                                summary("Active", duration(summary.activeDurationS))
-                                summary("Work sets", summary.workingSetCount.formatted())
-                            }
-                        }.frame(maxWidth: .infinity)
-                    }
+                    WorkoutDoneHero(photo: WearerPicture.after(sport: workout.title, strength: true, startTs: workout.startedAt),
+                                    title: String(localized: "Workout complete"), line: workout.title, takeaway: takeaway, figures: headFigures)
                     // Asked while the session is still felt; each muscle is one tap and none is required.
                     StrengthAfterSessionCards(workoutId: workout.id, onRoutinesSaved: onRoutinesSaved)
                     SessionEchoCardView(card: echo)
@@ -147,6 +132,13 @@ struct StrengthWorkoutSummaryView: View {
         Dictionary(uniqueKeysWithValues: exercises.map { ($0.id, $0) })
     }
 
+    private var headFigures: [(value: String, label: String)] {
+        var figures = [(duration(summary.activeDurationS), String(localized: "Active")),
+                       (summary.workingSetCount.formatted(), String(localized: "Work sets"))]
+        if summary.loadedVolumeKg > 0 { figures.append((volume(summary.loadedVolumeKg), String(localized: "Volume"))) }
+        return figures
+    }
+
     private var sessionFacts: some View {
         NoopCard {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: NoopMetrics.gap)],
@@ -158,7 +150,6 @@ struct StrengthWorkoutSummaryView: View {
                 }
                 fact("Warm-up sets", summary.warmupSetCount.formatted())
                 fact("Exercises", summary.exerciseCount.formatted())
-                if summary.loadedVolumeKg > 0 { fact("Loaded volume", volume(summary.loadedVolumeKg)) }
             }
         }
     }
@@ -433,13 +424,6 @@ struct StrengthWorkoutSummaryView: View {
 
     private func volume(_ kilograms: Double) -> String {
         TrainingPreferences.formattedWeight(kilograms, unit: weightUnit)
-    }
-
-    private func summary(_ label: LocalizedStringKey, _ value: String) -> some View {
-        VStack(spacing: 2) {
-            Text(value).font(StrandFont.number(20)).foregroundStyle(StrandPalette.textPrimary)
-            Text(label).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
-        }.frame(maxWidth: .infinity)
     }
 
     private func fact(_ label: LocalizedStringKey, _ value: String) -> some View {

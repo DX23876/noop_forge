@@ -23,10 +23,46 @@ enum WearerPicture {
         return person == .man ? pair.man : pair.woman
     }
 
+    /// The photo for the page after a workout: somebody of the wearer's sex who has just done it. Every sport has two scenes, and the
+    /// start decides which, so one workout keeps its picture and the next may show another. Without a known sex the people take turns.
+    static func after(sport: String, strength: Bool, startTs: Int, person: MedalSeries.Person? = WearerPicture.person()) -> String {
+        let kind: String
+        switch strength ? .strength : SessionMeasures.family(sport: sport) {
+        case .strength: kind = "strength"
+        case .running: kind = "run"
+        case .walking, .hiking: kind = "walk"
+        case .cycling: kind = "ride"
+        case .swimming: kind = "swim"
+        case .mobility: kind = "calm"
+        case .hiit, .rowing: kind = "hiit"
+        default: kind = "sport"
+        }
+        // By the minute: starts lie on whole seconds of any kind, and imported ones on whole minutes.
+        let turn = abs(startTs / 60)
+        let who = person ?? ((turn / 2) % 2 == 0 ? .man : .woman)
+        return "afterPhoto_\(kind)_\(who == .man ? "m" : "f")\(turn % 2 + 1)"
+    }
+
     struct Pair: Equatable, Sendable { let man: String, woman: String }
 
     /// Every picture that exists with both. `Tools/test_wearer_pictures.py` holds this list against both phones' files.
     static let pairs: [Pair] = [
+        Pair(man: "afterPhoto_calm_m1", woman: "afterPhoto_calm_f1"),
+        Pair(man: "afterPhoto_calm_m2", woman: "afterPhoto_calm_f2"),
+        Pair(man: "afterPhoto_hiit_m1", woman: "afterPhoto_hiit_f1"),
+        Pair(man: "afterPhoto_hiit_m2", woman: "afterPhoto_hiit_f2"),
+        Pair(man: "afterPhoto_ride_m1", woman: "afterPhoto_ride_f1"),
+        Pair(man: "afterPhoto_ride_m2", woman: "afterPhoto_ride_f2"),
+        Pair(man: "afterPhoto_run_m1", woman: "afterPhoto_run_f1"),
+        Pair(man: "afterPhoto_run_m2", woman: "afterPhoto_run_f2"),
+        Pair(man: "afterPhoto_sport_m1", woman: "afterPhoto_sport_f1"),
+        Pair(man: "afterPhoto_sport_m2", woman: "afterPhoto_sport_f2"),
+        Pair(man: "afterPhoto_strength_m1", woman: "afterPhoto_strength_f1"),
+        Pair(man: "afterPhoto_strength_m2", woman: "afterPhoto_strength_f2"),
+        Pair(man: "afterPhoto_swim_m1", woman: "afterPhoto_swim_f1"),
+        Pair(man: "afterPhoto_swim_m2", woman: "afterPhoto_swim_f2"),
+        Pair(man: "afterPhoto_walk_m1", woman: "afterPhoto_walk_f1"),
+        Pair(man: "afterPhoto_walk_m2", woman: "afterPhoto_walk_f2"),
         Pair(man: "ageLessIntroPhoto_m", woman: "ageLessIntroPhoto"),
         Pair(man: "dietGoal_gain_m", woman: "dietGoal_gain_f"),
         Pair(man: "dietGoal_recomp_m", woman: "dietGoal_recomp_f"),

@@ -1,4 +1,4 @@
-{"open_at_most": 5, "texts": [
+{"open_at_most": 0, "texts": [
   {"text": "SILENT GUARDIAN", "file": "LiveSessionView.swift", "why": "words: Live Session"},
   {"text": "Beta feature", "file": "LiveSessionView.swift", "why": "words: BETA (the pill beside Live Session)"},
   {"text": "Long press to show or hide your heart rate.", "file": "LiveSessionView.swift", "why": "words: Session ring. %1$s. Long-press to show heart rate."},
@@ -14,7 +14,6 @@
   {"text": "Avg {} · Peak {}", "file": "LiveWorkoutHeartRateRow.swift", "why": "words: two tiles, Avg and Peak"},
   {"text": "Could not secure the recording. It is still open. Try ending it again.", "file": "LiveWorkoutMetricsPage.swift", "why": "words: Not saved yet"},
   {"text": "Pacer unavailable after a GPS gap.", "file": "LiveWorkoutPacerView.swift", "why": "words: the pacer's line comes from the core (LiveWorkoutScreen.kt pacerLine)"},
-  {"text": "Workout average", "file": "LiveWorkoutRouteCard.swift", "why": "words: Pace, the average of the whole workout"},
   {"text": "Route ready", "file": "LiveWorkoutRouteCard.swift", "why": "words: Finding GPS"},
   {"text": "GPS starts with the workout.", "file": "LiveWorkoutRouteCard.swift", "why": "words: Finding GPS, Workout time is already recording."},
   {"text": "Allow location access", "file": "LiveWorkoutRouteCard.swift", "why": "words: Location access is off"},

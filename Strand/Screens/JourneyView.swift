@@ -397,7 +397,7 @@ struct JourneyView: View {
                     Spacer(minLength: 0)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainRow)
             .accessibilityLabel(open ? "Hide how this is worked out" : "Show how this is worked out")
             if open {
                 Text(text)
@@ -593,7 +593,7 @@ struct JourneyView: View {
                                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                             }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.plainRow)
                     }
                 }
             }

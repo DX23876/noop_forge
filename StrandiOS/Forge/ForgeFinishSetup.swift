@@ -224,7 +224,7 @@ struct ForgeReadyLooksView: View {
             }
             .forgeCard(radius: ForgeRadius.card, padding: 12)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainRow)
         .accessibilityAddTraits(look == option ? .isSelected : [])
     }
 }

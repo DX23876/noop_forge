@@ -40,7 +40,7 @@ struct CoachChartBubble: View {
                 .frostedCardSurface(tint: StrandPalette.chargeColor, cornerRadius: 16)
                 .frame(maxWidth: 560, alignment: .leading)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainRow)
             .zoomSource(id: "coach.chart.\(artifact.title)", namespace: zoom)
             Spacer(minLength: 48)
         }

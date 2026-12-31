@@ -226,7 +226,7 @@ struct RawDataCollectorView: View {
                             Image(systemName: "chevron.right").foregroundStyle(StrandPalette.textTertiary)
                         }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainRow)
                 }
                 NoopButton(exportingId == session.id ? "Building export…" : "Export session",
                            systemImage: "square.and.arrow.up", kind: .secondary, fullWidth: true) {

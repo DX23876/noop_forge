@@ -155,7 +155,7 @@ struct ForgeLogSheet: View {
             .frame(minHeight: 40)
             .forgeCard(radius: ForgeRadius.card, padding: 12)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainRow)
     }
 
     private func mark(_ entry: PlusMenu.Entry) -> some View {
@@ -285,7 +285,7 @@ struct ForgeLogSheet: View {
             .frame(minHeight: 40)
             .forgeCard(radius: ForgeRadius.card, padding: 12)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainRow)
     }
 
     /// Water counted in place: the day's total and two taps that add a cup or a bottle, the same amounts and

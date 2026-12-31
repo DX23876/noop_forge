@@ -307,7 +307,7 @@ struct CoachGoalJourneyView: View {
                             .accessibilityHidden(true)
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainRow)
                 .accessibilityLabel("Open your \(goal.kind.label.localizedCatalogValue) journey — progress, route and plan history")
 
                 Divider().overlay(StrandPalette.hairline)
@@ -465,7 +465,7 @@ struct CoachGoalJourneyView: View {
                             .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainRow)
                 if showPastGoals {
                     ForEach(pastGoals) { goal in
                         Button { goalSheet = .journey(goal.id) } label: {
@@ -484,7 +484,7 @@ struct CoachGoalJourneyView: View {
                                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                             }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.plainRow)
                     }
                 }
             }
@@ -557,7 +557,7 @@ struct CoachSetupDraftsCard: View {
                         }
                         .padding(.vertical, 3)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainRow)
                     .accessibilityElement(children: .combine)
                 }
             }

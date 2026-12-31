@@ -41,7 +41,7 @@ struct GoalWorkoutAttributionSheet: View {
                                 Spacer()
                             }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.plainRow)
                     }
                 }
                 Section {
@@ -210,7 +210,7 @@ struct GoalActionEditorView: View {
                                 Spacer()
                             }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.plainRow)
                     }
                     Button("Use local suggestions") {
                         goalIds.formUnion(GoalAttributionSuggester.suggestedGoalIds(

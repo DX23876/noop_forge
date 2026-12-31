@@ -641,7 +641,7 @@ struct PlanTimeSheet: View {
                                         Spacer()
                                     }
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.plainRow)
                             }
                         }
                     }

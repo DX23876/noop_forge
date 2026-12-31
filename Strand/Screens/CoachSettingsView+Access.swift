@@ -401,7 +401,7 @@ extension CoachSettingsView {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainRow)
         .accessibilityElement(children: .combine)
         .sheet(isPresented: $showCoachInfo) { CoachInfoView().environmentObject(coach) }
     }

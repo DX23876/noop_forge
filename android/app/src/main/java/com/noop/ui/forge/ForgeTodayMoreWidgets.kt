@@ -247,7 +247,7 @@ private data class NextDay(val day: LocalDate, val routine: com.noop.core.CoreTr
  */
 internal fun plannedRoutine(s: com.noop.core.CoreTraining.Snapshot, day: LocalDate): com.noop.core.CoreTraining.Routine? {
     val byId = s.routines.associateBy { it.id }
-    val ids = s.week.lastOrNull { it.day == day.toString() }?.routineIds
+    val ids = s.week.lastOrNull { it.day == day.toString() }?.openRoutineIds
         ?: s.routines.filter { day.dayOfWeek.value in it.weekdays }.map { it.id }
     return ids.firstNotNullOfOrNull { byId[it] }
 }

@@ -212,7 +212,7 @@ struct ProtoTodayMood: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainRow)
     }
 
     private var chart: some View {

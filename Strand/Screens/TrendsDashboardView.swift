@@ -766,7 +766,7 @@ struct TrendsDashboardView: View {
                     .padding(.leading, 104)
                 }
             }
-        } }.buttonStyle(.plain)
+        } }.buttonStyle(.plainRow)
     }
 
     /// A broken chart line is intentional when an entire calendar day is missing: joining the two

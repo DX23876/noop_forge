@@ -10,6 +10,21 @@ final class WearerPictureTests: XCTestCase {
         super.tearDown()
     }
 
+    func testThePageAfterAWorkoutShowsTheSportAndTheWearer() {
+        func photo(_ sport: String, strength: Bool = false, minute: Int = 0, _ person: MedalSeries.Person?) -> String {
+            WearerPicture.after(sport: sport, strength: strength, startTs: minute * 60, person: person)
+        }
+        XCTAssertEqual(photo("Pull", strength: true, .woman), "afterPhoto_strength_f1")
+        XCTAssertEqual(photo("Running", minute: 1, .man), "afterPhoto_run_m2")
+        XCTAssertEqual(photo("Hiking", .man), "afterPhoto_walk_m1")
+        XCTAssertEqual(photo("Yoga", .man), "afterPhoto_calm_m1")
+        XCTAssertEqual(Set((0..<4).map { photo("Tennis", minute: $0, nil) }).count, 4)
+        let names = Set(WearerPicture.pairs.flatMap { [$0.man, $0.woman] })
+        for sport in ["Running", "Walking", "Cycling", "Swimming", "Yoga", "HIIT", "Rowing", "Tennis", "Pull"] {
+            for minute in 0..<4 { XCTAssertTrue(names.contains(photo(sport, strength: sport == "Pull", minute: minute, nil)), sport) }
+        }
+    }
+
     private func says(_ person: String) { UserDefaults.standard.set(person, forKey: WearerPicture.saidKey) }
 
     func testTheProfileDecidesAndSilenceKeepsThePicture() {

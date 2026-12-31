@@ -255,7 +255,7 @@ struct LumenTileView: View {
             next.debtDay = reading.state == .earlier ? reading.line(key: "sleep_debt_min", todayKey: todayKey) : nil
         case .workout:
             let plan = await repo.nativeTrainingPlan()
-            next.routine = TrainingHubModel.routines(in: plan, on: now).first?.title
+            next.routine = await TrainingHubModel.openToday(in: plan, repo: repo).first?.title
         case .weight:
             next.weights = await repo.tileHistory(key: "weight", days: TileMeasures.windowDays(forKey: "weight")).points.map { (day: $0.day, kg: $0.value) }
         case .sleep:

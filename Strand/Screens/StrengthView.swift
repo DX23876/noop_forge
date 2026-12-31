@@ -494,7 +494,7 @@ struct StrengthView: View {
                                     Image(systemName: "chevron.right").foregroundStyle(StrandPalette.textTertiary)
                                 }
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.plainRow)
                         }
                     }
                 }
@@ -1021,7 +1021,7 @@ struct StrengthView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainRow)
     }
 
     // MARK: - How it works

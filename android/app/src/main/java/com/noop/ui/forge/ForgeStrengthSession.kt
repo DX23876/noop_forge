@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +26,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -52,41 +50,35 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** The head of a session that has just been ended (iOS `StrengthWorkoutSummaryView`): done, what it brought, time and sets. */
+/** The head of the page after a workout (iOS `WorkoutDoneHero`): the wearer's moment as a photo, what it brought and its figures. */
 @Composable
-internal fun StrengthCompleteCard(s: CoreTrainingSession.Output, showsTakeaway: Boolean) {
-    ForgeCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
-               verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            Icon(Icons.Rounded.CheckCircle, contentDescription = null, Modifier.size(46.dp), tint = Forge.colors.charge)
-            Text(StudioText.t("Workout complete"), style = Forge.type.title1, color = Forge.colors.text, textAlign = TextAlign.Center)
-            if (showsTakeaway) s.takeaway?.let {
-                Text(it, style = Forge.type.headline, color = Forge.colors.text, textAlign = TextAlign.Center)
-            }
-            Row(Modifier.fillMaxWidth()) {
-                s.durationS?.let { Figure(durationText(maxOf(60.0, it) / 60), StudioText.t("Active"), Modifier.weight(1f)) }
-                s.summary?.let { Figure(whole(it.workingSets), StudioText.t("Work sets"), Modifier.weight(1f)) }
-            }
-        }
-    }
-}
-
-@Composable
-private fun Figure(value: String, label: String, modifier: Modifier) {
-    Column(modifier.semantics(mergeDescendants = true) { }, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = Forge.type.title2, color = Forge.colors.text)
-        Text(label, style = Forge.type.caption, color = Forge.colors.textSecondary)
-    }
+internal fun ForgeDoneHero(s: CoreTrainingSession.Output, mass: UnitSystem, distance: UnitSystem) {
+    val figures = s.summary?.let { sum ->
+        listOfNotNull(
+            s.durationS?.let { durationText(maxOf(60.0, it) / 60) to StudioText.t("Active") },
+            whole(sum.workingSets) to StudioText.t("Work sets"),
+            sum.volumeKg.takeIf { it > 0 }?.let { strengthWeight(it, mass) to StudioText.t("Volume") })
+    } ?: listOfNotNull(
+        s.durationS?.let { sessionDuration(it) to StudioText.t("Active time") },
+        s.distanceM?.let { UnitFormatter.distanceFromMeters(it, distance) to StudioText.t("Distance") },
+        s.distanceM?.let { meters -> s.durationS?.takeIf { it > 0 && meters > 0 }?.let { seconds ->
+            (if (s.showsSpeed) UnitFormatter.speedFromKilometersPerHour(meters / seconds * 3.6, distance) ?: "—"
+             else UnitFormatter.paceFromSecPerKm(1000 * seconds / meters, distance)) to StudioText.t("Workout average")
+        } },
+        s.avgHr?.let { "$it bpm" to StudioText.t("Average heart rate") })
+    com.noop.ui.forge.studio.StudioPhotoHeader(
+        s.photo.orEmpty(), if (s.summary != null) StudioText.t("Workout complete") else s.title,
+        Modifier.clip(RoundedCornerShape(ForgeMetrics.cardRadius)), eyebrow = s.takeaway, figures = figures, height = 340.dp)
 }
 
 /** The session's headline figures in one card, three abreast: what was lifted first, then time and heart (iOS `forgeStats`). */
 @Composable
-internal fun StrengthStatsCard(s: CoreTrainingSession.Output, summary: CoreTrainingSession.Summary, mass: UnitSystem) {
+internal fun StrengthStatsCard(s: CoreTrainingSession.Output, summary: CoreTrainingSession.Summary, mass: UnitSystem, underHero: Boolean = false) {
     val stats = listOfNotNull(
-        whole(summary.workingSets) to StudioText.t("working sets"),
+        if (underHero) null else whole(summary.workingSets) to StudioText.t("working sets"),
         whole(summary.exerciseCount) to StudioText.t("exercises"),
-        strengthWeight(summary.volumeKg, mass) to StudioText.t("volume"),
-        s.durationS?.takeIf { it > 0 }?.let { durationText(it / 60) to StudioText.t("time") },
+        if (underHero && summary.volumeKg > 0) null else strengthWeight(summary.volumeKg, mass) to StudioText.t("volume"),
+        s.durationS?.takeIf { it > 0 && !underHero }?.let { durationText(it / 60) to StudioText.t("time") },
         s.avgHr?.let { whole(it) to StudioText.t("avg heart") },
         s.energyKcal?.let { whole(it.roundToInt()) to StudioText.t("kcal") },
         summary.meanRPE?.let { oneDigit(it) to StudioText.t("mean RPE") },

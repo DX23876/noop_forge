@@ -297,7 +297,7 @@ final class ActiveSessionController: ObservableObject {
         app.startWorkout(sport: sport, targetZone: targetZone, gpsEnabled: gpsEnabled)
         guard closingSheet else { isPresented = true; return }
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(450))
+            await SheetGone.wait()
             isPresented = true
         }
     }
@@ -312,7 +312,7 @@ final class ActiveSessionController: ObservableObject {
         }
         StrapWorkoutControl.shared.getReady(sport, settings)
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(450))
+            await SheetGone.wait()
             present()
         }
     }
@@ -392,7 +392,7 @@ final class ActiveSessionController: ObservableObject {
         }
         strength = makeSession(draft)
         // The start sheet has to be gone before the full-screen session can present over the shell.
-        if closingChooser { try? await Task.sleep(for: .milliseconds(450)) }
+        if closingChooser { await SheetGone.wait() }
         isPresented = true
     }
 
@@ -402,7 +402,7 @@ final class ActiveSessionController: ObservableObject {
         await waitForRestore()
         guard hasLiveSession || staleDraft != nil else { return true }
         // A question cannot present over the sheet the start came from.
-        if closingSheet { try? await Task.sleep(for: .milliseconds(450)) }
+        if closingSheet { await SheetGone.wait() }
         if hasLiveSession {
             pendingStart = .init(request: request, runningTitle: runningTitle)
         } else if let left = staleDraft {

@@ -507,7 +507,7 @@ struct ForgeFoodView: View {
         if let shown = inboxShown { FoodBlockInbox.done(shown) }
         inboxShown = nil
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(400))
+            await SheetGone.wait()
             openNextInbox()
         }
     }

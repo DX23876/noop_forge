@@ -280,7 +280,7 @@ struct StudioCompletionView: View {
                     .font(ForgeFont.text(.callout))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainRow)
             .foregroundStyle(ForgeColor.secondary)
         }
     }

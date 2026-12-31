@@ -233,7 +233,7 @@ struct ForgeArrangeFoot: View {
                 .foregroundStyle(ForgeColor.secondary)
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainRow)
     }
 }
 

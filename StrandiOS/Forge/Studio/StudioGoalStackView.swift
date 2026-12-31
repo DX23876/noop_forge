@@ -146,7 +146,7 @@ struct StudioGoalStackView: View {
                             .foregroundStyle(ForgeColor.trainingAccent)
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainRow)
             }
         }
     }

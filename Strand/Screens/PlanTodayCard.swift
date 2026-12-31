@@ -88,7 +88,7 @@ struct PlanTodayCard: View {
                     }
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainRow)
             .accessibilityLabel("Plan needs your check. Opens your plan.")
         } else if let p = next {
             let emphasis = Self.emphasis(for: p, now: Date())
@@ -124,7 +124,7 @@ struct PlanTodayCard: View {
         .animation(StrandMotion.breathe(reduced: motion.poseStill(reduceMotion)), value: pulsing)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainRow)
             .accessibilityLabel(accessibilityLabel(for: p, emphasis: emphasis))
             .onAppear { pulsing = (emphasis != .none) && !reduceMotion }
             .onChangeCompat(of: emphasis) { newEmphasis in pulsing = (newEmphasis != .none) && !reduceMotion }

@@ -153,7 +153,7 @@ private fun ForgeStrengthOverview(snapshot: CoreTraining.Snapshot?, read: Boolea
 private fun nextPlanned(s: CoreTraining.Snapshot): Pair<LocalDate, CoreTraining.Routine>? {
     val today = com.noop.ui.logicalDayNow()
     val byId = s.routines.associateBy { it.id }
-    val planned = s.week.associate { it.day to it.routineIds }
+    val planned = s.week.associate { it.day to it.openRoutineIds }
     for (offset in 0L until 7L) {
         val day = today.plusDays(offset)
         val ids = planned[day.toString()] ?: s.routines.filter { day.dayOfWeek.value in it.weekdays }.map { it.id }

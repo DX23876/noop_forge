@@ -455,7 +455,7 @@ extension CoachSettingsView {
                             .accessibilityHidden(true)
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainRow)
                 .accessibilityLabel(memoryExpanded ? "Collapse coach memory" : "Show coach memory")
 
                 if memoryExpanded {
@@ -687,7 +687,7 @@ extension CoachSettingsView {
                             .accessibilityHidden(true)
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainRow)
                 .accessibilityLabel(promptExpanded ? "Collapse coach instructions" : "Edit coach instructions")
 
                 if promptExpanded {

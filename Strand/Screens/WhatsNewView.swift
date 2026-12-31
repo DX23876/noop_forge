@@ -149,7 +149,7 @@ struct WhatsNewView: View {
     private func follow(_ link: AppChangelog.Link) {
         onClose()
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(600))
+            await SheetGone.wait()
             guard !Task.isCancelled else { return }
             NotificationCenter.default.post(name: NavRouter.changelogLinkNotification, object: link.target)
         }

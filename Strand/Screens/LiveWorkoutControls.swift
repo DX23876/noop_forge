@@ -12,7 +12,7 @@ struct LiveWorkoutControls: View {
         HStack(spacing: NoopMetrics.space3) {
             LiveWorkoutControlButton(title: isPaused ? "Resume" : "Pause",
                                      symbol: isPaused ? "play.fill" : "pause.fill",
-                                     tint: StrandPalette.effortColor,
+                                     tint: StrandPalette.trainingTint,
                                      action: onTogglePause)
             LiveWorkoutControlButton(title: "End", symbol: "xmark",
                                      tint: StrandPalette.statusCritical,

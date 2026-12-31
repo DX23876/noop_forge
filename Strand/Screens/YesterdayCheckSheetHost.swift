@@ -105,7 +105,7 @@ struct YesterdayCheckInboxSection: View {
                     }
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainRow)
             // The inbox is itself a sheet, so the question opens from here rather than from the app root.
             .sheet(item: $opening) { YesterdayCheckSheet(ask: $0) }
         }

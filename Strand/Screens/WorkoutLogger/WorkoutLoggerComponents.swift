@@ -145,7 +145,7 @@ struct ForgeLoggerHeartCard: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                     Text(effortText)
                         .font(StrandFont.rounded(28, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(StrandPalette.effortColor)
+                        .foregroundStyle(StrandPalette.trainingTint)
                 }
             }
             .accessibilityElement(children: .combine)
@@ -186,7 +186,7 @@ struct ForgeHeartTrace: View {
     let samples: [HRSample]
     /// The stroke colour. Defaults to the effort world, which is what a workout's trace wants; the live
     /// page passes the heart's own zone colour so the line and the figure above it agree.
-    var tint: Color = StrandPalette.effortColor
+    var tint: Color = StrandPalette.trainingTint
 
     var body: some View {
         Canvas { context, size in

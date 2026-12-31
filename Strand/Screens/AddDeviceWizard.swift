@@ -1834,7 +1834,7 @@ private struct DiscoveredRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frostedCardSurface(cornerRadius: 12)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainRow)
         .accessibilityLabel("\(name), signal \(SignalBars.level(for: rssi)) of 4")
     }
 }

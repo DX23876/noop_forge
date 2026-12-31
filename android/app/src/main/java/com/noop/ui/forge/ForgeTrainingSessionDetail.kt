@@ -115,12 +115,13 @@ internal fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = fal
             return@SettingsColumn
         }
         val asks = justSaved && after?.optJSONObject("stop")?.optJSONObject("suggestion") != null
+        val hero = justSaved && !asks && s.photo != null
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4), verticalAlignment = Alignment.Bottom) {
             Box(Modifier.weight(1f)) { ReportNote(sessionDate(s.startTs) + " – " + sessionTime(s.endTs)) }
             if (justSaved && afterRead && !asks) FigureCompanion("workout")
         }
         if (!justSaved) row?.let { WorkoutStopSlot(vm, it, changed) }
-        if (justSaved && !asks && s.summary != null) StrengthCompleteCard(s, showsTakeaway = true)
+        if (hero) ForgeDoneHero(s, massUnits, distanceUnits)
         else if (!asks) s.takeaway?.let { Text(it, style = Forge.type.headline, color = Forge.sceneInk.text) }
         row?.let { r -> after?.let { WorkoutAfterCard(vm, r, it, changed) } }
         if (justSaved && afterRead && !asks) {
@@ -130,14 +131,14 @@ internal fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = fal
         ForgeGoalLines(goalLines)
         val summary = s.summary
         if (summary != null) {
-            StrengthStatsCard(s, summary, massUnits)
+            StrengthStatsCard(s, summary, massUnits, underHero = hero)
             if (justSaved && s.muscles.isNotEmpty()) StrengthMusclesCard(s.muscles)
             if (justSaved && s.source == "noop_native") StrengthTitleCard(s) { output = output?.copy(title = it) }
         } else ForgeCard(Modifier.fillMaxWidth()) {
-            s.durationS?.let { ReportFact(stringResource(R.string.forge_report_duration), sessionDuration(it)) }
-            s.avgHr?.let { ReportFact(stringResource(R.string.forge_report_average_hr), "$it bpm") }
+            if (!hero) s.durationS?.let { ReportFact(stringResource(R.string.forge_report_duration), sessionDuration(it)) }
+            if (!hero) s.avgHr?.let { ReportFact(stringResource(R.string.forge_report_average_hr), "$it bpm") }
             s.maxHr?.let { ReportFact(stringResource(R.string.forge_report_max_hr), "$it bpm") }
-            s.distanceM?.let { ReportFact(stringResource(R.string.forge_report_distance), UnitFormatter.distanceFromMeters(it, distanceUnits)) }
+            if (!hero) s.distanceM?.let { ReportFact(stringResource(R.string.forge_report_distance), UnitFormatter.distanceFromMeters(it, distanceUnits)) }
             s.energyKcal?.let { ReportFact(stringResource(R.string.forge_report_energy), sessionNumber(it, 0) + " kcal") }
             row?.let { ReportNote(com.noop.ui.sourceWords(it)) }
         }
@@ -315,7 +316,7 @@ private fun sessionNumber(value: Double, digits: Int = 1): String = NumberFormat
 }.format(value)
 
 @Composable
-private fun sessionDuration(seconds: Double): String = if (seconds < 60)
+internal fun sessionDuration(seconds: Double): String = if (seconds < 60)
     stringResource(R.string.forge_session_seconds, sessionNumber(seconds, 0))
 else if (seconds >= 3_600) com.noop.ui.durationText(seconds / 60)
 else stringResource(R.string.forge_session_minutes_seconds, (seconds / 60).toInt(), (seconds % 60).toInt())

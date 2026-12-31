@@ -63,6 +63,10 @@ public enum CoreTrainingSession {
         public var rating: Rating?
         /// The one sentence the session ends on (`SessionTakeawayText`), nil when there is nothing to say.
         public var takeaway: String?
+        /// The photo behind the head of a session that has just ended (`WearerPicture.after`).
+        public var photo: String? = nil
+        /// Whether that head gives the average as a speed instead of a pace.
+        public var showsSpeed: Bool? = nil
         /// Credits per muscle, only for a session logged here that has just ended (iOS `StrengthWorkoutSummaryView`).
         public var muscles: [String: Double]? = nil
         /// Which device the pulse of a session logged here was to come from (`WorkoutPhysiologyProvider`), and how much
@@ -158,7 +162,9 @@ public enum CoreTrainingSession {
             distanceM: s.row?.distanceM, energyKcal: s.row?.energyKcal,
             summary: summary, groups: groups, heartRate: buckets.map { HeartPoint(ts: $0.ts, bpm: $0.bpm) },
             zoneMinutes: zoneList, bucketSeconds: WorkoutPhysiology.bucketSeconds(from: s.start, to: s.end),
-            rating: rating.map { Rating($0, durationS: s.duration) }, takeaway: takeaway, muscles: muscles,
+            rating: rating.map { Rating($0, durationS: s.duration) }, takeaway: takeaway,
+            photo: justEnded ? WearerPicture.after(sport: s.title, strength: s.detailed != nil, startTs: s.start) : nil,
+            showsSpeed: justEnded ? WorkoutCatalog.usesSpeedReadout(for: s.title) : nil, muscles: muscles,
             pulseSource: pulseSource, pulseCoverage: pulseCoverage)
     }
 

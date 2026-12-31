@@ -315,7 +315,7 @@ private struct FusedMetricRowView: View {
                     Spacer(minLength: 0)
                 }
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.plainRow)
             // Don't double-announce: the row already carries the compare hint+trait above.
             .accessibilityHidden(true)
         }

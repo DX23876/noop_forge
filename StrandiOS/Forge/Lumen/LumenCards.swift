@@ -263,7 +263,7 @@ struct LumenSessionCard: View {
         guard !Task.isCancelled else { return }
         let workout = rows.filter { Repository.localDayKey(Date(timeIntervalSince1970: TimeInterval($0.endTs))) == today }
             .max { $0.endTs < $1.endTs }
-        let next = Read(workout: workout, routine: TrainingHubModel.routines(in: plan, on: Date()).first?.title)
+        let next = Read(workout: workout, routine: await TrainingHubModel.openToday(in: plan, repo: repo).first?.title)
         read = next
         ForgeLastValues.keep(next, ForgeLastValues.dayKey("lumen.session"))
     }

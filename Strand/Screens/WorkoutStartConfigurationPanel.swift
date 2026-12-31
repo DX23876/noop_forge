@@ -23,9 +23,9 @@ struct WorkoutStartConfigurationPanel: View {
         VStack(alignment: .leading, spacing: NoopMetrics.space3) {
             HStack(spacing: NoopMetrics.space3) {
                 WorkoutTypeIcon(workoutType: sport.name, size: 24, weight: .semibold,
-                                color: StrandPalette.effortColor)
+                                color: StrandPalette.trainingTint)
                     .frame(width: 44, height: 44)
-                    .background(StrandPalette.effortColor.opacity(0.12), in: Circle())
+                    .background(StrandPalette.trainingTint.opacity(0.12), in: Circle())
 
                 VStack(alignment: .leading, spacing: NoopMetrics.space1) {
                     Text(sport.displayName)
@@ -102,7 +102,7 @@ struct WorkoutStartConfigurationPanel: View {
             if let onReady { WorkoutStartReadyButton(sport: sport, action: onReady) }
         }
         .padding(NoopMetrics.space4)
-        .background(NoopPanelSurface(tint: StrandPalette.effortColor,
+        .background(NoopPanelSurface(tint: StrandPalette.trainingTint,
                                      cornerRadius: NoopMetrics.cardRadius, elevated: true))
         .sheet(isPresented: $showsFeedbackSettings) {
             WorkoutFeedbackSettingsView(sport: sport.name, gpsEnabled: gpsEnabled,

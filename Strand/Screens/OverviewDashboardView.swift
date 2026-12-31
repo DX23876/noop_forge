@@ -974,7 +974,7 @@ struct OverviewDashboardView: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.plainRow)
     }
 
     private func miniCard<Content: View>(icon: String, tint: Color, title: LocalizedStringKey,

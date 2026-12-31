@@ -338,7 +338,7 @@ private struct StrengthStartSection: View {
                     if otherRoutines.count > Self.inlineRoutineLimit, !showsAllRoutines {
                         Button("Show all") { showsAllRoutines = true }
                             .font(StrandFont.subhead.weight(.semibold))
-                            .foregroundStyle(StrandPalette.forgeAccent)
+                            .foregroundStyle(StrandPalette.trainingTint)
                             .frame(minHeight: 44)
                     }
                 } else {
@@ -405,9 +405,7 @@ private struct StrengthStartSection: View {
     }
 
     private var todayRoutines: [TrainingRoutine] {
-        let date = Date()
-        return session.context.plan.routines(day: TrainingHubModel.dayString(date),
-                                             weekday: TrainingHubModel.weekday(date))
+        TrainingHubModel.openRoutines(in: session.context.plan, on: Date(), workouts: session.context.workouts)
     }
 
     /// Every saved routine that is not already part of today's plan, in plan order.
@@ -558,7 +556,7 @@ struct RecentWorkoutChip: View {
     let sport: WorkoutCatalog.Sport
     let onTap: () -> Void
 
-    private var accent: Color { StrandPalette.effortColor }
+    private var accent: Color { StrandPalette.trainingTint }
 
     var body: some View {
         Button(action: onTap) {
@@ -588,7 +586,7 @@ struct WorkoutSelectionCard: View {
     let isSelected: Bool
     let onSelect: () -> Void
 
-    private var accent: Color { StrandPalette.effortColor }
+    private var accent: Color { StrandPalette.trainingTint }
     private var meta: [WorkoutActivityMeta.Item] {
         WorkoutActivityMeta.items(for: sport)
     }

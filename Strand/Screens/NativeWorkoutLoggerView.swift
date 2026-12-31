@@ -2801,7 +2801,7 @@ private struct TrainingPlateCalculatorView: View {
                             }
                         }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainRow)
                 }
                 .onDelete(perform: deleteProfiles)
                 TextField("Profile name", text: $profileName)

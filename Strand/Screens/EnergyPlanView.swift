@@ -368,7 +368,7 @@ struct EnergyPlanView: View {
                         }
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainRow)
                 .disabled(!model.isAvailable(formula))
             }
             Text(verbatim: EnergyPlanWords.historyNote(everSwitched: EnergyPlanStore.formulaLog.lastSwitchDay != nil))

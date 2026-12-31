@@ -38,13 +38,10 @@ struct WorkoutCompletionView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: NoopMetrics.space4) {
+                    WorkoutDoneHero(photo: WearerPicture.after(sport: row.sport, strength: false, startTs: row.startTs),
+                                    title: WorkoutSource.localizedDisplaySport(row.sport), takeaway: takeaway, figures: headFigures)
                     HStack(alignment: .bottom, spacing: NoopMetrics.space4) {
-                        VStack(alignment: .leading, spacing: NoopMetrics.space4) {
-                            Text(WorkoutSource.localizedDisplaySport(row.sport))
-                                .font(StrandFont.title1).foregroundStyle(StrandPalette.textPrimary)
-                            saveStatus
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        saveStatus.frame(maxWidth: .infinity, alignment: .leading)
                         #if os(iOS)
                         if celebrates, completion.status == .saved { FigureCompanion(spot: .workout) }
                         #endif
@@ -52,12 +49,10 @@ struct WorkoutCompletionView: View {
                     #if os(iOS)
                     if let after { WorkoutAfterCard(row: row, answer: after, changed: { now in Task { await take(now) } }) }
                     #endif
-                    takeaway
                     #if os(iOS)
                     MedalLine(row: row, saved: celebrates)
                     RunWalkCheck(row: row, saved: completion.status == .saved)
                     #endif
-                    metrics
                     #if os(iOS)
                     if celebrates, after?.bests.isEmpty != false, cut == nil, let personalBest = completion.personalBest { WorkoutPersonalBestView(result: personalBest) }
                     #else
@@ -137,38 +132,25 @@ struct WorkoutCompletionView: View {
     }
 
     /// The one sentence on what the recording brought (`SessionTakeawayText`).
-    @ViewBuilder
-    private var takeaway: some View {
+    private var takeaway: String? {
         let seconds = row.durationS ?? 0
-        if let timeline, let line = SessionTakeawayText.cardio(sport: row.sport, seconds: seconds,
-                                                 zoneSeconds: timeline.zoneSeconds(at: seconds)) {
-            Text(line).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        return timeline.flatMap { SessionTakeawayText.cardio(sport: row.sport, seconds: seconds, zoneSeconds: $0.zoneSeconds(at: seconds)) }
     }
 
-    private var metrics: some View {
+    private var headFigures: [(value: String, label: String)] {
         let system = UnitPrefs.resolveDistance(system: UnitSystem(rawValue: units) ?? .metric, override: distanceUnits)
-        return VStack(spacing: 0) {
-            LiveWorkoutMetricRow(value: ActiveWorkoutClock.clock(Int(row.durationS ?? 0)), unit: "",
-                                 caption: String(localized: "Active time"), symbol: "stopwatch")
-            if let distance = row.distanceM {
-                let parts = LiveWorkoutMetricRow.split(UnitFormatter.distanceFromMeters(distance, system: system))
-                LiveWorkoutMetricRow(value: parts.value, unit: parts.unit, caption: String(localized: "Distance"))
-                if let duration = row.durationS, duration > 0, distance > 0 {
-                    let speed = distance / duration
-                    let value = WorkoutCatalog.usesSpeedReadout(for: row.sport)
-                        ? (UnitFormatter.speedFromKilometersPerHour(speed * 3.6, system: system) ?? "—")
-                        : UnitFormatter.paceFromSecPerKm(1000 / speed, system: system)
-                    let motion = LiveWorkoutMetricRow.split(value)
-                    LiveWorkoutMetricRow(value: motion.value, unit: motion.unit,
-                                         caption: String(localized: "Workout average"))
-                }
-            }
-            if let bpm = row.avgHr {
-                LiveWorkoutMetricRow(value: String(bpm), unit: "bpm", caption: String(localized: "Average heart rate"))
+        var figures = [(ActiveWorkoutClock.clock(Int(row.durationS ?? 0)), String(localized: "Active time"))]
+        if let distance = row.distanceM {
+            figures.append((UnitFormatter.distanceFromMeters(distance, system: system), String(localized: "Distance")))
+            if let duration = row.durationS, duration > 0, distance > 0 {
+                let speed = distance / duration
+                figures.append((WorkoutCatalog.usesSpeedReadout(for: row.sport)
+                                    ? (UnitFormatter.speedFromKilometersPerHour(speed * 3.6, system: system) ?? "—")
+                                    : UnitFormatter.paceFromSecPerKm(1000 / speed, system: system), String(localized: "Workout average")))
             }
         }
+        if let bpm = row.avgHr { figures.append(("\(bpm) bpm", String(localized: "Average heart rate"))) }
+        return figures
     }
 
     @ViewBuilder

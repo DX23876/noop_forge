@@ -483,7 +483,7 @@ private struct LongTermGoalTipCard: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.plainRow)
                 .accessibilityHint("Opens the AI coach with this goal's figures.")
             }
         }

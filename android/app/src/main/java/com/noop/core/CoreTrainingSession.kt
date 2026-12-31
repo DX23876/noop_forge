@@ -26,7 +26,9 @@ object CoreTrainingSession {
                       /** Credits per muscle, only for a session logged here that has just ended. */
                       val muscles: Map<String, Double> = emptyMap(),
                       /** The device the pulse of a session logged here was to come from, and the share of it that has readings. */
-                      val pulseSource: String? = null, val pulseCoverage: Double? = null)
+                      val pulseSource: String? = null, val pulseCoverage: Double? = null,
+                      /** The photo behind the head of a session that has just ended. */
+                      val photo: String? = null, val showsSpeed: Boolean = false)
 
     /** The id of a recording that has just been saved: the core finds the session that holds it by its start. */
     fun startingAt(startTs: Long): String = "start:$startTs"
@@ -74,7 +76,8 @@ object CoreTrainingSession {
             o.optJSONArray("zoneMinutes")?.let { a -> (0 until a.length()).map(a::getDouble) }, o.getInt("bucketSeconds"), rating,
             o.optString("takeaway").takeIf { it.isNotEmpty() && !o.isNull("takeaway") },
             o.optJSONObject("muscles")?.let { m -> m.keys().asSequence().associateWith { m.getDouble(it) } }.orEmpty(),
-            if (o.has("pulseSource")) o.text("pulseSource") else null, if (o.has("pulseCoverage")) o.number("pulseCoverage") else null)
+            if (o.has("pulseSource")) o.text("pulseSource") else null, if (o.has("pulseCoverage")) o.number("pulseCoverage") else null,
+            if (o.has("photo")) o.text("photo") else null, o.optBoolean("showsSpeed"))
     }.getOrNull()
     private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map(::getJSONObject)
     private fun JSONObject.number(key: String): Double? = if (isNull(key)) null else getDouble(key)

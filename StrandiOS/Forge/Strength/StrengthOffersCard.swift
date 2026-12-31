@@ -32,7 +32,7 @@ struct StrengthOffersCard: View {
                         Text("Show \(hidden) more").font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.trainingAccent)
                             .frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.plainRow)
                 }
                 ForEach(cards.doses) { dose in
                     offer(dose.title, dose.line, dose.take, take: { model.accept(dose, repo: repo) },

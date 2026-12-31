@@ -116,7 +116,6 @@
   {"text": "Target distance", "file": "TrainingRoutineEditors.swift", "why": "unshown: no iPhone page opens RoutineSetEditor"},
   {"text": "Minimum reps", "file": "TrainingRoutineEditors.swift", "why": "unshown: no iPhone page opens RoutineSetEditor"},
   {"text": "Maximum reps", "file": "TrainingRoutineEditors.swift", "why": "unshown: no iPhone page opens RoutineSetEditor"},
-  {"text": "Loaded volume", "file": "TrainingWorkoutSummaryView.swift", "why": "words: \"Volume\" (ForgeStrengthSession.kt)"},
   {"text": "Against your own history", "file": "TrainingWorkoutSummaryView.swift", "why": "words: the summary's section titles (ForgeStrengthSession.kt)"},
   {"text": "What you logged", "file": "TrainingWorkoutSummaryView.swift", "why": "words: \"Exercise by exercise\" / \"What you did\" (ForgeTrainingSessionDetail.kt)"},
   {"text": "Recorded during this workout", "file": "TrainingWorkoutSummaryView.swift", "why": "words: \"Recorded over this session’s window. Missing samples remain gaps.\" (ForgeTrainingSessionDetail.kt)"},
