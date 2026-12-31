@@ -875,5 +875,13 @@
   "android": [
    "android/app/src/main/java/com/noop/ui/DevicesScreen.kt: \"locked\" -> if (liveHistoryAccess == \"locked\")"
   ]
+ },
+ "Every card on Today shows the value of its page": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeTileOpening.swift: static func measure(_ key: String) -> LumenOpen { LumenOpen(TileTargets.measure(key)) }"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTodayWidgets.kt: onOpenTarget(TileTargets.measure(TileTargets.shownMeasure(key)))"
+  ]
  }
 }
