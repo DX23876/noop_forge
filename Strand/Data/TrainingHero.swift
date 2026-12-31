@@ -26,8 +26,8 @@ struct TrainingHero {
         let photo: String
         let start: Start
 
-        /// A coach day or a walking plan has no start of its own; its page takes the answer.
-        var opensPage: Bool {
+        /// A coach day, a football practice or a walking plan has no start of its own: the free choice starts it.
+        var needsChoice: Bool {
             if case .planned(let item) = start, case .none = item.start { return true }
             return false
         }
@@ -37,7 +37,7 @@ struct TrainingHero {
     var source: String?
     /// The first one leads; empty on a day with nothing to do.
     var options: [Option] = []
-    /// What the day says instead of a session.
+    /// What the day says instead of a session. A tap on them opens the day's page: what is gentle enough on a rest day, the pause.
     var words: String?
     /// The photo of a day without a session.
     var photo: String { options.first?.photo ?? WearerPicture.training(.strength) }
@@ -48,14 +48,14 @@ struct TrainingHero {
             switch planned {
             case .sessions(let items)?:
                 let all: [Option] = items.map { Option(id: $0.id, title: $0.title, line: $0.howLong, photo: WearerPicture.training($0.family), start: .planned($0)) }
-                return TrainingHero(source: String(localized: "Today in your plan"), options: all.filter { !$0.opensPage } + all.filter { $0.opensPage })
+                return TrainingHero(source: String(localized: "Today in your plan"), options: all.filter { !$0.needsChoice } + all.filter { $0.needsChoice })
             case .done?: return TrainingHero(words: DaySessionText.day(.done)?.words)
             case .rest(let words)?: return TrainingHero(words: words)
             case nil: return TrainingHero()
             }
         case .session(let first, let others)?:
-            let all: [Option] = ([first] + others).enumerated().map { index, choice in
-                Option(id: "day-\(index)", title: DaySessionText.what(choice).words, line: DaySessionText.howLong(choice).words,
+            let all: [Option] = ([first] + others).map { choice in
+                Option(id: choice.session.id, title: DaySessionText.what(choice).words, line: DaySessionText.howLong(choice).words,
                        photo: WearerPicture.training(choice.family), start: .suggested(choice))
             }
             return TrainingHero(source: String(localized: "Suggested for today"), options: all)

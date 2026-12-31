@@ -28,7 +28,7 @@ enum WearerPicture {
     /// start decides which, so one workout keeps its picture and the next may show another. Without a known sex the people take turns.
     static func after(sport: String, strength: Bool, startTs: Int, person: MedalSeries.Person? = WearerPicture.person()) -> String {
         // A treadmill or an indoor bike has no sunset behind it: the training hall stands for them.
-        let indoors = WorkoutCatalog.sport(named: sport)?.isIndoor == true
+        let indoors = WorkoutCatalog.sport(named: sport)?.environment == .indoor
         let kind: String
         switch strength ? .strength : SessionMeasures.family(sport: sport) {
         case .strength: kind = "strength"

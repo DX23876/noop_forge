@@ -471,7 +471,7 @@ struct ForgeTrainingView: View {
                                   onStartRoutine: { session.requestStrength(routines: [$0]) },
                                   onStartRoutineFromSheet: { session.requestStrength(routines: [$0], closingSheet: true) },
                                   onAsk: coachFeatureEnabled ? onAsk : nil,
-                                  daySuggested: PageReady.daySession && daySession.line != nil)
+                                  daySuggested: PageReady.daySession && !TrainingHero.read(daySession.day, planned: daySession.planned).options.isEmpty)
         case .library?: routines
         case .muscles?: bodyCard
         case .body?: ForgeTrainingBodySection(guidance: repo.trainingGuidance)

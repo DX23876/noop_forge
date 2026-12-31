@@ -58,14 +58,19 @@ private suspend fun readDay(context: android.content.Context): CoreAnswer {
     return CoreDaySession.today(context, demo = planDemo(context, "demo_daysession"))
 }
 
-/** Today's session as the Training tab's head needs it (iOS `DaySessionModel`); null while it is read or not built. */
+/**
+ * Today's session as the Training tab's head needs it (iOS `DaySessionModel`); null while it is read, empty where it could not be.
+ * Read again with the data, with [again] (a plan was started or paused) and on a new day.
+ */
 @Composable
-internal fun rememberDaySession(): JSONObject? {
+internal fun rememberDaySession(again: Int = 0): JSONObject? {
     val ready = pageReady("daySession")
     val context = LocalContext.current
     val key = rememberDataKey("strength", "workouts")
     var day by remember { mutableStateOf<JSONObject?>(null) }
-    LaunchedEffect(ready, key) { if (ready) readDay(context).json?.let { day = it } }
+    var today by remember { mutableStateOf(java.time.LocalDate.now()) }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_RESUME) { today = java.time.LocalDate.now() }
+    LaunchedEffect(ready, key, again, today) { if (ready) day = readDay(context).json ?: day ?: JSONObject() }
     return day
 }
 

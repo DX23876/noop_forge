@@ -364,7 +364,7 @@ private fun TrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         Column(Modifier.fillMaxWidth().graphicsLayer { translationX = pageShift.floatValue },
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.sectionGap)) {
         val showW = !ForgeDesign.preview || tab == 0
-        val daySession = rememberDaySession()
+        val daySession = rememberDaySession(flagshipKey)
         val showA = ForgeDesign.preview && tab == 1
         val showH = ForgeDesign.preview && tab == 2
         // Today first, on a photo; then the week in one line, then everything else (owner 2026-12-31), as iOS's Training tab.

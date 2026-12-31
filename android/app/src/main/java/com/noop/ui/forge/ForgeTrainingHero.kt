@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreDaySession
+import com.noop.core.CoreShadow
 import com.noop.core.CoreStudio.objects
 import com.noop.core.CoreStudio.str
 import com.noop.core.StudioText
@@ -66,13 +67,15 @@ internal fun ForgeTrainingHero(viewModel: AppViewModel, day: JSONObject?, onOpen
     var notStarted by remember { mutableStateOf(false) }
     val shown = options.firstOrNull { it.str("id") == chosen } ?: options.firstOrNull()
 
+    val needsChoice = shown?.str("start") == "choose"
+
     suspend fun startRoutine(id: String) { if (!StrengthStarts.start(context, listOf(id)) { onOpenLogger() }) notStarted = true }
 
     fun start(option: JSONObject) {
         if (day == null || starting) return
         notStarted = false
         when (option.str("start")) {
-            "page" -> open?.invoke(MoreDest.DaySession)
+            "choose" -> onChoose()
             "planned" -> {
                 val row = day.optJSONArray("planned").objects().firstOrNull { it.str("id") == option.str("id") }
                 when (row?.str("start")) {
@@ -112,16 +115,26 @@ internal fun ForgeTrainingHero(viewModel: AppViewModel, day: JSONObject?, onOpen
                         Text(shown.optString("title"), style = Forge.type.title1, color = Color.White)  // theme-ok: on a photo
                         shown.str("line")?.let { Text(it, style = Forge.type.subhead, color = ON_PHOTO_QUIET) }
                     }
-                    PlanSolidButton(day?.str("startText").orEmpty(), "play.fill", busy = starting) { start(shown) }
+                    PlanSolidButton(if (needsChoice) StudioText.t("Start training") else day?.str("startText").orEmpty(), "play.fill", busy = starting) { start(shown) }
+                } else if (day == null) {
+                    // The day is still read: no button that would mean something else a moment later.
+                    Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(CircleShape).background(ON_PHOTO_QUIET.copy(alpha = 0.16f)))
                 } else {
-                    hero?.str("words")?.let { Text(it, style = Forge.type.title2, color = Color.White) }  // theme-ok: on a photo
+                    // A tap opens the day's page: what is gentle enough on a rest day, or the pause.
+                    hero?.str("words")?.let { words ->
+                        Row(Modifier.fillMaxWidth().clickable(enabled = open != null, role = Role.Button) { open?.invoke(MoreDest.DaySession) }
+                                .padding(top = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(words, Modifier.weight(1f), style = Forge.type.title2, color = Color.White)  // theme-ok: on a photo
+                            Icon(studioSymbol("chevron.right"), null, tint = Color.White, modifier = Modifier.size(18.dp))  // theme-ok: on a photo
+                        }
+                    }
                     PlanSolidButton(StudioText.t("Start training"), "play.fill", onClick = onChoose)
                 }
                 if (notStarted) Text(StudioText.t("This could not be started. Please try again."), style = Forge.type.caption, color = Color.White)  // theme-ok: on a photo
             }
         }
-        // Without a session of its own the card's button already is the free choice.
-        if (shown != null) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Without a session to start the card's button already is the free choice.
+        if (options.size > 1 || shown != null && !needsChoice || day == null) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (options.size > 1) options.forEach { option ->
                 Chip(option.optString("title"), on = option === shown) { chosen = option.str("id") }
             }
@@ -133,7 +146,11 @@ internal fun ForgeTrainingHero(viewModel: AppViewModel, day: JSONObject?, onOpen
         val close: () -> Unit = { guided = null }
         ForgeOverlayPage(onDismiss = close) {
             BackHandler { close() }
-            StudioGuidedSessionView(script = script, heartRate = { viewModel.bpm.value }, onFinish = { onSaved(); close() })
+            StudioGuidedSessionView(script = script, heartRate = { viewModel.bpm.value }, onFinish = { out ->
+                // The day is read again, so the finished session is not offered a second time.
+                if (out.optBoolean("recorded")) CoreShadow.noteDataChanged()
+                onSaved(); close()
+            })
         }
     }
 }

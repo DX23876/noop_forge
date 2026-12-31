@@ -2944,7 +2944,7 @@
   "forge_lg_col_rpe": "RPE",
   "forge_lg_col_set": "logger.column.set",
   "forge_lg_col_time": "Time",
-  "forge_lg_col_weight": "Weight",
+  "forge_lg_col_weight": "logger.column.weight",
   "forge_lg_copy_down": "Copy to the sets below",
   "forge_lg_discard": "Discard workout",
   "forge_lg_discard_msg": "Every set logged in this session is deleted and nothing is added to your history. This cannot be undone.",

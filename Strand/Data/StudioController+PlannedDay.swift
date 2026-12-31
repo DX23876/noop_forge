@@ -11,7 +11,7 @@ import WhoopStore
 /// Analysis migration required: no.
 enum PlannedDaySession {
     enum Start {
-        /// An endurance session of the Studio plan, played step by step.
+        /// An endurance or mobility session of the Studio plan, played step by step.
         case guided(StudioSession)
         /// A routine for the logger.
         case routine(TrainingRoutine)
@@ -64,7 +64,7 @@ extension StudioController {
                 minutes = session.minutes
                 family = session.family
                 switch session.content {
-                case .endurance: start = .guided(session)
+                case .endurance, .mobility: start = .guided(session)
                 case .strength:
                     // This session's own routine, never the day's first: a missing one shows no start rather than a wrong one.
                     if let own = StudioMaterialize.routine(of: session, planId: active.id, week: week, among: todayRoutines) { start = .routine(own) }

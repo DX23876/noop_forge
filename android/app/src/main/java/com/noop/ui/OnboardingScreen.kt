@@ -113,6 +113,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -670,7 +671,9 @@ private fun WelcomeStep() {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         // One word under the other.
         Text(slogan.uppercase(java.util.Locale.ROOT).replace(' ', '\n'),
-             style = NoopType.title1.copy(fontSize = 68.sp, lineHeight = 62.sp, fontWeight = FontWeight.Black, fontFamily = CONDENSED),  // theme-ok: the slogan as a mark
+             // A mark, not a text: the size stays, so no word breaks at a larger system text (iOS).
+             softWrap = false,
+             style = NoopType.title1.copy(fontSize = with(LocalDensity.current) { 68.dp.toSp() }, lineHeight = with(LocalDensity.current) { 62.dp.toSp() }, fontWeight = FontWeight.Black, fontFamily = CONDENSED),  // theme-ok: the slogan as a mark
              color = Color.White,  // theme-ok: on a photo
              modifier = Modifier.semantics { heading(); contentDescription = slogan })
         Text(labels["promise"].orEmpty(), style = NoopType.headline, color = Color.White)  // theme-ok: on a photo

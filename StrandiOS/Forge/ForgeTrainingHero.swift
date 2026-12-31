@@ -16,7 +16,7 @@ final class DaySessionStarter: ObservableObject {
 
     /// Strength becomes a routine the logger starts; everything else is played step by step.
     func start(_ c: StudioDaySession.Choice, today: String, repo: Repository, active: ActiveSessionController) {
-        guard c.family.isStrength else { guided = c.session; return }
+        guard c.family.isStrength else { play(c.session, active: active); return }
         starting = true
         notStarted = false
         Task {
@@ -30,10 +30,15 @@ final class DaySessionStarter: ObservableObject {
 
     func start(_ item: PlannedDaySession.Item, active: ActiveSessionController) {
         switch item.start {
-        case .guided(let session): guided = session
+        case .guided(let session): play(session, active: active)
         case .routine(let routine): active.requestStrength(routines: [routine])
         case .none: break
         }
+    }
+
+    /// A workout that is already running comes back instead of a second one over it.
+    private func play(_ session: StudioSession, active: ActiveSessionController) {
+        if active.hasLiveSession { active.isPresented = true } else { guided = session }
     }
 }
 
@@ -71,14 +76,15 @@ struct ForgeTrainingHero: View {
     let onChoose: () -> Void
     @EnvironmentObject private var active: ActiveSessionController
     @State private var chosen: String?
+    private var loading: Bool { model.day == nil && !model.failed }
 
     var body: some View {
         let hero = TrainingHero.read(model.day, planned: model.planned)
         let shown = hero.options.first { $0.id == chosen } ?? hero.options.first
         VStack(alignment: .leading, spacing: 12) {
             card(hero, shown)
-            // Without a session of its own the card's button already is the free choice.
-            if let shown { choices(hero.options, shown: shown) }
+            // Without a session to start the card's button already is the free choice.
+            if hero.options.count > 1 || shown?.needsChoice == false || loading { choices(hero.options, shown: shown) }
         }
     }
 
@@ -88,10 +94,22 @@ struct ForgeTrainingHero: View {
             if let shown {
                 NavigationLink(value: ForgeRoute.daySession) { title(shown, source: hero.source) }.buttonStyle(.plain)
                 startButton(shown)
+            } else if loading {
+                // The day is still read: no button that would mean something else a moment later.
+                Capsule().fill(ForgeColor.onDarkPhoto.opacity(0.16)).frame(height: 50)
+                    .accessibilityElement().accessibilityLabel(Text("loading"))
             } else {
                 if let words = hero.words {
-                    Text(verbatim: words).font(ForgeFont.roundedText(.title2, .bold)).foregroundStyle(ForgeColor.onDarkPhoto)
-                        .fixedSize(horizontal: false, vertical: true)
+                    NavigationLink(value: ForgeRoute.daySession) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(verbatim: words).font(ForgeFont.roundedText(.title2, .bold)).multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Image(systemName: "chevron.right").font(ForgeFont.rowLabel).accessibilityHidden(true)
+                        }
+                        .foregroundStyle(ForgeColor.onDarkPhoto)
+                        .frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                 }
                 Button(action: onChoose) { startLabel(TrainingFlagshipText.startTraining) }.buttonStyle(LiquidPressStyle())
             }
@@ -122,8 +140,8 @@ struct ForgeTrainingHero: View {
     }
 
     @ViewBuilder private func startButton(_ option: TrainingHero.Option) -> some View {
-        if option.opensPage {
-            NavigationLink(value: ForgeRoute.daySession) { startLabel(DaySessionText.start.words) }.buttonStyle(LiquidPressStyle())
+        if option.needsChoice {
+            Button(action: onChoose) { startLabel(TrainingFlagshipText.startTraining) }.buttonStyle(LiquidPressStyle())
         } else {
             Button {
                 switch option.start {
@@ -147,12 +165,12 @@ struct ForgeTrainingHero: View {
     }
 
     /// Today's sessions as chips when there is more than one, and always the way to every other workout.
-    private func choices(_ options: [TrainingHero.Option], shown: TrainingHero.Option) -> some View {
+    private func choices(_ options: [TrainingHero.Option], shown: TrainingHero.Option?) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
                 if options.count > 1 {
                     ForEach(options) { option in
-                        let on = option.id == shown.id
+                        let on = option.id == shown?.id
                         Button { withAnimation(.snappy) { chosen = option.id } } label: {
                             chip(option.title, ink: on ? ForgeColor.onTrainingAccent : ForgeColor.text) {
                                 if on { Capsule().fill(ForgeColor.trainingFill) } else { ForgeCardSurface(radius: 22) }

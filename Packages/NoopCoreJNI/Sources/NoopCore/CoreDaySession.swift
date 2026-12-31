@@ -70,8 +70,8 @@ enum CoreDaySession {
         return answer
     }
 
-    /// The head of the Training tab (`TrainingHero`). An option starts as planned (`id` is its row in `planned`), page (the day's
-    /// page takes the answer) or suggested (with its `session` for `studio.day.start`).
+    /// The head of the Training tab (`TrainingHero`). An option starts as planned (`id` is its row in `planned`), choose (it
+    /// has no start of its own) or suggested (with its `session` for `studio.day.start`).
     private static func hero(_ hero: TrainingHero, into out: inout [String: Any]) {
         var card: [String: Any] = ["photo": hero.photo]
         card["source"] = hero.source
@@ -80,7 +80,7 @@ enum CoreDaySession {
             var row: [String: Any] = ["id": option.id, "title": option.title, "photo": option.photo]
             row["line"] = option.line
             switch option.start {
-            case .planned: row["start"] = option.opensPage ? "page" : "planned"
+            case .planned: row["start"] = option.needsChoice ? "choose" : "planned"
             case .suggested(let choice): row["start"] = "suggested"; row["session"] = CoreStudio.encode(choice.session)
             }
             return row

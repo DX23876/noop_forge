@@ -1266,6 +1266,11 @@ struct NativeWorkoutLoggerView: View {
         forgeSkin ? Text(String(localized: "logger.column.set", defaultValue: "Set")) : Text("SET")
     }
 
+    /// The lifted weight, with a key of its own: "Weight" alone is the body's in Chinese.
+    private var weightColumnTitle: Text {
+        forgeSkin ? Text(String(localized: "logger.column.weight", defaultValue: "Weight")) : Text("WEIGHT")
+    }
+
     /// A column heading: capitals in the shipped design, plain words in the new one.
     private func columnTitle(_ standard: LocalizedStringKey, forge: LocalizedStringKey) -> Text {
         Text(forgeSkin ? forge : standard)
@@ -1276,7 +1281,7 @@ struct NativeWorkoutLoggerView: View {
             HStack(spacing: SetColumns.spacing) {
                 setColumnTitle.frame(width: SetColumns.set)
                 switch mode {
-                case .weightReps, .weightedBodyweight: columnTitle("WEIGHT", forge: "Weight").frame(maxWidth: .infinity)
+                case .weightReps, .weightedBodyweight: weightColumnTitle.frame(maxWidth: .infinity)
                 case .assistedBodyweight: columnTitle("ASSIST", forge: "Assist").frame(maxWidth: .infinity)
                 default: Spacer(minLength: 0)
                 }
@@ -1301,7 +1306,7 @@ struct NativeWorkoutLoggerView: View {
             }
             switch mode {
             case .weightReps, .weightedBodyweight:
-                columnTitle("WEIGHT", forge: "Weight").frame(width: SetColumns.weight)
+                weightColumnTitle.frame(width: SetColumns.weight)
                 repsHeader(unilateral: unilateral, compact: true)
             case .assistedBodyweight:
                 columnTitle("ASSIST", forge: "Assist").frame(width: SetColumns.weight)
@@ -1313,9 +1318,9 @@ struct NativeWorkoutLoggerView: View {
             case .distanceDuration:
                 columnTitle("DISTANCE", forge: "Distance").frame(maxWidth: .infinity); columnTitle("TIME", forge: "Time").frame(maxWidth: .infinity)
             case .weightDuration:
-                columnTitle("WEIGHT", forge: "Weight").frame(width: SetColumns.weight); columnTitle("TIME", forge: "Time").frame(maxWidth: .infinity)
+                weightColumnTitle.frame(width: SetColumns.weight); columnTitle("TIME", forge: "Time").frame(maxWidth: .infinity)
             case .distanceWeight:
-                columnTitle("WEIGHT", forge: "Weight").frame(width: SetColumns.weight); columnTitle("DISTANCE", forge: "Distance").frame(maxWidth: .infinity)
+                weightColumnTitle.frame(width: SetColumns.weight); columnTitle("DISTANCE", forge: "Distance").frame(maxWidth: .infinity)
             }
             if effortPreference != .off { effortHeader }
             Color.clear.frame(width: SetColumns.check, height: 1)
