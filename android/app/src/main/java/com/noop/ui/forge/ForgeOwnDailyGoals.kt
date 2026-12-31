@@ -35,6 +35,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -173,6 +175,9 @@ private fun CheckLine(title: String, detail: String?, on: Boolean, onToggle: () 
     }
 }
 
+private val GoalFormSaver = Saver<CoreGoalActions.Form?, String>(
+    save = { it?.json() }, restore = { CoreGoalActions.form(org.json.JSONObject(it)) })
+
 /**
  * The editor of an own daily goal (iOS `GoalActionEditorView`): what it asks for, how long and on which days, whether it
  * is a ring and which long-term goals it serves. [id] null sets a new one.
@@ -182,14 +187,15 @@ internal fun OwnDailyGoalPage(id: String?, onBack: () -> Unit, onSaved: () -> Un
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var editor by remember { mutableStateOf<CoreGoalActions.Editor?>(null) }
-    var form by remember { mutableStateOf<CoreGoalActions.Form?>(null) }
+    // What was entered outlives the app being put away by the system.
+    var form by rememberSaveable(stateSaver = GoalFormSaver) { mutableStateOf<CoreGoalActions.Form?>(null) }
     var read by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var choosingSport by remember { mutableStateOf(false) }
     LaunchedEffect(id) {
         editor = withContext(Dispatchers.IO) { CoreGoalActions.editor(context, dismissedTrainingWorkouts(context), id) }
-        form = editor?.form
+        if (form == null) form = editor?.form
         read = true
     }
     BackHandler(onBack = onBack)
