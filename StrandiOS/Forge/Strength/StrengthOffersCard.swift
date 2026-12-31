@@ -15,14 +15,24 @@ import StrandTraining
 struct StrengthOffersCard: View {
     @ObservedObject var model: StrengthRoundModel
     @WatchedRepository() private var repo: Repository
+    /// Several exercises that stand still say the same thing: the first is shown, the others on a tap.
+    @State private var showsAllStalls = false
 
     var body: some View {
         if let cards = model.cards, !cards.hasNoOffer {
+            let hidden = showsAllStalls || cards.stalls.count < 3 ? 0 : cards.stalls.count - 1
             VStack(alignment: .leading, spacing: 0) {
                 if let day = cards.day { dayOffer(day) }
-                ForEach(cards.stalls) { stall in
+                ForEach(cards.stalls.dropLast(hidden)) { stall in
                     offer(stall.title, stall.line, stall.take, take: { model.ease(stall, repo: repo) },
                           keep: { model.decline(stall.offerId, repo: repo) }, isFirst: cards.day == nil && stall == cards.stalls.first)
+                }
+                if hidden > 0 {
+                    Button { withAnimation(.snappy) { showsAllStalls = true } } label: {
+                        Text("Show \(hidden) more").font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.trainingAccent)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
                 }
                 ForEach(cards.doses) { dose in
                     offer(dose.title, dose.line, dose.take, take: { model.accept(dose, repo: repo) },

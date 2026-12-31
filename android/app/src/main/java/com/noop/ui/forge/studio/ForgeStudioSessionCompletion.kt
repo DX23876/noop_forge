@@ -110,7 +110,7 @@ fun StudioCompletionView(session: JSONObject, seconds: Int, recap: JSONObject?, 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 StudioPhotoHeader(photo = p?.str("photo").orEmpty(), title = StudioText.t("Well done."),
                                   eyebrow = p?.str("eyebrow"),
-                                  figures = p?.str("duration")?.let { listOf(it to StudioText.t("studio.hero.length")) }.orEmpty(),
+                                  figures = p?.str("duration")?.let { listOf(it to StudioText.t("Duration")) }.orEmpty(),
                                   height = 240.dp,
                                   modifier = Modifier.clip(RoundedCornerShape(ForgeMetrics.cardRadius))
                                       .scale(0.96f + 0.04f * grow).alpha(grow))
@@ -243,7 +243,7 @@ fun StudioCompletionView(session: JSONObject, seconds: Int, recap: JSONObject?, 
                 answers.put("liked", JSONObject(liked.toMap()))
                 onSave(answers)
             }
-            Text(StudioText.t("Not now"), style = Forge.type.subhead, color = Forge.colors.textSecondary,
+            Text(StudioText.t("Save without answers"), style = Forge.type.subhead, color = Forge.colors.textSecondary,
                  modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(role = Role.Button, onClick = onNotNow)
                      .padding(vertical = 12.dp),
                  textAlign = androidx.compose.ui.text.style.TextAlign.Center)

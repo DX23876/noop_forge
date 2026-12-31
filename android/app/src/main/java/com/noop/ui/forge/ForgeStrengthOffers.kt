@@ -20,11 +20,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -80,13 +82,19 @@ internal fun rememberStrengthRound(): StrengthRoundState {
 internal fun StrengthOffersCard(state: StrengthRoundState) {
     val cards = state.cards ?: return
     if (!cards.hasOffer && !cards.hasInForce) return
+    // Several exercises that stand still say the same thing: the first is shown, the others on a tap.
+    var allStalls by rememberSaveable { mutableStateOf(false) }
+    val hidden = if (allStalls || cards.stalls.size < 3) 0 else cards.stalls.size - 1
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             cards.day?.let { DayOffer(it, state) }
-            cards.stalls.forEachIndexed { i, stall ->
+            cards.stalls.dropLast(hidden).forEachIndexed { i, stall ->
                 if (cards.day != null || i > 0) StrengthRule()
                 Offer(stall, take = { state.act { CoreStrengthRound.ease(stall) } }, keep = { state.act { CoreStrengthRound.declineStall(stall) } })
             }
+            if (hidden > 0) Text(StudioText.t("Show %lld more", hidden), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                                 color = strengthAccent().legibleText(), textAlign = TextAlign.Center,
+                                 modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { allStalls = true }.padding(vertical = 12.dp))
             cards.doses.forEachIndexed { i, dose ->
                 if (cards.day != null || cards.stalls.isNotEmpty() || i > 0) StrengthRule()
                 Offer(dose, take = { state.act { CoreStrengthRound.acceptDose(dose) } }, keep = { state.act { CoreStrengthRound.declineDose(dose) } })

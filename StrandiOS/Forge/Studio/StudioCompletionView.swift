@@ -71,7 +71,7 @@ struct StudioCompletionView: View {
             StudioPhotoHeader(photo: StudioKind.photo(session), eyebrow: StudioSessionText.title(session),
                               title: String(localized: "Well done."),
                               figures: [(StudioStrategyText.duration(minutes),
-                                         String(localized: "studio.hero.length", defaultValue: "length"))],
+                                         String(localized: "Duration"))],
                               height: 240)
                 .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                 .scaleEffect(shown || reduceMotion ? 1 : 0.96)
@@ -265,7 +265,7 @@ struct StudioCompletionView: View {
             }
             .buttonStyle(StudioPressStyle())
             Button(action: onNotNow) {
-                Text(String(localized: "Not now"))
+                Text(String(localized: "Save without answers"))
                     .font(ForgeFont.text(.callout))
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
