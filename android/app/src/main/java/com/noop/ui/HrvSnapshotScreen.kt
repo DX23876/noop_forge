@@ -62,6 +62,7 @@ import com.noop.analytics.SpotHrvReading
 import com.noop.data.MetricSeriesRow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 import kotlin.time.TimeSource
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -232,8 +233,15 @@ fun HrvSnapshotScreen(
                         value = dialValue(phase, runningRmssd, result),
                         unit = if (phase == HrvPhase.Idle) "RMSSD" else "MS RMSSD",
                         sub = if (phase == HrvPhase.Capturing) {
-                            "${secondsRemaining}s left · ${captureBuffer.value.size} beats"
+                            StudioText.t("%llds left · %lld beats", secondsRemaining, captureBuffer.value.size)
                         } else null,
+                        spoken = when (phase) {
+                            HrvPhase.Idle -> StudioText.t("HRV reading not started")
+                            HrvPhase.Capturing -> StudioText.t("Capturing. %lld seconds remaining, %lld beats collected.",
+                                                               secondsRemaining, captureBuffer.value.size)
+                            HrvPhase.Done -> result?.rmssd?.let { StudioText.t("HRV %lld milliseconds", it.roundToInt()) }
+                                ?: StudioText.t("Reading incomplete")
+                        },
                     )
                 }
 
@@ -347,20 +355,16 @@ private enum class HrvPhase { Idle, Capturing, Done }
 
 /** The centre dial: a progress ring around the live RMSSD / countdown. */
 @Composable
-private fun CaptureDial(fraction: Float, value: String, unit: String, sub: String?) {
+private fun CaptureDial(fraction: Float, value: String, unit: String, sub: String?, spoken: String) {
     val animatedFraction by animateFloatAsState(
         targetValue = fraction.coerceIn(0f, 1f),
         animationSpec = tween(400, easing = Motion.easeInOut),
         label = uiString(R.string.l10n_hrv_snapshot_screen_hrvdial_4c244c45),
     )
-    val a11y = when {
-        sub != null -> "Capturing. $value milliseconds RMSSD so far. $sub."
-        else -> "$value $unit"
-    }
     Box(
         modifier = Modifier
             .size(190.dp)
-            .clearAndSetSemantics { contentDescription = a11y },
+            .clearAndSetSemantics { contentDescription = spoken },
         contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {

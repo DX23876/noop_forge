@@ -560,6 +560,7 @@ private fun VitalsEditHeader(columns: Int, onColumns: (Int) -> Unit, onDone: () 
                  modifier = Modifier.background(colors.accentFill, CircleShape).clickable(role = Role.Button, onClick = onDone)
                      .padding(horizontal = 16.dp, vertical = 8.dp))
         }
+        Text(StudioText.t("Tap a tile to swap it, drag to reorder. Up to nine tiles."), style = Forge.type.caption, color = colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space3))
         Text(stringResource(R.string.forge_hv_per_row), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold), color = colors.textSecondary)
         Spacer(Modifier.height(ForgeMetrics.space1))
