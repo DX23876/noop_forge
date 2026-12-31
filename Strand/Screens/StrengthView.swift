@@ -1355,51 +1355,27 @@ struct StrengthView: View {
 
     private var coachContext: CoachCardContext? {
         guard loaded, let latest = summaries.first else { return nil }
-        var parts: [String] = []
-        parts.append("This week: \(week.sessionCount) sessions, \(week.workingSetCount) working sets")
-        if week.volumeLoadKg > 0 { parts.append("volume \(volumeText(week.volumeLoadKg))") }
-        let muscles = muscleRows.prefix(4)
-            .map { row in row.usualText.map { "\(row.group.label) \(row.sets) (\($0))" }
-                       ?? "\(row.group.label) \(row.sets)" }
-            .joined(separator: ", ")
-        if !muscles.isEmpty { parts.append("working sets — " + muscles) }
-        if let load = model.lane?.trend {
-            // The coach gets the same framing the tile shows: effort-weighted sets against this
-            // person's own recent level, as a percentage. Handing it a bare ratio invited it to
-            // quote 0.8–1.3 bands that were never validated on set counts.
-            parts.append(String(format: "strength load %+.0f%% vs own 28-day level (effort-weighted working sets)",
-                                load.percentChange))
+        let muscles: [TrainingCoachCards.MuscleSets] = muscleRows.prefix(4).map {
+            TrainingCoachCards.MuscleSets(name: $0.group.label, sets: $0.sets, usual: $0.usualText)
         }
+        var movement: TrainingCoachCards.Movement?
         if let line = model.trendLine, let id = model.selectedTemplateId {
-            let slope = TrainingPreferences.displayWeight(line.slopePerWeek, unit: trainingWeightUnit)
-            parts.append(String(format: "%@ trend %+.1f %@/week%@", exerciseTitle(id),
-                                slope, trainingWeightUnit.symbol,
-                                line.directionIsUnclear ? " (direction unclear)" : ""))
+            movement = TrainingCoachCards.Movement(
+                title: exerciseTitle(id),
+                perWeek: TrainingPreferences.displayWeight(line.slopePerWeek, unit: trainingWeightUnit),
+                unit: trainingWeightUnit.symbol, unclear: line.directionIsUnclear)
         }
-        if model.weekBodyweightKg > 0 {
-            parts.append("bodyweight volume \(volumeText(model.weekBodyweightKg))")
-        }
-        if let rpe = latest.meanRpe {
-            parts.append(String(format: "last session mean RPE %.1f", rpe))
-        }
-        return CoachCardContext(
-            title: String(localized: "Strength"),
-            summary: parts.joined(separator: " · "),
-            suggestions: [
-                String(localized: "Is my volume where it should be?"),
-                String(localized: "Which muscle group am I neglecting?"),
-                String(localized: "How is my strength progressing?"),
-            ],
-            requiredPurposes: [.workouts])
+        return TrainingCoachCards.strength(
+            sessions: week.sessionCount, workingSets: week.workingSetCount,
+            volume: week.volumeLoadKg > 0 ? volumeText(week.volumeLoadKg) : nil, muscles: muscles,
+            loadPercent: model.lane?.trend?.percentChange, movement: movement,
+            bodyweightVolume: model.weekBodyweightKg > 0 ? volumeText(model.weekBodyweightKg) : nil,
+            lastMeanRpe: latest.meanRpe)
     }
 
     private func askCoachForRoutine(_ handOff: (CoachCardContext) -> Void) {
         guard let context = coachContext else { return }
-        handOff(CoachCardContext(
-            title: String(localized: "Strength"),
-            summary: context.summary,
-            suggestions: [String(localized: "Draft me a routine that fixes my weak spots")],
-            requiredPurposes: context.requiredPurposes))
+        handOff(TrainingCoachCards.routine(from: context))
     }
 
     /// iPhone portrait. macOS and iPad report `.regular`, so the wide layout stays the default there.

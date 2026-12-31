@@ -18,6 +18,22 @@ extension AICoachEngine {
         case alreadyUpToDate
         case nothingToSummarize
         case noConsent
+
+        /// What to say after the tap. `alreadyUpToDate` is the important one: it is the correct, deliberate no-op
+        /// that stops a repeat tap from re-distilling the same chat into duplicate memory facts, so it has to read
+        /// as a result rather than as nothing happening.
+        var line: String {
+            switch self {
+            case .started:
+                return String(localized: "Summarising in the background — new facts appear above.")
+            case .alreadyUpToDate:
+                return String(localized: "Already summarised — nothing new in this chat since last time.")
+            case .nothingToSummarize:
+                return String(localized: "Nothing to summarise in this chat yet.")
+            case .noConsent:
+                return String(localized: "Turn on data sharing under Privacy & data to use this.")
+            }
+        }
     }
 
     /// Minimum new messages since the last summary before spending a cheap-model call.

@@ -7241,6 +7241,9 @@
     <string name="raw_diag_r22_clear">Vergessene R22-Flags auf dem Schirm löschen</string>
     <string name="raw_diag_r22_enable">Legacy-R22-Aktivierungssequenz senden</string>
     <string name="raw_diag_title">5/MG-PROTOKOLLDIAGNOSE</string>
+    <string name="rc_choose_text">Wähle die Übung, die dieses Widget zuerst zählt. Ohne Auswahl richtet es sich nach der App.</string>
+    <string name="rc_widget_desc">20 Liegestütze zwischendurch, mit einem Tippen.</string>
+    <string name="rc_widget_name">Schnellzähler</string>
     <string name="recording_chip_detail_connected_no_data">Noch keine Live-Herzfrequenz und kein synchronisierter Verlauf in dieser Sitzung.</string>
     <string name="recording_chip_detail_history_experimental">Verlaufssynchronisierung ist auf 5.0 experimentell.</string>
     <string name="recording_chip_detail_last_synced">Verbinde neu, um das Neueste zu laden.</string>

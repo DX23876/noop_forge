@@ -8,7 +8,7 @@ import WhoopStore
 /// rules have their own tests in the packages; these pin arguments, answers and what is stored.
 final class CoreStrengthRoundTests: XCTestCase {
     private var saved: [String: Any] = [:]
-    private let keys = CorePrefs.strengthKeys + [EquipmentProfiles.settingsKey, TrainingPreferences.weightIncrementKey,
+    private let keys = CorePrefs.carriedKeys + [EquipmentProfiles.settingsKey, TrainingPreferences.weightIncrementKey,
         TrainingPreferences.imperialWeightIncrementKey, TrainingPreferences.platePairsKey,
         TrainingPreferences.imperialPlatePairsKey, TrainingPreferences.weightUnitKey, UnitPrefs.systemKey]
 
@@ -275,15 +275,22 @@ final class CoreStrengthRoundTests: XCTestCase {
         let store = try await WhoopStore(path: path)
         let owned = OwnedWeights(places: ["usual": ["dumbbell": [10, 12.5, 20]]])
         UserDefaults.standard.set(owned.encode(), forKey: OwnedWeights.settingsKey)
+        // What the setup asked lives there too.
+        var said = SetupAnswers()
+        said.experience = .advanced
+        said.save()
+        UserDefaults.standard.set("strength", forKey: OnboardingPriorities.key)
         let backup = dir.appendingPathComponent("noop.noopbak").path
         let exported = await CoreBackup.export(store: store, dbPath: path, to: backup, scratch: dir.path,
                                                appVersion: "13.2.0", appBuild: "1")
         XCTAssertEqual(exported, .done)
-        UserDefaults.standard.removeObject(forKey: OwnedWeights.settingsKey)
+        for key in CorePrefs.carriedKeys { UserDefaults.standard.removeObject(forKey: key) }
         let target = dir.appendingPathComponent("target.sqlite").path
         _ = try await WhoopStore(path: target)
         XCTAssertEqual(CoreBackup.restore(from: backup, toDatabaseAt: target, scratch: dir.path), .imported)
         XCTAssertEqual(OwnedWeights.decode(UserDefaults.standard.string(forKey: OwnedWeights.settingsKey)), owned)
+        XCTAssertEqual(SetupAnswers.load(), said)
+        XCTAssertEqual(UserDefaults.standard.string(forKey: OnboardingPriorities.key), "strength")
     }
 
     func testStrengthForARunnerIsPreviewedAndCreated() async throws {

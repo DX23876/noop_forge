@@ -131,6 +131,9 @@ object BackupSettingsCodec {
         // The exercises the wearer starred, one id per line.
         "training.favoriteExerciseIds" to Kind.STRING,
         "studio.agelessAnswers" to Kind.STRING,
+        // What the setup asked and what matters to the wearer. The core keeps both itself and carries them (`CoreBackup.swift`).
+        "onboarding.answers" to Kind.STRING,
+        "onboarding.priorities" to Kind.STRING,
         "trainingLoad.ownWeeklyGoal" to Kind.STRING,
         // The weekdays the wearer has off (`FreeDaySleep.settingsKey` in the core).
         "sleep.freeDays" to Kind.STRING,

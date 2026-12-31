@@ -16,6 +16,8 @@ public enum CoreMetricDetail {
         public let pctChange: Double?
         public let direction: Int
         public let correlations: [Correlation]
+        /// What the coach can be asked about this window, as the iPhone's coach card offers it.
+        public let questions: [String]
     }
 
     public struct Correlation: Encodable {
@@ -50,11 +52,16 @@ public enum CoreMetricDetail {
                 return (descriptor, s)
             }
         let rows = MetricDetailInsights.correlations(metricKey: catalogKey, windowed: windowed, others: others)
+        let higherIsBetter = MetricCatalog.metric(key: catalogKey, source: catalogSource)?.higherIsBetter
+        let direction = hasDelta ? cmp.direction : 0
+        let questions = MetricDetailInsights.coachQuestions(hasDelta: hasDelta, direction: direction,
+                                                            higherIsBetter: higherIsBetter)
         return Insights(n: stat.n, mean: stat.n > 0 ? stat.mean : nil, min: stat.n > 0 ? stat.min : nil,
                         max: stat.n > 0 ? stat.max : nil, delta: hasDelta ? cmp.delta : nil,
-                        pctChange: hasDelta ? cmp.pctChange : nil, direction: hasDelta ? cmp.direction : 0,
+                        pctChange: hasDelta ? cmp.pctChange : nil, direction: direction,
                         correlations: rows.map { Correlation(key: $0.key, source: $0.source, title: $0.title,
-                                                             category: $0.category, r: $0.r, n: $0.n) })
+                                                             category: $0.category, r: $0.r, n: $0.n) },
+                        questions: questions)
     }
 
     /// `Repository.exploreAllSeries`: every catalog measure over the default Explore window.

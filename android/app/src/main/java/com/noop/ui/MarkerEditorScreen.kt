@@ -34,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
@@ -98,7 +99,7 @@ fun MarkerEditorScreen(
     }
     val activeUnit = unitOptions.getOrElse(unitChoice) { canonicalUnit }
 
-    fun parsed(s: String): Double? = s.trim().toDoubleOrNull()
+    fun parsed(s: String): Double? = s.trim().replace(',', '.').toDoubleOrNull()
 
     // Build the validated draft row(s): two for BP, one otherwise. Empty when not usable yet.
     val drafts: List<LabMarkerRow> = run {
@@ -162,11 +163,11 @@ fun MarkerEditorScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when {
                         addingCustom -> {
-                            EditorField("Name") {
-                                EditorTextField(customName, { customName = it }, "e.g. Magnesium")
+                            EditorField(StudioText.t("Name")) {
+                                EditorTextField(customName, { customName = it }, StudioText.t("e.g. Magnesium"), StudioText.t("Custom marker name"))
                             }
                             EditorField(StudioText.t("Unit")) {
-                                EditorTextField(customUnit, { customUnit = it }, "e.g. mmol/L")
+                                EditorTextField(customUnit, { customUnit = it }, StudioText.t("e.g. mmol/L"), StudioText.t("Custom marker unit"))
                             }
                             LinkText(uiString(R.string.l10n_marker_editor_screen_back_to_the_marker_list)) { addingCustom = false }
                         }
@@ -176,7 +177,7 @@ fun MarkerEditorScreen(
                                     Text(selection!!.displayName, style = NoopType.headline, color = Palette.textPrimary)
                                     Text(selection!!.category.displayName, style = NoopType.footnote, color = Palette.textTertiary)
                                 }
-                                LinkText(uiString(R.string.l10n_insights_screen_change_64fbd995)) {
+                                LinkText(uiString(R.string.l10n_insights_screen_change_64fbd995), spoken = StudioText.t("Change marker")) {
                                     selection = null; valueText = ""; diastolicText = ""; unitChoice = 0; search = ""
                                 }
                             }
@@ -208,10 +209,12 @@ fun MarkerEditorScreen(
                         if (isBloodPressure) {
                             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                                 EditorField(StudioText.t("Systolic"), modifier = Modifier.weight(1f)) {
-                                    NumberBox(valueText, { valueText = it }, "e.g. 120", "mmHg")
+                                    NumberBox(valueText, { valueText = it }, StudioText.t("e.g. 120"), "mmHg",
+                                              StudioText.t("Systolic blood pressure in mmHg"))
                                 }
                                 EditorField(StudioText.t("Diastolic"), modifier = Modifier.weight(1f)) {
-                                    NumberBox(diastolicText, { diastolicText = it }, "e.g. 80", "mmHg")
+                                    NumberBox(diastolicText, { diastolicText = it }, StudioText.t("e.g. 80"), "mmHg",
+                                              StudioText.t("Diastolic blood pressure in mmHg"))
                                 }
                             }
                             Text(
@@ -230,7 +233,7 @@ fun MarkerEditorScreen(
                                             onSelect = { unitChoice = it },
                                         )
                                     }
-                                    NumberBox(valueText, { valueText = it }, "e.g. 3.1", activeUnit)
+                                    NumberBox(valueText, { valueText = it }, StudioText.t("e.g. 3.1"), activeUnit, StudioText.t("Value"))
                                     if (unitOptions.size > 1 && activeUnit != canonicalUnit) {
                                         Text(
                                             uiString(R.string.l10n_marker_editor_screen_stored_as_canonicalunit_0bf7f702, canonicalUnit),
@@ -244,11 +247,12 @@ fun MarkerEditorScreen(
                         EditorField(StudioText.t("Date taken")) {
                             DateRow(takenAtMillis) { picked -> takenAtMillis = picked }
                         }
-                        EditorField("Note (optional)") {
-                            EditorTextField(note, { note = it }, StudioText.t("e.g. fasting, morning draw"))
+                        EditorField(StudioText.t("Note (optional)")) {
+                            EditorTextField(note, { note = it }, StudioText.t("e.g. fasting, morning draw"), StudioText.t("Optional note"))
                         }
                         EditorField(StudioText.t("Reference range from my report (optional)")) {
-                            EditorTextField(referenceText, { referenceText = it }, StudioText.t("e.g. 2.0-5.0 (your report's own range)"))
+                            EditorTextField(referenceText, { referenceText = it }, StudioText.t("e.g. 2.0-5.0 (your report's own range)"),
+                                            StudioText.t("Reference range from your own report, optional"))
                         }
                         Text(
                             StudioText.t("Copy it from your report, like 2.0-5.0 or < 3.0. Forge then compares your values with it instead of a general range."),
@@ -317,11 +321,13 @@ private fun CatalogList(search: String, onPick: (MarkerDefinition) -> Unit) {
 
 // MARK: - Date row (opens a DatePickerDialog capped at today)
 
+/** The day and the time the reading was taken (iOS `DatePicker` with both): two readings of one day stay in their order. */
 @Composable
 private fun DateRow(millis: Long, onPick: (Long) -> Unit) {
     val context = LocalContext.current
     val cal = remember(millis) { Calendar.getInstance().apply { timeInMillis = millis } }
     val label = remember(millis) { SimpleDateFormat(displayDatePattern("dMMMyyyy"), Locale.getDefault()).format(java.util.Date(millis)) }
+    val spokenDate = StudioText.t("Date and time taken") + ", " + label
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -336,18 +342,28 @@ private fun DateRow(millis: Long, onPick: (Long) -> Unit) {
                             timeInMillis = millis
                             set(Calendar.YEAR, y); set(Calendar.MONTH, m); set(Calendar.DAY_OF_MONTH, d)
                         }
-                        onPick(c.timeInMillis)
+                        onPick(c.timeInMillis.coerceAtMost(System.currentTimeMillis()))
                     },
                     cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH),
                 ).apply { datePicker.maxDate = System.currentTimeMillis() }.show()
             }
             .padding(horizontal = 12.dp, vertical = 11.dp)
-            .semantics { contentDescription = uiString(R.string.l10n_marker_editor_screen_date_taken_76edfcab) },
+            .semantics { contentDescription = spokenDate },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Icon(Icons.Filled.CalendarMonth, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.width(16.dp))
-        Text(label, style = NoopType.body, color = Palette.textPrimary)
+        Text(label, style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+        val time = remember(millis) { java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(millis)) }
+        Text(time, style = NoopType.body, color = Palette.accent, modifier = Modifier.clickable(role = Role.Button) {
+            android.app.TimePickerDialog(context, { _, h, min ->
+                val c = Calendar.getInstance().apply {
+                    timeInMillis = millis
+                    set(Calendar.HOUR_OF_DAY, h); set(Calendar.MINUTE, min)
+                }
+                onPick(c.timeInMillis.coerceAtMost(System.currentTimeMillis()))
+            }, cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), android.text.format.DateFormat.is24HourFormat(context)).show()
+        }.padding(horizontal = 8.dp, vertical = 4.dp))
     }
 }
 
@@ -362,40 +378,41 @@ private fun EditorField(label: String, modifier: Modifier = Modifier, content: @
 }
 
 @Composable
-private fun EditorTextField(value: String, onChange: (String) -> Unit, placeholder: String) {
+private fun EditorTextField(value: String, onChange: (String) -> Unit, placeholder: String, spoken: String) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         placeholder = { Text(placeholder, style = NoopType.body, color = Palette.textTertiary) },
         singleLine = true,
         colors = editorFieldColors(),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = spoken },
     )
 }
 
 @Composable
-private fun NumberBox(value: String, onChange: (String) -> Unit, placeholder: String, unit: String) {
+private fun NumberBox(value: String, onChange: (String) -> Unit, placeholder: String, unit: String, spoken: String) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         placeholder = { Text(placeholder, style = NoopType.body, color = Palette.textTertiary) },
         trailingIcon = { Text(unit, style = NoopType.footnote, color = Palette.textTertiary, modifier = Modifier.padding(end = 10.dp)) },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         colors = editorFieldColors(),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = spoken },
     )
 }
 
 @Composable
-private fun LinkText(label: String, color: androidx.compose.ui.graphics.Color = Palette.accent, onClick: () -> Unit) {
+private fun LinkText(label: String, color: androidx.compose.ui.graphics.Color = Palette.accent, spoken: String = label,
+                     onClick: () -> Unit) {
     Text(
         label,
         style = NoopType.caption,
         color = color,
         modifier = Modifier
             .clickable(onClick = onClick)
-            .semantics { contentDescription = label },
+            .semantics { contentDescription = spoken },
     )
 }
 

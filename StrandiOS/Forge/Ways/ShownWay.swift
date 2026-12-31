@@ -140,6 +140,12 @@ struct ShownWay: Identifiable, Equatable {
         return Fact(label: String(localized: "Time"), value: last.flatMap { $0 == first ? nil : String(localized: "\(first) to \($0)") } ?? first)
     }
 
+    /// The figures with the time that came out section by section, where there is one.
+    func facts(seconds: Double?) -> [Fact] {
+        guard let time = Self.time(seconds, nil) else { return facts }
+        return facts.contains { $0.id == time.id } ? facts.map { $0.id == time.id ? time : $0 } : facts
+    }
+
     /// The two figures that tell it from the others, for a row.
     var summary: String {
         // A name of the wearer's own does not say how far it is.

@@ -39,6 +39,7 @@ struct ForgeMedicationPage: View {
     }
 
     @ViewBuilder private var empty: some View {
+        ForgePagePhoto(name: "msg_medication_glass")
         Text("Your medicines with their times. Forge reminds you and you tick what you took.")
             .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
         ForgeCardButtons(first: String(localized: "Add a medicine"), onFirst: { sheet = .new })

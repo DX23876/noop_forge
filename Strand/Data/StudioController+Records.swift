@@ -116,7 +116,7 @@ extension StudioController {
         } else if let day = endurance.filter({ AthleteModel.wasHard($0, maxHeartRate: maxHeartRate) }).map({ key($0.startTs) }).max() {
             i.lastHard = .on(day)
         }
-        if rows.contains(where: { key($0.startTs) == today && AthleteModelPass.family(sport: $0.sport, kind: .other) != .walking }) { i.trainedToday = true }
+        if rows.contains(where: { key($0.startTs) == today && StudioSessionRecord.isTraining($0) }) { i.trainedToday = true }
     }
 
     private func readHistory(_ rows: [WorkoutRow], painReports: String?, maxHeartRate: Double?, into i: inout RecordDay.Input, store: WhoopStore, now: Int,

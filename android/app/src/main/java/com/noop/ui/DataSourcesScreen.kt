@@ -1072,14 +1072,17 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
                     confirmDeleteApple = false
                     startedHere = true
                     scope.launch {
-                        runCatching {
+                        val removed = runCatching {
                             withContext(Dispatchers.IO) { vm.deletePairedDeviceData("apple-health") }
-                        }
-                        vm.ble.externalLog("Import apple-health: imported data removed")
+                        }.getOrDefault(false)
+                        vm.ble.externalLog(if (removed) "Import apple-health: imported data removed"
+                                           else "Import apple-health: imported data could not be removed")
                         refreshCounts()
                         vm.loadWorkouts()
                         startedHere = false
-                        Toast.makeText(context, uiString(R.string.data_sources_apple_removed), Toast.LENGTH_LONG).show()
+                        Toast.makeText(context, if (removed) uiString(R.string.data_sources_apple_removed)
+                                                else com.noop.core.StudioText.t("The data could not be removed. Try again."),
+                                       Toast.LENGTH_LONG).show()
                     }
                 }) {
                     Text(uiString(R.string.l10n_data_sources_screen_remove_e963907d), style = NoopType.body, color = Palette.statusCritical)

@@ -12,7 +12,9 @@ object CoreMetricDetail {
     data class Correlation(val key: String, val source: String, val title: String, val category: String,
                            val r: Double, val n: Int)
     data class Insights(val n: Int, val mean: Double?, val min: Double?, val max: Double?, val delta: Double?,
-                        val pctChange: Double?, val direction: Int, val correlations: List<Correlation>)
+                        val pctChange: Double?, val direction: Int, val correlations: List<Correlation>,
+                        /** What the coach can be asked about this window, in the iPhone's words. */
+                        val questions: List<String> = emptyList())
 
     /** [series] is the measure's whole history and [windowed] the part on screen, both ascending (day, value). */
     fun insights(catalogKey: String, catalogSource: String, series: List<Pair<String, Double>>,
@@ -34,6 +36,7 @@ object CoreMetricDetail {
             (0 until rows.length()).map { rows.getJSONObject(it) }.map {
                 Correlation(it.getString("key"), it.getString("source"), it.getString("title"), it.getString("category"),
                             it.getDouble("r"), it.getInt("n"))
-            })
+            },
+            (o.optJSONArray("questions") ?: JSONArray()).let { q -> (0 until q.length()).map { q.getString(it) } })
     }.getOrNull()
 }

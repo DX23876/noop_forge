@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -456,7 +457,7 @@ private fun FigurePlayer(run: FigureWay, onFirst: () -> Unit, onEnd: () -> Unit)
 
 /** The three to choose from, as pictures with their names. Nobody is not among them: that is the switch, or the offer's button (iOS `FigureChoices`). */
 @Composable
-internal fun FigureChoices(people: List<JSONObject>, chosen: String?, onChoose: (String) -> Unit) {
+internal fun FigureChoices(people: List<JSONObject>, chosen: String?, ring: Color = Forge.colors.accent, onChoose: (String) -> Unit) {
     val large = LocalDensity.current.fontScale >= 1.5f
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         people.chunked(if (large) 2 else people.size.coerceAtLeast(1)).forEach { row ->
@@ -466,7 +467,7 @@ internal fun FigureChoices(people: List<JSONObject>, chosen: String?, onChoose: 
                     val isOn = id == chosen
                     val shape = RoundedCornerShape(ForgeMetrics.innerRadius)
                     Column(Modifier.weight(1f).clip(shape).background(Forge.colors.systemFill)
-                               .then(if (isOn) Modifier.border(2.dp, Forge.colors.accent, shape) else Modifier)
+                               .then(if (isOn) Modifier.border(2.dp, ring, shape) else Modifier)
                                .clickable(role = Role.Button) { onChoose(id) }
                                .semantics(mergeDescendants = true) { selected = isOn }
                                .padding(vertical = 10.dp, horizontal = 4.dp),

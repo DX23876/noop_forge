@@ -185,7 +185,7 @@ private fun GuidedValue(field: TrainingSetInput, entry: SetEntry, mass: UnitSyst
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             GuidedStep(Icons.Rounded.Remove, "$name, " + StudioText.t("Less")) { onStep(false) }
             ValuePill(entry[field], field.decimal, Modifier.weight(1f), onChange = { entry.type(field, it) }, onDone = onDone,
-                      height = 56.dp,
+                      height = 56.dp, name = name,
                       style = Forge.type.title1.copy(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)) // theme-ok: sized to its field, face from the theme
             GuidedStep(Icons.Rounded.Add, "$name, " + StudioText.t("More")) { onStep(true) }
         }
@@ -217,7 +217,7 @@ private fun GuidedStep(icon: ImageVector, label: String, onClick: () -> Unit) {
     }
 }
 
-private fun guidedFieldName(field: TrainingSetInput, mass: UnitSystem, distance: UnitSystem): String = when (field) {
+internal fun guidedFieldName(field: TrainingSetInput, mass: UnitSystem, distance: UnitSystem): String = when (field) {
     TrainingSetInput.Weight -> StudioText.t("Weight in %@", if (mass == UnitSystem.IMPERIAL) "lb" else "kg")
     TrainingSetInput.Reps -> StudioText.t("Repetitions")
     TrainingSetInput.Left -> StudioText.t("Left repetitions")

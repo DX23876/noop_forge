@@ -21,14 +21,17 @@ enum CoreEnergyBattery {
     }
     struct MissingWire: Encodable { var missing: EnergyBattery.Missing; var title: String; var text: String }
 
-    static func read(_ args: [String: Any], reader: StoreReader) async -> String {
+    static func reading(_ args: [String: Any], reader: StoreReader) async -> Result<EnergyBattery.Reading, EnergyBattery.Missing> {
         let clock = CoreClock(args), maxHR = (args["maxHR"] as? NSNumber)?.doubleValue ?? Double(StrainScorer.defaultMaxHR())
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = clock.timeZone
-        let result = await EnergyBatteryRead.read(reader: reader, now: clock.now, calendar: calendar, maxHR: maxHR, age: (args["age"] as? NSNumber)?.doubleValue ?? 0, sex: args["sex"] as? String ?? "") {
+        return await EnergyBatteryRead.read(reader: reader, now: clock.now, calendar: calendar, maxHR: maxHR, age: (args["age"] as? NSNumber)?.doubleValue ?? 0, sex: args["sex"] as? String ?? "") {
             await DaytimeStressSpan.hours(source: reader, from: $0, to: $1, calendar: calendar)
         }
-        switch result {
+    }
+
+    static func read(_ args: [String: Any], reader: StoreReader) async -> String {
+        switch await reading(args, reader: reader) {
         case .failure(let m): return CoreRead.json(MissingWire(missing: m, title: CorePhrase.text(EnergyBatteryText.missing), text: CorePhrase.text(EnergyBatteryText.reason(m))))
         case .success(let r):
             return CoreRead.json(Wire(

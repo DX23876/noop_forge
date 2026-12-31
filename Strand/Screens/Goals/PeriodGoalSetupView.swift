@@ -751,10 +751,7 @@ struct GuidedPeriodGoalSetup: View {
     /// A volume goal well above the wearer's usual gets a gentle note, never a block (the same posture as
     /// the long-term safety gate).
     private var volumeWarning: String? {
-        guard [.trainingMinutes, .distance, .workingSets, .zoneMinutes].contains(draft.metric),
-              let usual = recommendation?.usual, usual > 0, draft.target > usual * 1.1 else { return nil }
-        let percent = Int(((draft.target / usual - 1) * 100).rounded())
-        return String(localized: "That is \(percent) % above your usual. Raising volume by about 10 % a week is easier on the body.")
+        GoalConflicts.volumeWarning(draft.metric, target: draft.target, usual: recommendation?.usual)
     }
 
     // MARK: Navigation

@@ -113,7 +113,7 @@ internal fun ForgeJournalPage(
             // A journal nobody has written in yet (nothing answered this week, today or ever compared) opens on its
             // picture above the day to answer. Decorative only. The same rule as iOS's `ForgeJournalView.unwritten`.
             val unwritten = journal.week?.daysAnswered == 0 && journal.page?.answered == 0 && journal.effects.isEmpty()
-            if (unwritten) ForgePagePhoto(R.drawable.empty_journal)
+            if (unwritten) ForgePagePhoto(wearerPhoto(R.drawable.empty_journal_m, R.drawable.empty_journal, R.drawable.empty_journal))
             JournalDayCard(journal, offset, onDayOffset = { offset = it }, dayAnchor = dayKey)
             JournalCard(Modifier.clip(RoundedCornerShape(ForgeMetrics.xlRadius)).clickable(onClick = onWhatWorks)) {
                 WhatWentTogether(journal, whatWorks, whatWorksRead)

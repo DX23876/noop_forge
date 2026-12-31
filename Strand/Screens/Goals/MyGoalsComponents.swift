@@ -218,42 +218,16 @@ struct GoalNotifyOffer: View {
 /// the wearer's last four weeks, each one deselectable, one tap sets them. Like the goal setup of the early
 /// fitness bands, but with the wearer's own numbers instead of a fixed 10,000.
 struct DailyGoalStarter: View {
-    static let doneKey = "goals.dailyStarterDone"
+    static let doneKey = DailyGoalStart.doneKey
 
     let onDone: () -> Void
     @ObservedObject private var tracking = GoalTrackingStore.shared
     @State private var deselected: Set<DailyGoalSheet.Slot> = []
     @AppStorage(AppleInspiredColorsPrefs.enabledKey) private var appleColors = AppleInspiredColorsPrefs.defaultEnabled
 
-    struct Suggestion: Identifiable {
-        let slot: DailyGoalSheet.Slot
-        let value: Double
-        let usual: Double?
-        var id: String { slot.rawValue }
-    }
-
-    /// A little above the wearer's usual, rounded to a number a person would pick.
-    var suggestions: [Suggestion] {
-        let inputs = tracking.periodInputs
-        let cutoff = Repository.localDayKey(Date().addingTimeInterval(-28 * 86_400))
-        func median(_ values: [Double]) -> Double? {
-            guard values.count >= 7 else { return nil }
-            let sorted = values.sorted()
-            return sorted[sorted.count / 2]
-        }
-        var result: [Suggestion] = []
-        let steps = median(inputs.stepsByDay.filter { $0.key >= cutoff }.map { Double($0.value) })
-        result.append(Suggestion(slot: .steps,
-                                 value: steps.map { min(30_000, max(5_000, (($0 * 1.1) / 500).rounded(.up) * 500)) } ?? 10_000,
-                                 usual: steps))
-        let sleep = median(inputs.days.filter { $0.day >= cutoff }.compactMap { $0.totalSleepMin.map { $0 / 60 } })
-        result.append(Suggestion(slot: .sleep,
-                                 value: sleep.map { max(7, ($0 * 4).rounded() / 4) } ?? 7.5, usual: sleep))
-        if let kcal = median(inputs.activeKcalByDay.filter { $0.key >= cutoff }.map(\.value)) {
-            result.append(Suggestion(slot: .activeCalories, value: max(200, ((kcal * 1.1) / 50).rounded() * 50),
-                                     usual: kcal))
-        }
-        return result
+    var suggestions: [DailyGoalStart] {
+        DailyGoalStart.suggestions(tracking.periodInputs,
+                                   from: Repository.localDayKey(Date().addingTimeInterval(-28 * 86_400)))
     }
 
     var body: some View {
@@ -278,8 +252,7 @@ struct DailyGoalStarter: View {
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(item.slot.format(item.value)).font(StrandFont.subhead.weight(.semibold))
                                     .foregroundStyle(StrandPalette.textPrimary)
-                                Text(item.usual.map { String(localized: "Usually \(item.slot.format(item.slot == .sleep ? ($0 * 4).rounded() / 4 : ($0 / 100).rounded() * 100))") }
-                                     ?? String(localized: "A common starting point"))
+                                Text(item.usualLine(format: item.slot.format))
                                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                             }
                             Spacer()
@@ -306,18 +279,8 @@ struct DailyGoalStarter: View {
     }
 
     private func create() {
-        let store = GoalActionStore.shared
-        let today = Repository.localDayKey(Date())
-        for item in suggestions where !deselected.contains(item.slot) {
-            guard item.slot.current(in: store.actions, today: today) == nil else { continue }
-            let title: String
-            switch item.slot {
-            case .steps: title = String(localized: "Daily steps")
-            case .activeCalories: title = String(localized: "Active calories")
-            case .sleep: title = String(localized: "Sleep")
-            }
-            store.upsert(GoalAction(title: title, requirement: item.slot.requirement(item.value), goalIds: []))
-        }
+        DailyGoalStart.create(suggestions.filter { !deselected.contains($0.slot) }, in: GoalActionStore.shared,
+                              today: Repository.localDayKey(Date()))
         UserDefaults.standard.set(true, forKey: Self.doneKey)
         StrandHaptic.commit.play()
         onDone()
@@ -515,14 +478,6 @@ extension DailyGoalSlot {
         case .steps: return "figure.walk"
         case .activeCalories: return "flame.fill"
         case .sleep: return "moon.stars.fill"
-        }
-    }
-
-    func format(_ value: Double) -> String {
-        switch self {
-        case .steps: return String(localized: "\(Int(value).formatted()) steps")
-        case .activeCalories: return String(localized: "\(Int(value).formatted()) kcal")
-        case .sleep: return String(localized: "\(value.formatted(.number.precision(.fractionLength(0...2)))) h")
         }
     }
 }

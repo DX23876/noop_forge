@@ -543,10 +543,10 @@ struct CoachSetupDraftsCard: View {
                     Button { open(proposal.id) } label: {
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(title(proposal))
+                                Text(GoalDraftText.title(proposal))
                                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
                                     .lineLimit(1)
-                                Text(Self.summary(proposal))
+                                Text(GoalDraftText.summary(proposal))
                                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
                             }
                             Spacer(minLength: 8)
@@ -562,24 +562,5 @@ struct CoachSetupDraftsCard: View {
                 }
             }
         }
-    }
-
-    private func title(_ proposal: CoachGoalSetupProposal) -> String {
-        if let goal = proposal.goal { return goal.goal.title }
-        if let first = proposal.draftedPeriodGoals.first { return GoalFormat.title(first) }
-        return String(localized: "Routine setup")
-    }
-
-    /// "1 goal · 2 routines · 1 weekly or monthly goal", leaving out what the draft does not carry.
-    static func summary(_ proposal: CoachGoalSetupProposal) -> String {
-        var parts: [String] = []
-        if proposal.goal != nil { parts.append(String(localized: "1 goal")) }
-        let routines = proposal.routines.count
-        if routines == 1 { parts.append(String(localized: "1 routine")) }
-        else if routines > 1 { parts.append(String(localized: "\(routines) routines")) }
-        let periods = proposal.draftedPeriodGoals.count
-        if periods == 1 { parts.append(String(localized: "1 weekly or monthly goal")) }
-        else if periods > 1 { parts.append(String(localized: "\(periods) weekly or monthly goals")) }
-        return parts.joined(separator: " · ")
     }
 }

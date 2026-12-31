@@ -71,6 +71,9 @@ internal object RestTimerPrefs {
     const val EARLY = "training.restNotifyEarly"
     const val FEEDBACK = "training.timerFeedback"
     const val STRAP_DOUBLE_TAP = "training.strapDoubleTapLogsSet"
+    /** Set once the double-tap was explained or used (iOS `TrainingPreferences.strapTapTipDoneKey`). */
+    const val STRAP_TAP_TIP_DONE = "training.strapTapTipDone"
+    fun strapTapTipDone(c: Context) = NoopPrefs.of(c).edit().putBoolean(STRAP_TAP_TIP_DONE, true).apply()
     fun feedback(c: Context) = NoopPrefs.of(c).getBoolean(FEEDBACK, true)
     fun strapDoubleTap(c: Context) = NoopPrefs.of(c).getBoolean(STRAP_DOUBLE_TAP, true)
     fun sound(c: Context) = NoopPrefs.of(c).getBoolean(SOUND, true)

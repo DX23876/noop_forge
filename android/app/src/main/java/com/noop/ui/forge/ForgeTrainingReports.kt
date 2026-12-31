@@ -105,6 +105,17 @@ fun ForgeStrengthPage(onClose: () -> Unit) {
     var editor by remember { mutableStateOf<CoreTrainingReports.GenericSession?>(null) }
     var mapping by remember { mutableStateOf<String?>(null) }
     var feedback by remember { mutableStateOf<String?>(null) }
+    var hevy by rememberSaveable { mutableStateOf(false) }
+    var hevyRoutines by rememberSaveable { mutableStateOf(false) }
+    // Null without a Hevy account; else whether its sync runs or waits for the wearer (iOS `syncStatusBar`).
+    val hevyRuns by produceState<Boolean?>(null, revision, hevy) {
+        value = withContext(Dispatchers.IO) { runCatching {
+            if (com.noop.core.CoreHevyImport.connected(context)) com.noop.core.CoreHevyImport.autoBlocked(context) == null else null
+        }.getOrNull() }
+    }
+    val mayAsk = rememberMayAskCoach("workouts")
+    val openTab = LocalForgeTabSelect.current
+    var allSessions by rememberSaveable { mutableStateOf(false) }
     val sundayFirst = WeekStartPrefs.sundayFirst(context)
     LaunchedEffect(days, weekOffset, exerciseId, revision, sundayFirst) {
         loaded = false
@@ -118,6 +129,12 @@ fun ForgeStrengthPage(onClose: () -> Unit) {
     }
     fun openSession(id: String) { detail = id }
     if (history) { ForgeTrainingHistoryPage(initialFocus = "strength", onClose = { history = false }); return }
+    if (hevyRoutines) { ForgeHevyRoutines(onClose = { hevyRoutines = false; revision++ }); return }
+    if (hevy) {
+        BackHandler { hevy = false }
+        SettingsColumn { PageTitle(stringResource(R.string.forge_hevy_title), { hevy = false }); ForgeHevyCard { hevyRoutines = true } }
+        return
+    }
     BackHandler {
         when { detail != null -> detail = null; editor != null -> editor = null; else -> onClose() }
     }
@@ -137,14 +154,15 @@ fun ForgeStrengthPage(onClose: () -> Unit) {
         MuscleFeedbackDialog(muscle, onClose = { feedback = null }) { feedback = null; revision++ }
     }
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_th_strength), onClose)
+        PageTitle(stringResource(R.string.forge_th_strength), onClose, trailing = askCoachButton(report?.coach, mayAsk, openTab))
+        hevyRuns?.let { HevySyncLine(it) { hevy = true } }
         ReportRange(days) { days = it; weekOffset = null; exerciseId = null }
         // The line runs over a report that stands; before the first one the page shows its cards' shapes.
         if (!loaded && report == null) { ForgePageLoading(cards = 3); return@SettingsColumn }
         if (!loaded) LinearProgressIndicator(Modifier.fillMaxWidth())
         val r = report ?: run { ReportUnavailable { revision++ }; return@SettingsColumn }
         ReportWeek(r.selection) { weekOffset = it }
-        if (r.recentSessions.isEmpty() && r.genericSessions.isEmpty()) { StrengthNothingYet(); return@SettingsColumn }
+        if (r.recentSessions.isEmpty() && r.genericSessions.isEmpty()) { StrengthNothingYet(hevyRuns != null, r.selection.days); return@SettingsColumn }
         val lane = r.lane
         LoadHeroCard(TrainingLane.Strength, lane.percent, LoadPill.of(lane.band, lane.guardState),
             strengthLoadFigure(lane.sevenDayWorkingSets, lane.sevenDayTotal),
@@ -177,7 +195,9 @@ fun ForgeStrengthPage(onClose: () -> Unit) {
             ReportNote(StudioText.t("Choose muscles once for exercises the file could not match to the Hevy catalogue."))
             r.unmappedExercises.forEach { title -> ReportRow(title, stringResource(R.string.forge_report_map_exercise)) { mapping = title } }
         }
-        ReportLoadChart(r.ratios, TrainingLane.Strength)
+        r.loadBars?.let { bars ->
+            LoadHistoryCard(bars, TrainingLane.Strength, stringResource(R.string.forge_tl_strength_load)) { decimal(it, 1) + " " + StudioText.t("weighted sets") }
+        }
         TrainingHistoryButton { history = true }
         if (r.balance.any { it.setsA + it.setsB > 0 }) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -211,10 +231,23 @@ fun ForgeStrengthPage(onClose: () -> Unit) {
         ForgeCard(Modifier.fillMaxWidth()) {
             if (r.recentSessions.isEmpty() && r.genericSessions.isEmpty()) ReportNote(stringResource(R.string.forge_no_data))
             r.genericSessions.take(6).forEach { session ->
-                ReportRow(session.title, "${sessionDate(session.startTs)} · ${stringResource(R.string.forge_report_add_details)}") { editor = session }
+                val known = session.manualWorkoutId != null
+                ReportRow(session.title, sessionDate(session.startTs) + " · " +
+                    (if (known) StudioText.t("Your exercises and work sets are saved with this session.") + " " + StudioText.t("Edit details")
+                     else stringResource(R.string.forge_report_add_details))) { editor = session }
             }
-            r.recentSessions.filter { session -> r.genericSessions.none { it.manualWorkoutId == session.id } }.take(10).forEach { session ->
+            r.recentSessions.filter { session -> r.genericSessions.none { it.manualWorkoutId == session.id } }.take(if (allSessions) Int.MAX_VALUE else 10).forEach { session ->
                 ReportRow(session.title.ifEmpty { StudioText.t("Strength session") }, sessionDate(session.startTs)) { detail = session.id } }
+        }
+        // iOS's two ways on: the sessions in full, and a routine the coach drafts and the wearer sends.
+        ForgeCard(Modifier.fillMaxWidth()) {
+            if (!allSessions && r.recentSessions.size > 10) {
+                ReportRow(StudioText.t("Analyse training"), StudioText.t("your data in full")) { allSessions = true }
+            }
+            if (r.recentSessions.size <= 10 || allSessions) ReportRow(StudioText.t("Analyse training"), StudioText.t("your data in full")) { history = true }
+            r.coach?.takeIf { mayAsk }?.let { card ->
+                ReportRow(StudioText.t("Adjust routine"), StudioText.t("coach suggests, you send")) { handToCoach(card, r.routineQuestions, openTab) }
+            }
         }
         StrengthExplainers()
         Spacer(Modifier.height(ForgeMetrics.space4))
@@ -262,6 +295,8 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
     var report by remember { mutableStateOf<CoreTrainingReports.Cardio?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var detail by remember { mutableStateOf<CoreTrainingReports.CardioSession?>(null) }
+    val mayAsk = rememberMayAskCoach("workouts")
+    val openTab = LocalForgeTabSelect.current
     LaunchedEffect(days, weekOffset, sport, retry) {
         loaded = false
         report = withContext(Dispatchers.IO) {
@@ -278,7 +313,7 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
     BackHandler { if (detail != null) detail = null else onClose() }
     detail?.let { ForgeTrainingSessionDetailPage(it.id) { detail = null; retry++ }; return }
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_tl_cardio), onClose)
+        PageTitle(stringResource(R.string.forge_tl_cardio), onClose, trailing = askCoachButton(report?.coach, mayAsk, openTab))
         ReportRange(days) { days = it; weekOffset = null; sport = null }
         // The line runs over a report that stands; before the first one the page shows its cards' shapes.
         if (!loaded && report == null) { ForgePageLoading(cards = 3); return@SettingsColumn }
@@ -311,8 +346,8 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
         ReportNote(stringResource(R.string.forge_report_rolling_through, shortDate(r.selection.readingDay)))
         val forge = ForgeDesign.preview
         // The new design puts the load chart under the hero and the week's figures in one card, as iOS's `forgeBody`.
+        r.loadBars?.let { LoadHistoryCard(it, TrainingLane.Cardio, stringResource(R.string.forge_tl_cardiovascular_load), figure = null) }
         if (forge) {
-            ReportLoadChart(r.ratios, TrainingLane.Cardio)
             CardioWeekFigures(r, units)
         } else {
             ReportFacts(listOf(
@@ -322,7 +357,6 @@ fun ForgeCardioPage(onClose: () -> Unit, onStartTest: ((String) -> Unit)? = null
             ReportNote(stringResource(R.string.forge_report_distance_coverage, r.sessionsWithDistance, r.weekSessions))
         }
         if (!forge) {
-            ReportLoadChart(r.ratios, TrainingLane.Cardio)
             TrainingHistoryButton { history = true }
         }
         // A week with no time in zones shows no zone card, as iOS's `intensityCard` does. It used to
@@ -626,6 +660,7 @@ private fun CardioSessionRow(session: CoreTrainingReports.CardioSession, units: 
             "cycling", "rowing" -> UnitFormatter.speedFromKilometersPerHour(session.speedKmh, units)?.let { add(it) }
         }
         session.avgHr?.let { add(bpmAvg(it)) }
+        session.beatsPerKm?.let { add(StudioText.t("%lld beats/km", it.roundToInt())) }
     }
     Row(Modifier.fillMaxWidth().clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onOpen)
             .padding(horizontal = ForgeMetrics.space4, vertical = 12.dp).semantics(mergeDescendants = true) {},
@@ -673,19 +708,6 @@ private fun ReportWeek(selection: CoreTrainingReports.Selection, choose: (Int) -
         IconButton(onClick = { choose(selection.weekOffset + 1) }, enabled = selection.weekOffset < 0) {
             Icon(Icons.Rounded.KeyboardArrowRight, stringResource(R.string.forge_report_next_week), tint = Forge.sceneInk.text)
         }
-    }
-}
-
-@Composable
-private fun ReportLoadChart(ratios: List<CoreTrainingReports.Ratio>, lane: TrainingLane) {
-    OverlineHeader(stringResource(R.string.forge_tl_strength_load).let { if (lane == TrainingLane.Strength) it else stringResource(R.string.forge_tl_cardiovascular_load) },
-        stringResource(R.string.forge_report_progress))
-    ForgeCard(Modifier.fillMaxWidth()) {
-        val points = ratios.map { point -> CoreTrainingReports.Point(point.day,
-            java.time.LocalDate.parse(point.day).atStartOfDay(ZoneId.systemDefault()).toEpochSecond(),
-            if (lane == TrainingLane.Strength) point.strength else point.cardio) }
-        ReportChart(points, lane.color, stringResource(R.string.forge_report_relative_load), ChartFigure.Percent,
-                    spoken = { it * 100 }) { "${decimal(it * 100, 0)}%" }
     }
 }
 

@@ -1,0 +1,636 @@
+{
+ "The whole day along your pulse": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeTodayDayPage.swift: ForgeSectionTitle(title: \"Timeline\", action: (label: \"Show all\""
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeToday.kt: ForgeDayPage(viewModel, today.toString()"
+  ]
+ },
+ "Log at the right time": {
+  "iphone": [
+   "StrandiOS/Forge/Day/ForgeDayTrailView.swift: Text(\"Log something at"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeDayPage.kt: StudioText.t(\"Log something at %@\""
+  ]
+ },
+ "Plan something for a day": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeTodayDayPage.swift: ForgeDayPlanSheet(target: target"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeDayPage.kt: ForgeDayPlanSheet(target, onChanged"
+  ]
+ },
+ "Past days open the same way": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeTodayDayPage.swift: ForgeDayWeek(days: trail.week"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeDayPage.kt: ForgeDayWeek(shown) { shown = it }"
+  ]
+ },
+ "A new first start": {
+  "iphone": [
+   "StrandiOS/App/StrandiOSApp.swift: OnboardingWizard(again: true"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/MainActivity.kt: OnboardingScreen(viewModel = appViewModel, again = true"
+  ]
+ },
+ "The first two weeks": {
+  "iphone": [
+   "Strand/App/AppModel.swift: HelpTips.inboxTip(dayKey:"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/notif/AppMessageNotifier.kt: HelpTipNotifier.check(context)"
+  ]
+ },
+ "Marv, Svea and Grist do more": {
+  "iphone": [
+   "StrandiOS/Forge/Year/MedalCollectionView.swift: FigureCompanion(spot: .medal)",
+   "StrandiOS/Forge/Figure/FigureCompanion.swift: FigureCompanion(spot: spot)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTodayFigure.kt: \"figure_marv_cheer1\" -> R.drawable.figure_marv_cheer1",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTodayFigure.kt: \"figure_marv_yawn\" -> R.drawable.figure_marv_yawn"
+  ]
+ },
+ "Seven designs": {
+  "iphone": [
+   "Strand/Screens/SettingsThemeLibrary.swift: ForEach(ThemeCatalog.all)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ThemeCatalog.kt: id = \"tarn\", name = \"Tarn\"",
+   "android/app/src/main/java/com/noop/ui/forge/ThemeCatalog.kt: id = \"oldtown\", name = \"Old Town\""
+  ]
+ },
+ "The Forge design, refined": {
+  "iphone": [
+   "Strand/Screens/SettingsThemeLibrary.swift: ForEach(ThemeCatalog.all)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ThemeCatalog.kt: id = \"forge-heat\", name = \"Forge\""
+  ]
+ },
+ "Adjust a theme in place": {
+  "iphone": [
+   "Strand/Screens/SettingsThemeLibrary.swift: Label(\"Reset to original\"",
+   "Strand/Screens/SettingsThemeEditor.swift: title: \"Own ring colours\""
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeThemeLibrary.kt: StudioText.t(\"Reset to original\")",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeThemeEditor.kt: StudioText.t(\"Own ring colours\")"
+  ]
+ },
+ "Make, import and share your own themes": {
+  "iphone": [
+   "Strand/Screens/SettingsThemeLibrary.swift: title: Text(\"Import a theme\")",
+   "StrandiOS/Forge/ThemeFontPicker.swift: String(localized: \"Import font\")"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeThemeLibrary.kt: stringResource(R.string.tl_import_theme), null",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeThemeFontPicker.kt: stringResource(R.string.tl_import_font), null"
+  ]
+ },
+ "Eight app icons": {
+  "iphone": [
+   "Strand/Screens/SettingsPreviews.swift: AppIconGallery(chosen: $chosen)",
+   "Strand/Screens/SettingsView.swift: case .freeTab: FreeTabChoice()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsAppearance.kt: AppIconPart(AppearancePart.Icon.name",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsAppearance.kt: FreeTabChoice()"
+  ]
+ },
+ "Core Battery": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeTodayView.swift: ForgecoreOnToday()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeToday.kt: ForgecoreOnToday {"
+  ]
+ },
+ "One row at the top": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeHeader.swift: ForgeTodayDate(text: date)",
+   "StrandiOS/App/RootTabView.swift: ForgeSyncLight()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeHeader.kt: HeaderFacts { HeaderDate(content, shadow); ForgeStatusChip() }",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeRoot.kt: ForgeSyncLight(viewModel)"
+  ]
+ },
+ "One message card": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeTodayView.swift: ForgeTodayMessages(found: messages"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeToday.kt: ForgeTodayMessages(viewModel, today.toString()"
+  ]
+ },
+ "More cards to choose from": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeTodayWidgets.swift: case .page: ForgePageCardView(key: widget.key)",
+   "Strand/Screens/SettingsTodayHeader.swift: title: \"Order of the scores\""
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgePageCards.kt: PageCard.Forgecore -> ForgecoreOnToday(tap)",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTodayPreview.kt: StudioText.t(\"Order of the scores\")"
+  ]
+ },
+ "One line for everything": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeLogSheet.swift: ForgeQuickLineField(coachOn: coachFeatureEnabled"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeLogSheet.kt: ForgeQuickLineField(viewModel, coachOn"
+  ]
+ },
+ "Say your set": {
+  "iphone": [
+   "Strand/Screens/NativeWorkoutLoggerView.swift: SpokenSetButton(model: model"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: SpokenSetButton { speaking = exercise.id }"
+  ]
+ },
+ "A meal plan with a shopping list": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .mealPlan: ForgeMealPlanPage()",
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .shoppingList: ForgeShoppingListPage()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.MealPlan -> ForgeMealPlanPage("
+  ]
+ },
+ "A quick counter": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .repCounter: ForgeRepCounterPage()",
+   "StrandiOSWidgets/NOOPWidgetBundle.swift: NOOPRepCounterWidget()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.RepCounter -> ForgeRepCounterPage(",
+   "android/app/src/main/AndroidManifest.xml: com.noop.widget.RepCounterWidgetReceiver"
+  ]
+ },
+ "How did you sleep?": {
+  "iphone": [
+   "StrandiOS/Widgets/QuickLogWidgetBridge.swift: name: String(localized: \"How did you sleep?\")"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/widget/QuickLogWidget.kt: getString(R.string.forge_morning_how_slept)"
+  ]
+ },
+ "Food": {
+  "iphone": [
+   "StrandiOS/Forge/Food/FoodNutrientsView.swift: link(\"Food report as PDF\"",
+   "StrandiOS/Forge/Food/FoodPlanSheet.swift: FoodSupplementSheet(target: $0"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeFoodMore.kt: StudioText.t(\"Food report as PDF\") to FoodMorePage.Report",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeFood.kt: ForgeFoodSupplementPage(editingSupplement"
+  ]
+ },
+ "Training Load tells you what is good": {
+  "iphone": [
+   "Strand/Screens/TrainingLoadView.swift: TrainingLoadScaleSection(scale: guidance.scale"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingLoad.kt: ForgeLoadScaleSection(scale, onStrength"
+  ]
+ },
+ "Ready programmes": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .programmes: ForgeProgrammesPage()",
+   "StrandiOS/Forge/Studio/StudioBuilderView.swift: StudioMovementOffer(extra:"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.Programmes -> ForgeProgrammesPage(",
+   "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioBuilder.kt: MovementOffer(it, set)"
+  ]
+ },
+ "A movement check": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .movementCheck: ForgeMovementCheckPage()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.MovementCheck -> ForgeMovementCheckPage("
+  ]
+ },
+ "Record day": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeTodayView.swift: ForgeRecordDaySlot()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeToday.kt: ForgeRecordDaySlot(viewModel)"
+  ]
+ },
+ "Skill ladders": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .skillLadders: ForgeSkillLaddersPage()",
+   "Strand/Data/AppPages.swift: Row(id: .skillLadders"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.SkillLadders -> ForgeSkillLaddersPage(",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: ForgeAllInFooter(AllInTab.training"
+  ]
+ },
+ "Every exercise turns in 3D": {
+  "iphone": [
+   "Strand/Screens/TrainingExerciseLibraryView.swift: Exercise3DCard(animation: animation"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeExerciseLibrary.kt: Exercise3DCard(it, e.title"
+  ]
+ },
+ "Medals that grow": {
+  "iphone": [
+   "Strand/Screens/Goals/MyGoalsComponents.swift: MedalCollectionView()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeGoalBadges.kt: MedalCollection()"
+  ]
+ },
+ "Goals made over": {
+  "iphone": [
+   "Strand/Screens/Goals/PeriodGoalSetupView.swift: levelButton(1, \"Recommended\"",
+   "Strand/Screens/Goals/PeriodGoalSetupView.swift: TextField(\"Target value\""
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeGoals.kt: GoalAmountCard(value, unitLine"
+  ]
+ },
+ "Bring your routines with you": {
+  "iphone": [
+   "StrandiOS/Forge/Studio/StudioStartSheet.swift: source(symbol: \"dumbbell.fill\", title: \"Hevy\")",
+   "StrandiOS/Forge/Studio/StudioStartSheet.swift: String(localized: \"OpenGym file\")"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioStart.kt: ImportSource(\"dumbbell.fill\", \"Hevy\"",
+   "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioStart.kt: StudioText.t(\"OpenGym file\")"
+  ]
+ },
+ "Plan a route": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .planRoute: PlanRoutePage()",
+   "StrandiOS/Forge/ForgeTrainingView.swift: String(localized: \"Plan a route or take one of yours\")"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.PlanRoute -> ForgePlanRoutePage(",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: StudioText.t(\"Plan a route or take one of yours\")"
+  ]
+ },
+ "Your ways": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .ways: ForgeWaysPage()",
+   "StrandiOS/Forge/Ways/WayShareFlow.swift: Start, end and private places are hidden"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.Ways -> ForgeWaysPage(",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeWaysShare.kt: Start, end and private places are hidden"
+  ]
+ },
+ "During a run": {
+  "iphone": [
+   "StrandiOS/Forge/Ways/WayPage.swift: FollowRouteButton(wayId: way.id",
+   "Strand/Screens/LiveWorkoutSectionsPage.swift: LiveWorkoutTrackSection(track: track",
+   "Strand/Screens/WorkoutFeedbackSettingsView.swift: WorkoutStepBeatSection(asksForSpeaker",
+   "Strand/Screens/LiveWorkoutMetricsPage.swift: LiveWorkoutExtraLine()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeWaysList.kt: FollowRouteButton(way.id",
+   "android/app/src/main/java/com/noop/ui/LiveWorkoutScreen.kt: LiveTrackSection(isPaused",
+   "android/app/src/main/java/com/noop/ui/WorkoutFeedbackSettings.kt: StepBeatSection(asksForSpeaker",
+   "android/app/src/main/java/com/noop/ui/LiveWorkoutScreen.kt: LiveExtraLine()"
+  ]
+ },
+ "Run and walk plans": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .runWalk: ForgeRunWalkPage()",
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .daySession: ForgeDaySessionPage()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.RunWalk -> ForgeRunWalkPage(",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.DaySession -> ForgeDaySessionPage("
+  ]
+ },
+ "Move a session": {
+  "iphone": [
+   "StrandiOS/Forge/Studio/StudioPlanView.swift: StudioMoveDaySheet(studio: studio",
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .planPause: ForgePlanPausePage()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/studio/ForgeStudioPlan.kt: StudioMoveDaySheet(plan = shown",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.PlanPause ->"
+  ]
+ },
+ "Speed at the same pulse": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .speed: ForgeSpeedPage()",
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .heat: ForgeHeatPage()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.Speed -> ForgeSpeedPage(",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.Heat -> ForgeHeatPage("
+  ]
+ },
+ "A test week for strength": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .strengthTest: StrengthTestWeekPage()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.StrengthTest -> ForgeStrengthTestPage("
+  ]
+ },
+ "Forgot to stop?": {
+  "iphone": [
+   "StrandiOS/Forge/Workout/WorkoutAfterCard.swift: WorkoutStopCard(row: row, stop: stop",
+   "StrandiOS/Forge/ForgeWorkoutsView.swift: WorkoutSpanSheet(row: row"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingSessionDetail.kt: WorkoutAfterCard(vm, r, it, changed)",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeWorkoutCare.kt: StudioText.t(\"Change start or end\")"
+  ]
+ },
+ "A suggestion for the week and your year in sport": {
+  "iphone": [
+   "Strand/Screens/Goals/GoalsOverviewView.swift: WeekSuggestionCard()",
+   "StrandiOS/Forge/ForgeTrainingView.swift: YearInSportRow()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeGoals.kt: WeekSuggestionCard()",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: YearInSportRow()"
+  ]
+ },
+ "Start and finish a workout with a double tap": {
+  "iphone": [
+   "Strand/Screens/AutomationsView.swift: DoubleTapWorkoutRows()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsAlerts.kt: DoubleTapWorkoutRows()"
+  ]
+ },
+ "Medication": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: ForgeMedicationPage()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: ForgeMedicationPage(viewModel, onBack, onOpen)"
+  ]
+ },
+ "A sober counter": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: ForgeSoberPage()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: ForgeSoberPage(viewModel, onBack, onOpen)"
+  ]
+ },
+ "Read a lab report": {
+  "iphone": [
+   "Strand/Screens/LabBookView.swift: ForgeLabReportPage()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/LabBookScreen.kt: StudioText.t(\"Read a report\")"
+  ]
+ },
+ "Lock": {
+  "iphone": [
+   "StrandiOS/App/RootTabView.swift: ForgePrivateGate(area: .healthRecords)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeLabReport.kt: ForgePrivateGate(PrivateArea.healthRecords",
+   "android/app/src/main/java/com/noop/ui/forge/ForgePrivateLock.kt: ForgePrivateGate(area, onBack, content)"
+  ]
+ },
+ "AgeLess sliders": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeAgeLessView.swift: NavigationLink { ForgeAgeSlidersPage() }"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.AgeSliders -> ForgeAgeSlidersPage("
+  ]
+ },
+ "The next period as a window of days": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeCycleView.swift: CycleForecastText.line(f)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeCycle.kt: snap.forecast?.let"
+  ]
+ },
+ "Correct your sleep stages": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeSleepView.swift: ForgeSleepStageEditor(edit: $0"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeSleep.kt: ForgeSleepStageEditor(n, zone, viewModel"
+  ]
+ },
+ "Blood oxygen on your day": {
+  "iphone": [
+   "Strand/Screens/FullDayChartView.swift: Experimental and not confirmed: a WHOOP 4.0"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/FullDayChartScreen.kt: Experimental and not confirmed: a WHOOP 4.0"
+  ]
+ },
+ "Your strap stays yours": {
+  "iphone": [
+   "Strand/Screens/LiveView.swift: StrapChoiceCard(ble: model.ble"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/LiveScreen.kt: StrapChoicePrompt(viewModel)"
+  ]
+ },
+ "A sync that was cut off": {
+  "iphone": [
+   "Strand/BLE/BLEManager.swift: backfiller = Backfiller(store: store"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ble/Backfiller.kt: holdsStartlessEnd(family, sawStart, meta.trim"
+  ]
+ },
+ "A help page when the strap does not connect": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeChargeDetailView.swift: case .strapHelp: ForgePlainPage(title: AppPages.title(.strapHelp)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.StrapHelp -> ForgeStrapHelpPage("
+  ]
+ },
+ "What each strap can do": {
+  "iphone": [
+   "Strand/Screens/SettingsView.swift: title: \"What each strap can do\""
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeSettings.kt: ForgeSettingsSub.Limitations -> LimitationsSettingsPage("
+  ]
+ },
+ "The iPhone can ring too": {
+  "only": "iphone",
+  "iphone": [
+   "Strand/Screens/SmartAlarmView.swift: Text(\"Ring on this iPhone too\")"
+  ]
+ },
+ "Android: the strap comes back after a phone restart or an app update": {
+  "only": "android",
+  "android": [
+   "android/app/src/main/AndroidManifest.xml: com.noop.ble.StrapReconnectReceiver"
+  ]
+ },
+ "iPhone: the charging state of a WHOOP 4.0 shows again": {
+  "only": "iphone",
+  "iphone": [
+   "Strand/BLE/FrameRouter.swift: chargingSignal.read(event: ev"
+  ]
+ },
+ "A WHOOP 4.0 that keeps refusing the alarm": {
+  "iphone": [
+   "Strand/Screens/SmartAlarmView.swift: strapRejectedCard }"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/SmartAlarmScreen.kt: AlarmRefusals.strapRefuses(prefs)"
+  ]
+ },
+ "A WHOOP MG is recognised by its own model number on iPhone and Mac": {
+  "only": "iphone",
+  "iphone": [
+   "Strand/BLE/BLEManager.swift: Whoop5Variant.from(serial: disSerial, hardwareRevision: disHwRev, modelNumber: disModelNumber)"
+  ]
+ },
+ "Figures the coach was not given are marked": {
+  "iphone": [
+   "Strand/Screens/CoachView.swift: CoachFigureNote(shown: figures"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/CoachScreen.kt: CoachFigureNote(it, figuresOpen"
+  ]
+ },
+ "Bring your data from a fork": {
+  "iphone": [
+   "Strand/Screens/DataSourcesView.swift: forkBackupCard.staggeredAppear"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/DataSourcesScreen.kt: forkBackupLauncher.launch("
+  ]
+ },
+ "Shake to report a problem": {
+  "iphone": [
+   "StrandiOS/App/StrandiOSApp.swift: ShakeReportWatch.shared.start(app: model)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/MainActivity.kt: com.noop.ui.forge.ShakeReportHost(appViewModel)"
+  ]
+ },
+ "Something wrong with an exercise?": {
+  "iphone": [
+   "Strand/Screens/TrainingExerciseLibraryView.swift: ExerciseReportButton(exercise: exercise)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeExerciseLibrary.kt: ExerciseReportButton(e.id, e.title)"
+  ]
+ },
+ "Android: routines can be created and opened again": {
+  "only": "android",
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: Section(stringResource(R.string.forge_plan_resting)",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: s.resting.forEach { routine ->"
+  ]
+ },
+ "A tap in the journal shows at once": {
+  "core": [
+   "Packages/StrandCore/Sources/StrandCore/Journal/JournalTappedAnswer.swift: public struct TappedAnswer"
+  ]
+ },
+ "Building a problem report no longer crashes": {
+  "only": "iphone",
+  "iphone": [
+   "Strand/System/IOSDiagnostics.swift: static func isSideloadedBuild() -> Bool"
+  ]
+ },
+ "The daily backup": {
+  "core": [
+   "Packages/StrandCore/Sources/StrandCore/BackupArchive.swift: FileHash.sha256Hex(of: dbURL)"
+  ]
+ },
+ "A running GPS workout on Android": {
+  "only": "android",
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeLogHost.kt: InterruptedWorkoutSheet(viewModel)",
+   "android/app/src/main/java/com/noop/ui/WorkoutsController.kt: InterruptedWorkout(runCatching"
+  ]
+ },
+ "What you deleted stays deleted": {
+  "core": [
+   "Packages/WhoopStore/Sources/WhoopStore/ForkBackupImport.swift: FROM main.removedEntry"
+  ]
+ },
+ "Large text": {
+  "iphone": [
+   "Strand/Screens/SettingsList.swift: typeSize.isLargeText"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeGoalsBoard.kt: goals.size == 1 || isLargeText()"
+  ]
+ },
+ "About 300 wrong words and sentences in the translations corrected": {
+  "iphone": [
+   "Strand/Resources/Localizable.xcstrings: \"value\" : \"Abandonner\""
+  ],
+  "android": [
+   "android/app/src/main/res/values-fr/strings_catalogue.xml: <string name=\"forge_b_discard\">Abandonner</string>"
+  ]
+ },
+ "A very long number in a spoken set": {
+  "core": [
+   "Packages/StrandTraining/Sources/StrandTraining/Spoken/SpokenText.swift: first < 1_000_000"
+  ]
+ },
+ "Android: a GPX, TCX or Excel file with a damaged character": {
+  "core": [
+   "Packages/StrandImport/Sources/StrandImport/GpxParser.swift: XMLText.parser(data)",
+   "Packages/StrandImport/Sources/StrandImport/TcxParser.swift: XMLText.parser(data)"
+  ]
+ },
+ "Decimal commas": {
+  "iphone": [
+   "Strand/Screens/ManualWorkoutSheet.swift: replacingOccurrences(of: \",\", with: \".\")"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/ManualWorkoutDialog.kt: text.trim().replace(',', '.').toDoubleOrNull()"
+  ]
+ },
+ "Quiet hours": {
+  "core": [
+   "Packages/StrandAnalytics/Sources/StrandAnalytics/UsualSleepWindow.swift: result.timeZone = zoneAt(timestamp)"
+  ]
+ },
+ "Less work in the background": {
+  "core": [
+   "Packages/WhoopStore/Sources/WhoopStore/DataRevisions.swift: event.tableName == \"trainingWorkoutDraft\", event.kind == .update"
+  ]
+ },
+ "iPhone and Android": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeTrainingView.swift: ForgeAllInFooter(tab: .training"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeAllIn.kt: CorePages.load(switches)"
+  ]
+ },
+ "iPhone: a page you opened stays open": {
+  "only": "iphone",
+  "iphone": [
+   "StrandiOS/Forge/ForgeNavigation.swift: RestoredPath"
+  ]
+ },
+ "iPhone: scrolling starts on a workout card too": {
+  "only": "iphone",
+  "iphone": [
+   "Strand/Screens/WorkoutsView.swift: StrandPressableButtonStyle"
+  ]
+ }
+}

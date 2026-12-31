@@ -100,7 +100,7 @@ struct StudioStartSheet: View {
                     // The fastest way in leads, as the one big picture with the Training orange to press.
                     Button { pick(.quick) } label: {
                         ZStack(alignment: .bottomLeading) {
-                            GoalHeroImage(name: "studioPhoto_quick")
+                            GoalHeroImage(name: WearerPicture.name("studioPhoto_quick"))
                             LinearGradient(colors: [.black.opacity(0), .black.opacity(0.75)],
                                            startPoint: .top, endPoint: .bottom)
                             HStack(alignment: .bottom, spacing: 12) {

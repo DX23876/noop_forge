@@ -248,7 +248,7 @@ enum CoreStudioSession {
         var out: [String: Any] = [
             "token": token, "finished": player.isFinished,
             "step": min(player.position, player.stepCount), "stepCount": player.stepCount,
-            "title": StudioSessionText.title(session), "photo": StudioKind.photo(session.family),
+            "title": StudioSessionText.title(session), "photo": StudioKind.photo(session),
             "tint": StudioKind.tint(session.family).token, "big": StudioGuidedText.big(player),
             "current": player.current, "paused": player.paused, "seconds": player.totalSeconds,
             "stepSeconds": player.stepSeconds, "bars": CoreStudioKit.profileBars(run.bars),
@@ -337,7 +337,7 @@ enum CoreStudioSession {
             exercises = strength.exercises.map { ["id": $0.exerciseId, "name": studio.exerciseName($0.exerciseId)] }
         }
         var out: [String: Any] = [
-            "photo": StudioKind.photo(session.family), "eyebrow": StudioSessionText.title(session),
+            "photo": StudioKind.photo(session), "eyebrow": StudioSessionText.title(session),
             "duration": StudioStrategyText.duration(minutes), "minutes": minutes,
             "tint": StudioKind.tint(session.family).token, "exercises": exercises,
             "parts": BodyCare.Part.allCases.map { ["raw": $0.rawValue, "name": TrainingFlagshipText.part($0)] },

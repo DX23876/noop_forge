@@ -138,6 +138,11 @@ fun SelfHostedPushScreen() {
                     style = NoopType.footnote,
                     color = Palette.statusWarningForeground,
                 )
+                Text(
+                    com.noop.core.StudioText.t("Use an HTTPS address of your own receiver. Plain HTTP is accepted only for an address on your own network or in your Tailnet. The token is kept encrypted on this phone and leaves it only to sign in at your receiver."),
+                    style = NoopType.footnote,
+                    color = Palette.textSecondary,
+                )
                 PushTextField(
                     value = endpoint,
                     onValueChange = {

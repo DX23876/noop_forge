@@ -214,23 +214,17 @@ class CoachViewModel(app: Application) : AndroidViewModel(app) {
 
     // MARK: - Contextual suggestion chips
 
-    private val _suggestions = MutableStateFlow(com.noop.analytics.CoachSuggestions.fallback)
+    private val _suggestions = MutableStateFlow(emptyList<String>())
     /**
-     * Contextual composer chips derived from today's bands (byte-twin of the Swift
-     * `AICoachEngine.suggestions`). Refreshed by [refreshSuggestions]; the UI calls it when the
-     * chat is empty so a fresh sync immediately updates the chips. Falls back to the generic set
-     * when there is no usable data.
+     * The questions offered in an empty chat and after a reply, chosen and worded by the core as on iOS
+     * (`CoachPrompts`): what just happened first, then the standing ones. Empty until the first read.
      */
     val suggestions: StateFlow<List<String>> = _suggestions.asStateFlow()
 
-    /** K7: Follow-up chips shown after each assistant reply. Static, byte-twin of the Swift list. */
-    val followUpSuggestions: List<String> = aiCoach.followUpSuggestions
-
-    /** Recompute the contextual chips from the current on-device days. Best-effort; never throws. */
+    /** Reads them again; the chat asks when it empties and after a reply. A failed read keeps the last ones. */
     fun refreshSuggestions() {
         viewModelScope.launch {
-            _suggestions.value = runCatching { aiCoach.suggestions() }
-                .getOrDefault(com.noop.analytics.CoachSuggestions.fallback)
+            withContext(Dispatchers.IO) { CoreCoach.suggestions() }?.let { _suggestions.value = it }
         }
     }
 

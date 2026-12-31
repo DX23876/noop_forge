@@ -149,12 +149,31 @@ public enum RunningBook {
 
     /// The way of a past session or of a stored course.
     public static func route(session key: WorkoutKey, store: WhoopStore, timeZone: TimeZone) async -> RouteToFollow? {
-        // Its own row, else the one of a copy of the same session: no need to unpack the ways of three years.
-        let near = SessionMeasures.group(await SessionMeasures.rows(store: store, from: key.startTs - 86_400, to: key.startTs + 86_400))
-        for k in [key] + (near.first { $0.contains { $0.key == key } } ?? []).map(\.key).filter({ $0 != key }) {
+        for k in await copies(of: key, store: store) {
             if let row = try? await store.routeDigest(k), let track = RouteDigests.packed(row), let route = RouteToFollow(track.fixes) { return route }
         }
         return nil
+    }
+
+    /// The session's own key first, then those of copies of it: no need to unpack the ways of three years.
+    static func copies(of key: WorkoutKey, store: WhoopStore) async -> [WorkoutKey] {
+        let near = SessionMeasures.group(await SessionMeasures.rows(store: store, from: key.startTs - 86_400, to: key.startTs + 86_400))
+        return [key] + (near.first { $0.contains { $0.key == key } } ?? []).map(\.key).filter { $0 != key }
+    }
+
+    /// The wearer's best time over a route in this direction, to race against. nil when they have not taken all of it before.
+    public static func ghost(on route: RouteToFollow, family: PlannedDay.Family, store: WhoopStore, timeZone: TimeZone) async -> RouteGhost? {
+        guard let past = try? await RouteDigests.sessions(store: store, tracks: true, families: [family], timeZone: timeZone) else { return nil }
+        let tracks = past.compactMap { s in s.track.map { (id: s.id, day: s.day, track: $0) } }
+        return await Task.detached(priority: .utility) { RouteGhost.best(on: route, of: tracks) }.value
+    }
+
+    /// The ways back to the start from the middle of a route. Only map data on the phone is asked, nobody else.
+    public static func waysBack(_ guide: RouteGuide, here: RouteFix, family: PlannedDay.Family, folder: URL) async -> [RouteReturn.Option] {
+        guard let done = guide.follower.done, let start = guide.route.fixes.first else { return [] }
+        var plan = [here, start].reduce(RoutePlan(family: family)) { $0.applying(.add($1)) }
+        plan = await RoutePaths.fill(plan, folder: folder)
+        return RouteReturn.options(guide.route, doneM: done, here: here, path: plan.usesMapData && plan.gaps.isEmpty ? plan.line : nil)
     }
 
     public static func route(course id: String, store: WhoopStore) async -> RouteToFollow? {

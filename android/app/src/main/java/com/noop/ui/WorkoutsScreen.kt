@@ -116,7 +116,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import com.noop.analytics.ActivityHeatmap
@@ -184,7 +183,7 @@ fun WorkoutsScreen(vm: AppViewModel) {
             val day = java.time.Instant.ofEpochSecond(row.startTs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
                 .format(java.time.format.DateTimeFormatter.ofPattern(
                     android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "dMMM"), java.util.Locale.getDefault()))
-            "${WorkoutEditing.displaySport(row.sport)}, $day"
+            "${WorkoutEditing.shownSport(row.sport)}, $day"
         } ?: undoContext.resources.getQuantityString(R.plurals.forge_b_workouts_count, rows.size, rows.size)
         undo.offer(undoContext.getString(R.string.forge_b_deleted, label),
                    failure = undoContext.getString(if (rows.size == 1) R.string.forge_b_not_deleted_workout
@@ -556,14 +555,14 @@ private fun RangeBar(
         )
         // The new design's figures below say the count and the range; here only that the range was widened (iOS).
         if (com.noop.ui.forge.ForgeDesign.preview && !fellBack) return@Column
-        val unit = if (rowCount == 1) "session" else "sessions"
         // #64: append "· filtered" when a sport/source/search filter narrows the list.
-        val suffix = if (filterActive) " · filtered" else ""
-        val caption = if (fellBack) {
-            "$rowCount $unit · sparse, widened to ${effectiveRange.caption}$suffix"
-        } else {
-            "$rowCount $unit · ${effectiveRange.caption}$suffix"
-        }
+        val suffix = if (filterActive) StudioText.t(" · filtered") else ""
+        val caption = when {
+            fellBack && rowCount == 1 -> StudioText.t("1 session · sparse, widened to %@", effectiveRange.caption)
+            fellBack -> StudioText.t("%lld sessions · sparse, widened to %@", rowCount, effectiveRange.caption)
+            rowCount == 1 -> StudioText.t("1 session · %@", effectiveRange.caption)
+            else -> StudioText.t("%lld sessions · %@", rowCount, effectiveRange.caption)
+        } + suffix
         Text(
             caption,
             style = NoopType.footnote,
@@ -585,9 +584,9 @@ private val SOURCE_FILTER_OPTIONS = listOf(
 private fun sourceFilterLabel(c: WorkoutSource): String = when (c) {
     WorkoutSource.WHOOP -> "Whoop"
     WorkoutSource.APPLE -> "Apple"
-    WorkoutSource.DETECTED -> "Detected"
-    WorkoutSource.MANUAL -> "Manual"
-    WorkoutSource.LIFTING -> "Lifting"
+    WorkoutSource.DETECTED -> StudioText.t("Detected")
+    WorkoutSource.MANUAL -> StudioText.t("Manual")
+    WorkoutSource.LIFTING -> StudioText.t("Lifting")
     WorkoutSource.ACTIVITY_FILE -> StudioText.t("File")
 }
 
@@ -851,7 +850,7 @@ private fun EffortHero(
                     HeroStat(StudioText.t("Active"), oneDecimal(totalTimeH) + "h", Palette.textPrimary, Modifier.weight(1f))
                 }
                 Text(
-                    if (modal != null) "Mostly ${WorkoutEditing.displaySport(modal.sport)} (${effectiveRange.caption})."
+                    if (modal != null) StudioText.t("Mostly %@ (%@).", WorkoutEditing.shownSport(modal.sport), effectiveRange.caption)
                     else StudioText.t("Logged sessions across %@.", effectiveRange.caption),
                     style = NoopType.footnote,
                     color = Palette.textTertiary,
@@ -1042,7 +1041,7 @@ private fun SummarySection(
                 modifier = m,
                 label = uiString(R.string.l10n_workouts_screen_total_time_8ce2e6c3),
                 value = oneDecimal(totalTimeH) + "h",
-                caption = "active",
+                caption = StudioText.t("active"),
                 accent = Palette.textPrimary,
             )
         },
@@ -1060,7 +1059,7 @@ private fun SummarySection(
                 modifier = m,
                 label = uiString(R.string.l10n_workouts_screen_total_distance_e8260e11),
                 value = if (distancesM.isEmpty()) "–" else UnitFormatter.distanceFromKilometers(totalKm, unitSystem),
-                caption = "covered",
+                caption = StudioText.t("covered"),
                 accent = Palette.metricCyan,
             )
         },
@@ -1068,8 +1067,8 @@ private fun SummarySection(
             StatTile(
                 modifier = m,
                 label = uiString(R.string.l10n_workouts_screen_most_active_cf01766b),
-                value = modal?.sport ?: "–",
-                caption = modal?.let { "${it.count} session${if (it.count == 1) "" else "s"}" },
+                value = modal?.let { WorkoutEditing.shownSport(it.sport) } ?: "–",
+                caption = modal?.let { if (it.count == 1) StudioText.t("1 session") else StudioText.t("%lld sessions", it.count) },
                 accent = Palette.textPrimary,
             )
         },
@@ -1354,12 +1353,12 @@ private fun SelectionToolbar(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ToolbarAction(
-            "Merge (${chosen.size})", Icons.AutoMirrored.Filled.MergeType,
+            StudioText.t("Merge (%lld)", chosen.size), Icons.AutoMirrored.Filled.MergeType,
             tint = if (canMerge) Palette.effortColor.legibleOnWash(0.08f) else Palette.textTertiary,
             enabled = canMerge, onClick = { onMerge(chosen) },
         )
         ToolbarAction(
-            "Delete (${chosen.size})", Icons.Filled.Delete,
+            StudioText.t("Delete (%lld)", chosen.size), Icons.Filled.Delete,
             tint = if (chosen.isEmpty()) Palette.textTertiary else Palette.metricRose,
             enabled = chosen.isNotEmpty(), onClick = { onBulkDelete(chosen) },
         )
@@ -1410,7 +1409,7 @@ private fun SessionHeaderRow(selectionMode: Boolean = false) {
         ColHeader("Dur", Modifier.weight(1f), TextAlign.End)
         ColHeader("HR", Modifier.weight(1.1f), TextAlign.End)
         ColHeader("Kcal", Modifier.weight(1f), TextAlign.End)
-        ColHeader("Src", Modifier.weight(1f), TextAlign.End)
+        ColHeader(StudioText.t("Source"), Modifier.weight(1f), TextAlign.End)
         // Trailing spacer column over the per-row overflow menu, so headers line up with the cells.
         Spacer(Modifier.width(32.dp))
     }
@@ -1445,14 +1444,16 @@ private fun SessionRow(
 ) {
     // #64: only MANUAL / DETECTED rows are selectable — imported history is read-only.
     val selectable = WorkoutMerge.isMergeable(row)
-    val rowLabel = "${WorkoutEditing.displaySport(row.sport)}, ${dateLabel(row.startTs)}" +
-        if (selectionMode) {
-            when {
-                !selectable -> ". Imported, can't be merged."
-                selected -> ". Selected."
-                else -> ". Not selected."
-            }
-        } else ""
+    val effort = if (row.strain == null) StudioText.t("no Effort recorded")
+        else StudioText.t("Effort %@", UnitFormatter.effortDisplay(row.strain, UnitPrefs.effortScale(LocalContext.current)))
+    val said = listOfNotNull(WorkoutEditing.shownSport(row.sport), dateLabel(row.startTs), durationLabel(row.durationS),
+                             effort, sourceWords(row)).joinToString(", ")
+    val rowLabel = when {
+        !selectionMode -> said
+        !selectable -> StudioText.t("%@. Imported, can't be merged.", said)
+        selected -> StudioText.t("%@. Selected.", said)
+        else -> StudioText.t("%@. Not selected.", said)
+    }
     // liquidPress on the whole tappable row — it settles inward on press (the iOS LiquidPressStyle feel).
     // The SAME interactionSource drives the clickable + the press. The edit/delete overflow menu and the
     // selection glyph stay their own hit targets on top.
@@ -1781,12 +1782,17 @@ private fun FullDivider(alpha: Float = 1f) {
 
 // MARK: - Range model
 
-private enum class WorkoutRange(val label: String, val caption: String, val days: Int?, val heroWord: String) {
+private enum class WorkoutRange(private val labelKey: String, private val captionKey: String, val days: Int?,
+                                private val heroKey: String) {
     Week("7D", "last 7 days", 7, "week"),
     Month("30D", "last 30 days", 30, "month"),
     Quarter("90D", "last 90 days", 90, "quarter"),
     Year("1Y", "last year", 365, "year"),
-    All("All", "all time", null, "log"),
+    All("All", "all time", null, "log");
+
+    val label: String get() = StudioText.t(labelKey)
+    val caption: String get() = StudioText.t(captionKey)
+    val heroWord: String get() = StudioText.t(heroKey)
 }
 
 /** The HRR card must not interpolate the range enum's legacy English-only caption into localized copy. */
@@ -1924,12 +1930,36 @@ internal fun zoneSummary(rows: List<WorkoutRow>): ZoneSummary? {
     return if (n > 0 && mins.sum() > 0.0) ZoneSummary(mins, n) else null
 }
 
+/** The badge's source in full words for TalkBack (iOS `sourceBadge`'s label). */
+internal fun sourceWords(row: WorkoutRow): String = when {
+    row.source.equals("hevy", ignoreCase = true) -> StudioText.t("Source synced from Hevy")
+    row.source.equals("oura-api", ignoreCase = true) -> StudioText.t("Source synced from Oura")
+    else -> when (WorkoutEditing.classify(row.source)) {
+        WorkoutSource.DETECTED -> StudioText.t("Source on-device detected")
+        WorkoutSource.MANUAL -> StudioText.t("Source manual entry")
+        WorkoutSource.LIFTING -> StudioText.t("Source imported lifting log")
+        WorkoutSource.ACTIVITY_FILE -> StudioText.t("Source imported activity file")
+        else -> when (workoutSourceLabel(row.deviceId, row.source)) {
+            "HC" -> StudioText.t("Source") + " Health Connect"
+            "Whoop" -> StudioText.t("Source Whoop")
+            else -> StudioText.t("Source Apple Health")
+        }
+    }
+}
+
 /**
  * The Src-column badge (label + tint). "HC" is abbreviated to fit the narrow column (Apple is
  * likewise short for "Apple Health"); Data Sources / Today spell out "Health Connect". Tints match
  * those screens: WHOOP accent green, Apple cyan, Health Connect purple.
  */
 private val WorkoutRow.sourceBadge: Pair<String, Color>
+    get() = when {
+        source.equals("hevy", ignoreCase = true) -> "HEVY" to Palette.zone2
+        source.equals("oura-api", ignoreCase = true) -> "OURA" to Palette.metricPurple
+        else -> classifiedBadge
+    }
+
+private val WorkoutRow.classifiedBadge: Pair<String, Color>
     get() = when (WorkoutEditing.classify(source)) {
         // Detected (on-device auto-detector) is honestly labelled so a duplicate is recognisable +
         // removable (#107); manual = user-logged. Both classify on `source` BEFORE the import labels.

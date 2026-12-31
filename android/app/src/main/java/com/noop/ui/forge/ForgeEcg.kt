@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import androidx.compose.ui.window.Dialog
@@ -58,6 +60,7 @@ import com.noop.ui.legibleText
 import com.noop.ui.uiString
 import com.noop.core.CoreEcg
 import com.noop.core.CoreRead
+import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -267,7 +270,7 @@ private fun EcgDetail(reading: CoreEcg.Reading, all: List<CoreEcg.Reading>, onBa
         return
     }
     SettingsColumn {
-        PageTitle(stringResource(R.string.forge_ecg_reading), onBack) {
+        PageTitle(StudioText.t("ECG reading (Beta)"), onBack) {
             Row {
                 IconButton(enabled = detail != null, onClick = {
                     val d = detail ?: return@IconButton
@@ -504,7 +507,8 @@ private fun DrawScope.trace(samples: List<Int?>, originX: Float, baseline: Float
 internal fun EcgLiveStrip(samples: List<Int>) {
     val ink = Forge.colors.text
     val (minor, major) = paperColors()
-    Canvas(Modifier.fillMaxWidth().height((30 * TARGET_DP_PER_MM).dp).clip(RoundedCornerShape(ForgeMetrics.groupedRadius))
+    val spoken = StudioText.t("Live ECG trace")
+    Canvas(Modifier.fillMaxWidth().height((30 * TARGET_DP_PER_MM).dp).semantics { contentDescription = spoken }.clip(RoundedCornerShape(ForgeMetrics.groupedRadius))
                .background(Forge.colors.surface)) {
         val ppm = TARGET_DP_PER_MM.dp.toPx()
         paper(ppm, minor, major)
@@ -526,7 +530,8 @@ internal fun EcgPrintout(samples: List<Int?>, beats: List<Double>) {
         val mm = maxWidth.value / (seconds * 25)
         val perRow = seconds * 100
         val rows = maxOf(1, (samples.size + perRow - 1) / perRow)
-        Canvas(Modifier.fillMaxWidth().height((rows * 20 * mm).dp).clip(RoundedCornerShape(ForgeMetrics.groupedRadius))
+        val spoken = StudioText.t("ECG trace")
+        Canvas(Modifier.fillMaxWidth().height((rows * 20 * mm).dp).semantics { contentDescription = spoken }.clip(RoundedCornerShape(ForgeMetrics.groupedRadius))
                    .background(Forge.colors.surface)) {
             val ppm = mm.dp.toPx()
             val rowH = 20 * ppm
@@ -571,7 +576,8 @@ private fun IntervalChart(a: CoreEcg.Analysis) {
     val grid = Forge.colors.divider.copy(alpha = 0.5f)
     val label = Forge.type.caption.copy(color = Forge.colors.textTertiary)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    Canvas(Modifier.fillMaxWidth().height(170.dp)) {
+    val spoken = stringResource(R.string.forge_ecg_between)
+    Canvas(Modifier.fillMaxWidth().height(170.dp).semantics { contentDescription = spoken }) {
         val left = 58.dp.toPx(); val bottom = 22.dp.toPx(); val top = 8.dp.toPx()
         val width = size.width - left - 8.dp.toPx(); val height = size.height - bottom - top
         val lo = a.intervalLowMs; val span = a.intervalHighMs - lo
@@ -605,7 +611,8 @@ private fun AverageBeat(a: CoreEcg.Analysis, other: List<Double>? = null, firstI
     val heightMm = ((top + bottom) * 10).toFloat()
     val label = Forge.type.caption.copy(color = accent)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    Canvas(Modifier.fillMaxWidth().aspectRatio(spanMm / heightMm).clip(RoundedCornerShape(ForgeMetrics.groupedRadius))
+    val spoken = stringResource(R.string.forge_ecg_avg_beat)
+    Canvas(Modifier.fillMaxWidth().aspectRatio(spanMm / heightMm).semantics { contentDescription = spoken }.clip(RoundedCornerShape(ForgeMetrics.groupedRadius))
                .background(Forge.colors.surface)) {
         val ppm = size.width / spanMm
         paper(ppm, minor, major)

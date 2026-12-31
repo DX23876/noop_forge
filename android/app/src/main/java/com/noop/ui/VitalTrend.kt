@@ -196,7 +196,7 @@ private class VitalCurve(private val detail: VitalDetailModel, private val key: 
             BarChart(values = bars.map { it.second }, modifier = Modifier.height(height), color = detail.color, baselineValue = baseline,
                      selectionEnabled = true, selectionLabels = barLabels, axisStep = if (steps != null) 5000.0 else null,
                      showValueLabels = steps != null && bars.size <= 14, formatValue = ::written, reader = reader,
-                     emptyNote = StudioText.t("No data"))
+                     emptyNote = StudioText.t("No data"), summary = steps?.accessibilitySummary)
             return
         }
         // The window's readings and the normal range, with 12% of their span as air (iOS `valueRange`).

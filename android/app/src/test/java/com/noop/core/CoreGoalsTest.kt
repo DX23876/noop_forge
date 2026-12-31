@@ -120,4 +120,14 @@ class CoreGoalsTest {
         assertEquals(listOf(CoreGoals.Offer("link", "A", "Add one?")), output.offers)
         assertTrue(output.crowded)
     }
+
+    @Test fun theBoardAroundTheGoalsIsRead() {
+        val board = CoreGoals.parse(javaClass.getResource("/goals/snapshot.json")!!.readText())!!.board!!
+        assertTrue(board.reviews.all { it.period == "week" || it.period == "month" })
+        val form = CoreGoalActions.Form("steps", "Walk", 9_000, 7.5, 500, "", true, 20, false, listOf(2), emptyList(), "ongoing", null,
+                                        true, false, "", true)
+        assertTrue(form.canSave)
+        assertFalse(form.copy(weekdays = emptyList()).canSave)
+        assertFalse(org.json.JSONObject(form.json()).has("endsOn"))
+    }
 }

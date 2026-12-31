@@ -99,7 +99,7 @@ fun CoachLetterPage(letter: CoreMessages.Letter, identity: com.noop.core.CoreCoa
                             }
                         }
                         YearLetterBody(year, letter.from, letter.date, identity)
-                        LetterMisfitRow(letter)
+                        LetterMisfitRow(letter, identity)
                         LetterButtons(onTalk, onClose)
                     }
                     return@Column
@@ -121,7 +121,7 @@ fun CoachLetterPage(letter: CoreMessages.Letter, identity: com.noop.core.CoreCoa
                     if (letter.figures.isNotEmpty()) LetterFigures(letter.figures)
                     letter.question?.let { LetterQuestion(it, letter.answer, letter.yes, letter.no, onAnswer) }
                     Text(letter.signature, style = NoopType.headline.copy(fontStyle = FontStyle.Italic), color = Palette.textSecondary)
-                    LetterMisfitRow(letter)
+                    LetterMisfitRow(letter, identity)
                     LetterButtons(onTalk, onClose)
                 }
             }
@@ -191,7 +191,7 @@ private fun LetterFigures(figures: List<CoreMessages.Figure>) {
  * read by the next letters and listed on the learned page, where it can be taken back. Only while the coach is on.
  */
 @Composable
-private fun LetterMisfitRow(letter: CoreMessages.Letter) {
+private fun LetterMisfitRow(letter: CoreMessages.Letter, identity: com.noop.core.CoreCoach.Identity?) {
     if (letter.kind.isEmpty()) return
     var state by remember(letter.id) { mutableStateOf<com.noop.core.CoreCoach.LetterMisfit?>(null) }
     LaunchedEffect(letter.id) {
@@ -202,9 +202,13 @@ private fun LetterMisfitRow(letter: CoreMessages.Letter) {
     val s = state ?: return
     if (!s.shown) return
     val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val coachName = identity?.name?.ifBlank { null } ?: uiString(R.string.l10n_coach_screen_coach_b32c9ad3)
+    // What the tap does, said after the button's own words (iOS's accessibility hint).
+    val hint = if (s.misfit) com.noop.core.StudioText.t("Takes it back.")
+        else com.noop.core.StudioText.t("Tells %@ this letter did not match how it was for you.", coachName)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(
-            Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50)).clickable {
+            Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50)).clickable(onClickLabel = hint) {
                 val next = !s.misfit
                 state = s.copy(misfit = next)
                 scope.launch {

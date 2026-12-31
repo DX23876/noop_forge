@@ -50,7 +50,7 @@ internal enum class CoachSharedPart { All, Coaching, Privacy, Contact }
 
 /**
  * The coaching and data-access cards of the iOS coach settings (`CoachSettingsView`'s Coaching and Privacy & data
- * pages): coaching style, reply length, proactive messages, emoji, summarising past chats, the privacy level and
+ * pages): coaching style, reply length, proactive messages, emoji, the privacy level and
  * each data-access purpose. Every value lives in the shared coach; every label comes from the iOS catalogue.
  */
 @Composable
@@ -81,6 +81,8 @@ internal fun CoachSharedSettingsCards(vm: CoachViewModel, part: CoachSharedPart 
     if (coaching) ChoiceCard(uiString(R.string.coach_settings_style), s.personas, s.persona) { set("persona", it) }
     if (coaching) ChoiceCard(uiString(R.string.coach_settings_length), s.verbosities, s.verbosity) { set("verbosity", it) }
     if (contact) ChoiceCard(uiString(R.string.coach_settings_proactive), s.proactives, s.proactive) { set("proactive", it) }
+    if (contact) Text(StudioText.t("The coach only reaches out on a real milestone or a run of missed sessions — never chatter. Each message uses your provider (and your tokens)."),
+                      style = NoopType.caption, color = Palette.textTertiary)
     // The weekly look at a followed Training Studio plan, offered with normal check-ins as on the iPhone.
     if (contact && s.proactive == "normal") NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         ToggleRow(l["studio"].orEmpty(), l["studioDetail"], s.studioReview) { set("studioReview", it) }
@@ -108,10 +110,9 @@ internal fun CoachSharedSettingsCards(vm: CoachViewModel, part: CoachSharedPart 
     }
     if (coaching) NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            ToggleRow(uiString(R.string.coach_settings_emoji), null, s.emoji) { set("emoji", it) }
-            ToggleRow(uiString(R.string.coach_settings_summarise), s.autoSummarizeDetail, s.autoSummarize) {
-                set("autoSummarize", it)
-            }
+            ToggleRow(uiString(R.string.coach_settings_emoji),
+                      StudioText.t(if (s.emoji) "On: the coach may use the odd, well-placed emoji." else "Off: replies are plain text only."),
+                      s.emoji) { set("emoji", it) }
         }
     }
     if (privacy) CoachDataLevelCards(vm, s)
@@ -300,6 +301,7 @@ internal fun CoachBackgroundModelsCard(vm: CoachViewModel) {
             RoleModelField(l["deep"], l["deepDetail"], s.deepModel, l["deepOff"]) {
                 vm.updateCoachSettings(JSONObject().put("deepModel", it))
             }
+            s.backgroundFailure?.let { Text(it, style = NoopType.footnote, color = Palette.textTertiary) }
         }
     }
 }

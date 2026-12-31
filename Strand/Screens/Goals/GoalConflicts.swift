@@ -78,5 +78,11 @@ extension GoalConflicts {
             .map(\.text).filter { !before.contains($0) }
     }
 
-
+    /// A volume goal well above the wearer's usual gets a gentle note, never a block.
+    static func volumeWarning(_ metric: PeriodMetric, target: Double, usual: Double?) -> String? {
+        guard [PeriodMetric.trainingMinutes, .distance, .workingSets, .zoneMinutes].contains(metric),
+              let usual, usual > 0, target > usual * 1.1 else { return nil }
+        let percent = Int(((target / usual - 1) * 100).rounded())
+        return String(localized: "That is \(percent) % above your usual. Raising volume by about 10 % a week is easier on the body.")
+    }
 }

@@ -258,8 +258,8 @@ object CoreCoach {
             ?.optBoolean("ok") ?: false
 
     /** The open chat as Markdown, or with [all] every saved chat (never a private one). */
-    fun exportChat(all: Boolean = false): String =
-        call("coach.exportChat", JSONObject().put("all", all).toString())?.optString("text").orEmpty()
+    fun exportChat(all: Boolean = false, id: String? = null): String =
+        call("coach.exportChat", JSONObject().put("all", all).apply { id?.let { put("id", it) } }.toString())?.optString("text").orEmpty()
 
     /** The chat settings (`CoachChatPrefs`). */
     data class ChatPrefs(
@@ -374,6 +374,8 @@ object CoreCoach {
         val letterLength: String = "normal", val letterLengths: List<Choice> = emptyList(),
         /** "What the coach may read" before a service is connected: the level and what it lets through. */
         val preview: AccessPreview? = null,
+        /** The last quiet call of a background model that failed, in the provider's own words; null while all went well. */
+        val backgroundFailure: String? = null,
     )
     data class AccessPreview(val mode: String, val granted: List<String>, val withheld: List<String>)
     /** One usage line of the settings (`tokenUsageBar`, `cumulativeUsageBar`). */
@@ -398,6 +400,12 @@ object CoreCoach {
             (0 until s.length()).map { s.getJSONObject(it).let { x ->
                 val a = x.getJSONArray("paras"); x.getString("title") to (0 until a.length()).map { i -> a.getString(i) } } })
     }
+
+    /** The questions worth asking right now, most relevant first (`CoachPrompts.suggestions`). */
+    fun suggestions(): List<String>? = call("coach.prompts", "{}")?.optJSONArray("suggestions")?.jsonStrings()
+
+    /** Distils the open chat into the memory now; the line says what that did. */
+    fun summarizeNow(): String? = call("coach.summarizeNow", "{}")?.optString("line")?.takeIf { it.isNotEmpty() }
 
     fun settings(): CoachSettings? = call("coach.settings", "{}")?.let(::parseSettings)
 
@@ -429,6 +437,7 @@ object CoreCoach {
                 fun names(k: String) = p0.optJSONArray(k).let { a -> (0 until (a?.length() ?: 0)).map { a!!.getString(it) } }
                 AccessPreview(p0.optString("mode"), names("granted"), names("withheld"))
             },
+            backgroundFailure = o.optString("backgroundFailure").takeIf { it.isNotEmpty() },
         )
     }
 
@@ -600,10 +609,17 @@ object CoreCoach {
 
     /** The coach's memory (`CoachMemory`): facts with category, origin and expiry, and the categories. */
     data class Fact(val id: String, val text: String, val category: String, val categoryLabel: String, val source: String,
-                    val active: Boolean, val expires: Double?, val sensitive: Boolean)
-    data class Memory(val facts: List<Fact>, val categories: List<Choice>)
+                    val active: Boolean, val expires: Double?, val sensitive: Boolean,
+                    /** Pinned facts go along with every reply once confirmed; an unconfirmed one waits for a yes. */
+                    val pinned: Boolean = false, val confirmed: Boolean = true,
+                    /** The heading it stands under, and where it came from in lines. */
+                    val group: String = "", val details: List<String> = emptyList())
+    /** [reach] says how the facts reach the coach; [saved] is false when a new one found the memory full. */
+    data class Memory(val facts: List<Fact>, val categories: List<Choice>, val reach: String? = null,
+                      val forgetWarning: String = "", val saved: Boolean = true)
 
-    /** Reads the memory, or first applies [op] (`add`, `update`, `remove`, `expire`, `unexpire`, `clear`). */
+    /** Reads the memory, or first applies [op] (`add`, `update`, `remove`, `expire`, `unexpire`, `confirm`, `pin`,
+     *  `unpin`, `clear`). */
     fun memory(op: String? = null, id: String? = null, text: String? = null, category: String? = null): Memory? {
         val args = JSONObject()
         id?.let { args.put("id", it) }; text?.let { args.put("text", it) }; category?.let { args.put("category", it) }
@@ -614,8 +630,12 @@ object CoreCoach {
             (0 until f.length()).map { i -> f.getJSONObject(i).let { x ->
                 Fact(x.getString("id"), x.getString("text"), x.optString("category"), x.optString("categoryLabel"),
                      x.optString("source"), x.optBoolean("active", true),
-                     if (x.isNull("expires") || !x.has("expires")) null else x.getDouble("expires"), x.optBoolean("sensitive")) } },
+                     if (x.isNull("expires") || !x.has("expires")) null else x.getDouble("expires"), x.optBoolean("sensitive"),
+                     x.optBoolean("pinned"), x.optBoolean("confirmed", true), x.optString("group"),
+                     x.optJSONArray("details").jsonStrings()) } },
             c.jsonObjects().map { Choice(it.getString("id"), it.getString("label"), "") },
+            if (o.isNull("reach")) null else o.optString("reach").takeIf { it.isNotEmpty() },
+            o.optString("forgetWarning"), o.optBoolean("saved", true),
         )
     }
 
@@ -658,23 +678,36 @@ object CoreCoach {
         val pending: List<PlanRow>, val agreed: List<PlanRow>, val recent: List<PlanRow>, val empty: Boolean,
         val skipReasons: List<Pair<String, String>>, val feedbacks: List<Pair<String, String>>,
         val intents: List<Pair<String, String>> = emptyList(),
+        /** Sessions that need the wearer's word, and the active goals: id, name and time left. */
+        val checks: List<PlanCheck> = emptyList(), val goals: List<Triple<String, String, String>> = emptyList(),
     )
+    /** An agreed session a recorded workout may belong to ([candidates]: key to line), or whose day has passed. */
+    data class PlanCheck(val row: PlanRow, val overdue: Boolean, val candidates: List<Pair<String, String>>)
     data class PlanRow(
         val id: String, val summary: String, val rationale: String, val day: String, val dayLabel: String,
         val status: String, val swappedFrom: String?, val statusLine: String, val feedback: String?, val feedbackLabel: String?,
         val sport: String = "", val intent: String = "", val time: Long? = null,
         /** The Effort target on the stored 0 to 100 axis and the length, when the coach gave them. */
         val targetEffort: Double? = null, val durationMin: Int? = null,
+        /** The goals it supports (suggested ones while none was chosen) and the wearer's note on its effect. */
+        val goalIds: List<String> = emptyList(), val feedbackNote: String? = null,
     )
 
-    /** Reads the plan, or applies [op] (`accept`, `decline`, `complete`, `skip`, `feedback`) to one proposal first. */
+    /**
+     * Reads the plan, or applies [op] (`accept`, `decline`, `complete`, `skip`, `feedback`, `confirmWorkout`,
+     * `rejectWorkout`) to one proposal first.
+     */
     fun plan(effortScale: String, op: String? = null, id: String? = null, reason: String? = null, feedback: String? = null,
-             time: Long? = null, day: String? = null, sport: String? = null, intent: String? = null): Plan? {
+             time: Long? = null, day: String? = null, sport: String? = null, intent: String? = null,
+             note: String? = null, workout: String? = null, goalIds: List<String>? = null): Plan? {
         val args = JSONObject().put("effortScale", effortScale)
         time?.let { args.put("time", it) }
         day?.let { args.put("day", it) }
         sport?.let { args.put("sport", it) }
         intent?.let { args.put("intent", it) }
+        note?.let { args.put("note", it) }
+        workout?.let { args.put("workout", it) }
+        goalIds?.let { args.put("goalIds", org.json.JSONArray(it)) }
         id?.let { args.put("id", it) }
         reason?.let { args.put("reason", it) }
         feedback?.let { args.put("feedback", it) }
@@ -693,22 +726,27 @@ object CoreCoach {
 
     internal fun parsePlan(o: JSONObject): Plan? {
         if (!o.has("pending")) return null
-        fun rows(key: String) = o.optJSONArray(key).let { a ->
-            a.jsonObjects().map { r ->
-                fun opt(k: String) = if (r.isNull(k)) null else r.optString(k).takeIf { it.isNotEmpty() }
-                PlanRow(r.getString("id"), r.getString("summary"), r.optString("rationale"), r.getString("day"),
-                        r.optString("dayLabel"), r.getString("status"), opt("swappedFrom"), r.optString("statusLine"),
-                        opt("feedback"), opt("feedbackLabel"), r.optString("sport"), r.optString("intent"),
-                        if (r.isNull("time") || !r.has("time")) null else r.getDouble("time").toLong(),
-                        if (r.isNull("targetEffort") || !r.has("targetEffort")) null else r.getDouble("targetEffort"),
-                        if (r.isNull("durationMin") || !r.has("durationMin")) null else r.getInt("durationMin"))
-            }
+        fun row(r: JSONObject): PlanRow {
+            fun opt(k: String) = if (r.isNull(k)) null else r.optString(k).takeIf { it.isNotEmpty() }
+            return PlanRow(r.getString("id"), r.getString("summary"), r.optString("rationale"), r.getString("day"),
+                    r.optString("dayLabel"), r.getString("status"), opt("swappedFrom"), r.optString("statusLine"),
+                    opt("feedback"), opt("feedbackLabel"), r.optString("sport"), r.optString("intent"),
+                    if (r.isNull("time") || !r.has("time")) null else r.getDouble("time").toLong(),
+                    if (r.isNull("targetEffort") || !r.has("targetEffort")) null else r.getDouble("targetEffort"),
+                    if (r.isNull("durationMin") || !r.has("durationMin")) null else r.getInt("durationMin"),
+                    r.optJSONArray("goalIds").jsonStrings(), opt("feedbackNote"))
         }
+        fun rows(key: String) = o.optJSONArray(key).jsonObjects().map(::row)
         fun choices(key: String) = o.optJSONArray(key).let { a ->
             a.jsonObjects().map { it.getString("id") to it.getString("label") }
         }
         return Plan(rows("pending"), rows("agreed"), rows("recent"), o.optBoolean("empty"),
-                    choices("skipReasons"), choices("feedbacks"), choices("intents"))
+                    choices("skipReasons"), choices("feedbacks"), choices("intents"),
+                    o.optJSONArray("checks").jsonObjects().map { c ->
+                        PlanCheck(row(c.getJSONObject("row")), c.optBoolean("overdue"),
+                                  c.optJSONArray("candidates").jsonObjects().map { it.getString("key") to it.getString("line") })
+                    },
+                    o.optJSONArray("goals").jsonObjects().map { Triple(it.getString("id"), it.getString("title"), it.optString("line")) })
     }
 
     /** The Swift `AIProvider` raw value for a Kotlin provider. */
@@ -747,7 +785,7 @@ object CoreCoach {
                                 r.optString("undoneLine"), r.optBoolean("held")) }
             ChatMsg(id = m.getString("id"), role = m.getString("role"), text = m.getString("text"), saved = saved,
                     date = m.optDouble("date", 0.0), gotInTouch = opt(m, "gotInTouch"), evidenceHeader = opt(m, "evidenceHeader"),
-                    evidence = ev.jsonStrings(), chart = chart, card = card,
+                    evidence = ev.jsonStrings(), evidenceDetails = m.optJSONArray("evidenceDetails").jsonStrings(), chart = chart, card = card,
                     showMeTarget = m.optJSONObject("showMe")?.optString("target")?.takeIf { it.isNotEmpty() },
                     showMeLabel = o.optString("showMeLabel"),
                     rating = if (m.has("rating") && !m.isNull("rating")) m.optInt("rating") else null,

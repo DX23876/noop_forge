@@ -7283,6 +7283,9 @@
     <string name="raw_diag_r22_clear">Eliminar banderas de R22 antiguas del cinturón</string>
     <string name="raw_diag_r22_enable">Enviar secuencia de habilitación de R22 heredada</string>
     <string name="raw_diag_title">DIAGNÓSTICO DEL PROTOCOLO 5/MG</string>
+    <string name="rc_choose_text">Elige el ejercicio que este widget cuenta primero. Sin elección, sigue a la app.</string>
+    <string name="rc_widget_desc">20 flexiones entre horas, con un toque.</string>
+    <string name="rc_widget_name">Contador rápido</string>
     <string name="recording_chip_detail_connected_no_data">Aún no hay frecuencia cardíaca en vivo ni historial sincronizado en esta sesión.</string>
     <string name="recording_chip_detail_history_experimental">La sincronización del historial es experimental en la 5.0.</string>
     <string name="recording_chip_detail_last_synced">Reconecta para extraer lo más reciente.</string>

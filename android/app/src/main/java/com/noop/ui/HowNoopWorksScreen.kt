@@ -1,6 +1,7 @@
 package com.noop.ui
 
 import com.noop.R
+import com.noop.core.StudioText
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -221,9 +222,7 @@ private fun LegendDot(section: PrimerSection) {
 private fun PrimerCard(section: PrimerSection) {
     NoopCard(padding = 20.dp, tint = section.accent) {
         Column(
-            modifier = Modifier.semantics {
-                contentDescription = uiString(R.string.l10n_how_noop_works_screen_section_title_section_body_efb1a999, section.title, section.body)
-            },
+            modifier = Modifier.semantics(mergeDescendants = true) {},
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(
@@ -239,7 +238,29 @@ private fun PrimerCard(section: PrimerSection) {
                 Text(section.title, style = NoopType.headline, color = Palette.textPrimary)
             }
             Text(section.body, style = NoopType.subhead, color = Palette.textSecondary)
+            if (section == PrimerSection.SCORE_RECIPE) ScoreMethods()
         }
+    }
+}
+
+/** What stands behind the other three scores, one plain sentence each (iOS `ScoreMethod`); the card's text is Recovery's. */
+@Composable
+private fun ScoreMethods() {
+    ScoreMethod(StudioText.t("Effort"), Palette.effortColor,
+        StudioText.t("A cardiovascular load: each minute of heart rate weighs more the closer it sits to your maximum heart rate, summed over the day and placed on a 0-100 curve fitted on 3,760 workouts. The day counts heart rate above half your heart-rate reserve and never reads less than its strongest workout."))
+    ScoreMethod(StudioText.t("Rest"), Palette.restColor,
+        StudioText.t("Sleep scored from how long you slept versus how much you needed, how efficient the night was, and the restorative (deep and REM) share of it."))
+    ScoreMethod(StudioText.t("Fitness Age"), Palette.accent,
+        StudioText.t("An estimated VO2max from the Nes / HUNT Fitness Study model (resting heart rate, age and activity), read against population norms to express it as a fitness age."))
+    Text(StudioText.t("Each score follows a published method, computed on your device. We name the method family so you can read up on it, and we never claim to reproduce another company's number exactly."),
+         style = NoopType.footnote, color = Palette.textTertiary)
+}
+
+@Composable
+private fun ScoreMethod(name: String, tint: Color, text: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(name, style = NoopType.subhead, color = tint.legibleText())
+        Text(text, style = NoopType.footnote, color = Palette.textSecondary)
     }
 }
 

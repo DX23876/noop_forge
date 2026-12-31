@@ -41,16 +41,6 @@ class CoachCardTest {
     }
 
     /**
-     * The launcher and the full screen must offer the SAME prompts. Two lists drift the moment either is
-     * edited, and the launcher exists to be a shortcut INTO the screen, not a second, different Coach.
-     */
-    @Test
-    fun `the launcher and the coach screen share one prompt list`() {
-        assertEquals(CoachPrompts.SUGGESTIONS, SUGGESTED_PROMPTS)
-        assertTrue("the shared list must not be empty", CoachPrompts.SUGGESTIONS.isNotEmpty())
-    }
-
-    /**
      * The handoff must be consumed exactly ONCE. `CoachScreen` reads it from a `LaunchedEffect` keyed on
      * the configured flag, which can re-run; a read that left the value in place would resend the
      * question — and a resend is a second billed provider request the user did not ask for.

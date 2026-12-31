@@ -107,7 +107,7 @@ struct StudioSessionSheet: View {
     /// (design round 2026-12-11).
     private var header: some View {
         VStack(alignment: .leading, spacing: 0) {
-            StudioPhotoHeader(photo: StudioKind.photo(session.family),
+            StudioPhotoHeader(photo: StudioKind.photo(session),
                               eyebrow: StudioWeekdayText.name(session.weekday),
                               title: StudioSessionText.title(session),
                               figures: figures, height: 210)

@@ -170,7 +170,7 @@ internal fun ForgeAgeLessPage(viewModel: AppViewModel, onBack: () -> Unit, onOpe
             }
             !loaded -> ForgePageLoading(cards = 2)
             else -> {
-                ForgePagePhoto(R.drawable.age_less_intro_photo, height = 96.dp)
+                ForgePagePhoto(wearerPhoto(R.drawable.age_less_intro_photo_m, R.drawable.age_less_intro_photo, R.drawable.age_less_intro_photo), height = 96.dp)
                 AgelessCard { AgeLessBuilding(out?.building) }
             }
         }

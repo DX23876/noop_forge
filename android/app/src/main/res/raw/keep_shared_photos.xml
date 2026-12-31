@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Photos the shared core names (GoalPhoto, StudioGoalText, RacePage, MovementShown) or a page puts together from parts
+     (the diet planner): found by name at run time, so resource shrinking cannot see them used. The other families are in the
+     keep files beside this one; Tools/test_android_photo_keep.py fails for a picture none of them covers. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/goal_photo_*,@drawable/race_photo_*,@drawable/training_plan_*,@drawable/movement_photo_*,@drawable/route_photo_*,@drawable/setup_photo_*,@drawable/diet_*" />

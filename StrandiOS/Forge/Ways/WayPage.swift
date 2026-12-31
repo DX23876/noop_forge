@@ -1,10 +1,14 @@
 #if os(iOS)
 import SwiftUI
+import StrandCore
+import StrandTraining
 
 /// One way: the map, its figures, what to look out for, and what can be done with it.
 struct WayPage: View {
     let way: ShownWay
     @State private var shares = false
+    @State private var read: WayPace.Read?
+    @EnvironmentObject private var repo: Repository
 
     var body: some View {
         ForgePlainPage(title: way.title, tab: .training) {
@@ -19,11 +23,14 @@ struct WayPage: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             ForgeGroup {
-                ForEach(way.facts) { fact in
-                    if fact.id != way.facts.first?.id { ForgeRowDivider(inset: 16) }
+                ForEach(facts) { fact in
+                    if fact.id != facts.first?.id { ForgeRowDivider(inset: 16) }
                     WayFactRow(fact: fact)
                 }
             }
+            if let read { WayPaceCard(pacing: read.pacing, family: way.family, title: way.title) }
+            // Without a pace nobody can say when it ends.
+            if let read, read.pacing.seconds != nil { WayBeforeCard(way: read).id(way) }
             ForgeGroup {
                 if let workout = way.workout {
                     NavigationLink(destination: ForgeWorkoutDetailHost(startTs: workout.startTs, sport: workout.sport)) {
@@ -39,7 +46,17 @@ struct WayPage: View {
             }
             if let id = way.plannedId { PlannedWayActions(id: id, title: way.title, note: way.exportNote) }
         }
+        .task(id: way) { await readWay() }
         .sheet(isPresented: $shares) { WayShareFlow(subject: .line(way.keptLine ?? way.line, credit: way.credit, note: way.exportNote)) }
+    }
+
+    /// The time of the sections and the time among the figures are one.
+    private var facts: [ShownWay.Fact] { way.facts(seconds: read?.pacing.seconds) }
+
+    private func readWay() async {
+        guard let ref = WayRef(way.id), let store = await repo.storeHandle() else { return }
+        let found = try? await WayPace.read(ref, family: way.family, store: store, now: WaysClock.now, timeZone: .current)
+        if !Task.isCancelled { read = found }
     }
 
     private var spoken: String { String(localized: "Map of the route: \(way.title)") }

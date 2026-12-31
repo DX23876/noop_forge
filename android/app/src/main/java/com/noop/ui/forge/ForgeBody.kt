@@ -54,6 +54,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.noop.R
 import com.noop.core.CoreBody
 import com.noop.core.CoreRead
+import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -109,15 +110,30 @@ internal fun ForgeBodyPage(onBack: () -> Unit, onOpenWeight: () -> Unit = {}, sh
             return@SettingsColumn
         }
         if (measuring) {
-            WeightCard(b, onLog = { kg -> after { CoreBody.logWeight(context, kg) } }, onDelete = { id -> after { CoreBody.deleteWeight(context, id) } })
-            MeasureCard(b, onCancel = { measuring = false }) { values ->
-                after(done = { measuring = false }) { CoreBody.record(context, values) }
+            // One instant for the whole session, so a left and a right side share it (iOS `BodyCaptureSheet`).
+            var takenAt by remember { mutableStateOf(System.currentTimeMillis() / 1000) }
+            TakenCard(takenAt) { takenAt = it }
+            WeightCard(b, onLog = { kg -> after { CoreBody.logWeight(context, kg, takenAt) } }, onDelete = { id -> after { CoreBody.deleteWeight(context, id) } })
+            MeasureCard(b, onCancel = { measuring = false }) { s ->
+                after(done = { measuring = false }) {
+                    // Body fat is written on its own: it carries how it was measured, the tape sites do not.
+                    val sites = s.sites.isEmpty() || CoreBody.record(context, s.sites, takenAt, s.note)
+                    val fat = s.bodyFat?.let { CoreBody.record(context, mapOf("body_fat" to it), takenAt, s.note, s.bodyFatSource) } ?: true
+                    sites && fat
+                }
             }
             return@SettingsColumn
         }
         site?.let { key ->
             BodySitePage(b, key, onDelete = { id -> after { CoreBody.deleteMeasurement(context, id) } },
                          onEdit = { r, v, at -> after { CoreBody.update(context, r.id ?: return@after false, key, v, at) } })
+            return@SettingsColumn
+        }
+        if (b.weight.isEmpty() && b.bodyFat.isEmpty() && b.measured.isEmpty()) {
+            ForgeTitledCard(title = stringResource(R.string.forge_body_nothing),
+                            blurb = StudioText.t("Log a weigh-in, a tape measurement or a body-fat reading and it appears here with its own history. Every value keeps the date it was taken and where it came from, so a DEXA scan and a tape estimate never end up on the same line.")) {}
+            BodyMeasureButton { measuring = true }
+            BodyRemindersCard()
             return@SettingsColumn
         }
         BodyTodayCard(b)
@@ -400,7 +416,7 @@ private fun BodyComparisonCard(b: CoreBody.Snapshot, range: Int, onRange: (Int) 
                 .forgeChartReading(reader, spots.size) { at, size -> ForgeChartReadingMath.spot(first + (at.x / size.width.coerceAtLeast(1)).toDouble() * (last - first), spots) }
                 .forgeChartMark(reader) { i -> places.getOrNull(i)?.let { ChartMark((it - first).toFloat() / (last - first) * size.width, null, grid) } }
                 .forgeChartSteps(reader, spots.size, read)
-                .spokenChart(stringResource(R.string.body_change_since),
+                .spokenChart(StudioText.t("Body measurement change"),
                              series.mapIndexed { i, (name, _, _) -> ChartLine(name, lines[i].second.map { it.second }) },
                              ChartFigure.Number(1, "%"))) {
                 fun x(d: Long) = (d - first).toFloat() / (last - first) * size.width
@@ -487,8 +503,6 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
     val series = b.siteSeries[key].orEmpty()
     // Settings › Units: tape readings show and are typed in inches under Imperial; the core keeps centimetres.
     val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
-    val longDay: (String) -> String = { d -> runCatching { java.time.LocalDate.parse(d).format(
-        java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(Locale.getDefault())) }.getOrDefault(d) }
     var pending by remember { mutableStateOf<CoreBody.Reading?>(null) }
     var editing by remember { mutableStateOf<CoreBody.Reading?>(null) }
     Text(info?.label ?: key, style = Forge.type.title2, color = Forge.sceneInk.text)
@@ -656,9 +670,58 @@ internal fun BodyRemindersCard() {
     }
 }
 
+/** One session as typed: tape sites in centimetres, a measured body fat with how it was measured, and the note. */
+private class BodySession(val sites: Map<String, Double>, val bodyFat: Double?, val bodyFatSource: String, val note: String?)
+
+/** Ways to measure body fat, each with its own line (iOS `bodyFatSources`). */
+private val BODY_FAT_SOURCES = listOf("dexa", "caliper", "bia", "inbody")
+
+/** When the session was measured: the day and the time, never later than now (iOS `DatePicker("Taken")`). */
 @Composable
-private fun MeasureCard(b: CoreBody.Snapshot, onCancel: () -> Unit, onSave: (Map<String, Double>) -> Unit) {
+private fun TakenCard(at: Long, onChange: (Long) -> Unit) {
+    val context = LocalContext.current
+    val moment = java.time.Instant.ofEpochSecond(at).atZone(java.time.ZoneId.systemDefault())
+    fun set(next: java.time.ZonedDateTime) = onChange(next.toEpochSecond().coerceAtMost(System.currentTimeMillis() / 1000))
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.body_edit_taken), style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
+                TextButton(onClick = {
+                    android.app.DatePickerDialog(context, { _, y, m, d -> set(moment.with(java.time.LocalDate.of(y, m + 1, d))) },
+                                                 moment.year, moment.monthValue - 1, moment.dayOfMonth)
+                        .apply { datePicker.maxDate = System.currentTimeMillis() }.show()
+                }) { Text(longDay(moment.toLocalDate().toString()), color = Forge.colors.accent) }
+                TextButton(onClick = {
+                    android.app.TimePickerDialog(context, { _, h, min -> set(moment.withHour(h).withMinute(min)) },
+                                                 moment.hour, moment.minute, android.text.format.DateFormat.is24HourFormat(context)).show()
+                }) {
+                    Text(moment.format(java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.SHORT)),
+                         color = Forge.colors.accent)
+                }
+            }
+            Text(StudioText.t("Every value in this sheet is stored at this one instant."), style = Forge.type.caption,
+                 color = Forge.colors.textTertiary)
+        }
+    }
+}
+
+@Composable
+private fun MeasureCard(b: CoreBody.Snapshot, onCancel: () -> Unit, onSave: (BodySession) -> Unit) {
     val values = remember { mutableStateMapOf<String, String>() }
+    var fatText by remember { mutableStateOf("") }
+    var fatSource by remember { mutableIntStateOf(0) }
+    var note by remember { mutableStateOf("") }
+    ForgeTitledCard(title = stringResource(R.string.forge_body_fat), blurb = null) {
+        OutlinedTextField(value = fatText, onValueChange = { v -> fatText = v.filter { it.isDigit() || it == '.' || it == ',' }.take(5) },
+                          singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                          // The last reading as a reference, never as a default.
+                          placeholder = { Text(b.bodyFat.lastOrNull()?.let { one(it.value) } ?: "—") },
+                          suffix = { Text("%") }, modifier = Modifier.fillMaxWidth(), colors = forgeFieldColors())
+        Text(StudioText.t("Measured with"), style = Forge.type.subhead, color = Forge.colors.textSecondary)
+        ForgeSegmented(BODY_FAT_SOURCES.map { sourceLabel(it) }, fatSource, Modifier.fillMaxWidth()) { fatSource = it }
+        Text(StudioText.t("For a value you had measured. The tape estimate on the Body page is kept separate — a DEXA result and a circumference estimate are different measurements and never share a line."),
+             style = Forge.type.caption, color = Forge.colors.textTertiary)
+    }
     // Typed in inches under Imperial, stored in centimetres like every tape reading.
     val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
     ForgeTitledCard(title = stringResource(R.string.forge_body_circumferences), blurb = stringResource(R.string.forge_body_leave_empty)) {
@@ -671,11 +734,17 @@ private fun MeasureCard(b: CoreBody.Snapshot, onCancel: () -> Unit, onSave: (Map
                 site.guidance?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textTertiary) }
             }
         }
+        OutlinedTextField(value = note, onValueChange = { note = it }, label = { Text(StudioText.t("Note")) },
+                          placeholder = { Text(StudioText.t("Optional")) }, maxLines = 4,
+                          modifier = Modifier.fillMaxWidth(), colors = forgeFieldColors())
+        val sites = values.mapNotNull { (k, v) -> v.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }?.let { k to com.noop.ui.UnitFormatter.centimetersFromLength(it, units) } }.toMap()
+        // The range itself is the core's to judge; an empty or zero field is not a value.
+        val fat = fatText.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
         Row {
             TextButton(onClick = onCancel) { Text(stringResource(R.string.forge_body_cancel)) }
             Spacer(Modifier.weight(1f))
-            TextButton(onClick = {
-                onSave(values.mapNotNull { (k, v) -> v.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }?.let { k to com.noop.ui.UnitFormatter.centimetersFromLength(it, units) } }.toMap())
+            TextButton(enabled = sites.isNotEmpty() || fat != null, onClick = {
+                onSave(BodySession(sites, fat, BODY_FAT_SOURCES[fatSource], note.trim().ifEmpty { null }))
             }) { Text(stringResource(R.string.forge_energy_save)) }
         }
     }
@@ -717,3 +786,7 @@ private fun one(v: Double): String =
     NumberFormat.getNumberInstance(Locale.getDefault()).apply { minimumFractionDigits = 1; maximumFractionDigits = 1 }.format(v)
 
 private fun signed(v: Double): String = (if (v > 0) "+" else if (v < 0) "−" else "") + one(kotlin.math.abs(v))
+
+/** A day as the wearer's language writes it; one that is no date stays as it is. */
+private fun longDay(day: String): String = runCatching { java.time.LocalDate.parse(day).format(
+    java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(Locale.getDefault())) }.getOrDefault(day)

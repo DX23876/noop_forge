@@ -20,11 +20,14 @@ enum CoreCoachDrafts {
     struct Workout: Encodable {
         var id: String, header: String, cards: [WorkoutCard], createNote: String?, error: String?
     }
+    struct GoalDraft: Encodable { var id: String, title: String, summary: String }
     struct Output: Encodable {
         var routine: Routine?
         var workout: Workout?
         /// The first goal and routine draft waiting, opened with `coach.drafts.goal.open`.
         var goalId: String?
+        /// Every goal and routine draft waiting, newest three, for the goals page ("Coach drafts").
+        var goals: [GoalDraft]
         var sent: String?
         var error: String?
         var labels: [String: String]
@@ -66,6 +69,9 @@ enum CoreCoachDrafts {
         return Output(routine: HevyRoutineProposalStore.shared.pending.first.map(routine),
                       workout: HevyWorkoutProposalStore.shared.pending.first.map { workout($0, unit: unit) },
                       goalId: CoachGoalSetupProposalStore.shared.pending.first?.id.uuidString,
+                      goals: CoachGoalSetupProposalStore.shared.pending.prefix(3).map {
+                          GoalDraft(id: $0.id.uuidString, title: GoalDraftText.title($0), summary: GoalDraftText.summary($0))
+                      },
                       sent: sent, error: error, labels: labels)
     }
 

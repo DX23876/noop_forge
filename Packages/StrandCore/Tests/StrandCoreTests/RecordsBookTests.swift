@@ -36,6 +36,24 @@ final class RecordsBookTests: XCTestCase {
         XCTAssertEqual(after.rows.first?.total, 0); XCTAssertNil(after.lastTapId)
     }
 
+    func testTheUndoTakesTheLastOfTwoTapsInOneSecond() async throws {
+        let store = try await WhoopStore.inMemory()
+        for (token, reps) in [("m", 10), ("z", 20), ("a", 5)] {
+            _ = try await RepCounterBook.log(.pushUps, reps: reps, token: token, store: store, now: noon, timeZone: berlin)
+        }
+        var board = await RepCounterBook.board(store, now: noon, timeZone: berlin)
+        XCTAssertEqual(board.lastTapId, "a"); XCTAssertEqual(board.lastTapReps, 5)
+        let newest = try await store.lastQuickSet(day: "2027-01-15")
+        XCTAssertEqual(newest?.id, "a", "the store names the same one")
+        try await store.deleteQuickSet(id: "a")
+        board = await RepCounterBook.board(store, now: noon, timeZone: berlin)
+        XCTAssertEqual(board.lastTapId, "z")
+        // An older moment that arrives late is not the last tap.
+        _ = try await RepCounterBook.log(.squats, reps: 8, token: "late", store: store, now: noon - 60, timeZone: berlin)
+        board = await RepCounterBook.board(store, now: noon, timeZone: berlin)
+        XCTAssertEqual(board.lastTapId, "z")
+    }
+
     func testTheDayTurnsAtFour() async throws {
         XCTAssertEqual(RepCounterBook.day(noon + 15 * 3_600, timeZone: berlin), "2027-01-15", "three in the morning")
         XCTAssertEqual(RepCounterBook.day(noon + 16 * 3_600, timeZone: berlin), "2027-01-16")
@@ -63,6 +81,32 @@ final class RecordsBookTests: XCTestCase {
         try await RepCounterBook.change(move: .squats, target: 0, store: store, now: noon)
         board = await RepCounterBook.board(store, now: noon, timeZone: berlin)
         XCTAssertNil(board.rows.first?.target)
+    }
+
+    func testARunOfDaysIsCountedPastTheFourWeeksOfTheBoard() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await RepCounterBook.change(move: .pushUps, target: 20, store: store, now: noon)
+        // Yesterday and the 149 days before it; today is still open.
+        for n in 1...150 {
+            _ = try await RepCounterBook.log(.pushUps, reps: 20, token: "\(n)", store: store, now: noon - n * 86_400, timeZone: berlin)
+        }
+        var board = await RepCounterBook.board(store, now: noon, timeZone: berlin)
+        var row = try XCTUnwrap(board.rows.first)
+        XCTAssertEqual(row.streak, 150); XCTAssertEqual(row.week, [20, 20, 20, 20, 20, 20, 0])
+        _ = try await RepCounterBook.log(.pushUps, reps: 20, token: "today", store: store, now: noon, timeZone: berlin)
+        board = await RepCounterBook.board(store, now: noon, timeZone: berlin)
+        row = try XCTUnwrap(board.rows.first)
+        XCTAssertEqual(row.streak, 151)
+    }
+
+    func testAMovementOfANewerVersionInFrontKeepsTheTargets() async throws {
+        let store = try await WhoopStore.inMemory()
+        let json = #"{"move":"burpees","amounts":{"burpees":7,"squats":25},"targets":{"burpees":50,"squats":100}}"#
+        try await store.upsertRaceRecord(.repCounter, RaceRecord(id: RepCounterBook.settingsId, json: json, updatedAt: noon))
+        try await RepCounterBook.change(move: .pushUps, amount: 15, store: store, now: noon)
+        let kept = await RepCounterBook.settings(store)
+        XCTAssertEqual(kept.targets, ["burpees": 50, "squats": 100])
+        XCTAssertEqual(kept.amounts, ["burpees": 7, "squats": 25, "pushUps": 15])
     }
 
     func testTapsBecomeSetsOnlyInTheirWindow() async throws {
@@ -106,6 +150,24 @@ final class RecordsBookTests: XCTestCase {
         XCTAssertEqual(kept.first?.outcome, .reached); XCTAssertEqual(kept.first?.result, 7)
         let stored = await RecordDayBook.calls(store)
         XCTAssertEqual(stored, kept)
+    }
+
+    func testNotTodayTappedWhileTheDayIsSettledStays() async throws {
+        let store = try await WhoopStore.inMemory()
+        let call = RecordCall(day: "2027-01-15", goal: .run(meters: 5_000, under: 1_500), best: 1_507, bestDay: nil, chance: .even, why: [.recentRun], madeAt: noon)
+        try await RecordDayBook.keep(call, store: store, now: noon)
+        let read = await RecordDayBook.calls(store)
+        // Tapped after the calls were read and before their outcome is written.
+        try await RecordDayBook.decline(day: call.day, store: store, now: noon)
+        let out = await RecordDayBook.settle(read, store: store, today: "2027-01-18", timeZone: berlin, now: noon)
+        XCTAssertEqual(out.first?.outcome, .notTried); XCTAssertEqual(out.first?.declined, true)
+        let stored = await RecordDayBook.calls(store)
+        XCTAssertEqual(stored, out)
+        // A call that is gone does not come back.
+        try await store.deleteRaceRecords(.recordCall)
+        _ = await RecordDayBook.settle(read, store: store, today: "2027-01-18", timeZone: berlin, now: noon)
+        let gone = await RecordDayBook.calls(store)
+        XCTAssertEqual(gone, [])
     }
 
     func testAnUntriedCallIsSettledQuietly() async throws {

@@ -56,6 +56,28 @@ final class SkillLaddersTests: XCTestCase {
         XCTAssertNil(SkillLadders.placed(.pullUp, step: 9, in: plain))
     }
 
+    func testAnExerciseWithTheWearersOwnSetsIsNeverReplaced() throws {
+        var own = SkillLadders.exercise(SkillLadder.pullUp.steps[1])
+        own.sets = [RoutineSetPlan(targetWeightKg: 40, repsMin: 6, repsMax: 8)]
+        let row = RoutineExercise(exerciseId: "noop:barbell-row", sets: [])
+        let mine = TrainingRoutine(title: "Pull", exercises: [row, own], createdAt: 0, updatedAt: 0)
+        let next = try XCTUnwrap(SkillLadders.placed(.pullUp, step: 2, in: mine))
+        XCTAssertEqual(next.exercises.map(\.exerciseId), ["exdb:0499", "noop:barbell-row", "exdb:2300"])
+        XCTAssertEqual(next.exercises.last, own)
+        XCTAssertNil(SkillLadders.placed(.pullUp, step: 1, in: mine), "the very same exercise is there")
+        // The ladder's own entry moves on, the wearer's stays.
+        let later = try XCTUnwrap(SkillLadders.placed(.pullUp, step: 3, in: next))
+        XCTAssertEqual(later.exercises.map(\.exerciseId), ["exdb:0970", "noop:barbell-row", "exdb:2300"])
+        for change in [{ $0.note = "slow" }, { $0.restSeconds = 90 }, { $0.sets[0].targetWeightKg = 5 }] as [(inout RoutineExercise) -> Void] {
+            var edited = first(.pullUp)
+            XCTAssertTrue(SkillLadders.isOwn(edited, SkillLadder.pullUp.steps[0]))
+            change(&edited)
+            XCTAssertFalse(SkillLadders.isOwn(edited, SkillLadder.pullUp.steps[0]))
+        }
+    }
+
+    private func first(_ l: SkillLadder) -> RoutineExercise { SkillLadders.exercise(l.steps[0]) }
+
     func testTheHandstandIsHeld() {
         let last = SkillLadder.handstand.steps[SkillLadder.handstand.steps.count - 1]
         XCTAssertEqual(SkillLadders.sets(last).map(\.holdPerRepS), [10, 10, 10])

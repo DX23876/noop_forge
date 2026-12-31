@@ -1,6 +1,7 @@
 import XCTest
 @testable import StrandCore
 import StrandTraining
+import WhoopStore
 
 final class StudioSessionRecordTests: XCTestCase {
     func testEveryFamilyMapsToACatalogueSport() {
@@ -35,5 +36,9 @@ final class StudioSessionRecordTests: XCTestCase {
         XCTAssertTrue(StudioSessionRecord.isShortStretch(short))
         let long = try XCTUnwrap(StudioSessionRecord.workout(programme.session(weekday: .monday), activeSeconds: 1_500, startTs: 1_000, endTs: 2_600))
         XCTAssertFalse(StudioSessionRecord.isShortStretch(long))
+        XCTAssertFalse(StudioSessionRecord.isTraining(short)); XCTAssertTrue(StudioSessionRecord.isTraining(long))
+        let walk = WorkoutRow(startTs: 1_000, endTs: 4_600, sport: "Walking", source: "manual", durationS: 3_600, energyKcal: nil,
+                              avgHr: nil, maxHr: nil, strain: nil, distanceM: nil, zonesJSON: nil, notes: nil, steps: nil)
+        XCTAssertFalse(StudioSessionRecord.isTraining(walk))
     }
 }

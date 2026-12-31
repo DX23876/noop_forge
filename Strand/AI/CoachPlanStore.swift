@@ -347,6 +347,21 @@ final class CoachPlanStore: ObservableObject {
         reconciliationResolutions.removeAll { $0.proposalId == id }
     }
 
+    /// Closes the sessions a recorded workout clearly fulfilled and keeps the unclear ones as questions
+    /// (`PlanWorkoutMatcher`). Returns what was closed, as it stood before, so the caller can say so.
+    @discardableResult
+    func reconcile(with workouts: [WorkoutRow], now: Date = Date()) -> [(proposal: PlanProposal, workout: PlanWorkoutReference)] {
+        var closed: [(proposal: PlanProposal, workout: PlanWorkoutReference)] = []
+        for match in PlanWorkoutMatcher.match(proposals: proposals, workouts: workouts, now: now).automatic {
+            let before = proposals.first { $0.id == match.proposalId }
+            complete(match.proposalId, evidence: match.workout.completionEvidence(method: .automatic, matchedAt: now))
+            if let before { closed.append((before, match.workout)) }
+        }
+        // Re-run after the changes, so conflicts an automatic match freed and every question reflect the stored state.
+        setReconciliationResolutions(PlanWorkoutMatcher.match(proposals: proposals, workouts: workouts, now: now).resolutions)
+        return closed
+    }
+
     func setReconciliationResolutions(_ resolutions: [PlanReconciliationResolution]) {
         reconciliationResolutions = resolutions
     }

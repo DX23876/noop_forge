@@ -29,7 +29,7 @@ struct PlannedWayPage: View {
                 if !Task.isCancelled { dismiss() }
                 return
             }
-            let pace = try? await RouteSuggestions.easySpeed(route.plan.family, store: store, now: WaysClock.now, timeZone: .current)
+            let pace = try? await WayPace.pacer(route.plan.family, store: store, now: WaysClock.now, timeZone: .current)
             guard !Task.isCancelled else { return }
             show(route, pace: pace)
             guard route.plan.isBare else { return }
@@ -41,8 +41,8 @@ struct PlannedWayPage: View {
         }
     }
 
-    private func show(_ route: PlannedRoute, pace: Double?) {
-        way = ShownWay(PlannedRouteBook.Entry(route), seconds: route.plan.seconds(metersPerSecond: pace))
+    private func show(_ route: PlannedRoute, pace: RoutePacer?) {
+        way = ShownWay(PlannedRouteBook.Entry(route), seconds: route.plan.pacing(pace)?.seconds)
     }
 }
 

@@ -34,6 +34,8 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -190,7 +192,9 @@ internal fun ChartCompanionButtons(companions: ChartCompanions, modifier: Modifi
     Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (kind in kinds) {
             val on = companions.chosen == kind
-            Box(Modifier.heightIn(min = 48.dp).selectable(on, role = Role.Switch) { companions.choose(if (on) null else kind) },
+            val hint = StudioText.t(if (on) "Takes this curve away" else "Lays this curve over the chart")
+            Box(Modifier.heightIn(min = 48.dp).selectable(on, role = Role.Switch) { companions.choose(if (on) null else kind) }
+                    .semantics { onClick(label = hint, action = null) },
                 contentAlignment = Alignment.Center) {
                 Row(Modifier.background(if (on) kind.color.copy(alpha = 0.18f) else Forge.colors.inset, RoundedCornerShape(50))
                         .heightIn(min = 32.dp).padding(horizontal = 12.dp),

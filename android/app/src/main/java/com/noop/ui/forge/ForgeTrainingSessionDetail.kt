@@ -15,6 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -137,7 +138,7 @@ internal fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = fal
             s.maxHr?.let { ReportFact(stringResource(R.string.forge_report_max_hr), "$it bpm") }
             s.distanceM?.let { ReportFact(stringResource(R.string.forge_report_distance), UnitFormatter.distanceFromMeters(it, distanceUnits)) }
             s.energyKcal?.let { ReportFact(stringResource(R.string.forge_report_energy), sessionNumber(it, 0) + " kcal") }
-            ReportFact(stringResource(R.string.forge_report_source), s.source)
+            row?.let { ReportNote(com.noop.ui.sourceWords(it)) }
         }
         val brief = !everything && s.kind == "strength"
         splits?.let { sp ->
@@ -197,6 +198,8 @@ internal fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = fal
             ReportNote(stringResource(R.string.forge_session_estimate_note))
             if (s.pulseSource != null) StrengthSourceCard(s)
             else ReportFact(stringResource(R.string.forge_report_source), strengthSource(s.source))
+            // A claim about evidence: only when the strap covered the session.
+            if (s.pulseSource == null && s.avgHr != null) ReportNote(StudioText.t("Matched with WHOOP"))
         }
     }
 }

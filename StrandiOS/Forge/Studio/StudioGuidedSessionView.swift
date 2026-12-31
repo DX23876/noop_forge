@@ -173,7 +173,7 @@ struct StudioGuidedSessionView: View {
     private func photoStage(_ player: GuidedPlayer) -> some View {
         VStack(spacing: 0) {
             // The session's photo melts into the dark stage (design round 2026-12-11, "big photos, bold").
-            StudioPhotoHeader(photo: StudioKind.photo(model.session.family),
+            StudioPhotoHeader(photo: StudioKind.photo(model.session),
                               eyebrow: String(localized: "Step \(min(player.position, player.stepCount)) of \(player.stepCount)"),
                               title: StudioSessionText.title(model.session),
                               height: 190, fadesInto: ForgeColor.guidedStage)

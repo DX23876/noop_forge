@@ -16,6 +16,8 @@ enum CoreFood {
         var portionId: String?
         /// The amount was read off a meal photo (`FoodEstimate.amountMark`), so the row says "estimated".
         var amountEstimated: Bool
+        /// The nutrients whose value is an estimate or a typical one, so the entry's list marks them; nil without any.
+        var estimated: [String]?
 
         init(_ e: FoodLogEntry) {
             id = e.id; loggedAt = e.loggedAt; day = e.day; meal = e.meal; foodId = e.foodId; name = e.name; brand = e.brand
@@ -23,6 +25,11 @@ enum CoreFood {
             origin = e.origin.rawValue; recipeId = e.recipeId; healthId = e.healthId; photoId = e.photoId
             portionId = e.portionId
             amountEstimated = FoodEstimate.isAmountEstimated(e.estimatedKeys)
+            let keys = Set(e.estimatedKeys)
+            let marked: [String] = FoodNutrient.allCases.map(\.rawValue).filter { (name: String) -> Bool in
+                keys.contains(name) || keys.contains(FoodEstimate.aiPrefix + name) || keys.contains(FoodCaffeine.markPrefix + name)
+            }
+            estimated = marked.isEmpty ? nil : marked
         }
     }
     /// `motif` names the still life the meal card shows (`FoodGroupMotif`), nil without one.
@@ -36,6 +43,8 @@ enum CoreFood {
     struct WeekWire: Encodable { var days: [WeekDayWire]; var loggedDays: Int; var score: FoodScore.Result? }
     struct HabitWire: Encodable { var kind: String; var days: Int; var entries: [EntryWire]; var motif: String? }
     struct PointWire: Encodable { var nutrient: String; var plenty: Bool; var watch: Bool }
+    /// The evening sentence: its observations, and the food group the plan keeps rare that filled the day.
+    struct SentenceWire: Encodable { var points: [PointWire]; var offPlan: String? }
 
     /// Stored groups of foods whose id does not carry one, for the meal pictures.
     static func groups(_ entries: [FoodLogEntry], store: WhoopStore) async -> [String: String] {
@@ -195,7 +204,13 @@ enum CoreFood {
             let references = CoreFoodMore.references(args)
             let points = FoodDaySentence.points(totals: .sum(entries.map { NutrientAmounts(stored: $0.totals) }),
                                                 proteinGoalG: double("proteinGoalG"), references: references)
-            return CoreRead.json(["points": points.map { PointWire(nutrient: $0.nutrient.rawValue, plenty: $0.plenty, watch: $0.watch) }])
+            var offPlan: FoodGroupMotif?
+            if let plan = DietPlan.decode(args["plan"] as? String) {
+                offPlan = FoodDaySentence.offPlan(entries: entries, groups: await groups(entries, store: store),
+                                                  form: plan.form, addon: plan.addon)
+            }
+            return CoreRead.json(SentenceWire(points: points.map { PointWire(nutrient: $0.nutrient.rawValue, plenty: $0.plenty, watch: $0.watch) },
+                                              offPlan: offPlan?.rawValue))
         case "food.logCart":
             // The add sheet's cart and a favourite, by the one sequence iOS runs too (`FoodCartLog`); the origin is the
             // core's rule, never the caller's. `cart` names it for the coach's part (`coach.foodCartComplete`).

@@ -83,8 +83,8 @@ final class RoutePlanTests: XCTestCase {
     func testTheTimeComesFromThePaceInWholeMinutes() {
         var p = plan([at(0, 0), at(3_000, 0)])
         p.fillStraight()
-        XCTAssertEqual(p.seconds(metersPerSecond: 3), 1_020)
-        XCTAssertNil(p.seconds(metersPerSecond: nil)); XCTAssertNil(p.seconds(metersPerSecond: 0)); XCTAssertNil(RoutePlan().seconds(metersPerSecond: 3))
+        XCTAssertEqual(p.pacing(RoutePacer(metersPerSecond: 3))?.seconds, 1_020)
+        XCTAssertNil(p.pacing(nil)?.seconds); XCTAssertNil(p.pacing(RoutePacer(metersPerSecond: 0))?.seconds); XCTAssertNil(RoutePlan().pacing(RoutePacer(metersPerSecond: 3)))
     }
 
     func testARideLooksForItsOwnWays() {
@@ -126,7 +126,10 @@ final class RoutePlanTests: XCTestCase {
         // No answer: the leg stays what it is, through another round of the store and through a second try.
         var silent = read
         silent.fillStraight()
-        XCTAssertEqual(silent, read); XCTAssertEqual(read.applying(.reopen), read)
+        XCTAssertEqual(silent, read)
+        let reopened = read.applying(.reopen)
+        XCTAssertEqual(reopened.legs[0], read.legs[0], "asked for again, and it still knows how far it was")
+        XCTAssertEqual(reopened.legs[1].source, .open, "a way found on our own map is looked for again")
         XCTAssertEqual(try JSONDecoder().decode(RoutePlan.self, from: JSONEncoder().encode(read)).meters, read.meters, accuracy: 0.6)
         XCTAssertFalse(read.applying(.family(.cycling)).usesApple, "a ride does not take the distance of a walk")
         // An answer fills it.

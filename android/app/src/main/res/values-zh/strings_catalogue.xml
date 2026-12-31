@@ -7199,6 +7199,9 @@
     <string name="raw_diag_r22_clear">清除带子上的旧R22标志</string>
     <string name="raw_diag_r22_enable">发送旧版R22启用序列。</string>
     <string name="raw_diag_title">5/MG 协议诊断</string>
+    <string name="rc_choose_text">选择此小组件首先计数的动作。不选择则与 App 一致。</string>
+    <string name="rc_widget_desc">随时做 20 个俯卧撑，轻点一下即可记录。</string>
+    <string name="rc_widget_name">快速计数</string>
     <string name="recording_chip_detail_connected_no_data">本次连接尚无实时心率或已同步的历史记录。</string>
     <string name="recording_chip_detail_history_experimental">历史同步在 5.0 上属实验性。</string>
     <string name="recording_chip_detail_last_synced">重新连接以拉取最新内容。</string>

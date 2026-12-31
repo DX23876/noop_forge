@@ -1,6 +1,16 @@
 package com.noop.ui
 
 import com.noop.core.StudioText
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import com.noop.core.CoreAnalysisMaintenance
+import com.noop.core.CoreShadow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.noop.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
@@ -69,7 +79,11 @@ fun IntelligenceScreen(vm: AppViewModel) {
     }
 
     // A scoring pass is waiting or running, as the iPhone's page says while it computes.
-    val computing by remember { derivedStateOf { live.analyzingHistory } }
+    var recomputing by remember { mutableStateOf(false) }
+    val computing by remember { derivedStateOf { live.analyzingHistory || recomputing } }
+
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current.applicationContext
 
     // Effort display scale (#268) — routes every Effort value/label on this screen. Display-only.
     val effortScale = UnitPrefs.effortScale(LocalContext.current)
@@ -116,6 +130,23 @@ fun IntelligenceScreen(vm: AppViewModel) {
             NoopCard(padding = 20.dp, tint = Palette.chargeColor) {
                 Text(StudioText.t("Calculating your scores…"), style = NoopType.subhead, color = Palette.textSecondary)
             }
+        }
+
+        // "Do it again" for whoever doubts a day (iOS's toolbar button): the last 21 days from the stored strap data.
+        item {
+            TextButton(enabled = !computing, onClick = {
+                recomputing = true
+                scope.launch {
+                    val started = withContext(Dispatchers.IO) { CoreAnalysisMaintenance.reanalyzeRecent(context, vm.repo, vm.deviceId) }
+                    while (started) {
+                        delay(1_000L)
+                        if (withContext(Dispatchers.IO) { CoreAnalysisMaintenance.status(context) }?.working != true) break
+                    }
+                    // The screens read the store again once the pass has stored its rows.
+                    if (started) CoreShadow.noteDataChanged()
+                    recomputing = false
+                }
+            }) { Text(StudioText.t("Recompute"), style = NoopType.subhead) }
         }
 
         if (ordered.isEmpty()) {
@@ -195,7 +226,8 @@ private fun ForecastCard(f: RecoveryForecast) {
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                val spoken = StudioText.t("Tomorrow's Charge estimate %lld plus or minus %lld", charge, band)
+                Column(Modifier.clearAndSetSemantics { contentDescription = spoken }, horizontalAlignment = Alignment.CenterHorizontally) {
                     GlowRing(
                         fraction = (f.charge / 100.0).coerceIn(0.0, 1.0).toFloat(),
                         value = f.charge,
@@ -336,7 +368,8 @@ private fun ModelBreakdownCard(effortScale: EffortScale) {
 
 @Composable
 private fun WeightRow(label: String, percent: String, fraction: Float, color: Color) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val spoken = StudioText.t("%@: %@ of Charge", label, percent)
+    Column(Modifier.clearAndSetSemantics { contentDescription = spoken }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 label,

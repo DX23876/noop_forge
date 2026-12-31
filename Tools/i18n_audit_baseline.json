@@ -29,14 +29,6 @@
       " · FW $it"
     ],
     [
-      "android/app/src/main/java/com/noop/ui/HrvSnapshotScreen.kt",
-      "$value $unit"
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/HrvSnapshotScreen.kt",
-      "Capturing. $value milliseconds RMSSD so far. $sub."
-    ],
-    [
       "android/app/src/main/java/com/noop/ui/InsightsScreen.kt",
       "r = %+.2f"
     ],
@@ -63,26 +55,6 @@
     [
       "android/app/src/main/java/com/noop/ui/UpdatesInboxScreen.kt",
       "Unread. ${item.title}. ${item.message}"
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt",
-      "${WorkoutEditing.displaySport(row.sport)}, ${dateLabel(row.startTs)}"
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt",
-      ". Imported, can't be merged."
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt",
-      ". Not selected."
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt",
-      ". Selected."
-    ],
-    [
-      "android/app/src/main/java/com/noop/ui/WorkoutsScreen.kt",
-      "Mostly ${WorkoutEditing.displaySport(modal.sport)} (${effectiveRange.caption})."
     ],
     [
       "android/app/src/main/java/com/noop/ui/forge/ForgeActivitySuggestion.kt",

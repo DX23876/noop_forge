@@ -1104,7 +1104,7 @@ private fun OuraFlow(
         OuraStep.Gate -> if (advanced) OuraAdvancedKeyStep(keyDraft, onKeyDraft, onScan)
         else OuraGateStep(consent, onConsent, onContinue, onUseFileImport, onAdvanced)
         OuraStep.Prep -> OuraPrepStep(advanced, onScan)
-        OuraStep.Pick -> OuraPickStep(scanner, onPick, onRescan)
+        OuraStep.Pick -> OuraPickStep(scanner, onPick, onRescan, onUseFileImport)
         OuraStep.Confirm -> OuraConfirmStep(advanced, gen, name, onName, onAdopt)
         OuraStep.Adopting -> OuraAdoptingStep()
         OuraStep.Failed -> OuraFailedStep(failureReason, onTryAgain, onUseFileImport)
@@ -1324,9 +1324,11 @@ private fun OuraPickStep(
     scanner: OuraLiveSource,
     onPick: (OuraLiveSource.DiscoveredRing) -> Unit,
     onRescan: () -> Unit,
+    onUseFileImport: () -> Unit,
 ) {
     val discovered by scanner.discovered.collectAsStateWithLifecycle()
     val scanning by scanner.scanning.collectAsStateWithLifecycle()
+    val needsPairing by scanner.needsPairing.collectAsStateWithLifecycle()
     Column(verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             StatePill(
@@ -1339,7 +1341,12 @@ private fun OuraPickStep(
                 Text(uiString(R.string.l10n_add_device_wizard_rescan_84661f6a), style = NoopType.subhead, color = Palette.accent)
             }
         }
-        if (discovered.isEmpty()) {
+        // The ring still answers its old owner: say so and offer the file import, instead of a search that never ends.
+        val refused = needsPairing
+        if (refused != null) {
+            OuraAmberPanel(StudioText.t("Could not take over"), refused)
+            NoopButton(text = StudioText.t("Use file import"), fullWidth = true, onClick = onUseFileImport)
+        } else if (discovered.isEmpty()) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()

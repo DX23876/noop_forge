@@ -82,29 +82,6 @@ extension GoalActionOccurrence {
         }
         return metric.map { goalIdentityColor($0, appleColors: appleColors) } ?? StrandPalette.accent
     }
-
-    /// The line under a daily goal: how far it has come today, or that it is done.
-    var detailLine: String {
-        if isCompleted {
-            if case .manual = action.requirement { return String(localized: "Done") }
-            return isAutomatic ? String(localized: "Done · \(action.requirement.displayLabel)")
-                               : String(localized: "Ticked off · \(action.requirement.displayLabel)")
-        }
-        guard let measured, let target = measuredTarget else { return action.requirement.displayLabel }
-        switch action.requirement {
-        case .steps:
-            return String(localized: "\(Int(measured.rounded()).formatted()) of \(Int(target.rounded()).formatted()) steps")
-        case .sleep:
-            let style = FloatingPointFormatStyle<Double>.number.precision(.fractionLength(0...1))
-            return String(localized: "\(measured.formatted(style)) of \(target.formatted(style)) h, last night")
-        case .activeCalories:
-            return String(localized: "≈ \(Int(measured.rounded()).formatted()) of \(Int(target.rounded()).formatted()) kcal active")
-        case .workout:
-            return String(localized: "\(Int(measured.rounded())) of \(Int(target.rounded())) min of training")
-        case .manual, .journal:
-            return action.requirement.displayLabel
-        }
-    }
 }
 
 /// A weekly or monthly goal as a full card, its middle drawn by how the goal adds up (design §6.3).

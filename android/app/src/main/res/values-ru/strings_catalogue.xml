@@ -7325,6 +7325,9 @@
     <string name="raw_diag_r22_clear">Удаление старых флагов R22 с репозитория</string>
     <string name="raw_diag_r22_enable">Отправить последовательность активации старой версии.</string>
     <string name="raw_diag_title">ДИАГНОСТИКА ПРОТОКОЛА 5/MG</string>
+    <string name="rc_choose_text">Выбери упражнение, которое этот виджет считает первым. Без выбора он следует приложению.</string>
+    <string name="rc_widget_desc">20 отжиманий между делом одним касанием.</string>
+    <string name="rc_widget_name">Быстрый счётчик</string>
     <string name="recording_chip_detail_connected_no_data">Пока нет ни пульса в реальном времени, ни синхронизированной истории в этой сессии.</string>
     <string name="recording_chip_detail_history_experimental">Синхронизация истории экспериментальна на 5.0.</string>
     <string name="recording_chip_detail_last_synced">Переподключитесь, чтобы получить последние данные.</string>

@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -54,6 +55,7 @@ import com.noop.ui.AppViewModel
 import com.noop.ui.forge.studio.StudioMeterBar
 import com.noop.ui.forge.studio.StudioPhotoHeader
 import com.noop.ui.forge.studio.StudioPhotoImage
+import com.noop.ui.forge.studio.studioPhoto
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -116,8 +118,14 @@ private fun Ladder(c: JSONObject, page: JSONObject, starting: Boolean, notStarte
     val steps = c.optJSONArray("steps").objects()
     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
         Column {
-            StudioPhotoHeader(photo = "skillPhoto_" + c.optString("photo"), title = c.optString("name"),
-                              eyebrow = listOfNotNull(c.str("line"), c.str("since")).joinToString(" · "), height = 240.dp,
+            val photo = "skillPhoto_" + c.optString("photo")
+            val line = listOfNotNull(c.str("line"), c.str("since")).joinToString(" · ")
+            // Without its photo the card stays a plain raised card.
+            if (studioPhoto(photo) == 0) Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).semantics(mergeDescendants = true) { heading() },
+                                                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(c.optString("name"), style = Forge.type.title1.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text)
+                Text(line, style = Forge.type.subhead, color = Forge.colors.textSecondary)
+            } else StudioPhotoHeader(photo = photo, title = c.optString("name"), eyebrow = line, height = 240.dp,
                               modifier = Modifier.clip(RoundedCornerShape(topStart = ForgeMetrics.cardRadius, topEnd = ForgeMetrics.cardRadius)))
             Column(Modifier.padding(16.dp)) {
                 steps.forEachIndexed { n, step -> StepRow(step, last = n == steps.lastIndex, now = page.optString("now")) }
@@ -174,7 +182,8 @@ private fun LadderRow(c: JSONObject, onClick: () -> Unit) {
     val reached = c.optBoolean("reached")
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick), contentPadding = 10.dp) {
         Row(Modifier.semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StudioPhotoImage("skillPhoto_" + c.optString("photo"), Modifier.size(96.dp, 76.dp).clip(RoundedCornerShape(ForgeMetrics.tileRadius)))
+            val photo = "skillPhoto_" + c.optString("photo")
+            if (studioPhoto(photo) != 0) StudioPhotoImage(photo, Modifier.size(96.dp, 76.dp).clip(RoundedCornerShape(ForgeMetrics.tileRadius)))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(c.optString("name"), style = Forge.type.headline, color = Forge.colors.text)
                 Text(if (reached) c.optString("line") else c.optString("line") + " · " + c.optString("nowName"), style = Forge.type.caption, color = Forge.colors.textSecondary, maxLines = 2)
@@ -186,6 +195,7 @@ private fun LadderRow(c: JSONObject, onClick: () -> Unit) {
 }
 
 /** Which of the wearer's own workouts takes the step. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun PlaceSheet(ladder: JSONObject, page: JSONObject, demo: String?, onDismiss: () -> Unit) {
     val context = LocalContext.current

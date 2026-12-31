@@ -27,6 +27,13 @@ struct PlanWorkoutReference: Codable, Equatable, Identifiable {
         distanceM = row.distanceM
     }
 
+    /// The workout in one line, for the question whether it was the planned session.
+    var line: String {
+        let when = Date(timeIntervalSince1970: TimeInterval(startTs)).formatted(date: .abbreviated, time: .shortened)
+        let duration = durationS.map { " · \(Int(($0 / 60).rounded())) min" } ?? ""
+        return "\(sport) · \(when)\(duration)"
+    }
+
     static func key(startTs: Int, endTs: Int, sport: String) -> String {
         "\(startTs)|\(endTs)|\(normalizedLabel(sport))"
     }

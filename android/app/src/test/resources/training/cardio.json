@@ -1,5 +1,14 @@
 {
   "averageHr" : 130,
+  "coach" : {
+    "questions" : [
+      "Is my endurance volume sensible right now?",
+      "Am I getting faster, or just training more?",
+      "How should I split easy and hard sessions?"
+    ],
+    "summary" : "This week: 1 sessions",
+    "title" : "Cardio"
+  },
   "distanceM" : 30000,
   "energyKcal" : 0,
   "fitnessTest" : {
@@ -17,6 +26,146 @@
     "readingDay" : "2026-10-26",
     "sevenDayTotal" : 0,
     "sevenDayWorkingSets" : 0
+  },
+  "loadBars" : {
+    "fourWeeks" : [
+      {
+        "containsUnknown" : true,
+        "isSelected" : false,
+        "start" : "2026-10-05",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : true,
+        "isSelected" : false,
+        "start" : "2026-10-12",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : true,
+        "isSelected" : false,
+        "start" : "2026-10-19",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : true,
+        "isSelected" : true,
+        "start" : "2026-10-26",
+        "value" : 0
+      }
+    ],
+    "twelveWeeks" : [
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-08-10",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-08-17",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-08-24",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-08-31",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-09-07",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-09-14",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-09-21",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-09-28",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : true,
+        "isSelected" : false,
+        "start" : "2026-10-05",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : true,
+        "isSelected" : false,
+        "start" : "2026-10-12",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : true,
+        "isSelected" : false,
+        "start" : "2026-10-19",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : true,
+        "isSelected" : true,
+        "start" : "2026-10-26",
+        "value" : 0
+      }
+    ],
+    "week" : [
+      {
+        "containsUnknown" : true,
+        "isSelected" : true,
+        "start" : "2026-10-26",
+        "value" : 0
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-27"
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-28"
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-29"
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-30"
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-10-31"
+      },
+      {
+        "containsUnknown" : false,
+        "isSelected" : false,
+        "start" : "2026-11-01"
+      }
+    ]
   },
   "loadReadout" : "noHeartRate",
   "loadReadsLow" : false,

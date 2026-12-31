@@ -7283,6 +7283,9 @@
     <string name="raw_diag_r22_clear">Effacer les anciennes flagrantes R22 sur l’appareil.</string>
     <string name="raw_diag_r22_enable">Envoyer la séquence de configuration R22 ancienne.</string>
     <string name="raw_diag_title">DIAGNOSTICS DU PROTOCOLE 5/MG</string>
+    <string name="rc_choose_text">Choisis l’exercice que ce widget compte en premier. Sans choix, il suit l’app.</string>
+    <string name="rc_widget_desc">20 pompes entre deux, en un toucher.</string>
+    <string name="rc_widget_name">Compteur rapide</string>
     <string name="recording_chip_detail_connected_no_data">Aucune fréquence cardiaque en direct ni historique synchronisé durant cette session.</string>
     <string name="recording_chip_detail_history_experimental">La synchronisation de l\'historique est expérimentale sur 5.0.</string>
     <string name="recording_chip_detail_last_synced">Reconnectez-vous pour récupérer les dernières données.</string>

@@ -11,6 +11,8 @@ public enum CoreLongTermGoals {
     public struct Template: Encodable {
         public var id: String, area: String, title: String, blurb: String, available: Bool, reason: String?
         public var sportChoices: [String]
+        /// The photo behind the goal's card (`GoalPhoto`), an asset name of the iPhone.
+        public var photo: String
     }
 
     public struct Catalog: Encodable {
@@ -104,9 +106,57 @@ public enum CoreLongTermGoals {
             if case .unavailable(let why) = availability { reason = why }
             return Template(id: item.id.rawValue, area: item.area.rawValue, title: item.title, blurb: item.blurb,
                             available: availability == .available, reason: reason,
-                            sportChoices: item.sportChoices.map(\.label))
+                            sportChoices: item.sportChoices.map(\.label), photo: GoalPhoto.name(for: item.area))
         }
         return Catalog(areas: areas, templates: templates)
+    }
+
+    /// A start pack as the setup's first step offers it: a goal sized from the last weeks and the weekly goals under it.
+    public struct Pack: Encodable {
+        public struct Extra: Encodable { public var title: String, exists: Bool }
+        public var id: String, title: String, goalTitle: String, line: String
+        /// The goal already measuring the same thing, which keeps the pack from being added.
+        public var sameAs: String?
+        public var measuring: String?, extras: [Extra]
+    }
+
+    @MainActor
+    public static func packs(reader: StoreReader, settings: CoreGoals.Settings, profileWeightKg: Double,
+                             now: Date = Date()) async throws -> [Pack] {
+        let (inputs, _, weight) = try await context(reader: reader, settings: settings, now: now)
+        let made = LongTermStartPack.packs(inputs: inputs, weight: weight ?? (profileWeightKg > 0 ? profileWeightKg : nil), now: now)
+        return try await CoreGoalState.read(store: reader.store) { context -> [Pack] in
+            made.map { pack -> Pack in
+                let extras = pack.extraWeekly.map { goal -> Pack.Extra in
+                    Pack.Extra(title: GoalFormat.title(goal), exists: context.periods.canAdd(goal) != nil)
+                }
+                return Pack(id: pack.id, title: pack.title, goalTitle: pack.goal.title, line: LongTermStartPack.goalLine(pack.goal),
+                            sameAs: pack.sameGoal(in: context.goals)?.title, measuring: pack.measuringWeekly.map { GoalFormat.title($0) },
+                            extras: extras)
+            }
+        }
+    }
+
+    /// Adds a pack with the weekly goals at `extras`. The pack is made again from the same weeks, so nothing but its name crosses.
+    @MainActor
+    public static func addPack(reader: StoreReader, settings: CoreGoals.Settings, profileWeightKg: Double, id: String,
+                               extras: [Int], now: Date = Date()) async -> CoreGoals.Change {
+        do {
+            let (inputs, _, weight) = try await context(reader: reader, settings: settings, now: now)
+            let made = LongTermStartPack.packs(inputs: inputs, weight: weight ?? (profileWeightKg > 0 ? profileWeightKg : nil), now: now)
+            guard let pack = made.first(where: { $0.id == id }) else { return CoreGoals.Change(ok: false, error: "invalid") }
+            let chosen = Set(extras.filter { pack.extraWeekly.indices.contains($0) }.map { pack.extraWeekly[$0].id })
+            return try await CoreGoalState.change(store: reader.store) { context -> CoreGoals.Change in
+                if pack.sameGoal(in: context.goals) != nil { return CoreGoals.Change(ok: false, error: "sameMeasure") }
+                switch pack.add(chosen: chosen, goals: context.goals, periods: context.periods, today: StoreReader.localDayKey(now)) {
+                case .goalLimit?: return CoreGoals.Change(ok: false, error: "limitReached")
+                case .periodLimit?: return CoreGoals.Change(ok: false, error: "periodLimit")
+                case nil: return CoreGoals.Change(ok: true, error: nil)
+                }
+            }
+        } catch {
+            return CoreGoals.Change(ok: false, error: "conflict")
+        }
     }
 
     /// Applies one setup action to the state: "suggest" (a template was picked or its sport changed), "sum" (the end
@@ -202,6 +252,8 @@ public enum CoreLongTermGoals {
         /// What reaching the target is worth in AgeLess (only while AgeLess is on), and a note when another goal
         /// measures the same thing with a different number (`GoalConflicts`).
         public var ageless: String?, conflict: String?
+        /// The photo behind the goal's head (`GoalPhoto`), an asset name of the iPhone.
+        public var photo: String
     }
 
     /// The goal with the reading its page shows, for the coach's tip on it. Nil when it is gone or has none.
@@ -276,15 +328,17 @@ public enum CoreLongTermGoals {
                         raiseSuggested: raiseSuggested,
                         ageless: week.flatMap { AgeLessGoalLink.years(goal: snapshot.goal, week: $0) }
                             .map { AgeLessGoalLink.worthLine(years: $0) },
-                        conflict: GoalConflicts.longTermNotes(context.goals.goals).first { $0.goalId == uuid }?.text)
+                        conflict: GoalConflicts.longTermNotes(context.goals.goals).first { $0.goalId == uuid }?.text,
+                        photo: GoalPhoto.name(for: snapshot.goal))
         }
     }
 
     /// A goal's journey page as Apple's `JourneyView` shows a catalog goal (its catalog page already carries the
     /// measure): how it ended or whether its date passed or its target appears reached, the countdown, the
-    /// workouts confirmed toward it and the changes to it. The coach's plans are not on Android.
+    /// workouts confirmed toward it and the changes to it. The planned sessions and a goal without a catalog page
+    /// come from `CoreGoalJourney`.
     public struct Journey: Encodable {
-        public struct Activity: Encodable { public var sport: String, startTs: Int }
+        public struct Activity: Encodable { public var key: String, sport: String, startTs: Int }
         public struct Change: Encodable { public var ts: Double, what: String }
         public var id: String, title: String, status: String
         public var timeSummary: String?, acknowledgedReason: String?
@@ -303,7 +357,7 @@ public enum CoreLongTermGoals {
             let current = model.snapshot(for: uuid)?.measurement?.value
             let activities = context.contributions.contributions.filter { $0.goalIds.contains(uuid) }
                 .sorted { $0.workout.startTs > $1.workout.startTs }.prefix(8)
-                .map { Journey.Activity(sport: $0.workout.sport, startTs: $0.workout.startTs) }
+                .map { Journey.Activity(key: $0.id, sport: WorkoutSource.localizedDisplaySport($0.workout.sport), startTs: $0.workout.startTs) }
             return Journey(id: id, title: goal.title.isEmpty ? goal.kind.label.localizedCatalogValue : goal.title,
                            status: goal.status.rawValue, timeSummary: GoalJourney.timeSummary(goal, now: now),
                            acknowledgedReason: goal.acknowledgedRisk?.reason,

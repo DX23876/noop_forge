@@ -725,17 +725,27 @@ enum StudioKind {
 
 /// One drawn step of an endurance profile: its share of the session's width and its height by effort.
 extension StudioKind {
-    /// The photo a session of `family` stands on: the kind's own where the app has one.
-    static func photo(_ family: PlannedDay.Family) -> String {
+    /// The photo a session stands on: its kind's, and the lake for a swim in open water.
+    static func photo(_ session: StudioSession) -> String {
+        session.reasons.contains(.openWater) ? "studioPhoto_openwater" : photo(session.family)
+    }
+
+    /// The photo a session of `family` stands on, with the wearer in it (`WearerPicture`).
+    static func photo(_ family: PlannedDay.Family) -> String { WearerPicture.name(asset(family)) }
+
+    private static func asset(_ family: PlannedDay.Family) -> String {
         switch family {
         case .running: return "trainingPlanRun"
         case .cycling: return "goalPhoto_ride"
         case .swimming: return "goalPhoto_swim"
         case .strength: return "goalPhoto_strength"
         case .walking: return "trainingPlanWalk"
-        case .hiking: return "goalPhoto_fitness"
+        case .hiking: return "studioPhoto_hiking"
         case .mobility: return "studioPhoto_mobility"
-        default: return "goalPhoto_fitness"
+        case .hiit: return "studioPhoto_hiit_m"
+        // The rower stands in the hybrid picture.
+        case .rowing: return "studioPhoto_hybrid"
+        case .other: return "goalPhoto_fitness"
         }
     }
 }
@@ -1363,7 +1373,9 @@ enum StudioSystemText {
         }
     }
 
-    static func photo(_ s: StudioSystem) -> String {
+    static func photo(_ s: StudioSystem) -> String { WearerPicture.name(asset(s)) }
+
+    private static func asset(_ s: StudioSystem) -> String {
         switch s.id {
         case "first-5k": return "trainingPlanRunFemale"
         case "10k-12-weeks": return "goalPhoto_run"
@@ -1454,44 +1466,62 @@ enum StudioGoalText {
         return title(StudioGoal(kind: tile.kind))
     }
 
-    /// The photo of a picker tile: running and cycling each their own.
-    static func photo(_ tile: StudioGoal.Tile) -> String {
-        if tile.isMultisport { return "studioPhoto_quick" }
+    /// The photo of a picker tile, with the wearer in it (`WearerPicture`): running and cycling each their own.
+    static func photo(_ tile: StudioGoal.Tile) -> String { WearerPicture.name(asset(tile)) }
+
+    private static func asset(_ tile: StudioGoal.Tile) -> String {
+        if tile.isMultisport { return "studioPhoto_triathlon_m" }
         if tile.kind == .race { return "studioPhoto_race" }
         switch tile.family {
         case .swimming?: return "goalPhoto_swim"
         case .running?: return "trainingPlanRunFemale"
         case .cycling?: return "goalPhoto_ride"
-        default: return photo(tile.kind)
+        default: return asset(tile.kind)
         }
     }
 
-    /// A goal's photo: its sport where it has one, else its kind's.
-    static func photo(_ goal: StudioGoal) -> String {
-        if goal.kind == .sport, let sport = goal.sport, sport != .football {
-            return "studioPhoto_quick"
-        }
+    /// A goal's photo, with the wearer in it (`WearerPicture`): its sport where it has one, else its kind's.
+    static func photo(_ goal: StudioGoal) -> String { WearerPicture.name(asset(goal)) }
+
+    private static func asset(_ goal: StudioGoal) -> String {
+        if goal.multisport != nil { return "studioPhoto_triathlon_m" }
+        if goal.kind == .sport, let sport = goal.sport { return asset(sport) }
         switch goal.family {
         case .running?: return "goalPhoto_run"
         case .cycling?: return "goalPhoto_ride"
         case .swimming?: return "goalPhoto_swim"
         case .walking?: return "trainingPlanWalk"
-        case .hiking?: return "goalPhoto_fitness"
-        default: return photo(goal.kind)
+        case .hiking?: return "studioPhoto_hiking"
+        default: return asset(goal.kind)
         }
     }
 
-    static func photo(_ kind: StudioGoal.Kind) -> String {
+    private static func asset(_ sport: StudioGoal.Sport) -> String {
+        switch sport {
+        case .football: return "studioPhoto_sport"
+        case .basketball: return "studioPhoto_basketball"
+        case .tennis, .padel: return "studioPhoto_racket"
+        case .climbing: return "studioPhoto_climbing_m"
+        case .skiing: return "studioPhoto_skiing_m"
+        case .martialArts: return "studioPhoto_martialarts_m"
+        case .hiking: return "studioPhoto_hiking"
+        case .golf: return "studioPhoto_golf"
+        // Lacing up fits every sport without a picture of its own.
+        case .other, .rugby, .handball, .volleyball, .hockey, .athleticsSprintJump, .athleticsThrows: return "studioPhoto_quick"
+        }
+    }
+
+    private static func asset(_ kind: StudioGoal.Kind) -> String {
         switch kind {
         case .strength: return "goalPhoto_strength"
         case .muscle: return "dietGoal_recomp_m"
         case .race: return "goalPhoto_run"
         case .endurance: return "trainingPlanRunFemale"
         case .weightLoss: return "goalPhoto_daily"
-        case .health: return "trainingPlanWalk"
+        case .health: return "studioPhoto_health"
         case .mobility: return "studioPhoto_mobility"
         case .sport: return "studioPhoto_sport"
-        case .maintain: return "goalPhoto_habits"
+        case .maintain: return "studioPhoto_maintain"
         }
     }
 

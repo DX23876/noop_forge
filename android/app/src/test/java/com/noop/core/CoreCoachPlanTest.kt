@@ -22,6 +22,22 @@ class CoreCoachPlanTest {
         assertEquals("Helpful", plan.recent.single().feedbackLabel)
         assertEquals("pain" to "Pain", plan.skipReasons.single())
         assertTrue(plan.agreed.isEmpty())
+        assertTrue("an answer without questions or goals still reads", plan.checks.isEmpty() && plan.goals.isEmpty())
+    }
+
+    @Test
+    fun questionsAndGoalsParse() {
+        val plan = CoreCoach.parsePlan(JSONObject("""
+            {"pending":[],"agreed":[],"recent":[],"empty":false,"skipReasons":[],"feedbacks":[],
+             "checks":[{"row":{"id":"a","summary":"Run (easy)","day":"2026-12-29","status":"accepted","goalIds":["g"],
+               "feedbackNote":null},"overdue":false,"candidates":[{"key":"1|2|run","line":"Run · 29 Dec · 40 min"}]}],
+             "goals":[{"id":"g","title":"10 km","line":"8 weeks to go"}]}
+        """.trimIndent()))!!
+        val check = plan.checks.single()
+        assertEquals("1|2|run" to "Run · 29 Dec · 40 min", check.candidates.single())
+        assertEquals(listOf("g"), check.row.goalIds)
+        assertNull(check.row.feedbackNote)
+        assertEquals("8 weeks to go", plan.goals.single().third)
     }
 
     @Test

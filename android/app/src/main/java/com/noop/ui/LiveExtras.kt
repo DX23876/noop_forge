@@ -44,6 +44,12 @@ import org.json.JSONObject
  * Analysis migration required: no.
  */
 object LiveExtras {
+    /** What comes next on the route: [kind] as the core names it, how far away, and whether it is close enough to act on it. */
+    data class NextTurn(val kind: String, val text: String, val inM: Double, val isNear: Boolean)
+
+    /** A way back to the start before the end. */
+    data class WayBack(val kind: String, val text: String, val meters: Double, val line: String)
+
     /** A route as it is followed: [id] as `session:…`, `course:…` or `line:…`, [line] encoded. */
     data class Follow(val id: String, val title: String, val line: String, val reversed: Boolean = false)
 
@@ -51,7 +57,8 @@ object LiveExtras {
     data class Choice(val follow: Follow? = null, val lane: Int? = null) { val isEmpty get() = follow == null && lane == null }
 
     data class FollowShown(val follow: Follow, val line: List<LatLng>, val state: String, val text: String, val leftM: Double, val offM: Double?, val turn: Double?,
-                           val here: LatLng?, val safety: String, val isRough: Boolean = false) {
+                           val here: LatLng?, val safety: String, val isRough: Boolean = false, val next: NextTurn? = null,
+                           /** Against the wearer's best time over this route. */ val race: String? = null) {
         val isOff get() = state == "off" || state == "wrongWay"
     }
 
@@ -60,7 +67,8 @@ object LiveExtras {
                           val paceText: String?, val pace3Text: String?)
 
     /** The one line under the clock. */
-    data class Line(val kind: String, val text: String, val detail: String?, val isNews: Boolean, val turn: Double? = null)
+    data class Line(val kind: String, val text: String, val detail: String?, val isNews: Boolean, val turn: Double? = null,
+                    /** The turn that is close ahead. */ val ahead: String? = null)
 
     data class Shown(val follow: FollowShown? = null, val track: TrackShown? = null, val line: Line? = null)
 
@@ -83,6 +91,7 @@ object LiveExtras {
     @Volatile private var armed: Triple<Choice, String, Long>? = null
     private var plan: Plan? = null
     private var followToken: String? = null
+    private var sport: String? = null
     private var trackToken: String? = null
     private var cursor = 0
     private var trackCursor = 0
@@ -133,6 +142,7 @@ object LiveExtras {
 
     private suspend fun begin(context: Context, w: ActiveWorkout) {
         close(context)
+        sport = w.sport.name
         val startTs = w.startMs / 1000
         val kept = read(context)?.takeIf { it.startTs == startTs }
         plan = kept ?: Plan(startTs).also { fresh ->
@@ -167,6 +177,25 @@ object LiveExtras {
         val line = runCatching { RouteMath.decode(open.optString("line")) }.getOrDefault(emptyList())
         _shown.update { it.copy(follow = FollowShown(f, line, "noSignal", open.optString("text"), open.optDouble("meters", 0.0), null, null, null, open.optString("safety"))) }
         apply(open)
+        race(context)
+    }
+
+    /** The best time over this route is looked for beside the workout; until it is there nothing is raced. */
+    private fun race(context: Context) {
+        val token = followToken ?: return
+        val family = sport?.let(::familyOf) ?: return
+        scope.launch {
+            val json = CoreRunning.Follow.race(context, token, family).json ?: return@launch
+            lock.withLock { if (followToken == token) apply(json) }
+        }
+    }
+
+    /** The ways back to the start, the shortest first, or the core's sentence that there is no shorter one. */
+    suspend fun waysBack(context: Context): Pair<List<WayBack>, String?> {
+        val token = followToken; val here = _shown.value.follow?.here; val family = sport?.let(::familyOf)
+        if (token == null || here == null || family == null) return emptyList<WayBack>() to null
+        val json = CoreRunning.Follow.back(context, token, family, here.lat, here.lon).json ?: return emptyList<WayBack>() to null
+        return json.optJSONArray("ways").objects().map { WayBack(it.optString("kind"), it.optString("text"), it.optDouble("meters", 0.0), it.optString("line")) } to json.str("text")
     }
 
     private suspend fun openTrack(context: Context) {
@@ -243,7 +272,9 @@ object LiveExtras {
         val r = json.optJSONObject("reading") ?: return
         _shown.update { s ->
             s.copy(follow = s.follow?.let { f ->
-                f.copy(state = r.optString("state"), text = json.optString("text"), leftM = r.dbl("leftM") ?: f.leftM, offM = r.dbl("offM"), turn = r.dbl("turn"), here = here ?: f.here, isRough = isRough ?: f.isRough)
+                f.copy(state = r.optString("state"), text = json.optString("text"), leftM = r.dbl("leftM") ?: f.leftM, offM = r.dbl("offM"), turn = r.dbl("turn"), here = here ?: f.here, isRough = isRough ?: f.isRough,
+                    next = json.optJSONObject("next")?.let { NextTurn(it.optString("kind"), it.optString("text"), it.optDouble("inM", 0.0), it.optBoolean("isNear")) },
+                    race = json.str("raceText"))
             })
         }
     }
@@ -255,7 +286,11 @@ object LiveExtras {
         if (isOld) return
         json.optJSONArray("events").objects().forEach { e ->
             val say = e.optString("say")
-            when (e.optString("key")) {
+            val key = e.optString("key")
+            // A turn is felt as well: once, not to be mistaken for the two of a wrong way.
+            if (key.startsWith("follow.say.turn.")) { out.voice.guidance(say); out.tap(); out.buzz(1); return@forEach }
+            if (key.startsWith("follow.say.race.")) { out.voice.guidance(say); return@forEach }
+            when (key) {
                 // The two that ask for something are also felt, and come as a message while the app is not in front.
                 "follow.say.left", "follow.say.left.miles", "follow.say.wrongWay" -> { out.voice.warn(say); out.tap(); out.buzz(2) }
                 else -> { out.voice.guidance(say); out.tap() }
@@ -399,13 +434,14 @@ object LiveExtras {
     private suspend fun pick(context: Context, now: Double) {
         val s = _shown.value
         val left = course?.dbl("left")
-        val answer = CoreLiveLine.pick(context, CoreLiveLine.Now(at = now, offRouteFor = offSince?.let { now - it }, lapSince = s.track?.let { lapAt?.let { at -> now - at } ?: NO_LAP_YET },
+        val answer = CoreLiveLine.pick(context, CoreLiveLine.Now(at = now, offRouteFor = offSince?.let { now - it }, turn = s.follow?.next?.isNear == true, lapSince = s.track?.let { lapAt?.let { at -> now - at } ?: NO_LAP_YET },
             reserve = left, beat = beating != null), before).json
         val shown = answer?.let { it.optJSONObject("shown") ?: it.takeIf { o -> o.has("kind") } }
         before = shown
         val news = shown?.optBoolean("isNews") ?: false
         val line = when (shown?.str("kind")) {
             "offRoute" -> s.follow?.let { Line("offRoute", it.text, LiveFollowText.where(context, it), news, it.turn) }
+            "turn" -> s.follow?.next?.let { Line("turn", it.text, LiveFollowText.far(context, it), news, ahead = it.kind) }
             "lap" -> s.track?.let { t -> t.laps.lastOrNull()?.let { Line("lap", it.text, t.paceText, news) } ?: Line("lap", StudioText.t("Lap %lld is running", 1), null, false) }
             "reserve" -> course?.let { c -> c.str("tooLowText")?.let { Line("reserve", it, null, news) } ?: Line("reserve", c.optString("text"), c.str("silentText") ?: c.str("lastsText"), news) }
             "beat" -> beating?.let { Line("beat", StudioText.t("Beat %lld a minute", it), null, false) }
@@ -439,6 +475,11 @@ object LiveExtras {
 object LiveFollowText {
     /** Worse than this many metres the arrow can point the wrong way. */
     const val ROUGH_M = 25.0
+
+    /** "80 m" to the next turn, in tens. From a kilometre on as every distance. */
+    fun far(context: Context, t: LiveExtras.NextTurn): String = UnitPrefs.distanceSystem(context).let {
+        if (t.inM >= 1_000) UnitFormatter.distanceFromMeters(t.inM, it) else UnitFormatter.elevationFromMeters(Math.round(t.inM / 10) * 10.0, it)
+    }
 
     /** "60 m to your right", or the metres alone while the direction is not known. */
     fun where(context: Context, f: LiveExtras.FollowShown): String? {

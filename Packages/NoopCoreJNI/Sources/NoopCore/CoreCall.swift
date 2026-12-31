@@ -577,6 +577,10 @@ public enum CoreCall {
         guard let (store, _) = ShadowSession.storeAndPath, let reader = ShadowSession.reader else {
             return #"{"error":"noStore"}"#
         }
+        // Whose picture stands on the Training and goal pages: the profile lives in Kotlin's preferences (`WearerPicture`).
+        if let said = args["picturePerson"] as? String, said != UserDefaults.standard.string(forKey: WearerPicture.saidKey) {
+            UserDefaults.standard.set(said, forKey: WearerPicture.saidKey)
+        }
         // The goal screens below read the goal keys from the goal image; values an earlier build's Settings left in
         // UserDefaults move there first. Returns at once when there are none, which is every call after the first.
         await CorePrefs.adoptLegacyDefaults(into: store)
@@ -623,7 +627,7 @@ public enum CoreCall {
         // New loops out of a region of map data on the phone, and those regions.
         if op.hasPrefix("loops.") || op.hasPrefix("regions.") { return await CoreLoops.run(op, args, store: store) }
         // Ways the wearer plans point by point, and what a file of a workout leaves out.
-        if op.hasPrefix("wayplan.") { return await CoreWayPlan.run(op, args, store: store) }
+        if op.hasPrefix("wayplan.") { return await CoreWayPlan.run(op, args, store: store, reader: reader) }
         // The map of all ways and the places kept private (endurance package).
         if op.hasPrefix("ways.") { return await CoreWays.run(op, args, store: store) }
         // A workout made shorter, and brought back.

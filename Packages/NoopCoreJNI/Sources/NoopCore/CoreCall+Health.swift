@@ -31,7 +31,8 @@ extension CoreCall {
             let values = ((args["values"] as? [String: Any]) ?? [:]).compactMapValues { ($0 as? NSNumber)?.doubleValue }
             let epoch = (args["takenAt"] as? NSNumber)?.doubleValue ?? Date().timeIntervalSince1970
             return CoreRead.json(CoreBody.rows(values: values, deviceId: string("deviceId"),
-                                               takenAt: Date(timeIntervalSince1970: epoch), note: args["note"] as? String))
+                                               takenAt: Date(timeIntervalSince1970: epoch), note: args["note"] as? String,
+                                               source: args["source"] as? String ?? "manual"))
         case "body.logWeight":
             guard let kg = (args["kg"] as? NSNumber)?.doubleValue else { return #"{"error":"invalid"}"# }
             let epoch = (args["takenAt"] as? NSNumber)?.doubleValue ?? Date().timeIntervalSince1970

@@ -17,6 +17,18 @@ struct ForgeGroup<Content: View>: View {
     }
 }
 
+/// A photo at the head of a page, a card's width and corners, shown from its top. Decorative, so VoiceOver passes it by.
+struct ForgePagePhoto: View {
+    let name: String
+    var height: CGFloat = 150
+
+    var body: some View {
+        GoalHeroImage(name: name)
+            .frame(height: height)
+            .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
+    }
+}
+
 /// The inset hairline between two `ForgeRow`s, aligned with the row titles: 66 beside the tinted circle, 56 beside a
 /// plain mark (16 of padding, its 28, 12 of gap), `menuInset` beside a menu tile.
 struct ForgeRowDivider: View {

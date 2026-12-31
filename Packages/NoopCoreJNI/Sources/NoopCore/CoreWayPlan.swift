@@ -1,4 +1,5 @@
 import Foundation
+import StrandAnalytics
 import StrandCore
 import StrandImport
 import StrandTraining
@@ -32,18 +33,68 @@ enum CoreWayPlan {
         var hasMapData: Bool
     }
     struct OpenWire: Encodable { var id: String, name: String, state: PlanWire }
+    struct LookWire: Encodable {
+        struct Section: Encodable { var section: RoutePacing.Section, secondsPerKm: Double?, metersPerSecond: Double?, kindText: String, slopeText: String?, walkText: String? }
+        var meters: Double, seconds: Double?, reliefM: Double?, points: [RoutePacing.Point], sections: [Section]
+        var titleText = CorePhrase.text(WayPaceText.title), allText = CorePhrase.text(WayPaceText.all), steepnessText = CorePhrase.text(WayPaceText.steepness)
+        var climbsText: String?, noteText: String
+        init(_ p: RoutePacing) {
+            meters = p.meters; seconds = p.seconds; reliefM = p.reliefM; points = p.points
+            sections = p.sections.map { s in
+                let speed: Double? = s.seconds.flatMap { $0 > 0 ? s.lengthM / $0 : nil }
+                return Section(section: s, secondsPerKm: s.secondsPerKm, metersPerSecond: speed, kindText: CorePhrase.text(WayPaceText.kind(s.kind)),
+                               slopeText: WayPaceText.slope(s).map(CorePhrase.text), walkText: s.walk ? CorePhrase.text(WayPaceText.walk) : nil)
+            }
+            climbsText = WayPaceText.climbs(p).map(CorePhrase.text)
+            noteText = CorePhrase.text(p.reliefM == nil ? WayPaceText.noHeights : (p.seconds == nil ? RoutePlanText.paceUnknown : WayPaceText.method))
+        }
+    }
+    struct BeforeWire: Encodable {
+        var startMinute: Int, startValue: String, tomorrowText: String?, lines: [WayOutlookLine], sourceText: String?
+        var titleText = WayOutlookText.title, startText = WayOutlookText.start
+        init(_ o: WayOutlook) {
+            startMinute = o.startMinute; startValue = RaceUnits.timeOfDay(o.startMinute); tomorrowText = o.isTomorrow ? WayOutlookText.tomorrow : nil
+            lines = WayOutlookText.lines(o); sourceText = WayOutlookText.source(o)
+        }
+    }
     struct FilesWire: Encodable { var hides: Bool, titleText = CorePhrase.text(RouteFiles.title), detailText = CorePhrase.text(RouteFiles.detail), noteText: String }
     struct FileWire: Encodable { var path: String, ok = true }
     struct GroundWire: Encodable { var roads: [String], ways: [String], creditText = CorePhrase.text(RouteCredits.line) }
 
-    static func run(_ op: String, _ args: [String: Any], store: WhoopStore) async -> String {
+    static func run(_ op: String, _ args: [String: Any], store: WhoopStore, reader: StoreReader) async -> String {
         let badArgs = #"{"error":"args"}"#
         let clock = CoreClock(args)
         func number(_ key: String) -> Double? { (args[key] as? NSNumber)?.doubleValue }
         func path(_ key: String) -> URL? { (args[key] as? String).flatMap { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : nil } }
         let folder = path("folder"), pace = number("metersPerSecond")
+        // The host keeps the speed; the hills that belong to it are the core's.
+        func pacer(_ family: PlannedDay.Family) async -> RoutePacer? {
+            guard let pace else { return nil }
+            return await WayPace.pacer(family, metersPerSecond: pace, store: store, now: clock.now)
+        }
         do {
             switch op {
+            case "wayplan.look":
+                guard let way = (args["way"] as? String).flatMap(WayRef.init) else { return badArgs }
+                let family = (args["family"] as? String).flatMap(PlannedDay.Family.init(rawValue:))
+                guard let p = try await WayPace.pacing(way, family: family, store: store, now: clock.now, timeZone: clock.timeZone) else { return "{}" }
+                return CoreRead.json(LookWire(p))
+            case "wayplan.before":
+                guard let way = (args["way"] as? String).flatMap(WayRef.init) else { return badArgs }
+                let family = (args["family"] as? String).flatMap(PlannedDay.Family.init(rawValue:))
+                // The words of `WayOutlookText` read the phone's units from here.
+                for (key, stored) in [("bodyUnit", UnitPrefs.systemKey), ("distanceUnit", UnitPrefs.distanceSystemKey), ("temperatureUnit", UnitPrefs.temperatureKey),
+                                      ("effortScale", UnitPrefs.effortScaleKey)] {
+                    if let raw = args[key] as? String { UserDefaults.standard.set(raw, forKey: stored) }
+                }
+                let start = (args["startMinute"] as? NSNumber)?.intValue ?? WayOutlook.nextStart(now: clock.now, timeZone: clock.timeZone)
+                let age = number("age").map { Int($0) }.flatMap { $0 > 0 ? $0 : nil }
+                let wearer = WayOutlook.Wearer(weightKg: number("weightKg"), heightCm: number("heightCm"), maxHR: number("maxHR") ?? Double(StrainScorer.defaultMaxHR()), sex: args["sex"] as? String ?? "",
+                                               safety: EnduranceSafety(TrainingSafety.Settings.decode(args["safety"] as? String), age: age),
+                                               battery: try? await CoreEnergyBattery.reading(args, reader: reader).get())
+                guard let read = try await WayPace.read(way, family: family, store: store, now: clock.now, timeZone: clock.timeZone),
+                      let o = await WayOutlook.read(read, startMinute: start, wearer: wearer, reader: reader, now: clock.now, timeZone: clock.timeZone) else { return "{}" }
+                return CoreRead.json(BeforeWire(o))
             case "wayplan.families":
                 return CoreRead.json(RoutePlan.families.map(CoreOwnRoutes.FamilyWire.init))
             case "wayplan.pace":
@@ -63,11 +114,11 @@ enum CoreWayPlan {
                 }
                 if let folder, args["straight"] as? Bool != true { plan = await RoutePaths.fill(plan, folder: folder) }
                 plan.fillStraight()
-                return CoreRead.json(wire(plan, pace: pace, folder: folder))
+                return CoreRead.json(wire(plan, pace: await pacer(plan.family), folder: folder))
             case "wayplan.open":
                 guard let id = args["id"] as? String else { return badArgs }
                 guard let r = try await PlannedRouteBook.route(id, store: store) else { throw PlannedRouteBook.Refusal.notFound }
-                return CoreRead.json(OpenWire(id: r.id, name: r.name, state: wire(r.plan, pace: pace, folder: folder)))
+                return CoreRead.json(OpenWire(id: r.id, name: r.name, state: wire(r.plan, pace: await pacer(r.plan.family), folder: folder)))
             case "wayplan.save":
                 guard let plan: RoutePlan = CoreMeasures.decode(args["plan"]) else { return badArgs }
                 let r = try await PlannedRouteBook.save(plan, name: args["name"] as? String ?? "", id: args["id"] as? String, store: store, now: clock.now)
@@ -104,13 +155,13 @@ enum CoreWayPlan {
         } catch let r as WayBook.PlaceRefusal {
             return CoreRead.json(["error": r.rawValue, "text": CorePhrase.text(WayText.refusal(r))])
         } catch {
-            return ["wayplan.pace", "wayplan.open"].contains(op) ? #"{"error":"read"}"# : #"{"error":"write"}"#
+            return ["wayplan.pace", "wayplan.open", "wayplan.look", "wayplan.before"].contains(op) ? #"{"error":"read"}"# : #"{"error":"write"}"#
         }
     }
 
-    private static func wire(_ p: RoutePlan, pace: Double?, folder: URL?) -> PlanWire {
+    private static func wire(_ p: RoutePlan, pace: RoutePacer?, folder: URL?) -> PlanWire {
         let climb = RoutePlanText.climb(p.climb)
-        let seconds = p.seconds(metersPerSecond: pace)
+        let seconds = p.pacing(pace)?.seconds
         let hasMap = folder.map { f in p.points.last.map { RoutePaths.covers($0, folder: f) } ?? false } ?? false
         let pieces = p.legs.map { Piece(polyline: RouteMatch.encode($0.line), isStraight: $0.isStraight) }
         return PlanWire(plan: p, points: p.points.map { Point(lat: $0.lat, lon: $0.lon) }, pieces: pieces, polyline: RouteMatch.encode(p.line), shape: p.shape.rawValue, family: p.family.rawValue,

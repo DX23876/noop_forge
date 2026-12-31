@@ -258,6 +258,18 @@ final class BackupSettingsTests: XCTestCase {
         XCTAssertEqual(cards["today.widgets"] as? String, #"[{"kind":"goals"}]"#)
     }
 
+    /// The setup's answers are asked once, so a restore brings them along.
+    func testTheAnswersOfTheSetupSurviveARestore() throws {
+        let source = try freshDefaults()
+        source.set(#"{"experience":"advanced","days":4}"#, forKey: "onboarding.answers")
+        source.set("strength,sleep", forKey: "onboarding.priorities")
+        let encoded = try XCTUnwrap(BackupSettings.encode(BackupSettings.snapshot(from: source)))
+        let destination = try freshDefaults()
+        BackupSettings.apply(BackupSettings.decode(encoded), to: destination)
+        XCTAssertEqual(destination.string(forKey: "onboarding.answers"), #"{"experience":"advanced","days":4}"#)
+        XCTAssertEqual(destination.string(forKey: "onboarding.priorities"), "strength,sleep")
+    }
+
     /// What was turned on under Extras crosses a backup; the lock of those pages never does, so a new phone locks them.
     func testExtrasCrossABackupAndTheirLockDoesNot() throws {
         let source = try freshDefaults()

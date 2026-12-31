@@ -196,7 +196,11 @@ internal fun setTypeName(type: String): String = stringResource(when (type) {
 })
 @Composable
 internal fun strengthSource(source: String): String = when (source) {
-    "noop_native" -> "Forge"
+    "noop_native" -> com.noop.core.StudioText.t("Logged in Forge")
+    "liftosaur" -> "Liftosaur"
+    "fitnotes" -> "FitNotes"
+    "strong" -> "Strong"
+    "imported" -> com.noop.core.StudioText.t("Imported")
     "hevy_api", "hevy_csv" -> "Hevy"
     "manual" -> stringResource(R.string.forge_report_manual)
     else -> source

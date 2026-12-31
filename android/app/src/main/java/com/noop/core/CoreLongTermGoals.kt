@@ -14,7 +14,9 @@ import org.json.JSONObject
  */
 object CoreLongTermGoals {
     data class Template(val id: String, val area: String, val title: String, val blurb: String, val available: Boolean,
-                        val reason: String?, val sportChoices: List<String>)
+                        val reason: String?, val sportChoices: List<String>,
+                        /** The photo behind the goal's card, by its shared asset name (`GoalPhoto`). */
+                        val photo: String? = null)
     data class Catalog(val areas: List<String>, val templates: List<Template>)
 
     /** The setup's state, sent back unchanged with every action. Dates are seconds since 1970. */
@@ -71,6 +73,8 @@ object CoreLongTermGoals {
         val ageless: String? = null, val conflict: String? = null,
         /** Where the goal ladder's next rung sits in [raise] (Q46), so "aim higher" opens on it. */
         val raiseSuggested: Int = 0,
+        /** The photo behind the head, by its shared asset name (`GoalPhoto`). */
+        val photo: String? = null,
     )
 
     fun page(context: Context, dismissedWorkouts: List<String>, id: String): Page? {
@@ -103,12 +107,12 @@ object CoreLongTermGoals {
             reached = o.optBoolean("reached"), keepWeightAt = o.dbl("keepWeightAt"),
             raise = o.optJSONArray("raise").objects().map { Option(it.getDouble("value"), it.getString("text")) },
             pinned = o.optBoolean("pinned"), ageless = o.str("ageless"), conflict = o.str("conflict"),
-            raiseSuggested = o.optInt("raiseSuggested"),
+            raiseSuggested = o.optInt("raiseSuggested"), photo = o.str("photo"),
         )
     }
 
     /** A goal's journey (`GoalJourney`, Apple's `JourneyView` for a catalog goal). Times are seconds since 1970. */
-    data class Activity(val sport: String, val startTs: Long)
+    data class Activity(val key: String, val sport: String, val startTs: Long)
     data class HistoryLine(val ts: Double, val what: String)
     data class Journey(
         val id: String, val title: String, val status: String, val timeSummary: String?, val acknowledgedReason: String?,
@@ -128,7 +132,7 @@ object CoreLongTermGoals {
             id = o.getString("id"), title = o.getString("title"), status = o.getString("status"),
             timeSummary = o.str("timeSummary"), acknowledgedReason = o.str("acknowledgedReason"),
             appearsReached = o.optBoolean("appearsReached"), datePassed = o.optBoolean("datePassed"),
-            activities = o.optJSONArray("activities").objects().map { Activity(it.getString("sport"), it.getLong("startTs")) },
+            activities = o.optJSONArray("activities").objects().map { Activity(it.optString("key"), it.getString("sport"), it.getLong("startTs")) },
             history = o.optJSONArray("history").objects().map { HistoryLine(it.getDouble("ts"), it.getString("what")) },
         )
     }
@@ -143,9 +147,32 @@ object CoreLongTermGoals {
             areas = o.optJSONArray("areas").strings(),
             templates = o.optJSONArray("templates").objects().map {
                 Template(it.getString("id"), it.getString("area"), it.getString("title"), it.getString("blurb"),
-                         it.optBoolean("available"), it.str("reason"), it.optJSONArray("sportChoices").strings())
+                         it.optBoolean("available"), it.str("reason"), it.optJSONArray("sportChoices").strings(), it.str("photo"))
             },
         )
+    }
+
+    /** A start pack of the setup's first step: a goal sized from the last weeks and the weekly goals under it. */
+    data class PackExtra(val title: String, val exists: Boolean)
+    data class Pack(val id: String, val title: String, val goalTitle: String, val line: String, val sameAs: String?,
+                    val measuring: String?, val extras: List<PackExtra>)
+
+    fun packs(context: Context, dismissedWorkouts: List<String>): List<Pack> {
+        if (!SwiftCore.available || !CoreUserInputs.ensure(context)) return emptyList()
+        val json = SwiftCore.call("goals.longTermPacks", args(context, dismissedWorkouts).toString())
+        return runCatching { JSONArray(json) }.getOrNull().objects().map { o ->
+            Pack(o.getString("id"), o.getString("title"), o.getString("goalTitle"), o.getString("line"), o.str("sameAs"),
+                 o.str("measuring"), o.optJSONArray("extras").objects().map { PackExtra(it.getString("title"), it.optBoolean("exists")) })
+        }
+    }
+
+    fun addPack(context: Context, dismissedWorkouts: List<String>, id: String, extras: List<Int>): CoreGoals.Change {
+        if (!SwiftCore.available || !CoreUserInputs.ensure(context)) return CoreGoals.Change(false, "unavailable")
+        val json = SwiftCore.call("goals.addLongTermPack", args(context, dismissedWorkouts).put("id", id)
+            .put("extras", JSONArray(extras)).toString()) ?: return CoreGoals.Change(false, "unavailable")
+        val o = runCatching { JSONObject(json) }.getOrNull() ?: return CoreGoals.Change(false, "unavailable")
+        if (o.optBoolean("ok")) CoreShadow.noteDataChanged()
+        return CoreGoals.Change(o.optBoolean("ok"), o.str("error"))
     }
 
     /** "suggest", "ageless" (the suggestion with the target [State.lever] asks for), "sum", "weekly" or "none", as `CoreLongTermGoals.draft` applies them. */
@@ -192,7 +219,7 @@ object CoreLongTermGoals {
             .put("ageless", CoreFeatures.healthspan(context)).put("profileWeightKg", profile.weightKg)
             .put("dismissedWorkouts", JSONArray(dismissedWorkouts))
             // The safety layer's record and the age, so the catalog can hold back maximum-strength goals (Q67).
-            .put("age", profile.age)
+            .put("age", profile.age).put("picturePerson", profile.picturePerson)
             .apply { com.noop.ui.NoopPrefs.of(context).getString(TrainingGuidancePrefs.SAFETY, null)?.let { put("safety", it) } }
     }
 

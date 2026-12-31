@@ -7325,6 +7325,9 @@
     <string name="raw_diag_r22_clear">Usuń stare flagi R22 z pasa.</string>
     <string name="raw_diag_r22_enable">Wyślij sekwencję aktywacji R22.</string>
     <string name="raw_diag_title">DIAGNOSTYKA PROTOKOŁU 5/MG</string>
+    <string name="rc_choose_text">Wybierz ćwiczenie, które ten widżet liczy jako pierwsze. Bez wyboru działa jak aplikacja.</string>
+    <string name="rc_widget_desc">20 pompek w przerwie, jednym dotknięciem.</string>
+    <string name="rc_widget_name">Szybki licznik</string>
     <string name="recording_chip_detail_connected_no_data">W tej sesji nie ma jeszcze tętna na żywo ani zsynchronizowanej historii.</string>
     <string name="recording_chip_detail_history_experimental">Synchronizacja historii jest eksperymentalna w wersji 5.0.</string>
     <string name="recording_chip_detail_last_synced">Połącz się ponownie, aby pobrać najnowsze.</string>
