@@ -20,7 +20,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -41,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreMetricExplorer
 import com.noop.core.CoreRead
-import com.noop.core.CoreShadow
 import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
 import com.noop.ui.LazyScreenScaffold
@@ -81,7 +79,7 @@ internal fun ForgeMetricIndex(viewModel: AppViewModel, onCompare: (() -> Unit)?,
         mutableStateOf(prefs.getString(COLLAPSED_KEY, "").orEmpty().split(",").filter { it.isNotBlank() }.toSet())
     }
     var opened by remember { mutableStateOf<CoreMetricExplorer.Row?>(null) }
-    val revision by CoreShadow.dataRevision.collectAsState()
+    val revision = rememberDataKey("daily", "sleep", "workouts", "body", "food", "energy", "series")
     var page by remember { mutableStateOf<CoreMetricExplorer.Page?>(null) }
     LaunchedEffect(query, source, withData, revision) {
         // Typing asks once it pauses; the list on screen stays until the next one is there.

@@ -120,7 +120,7 @@ private fun SectionRow(s: WayPacing.Section, family: String?, units: UnitSystem)
         Column {
             Text(s.kind, style = Forge.type.headline, color = Forge.colors.text)
             Text(StudioText.t("%@ to %@", UnitFormatter.distanceFromMeters(s.startM, units), UnitFormatter.distanceFromMeters(s.endM, units)), style = Forge.type.subhead, color = quiet)
-            s.slope?.let { Text("${UnitFormatter.elevationFromMeters(abs(s.changeM), units)}, $it", style = Forge.type.subhead, color = quiet) }
+            s.slope?.let { Text(listOf(UnitFormatter.elevationFromMeters(abs(s.changeM), units), it).joinToString(", "), style = Forge.type.subhead, color = quiet) }
             s.walk?.let { Text(it, style = Forge.type.subhead, color = quiet) }
         }
         Column(horizontalAlignment = Alignment.End) {
