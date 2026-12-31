@@ -793,11 +793,11 @@
  "Training opens on today": {
   "iphone": [
    "StrandiOS/Forge/ForgeTrainingView.swift: ForgeTrainingHero(model: daySession",
-   "StrandiOS/Forge/ForgeTrainingHero.swift: String(localized: \"Another workout\")"
+   "StrandiOS/Forge/ForgeTrainingHero.swift: String(localized: \"Choose a workout\")"
   ],
   "android": [
    "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingHero.kt: day?.optJSONObject(\"hero\")",
-   "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingHero.kt: StudioText.t(\"Another workout\")"
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingHero.kt: StudioText.t(\"Choose a workout\")"
   ]
  },
  "Your week on one card": {
@@ -854,6 +854,18 @@
   "only": "android",
   "android": [
    "android/app/src/main/java/com/noop/push/PushHttpTransport.kt: = withContext(Dispatchers.IO) { try {"
+  ]
+ },
+ "An alarm you switch off stays off": {
+  "only": "iphone",
+  "iphone": [
+   "Strand/BLE/BLEManager.swift: UserDefaults.standard.set(deviceId, forKey: Self.disarmOwedKey)"
+  ]
+ },
+ "A raw recording left running on a 5.0 or MG": {
+  "only": "iphone",
+  "iphone": [
+   "Strand/BLE/BLEManager.swift: BLEManager.admitsRawStream(command, payload: payload"
   ]
  }
 }
