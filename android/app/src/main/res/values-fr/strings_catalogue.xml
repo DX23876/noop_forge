@@ -4880,7 +4880,7 @@
     <string name="forge_vt_vitals">Signes vitaux</string>
     <string name="forge_vt_vo2">VO₂max</string>
     <string name="forge_vt_weight">Poids</string>
-    <string name="forge_vt_years">años</string>
+    <string name="forge_vt_years">ans</string>
     <string name="forge_w_add">Ajouter un widget</string>
     <string name="forge_w_after_timeline">Après la journée</string>
     <string name="forge_w_age_n">Âge %1$s</string>
@@ -4937,7 +4937,7 @@
     <string name="forge_w_week_plan_sub">Large · jours faits et prévus</string>
     <string name="forge_w_what_works">Ce qui aide ton Recovery</string>
     <string name="forge_w_what_works_sub">Large · l\'habitude qui fait le plus bouger ton Recovery</string>
-    <string name="forge_w_years">años</string>
+    <string name="forge_w_years">ans</string>
     <string name="forge_warmup">Échauffement</string>
     <string name="forge_wk_13">13 dernières semaines</string>
     <string name="forge_wk_13_sub">énergie active par jour</string>
