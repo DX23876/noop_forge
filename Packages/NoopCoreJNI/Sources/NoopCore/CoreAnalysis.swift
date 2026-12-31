@@ -295,11 +295,31 @@ public enum CoreAnalysis {
             }
         }
         Background.passRunning(true)
-        defer { watcher.cancel(); AnalysisMaintenanceState.finish(unless: .today); Background.passRunning(false) }
+        // The rebuild an update owes ended before its last step (it goes on at the next launch); the pass below still ran.
+        var rebuildStopped = false
+        defer {
+            watcher.cancel()
+            AnalysisMaintenanceState.finish(failure: rebuildStopped ? "unfinished" : nil, unless: .today)
+            Background.passRunning(false)
+        }
         let days = settings.window(days, today: StoreReader.localDayKey(Date()))
         if await rebuiltForRecipe(engine, store: store) {
             // The rebuild derived every day there is, so it has answered this request too.
-        } else if settings.historyRescore {
+        } else {
+            if case .failed = engine.analysisMaintenancePhase { rebuildStopped = true }
+            await requestedPass(engine, store: store, days: days, settings: settings)
+        }
+        let today = StoreReader.localDayKey(Date())
+        guard let row = try? await store.dailyMetrics(deviceId: deviceId + "-noop", from: today, to: today).first
+        else { return nil }
+        return Today(day: row.day, charge: row.recovery, effort: row.strain, sleepMinutes: row.totalSleepMin,
+                     restingHr: row.restingHr, hrv: row.avgHrv)
+    }
+
+    /// The daily pass the host asked for, by what moved since the last one.
+    @MainActor
+    private static func requestedPass(_ engine: DailyAnalysis, store: WhoopStore, days: Int, settings: Settings) async {
+        if settings.historyRescore {
             await engine.scoringKeptOlderDays(store: store) {
                 await engine.reanalyzeHistoryReusingUnchangedDays(editedSpans: settings.editedSpans)
             }
@@ -314,11 +334,6 @@ public enum CoreAnalysis {
         } else {
             await engine.analyzeRecent(maxDays: days, force: true, allowDayReuse: false)
         }
-        let today = StoreReader.localDayKey(Date())
-        guard let row = try? await store.dailyMetrics(deviceId: deviceId + "-noop", from: today, to: today).first
-        else { return nil }
-        return Today(day: row.day, charge: row.recovery, effort: row.strain, sleepMinutes: row.totalSleepMin,
-                     restingHr: row.restingHr, hrv: row.avgHrv)
     }
 
     @MainActor

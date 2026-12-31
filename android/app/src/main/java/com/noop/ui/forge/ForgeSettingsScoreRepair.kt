@@ -156,29 +156,47 @@ internal fun ScoreRepairSection(viewModel: AppViewModel) {
  *  so an ordinary sync never flashes it. Reads only while the page is in front. */
 @Composable
 internal fun HistoryProgress() {
-    rememberRescoreProgress()?.let { current ->
-        ForgeCard(Modifier.fillMaxWidth()) {
-            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                Text(StudioText.t("Updating calculations…"), style = Forge.type.headline, color = Forge.colors.text)
-                ProgressLines(current)
+    var outcome by remember { mutableStateOf<RescoreOutcome?>(null) }
+    val progress = rememberRescoreProgress { outcome = it }
+    // What became of it stays for a moment, only where the card was already showing (iOS `lingerSeconds`).
+    LaunchedEffect(outcome) { if (outcome != null) { delay(3_000L); outcome = null } }
+    if (progress == null && outcome == null) return
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            Text(when {
+                     progress != null -> StudioText.t("Updating calculations…")
+                     outcome == RescoreOutcome.Stopped -> StudioText.t("The recalculation stopped")
+                     else -> StudioText.t("Calculations updated")
+                 }, style = Forge.type.headline, color = Forge.colors.text)
+            if (progress != null) ProgressLines(progress)
+            else if (outcome == RescoreOutcome.Stopped) {
+                Text(StudioText.t("The reanalysis did not finish."), style = Forge.type.caption, color = Forge.colors.textSecondary)
             }
         }
     }
 }
+
+private enum class RescoreOutcome { Finished, Stopped }
 
 /** Whether an update is scoring the stored days again right now (iOS `ForgeVitalsReadout.isRecalculating`). */
 @Composable
 internal fun rememberRecalculating(): Boolean = rememberRescoreProgress() != null
 
 @Composable
-private fun rememberRescoreProgress(): CoreAnalysisMaintenance.Status.Progress? {
+private fun rememberRescoreProgress(onEnded: (RescoreOutcome) -> Unit = {}): CoreAnalysisMaintenance.Status.Progress? {
     val context = LocalContext.current
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     var progress by remember { mutableStateOf<CoreAnalysisMaintenance.Status.Progress?>(null) }
+    val ended by androidx.compose.runtime.rememberUpdatedState(onEnded)
     LaunchedEffect(owner) {
         owner.lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
             while (true) {
-                progress = withContext(Dispatchers.IO) { CoreAnalysisMaintenance.status(context) }?.takeIf { it.announce }?.progress
+                val status = withContext(Dispatchers.IO) { CoreAnalysisMaintenance.status(context) }
+                val next = status?.takeIf { it.announce }?.progress
+                if (progress != null && next == null && status?.working == false) {
+                    ended(if (status.failure == null) RescoreOutcome.Finished else RescoreOutcome.Stopped)
+                }
+                progress = next
                 delay(if (progress != null) 1_000L else 5_000L)
             }
         }
@@ -207,6 +225,7 @@ private fun ProgressLines(progress: CoreAnalysisMaintenance.Status.Progress) {
 @Composable
 private fun statusLine(status: CoreAnalysisMaintenance.Status?): Pair<String, Boolean>? {
     if (status?.failure == "noCurrentDayActivity") return stringResource(R.string.fsp5_repair_no_activity) to true
+    if (status?.failure == "unfinished") return StudioText.t("The reanalysis did not finish.") to true
     when (status?.task) {
         "recent" -> return stringResource(R.string.fsp5_repair_recalculating) to false
         "today" -> return stringResource(R.string.fsp5_repair_refreshing) to false
