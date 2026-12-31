@@ -112,8 +112,9 @@ public enum AlarmPayload {
     /// so anything that does not fit it exactly is nil and claims nothing. Twin of Kotlin `AlarmPayload.stored`.
     public static func stored(in payload: [UInt8], alarmId: UInt8 = 1) -> Stored? {
         guard (20...24).contains(payload.count), payload[0] == 0x04, payload[1] == alarmId else { return nil }
-        let epoch = Int(payload[2]) | Int(payload[3]) << 8 | Int(payload[4]) << 16 | Int(payload[5]) << 24
+        // Read in 64 bits: this package is built for the watch too, where an Int has 32.
+        let epoch = Int64(payload[2]) | Int64(payload[3]) << 8 | Int64(payload[4]) << 16 | Int64(payload[5]) << 24
         if epoch == 0 { return .zero }
-        return (1_500_000_000...4_102_444_800).contains(epoch) ? .time(epoch) : nil
+        return (1_500_000_000...4_102_444_800).contains(epoch) ? Int(exactly: epoch).map(Stored.time) : nil
     }
 }
