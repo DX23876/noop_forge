@@ -22,23 +22,24 @@ concurrency:
 
 jobs:
   # Swift Packages CI no longer runs on push (see swift-packages.yml), so a release waits on it here
-  # and publishes nothing while it is red.
+  # and publishes nothing while it is red. The iPhone build runs meanwhile (2026-12-31): one after the other they
+  # took almost three hours before the first file was up.
   packages:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/swift-packages.yml
 
-  publish:
-    name: Build and publish unsigned IPA
+  ios-build:
+    name: Build unsigned IPA
     if: github.ref == 'refs/heads/main'
-    needs: packages
     runs-on: macos-26
     # The Training Studio Release build took 64 minutes in the 13.1 testing workflow.
-    timeout-minutes: 90
-    # Exposed so the macOS and finalize jobs below attach to the SAME release without re-deriving the
+    timeout-minutes: 110
+    # Exposed so the jobs below attach to the SAME release without re-deriving the
     # tag from the input (one place to be wrong is better than three).
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
       version: ${{ steps.meta.outputs.version }}
+      build: ${{ steps.meta.outputs.build }}
 
     steps:
       - name: Checkout the release commit
@@ -87,6 +88,7 @@ jobs:
           # Same two values as job outputs — $GITHUB_ENV is per-job and invisible to the jobs below.
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v${VERSION}-dx" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
 
       - name: Select Xcode
         run: |
@@ -158,6 +160,36 @@ jobs:
             ${{ env.IPA }}
             ${{ env.FULL_IPA }}
           retention-days: 30
+          if-no-files-found: error
+
+  # Creates the release, or takes over one that already exists: on 2026-12-31 the first files were put up by hand
+  # from a local build so that people could start testing, and this job replaces them and their note.
+  publish:
+    name: Publish unsigned IPA
+    needs: [packages, ios-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ needs.ios-build.outputs.tag }}
+      version: ${{ needs.ios-build.outputs.version }}
+    env:
+      VERSION: ${{ needs.ios-build.outputs.version }}
+      BUILD: ${{ needs.ios-build.outputs.build }}
+      TAG: ${{ needs.ios-build.outputs.tag }}
+      NOTES: docs/fork/releases/v${{ needs.ios-build.outputs.version }}.md
+      IPA: NOOP-ios-unsigned-v${{ needs.ios-build.outputs.version }}-dx.ipa
+      FULL_IPA: NOOP-ios-full-unsigned-v${{ needs.ios-build.outputs.version }}-dx.ipa
+
+    steps:
+      - name: Checkout the release commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: NOOP-iOS-${{ needs.ios-build.outputs.version }}
 
       - name: Checksums
         run: |
@@ -185,6 +217,8 @@ jobs:
           if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
               --prerelease --title "NOOP Forge $VERSION" --notes-file "$BODY"
+          else
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "NOOP Forge $VERSION" --notes-file "$BODY"
           fi
           gh release upload "$TAG" "$IPA" "$FULL_IPA" "$IOS_SUMS" --repo "$GITHUB_REPOSITORY" --clobber
 
@@ -193,7 +227,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          SIZE=$(stat -f%z "$IPA")
+          SIZE=$(stat -c%s "$IPA")
           DATE=$(date -u +%Y-%m-%d)
           URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${IPA}"
           DESCRIPTION="NOOP Forge ${VERSION}. See the release notes for what changed."
@@ -241,8 +275,8 @@ jobs:
     secrets: inherit
 
   # 9.3.0 onwards the release carries a macOS build too — 9.2.1/9.2.2 were iOS-only, which left
-  # Mac users with no artifact at all for a fork whose reference platform IS macOS. Runs AFTER `publish`
-  # so the release already exists and this job only has to upload into it. Steps mirror
+  # Mac users with no artifact at all for a fork whose reference platform IS macOS. The slices build
+  # early; `macos` below runs AFTER `publish`, so the release already exists and it only has to upload into it. Steps mirror
   # fork-release.yml's proven macOS jobs rather than inventing a second recipe.
   #
   # macos-26, not macos-15: the macOS app targets macOS 13+ and needs no iOS 26 SDK, so macos-15 used
@@ -259,9 +293,12 @@ jobs:
   # runner to itself, so the critical path is one compile, not two sharing a CPU.
   macos-slice:
     name: Build macOS slice (${{ matrix.arch }})
-    needs: publish
+    # After the package tests, not after the iPhone build: only a few macOS runners work at once, and both slices
+    # together are done before the iPhone build is.
+    needs: packages
     runs-on: macos-26
-    timeout-minutes: 40
+    # One slice hit 40 minutes in the 13.2.0 run and passed on a restart.
+    timeout-minutes: 60
     strategy:
       matrix:
         arch: [arm64, x86_64]

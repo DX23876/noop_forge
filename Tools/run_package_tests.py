@@ -10,6 +10,8 @@ Each package gets a home folder of its own for its preferences (CFFIXED_USER_HOM
 
 A package that fails beside the others runs once more alone. Passing then is reported by name, never silently: it means
 its tests depend on the machine's load or on something shared. Failing twice fails the run.
+
+A package without a test target is built and not tested.
 """
 import concurrent.futures
 import os
@@ -40,6 +42,10 @@ def failures(output):
     return [line for line in output.splitlines() if re.search(r"error: |Fatal error|unexpected signal", line)][:40]
 
 
+def has_tests(package):
+    return "testTarget" in (pathlib.Path(package) / "Package.swift").read_text(encoding="utf8")
+
+
 def test(package, logs):
     name = pathlib.Path(package).name
     start = time.monotonic()
@@ -60,14 +66,15 @@ def main(packages):
     print(f"package-tests: {len(packages)} packages, {BESIDE} beside each other, logs in {logs}", flush=True)
     for package in packages:
         print(f"package-tests: building {package}", flush=True)
-        build = subprocess.run(["swift", "build", "--build-tests"], cwd=package, stdin=subprocess.DEVNULL,
+        build = subprocess.run(["swift", "build"] + (["--build-tests"] if has_tests(package) else []), cwd=package, stdin=subprocess.DEVNULL,
                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
         if build.returncode:
             print("\n".join(failures(build.stdout)) or build.stdout[-4000:])
             print(f"package-tests: {package} does not build")
             return 1
+    tested = order([p for p in packages if has_tests(p)])
     with concurrent.futures.ThreadPoolExecutor(BESIDE) as pool:
-        results = dict(zip(order(packages), pool.map(lambda p: test(p, logs), order(packages))))
+        results = dict(zip(tested, pool.map(lambda p: test(p, logs), tested)))
     broken = []
     for package in [p for p, (ok, _) in results.items() if not ok]:
         print("\n".join(failures(results[package][1])))

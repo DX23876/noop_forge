@@ -249,7 +249,8 @@ class Recogniser:
     def _swift(self, line: str, cwd: str, where: str, script: str) -> list[Hit]:
         out = []
         # The runner does `swift test` in every folder it is handed, side by side.
-        line = re.sub(r"\bpython3\s+Tools/run_package_tests\.py\s+(\S+)", r"swift test --package-path \1", line)
+        line = re.sub(r"\bpython3\s+Tools/run_package_tests\.py((?:\s+[^\s;&|]+)+)",
+                      lambda m: "; ".join(f"swift test --package-path {p}" for p in m.group(1).split()), line)
         for m in re.finditer(r"\bswift\s+test\b([^;&|]*)", line):
             args = m.group(1)
             pp = re.search(r"--package-path\s+(\"[^\"]+\"|'[^']+'|\S+)", args)

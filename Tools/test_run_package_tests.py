@@ -12,7 +12,7 @@ GREEN = "Executed 2 tests, with 0 failures (0 unexpected) in 0.1 (0.1) seconds\n
 
 
 class PackageTests(unittest.TestCase):
-    def run_with(self, answers):
+    def run_with(self, answers, tests=True):
         """answers: exit code and output of each `swift` call in turn."""
         calls = []
 
@@ -21,7 +21,8 @@ class PackageTests(unittest.TestCase):
             code, output = answers[len(calls) - 1]
             return mock.Mock(returncode=code, stdout=output)
 
-        with mock.patch.object(runner.subprocess, "run", swift), mock.patch("builtins.print"):
+        with mock.patch.object(runner.subprocess, "run", swift), mock.patch("builtins.print"), \
+                mock.patch.object(runner, "has_tests", lambda package: tests):
             return runner.main(["Packages/One"]), calls
 
     def test_the_whole_runs_line_counts(self):
@@ -44,6 +45,13 @@ class PackageTests(unittest.TestCase):
 
     def test_no_tests_is_no_pass(self):
         self.assertEqual(self.run_with([(0, ""), (0, "nothing"), (0, "nothing")])[0], 1)
+
+    def test_a_package_without_tests_is_built_only(self):
+        code, calls = self.run_with([(0, "")], tests=False)
+        self.assertEqual((code, [c for c, _ in calls]), (0, [["swift", "build"]]))
+        root = pathlib.Path(runner.__file__).resolve().parent
+        self.assertTrue(runner.has_tests(root / "SleepBench"))
+        self.assertFalse(runner.has_tests(root / "Backfill"))
 
     def test_longest_first(self):
         self.assertEqual(runner.order(["Packages/StrandPush", "Packages/StrandCore"])[0], "Packages/StrandCore")
