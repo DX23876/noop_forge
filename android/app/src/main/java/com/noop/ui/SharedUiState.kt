@@ -62,7 +62,7 @@ object SharedUiState {
             ForgeCorePrefs, ForgeTabCache, WeekStartPrefs, CoachBreathPrefs, MomentumRequest, ForgeDesign, ForgeAccent,
             SleepArrival, ForgeIconColors, ProjectSharingState, ShakeReportSwitch, ForgeLogRequest, ForgeHelpRequest, ForgeBackground,
             CoreTile, CoreSportName, ThemeRegistry, UserThemeStore, UserFontStore, TodayHeaderPref, TodayScoreOrderPref, FreeTab, TabBarHabits,
-            ArrangementReset, ForgeExtras, ForgeOffers, ProgrammeAsked, PrivateLock, RegionShelf, PlannedRoutes, ForgecoreReading, TodayFigure,
+            ArrangementReset, ForgeExtras, ForgeOffers, com.noop.ui.forge.SetupAgain, ProgrammeAsked, PrivateLock, RegionShelf, PlannedRoutes, ForgecoreReading, TodayFigure,
             RecordDayState, RecordAttempts,
             MomentumDoneToday.state(app), MomentumSwipeHintState.state(app),
         )
