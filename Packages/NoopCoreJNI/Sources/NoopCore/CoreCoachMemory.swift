@@ -26,6 +26,9 @@ enum CoreCoachMemory {
         var lastNightRun: Double?
         var kinds: [Kind]
         var manual: Bool
+        /// The engine's own numbers, which the page shows while a Test Centre domain is on (`testLines`).
+        var testLines: [String]
+        var testFallback: String?
     }
 
     static func run(_ op: String, args: [String: Any], coach: AICoachEngine) async -> String {
@@ -130,6 +133,7 @@ enum CoreCoachMemory {
                       pausedText: memory.pausedReason.map(CoachSemanticMemory.pauseText),
                       chatLine: memory.chatStatusLine,
                       lastNightRun: memory.lastNightRunAt?.timeIntervalSince1970,
-                      kinds: kinds, manual: memory.isManualIndexing)
+                      kinds: kinds, manual: memory.isManualIndexing,
+                      testLines: memory.testLines, testFallback: memory.testFallbackLine)
     }
 }

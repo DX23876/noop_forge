@@ -26,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreCoach
@@ -229,6 +231,7 @@ private fun SemanticMemoryCard() {
     val present by CoachMemoryModel.present.collectAsState()
     val downloaded = present ?: CoachMemoryModel.isDownloaded(context)
     var building by remember { mutableStateOf(false) }
+    val testing = remember { com.noop.testcentre.TestCentre.from(context).anyActive() }
     fun refresh() { scope.launch { status = withContext(Dispatchers.IO) { CoreCoachMemory.status() } } }
     LaunchedEffect(Unit) {
         while (true) {
@@ -252,13 +255,20 @@ private fun SemanticMemoryCard() {
             // The model is a download of its own (2026-12-12), as iOS: offered here, deletable once it is here.
             CoachMemoryModelRow(allowsDelete = downloaded, onChanged = ::refresh)
             if (!downloaded) return@Column
+            // The engine's own numbers are for testing; they show while a Test Centre domain is on, as iOS.
+            if (testing) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                st.testLines.forEach { Text(it, style = NoopType.caption, color = Palette.textSecondary) }
+                st.testFallback?.let { Text(it, style = NoopType.caption, color = Palette.statusCritical) }
+            }
             Row {
                 Text(if (st.indexing) com.noop.core.StudioText.t("Building index…") else com.noop.core.StudioText.t("Indexing progress"),
                      style = NoopType.caption, color = Palette.textSecondary, modifier = Modifier.weight(1f))
                 Text(java.text.NumberFormat.getPercentInstance().format(st.percent / 100.0), style = NoopType.caption,
                      color = Palette.textSecondary)
             }
-            androidx.compose.material3.LinearProgressIndicator(progress = { st.percent / 100f }, modifier = Modifier.fillMaxWidth())
+            val spoken = StudioText.t("Semantic memory indexing progress")
+            androidx.compose.material3.LinearProgressIndicator(progress = { st.percent / 100f },
+                modifier = Modifier.fillMaxWidth().semantics { contentDescription = spoken })
             when {
                 st.pausedText != null -> Text(st.pausedText, style = NoopType.caption, color = Palette.textSecondary)
                 st.pending > 0 && !st.indexing -> Text(stringResource(R.string.coach_semantic_rest_at_night),

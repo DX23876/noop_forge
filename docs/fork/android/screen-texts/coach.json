@@ -1,4 +1,4 @@
-{"open_at_most": 8, "texts": [
+{"open_at_most": 0, "texts": [
   {"text": "Ask coach about {}", "file": "CoachEntry.swift", "why": "words: forge_md_ask_coach_about, spoken on the same capsule (HealthVitalInsights.kt:108)"},
   {"text": "Opens the AI coach with this metric's data.", "file": "CoachEntry.swift", "why": "iphone: a VoiceOver hint; the capsule names the metric (forge_md_ask_coach_about)"},
   {"text": "Opens the AI coach chat.", "file": "CoachEntry.swift", "why": "unshown: no iPhone page opens CoachTodayRow"},
@@ -102,17 +102,6 @@
   {"text": "Apply preset: {}", "file": "CoachSettingsView.swift", "why": "iphone: a spoken name; Android reads the preset and its line (CoachSettingsCards.kt)"},
   {"text": "How long the coach's replies run", "file": "CoachSettingsView.swift", "why": "words: Reply length with a line under each choice (CoachSettingsCards.kt)"},
   {"text": "How often the coach messages you first", "file": "CoachSettingsView.swift", "why": "words: the proactive choice with a line under each (CoachSettingsCards.kt)"},
-  {"text": "Model: Nomic Embed Text v2 (Q4_K_M, 256 dimensions)", "file": "CoachSettingsView.swift", "why": "iphone: about the iPhone's on-device model, which Android does not have"},
-  {"text": "Indexed: {} · Pending: {}", "file": "CoachSettingsView.swift", "why": "gap: the readout of the memory search in the Test Centre (small)"},
-  {"text": "Index size: {}", "file": "CoachSettingsView.swift", "why": "gap: the readout of the memory search in the Test Centre (small)"},
-  {"text": "Last local run: {}", "file": "CoachSettingsView.swift", "why": "gap: the readout of the memory search in the Test Centre (small)"},
-  {"text": "Model is currently loaded and will unload after inactivity.", "file": "CoachSettingsView.swift", "why": "iphone: about the iPhone's on-device model, which Android does not have"},
-  {"text": "Model is not using memory right now.", "file": "CoachSettingsView.swift", "why": "iphone: about the iPhone's on-device model, which Android does not have"},
-  {"text": "Last retrieval: semantic memory", "file": "CoachSettingsView.swift", "why": "gap: the readout of the memory search in the Test Centre (small)"},
-  {"text": "Last retrieval: keyword fallback", "file": "CoachSettingsView.swift", "why": "gap: the readout of the memory search in the Test Centre (small)"},
-  {"text": "Last retrieval: no matching memory used", "file": "CoachSettingsView.swift", "why": "gap: the readout of the memory search in the Test Centre (small)"},
-  {"text": "Fallback active: {}", "file": "CoachSettingsView.swift", "why": "gap: the readout of the memory search in the Test Centre (small)"},
-  {"text": "Semantic memory indexing progress", "file": "CoachSettingsView.swift", "why": "gap: the readout of the memory search in the Test Centre (small)"},
   {"text": "Run model check", "file": "CoachSettingsView.swift", "why": "iphone: about the iPhone's on-device model, which Android does not have"},
   {"text": "Choose what the coach can fetch, log and remember.", "file": "CoachSettingsView.swift", "why": "words: What the coach may read, voice messages and photos. (label privacyDetail)"},
   {"text": "No draft waiting", "file": "CoachView.swift", "why": "iphone: a sheet left open over a decided draft; Android closes the review with the decision"},

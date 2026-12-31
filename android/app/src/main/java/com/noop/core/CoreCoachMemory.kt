@@ -21,6 +21,8 @@ object CoreCoachMemory {
         val pausedText: String?, val chatLine: String?, val lastNightRunMs: Long?, val kinds: List<Kind>,
         /** A build the wearer started, which "Stop indexing" ends. */
         val manual: Boolean = false,
+        /** The engine's own numbers for testing (`CoachMemoryReadout.swift`), and why the search fell back to keywords. */
+        val testLines: List<String> = emptyList(), val testFallback: String? = null,
     )
 
     fun status(): Status? = call("coach.semantic.status", JSONObject())?.let(::parse)
@@ -133,6 +135,8 @@ object CoreCoachMemory {
                 kinds?.optJSONObject(i)?.let { Kind(it.optString("label"), it.optInt("indexed"), it.optInt("pending")) }
             },
             manual = o.optBoolean("manual"),
+            testLines = o.optJSONArray("testLines").let { a -> (0 until (a?.length() ?: 0)).map { a!!.optString(it) } },
+            testFallback = o.optString("testFallback").takeIf { !o.isNull("testFallback") && it.isNotEmpty() },
         )
     }
 
