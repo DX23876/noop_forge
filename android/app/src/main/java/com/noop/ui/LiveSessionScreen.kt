@@ -96,7 +96,7 @@ private const val CHARGE_SENTENCE_MS: Long = 6_000L
  * the strap buzz, the repository upsert, and the ref-counted realtime-HR stream. The tick runs on the
  * app-wide [AppViewModel]'s viewModelScope, so navigating away never kills the guardian.
  */
-fun startOrResumeLiveSession(vm: AppViewModel, context: Context): LiveSessionRunner {
+fun startOrResumeLiveSession(vm: AppViewModel, context: Context, targetZone: Int? = null): LiveSessionRunner {
     val today = vm.today.value
     // Latest known resting HR: today's row first, else the most recent scored day (recentDays is
     // oldest → newest). 60 bpm is the neutral default the old workout detector used when nothing is known.
@@ -116,6 +116,8 @@ fun startOrResumeLiveSession(vm: AppViewModel, context: Context): LiveSessionRun
         buzz = { loops -> vm.buzz(loops, HapticPrefs.LIVE_SESSION) },
         persist = { row -> vm.repo.upsertLiveSession(row) },
         realtimeHr = { arm -> if (arm) vm.requestRealtimeHr() else vm.releaseRealtimeHr() },
+        targetZone = targetZone,
+        zoneTick = vm::sessionZoneTick,
     )
     // begin() is replace-guarded: an in-flight session is returned as-is and the fresh runner (which has
     // no side effects until started) is simply dropped, so a double-tap can never fork two sessions.
@@ -125,14 +127,20 @@ fun startOrResumeLiveSession(vm: AppViewModel, context: Context): LiveSessionRun
 /**
  * The full-screen Live Session surface. Renders the ACTIVE runner ([LiveSessionRunner.active]) — the
  * session itself belongs to the app, not to this dialog — and flips to the summary when the snapshot
- * reports ended (End tap here, or the runner's stale auto-end). If there is no active session (cleared
- * elsewhere, process restart), it closes out rather than showing an empty guardian.
+ * reports ended (End tap here, or the runner's stale auto-end). Opened without a session it asks for the target zone
+ * first, as iOS; a session cleared while the page is open closes it.
  */
 @Composable
 fun LiveSessionScreen(vm: AppViewModel, onClose: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val active by LiveSessionRunner.active.collectAsStateWithLifecycle()
     val runner = active
-    LaunchedEffect(runner == null) { if (runner == null) onClose() }
+    var choosing by remember { mutableStateOf(LiveSessionRunner.active.value == null) }
+    if (runner == null && choosing) {
+        LiveSessionSetup(onStart = { zone -> startOrResumeLiveSession(vm, context, zone); choosing = false }, onCancel = onClose)
+        return
+    }
+    LaunchedEffect(runner == null) { if (runner == null && LiveSessionRunner.active.value == null) onClose() }
     if (runner == null) return
 
     val snap by runner.snapshot.collectAsStateWithLifecycle()
@@ -148,8 +156,36 @@ fun LiveSessionScreen(vm: AppViewModel, onClose: () -> Unit) {
                 },
             )
         } else {
-            LiveSessionBody(runner = runner, snap = snap, onEnd = { runner.end() })
+            val zoneState by vm.zoneTrainingState.collectAsStateWithLifecycle()
+            LiveSessionBody(runner = runner, snap = snap, zoneState = zoneState, onEnd = { runner.end() })
         }
+    }
+}
+
+// MARK: - Before the session
+
+/** The target zone, off or 1 to 5, then the start (iOS `setupContent`). The last choice is the one offered. */
+@Composable
+private fun LiveSessionSetup(onStart: (Int?) -> Unit, onCancel: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var target by remember { mutableStateOf(WorkoutVoicePrefs.targetZone(context)) }
+    Column(
+        modifier = Modifier.fillMaxSize().background(Palette.surfaceBase).navigationBarsPadding()
+            .verticalScroll(rememberScrollState()).padding(28.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(uiString(R.string.l10n_live_session_screen_live_session_73c925a5), style = NoopType.title1, color = Palette.textPrimary)
+            StatePill("BETA", tone = StrandTone.Accent, showsDot = false)
+        }
+        Text(StudioText.t("Choose optional haptic target-zone guidance before this session starts."),
+             style = NoopType.subhead, color = Palette.textSecondary)
+        TargetZoneRow(target) { target = it }
+        NoopButton(text = StudioText.t("Start session"), kind = NoopButtonKind.Primary, fullWidth = true, onClick = {
+            WorkoutVoicePrefs.setTargetZone(context, target)
+            onStart(target)
+        })
+        NoopButton(text = StudioText.t("Cancel"), kind = NoopButtonKind.Secondary, fullWidth = true, onClick = onCancel)
     }
 }
 
@@ -159,6 +195,7 @@ fun LiveSessionScreen(vm: AppViewModel, onClose: () -> Unit) {
 private fun LiveSessionBody(
     runner: LiveSessionRunner,
     snap: LiveSessionRunner.Snapshot,
+    zoneState: String?,
     onEnd: () -> Unit,
 ) {
     val out = snap.output
@@ -198,6 +235,16 @@ private fun LiveSessionBody(
         ) {
             Text(uiString(R.string.l10n_live_session_screen_live_session_73c925a5), style = NoopType.title1, color = Palette.textPrimary)
             StatePill("BETA", tone = StrandTone.Accent, showsDot = false)
+        }
+        runner.targetZone?.let { zone ->
+            val line = when (zoneState) {
+                "below" -> StudioText.t("Below target · increase intensity")
+                "in" -> StudioText.t("In target zone")
+                "above" -> StudioText.t("Above target · ease off")
+                else -> StudioText.t("Waiting for heart rate")
+            }
+            Text(StudioText.t("Zone %lld", zone) + " · " + line, style = NoopType.subhead, color = Palette.metricCyan,
+                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
         }
 
         Spacer(Modifier.weight(1f))

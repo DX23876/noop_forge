@@ -1,9 +1,4 @@
 {"open_at_most": 5, "texts": [
-  {"text": "Choose optional haptic target-zone guidance before this session starts.", "file": "LiveSessionView.swift", "why": "gap: the optional target zone of a silent session, chosen before it starts, with its state over the ring; small"},
-  {"text": "Start session", "file": "LiveSessionView.swift", "why": "gap: the optional target zone of a silent session, chosen before it starts, with its state over the ring; small"},
-  {"text": "Below target · increase intensity", "file": "LiveSessionView.swift", "why": "gap: the optional target zone of a silent session, chosen before it starts, with its state over the ring; small"},
-  {"text": "In target zone", "file": "LiveSessionView.swift", "why": "gap: the optional target zone of a silent session, chosen before it starts, with its state over the ring; small"},
-  {"text": "Waiting for heart rate", "file": "LiveSessionView.swift", "why": "gap: the optional target zone of a silent session, chosen before it starts, with its state over the ring; small"},
   {"text": "SILENT GUARDIAN", "file": "LiveSessionView.swift", "why": "words: Live Session"},
   {"text": "Beta feature", "file": "LiveSessionView.swift", "why": "words: BETA (the pill beside Live Session)"},
   {"text": "Long press to show or hide your heart rate.", "file": "LiveSessionView.swift", "why": "words: Session ring. %1$s. Long-press to show heart rate."},

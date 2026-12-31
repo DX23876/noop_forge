@@ -50,6 +50,10 @@ class LiveSessionRunner(
     private val hrSource: String = "whoop",
     /** Injectable clock (epoch seconds) so the tick/accrual/auto-end logic is testable. */
     private val nowEpochSec: () -> Long = { System.currentTimeMillis() / 1000L },
+    /** The heart-rate zone the wearer chose before the start, 1 to 5. Its cues then have the strap to themselves. */
+    val targetZone: Int? = null,
+    /** One second of the target zone with the current bpm, once more after the end so that its cues stop. */
+    private val zoneTick: (Int?) -> Unit = {},
 ) {
 
     /** Everything the session screen renders, published once per tick (and once on end). */
@@ -125,6 +129,7 @@ class LiveSessionRunner(
         realtimeHr(false)
         endTs = nowEpochSec()
         publish()
+        if (targetZone != null) zoneTick(null)
         scope.launch { runCatching { persist(closedRow()) } }
     }
 
@@ -153,6 +158,7 @@ class LiveSessionRunner(
         }
 
         out.cue?.let { fireCue(it) }
+        if (targetZone != null) zoneTick(readBpm())
         publish(out)
 
         if (staleRunSec >= AUTO_END_AFTER_STALE_SEC) end(auto = true)
@@ -166,7 +172,7 @@ class LiveSessionRunner(
      * and a stacked or late one is not (a wrong buzz is unforgivable; a missed buzz is fine).
      */
     private fun fireCue(cue: LiveSessionEngine.Cue) {
-        if (walkJob?.isActive == true) return
+        if (targetZone != null || walkJob?.isActive == true) return
         val signal = when (cue) {
             LiveSessionEngine.Cue.PUSH_NUDGE -> LiveSessionHaptics.Signal.PUSH
             LiveSessionEngine.Cue.EASE_OFF -> LiveSessionHaptics.Signal.EASE_OFF

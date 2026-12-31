@@ -276,7 +276,11 @@ internal class WorkoutsController(
                 val w = _activeWorkout.value ?: break
                 workoutVoice.tick(workoutVoiceSnapshot(w, System.currentTimeMillis()))
                 runCatching { guideTick(w, skip = false) }
-                runCatching { zoneTrainingTick(w) }
+                runCatching {
+                    val now = System.currentTimeMillis() / 1000
+                    zoneTrainingTick(w.targetZone ?: sessionTargetZone(), w.samples.lastOrNull()?.takeIf { now - it.ts <= 5 }?.bpm,
+                                     running = w.pausedAtMs == null || sessionTargetZone() != null)
+                }
                 runCatching { LiveExtras.tick(appContext, w, extrasOut) }
                 runCatching {
                     RawDonationRecorder.tick((System.currentTimeMillis() - w.startMs) / 1000.0,
@@ -411,19 +415,19 @@ internal class WorkoutsController(
      * (three long). The heart-rate ceiling owns the strap while its episode runs (iOS `HRCoachingHapticOwner`).
      * Unverified without a strap.
      */
-    private fun zoneTrainingTick(w: ActiveWorkout) {
+    private fun zoneTrainingTick(target: Int?, bpm: Int?, running: Boolean) {
         if (!com.noop.core.SwiftCore.available) return
         val state = live.value
         val nowMs = System.currentTimeMillis()
-        val bpm = w.samples.lastOrNull()?.takeIf { nowMs / 1000 - it.ts <= 5 }?.bpm
-        val gate = w.targetZone != null && state.bonded && state.worn && w.pausedAtMs == null &&
+        val gate = target != null && state.bonded && state.worn && running &&
             HapticPrefs.enabled(appContext, HapticPrefs.TARGET_ZONE)
         val zones = profileStore.hrZoneSet.zones
         val args = org.json.JSONObject().put("now", nowMs / 1000.0).put("enabled", gate)
             .put("lower", org.json.JSONArray(zones.map { it.lower })).put("upper", org.json.JSONArray(zones.map { it.upper }))
-            .apply { bpm?.let { put("bpm", it) }; w.targetZone?.let { put("targetZone", it) } }
+            .apply { bpm?.let { put("bpm", it) }; target?.let { put("targetZone", it) } }
         val answer = com.noop.core.SwiftCore.call("workout.voice.zoneHaptic", args.toString())
             ?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: return
+        _zoneTrainingState.value = answer.optString("state").takeIf { it.isNotEmpty() }
         if (!gate) { cancelZoneHaptics(stopCurrent = true); return }
         val buzzes = answer.optJSONArray("buzzes") ?: return
         if (hrCeilingMonitor.episodeActive) return
@@ -435,12 +439,26 @@ internal class WorkoutsController(
                 val b = buzzes.optJSONObject(i) ?: continue
                 val at = b.optLong("atMs")
                 kotlinx.coroutines.delay((at - waited).coerceAtLeast(0)); waited = at
-                if (hrCeilingMonitor.episodeActive || _activeWorkout.value?.targetZone == null) return@launch
+                if (hrCeilingMonitor.episodeActive || (_activeWorkout.value?.targetZone ?: sessionTargetZone()) == null) return@launch
                 buzz(b.optInt("loops", 1), HapticPrefs.TARGET_ZONE)
             }
         }
         for (i in 0 until buzzes.length()) lastMs = maxOf(lastMs, buzzes.optJSONObject(i)?.optLong("atMs") ?: 0L)
         zoneHapticUntilMs = nowMs + lastMs + 600
+    }
+
+    private val _zoneTrainingState = MutableStateFlow<String?>(null)
+
+    /** Where the heart rate stands against the target zone, "below", "in" or "above"; null without a target or a reading. */
+    val zoneTrainingState: StateFlow<String?> = _zoneTrainingState.asStateFlow()
+
+    /** The target zone of a silent session that runs right now (iOS `liveSessionZoneTarget`). */
+    private fun sessionTargetZone(): Int? = LiveSessionRunner.active.value?.takeIf { !it.snapshot.value.ended }?.targetZone
+
+    /** One second of a silent session with a target zone. A workout that runs beside it asks for both itself. */
+    fun sessionZoneTick(bpm: Int?) {
+        if (_activeWorkout.value != null) return
+        scope.launch(Dispatchers.Default) { runCatching { zoneTrainingTick(sessionTargetZone(), bpm, running = true) } }
     }
 
     private fun cancelZoneHaptics(stopCurrent: Boolean) {

@@ -232,15 +232,11 @@ internal fun TodayAddedCardsForge(viewModel: AppViewModel, onOpenTarget: (TileTa
 }
 
 /**
- * The guided session (iOS `liveSessionCover`, opened from the quick actions): starts one when none runs, else shows
- * the running one again, never displacing a session or an unseen summary. ryanbr's session screen in Forge colours.
+ * The guided session (iOS `liveSessionCover`, opened from the quick actions): asks for its target zone when none runs,
+ * else shows the running one again, never displacing a session or an unseen summary. ryanbr's session screen in Forge colours.
  */
 @Composable
 internal fun ForgeLiveSessionCover(viewModel: AppViewModel, onClose: () -> Unit) {
-    val context = LocalContext.current
-    LaunchedEffect(Unit) {
-        if (com.noop.ui.LiveSessionRunner.active.value == null) com.noop.ui.startOrResumeLiveSession(viewModel, context)
-    }
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Classic { com.noop.ui.LiveSessionScreen(vm = viewModel, onClose = onClose) }
     }

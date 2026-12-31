@@ -1622,6 +1622,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val presentActiveWorkout: StateFlow<Boolean> get() = workoutsController.presentActiveWorkout
     val fitnessTest: StateFlow<FitnessTestRun?> get() = workoutsController.fitnessTest
 
+    /** Where the heart rate stands against the chosen target zone (`WorkoutsController.zoneTrainingState`). */
+    val zoneTrainingState: StateFlow<String?> get() = workoutsController.zoneTrainingState
+    fun sessionZoneTick(bpm: Int?) = workoutsController.sessionZoneTick(bpm)
     fun openActiveWorkout() = workoutsController.openActiveWorkout()
     fun consumeActiveWorkoutRequest(): Boolean = workoutsController.consumeActiveWorkoutRequest()
     fun startFitnessTest(kind: String, onStarted: () -> Unit = {}) = workoutsController.startFitnessTest(kind, onStarted)
