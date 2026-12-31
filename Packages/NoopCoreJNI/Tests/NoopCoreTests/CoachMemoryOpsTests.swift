@@ -74,5 +74,6 @@ final class CoachMemoryOpsTests: XCTestCase {
         let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
         let status = await CoreCoach.run("coach.semantic.status", args: [:], reader: reader)
         XCTAssertTrue(status.contains(#""enabled""#), status)
+        XCTAssertTrue(status.contains(#""testLines":["#), "the engine's own numbers for the Test Centre: \(status)")
     }
 }

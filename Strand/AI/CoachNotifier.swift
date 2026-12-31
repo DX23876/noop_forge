@@ -89,7 +89,7 @@ enum CoachNotifier {
                                        store suppliedStore: UpdateStore? = nil,
                                        now: Date = Date()) {
         let store = suppliedStore ?? UpdateStore.shared
-        let prefix = "plan-reconciliation:"
+        let prefix = PlanNotices.checkPrefix
         let liveKeys = Set(resolutions.map { prefix + $0.proposalId.uuidString })
 
         for item in store.items where item.alertKey?.hasPrefix(prefix) == true
@@ -102,17 +102,11 @@ enum CoachNotifier {
             let key = prefix + resolution.proposalId.uuidString
             guard !store.items.contains(where: { $0.alertKey == key }),
                   let proposal = byId[resolution.proposalId] else { continue }
-            let message: String
-            switch resolution.kind {
-            case .candidates:
-                message = String(localized: "We found a possible workout for \(proposal.sport). Please confirm the link.")
-            case .overdue:
-                message = String(localized: "\(proposal.sport) is still open. Tell Forge whether it happened, moved, or did not happen.")
-            }
+            let notice = PlanNotices.check(resolution, proposal: proposal)
             store.post(UpdateItem(
                 kind: .strapAlert,
-                title: String(localized: "Plan needs your check"),
-                message: message,
+                title: notice.title,
+                message: notice.text,
                 date: now,
                 category: .statusReminder,
                 priority: .normal,
@@ -131,14 +125,14 @@ enum CoachNotifier {
                                         store suppliedStore: UpdateStore? = nil,
                                         now: Date = Date()) {
         let store = suppliedStore ?? UpdateStore.shared
-        let deepLink = "plan-completed:\(proposal.id.uuidString)"
-        guard !store.items.contains(where: { $0.deepLink == deepLink }) else { return }
+        let notice = PlanNotices.completed(proposal: proposal, workout: workout)
+        guard !store.items.contains(where: { $0.deepLink == notice.key }) else { return }
         store.post(UpdateItem(
             kind: .reading,
-            title: String(localized: "Plan updated"),
-            message: String(localized: "Matched \(workout.sport) to \(proposal.sport)."),
+            title: notice.title,
+            message: notice.text,
             date: now,
-            deepLink: deepLink,
+            deepLink: notice.key,
             category: .informative,
             priority: .low,
             expiresAt: now.addingTimeInterval(3 * 24 * 3600)

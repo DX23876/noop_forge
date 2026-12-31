@@ -59,20 +59,31 @@ struct ForgeRepCounterPage: View {
     var body: some View {
         ForgePlainPage(title: AppPages.title(.repCounter), tab: .training, refresh: { await model.load(repo: repo) }) {
             if let page = model.page, let first = page.rows.first {
-                RepCounterHero(row: first, editing: editing == first.id, model: model) { toggle(first.id) }
-                RepCounterUndo(page: page, model: model)
-                ForgeGroup {
-                    ForEach(Array(page.rows.dropFirst().enumerated()), id: \.element.id) { n, row in
-                        if n > 0 { ForgeRowDivider(inset: 16) }
-                        RepCounterRow(row: row, editing: editing == row.id, model: model) { toggle(row.id) }
-                    }
-                }
-                Text(verbatim: RepCounterText.note.words).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
+                ForEach(RepCounterPageBlock.allCases, id: \.self) { block($0, page, first) }
             } else {
                 ForgeStateLine(.loading(lines: 5)).forgeCard(radius: ForgeRadius.card, padding: 16)
             }
         }
         .task(id: "\(repo.reloadKey(.strength))") { await model.load(repo: repo) }
+    }
+
+    /// The page's blocks stand in the core for both phones (`RepCounterPageBlock`): no default here, so that none is left out.
+    @ViewBuilder private func block(_ block: RepCounterPageBlock, _ page: RepCounterPage, _ first: RepCounterPage.Row) -> some View {
+        switch block {
+        case .first:
+            RepCounterHero(row: first, editing: editing == first.id, model: model) { toggle(first.id) }
+        case .undo:
+            RepCounterUndo(page: page, model: model)
+        case .others:
+            ForgeGroup {
+                ForEach(Array(page.rows.dropFirst().enumerated()), id: \.element.id) { n, row in
+                    if n > 0 { ForgeRowDivider(inset: 16) }
+                    RepCounterRow(row: row, editing: editing == row.id, model: model) { toggle(row.id) }
+                }
+            }
+        case .note:
+            Text(verbatim: RepCounterText.note.words).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private func toggle(_ id: String) { withAnimation(.snappy) { editing = editing == id ? nil : id } }

@@ -562,7 +562,7 @@ object LabMarkerCsvImport {
      *   • ISO-first: "2026-06-15", "2026/6/1", "2026-06-15 08:30".
      *   • Day/month-first with a 4-digit year: "15/01/2026" (day-first when the first
      *     number can only be a day), otherwise month-first ("01/15/2026" — the US
-     *     spreadsheet default, same rule as NutritionCsvImporter.parseDay).
+     *     spreadsheet default, same rule as the core's NutritionCsvImporter.canonicalDay).
      * Anything else is null, so the row is skipped and counted.
      */
     internal fun canonicalDay(raw: String): String? {

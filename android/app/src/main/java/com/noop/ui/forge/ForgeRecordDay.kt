@@ -323,32 +323,43 @@ internal fun ForgeRecordDayPage(viewModel: AppViewModel, onBack: () -> Unit, @Su
             }
             return@ForgePlainPage
         }
-        val card = page.optJSONObject("pageCard")
-        val quiet = page.str("quiet")
-        if (card != null) {
-            RecordCard(card, page, start, onOpen = null, onDecline = null)
-            if (card.str("outcome") == null) card.str("care")?.let { Text(it, style = Forge.type.body, color = Forge.colors.textSecondary) }
-        } else if (quiet != null) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-            RecordPhoto("recordPhoto_" + (page.str("quietPhoto") ?: "run_f"),
-                        Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(topStart = ForgeMetrics.cardRadius, topEnd = ForgeMetrics.cardRadius)))
-            Text(quiet, Modifier.padding(16.dp), style = Forge.type.headline, color = Forge.colors.text)
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            PlanHeading(page.optString("whenTitle"))
-            Text(page.optString("when"), style = Forge.type.body, color = Forge.colors.text)
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Box(Modifier.weight(1f)) { PlanHeading(page.optString("listTitle")) }
-                page.str("tally")?.let { Text(it, style = Forge.type.subhead, color = Forge.colors.textSecondary) }
-            }
-            val attempts = page.optJSONArray("attempts").objects()
-            if (attempts.isEmpty()) Text(page.optString("listEmpty"), style = Forge.type.body, color = Forge.colors.textSecondary)
-            else {
-                ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-                    Column { attempts.forEachIndexed { i, a -> if (i > 0) RecordHairline(); AttemptRow(a) } }
+        // The page's blocks stand in the core for both phones (`RecordDayPageBlock`): no else here, so that none is left out.
+        RecordDayPageBlock.entries.forEach { block ->
+            when (block) {
+                RecordDayPageBlock.Today -> {
+                    val card = page.optJSONObject("pageCard")
+                    val quiet = page.str("quiet")
+                    if (card != null) {
+                        RecordCard(card, page, start, onOpen = null, onDecline = null)
+                        if (card.str("outcome") == null) card.str("care")?.let { Text(it, style = Forge.type.body, color = Forge.colors.textSecondary) }
+                    } else if (quiet != null) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                        RecordPhoto("recordPhoto_" + (page.str("quietPhoto") ?: "run_f"),
+                                    Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(topStart = ForgeMetrics.cardRadius, topEnd = ForgeMetrics.cardRadius)))
+                        Text(quiet, Modifier.padding(16.dp), style = Forge.type.headline, color = Forge.colors.text)
+                    }
                 }
-                Text(page.optString("listNote"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                RecordDayPageBlock.How -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                        PlanHeading(page.optString("whenTitle"))
+                        Text(page.optString("when"), style = Forge.type.body, color = Forge.colors.text)
+                    }
+                }
+                RecordDayPageBlock.Attempts -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                        Row(verticalAlignment = Alignment.Bottom) {
+                            Box(Modifier.weight(1f)) { PlanHeading(page.optString("listTitle")) }
+                            page.str("tally")?.let { Text(it, style = Forge.type.subhead, color = Forge.colors.textSecondary) }
+                        }
+                        val attempts = page.optJSONArray("attempts").objects()
+                        if (attempts.isEmpty()) Text(page.optString("listEmpty"), style = Forge.type.body, color = Forge.colors.textSecondary)
+                        else {
+                            ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                                Column { attempts.forEachIndexed { i, a -> if (i > 0) RecordHairline(); AttemptRow(a) } }
+                            }
+                            Text(page.optString("listNote"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                        }
+                    }
+                }
             }
         }
     }

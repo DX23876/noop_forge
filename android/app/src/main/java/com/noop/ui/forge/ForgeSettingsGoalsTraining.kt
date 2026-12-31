@@ -119,6 +119,8 @@ internal fun GoalsSettingsSection(viewModel: com.noop.ui.AppViewModel, scroll: S
             save(CorePrefs.INVITE_DISMISSED, !on)
         }
         RowDivider()
+        GoalsWeekRowSetting()
+        RowDivider()
         LinkRow(stringResource(R.string.forge_sg_explainer), null) {
             // The goals page shows the explainer again the next time it opens.
             save(CorePrefs.INTRO_SEEN, false)

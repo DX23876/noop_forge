@@ -7,9 +7,11 @@ import Foundation
 // under the dedicated source id `nutrition-csv`. Header shapes recognised:
 //   • Cronometer daily summary:  "Day"|"Date", "Energy (kcal)", "Protein (g)", "Carbs (g)", "Fat (g)"
 //   • MacroFactor:               Date, Calories, Protein, Carbs, Fat
+//   • MyFitnessPal:              one row for each meal, so the rows of a day add up
 //   • Generic fallback (case-insensitive): date|day, energy|calories|kcal, protein, carb*, fat, weight
-// Dates must be `yyyy-MM-dd` (a trailing time component is tolerated). Malformed rows are skipped
-// and counted, never fatal — mirroring the tolerant ethos of the WHOOP/Apple importers.
+// Dates are `yyyy-MM-dd` or `yyyy/M/d` (a trailing time is tolerated), or with slashes and the year last: month first,
+// unless a date in the file can only be day first. With dots the day is first. A weight column in pounds becomes
+// kilograms. Malformed rows are skipped and counted, never fatal — mirroring the tolerant ethos of the WHOOP/Apple importers.
 
 /// One parsed day of nutrition totals. `day` is canonical `yyyy-MM-dd`.
 public struct NutritionDayRow: Sendable, Equatable {
@@ -18,7 +20,7 @@ public struct NutritionDayRow: Sendable, Equatable {
     public var proteinG: Double?
     public var carbsG: Double?
     public var fatG: Double?
-    /// Optional body weight, stored as-is (the export's own unit).
+    /// Optional body weight in kilograms.
     public var weight: Double?
 
     public init(
@@ -55,9 +57,8 @@ public struct NutritionMetricPoint: Sendable, Equatable {
     }
 }
 
-/// Result of parsing a nutrition CSV: one row per day (later duplicate-day rows
-/// overwrite earlier non-nil fields, matching the store's latest-wins upsert),
-/// plus imported/skipped counts and the day span.
+/// Result of parsing a nutrition CSV: one row per day (what was eaten adds up over the rows
+/// of a day, the last weight of the day counts), plus imported/skipped counts and the day span.
 public struct NutritionImportResult: Sendable, Equatable {
     /// Parsed days, oldest first.
     public var rows: [NutritionDayRow]
@@ -124,46 +125,55 @@ public enum NutritionCsvImporter {
         // Cronometer/MacroFactor shapes), then a case-insensitive substring fallback so unknown
         // trackers still import. `HeaderNorm.normalize` already lowercases, so "DAY"/"Calories"
         // and friends are covered for free.
-        let dateCol = resolve(headers, exact: ["day", "date"], contains: ["date"])
+        let dateCol = resolve(headers, exact: ["day", "date", "log_date", "entry_date", "logged_date"],
+                              contains: ["date", "timestamp"]) ?? (headers.contains("time") ? "time" : nil)
         let energyCol = resolve(headers,
-                                exact: ["energy_kcal", "calories", "energy", "kcal", "calories_kcal"],
+                                exact: ["calories_in", "energy_kcal", "calories", "energy", "kcal", "calories_kcal",
+                                        "calories_consumed"],
                                 contains: ["energy", "calorie", "kcal"],
-                                excluding: ["burn"])           // never confuse intake with burned energy
-        let proteinCol = resolve(headers, exact: ["protein_g", "protein"], contains: ["protein"])
+                                excluding: ["burn", "goal"])   // never confuse intake with burned energy or a target
+        let proteinCol = resolve(headers, exact: ["protein_g", "protein"], contains: ["protein"], excluding: ["goal"])
         let carbsCol = resolve(headers,
-                               exact: ["carbs_g", "carbs", "carbohydrates_g", "carbohydrates"],
-                               contains: ["carb"])
+                               exact: ["carbs_g", "carbs", "carbohydrates_g", "carbohydrates", "net_carbs_g", "net_carbs"],
+                               contains: ["carb"],
+                               excluding: ["goal"])
         let fatCol = resolve(headers,
-                             exact: ["fat_g", "fat"],
+                             exact: ["fat_g", "fat", "total_fat_g", "fats_g"],
                              contains: ["fat"],
-                             excluding: ["saturated", "trans", "mono", "poly"])
-        let weightCol = resolve(headers, exact: ["weight_kg", "weight"], contains: ["weight"])
+                             excluding: ["saturated", "trans", "mono", "poly", "body", "goal"])
+        let weightCol = resolve(headers,
+                                exact: ["weight_kg", "weight", "body_weight_kg", "body_weight", "bodyweight",
+                                        "body_mass_kg", "body_mass"],
+                                contains: ["weight"],
+                                excluding: ["goal"])
+        let kilograms = weightCol.map(isPounds) == true ? kilogramsPerPound : 1
 
         var byDay: [String: NutritionDayRow] = [:]
         var skipped = 0
+        // One row that can only be day first settles the order for the whole file, so that a month does not fall apart.
+        let dayFirst = dateCol.map { column in table.rows.contains { row in row.cell(column).map(isDayFirst) == true } } ?? false
 
         for row in table.rows {
             guard let dateCol,
                   let rawDay = row.cell(dateCol),
-                  let day = canonicalDay(rawDay)
+                  let day = canonicalDay(rawDay, dayFirst: dayFirst)
             else { skipped += 1; continue }
 
             var parsed = NutritionDayRow(day: day)
-            if let c = energyCol { parsed.caloriesIn = row.double(c) }
-            if let c = proteinCol { parsed.proteinG = row.double(c) }
-            if let c = carbsCol { parsed.carbsG = row.double(c) }
-            if let c = fatCol { parsed.fatG = row.double(c) }
-            if let c = weightCol { parsed.weight = row.double(c) }
+            if let c = energyCol { parsed.caloriesIn = eaten(row.double(c)) }
+            if let c = proteinCol { parsed.proteinG = eaten(row.double(c)) }
+            if let c = carbsCol { parsed.carbsG = eaten(row.double(c)) }
+            if let c = fatCol { parsed.fatG = eaten(row.double(c)) }
+            if let c = weightCol, let weight = row.double(c), weight > 0 { parsed.weight = weight * kilograms }
 
             guard parsed.hasAnyValue else { skipped += 1; continue }
 
-            // Duplicate day: later non-nil fields overwrite earlier ones (latest value wins,
-            // mirroring the metric-series store's ON CONFLICT rule).
+            // A day with several rows is a day of meals: what was eaten adds up, the last weight counts.
             if var existing = byDay[day] {
-                if let v = parsed.caloriesIn { existing.caloriesIn = v }
-                if let v = parsed.proteinG { existing.proteinG = v }
-                if let v = parsed.carbsG { existing.carbsG = v }
-                if let v = parsed.fatG { existing.fatG = v }
+                if let v = parsed.caloriesIn { existing.caloriesIn = (existing.caloriesIn ?? 0) + v }
+                if let v = parsed.proteinG { existing.proteinG = (existing.proteinG ?? 0) + v }
+                if let v = parsed.carbsG { existing.carbsG = (existing.carbsG ?? 0) + v }
+                if let v = parsed.fatG { existing.fatG = (existing.fatG ?? 0) + v }
                 if let v = parsed.weight { existing.weight = v }
                 byDay[day] = existing
             } else {
@@ -180,6 +190,16 @@ public enum NutritionCsvImporter {
             latestDay: days.last
         )
     }
+
+    /// The exact pound.
+    static let kilogramsPerPound = 0.45359237
+
+    private static func isPounds(_ header: String) -> Bool {
+        header.hasSuffix("_lb") || header.hasSuffix("_lbs") || header.contains("_lb_") || header.contains("pound")
+    }
+
+    /// A negative amount eaten is no amount.
+    private static func eaten(_ value: Double?) -> Double? { value.flatMap { $0 >= 0 ? $0 : nil } }
 
     // MARK: - Column resolution
 
@@ -201,30 +221,40 @@ public enum NutritionCsvImporter {
 
     // MARK: - Date handling
 
-    /// Validate/canonicalise a cell to `yyyy-MM-dd`. A trailing time component
-    /// (`2024-01-15 07:00` or `2024-01-15T07:00:00`) is tolerated by taking the date part;
-    /// anything else (e.g. `15/01/2024`, `Jan 15 2024`) is rejected so the row is skipped.
-    static func canonicalDay(_ raw: String) -> String? {
-        let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard t.count >= 10 else { return nil }
-        let candidate = String(t.prefix(10))
-        // Anything after the date must be a time separator, not more date (rejects "2024-01-150").
-        if t.count > 10 {
-            let sep = t[t.index(t.startIndex, offsetBy: 10)]
-            guard sep == " " || sep == "T" else { return nil }
+    /// A cell as `yyyy-MM-dd`, or nil where it names no day of the calendar. The year first (`2024-01-15`, `2024/1/5`),
+    /// or last (`06/02/2026`): then the month comes first, unless `dayFirst` or `isDayFirst` says otherwise. A time may follow.
+    static func canonicalDay(_ raw: String, dayFirst: Bool = false) -> String? {
+        let parts = datePart(raw).split(omittingEmptySubsequences: false) { $0 == "-" || $0 == "/" || $0 == "." }
+        guard parts.count == 3, parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy { $0.isASCII && $0.isNumber } }) else { return nil }
+        let numbers = parts.compactMap { Int($0) }
+        guard numbers.count == 3 else { return nil }
+        let year: Int, month: Int, dayOfMonth: Int
+        if parts[0].count == 4, parts[1].count <= 2, parts[2].count <= 2 {
+            (year, month, dayOfMonth) = (numbers[0], numbers[1], numbers[2])
+        } else if parts[2].count == 4, parts[0].count <= 2, parts[1].count <= 2 {
+            let dayLeads = dayFirst || isDayFirst(raw)
+            (year, month, dayOfMonth) = (numbers[2], dayLeads ? numbers[1] : numbers[0], dayLeads ? numbers[0] : numbers[1])
+        } else {
+            return nil
         }
-        // Strict shape check: dddd-dd-dd.
-        let chars = Array(candidate)
-        for (i, ch) in chars.enumerated() {
-            if i == 4 || i == 7 {
-                guard ch == "-" else { return nil }
-            } else {
-                guard ch.isASCII, ch.isNumber else { return nil }
-            }
-        }
+        let candidate = String(format: "%04d-%02d-%02d", year, month, dayOfMonth)
         // Real-calendar check (rejects 2024-13-40).
         guard dayFormatter.date(from: candidate) != nil else { return nil }
         return candidate
+    }
+
+    /// Whether a date with the year last can only have the day first: written with dots, or its first number is above twelve.
+    private static func isDayFirst(_ raw: String) -> Bool {
+        let date = datePart(raw)
+        let parts = date.split { $0 == "-" || $0 == "/" || $0 == "." }
+        guard parts.count == 3, parts[2].count == 4, let first = Int(parts[0]) else { return false }
+        return date.contains(".") || first > 12
+    }
+
+    /// The cell without a time behind the date.
+    private static func datePart(_ raw: String) -> Substring {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.prefix { $0 != " " && $0 != "T" }
     }
 
     private static let dayFormatter: DateFormatter = {

@@ -35,6 +35,7 @@ enum CoreImport {
     static func run(kind: String, path: String, deviceId: String, store: WhoopStore) async -> String {
         let url = URL(fileURLWithPath: path)
         if kind == "activity" { return await activity(url: url, store: store) }
+        if kind == ImportProblemText.Source.nutrition.rawValue { return await nutrition(url: url, store: store) }
         if kind == ImportProblemText.Source.forkBackup.rawValue { return await forkBackup(url: url, store: store) }
         do {
             let summary: ImportSummary
@@ -55,6 +56,25 @@ enum CoreImport {
                                       counts: summary.countsByCategory, skippedSpans: summary.skippedSpans,
                                       message: message ?? ImportProblemText.done(summary)))
         } catch { return failed(error, url: url, source: ImportProblemText.Source(rawValue: kind) ?? .whoop) }
+    }
+
+    /// A tracker's daily totals (`NutritionCsvImporter`), stored as the iPhone's Data Sources page stores them.
+    private static func nutrition(url: URL, store: WhoopStore) async -> String {
+        do {
+            let result = NutritionCsvImporter.parse(data: try Data(contentsOf: url))
+            guard result.importedDays > 0 else {
+                return CoreRead.json(Failure(error: ImportProblem.nothingUsable.rawValue,
+                                             message: ImportProblemText.message(.nothingUsable, .nutrition),
+                                             detail: "no usable rows (\(result.skippedRows) skipped)"))
+            }
+            let points = result.metricPoints.map { MetricPoint(day: $0.day, key: $0.key, value: $0.value) }
+            try await store.upsertMetricSeries(points, deviceId: NutritionCsvImporter.sourceId)
+            try? await store.checkpointWAL()
+            return CoreRead.json(Wire(source: NutritionCsvImporter.sourceId, recordCount: points.count,
+                                      earliest: result.earliestDay, latest: result.latestDay,
+                                      counts: ["metricSeries": points.count], skippedSpans: 0,
+                                      message: ImportReportText.nutrition(result)))
+        } catch { return failed(error, url: url, source: .nutrition) }
     }
 
     private static func failed(_ error: Error, url: URL, source: ImportProblemText.Source) -> String {

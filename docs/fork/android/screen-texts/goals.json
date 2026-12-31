@@ -27,7 +27,6 @@
   {"text": "Nothing here yet.", "file": "GoalsSupportViews.swift", "why": "words: the Ended goals section is left out while it is empty (ForgeGoals.kt GoalsLookBackPage)"},
   {"text": "Past long-term goals: {}", "file": "GoalsSupportViews.swift", "why": "words: Past goals"},
   {"text": "How your last week and month went.", "file": "GoalsSupportViews.swift", "why": "unshown: classicOnlySubtitle never shows"},
-  {"text": "Week bar above the tab bar", "file": "GoalsSupportViews.swift", "why": "gap: the optional bar with the week's goals above the tab bar (iOS 26.1's accessory slot); small"},
   {"text": "Momentum counts down to this goal during the day", "file": "GoalsSupportViews.swift", "why": "words: Momentum counts down to it during the day."},
   {"text": "Goals — open the goals overview", "file": "GoalsTodaySection.swift", "why": "words: the card opens the goals page on a tap (ForgeTodayGoalsBoard.kt)"},
   {"text": "This goal has no page yet.", "file": "LongTermGoalPage.swift", "why": "words: a goal without a reading shows its summary and its journey (ForgeLongTermGoals.kt)"},

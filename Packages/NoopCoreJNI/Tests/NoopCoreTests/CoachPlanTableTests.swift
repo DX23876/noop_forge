@@ -200,7 +200,16 @@ final class CoachPlanTableTests: XCTestCase {
                                         deviceId: "my-whoop")
         let reader = StoreReader(store: db, activeDeviceId: "my-whoop", registeredWhoopIds: [])
         let settings = CoreGoals.Settings(profileSex: "male", lastSync: nil, agelessEnabled: false, dismissedWorkoutSpans: [])
+        UserDefaults.standard.removeObject(forKey: CorePlan.untoldKey)
         await CorePlan.reconcile(reader: reader, settings: settings, now: now)
+
+        // The inbox hears of the closed session once, whichever read closed it, and of the open question as long as it stands.
+        let told = await CorePlan.notices(reader: reader, settings: settings, now: now)
+        XCTAssertEqual(told.completed.map(\.key), [PlanNotices.completedPrefix + trained.id.uuidString])
+        XCTAssertEqual(told.checks.map(\.key), [PlanNotices.checkPrefix + missed.id.uuidString])
+        let again = await CorePlan.notices(reader: reader, settings: settings, now: now)
+        XCTAssertTrue(again.completed.isEmpty)
+        XCTAssertEqual(again.checks, told.checks)
 
         XCTAssertEqual(shared.proposals.first { $0.id == trained.id }?.status, .completed)
         XCTAssertEqual(shared.reconciliationResolutions.map(\.proposalId), [missed.id])

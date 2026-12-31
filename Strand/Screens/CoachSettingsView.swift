@@ -906,33 +906,9 @@ struct CoachSettingsView: View {
                 // The engine's own numbers are for testing; they show while a Test Centre domain is on.
                 if TestCentre.anyActive {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Model: Nomic Embed Text v2 (Q4_K_M, 256 dimensions)")
-                    Text("Indexed: \(semanticMemory.status.indexedDocuments) · Pending: \(semanticMemory.status.pendingDocuments)")
-                    Text("Index size: \(CoachMemoryFootprint.formatted(Int(semanticMemory.status.byteSize)))")
-                    if let lastRun = semanticMemory.status.lastRunAt {
-                        Text("Last local run: \(lastRun.formatted(date: .abbreviated, time: .shortened))")
-                    }
-                    Text(semanticMemory.status.isModelLoaded
-                         ? "Model is currently loaded and will unload after inactivity."
-                         : "Model is not using memory right now.")
-                    switch semanticMemory.lastRetrievalMode {
-                    case .semantic:
-                        Text("Last retrieval: semantic memory")
-                    case .keywordFallback:
-                        Text("Last retrieval: keyword fallback")
-                    case .unavailable:
-                        Text("Last retrieval: no matching memory used")
-                    }
-                    // How often the model actually beats the 2.5-second budget on THIS device, plus what the
-                    // embedding and the cold load cost. Session-local, never stored, never sent — see
-                    // CoachSemanticTelemetry. A losing race costs the whole semantic arm for that turn, so
-                    // this rate is the number that says whether latency or ranking is the thing to fix.
-                    if let telemetry = semanticMemory.telemetry.summary {
-                        Text("This session: \(telemetry)")
-                    }
-                    if let error = semanticMemory.status.lastError, !error.isEmpty {
-                        Text("Fallback active: \(error)")
-                            .foregroundStyle(StrandPalette.statusCritical)
+                    ForEach(semanticMemory.testLines, id: \.self) { Text(verbatim: $0) }
+                    if let fallback = semanticMemory.testFallbackLine {
+                        Text(verbatim: fallback).foregroundStyle(StrandPalette.statusCritical)
                     }
                 }
                 .font(StrandFont.caption)

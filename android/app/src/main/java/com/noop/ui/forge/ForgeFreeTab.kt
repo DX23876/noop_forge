@@ -105,6 +105,8 @@ internal object FreeTab {
 internal object TabBarHabits {
     private const val HIDE_KEY = "noop.bottomBarAutoHide"
     private const val SWIPE_KEY = "noop.tabSwipe"
+    /** iOS `GoalsWeekAccessory.enabledKey`. */
+    private const val GOALS_WEEK_KEY = "goals.weekAccessory"
 
     /** The bar shrinks to the open tab's symbol while a page scrolls down. */
     var hides by mutableStateOf(false)
@@ -114,8 +116,13 @@ internal object TabBarHabits {
     var swipes by mutableStateOf(false)
         private set
 
+    /** The week's goals stand in a row above the bar ([GoalsWeekRow]). */
+    var goalsWeek by mutableStateOf(false)
+        private set
+
     fun load(context: Context) {
         val prefs = NoopPrefs.of(context)
+        goalsWeek = prefs.getBoolean(GOALS_WEEK_KEY, false)
         hides = prefs.getBoolean(HIDE_KEY, false)
         swipes = prefs.getBoolean(SWIPE_KEY, false)
     }
@@ -123,6 +130,11 @@ internal object TabBarHabits {
     fun setHides(context: Context, on: Boolean) {
         NoopPrefs.of(context).edit().putBoolean(HIDE_KEY, on).apply()
         hides = on
+    }
+
+    fun setGoalsWeek(context: Context, on: Boolean) {
+        NoopPrefs.of(context).edit().putBoolean(GOALS_WEEK_KEY, on).apply()
+        goalsWeek = on
     }
 
     fun setSwipes(context: Context, on: Boolean) {

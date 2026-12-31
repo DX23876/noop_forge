@@ -157,7 +157,7 @@ enum CoreAnalysisMaintenance {
         let task: String?
         let lastRun: Double?
         let completedAt: Double?
-        /// "noCurrentDayActivity" or "unfinished" after a repair that did not finish.
+        /// "noCurrentDayActivity" after a repair without data, "unfinished" after an update's rebuild that stopped early.
         let failure: String?
         let progress: ProgressWire?
         /// Whether Today and Sleep say that scores are being worked out again (`announces`).

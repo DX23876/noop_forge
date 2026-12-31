@@ -242,7 +242,7 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
 
     val nutritionImportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
-    ) { uri -> if (uri != null) runImport { NutritionCsvImporter.importCsv(context, uri, vm.repo) } }
+    ) { uri -> if (uri != null) runImport { NutritionCsvImporter.importCsv(context, uri) } }
 
     // Lifting: imported workouts also need the Workouts list to reload (runImport only re-counts).
     val liftingImportLauncher = rememberLauncherForActivityResult(

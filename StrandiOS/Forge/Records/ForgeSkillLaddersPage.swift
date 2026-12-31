@@ -64,21 +64,39 @@ struct ForgeSkillLaddersPage: View {
 
     var body: some View {
         ForgePlainPage(title: AppPages.title(.skillLadders), tab: .training, refresh: { await model.load(repo: repo) }) {
-            Text(verbatim: SkillLadderText.intro.words).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
             if let open {
-                ladder(open)
-                VStack(alignment: .leading, spacing: 12) {
-                    ForEach(model.cards.filter { $0.id != open.id }) { other in
-                        Button { withAnimation(.snappy) { chosen = other.id } } label: { SkillLadderRow(card: other) }.buttonStyle(StudioPressStyle())
-                    }
+                ForEach(SkillLaddersPageBlock.allCases, id: \.self) { block($0, open) }
+            } else {
+                intro
+                if !model.loaded {
+                    ForgeStateLine(.loading(lines: 5)).forgeCard(radius: ForgeRadius.card, padding: 16)
                 }
-                Text(verbatim: SkillLadderText.pace.words).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
-            } else if !model.loaded {
-                ForgeStateLine(.loading(lines: 5)).forgeCard(radius: ForgeRadius.card, padding: 16)
             }
         }
         .task(id: "\(repo.reloadKey(.strength))") { await model.load(repo: repo) }
         .sheet(item: $placing) { card in SkillPlaceSheet(card: card, model: model) }
+    }
+
+    private var intro: some View {
+        Text(verbatim: SkillLadderText.intro.words).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// The page's blocks stand in the core for both phones (`SkillLaddersPageBlock`): no default here, so that none is left out.
+    @ViewBuilder private func block(_ block: SkillLaddersPageBlock, _ open: SkillLadderCard) -> some View {
+        switch block {
+        case .intro:
+            intro
+        case .current:
+            ladder(open)
+        case .others:
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(model.cards.filter { $0.id != open.id }) { other in
+                    Button { withAnimation(.snappy) { chosen = other.id } } label: { SkillLadderRow(card: other) }.buttonStyle(StudioPressStyle())
+                }
+            }
+        case .pace:
+            Text(verbatim: SkillLadderText.pace.words).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     private func ladder(_ c: SkillLadderCard) -> some View {

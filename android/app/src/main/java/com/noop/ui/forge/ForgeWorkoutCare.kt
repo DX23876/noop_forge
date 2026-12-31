@@ -164,6 +164,22 @@ internal fun WorkoutAfterCard(vm: AppViewModel, row: WorkoutRow, answer: JSONObj
     }
 }
 
+/** The best recorded split of a workout beside the one before it, and what was compared (iOS `WorkoutPersonalBestView`). */
+@Composable
+internal fun BestSplitCard(best: com.noop.core.CoreTrainingSession.PersonalBest) {
+    val seconds = best.numbers["seconds"] ?: return
+    val previous = best.numbers["previousSeconds"] ?: return
+    val length = if (best.numbers["meters"] == 1_000.0) "1 km" else "1 mi"
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(StudioText.t("New best recorded split"), Modifier.semantics { heading() }, style = Forge.type.headline, color = Forge.colors.text)
+            Text(workoutClock(seconds) + " · " + length, style = forgeFigureStyle(34f), color = Forge.colors.text)
+            Text(StudioText.t("Previous: %@", workoutClock(previous)), style = Forge.type.body, color = Forge.colors.textSecondary)
+            Note(StudioText.t("Compared with your earlier Forge recordings of this sport and split distance. Paused workouts and GPS gaps are excluded."))
+        }
+    }
+}
+
 /** null when it could not be read: the summary then shows what it always showed. */
 internal suspend fun workoutAfter(context: android.content.Context, row: WorkoutRow): JSONObject? =
     CoreAfterWorkout.read(context, CoreWorkoutKey(row.deviceId, row.startTs, row.sport), row.source).json

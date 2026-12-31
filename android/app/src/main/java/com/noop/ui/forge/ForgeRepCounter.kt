@@ -114,17 +114,30 @@ internal fun ForgeRepCounterPage(@Suppress("UNUSED_PARAMETER") viewModel: AppVie
             return@ForgePlainPage
         }
         val toggle: (String) -> Unit = { id -> editing = if (editing == id) null else id }
-        Hero(rows.first(), words, counter, editing == rows.first().optString("id"), toggle)
-        UndoLine(counter)
-        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-            Column {
-                rows.drop(1).forEachIndexed { i, row ->
-                    if (i > 0) RecordHairline()
-                    CounterRow(row, words, counter, editing == row.optString("id"), toggle)
+        // The page's blocks stand in the core for both phones (`RepCounterPageBlock`): no else here, so that none is left out.
+        RepCounterPageBlock.entries.forEach { block ->
+            when (block) {
+                RepCounterPageBlock.First -> {
+                    Hero(rows.first(), words, counter, editing == rows.first().optString("id"), toggle)
+                }
+                RepCounterPageBlock.Undo -> {
+                    UndoLine(counter)
+                }
+                RepCounterPageBlock.Others -> {
+                    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                        Column {
+                            rows.drop(1).forEachIndexed { i, row ->
+                                if (i > 0) RecordHairline()
+                                CounterRow(row, words, counter, editing == row.optString("id"), toggle)
+                            }
+                        }
+                    }
+                }
+                RepCounterPageBlock.Note -> {
+                    Text(words.optString("note"), style = Forge.type.caption, color = Forge.colors.textSecondary)
                 }
             }
         }
-        Text(words.optString("note"), style = Forge.type.caption, color = Forge.colors.textSecondary)
     }
 }
 

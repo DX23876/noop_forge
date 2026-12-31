@@ -471,5 +471,5 @@ object LiftingImporter {
         NumberFormat.getIntegerInstance(Locale.US).format(Math.round(kg))
 }
 
-// MARK: - Stream helper (file-private; the twin in NutritionCsvImporter.kt is not visible here)
+// MARK: - Stream helper (file-private)
 

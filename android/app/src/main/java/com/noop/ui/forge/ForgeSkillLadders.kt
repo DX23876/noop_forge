@@ -101,14 +101,27 @@ internal fun ForgeSkillLaddersPage(@Suppress("UNUSED_PARAMETER") viewModel: AppV
             }
             return@ForgePlainPage
         }
-        Text(page.optString("intro"), style = Forge.type.body, color = Forge.colors.textSecondary)
         val ladders = page.optJSONArray("ladders").objects()
         val open = ladders.firstOrNull { it.optString("id") == chosen } ?: ladders.firstOrNull() ?: return@ForgePlainPage
-        Ladder(open, page, starting, notStarted, onStart = { start(open.optString("id")) }, onAdd = { placing = open })
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            ladders.filter { it !== open }.forEach { other -> LadderRow(other) { notStarted = false; chosen = other.optString("id") } }
+        // The page's blocks stand in the core for both phones (`SkillLaddersPageBlock`): no else here, so that none is left out.
+        SkillLaddersPageBlock.entries.forEach { block ->
+            when (block) {
+                SkillLaddersPageBlock.Intro -> {
+                    Text(page.optString("intro"), style = Forge.type.body, color = Forge.colors.textSecondary)
+                }
+                SkillLaddersPageBlock.Current -> {
+                    Ladder(open, page, starting, notStarted, onStart = { start(open.optString("id")) }, onAdd = { placing = open })
+                }
+                SkillLaddersPageBlock.Others -> {
+                    Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                        ladders.filter { it !== open }.forEach { other -> LadderRow(other) { notStarted = false; chosen = other.optString("id") } }
+                    }
+                }
+                SkillLaddersPageBlock.Pace -> {
+                    Text(page.optString("pace"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                }
+            }
         }
-        Text(page.optString("pace"), style = Forge.type.caption, color = Forge.colors.textSecondary)
         placing?.let { ladder -> PlaceSheet(ladder, page, demo) { placing = null } }
     }
 }

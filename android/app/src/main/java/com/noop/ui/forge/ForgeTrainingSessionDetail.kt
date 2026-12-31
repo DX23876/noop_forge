@@ -57,8 +57,9 @@ internal fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = fal
     // What the workout brought, right after it. While it asks whether the stop was forgotten, nothing is celebrated.
     var after by remember { mutableStateOf<org.json.JSONObject?>(null) }
     var afterRead by remember { mutableStateOf(false) }
+    var cut by rememberSaveable { mutableStateOf(false) }
     val changed: (com.noop.data.WorkoutRow) -> Unit = { now ->
-        if (now != row) current = CoreTrainingSession.startingAt(now.startTs)
+        if (now != row) { current = CoreTrainingSession.startingAt(now.startTs); cut = true }
         // What stood here was about the times before: it comes back with the new reading.
         row = null; after = null; afterRead = false; revision++
     }
@@ -139,6 +140,10 @@ internal fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = fal
             s.distanceM?.let { ReportFact(stringResource(R.string.forge_report_distance), UnitFormatter.distanceFromMeters(it, distanceUnits)) }
             s.energyKcal?.let { ReportFact(stringResource(R.string.forge_report_energy), sessionNumber(it, 0) + " kcal") }
             row?.let { ReportNote(com.noop.ui.sourceWords(it)) }
+        }
+        // Only while the recording is the one its best was measured on, and not beside a best time (iOS `WorkoutCompletionView`).
+        if (justSaved && afterRead && !asks && !cut && (after?.optJSONArray("bests")?.length() ?: 0) == 0) {
+            vm.finishedBest?.let { BestSplitCard(it) }
         }
         val brief = !everything && s.kind == "strength"
         splits?.let { sp ->

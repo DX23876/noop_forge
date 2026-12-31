@@ -52,6 +52,7 @@ object GoalNoticeNotifier {
         val periodKinds = PeriodKind.values().filter { isOn(context, it) }
         if (!CoreRead.isOpen) return
         postPageMarks(context, dismissedWorkouts)
+        postPlanNotices(context, dismissedWorkouts)
         if (kinds.isEmpty() && periodKinds.isEmpty()) { schedulePeriod(context, emptyList()); return }
         val prefs = NoopPrefs.of(context)
         var planned: List<CoreGoals.PeriodNotice>? = null
@@ -101,6 +102,22 @@ object GoalNoticeNotifier {
             // On the page only: the goal notifications tell these on their own terms.
             result.marks.forEach {
                 com.noop.ui.UpdateStore.from(context).postMessage(it.kind, id = it.id, title = it.title, body = it.body)
+            }
+        }
+    }
+
+    /**
+     * The plan's own rows in the inbox, as `CoachNotifier` keeps them on the iPhone: a session that needs the wearer's
+     * word stays until it is answered, one a workout ticked off is told once. Both open the plan.
+     */
+    private fun postPlanNotices(context: Context, dismissedWorkouts: List<String>) {
+        runCatching {
+            val (checks, completed) = com.noop.core.CoreCoach.planNotices(CoreGoals.settings(context, dismissedWorkouts)) ?: return
+            val store = com.noop.ui.UpdateStore.from(context)
+            store.syncAlerts("plan-reconciliation:", checks.map { Triple(it.key, it.title, it.text) }, deepLink = "plan")
+            completed.forEach {
+                store.post(com.noop.ui.UpdateItem(kind = com.noop.ui.UpdateKind.READING, title = it.title, message = it.text,
+                                                  deepLink = "plan", alertKey = it.key))
             }
         }
     }

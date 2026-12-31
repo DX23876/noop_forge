@@ -48,8 +48,21 @@ import com.noop.ui.NoopPrefs
 import java.util.Calendar
 
 /**
- * Fork (DX23876), Android plan E-3: the day-cycle scene behind the Forge screens, the Alps set the iOS app shows
- * by default (`SceneMotif.alps`), picked by the local hour with the same ten slots as `DayCycleScene`.
+ * Which landscape the day-cycle scene draws (iOS `SceneMotif`, the same stored words): the Alps lake, a dune path to
+ * the sea or the painted meadow, each lit for the same ten times of day.
+ */
+enum class SceneMotif(val raw: String) {
+    Alps("alps"), Coast("coast"), Meadow("meadow");
+
+    companion object {
+        const val KEY = "noop.sceneMotif"
+        fun of(raw: String?): SceneMotif = entries.firstOrNull { it.raw == raw } ?: Alps
+    }
+}
+
+/**
+ * Fork (DX23876), Android plan E-3: the day-cycle scene behind the Forge screens, drawn from the chosen [SceneMotif]
+ * and picked by the local hour with the same ten slots as `DayCycleScene`.
  */
 object DayCycleScene {
     /** The slot 1...10 for an hour; the same table as the Swift `DayCycleScene.slot(hour:)`. */
@@ -78,7 +91,25 @@ object DayCycleScene {
         R.drawable.forge_alps9, R.drawable.forge_alps10,
     )
 
-    fun drawable(hour: Int): Int = alps[slot(hour) - 1]
+    private val coast = intArrayOf(
+        R.drawable.forge_coast1, R.drawable.forge_coast2, R.drawable.forge_coast3, R.drawable.forge_coast4,
+        R.drawable.forge_coast5, R.drawable.forge_coast6, R.drawable.forge_coast7, R.drawable.forge_coast8,
+        R.drawable.forge_coast9, R.drawable.forge_coast10,
+    )
+    private val meadow = intArrayOf(
+        R.drawable.forge_meadow1, R.drawable.forge_meadow2, R.drawable.forge_meadow3, R.drawable.forge_meadow4,
+        R.drawable.forge_meadow5, R.drawable.forge_meadow6, R.drawable.forge_meadow7, R.drawable.forge_meadow8,
+        R.drawable.forge_meadow9, R.drawable.forge_meadow10,
+    )
+
+    fun drawable(hour: Int, motif: SceneMotif): Int {
+        val pictures = when (motif) {
+            SceneMotif.Alps -> alps
+            SceneMotif.Coast -> coast
+            SceneMotif.Meadow -> meadow
+        }
+        return pictures[slot(hour) - 1]
+    }
 }
 
 /**
@@ -145,7 +176,11 @@ object ForgeBackground {
     var behindCards by mutableStateOf(true)
         private set
 
+    var motif by mutableStateOf(SceneMotif.Alps)
+        private set
+
     fun load(context: Context) {
+        motif = SceneMotif.of(NoopPrefs.of(context).getString(SceneMotif.KEY, null))
         dayCycle = storedDayCycle(context)
         behindCards = NoopPrefs.skyBehindCards(context)
         CardAppearance.init(context)
@@ -163,6 +198,10 @@ object ForgeBackground {
     }
 
     fun setDayCycle(context: Context, on: Boolean) { NoopPrefs.setShowDayCycleBackground(context, on); dayCycle = on }
+    fun setMotif(context: Context, to: SceneMotif) {
+        NoopPrefs.of(context).edit().putString(SceneMotif.KEY, to.raw).apply()
+        motif = to
+    }
     fun setBehindCards(context: Context, on: Boolean) { NoopPrefs.setSkyBehindCards(context, on); behindCards = on }
     fun setCardOpacity(context: Context, percent: Int) {
         NoopPrefs.setCardOpacityPercent(context, percent)
@@ -202,7 +241,7 @@ internal fun ForgeSceneBackdrop(kind: ForgeBackdrop, modifier: Modifier = Modifi
     val colors = Forge.colors
     val hour = remember { Calendar.getInstance().get(Calendar.HOUR_OF_DAY) }
     val density = LocalDensity.current
-    val painter = painterResource(if (kind == ForgeBackdrop.Night) R.drawable.forge_alps1 else DayCycleScene.drawable(hour))
+    val painter = painterResource(if (kind == ForgeBackdrop.Night) R.drawable.forge_alps1 else DayCycleScene.drawable(hour, ForgeBackground.motif))
     // The precedence of `LiquidScaffoldSky`: a custom image first, then the scene behind every card ("Sky behind
     // cards" with the time-of-day sky on), then each tab's own band; with the sky off only the plain canvas.
     val image = BackgroundImageStore.isActive

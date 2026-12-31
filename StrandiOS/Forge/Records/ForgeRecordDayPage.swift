@@ -22,38 +22,48 @@ struct ForgeRecordDayPage: View {
 
     private func load(force: Bool) async { await model.load(repo: repo, hrMax: profile.hrMax, force: force) }
 
-    @ViewBuilder private func content(_ page: RecordDayPage) -> some View {
-        if let card = page.pageCard {
-            ForgeRecordDayCard(card: card, page: page, starting: model.starting, notStarted: model.notStarted, opens: false,
-                               start: { model.start(day: card.day, repo: repo, active: active) }, decline: nil)
-            if card.outcome == nil {
-                Text(verbatim: card.care).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
-            }
-        } else if let quiet = page.quiet {
-            VStack(alignment: .leading, spacing: 0) {
-                GoalHeroImage(name: "recordPhoto_" + (page.quietPhoto ?? "run_f")).frame(height: 200)
-                Text(verbatim: quiet).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true).padding(16)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .forgeCard(radius: ForgeRadius.card, padding: 0)
-        }
-        section(page.whenTitle) {
-            Text(verbatim: page.when).font(ForgeFont.body).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
+    private func content(_ page: RecordDayPage) -> some View {
+        ForEach(RecordDayPageBlock.allCases, id: \.self) { block($0, page) }
+    }
+
+    /// The page's blocks stand in the core for both phones (`RecordDayPageBlock`): no default here, so that none is left out.
+    @ViewBuilder private func block(_ block: RecordDayPageBlock, _ page: RecordDayPage) -> some View {
+        switch block {
+        case .today:
+            if let card = page.pageCard {
+                ForgeRecordDayCard(card: card, page: page, starting: model.starting, notStarted: model.notStarted, opens: false,
+                                   start: { model.start(day: card.day, repo: repo, active: active) }, decline: nil)
+                if card.outcome == nil {
+                    Text(verbatim: card.care).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
+                }
+            } else if let quiet = page.quiet {
+                VStack(alignment: .leading, spacing: 0) {
+                    GoalHeroImage(name: "recordPhoto_" + (page.quietPhoto ?? "run_f")).frame(height: 200)
+                    Text(verbatim: quiet).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true).padding(16)
+                }
                 .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        section(page.listTitle, trailing: page.tally) {
-            VStack(alignment: .leading, spacing: 12) {
-                if page.attempts.isEmpty {
-                    Text(verbatim: page.listEmpty).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    ForgeGroup {
-                        ForEach(Array(page.attempts.enumerated()), id: \.element.id) { n, a in
-                            if n > 0 { ForgeRowDivider(inset: 16) }
-                            row(a)
+                .forgeCard(radius: ForgeRadius.card, padding: 0)
+            }
+        case .how:
+            section(page.whenTitle) {
+                Text(verbatim: page.when).font(ForgeFont.body).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        case .attempts:
+            section(page.listTitle, trailing: page.tally) {
+                VStack(alignment: .leading, spacing: 12) {
+                    if page.attempts.isEmpty {
+                        Text(verbatim: page.listEmpty).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        ForgeGroup {
+                            ForEach(Array(page.attempts.enumerated()), id: \.element.id) { n, a in
+                                if n > 0 { ForgeRowDivider(inset: 16) }
+                                row(a)
+                            }
                         }
+                        Text(verbatim: page.listNote).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(verbatim: page.listNote).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
