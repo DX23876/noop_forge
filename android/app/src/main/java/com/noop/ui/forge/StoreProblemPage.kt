@@ -208,7 +208,7 @@ private fun ProblemPage(page: CoreStoreRescue.Page, work: StoreWork?, inert: Boo
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(StudioText.t("Rebuilding your data"), style = Forge.type.headline, color = Forge.colors.text)
-                    Text("$percent %", style = Forge.type.captionNumber, color = Forge.colors.textSecondary)
+                    Text(stringResource(R.string.forge_migration_percent, percent), style = Forge.type.captionNumber, color = Forge.colors.textSecondary)
                 }
                 LinearProgressIndicator(progress = { percent.coerceIn(0, 100) / 100f }, color = Forge.colors.accent,
                                         trackColor = Forge.colors.inset, modifier = Modifier.fillMaxWidth())
