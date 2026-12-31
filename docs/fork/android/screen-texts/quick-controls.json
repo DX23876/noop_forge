@@ -1,0 +1,17 @@
+{"open_at_most": 0, "texts": [
+  {"text": "Opens Forge and starts a workout. Without an activity it starts the one you used last.", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"},
+  {"text": "Opens Forge where you add food.", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"},
+  {"text": "Log a Glass of Water", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"},
+  {"text": "Logs one cup of water, without asking for the amount.", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"},
+  {"text": "Start fasting", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"},
+  {"text": "End fasting", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"},
+  {"text": "Start or End a Fast", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"},
+  {"text": "Starts the fasting timer with the length you chose last, or ends it.", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"},
+  {"text": "Your fast has started.", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"},
+  {"text": "Your fast has ended.", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"},
+  {"text": "Your fast has ended after {}.", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"},
+  {"text": "The fast ran for less than a minute, so it was not kept.", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"},
+  {"text": "Count Repetitions", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"},
+  {"text": "Adds repetitions to the quick counter.", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"},
+  {"text": "{}: {} added, {} today.", "file": "QuickActionIntents.swift", "why": "iphone: words Siri and the Shortcuts app say; Android has the same action as a quick settings tile (QuickTiles.kt)"}
+]}

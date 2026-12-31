@@ -696,5 +696,28 @@
   "android": [
    "android/app/src/main/java/com/noop/ui/forge/ForgeWaysList.kt: WayFavouriteRow(way)"
   ]
+ },
+ "Quick actions outside the app": {
+  "iphone": [
+   "StrandiOSWidgets/NOOPQuickControls.swift: ControlWidget",
+   "StrandiOS/System/QuickActionIntents.swift: struct StartWorkoutIntent"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/tiles/QuickTiles.kt: class StartWorkoutTileService"
+  ]
+ },
+ "A long sync says how far it is": {
+  "iphone": [
+   "Strand/Screens/LiveView.swift: HistoryCatchUpText.progress"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ble/WhoopConnectionService.kt: catchUp?.line"
+  ]
+ },
+ "Reminders you set are not lost on iPhone": {
+  "only": "iphone",
+  "iphone": [
+   "Strand/System/NoticeDesk.swift: NoticePlan.plan("
+  ]
  }
 }
