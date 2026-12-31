@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -129,13 +130,14 @@ internal fun LoggerTopBar(title: String, onMinimize: () -> Unit, onFinish: () ->
 
 /** Duration (or Paused), Volume and Sets in one slim row with the pause button, and the share of sets done. */
 @Composable
-internal fun LoggerHeaderCard(figures: CoreTraining.Figures?, units: UnitSystem, onPause: () -> Unit) {
+internal fun LoggerHeaderCard(figures: CoreTraining.Figures?, units: UnitSystem, heartRate: () -> Int? = { null }, onPause: () -> Unit) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(figures) { while (true) { now = System.currentTimeMillis(); delay(1_000) } }
     val f = figures
     val paused = f?.paused == true
     val seconds = (f?.activeSeconds ?: 0) + if (f != null && !paused) ((now - f.fetchedAtMs) / 1000).coerceAtLeast(0) else 0
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+        LoggerHeart(heartRate)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             HeaderStat(stringResource(if (paused) R.string.forge_lg_paused else R.string.forge_lg_duration), workoutClock(seconds),
                        if (paused) ForgeTokens.StrandPalette.statusWarningForeground.resolve() else null)
@@ -324,6 +326,8 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
                           onStartTimed: (() -> Unit)? = null,
                           /** Whether the set's menu offers the kinds only the full logger shows (`WorkoutDetail`). */
                           allKinds: Boolean = true,
+                          /** The weight is the machine's help, not a load (`assisted_bodyweight`). */
+                          assisted: Boolean = false,
                           onChange: (CoreTraining.DraftSet) -> Unit) {
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
@@ -335,16 +339,19 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
             .then(if (isNext) Modifier.background(charge.copy(alpha = 0.10f), shape).border(1.dp, charge.copy(alpha = 0.45f), shape) else Modifier)
             .alpha(if (set.done) 0.72f else 1f).padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(LoggerColumns.spacing), verticalAlignment = Alignment.CenterVertically) {
-        // Holding the set's badge opens what can be done to the set: carry its numbers down to the sets
+        // The set's badge opens what can be done to the set: carry its numbers down to the sets
         // still to come, and take the set back. Both were missing (#43). The badge, not the whole row,
         // because every other part of the row is a field someone is typing in.
         var menu by remember(set.id) { mutableStateOf(false) }
         var removing by remember(set.id) { mutableStateOf(false) }
         val holdable = onRemove != null || onCopyDown != null || onKind != null || onTechnique != null
             || onDuplicate != null
+        val options = number?.let { StudioText.t("Set %lld options", it) }
+            ?: if (set.warmup) StudioText.t("Warm-up") else StudioText.t("Drop set")
         Box(Modifier.size(LoggerColumns.set).background(Forge.colors.inset, RoundedCornerShape(ForgeMetrics.mRadius))
                 .then(if (!holdable) Modifier else Modifier.combinedClickable(
-                    onClick = {}, onLongClick = { menu = true })),
+                    role = Role.Button, onClick = { menu = true }, onLongClick = { menu = true })
+                    .semantics { contentDescription = options }),
             contentAlignment = Alignment.Center) {
             Text(setBadge(set, number), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = when {
@@ -420,8 +427,10 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
             }
         }
         columns.forEach { field ->
+            val name = if (field == TrainingSetInput.Weight && assisted) StudioText.t("Assistance in %@", UnitFormatter.massUnit(massUnits))
+                       else guidedFieldName(field, massUnits, distanceUnits)
             ValuePill(entry[field], field.decimal, fieldWidth(field, showsPrevious), onChange = { entry.type(field, it) },
-                      onDone = { commit() })
+                      onDone = { commit() }, name = name)
         }
         onStartTimed?.let { start ->
             val label = StudioText.t("Start timed set")
@@ -501,7 +510,7 @@ internal fun rememberSetEntry(set: CoreTraining.DraftSet, columns: List<Training
 /** A value in its inset pill, centred, committed on Done or when the field loses focus. */
 @Composable
 internal fun ValuePill(value: String, decimal: Boolean, modifier: Modifier, onChange: (String) -> Unit, onDone: () -> Unit,
-                       style: TextStyle = Forge.type.subhead, height: Dp = 40.dp) {
+                       style: TextStyle = Forge.type.subhead, height: Dp = 40.dp, name: String? = null) {
     var focused by remember { mutableStateOf(false) }
     // The text and its selection, so a tap on a set's number selects it and the next digits replace it. With a
     // plain String the cursor landed where the finger did: "5" then "4" gave 45 repetitions (emulator 2026-11-27).
@@ -526,7 +535,8 @@ internal fun ValuePill(value: String, decimal: Boolean, modifier: Modifier, onCh
         keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number, imeAction = ImeAction.Done),
         // Done closes the pad; losing focus commits the value below.
         keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-        modifier = modifier.height(height).background(Forge.colors.inset, shape)
+        modifier = modifier.then(if (name == null) Modifier else Modifier.semantics { contentDescription = name })
+            .height(height).background(Forge.colors.inset, shape)
             .border(1.5.dp, if (focused) Forge.colors.accent else Color.Transparent, shape)
             .onFocusEdge { now ->
                 if (now && !focused) {

@@ -126,7 +126,10 @@ final class RoutePlanTests: XCTestCase {
         // No answer: the leg stays what it is, through another round of the store and through a second try.
         var silent = read
         silent.fillStraight()
-        XCTAssertEqual(silent, read); XCTAssertEqual(read.applying(.reopen), read)
+        XCTAssertEqual(silent, read)
+        let reopened = read.applying(.reopen)
+        XCTAssertEqual(reopened.legs[0], read.legs[0], "asked for again, and it still knows how far it was")
+        XCTAssertEqual(reopened.legs[1].source, .open, "a way found on our own map is looked for again")
         XCTAssertEqual(try JSONDecoder().decode(RoutePlan.self, from: JSONEncoder().encode(read)).meters, read.meters, accuracy: 0.6)
         XCTAssertFalse(read.applying(.family(.cycling)).usesApple, "a ride does not take the distance of a walk")
         // An answer fills it.

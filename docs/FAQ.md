@@ -101,8 +101,7 @@ layer and screens. It needs Android 8.0 or later; the APK is attached to each
 [release](https://github.com/DX23876/noop_forge/releases). It is the youngest platform and has met far fewer
 phones than the Apple apps, so a problem report with the strap log helps a lot:
 [docs/fork/android/TESTING.md](fork/android/TESTING.md). What is still unverified on a real strap:
-[docs/fork/android/STATUS.md](fork/android/STATUS.md). Android has Health Connect instead of Apple Health,
-and a **Classic screens** row in Settings → About that switches back to the earlier screens.
+[docs/fork/android/STATUS.md](fork/android/STATUS.md). Android has Health Connect instead of Apple Health.
 
 ## Should I update my WHOOP 5.0 or MG firmware?
 
@@ -245,8 +244,7 @@ quick look before you post it publicly.
 
 The iPhone and iPad app was rebuilt into a new design that is the only design there since 2026-11-20 (tabs
 Today, Training, Nutrition, Sleep and Health). Translations were completed on the new screens first. The
-Mac keeps the classic screens for now, and on Android the **Classic screens** row in About shows them, so
-those older screens can still show English text.
+Mac keeps the classic screens for now, so those can still show English text.
 
 If a **new** screen shows untranslated text, that is worth reporting; say which screen and which
 language. Translation help is welcome too.

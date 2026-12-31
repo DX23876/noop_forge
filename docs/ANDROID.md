@@ -19,7 +19,7 @@ If you prefer an Android app with its own independent Kotlin implementation, the
   [install guide](https://dx23876.github.io/forge/install/).
 - Health Connect is the Android counterpart of Apple Health: it can feed heart rate, sleep, steps,
   workouts and body data in, and NOOP can write its computed values back, each only for what you grant.
-- The new design is the default. **Settings → About → Classic screens** switches back to the earlier screens.
+- The new design is the only one since 9 December 2026.
 - Not on Android: Live Activities, Siri and Shortcuts, an Apple Watch app, and the coach's on-device
   semantic memory. Android adds its own set: a phone alarm with a wake window, wrist alerts for other apps
   and calls, home-screen widgets and the Experimental self-hosted push (see [`SCOPE.md`](SCOPE.md)).

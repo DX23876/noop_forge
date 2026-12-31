@@ -12,6 +12,7 @@ object CoreFeatures {
     const val RHYTHM_AGE_KEY = "noopRhythmAge"
     const val EXERCISE_VO2MAX_KEY = "noopExerciseVO2max"
     const val EFFORT_STRENGTH_BONUS_KEY = "noopEffortStrengthBonus"
+    const val WATCH_EFFORT_FILL_KEY = "noopWatchEffortFill"
 
     /** AgeLess: an age from nine measures of sleep, activity and fitness. Always on since 2026-11-28 (out of Lab). */
     @Suppress("UNUSED_PARAMETER")
@@ -36,6 +37,12 @@ object CoreFeatures {
 
     fun setEffortStrengthBonus(context: Context, on: Boolean) =
         NoopPrefs.of(context).edit().putBoolean(EFFORT_STRENGTH_BONUS_KEY, on).apply()
+
+    /** Effort fills the gaps between a watch's readings from its movement (`PuffinExperiment.watchEffortFillKey`), read by the core's pass. */
+    fun watchEffortFill(context: Context): Boolean = NoopPrefs.of(context).getBoolean(WATCH_EFFORT_FILL_KEY, false)
+
+    fun setWatchEffortFill(context: Context, on: Boolean) =
+        NoopPrefs.of(context).edit().putBoolean(WATCH_EFFORT_FILL_KEY, on).apply()
 
     fun setRhythmAge(context: Context, on: Boolean) =
         NoopPrefs.of(context).edit().putBoolean(RHYTHM_AGE_KEY, on).apply()

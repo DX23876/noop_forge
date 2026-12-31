@@ -1,12 +1,11 @@
-{"open_at_most": 2, "texts": [
+{"open_at_most": 0, "texts": [
   {"text": "Your Monday-to-Sunday, read in one glance.", "file": "WeeklyDigestView.swift", "why": "unshown: no iPhone page opens WeeklyDigestView"},
   {"text": "A weekly digest needs a few days of history. Wear your strap or import your WHOOP export in Data Sources.", "file": "WeeklyDigestView.swift", "why": "unshown: no iPhone page opens WeeklyDigestView"},
   {"text": "Open Data Sources", "file": "WeeklyDigestView.swift", "why": "unshown: no iPhone page opens WeeklyDigestView"},
   {"text": "Loading your history…", "file": "WeeklyDigestView.swift", "why": "unshown: no iPhone page opens WeeklyDigestView"},
   {"text": "Reading your history", "file": "WeeklyDigestView.swift", "why": "unshown: no iPhone page opens WeeklyDigestView"},
   {"text": "Once this week has a day or two of data, your week-in-review appears here.", "file": "WeeklyDigestView.swift", "why": "unshown: no iPhone page opens WeeklyDigestView"},
-  {"text": "Coach · weekly report", "file": "ForgeWeeklyReportView.swift", "why": "open"},
-  {"text": "Open this day", "file": "ForgeWeeklyReportView.swift", "why": "open"},
+  {"text": "Coach · weekly report", "file": "ForgeWeeklyReportView.swift", "why": "words: Coach · weekly review"},
   {"text": "{} of 7 days had data this week", "file": "WeeklyDigestView.swift", "why": "unshown: spoken only on WeeklyDigestView, which no page opens; the shared picture is not read aloud"},
   {"text": "Sleep steadiness: Rest varied ±{} pts night to night.", "file": "WeeklyDigestView.swift", "why": "unshown: the full weekly screen WeeklyDigestView is opened by no page; only its compact form is, as the shared picture of a week"},
   {"text": "Informational only, not medical advice.", "file": "WeeklyDigestView.swift", "why": "unshown: the full weekly screen WeeklyDigestView is opened by no page; only its compact form is, as the shared picture of a week"},

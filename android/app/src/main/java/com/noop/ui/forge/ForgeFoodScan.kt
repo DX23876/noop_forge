@@ -200,6 +200,7 @@ private fun ForgeFoodLabelPage(barcode: String?, onBack: () -> Unit, onSaved: (C
     fun num(s: String?) = s?.replace(',', '.')?.toDoubleOrNull()
     val context = LocalContext.current
     var reading by remember { mutableStateOf(false) }
+    var readFailed by remember { mutableStateOf(false) }
     val photo = remember { java.io.File(java.io.File(context.cacheDir, "food").apply { mkdirs() }, "label.jpg") }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { taken ->
         if (!taken) return@rememberLauncherForActivityResult
@@ -209,6 +210,7 @@ private fun ForgeFoodLabelPage(barcode: String?, onBack: () -> Unit, onSaved: (C
                 try { readLabelText(context, photo)?.let { CoreFood.parseLabel(it) } } finally { photo.delete() }
             }
             reading = false
+            readFailed = label == null || label.per100.isEmpty()
             label?.let { read ->
                 values.value = values.value + read.per100.mapValues { gramsText(it.value) }
                 read.servingAmount?.let { serving = gramsText(it) }
@@ -228,6 +230,8 @@ private fun ForgeFoodLabelPage(barcode: String?, onBack: () -> Unit, onSaved: (C
                 camera.launch(androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", photo))
             } else cameraPermission.launch(Manifest.permission.CAMERA)
         }) { Text(stringResource(if (reading) R.string.food_working else R.string.food_label_photo)) }
+        if (readFailed) Text(StudioText.t("The label could not be read. Type the values instead."), style = Forge.type.footnote,
+                             color = Forge.colors.textSecondary)
         ForgeCard(Modifier.fillMaxWidth()) {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.food_label_name)) }, singleLine = true)
@@ -237,6 +241,16 @@ private fun ForgeFoodLabelPage(barcode: String?, onBack: () -> Unit, onSaved: (C
                     OutlinedTextField(values.value[key] ?: "", { values.value = values.value + (key to it) },
                                       label = { Text(label) }, singleLine = true,
                                       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+                }
+                // A missing or odd energy figure can be taken from the other values (core `FoodEnergy.check`).
+                val typed = values.value.mapNotNull { (k, v) -> num(v)?.let { k to it } }.toMap()
+                val energy by androidx.compose.runtime.produceState<CoreFood.EnergyCheck?>(null, typed) {
+                    value = if (typed.isEmpty()) null else withContext(Dispatchers.IO) { CoreFood.energyCheck(typed) }
+                }
+                energy?.takeIf { it.isMissing || it.disagrees }?.let { check ->
+                    TextButton(onClick = { values.value = values.value + ("energy_kcal" to gramsText(check.computed)) }) {
+                        Text(StudioText.t("Use %@ kcal from the nutrients", kcalText(check.computed)))
+                    }
                 }
                 OutlinedTextField(serving, { serving = it }, label = { Text(listOf(StudioText.t("Portion"), GRAM_UNIT_SUFFIX).joinToString(" ")) }, singleLine = true,
                                   keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))

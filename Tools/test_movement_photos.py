@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-APPLE = ROOT / "Strand/Resources/Assets.xcassets"
+APPLE = ROOT / "StrandiOS/Resources/Assets.xcassets"
 ANDROID = ROOT / "android/app/src/main/res/drawable-nodpi"
 LIMIT = 150_000
 

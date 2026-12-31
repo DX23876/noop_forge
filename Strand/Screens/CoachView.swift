@@ -165,35 +165,7 @@ struct CoachView: View {
     /// of already-loaded state, no query and no derivation — because a suggestion that cost a request
     /// would be a worse deal than typing the question.
     private func refreshPromptContext() async {
-        var context = CoachPrompts.Context()
-        // Everything below is either already in memory or one indexed range read over a small table.
-        // Deliberately NOT `repo.workoutRows()`: that walks every source and reconciles HR per row, and
-        // it is the read that made the launch path slow (#freeze-investigation). `exerciseCount` on the
-        // day already answers "did I train today", which is all a chip needs.
-        let days = coach.repo.days
-        let todayKey = Repository.localDayKey(Date())
-        if let today = days.first(where: { $0.day == todayKey }) {
-            context.chargeToday = today.recovery
-            context.hasSleepLastNight = today.totalSleepMin != nil
-            context.trainedToday = (today.exerciseCount ?? 0) > 0
-        }
-        // The user's own recent average, so "low" means low FOR THEM — the same principle every other
-        // comparison in the app follows.
-        // `repo.days` is oldest-first, so the recent month is the suffix; `prefix` compared today with the
-        // oldest month on record.
-        let recent = days.suffix(30).compactMap(\.recovery)
-        if recent.count >= 5 {
-            context.chargeBaseline = recent.reduce(0, +) / Double(recent.count)
-        }
-        context.hevyConnected = HevyCredentials.isConnected
-        // Whether strength was trained today is a fact about the wearer, not about Hevy. The canonical
-        // read model answers it for a native log, an import or both, and counts one session once — so a
-        // wearer who logs in NOOP no longer reads as not having trained.
-        let dayStart = Int(Calendar.current.startOfDay(for: Date()).timeIntervalSince1970)
-        let strengthToday = await coach.repo.resolvedStrengthHistory(days: 2).workouts
-            .contains { $0.startTs >= dayStart && $0.startTs < dayStart + 86_400 }
-        context.strengthToday = strengthToday
-        if strengthToday { context.trainedToday = true }
+        var context = await CoachPrompts.Context.read(coach.repo)
         context.hasPendingDraft = !goalSetupStore.pending.isEmpty || !hevyRoutineStore.pending.isEmpty
             || !hevyWorkoutStore.pending.isEmpty
         if let repo = coach.repo as? Repository {
@@ -1322,83 +1294,17 @@ struct CoachView: View {
         Text(LocalizedStringKey(tool.evidenceTitle))
     }
 
-    /// A one-line "what this source contributed" note per tool (#P12 12.2) — the data BEHIND the label, so
-    /// the evidence chain reads as reasoning ("grounded in your recovery + HRV"), not a bare tool name or a
-    /// raw-data dump. Same literal-`Text` switch as `evidenceLabel` for i18n-scanner visibility.
-    @ViewBuilder
+    /// A one-line "what this source contributed" note per tool (#P12 12.2): the data BEHIND the label, so the
+    /// evidence chain reads as reasoning ("grounded in your recovery + HRV"), not a bare tool name. The words are
+    /// shared with Android (`CoachChatLabels`).
     private func evidenceDetail(_ tool: CoachTool) -> some View {
-        switch tool {
-        case .dataCatalog:             Text("Which locally stored metrics and sources are available")
-        case .dataOverview:            Text("Which of your data the coach can see, and what it remembers")
-        case .biometricSummary:        Text("Recovery, HRV, resting HR and sleep")
-        case .recentWorkouts:          Text("Your last few sessions and their strain")
-        case .strengthHistory:         Text("Your exercises, sets, weights, reps and strength trends")
-        case .bodyMetrics:             Text("Your measurements, and the three daily-energy estimates with their sources")
-        case .stressIndex:             Text("Autonomic load from today's heart-rate variability")
-        case .personalPatterns:        Text("Your own strongest n-of-1 correlations")
-        case .plotMetric:              Text("A metric plotted over time")
-        case .rememberFact, .updateFact, .forgetFact: Text("Facts you've asked the coach to keep")
-        case .searchPastConversations: Text("Earlier things you discussed")
-        case .logCaffeine:             Text("Caffeine you logged")
-        case .logJournal:              Text("A journal note you logged")
-        case .logLabMarker:            Text("A lab marker you logged")
-        case .logWeight:               Text("A weigh-in you logged")
-        case .energyBalance:           Text("Today's energy burn and how much was measured")
-        case .sleepDetail:             Text("Last night's stages, timing and debt")
-        case .rangeReport:             Text("Trends across a range of weeks or months")
-        case .trainingPreferences:     Text("Repeated accepts, declines and skips around suggested sessions")
-        case .metricHistory:           Text("A compact local trend across months or years")
-        case .readiness:               Text("Today's push / maintain / rest call")
-        case .chargeDrivers:           Text("What moved your Charge up or down")
-        case .proposePlan:             Text("A session proposed for you to accept or change")
-        case .proposeGoalSetup:        Text("A goal and routines prepared for your review")
-        case .proposeDietChange:       Text("A change to your diet plan, waiting on the plan page")
-        case .proposeStrengthPlan:     Text("Your wishes for a strength plan, waiting in the planner")
-        case .planContext:             Text("Your athlete profile, safety limits and Training Studio plans")
-        case .findExercises:           Text("The exercises in your Forge library")
-        case .solvePlan:               Text("Three plan strategies from the planning engine")
-        case .auditPlan:               Text("The app's check of a training plan")
-        case .proposeTrainingPlan:     Text("A training plan drafted for your review in Training Studio")
-        case .reviseTrainingPlan:      Text("Changes to a plan, saved as a draft for your review")
-        case .importTrainingPlan:      Text("Your plan from elsewhere, saved as a draft for your review")
-        case .foodLog:                 Text("What you logged eating, its notes and goals")
-        case .tonightSleep:            Text("Tonight's sleep need and bedtime")
-        case .showCard:                Text("One of your own figures, shown as a card")
-        case .findHevyExercises:       Text("The exercises in your Hevy catalogue")
-        case .hevyRoutines:            Text("The routines saved in your Hevy account")
-        case .proposeHevyRoutine:      Text("A routine drafted for your review — not sent to Hevy")
-        case .proposeHevyWorkout:      Text("A completed workout or correction drafted for your review")
-        case .sessionOutlook:          Text("What a session would cost, from your history")
-        case .simulateDay:             Text("Tomorrow's Charge under a plan")
-        case .planAdherence:           Text("How closely you've kept to your plan")
-        case .trainingPlan:            Text("Your programme and the planned days ahead")
-        case .myLogs:                  Text("What you logged — caffeine, journal, lab, mood")
-        case .sensitiveLogs:           Text("Only separately approved sensitive journal entries")
-        case .zoneMinutes:             Text("Time spent in each heart-rate zone")
-        case .trainingLoad:            Text("Your strength and cardio load against your usual")
-        case .estimateSessionEffort:   Text("What a planned session is worth, from your zones")
-        }
+        Text(LocalizedStringKey(tool.evidenceDetail))
     }
 
-    /// Human-readable receipt labels for the app's own local fallback routing. These are categories only;
-    /// no values, filenames, device identifiers or unseen prompt text are rendered here.
-    @ViewBuilder
+    /// Human-readable receipt labels for the app's own local fallback routing (`LocalContextCategory.label`). These are
+    /// categories only; no values, filenames, device identifiers or unseen prompt text are rendered here.
     private func localContextLabel(_ category: ChatMessage.LocalContextCategory) -> some View {
-        switch category {
-        case .biometricSnapshot:   Text("Your metrics")
-        case .readiness:           Text("Readiness")
-        case .recentWorkouts:      Text("Recent workouts")
-        case .bodyMetrics:         Text("Body & energy")
-        case .planning:            Text("Your plan")
-        case .trainingPreferences: Text("Training preferences")
-        case .stress:              Text("Stress index")
-        case .personalPatterns:    Text("Your patterns")
-        case .conversationMemory:  Text("Past conversations")
-        case .semanticMemory:      Text("Semantic memory (on device)")
-        case .keywordMemory:       Text("Keyword memory fallback")
-        case .longTermHistory:     Text("Long-term trend")
-        case .dataOverview:        Text("What the coach knows")
-        }
+        Text(LocalizedStringKey(category.label))
     }
 
     private func toggleFigures(_ id: UUID) {

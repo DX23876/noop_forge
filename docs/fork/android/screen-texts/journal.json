@@ -1,19 +1,14 @@
-{"open_at_most": 17, "texts": [
-  {"text": "Patterns in your own data: association, not cause.", "file": "InsightsView.swift", "why": "open"},
-  {"text": "Reading your journal and outcomes…", "file": "InsightsView.swift", "why": "open"},
-  {"text": "Reading your journal", "file": "InsightsView.swift", "why": "open"},
-  {"text": "Log behaviours above. After a few days of answers, Forge ranks how each one moves your charge, HRV and rest. Importing a WHOOP export (which includes its journal) backfills history instantly.", "file": "InsightsView.swift", "why": "open"},
-  {"text": "Experiment outcome metric", "file": "InsightsView.swift", "why": "open"},
-  {"text": "Experiment window length", "file": "InsightsView.swift", "why": "open"},
-  {"text": "Start a local experiment using today's date as day one.", "file": "InsightsView.swift", "why": "open"},
-  {"text": "Experiment progress", "file": "InsightsView.swift", "why": "open"},
-  {"text": "End the experiment plan. Journal and metric history stay untouched.", "file": "InsightsView.swift", "why": "open"},
-  {"text": "Back to baseline after {} days", "file": "InsightsView.swift", "why": "open"},
-  {"text": "a weak", "file": "InsightsView.swift", "why": "open"},
-  {"text": "a moderate", "file": "InsightsView.swift", "why": "open"},
-  {"text": "a strong", "file": "InsightsView.swift", "why": "open"},
-  {"text": "a very strong", "file": "InsightsView.swift", "why": "open"},
-  {"text": "negative", "file": "InsightsView.swift", "why": "open"},
-  {"text": "{} {} relationship (r = {}, n = {}).", "file": "InsightsView.swift", "why": "open"},
-  {"text": "With time", "file": "JournalSheets.swift", "why": "open"}
+{"open_at_most": 0, "texts": [
+  {"text": "Reading your journal", "file": "InsightsView.swift", "why": "iphone: a heading over the loading note; Android shows the same note without it"},
+  {"text": "Start a local experiment using today's date as day one.", "file": "InsightsView.swift", "why": "iphone: the Mac's tooltip (.help); the button says Start experiment on both"},
+  {"text": "Experiment progress", "file": "InsightsView.swift", "why": "words: Experiment progress %1$s of %2$s days"},
+  {"text": "End the experiment plan. Journal and metric history stay untouched.", "file": "InsightsView.swift", "why": "iphone: the Mac's tooltip (.help); the button says End experiment on both"},
+  {"text": "Back to baseline after {} days", "file": "InsightsView.swift", "why": "words: to baseline"},
+  {"text": "a weak", "file": "InsightsView.swift", "why": "words: A weak positive relationship (r = %1$s, n = %2$d)."},
+  {"text": "a moderate", "file": "InsightsView.swift", "why": "words: A moderate positive relationship (r = %1$s, n = %2$d)."},
+  {"text": "a strong", "file": "InsightsView.swift", "why": "words: A strong positive relationship (r = %1$s, n = %2$d)."},
+  {"text": "a very strong", "file": "InsightsView.swift", "why": "words: A very strong positive relationship (r = %1$s, n = %2$d)."},
+  {"text": "negative", "file": "InsightsView.swift", "why": "words: A weak negative relationship (r = %1$s, n = %2$d)."},
+  {"text": "{} {} relationship (r = {}, n = {}).", "file": "InsightsView.swift", "why": "words: No relationship (r = %1$s, n = %2$d)."},
+  {"text": "Interrogate what affects what.", "file": "InsightsView.swift", "why": "unshown: the retired classic look; the page now says Patterns in your own data on both"}
 ]}

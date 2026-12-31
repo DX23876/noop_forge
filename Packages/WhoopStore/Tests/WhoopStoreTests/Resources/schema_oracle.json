@@ -147,8 +147,8 @@
   "v143-food-plan",
   "v144-rebuild-day-scan",
   "v145-day-plan",
-  "v149-quick-sets",
-  "v150-sleep-stage-correction"
+  "v146-quick-sets",
+  "v147-sleep-stage-correction"
  ],
  "divergenceReasons": {
   "sleep-stage-correction-core-only": "`sleepSession.stageCorrection` came after Android left Room (2026-11-01): both phones store it in the core's GRDB database, the last exported Room schema never had it.",
@@ -9225,7 +9225,7 @@
   },
   "quickSet": {
    "platform": "ios_only",
-   "reason": "Taps of the quick counter (GRDB v149, 2026-12-31); Android reads and writes them through the shared core, Room has no twin.",
+   "reason": "Taps of the quick counter (GRDB v146, 2026-12-31); Android reads and writes them through the shared core, Room has no twin.",
    "columns": [
     {
      "name": "id",

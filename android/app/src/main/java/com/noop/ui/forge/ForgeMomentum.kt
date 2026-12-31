@@ -44,6 +44,7 @@ import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
@@ -244,7 +245,11 @@ fun ForgeMomentumPage(onBack: () -> Unit, onDestination: (String) -> Unit) {
                 Text(stringResource(R.string.forge_momentum_quiet), style = Forge.type.body, color = Forge.colors.textSecondary)
             }
             // The page keeps every row in full (owner 2026-11-28); putting one away happens on Today's tile.
-            else -> messages.forEach { m ->
+            // What could move most first, what is going well under its own heading, as on the iPhone.
+            else -> messages.sortedBy { it.tone == "positive" }.forEachIndexed { index, m ->
+                if (m.tone == "positive" && index == messages.count { it.tone != "positive" }) {
+                    SleepSectionTitle(com.noop.core.StudioText.t("Going well"))
+                }
                 MomentumMessageCard(m, onDestination = onDestination, onAnswered = { retry++ },
                     // A question about this row takes its words and figures along, as a metric card's does.
                     onAskCoach = if (!coachOn) null else ({
@@ -381,7 +386,10 @@ private fun MomentumAnswerRow(m: CoreMomentum.Message, tint: androidx.compose.ui
                             onAnswered()
                         }
                     }
-                    .semantics { selected = on }
+                    .semantics {
+                        selected = on
+                        if (scale) contentDescription = com.noop.core.StudioText.t("Rating %lld of 10", answer.value)
+                    }
                     .padding(horizontal = if (scale) 0.dp else 12.dp, vertical = 7.dp),
                 contentAlignment = Alignment.Center) {
                 Text(answer.title, style = Forge.type.caption, color = if (on) Forge.colors.surface else tint)

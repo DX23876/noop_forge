@@ -581,7 +581,8 @@ private fun TimeBlock(tint: Color, hasTime: Boolean, minute: Int, onHasTime: (Bo
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         JournalOverline(label, modifier = Modifier.weight(1f))
         if (hasTime) TimeChip(minute, label, onPicked = onMinute)
-        Switch(checked = hasTime, onCheckedChange = onHasTime,
+        val spoken = com.noop.core.StudioText.t("With time")
+        Switch(checked = hasTime, onCheckedChange = onHasTime, modifier = Modifier.semantics { contentDescription = spoken },
             colors = SwitchDefaults.colors(checkedTrackColor = tint, checkedThumbColor = Palette.surfaceBase))
     }
 }

@@ -57,4 +57,28 @@ enum MetricDetailInsights {
         rows.sort { abs($0.r) > abs($1.r) }
         return Array(rows.prefix(6))
     }
+
+    /// Two or three questions for the coach, chosen from which way the metric moved and whether that direction is
+    /// the wanted one. A flat window, or a metric with no declared polarity, gets the neutral pair, so nothing asks
+    /// "why is it falling?" about a line that did not fall.
+    /// The metric's name is deliberately NOT interpolated: the question stands inside that metric's own card, so
+    /// "this" is unambiguous, while "Why is my %@ going up?" would force a gendered possessive around a noun whose
+    /// gender the sentence cannot know, which German, French, Spanish and Italian cannot write at once.
+    static func coachQuestions(hasDelta: Bool, direction: Int, higherIsBetter: Bool?) -> [String] {
+        var out: [String] = []
+        if hasDelta, direction != 0, let better = higherIsBetter {
+            let wanted = (direction > 0) == better
+            out.append(direction > 0
+                       ? String(localized: "Why is this going up?")
+                       : String(localized: "Why is this going down?"))
+            out.append(wanted
+                       ? String(localized: "How do I keep this going?")
+                       : String(localized: "What can I do to turn this around?"))
+        } else {
+            out.append(String(localized: "What is driving this?"))
+            out.append(String(localized: "Is this a normal range for me?"))
+        }
+        out.append(String(localized: "What else moves with this?"))
+        return out
+    }
 }

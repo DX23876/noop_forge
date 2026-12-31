@@ -194,7 +194,8 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
     }) {
         // The name More's profile row shows (iOS `ProfileStore.name`); saved as typed, blank clears it. No frame, as iOS.
         var name by remember { mutableStateOf(profile.name) }
-        SettingRow(stringResource(R.string.forge_profile_name)) {
+        SettingRow(stringResource(R.string.forge_profile_name),
+                   StudioText.t("The greeting on Today and your coach's letters use it.")) {
             androidx.compose.foundation.text.BasicTextField(
                 value = name, onValueChange = { name = it; profile.name = it }, singleLine = true, enabled = editing,
                 textStyle = Forge.type.bodyNumber.copy(color = Forge.colors.text, textAlign = TextAlign.End),
@@ -210,7 +211,8 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
         RowDivider()
         // The date of birth is what is stored; the age shown beside it is derived and advances on its own (#146).
         var pickingBirthday by remember { mutableStateOf(false) }
-        SettingRow(stringResource(R.string.forge_profile_birthday)) {
+        SettingRow(stringResource(R.string.forge_profile_birthday),
+                   StudioText.t("For calories at rest, the max heart rate estimate and AgeLess.")) {
             // The age stands once, under the photo.
             Row(verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.clickable(enabled = editing) { pickingBirthday = true }) {
@@ -221,7 +223,8 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
         if (pickingBirthday) BirthdayPicker(profile.dateOfBirthMillis, onPick = { ms -> change { profile.dateOfBirthMillis = ms } },
                                             onDismiss = { pickingBirthday = false })
         RowDivider()
-        SettingRow(stringResource(R.string.l10n_settings_screen_sex_e301dd60)) {
+        SettingRow(stringResource(R.string.l10n_settings_screen_sex_e301dd60),
+                   StudioText.t("For the calorie and Effort formulas, your water goal and AgeLess.")) {
             ProfileChoice(editing, stringResource(SEX_CHOICES.first { it.first == profile.sex }.second),
                           SEX_CHOICES.map { stringResource(it.second) }) { change { profile.sex = SEX_CHOICES[it].first } }
         }
@@ -240,7 +243,8 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
         RowDivider()
         // With "Use weight from Health Connect" on, the synced reading owns the value (classic Settings).
         val fromHealthConnect = profile.useHealthConnectWeight
-        SettingRow(stringResource(R.string.l10n_settings_screen_weight_69c0b815)) {
+        SettingRow(stringResource(R.string.l10n_settings_screen_weight_69c0b815),
+                   StudioText.t("For calories burned, your food targets and the fitness estimate.")) {
             if (imperial) {
                 val lb = UnitFormatter.kgToPounds(profile.weightKg)
                 ProfileStepper(editing, profileWeightText(profile.weightKg, true), enabled = !fromHealthConnect,
@@ -264,7 +268,8 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
             if (on) scope.launch { HealthConnectWeightSync.syncFromRepository(context, viewModel.repo); change {} }
         }
         RowDivider()
-        SettingRow(stringResource(R.string.l10n_settings_screen_height_3f608b49)) {
+        SettingRow(stringResource(R.string.l10n_settings_screen_height_3f608b49),
+                   StudioText.t("For calories at rest and the fitness estimate.")) {
             if (imperial) {
                 val (ft, inch) = UnitFormatter.cmToFeetInches(profile.heightCm)
                 val inches = UnitFormatter.cmToInches(profile.heightCm).roundToInt()
@@ -298,7 +303,8 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
         // The number is always shown: the value in force, muted while it is automatic, with the line that says where it
         // comes from. A step starts from the value on screen, and below 120 it returns to automatic (iOS `hrMaxField`).
         val override = profile.hrMaxOverride
-        SettingRow(stringResource(R.string.l10n_settings_screen_max_heart_rate_3d4ed858)) {
+        SettingRow(stringResource(R.string.l10n_settings_screen_max_heart_rate_3d4ed858),
+                   StudioText.t("For your heart rate zones and your Effort score.")) {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val label = "${profile.hrMax} ${stringResource(R.string.fsp1_hz_bpm_unit)}"
                 if (editing) {
@@ -345,7 +351,7 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
         LaunchedEffect(vo2, profile.heightCm, profile.weightKg) {
             hint = if (vo2Set) null else withContext(Dispatchers.IO) { CoreProfile.vo2Hint(profile.weightKg, profile.heightCm) }
         }
-        SettingRow(stringResource(R.string.fsp1_vo2max),
+        SettingRow(stringResource(R.string.fsp1_vo2max), StudioText.t("Scales the calories of your workouts."),
                    info = stringResource(R.string.fsp1_activity_note)) {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val label = if (vo2Set) "%.1f %s".format(vo2, stringResource(R.string.fsp1_vo2_unit))

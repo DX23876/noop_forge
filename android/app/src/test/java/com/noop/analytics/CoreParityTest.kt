@@ -190,9 +190,6 @@ class CoreParityTest {
                 "readable" to night.readableWindows, "steady" to night.steadyWindows, "occasional" to night.occasionalWindows,
                 "varied" to night.variedWindows, "recurred" to night.variationRecurred, "overall" to night.overall.raw)
         },
-        "CoachSuggestions.suggestions" to { i ->
-            CoachSuggestions.suggestions(if (i.isNull("today")) null else daily(i.getJSONObject("today")), dailies(i.getJSONArray("recent")))
-        },
         "StrapComparison.compare" to { i ->
             // Swift spells the case `restingHR`; every other kind is the plain camel case.
             fun swiftName(kind: MetricArbitrationPolicy.MetricKind) =

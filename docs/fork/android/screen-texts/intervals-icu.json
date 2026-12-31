@@ -1,15 +1,12 @@
-{"open_at_most": 13, "texts": [
-  {"text": "Preparing…", "file": "IntervalsICUPlanOutViews.swift", "why": "open"},
-  {"text": "Preview", "file": "IntervalsICUPlanOutViews.swift", "why": "open"},
-  {"text": "Fetch", "file": "IntervalsICUView.swift", "why": "open"},
-  {"text": "Fetching…", "file": "IntervalsICUView.swift", "why": "open"},
-  {"text": "Last fetched {}", "file": "IntervalsICUView.swift", "why": "open"},
-  {"text": "Next 14 days", "file": "IntervalsICUView.swift", "why": "open"},
-  {"text": "Workouts Forge can guide are offered first when you start intervals.", "file": "IntervalsICUView.swift", "why": "open"},
-  {"text": "This has not worked for three days. {}", "file": "IntervalsICUView.swift", "why": "open"},
-  {"text": "Planned workout", "file": "IntervalsICUView.swift", "why": "open"},
-  {"text": "Days sent: {}", "file": "IntervalsICUView.swift", "why": "open"},
-  {"text": "Show the last 7 days", "file": "IntervalsICUView.swift", "why": "open"},
-  {"text": "Sent to intervals.icu", "file": "IntervalsICUWorkoutSendRow.swift", "why": "open"},
-  {"text": "Sent on {}", "file": "IntervalsICUWorkoutSendRow.swift", "why": "open"}
+{"open_at_most": 0, "texts": [
+  {"text": "Preparing…", "file": "IntervalsICUPlanOutViews.swift", "why": "iphone: said on the button while the preview loads; Android opens the preview page and draws its loading bar there"},
+  {"text": "Preview", "file": "IntervalsICUPlanOutViews.swift", "why": "words: What will be sent"},
+  {"text": "Fetch", "file": "IntervalsICUView.swift", "why": "words: Runs"},
+  {"text": "Fetching…", "file": "IntervalsICUView.swift", "why": "iphone: said on the button while it fetches; Android turns a wheel beside the same button (BusyActionRow)"},
+  {"text": "Last fetched {}", "file": "IntervalsICUView.swift", "why": "words: Last run %1$s"},
+  {"text": "This has not worked for three days. {}", "file": "IntervalsICUView.swift", "why": "words: This has not worked for three days. Check the connection above."},
+  {"text": "Days sent: {}", "file": "IntervalsICUView.swift", "why": "words: Sent: %d days"},
+  {"text": "Show the last 7 days", "file": "IntervalsICUView.swift", "why": "words: Last 7 days"},
+  {"text": "Sent to intervals.icu", "file": "IntervalsICUWorkoutSendRow.swift", "why": "words: Sent to intervals.icu on %1$s"},
+  {"text": "Sent on {}", "file": "IntervalsICUWorkoutSendRow.swift", "why": "words: Sent to intervals.icu on %1$s"}
 ]}

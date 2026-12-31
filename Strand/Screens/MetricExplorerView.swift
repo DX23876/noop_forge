@@ -556,7 +556,7 @@ struct MetricExplorerView: View {
     }
 
     /// The new design's source filter. A measurement with several sources opens the chosen source's detail.
-    @State private var forgeSource: ForgeMetricSource = .all
+    @State private var forgeSource: MetricExplorerSource = .all
 
     private var availability: MetricExplorerAvailability { MetricExplorerFilter.availability(availabilityRaw) }
     private var collapsed: Set<String> { MetricExplorerFilter.decodeCollapsed(collapsedRaw) }
@@ -802,7 +802,7 @@ struct MetricExplorerView: View {
             .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             ScrollView(.horizontal) {
                 HStack(spacing: NoopMetrics.space2) {
-                    ForEach(ForgeMetricSource.allCases) { source in
+                    ForEach(MetricExplorerSource.allCases) { source in
                         ForgeFilterChip(title: source.label, isSelected: forgeSource == source) { forgeSource = source }
                     }
                     ForgeFilterChip(title: MetricExplorerAvailability.withData.label,
@@ -952,32 +952,6 @@ struct MetricExplorerView: View {
 }
 
 // MARK: - One catalog row
-
-/// The new design's source filter over the catalog.
-private enum ForgeMetricSource: String, CaseIterable, Identifiable {
-    case all, strap, appleHealth, miBand, logged
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .all: return String(localized: "All")
-        case .strap: return String(localized: "Strap")
-        case .appleHealth: return "Apple Health"
-        case .miBand: return "Mi Band"
-        case .logged: return String(localized: "Logged")
-        }
-    }
-
-    func includes(_ metric: MetricDescriptor) -> Bool {
-        switch self {
-        case .all: return true
-        case .appleHealth: return metric.source == "apple-health"
-        case .miBand: return metric.source == "xiaomi-band"
-        case .logged: return ["nutrition-csv", "noop-mood", "noop-weight"].contains(metric.source)
-        case .strap: return !["apple-health", "xiaomi-band", "nutrition-csv", "noop-mood", "noop-weight"].contains(metric.source)
-        }
-    }
-}
 
 /// A measurement in the new design: where it comes from and its latest reading. The reading loads with the
 /// row, so only the rows on screen read anything.
@@ -2377,36 +2351,10 @@ struct MetricDetailView: View {
         return CoachCardContext(
             title: metric.title,
             summary: lines.joined(separator: " "),
-            suggestions: coachSuggestions(hasDelta: hasDelta, direction: cmp.direction),
+            suggestions: MetricDetailInsights.coachQuestions(hasDelta: hasDelta, direction: cmp.direction,
+                                                                          higherIsBetter: metric.higherIsBetter),
             requiredPurposes: CoachCardContext.purposes(forExplore: metric.source, windowDays: effectiveRange.days)
         )
-    }
-
-    /// Two or three follow-ups, chosen from the same two facts the summary just stated: which way the
-    /// metric moved, and whether that direction is the wanted one. A flat window — or a metric with no
-    /// declared polarity — gets the neutral pair, so a chip never asks "why is it falling?" about a line
-    /// that did not fall.
-    /// The metric's name is deliberately NOT interpolated into these. The chip sits inside that
-    /// metric's own coach card (and the coach is handed the name in `title` + `summary`), so "this" is
-    /// unambiguous — while "Why is my %@ going up?" would force a gendered possessive around a noun
-    /// whose gender the sentence cannot know, which is unfixable in German, French, Spanish and Italian
-    /// at once.
-    private func coachSuggestions(hasDelta: Bool, direction: Int) -> [String] {
-        var out: [String] = []
-        if hasDelta, direction != 0, let better = metric.higherIsBetter {
-            let wanted = (direction > 0) == better
-            out.append(direction > 0
-                       ? String(localized: "Why is this going up?")
-                       : String(localized: "Why is this going down?"))
-            out.append(wanted
-                       ? String(localized: "How do I keep this going?")
-                       : String(localized: "What can I do to turn this around?"))
-        } else {
-            out.append(String(localized: "What is driving this?"))
-            out.append(String(localized: "Is this a normal range for me?"))
-        }
-        out.append(String(localized: "What else moves with this?"))
-        return out
     }
 
     private func statisticCountCaption(count: Int, effectiveRange: ExploreRange) -> String {

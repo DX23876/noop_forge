@@ -128,7 +128,7 @@ internal fun dietFormArt(context: android.content.Context, form: String): Int {
 }
 
 @Composable
-private fun formName(form: String): String = stringResource(when (form) {
+internal fun formName(form: String): String = stringResource(when (form) {
     "mediterranean" -> R.string.diet_form_mediterranean
     "dash" -> R.string.diet_form_dash
     "highProtein" -> R.string.diet_form_high_protein
@@ -432,7 +432,7 @@ private fun MotifRow(motifs: List<String>) {
     }
 }
 
-private fun motifName(motif: String): String = StudioText.t(when (motif) {
+internal fun motifName(motif: String): String = StudioText.t(when (motif) {
     "bread" -> "Bread"; "grains" -> "Grains"; "fruit" -> "Fruit"; "vegetables" -> "Vegetables"
     "legumes" -> "Pulses and nuts"; "dairy" -> "Dairy"; "eggs" -> "Eggs"; "fish" -> "Fish"; "meat" -> "Red meat"
     "poultry" -> "Poultry"; "sweets" -> "Sweets"; "drinks" -> "Sweet drinks"; "fats" -> "Oils and fats"
@@ -480,7 +480,7 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
             fun title(@androidx.annotation.StringRes id: Int): @Composable () -> Unit = { Text(stringResource(id), style = Forge.type.title1, color = Forge.sceneInk.text) }
             when (step) {
                 0 -> {
-                    ExplainCard(stringResource(R.string.diet_explain_start_title), stringResource(R.string.diet_explain_start),
+                    ExplainCard(stringResource(R.string.diet_explain_start_title), StudioText.t("A plan works when you can keep it. Forge starts from what you eat and burn today, asks a few questions and then checks every week how your body answers. Whether you lose, hold or build muscle, slow and steady beats short and hard, because the body pushes back against quick changes. After losing weight, for example, you get noticeably hungrier and burn a little less, and in large reviews more than half of the weight lost comes back within two years. So Forge plans with you slowly and honestly, with habits you will still live in a year."),
                                 if (start == null) "diet_photo_start" else "diet_photo_change")
                     title(R.string.diet_q_mode)()
                     ChoiceCard(null, stringResource(R.string.diet_mode_simple), stringResource(R.string.diet_mode_simple_detail),
@@ -805,7 +805,7 @@ internal fun DietBurnModelNote(plan: CoreDietPlan.Plan, onDismiss: () -> Unit) {
 
 /** The plan in one line at the top of Nutrition. */
 @Composable
-internal fun DietPlanLine(plan: CoreDietPlan.Plan?, resolved: CoreDietPlan.Resolved?, onClick: () -> Unit) {
+internal fun DietPlanLine(plan: CoreDietPlan.Plan?, resolved: CoreDietPlan.Resolved?, week: CoreDietPlan.Outcome? = null, onClick: () -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().clip(CircleShape).background(colors.surface).clickable(role = Role.Button, onClick = onClick).padding(10.dp),
@@ -818,7 +818,9 @@ internal fun DietPlanLine(plan: CoreDietPlan.Plan?, resolved: CoreDietPlan.Resol
                  else if (resolved.goal == "maintain" || plan.hideNumbers) goalName(resolved.goal)
                  else listOf(goalName(resolved.goal), stringResource(R.string.diet_pace_a_week, pct(resolved.pacePercent))).joinToString(" · "),
                  style = Forge.type.subhead, color = colors.text)
-            Text(plan?.let { formName(it.form) } ?: stringResource(R.string.diet_plan_line_empty), style = Forge.type.footnote, color = colors.textSecondary, maxLines = 2)
+            // The way of eating and how this week's look came out (iOS `DietPlanLine.detail`).
+            val state = week?.let { StudioText.t(when (it.hold) { "onPlan" -> "on plan"; null -> "new goal this week"; else -> "watching" }) }
+            Text(plan?.let { listOfNotNull(formName(it.form), state).joinToString(" · ") } ?: stringResource(R.string.diet_plan_line_empty), style = Forge.type.footnote, color = colors.textSecondary, maxLines = 2)
         }
         Icon(Icons.Rounded.ChevronRight, null, tint = colors.textSecondary)
     }

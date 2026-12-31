@@ -29,4 +29,18 @@ final class CoreBodyTests: XCTestCase {
         XCTAssertNotNil(output.weighIns.first?.id)
         XCTAssertTrue(output.measured.contains { $0.key == "neck" })
     }
+
+    func testABodyFatValueKeepsHowItWasMeasuredAndAnImpossibleOneIsLeftOut() async throws {
+        let store = try await WhoopStore.inMemory()
+        let reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
+        let now = Date()
+        let rows = CoreBody.rows(values: ["body_fat": 24.5], deviceId: "my-whoop", takenAt: now, note: nil, source: "dexa")
+        XCTAssertEqual(rows.map(\.source), ["dexa"])
+        XCTAssertTrue(CoreBody.rows(values: ["body_fat": 91], deviceId: "my-whoop", takenAt: now, note: nil,
+                                    source: "dexa").isEmpty)
+        _ = try await store.upsertLabMarkers(rows)
+        let output = await CoreBody.snapshot(reader: reader, days: 120, comparisonDays: 42, equation: nil, now: now)
+        XCTAssertEqual(output.bodyFat.last?.value, 24.5)
+        XCTAssertEqual(output.bodyFat.last?.source, "dexa")
+    }
 }

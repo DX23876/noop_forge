@@ -17,7 +17,7 @@ final class RoundBBackupTests: XCTestCase {
 
     /// Migration name and the tables it made, newest first (a table goes before the one it refers to).
     static let added: [(migration: String, tables: [String])] = [
-        ("v149-quick-sets", ["quickSet"]),
+        ("v146-quick-sets", ["quickSet"]),
         ("v145-day-plan", ["dayPlanTick", "dayPlan"]),
         ("v144-rebuild-day-scan", ["rebuildDayScan"]),
         ("v143-food-plan", ["foodPlan"]),

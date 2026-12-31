@@ -133,7 +133,7 @@ struct CoachPlanView: View {
                     if resolution.kind == .candidates {
                         ForEach(resolution.candidates) { workout in
                             VStack(alignment: .leading, spacing: 6) {
-                                Text(workoutLine(workout))
+                                Text(workout.line)
                                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
                                 HStack(spacing: 8) {
                                     action("Yes, link it", icon: "link", prominent: true) {
@@ -169,13 +169,6 @@ struct CoachPlanView: View {
                 }
             }
         }
-    }
-
-    private func workoutLine(_ workout: PlanWorkoutReference) -> String {
-        let date = Date(timeIntervalSince1970: TimeInterval(workout.startTs))
-        let when = date.formatted(date: .abbreviated, time: .shortened)
-        let duration = workout.durationS.map { " · \(Int(($0 / 60).rounded())) min" } ?? ""
-        return "\(workout.sport) · \(when)\(duration)"
     }
 
     /// A suggestion, with the three honest answers. "Change" is first-class alongside yes/no — a plan
@@ -287,12 +280,12 @@ struct CoachPlanView: View {
     private func effectFeedbackControl(_ proposal: PlanProposal) -> some View {
         if let feedback = proposal.effectFeedback {
             Button { feedbackProposal = proposal } label: {
-                Label(feedback.label, systemImage: "bubble.left.and.text.bubble.right")
+                Label(LocalizedStringKey(feedback.label), systemImage: "bubble.left.and.text.bubble.right")
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textSecondary)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Recommendation effect: \(feedback.label). Change feedback")
+            .accessibilityLabel("Recommendation effect: \(feedback.label.localizedCatalogValue). Change feedback")
         } else {
             action("How did it feel?", icon: "bubble.left.and.text.bubble.right") {
                 feedbackProposal = proposal
@@ -345,7 +338,7 @@ struct CoachPlanView: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(goal.title.isEmpty ? goal.kind.label.localizedCatalogValue : goal.title)
                                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
-                            Text(goalTimeLine(goal))
+                            Text(JourneyText.timeLeft(goal))
                                 .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -356,25 +349,17 @@ struct CoachPlanView: View {
         }
     }
 
-    /// The one honest time line per goal — the same wording `CoachGoalJourneyView.goalSubtitle` uses for
-    /// the countdown, so the two surfaces never state the runway differently.
-    private func goalTimeLine(_ goal: CoachGoal) -> String {
-        guard let weeks = goal.weeksRemaining() else { return String(localized: "No target date set") }
-        return weeks < 0 ? String(localized: "target date passed")
-                         : String(localized: "\(Int(weeks.rounded())) weeks to go")
-    }
-
     // MARK: - Pieces
 
     @ViewBuilder
-    private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+    private func section(_ title: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).strandOverline()
             content()
         }
     }
 
-    private func action(_ title: String, icon: String, prominent: Bool = false,
+    private func action(_ title: LocalizedStringKey, icon: String, prominent: Bool = false,
                         run: @escaping () -> Void) -> some View {
         Button(action: run) {
             Label(title, systemImage: icon)
@@ -472,7 +457,7 @@ private struct PlanEffectFeedbackSheet: View {
                             selection = feedback
                         } label: {
                             HStack {
-                                Text(feedback.label)
+                                Text(LocalizedStringKey(feedback.label))
                                     .foregroundStyle(StrandPalette.textPrimary)
                                 Spacer()
                                 if selection == feedback {

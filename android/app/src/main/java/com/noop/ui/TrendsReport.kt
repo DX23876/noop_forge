@@ -4,6 +4,7 @@ import com.noop.core.StudioText
 import com.noop.R
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color as AndroidColor
 import android.graphics.Paint
@@ -12,9 +13,12 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.IosShare
 import androidx.compose.material3.Text
@@ -23,7 +27,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -42,7 +50,9 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 // MARK: - Trends Report (#436)
 //
@@ -284,9 +294,23 @@ object TrendsReportRenderer {
         val doc = PdfDocument()
         val pageInfo = PdfDocument.PageInfo.Builder(PAGE_W, PAGE_H, 1).create()
         val page = doc.startPage(pageInfo)
-        val canvas = page.canvas
-        canvas.drawColor(SURFACE_BASE)
+        drawPage(page.canvas, report, range, series, generatedOn, units)
+        doc.finishPage(page)
+        // The wearer's own records, when they added some, on pages of their own.
+        records?.takeIf { it.sections.isNotEmpty() }?.let { AppointmentReportPdf.draw(context, doc, it) }
 
+        val dir = File(context.cacheDir, "reports").apply { mkdirs() }
+        val file = File(dir, "NOOP-trends-${report.start}_to_${report.end}.pdf")
+        file.outputStream().use { doc.writeTo(it) }
+        doc.close()
+        file
+    }.getOrNull()
+
+    private fun drawPage(
+        canvas: Canvas, report: RangeReport, range: ReportRange, series: Map<ReportMetric, List<Double>>,
+        generatedOn: String, units: ReportDisplayUnits,
+    ) {
+        canvas.drawColor(SURFACE_BASE)
         var y = MARGIN
         y = drawHeader(canvas, report, range, y)
         y += 18f
@@ -298,16 +322,15 @@ object TrendsReportRenderer {
             drawMetrics(canvas, report, series, y, units)
         }
         drawFooter(canvas, generatedOn)
+    }
 
-        doc.finishPage(page)
-        // The wearer's own records, when they added some, on pages of their own.
-        records?.takeIf { it.sections.isNotEmpty() }?.let { AppointmentReportPdf.draw(context, doc, it) }
-
-        val dir = File(context.cacheDir, "reports").apply { mkdirs() }
-        val file = File(dir, "NOOP-trends-${report.start}_to_${report.end}.pdf")
-        file.outputStream().use { doc.writeTo(it) }
-        doc.close()
-        file
+    /** The same first page as a picture, twice its own size, so that the wearer sees what will be exported. */
+    internal fun picture(sheet: TrendsReportShare.Sheet): Bitmap? = runCatching {
+        val bitmap = Bitmap.createBitmap(PAGE_W * 2, PAGE_H * 2, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        canvas.scale(2f, 2f)
+        drawPage(canvas, sheet.report, sheet.range, sheet.series, sheet.generatedOn, sheet.units)
+        bitmap
     }.getOrNull()
 
     // --- Header ---
@@ -646,6 +669,33 @@ object TrendsReportRenderer {
 
 object TrendsReportShare {
 
+    /** All that the report's first page is drawn from. */
+    internal class Sheet(
+        val report: RangeReport, val range: ReportRange, val series: Map<ReportMetric, List<Double>>,
+        val generatedOn: String, val units: ReportDisplayUnits,
+    )
+
+    /** One reading for the preview and the file, so the two cannot show different numbers. */
+    internal fun sheet(context: Context, days: List<DailyMetric>, range: ReportRange, stressByDay: Map<String, Double>): Sheet {
+        val today = LocalDate.now().toString()
+        // The user's display settings, resolved once for BOTH the headline sentences (built
+        // inside the engine) and the metric cards (drawn by the renderer). Handing the two
+        // surfaces different values is how the document would contradict itself (#1637).
+        val scale = UnitPrefs.effortScale(context)
+        val units = ReportDisplayUnits(
+            fahrenheit = UnitPrefs.temperature(context) == TemperatureUnit.FAHRENHEIT,
+            // Name the canonical constant rather than deriving it from `effortValue(1.0, )`:
+            // the report MULTIPLIES by this, which only agrees while the mapping stays linear.
+            effortFactor = if (scale == EffortScale.WHOOP) UnitFormatter.EFFORT_SCALE_FACTOR else 1.0,
+        )
+        val report = TrendsReportData.report(range, days, today, stressByDay, units)
+        val series = ReportMetric.allCases.associateWith {
+            TrendsReportData.series(it, days, report.start, report.end, stressByDay)
+        }
+        val generatedOn = LocalDate.now().format(DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US))
+        return Sheet(report, range, series, generatedOn, units)
+    }
+
     /**
      * Build the report for [range] from [days], render the PDF, and fire a share intent via
      * the existing FileProvider. An empty range still produces a valid PDF — the renderer draws
@@ -659,23 +709,8 @@ object TrendsReportShare {
         records: CoreAppointmentReport.Content? = null,
     ) {
         runCatching {
-            val today = LocalDate.now().toString()
-            // The user's display settings, resolved once for BOTH the headline sentences (built
-            // inside the engine) and the metric cards (drawn by the renderer). Handing the two
-            // surfaces different values is how the document would contradict itself (#1637).
-            val scale = UnitPrefs.effortScale(context)
-            val units = ReportDisplayUnits(
-                fahrenheit = UnitPrefs.temperature(context) == TemperatureUnit.FAHRENHEIT,
-                // Name the canonical constant rather than deriving it from `effortValue(1.0, )`:
-                // the report MULTIPLIES by this, which only agrees while the mapping stays linear.
-                effortFactor = if (scale == EffortScale.WHOOP) UnitFormatter.EFFORT_SCALE_FACTOR else 1.0,
-            )
-            val report = TrendsReportData.report(range, days, today, stressByDay, units)
-            val series = ReportMetric.allCases.associateWith {
-                TrendsReportData.series(it, days, report.start, report.end, stressByDay)
-            }
-            val generatedOn = LocalDate.now().format(DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US))
-            val file = TrendsReportRenderer.renderPdf(context, report, range, series, generatedOn, units, records)
+            val page = sheet(context, days, range, stressByDay)
+            val file = TrendsReportRenderer.renderPdf(context, page.report, range, page.series, page.generatedOn, page.units, records)
                 ?: run {
                     Toast.makeText(context, StudioText.t("The export file could not be created or shared."), Toast.LENGTH_LONG).show()
                     return
@@ -723,6 +758,12 @@ fun TrendsReportExportSection(vm: AppViewModel, modifier: Modifier = Modifier) {
     var records by remember { mutableStateOf<CoreAppointmentReport.Content?>(null) }
     var exporting by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(parts, range) { records = AppointmentReportChoice.read(context, parts, range) }
+    // The page as it will be exported (iOS's scaled page in the same place), drawn off the main thread.
+    val preview by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, days, range, stressByDay) {
+        value = withContext(Dispatchers.Default) {
+            TrendsReportRenderer.picture(TrendsReportShare.sheet(context, days, range, stressByDay))?.asImageBitmap()
+        }
+    }
 
     NoopCard(modifier = modifier, tint = Palette.accent) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -745,10 +786,18 @@ fun TrendsReportExportSection(vm: AppViewModel, modifier: Modifier = Modifier) {
 
             AppointmentReportChoices(parts, records) { parts = it }
 
+            preview?.let {
+                Overline(StudioText.t("Preview"), color = Palette.textTertiary)
+                Image(it, contentDescription = StudioText.t("Preview"), contentScale = ContentScale.FillWidth,
+                      modifier = Modifier.align(Alignment.CenterHorizontally).fillMaxWidth(0.72f)
+                          .aspectRatio(TrendsReportRenderer.PAGE_W.toFloat() / TrendsReportRenderer.PAGE_H)
+                          .clip(RoundedCornerShape(Metrics.space12)))
+            }
+
             // Routed through the unified NoopButton (crisp filled accent, no gold) — the same button
             // system every other CTA uses, mirroring the iOS exportReportRow.
             NoopButton(
-                text = uiString(R.string.l10n_trends_report_export_pdf_3dd7d56a),
+                text = if (exporting) StudioText.t("Preparing…") else uiString(R.string.l10n_trends_report_export_pdf_3dd7d56a),
                 leadingIcon = Icons.Filled.IosShare,
                 kind = NoopButtonKind.Primary,
                 fullWidth = true,

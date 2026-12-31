@@ -243,86 +243,47 @@ struct GoalActionEditorView: View {
         }
     }
 
-    /// The sports in the wearer's recorded workouts, most frequent first, plus the one already set.
     private var sportChoices: [String] {
-        var counts: [String: Int] = [:]
-        for row in GoalTrackingStore.shared.periodInputs.workouts where !row.sport.isEmpty {
-            counts[row.sport, default: 0] += 1
-        }
-        var sports = counts.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
-        if !workout.isEmpty && !sports.contains(workout) { sports.insert(workout, at: 0) }
-        return Array(sports.prefix(15))
+        GoalActionForm.sportChoices(GoalTrackingStore.shared.periodInputs.workouts.map(\.sport), chosen: workout)
     }
 
-    private var suggestionText: String { kind == .workout ? workout : (kind == .steps ? "steps walking" : title) }
-    private var canSave: Bool {
-        // A daily goal may stand on its own (Q21); linking it to goals is optional.
-        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            && (daily || !weekdays.isEmpty)
-            && !(kind == .manual && fromJournal && journalQuestion.isEmpty)
-
+    private var form: GoalActionForm {
+        var f = GoalActionForm()
+        f.kind = kind.rawValue; f.title = title
+        f.steps = steps; f.sleepHours = sleepHours; f.activeKcal = activeKcal
+        f.workout = workout; f.hasMinimum = hasMinimum; f.minimumMinutes = minimumMinutes
+        f.daily = daily; f.weekdays = weekdays.sorted()
+        f.goalIds = goalIds.map(\.uuidString)
+        f.runs = runs.rawValue
+        f.endsOn = runs == .untilDate ? Repository.localDayKey(endDate) : nil
+        f.showsAsRing = showsAsRing
+        f.fromJournal = fromJournal; f.journalQuestion = journalQuestion; f.journalWantsYes = journalWantsYes
+        return f
     }
+
+    private var suggestionText: String { form.suggestionText }
+    private var canSave: Bool { form.canSave }
 
     private func load() {
         guard !loaded else { return }; loaded = true
         guard let id = editingId, let action = store.actions.first(where: { $0.id == id }) else { return }
-        title = action.title
-        goalIds = Set(action.goalIds)
-        switch action.requirement {
-        case .steps(let minimum): kind = .steps; steps = minimum
-        case .manual: kind = .manual
-        case .journal(let question, let wantsYes):
-            kind = .manual; fromJournal = true; journalQuestion = JournalAnswers.stableKey(question); journalWantsYes = wantsYes
-        case .sleep(let hours): kind = .sleep; sleepHours = hours
-        case .activeCalories(let minimum): kind = .calories; activeKcal = minimum
-        case .workout(let sports, let minutes):
-            kind = .workout; workout = sports.joined(separator: ", ")
-            hasMinimum = minutes != nil; minimumMinutes = minutes ?? 20
+        let f = GoalActionForm(action, today: Repository.localDayKey(Date()))
+        kind = Kind(rawValue: f.kind) ?? .steps; title = f.title
+        steps = f.steps; sleepHours = f.sleepHours; activeKcal = f.activeKcal
+        workout = f.workout; hasMinimum = f.hasMinimum; minimumMinutes = f.minimumMinutes
+        daily = f.daily; weekdays = Set(f.weekdays)
+        goalIds = Set(f.goalIds.compactMap(UUID.init(uuidString:)))
+        runs = DailyGoalSheet.Runs(rawValue: f.runs) ?? .ongoing
+        if runs == .untilDate, let day = f.endsOn {
+            endDate = PeriodGoalTracker.date(day, calendar: .autoupdatingCurrent) ?? endDate
         }
-        switch action.schedule {
-        case .daily: daily = true
-        case .weekdays(let values): daily = false; weekdays = Set(values)
-        }
-        showsAsRing = action.showsAsRing != false
-        if let endsOn = action.endsOn {
-            if endsOn == Repository.localDayKey(Date()) { runs = .todayOnly }
-            else {
-                runs = .untilDate
-                endDate = PeriodGoalTracker.date(endsOn, calendar: .autoupdatingCurrent) ?? endDate
-            }
-        }
+        showsAsRing = f.showsAsRing
+        fromJournal = f.fromJournal; journalQuestion = f.journalQuestion; journalWantsYes = f.journalWantsYes
     }
 
     private func save() {
-        let endsOn: String?
-        switch runs {
-        case .ongoing: endsOn = nil
-        case .untilDate: endsOn = Repository.localDayKey(endDate)
-        case .todayOnly: endsOn = Repository.localDayKey(Date())
-        }
-        let requirement: GoalAction.Requirement
-        switch kind {
-        case .steps: requirement = .steps(minimum: steps)
-        case .manual:
-            requirement = fromJournal && !journalQuestion.isEmpty
-                ? .journal(question: journalQuestion, wantsYes: journalWantsYes) : .manual
-        case .sleep: requirement = .sleep(minimumHours: sleepHours)
-        case .calories: requirement = .activeCalories(minimum: activeKcal)
-        case .workout:
-            let sports = workout.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
-                .filter { !$0.isEmpty }
-            requirement = .workout(sports: sports, minimumMinutes: hasMinimum ? minimumMinutes : nil)
-        }
         let existing = editingId.flatMap { id in store.actions.first { $0.id == id } }
-        store.upsert(GoalAction(id: existing?.id ?? UUID(),
-                               title: title.trimmingCharacters(in: .whitespacesAndNewlines),
-                               requirement: requirement,
-                               schedule: daily ? .daily : .weekdays(weekdays.sorted()),
-                               goalIds: goals.activeGoals.map(\.id).filter { goalIds.contains($0) },
-                               isActive: existing?.isActive ?? true,
-                               createdAt: existing?.createdAt ?? Date(),
-                               endsOn: endsOn,
-                               showsAsRing: showsAsRing ? existing?.showsAsRing.flatMap { $0 ? true : nil } : false))
+        store.upsert(form.action(existing: existing, activeGoals: goals.activeGoals, today: Repository.localDayKey(Date())))
         onSave(); dismiss()
     }
 

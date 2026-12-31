@@ -1,6 +1,7 @@
 package com.noop.ui
 
 import android.content.Context
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -8,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.noop.analytics.FusionSource
+import com.noop.core.StudioText
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 // Fork (DX23876): what the retired classic shell (AppRoot, removed 2026-12-09) held that the Forge screens still
@@ -72,8 +74,14 @@ internal fun FusedRecordRoute(viewModel: AppViewModel) {
     var record by remember {
         mutableStateOf(FusedRecord(rows = emptyList(), dayOwner = null as FusionSource?, contributingSourceCount = 0))
     }
+    var loaded by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         record = runCatching { viewModel.fusedRecordForToday() }.getOrDefault(record)
+        loaded = true
     }
-    FusedRecordScreen(record = record)
+    // Until the sources answered the page says it reads them: the empty record's "Nothing to fuse yet" was shown
+    // for that moment to everybody.
+    if (!loaded) ScreenScaffold(title = StudioText.t("Values by source"), subtitle = StudioText.t("Building your best-sourced record…")) {
+        NoopCard { Text(StudioText.t("Reading your sources…"), style = NoopType.subhead, color = Palette.textTertiary) }
+    } else FusedRecordScreen(record = record)
 }

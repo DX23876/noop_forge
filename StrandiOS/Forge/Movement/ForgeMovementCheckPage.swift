@@ -188,7 +188,7 @@ private struct MovementCheckRun: View {
                         .accessibilityElement(children: .combine)
                     }
                     questions
-                    ForgeChoiceChip(title: page.hurts, isOn: answer.hurt) { change { $0.hurt.toggle() } }
+                    ForgeChoiceChip(title: page.hurts, isOn: answer.hurt, tint: ForgeColor.trainingAccent) { change { $0.hurt.toggle() } }
                     if answer.hurt { Text(verbatim: page.hurtLine).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary) }
                     if notSaved { Text("This could not be saved. Please try again.").font(ForgeFont.caption).foregroundStyle(ForgeColor.text) }
                 }
@@ -255,7 +255,7 @@ private struct MovementCheckRun: View {
                 if let name { Text(verbatim: name).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary) }
                 ForgeFlowLayout(spacing: 8) {
                     ForEach(Array(test.levels.enumerated()), id: \.offset) { index, level in
-                        ForgeChoiceChip(title: level, isOn: value == Double(index + 1)) { set(Double(index + 1)) }
+                        ForgeChoiceChip(title: level, isOn: value == Double(index + 1), tint: ForgeColor.trainingAccent) { set(Double(index + 1)) }
                     }
                 }
             }

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -117,6 +118,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
         // #297: a confirmed start is a real selection — fold it into the recents (recorded even if the GPS
         // permission is then denied; the workout still starts route-less, #101).
         RecentSportsPrefs.record(context, selected.name)
+        com.noop.ui.forge.QuickStartPrefs.setTargetZone(context, selected.name, WorkoutVoicePrefs.targetZone(context))
         LiveExtras.arm(if (gpsOn) extras else extras.copy(follow = null), selected.name)
         if (gpsOn) {
             startWithGps() // requests location, then starts + opens live workout in the callback (#101)
@@ -157,24 +159,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 }
                 // The target zone, as iOS's zone picker on the start screen; remembered for the next workout.
                 var target by remember { mutableStateOf(WorkoutVoicePrefs.targetZone(context)) }
-                Text(androidx.compose.ui.res.stringResource(R.string.wv_target_zone), style = NoopType.subhead, color = Palette.textPrimary)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
-                    (listOf<Int?>(null) + (1..5).toList()).forEach { z ->
-                        val on = z == target
-                        androidx.compose.foundation.layout.Box(
-                            Modifier.weight(1f).heightIn(min = 40.dp)
-                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                                .background(if (on) Palette.accent.copy(alpha = 0.18f) else Palette.surfaceRaised)
-                                .clickable(role = androidx.compose.ui.semantics.Role.RadioButton) {
-                                    target = z; WorkoutVoicePrefs.setTargetZone(context, z)
-                                },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(if (z == null) androidx.compose.ui.res.stringResource(R.string.wv_off) else uiString(R.string.l10n_live_workout_screen_z_z_d3991a28, z),
-                                 color = if (on) Palette.accent.legibleOnWash(0.18f) else Palette.textSecondary, maxLines = 1, softWrap = false)
-                        }
-                    }
-                }
+                TargetZoneRow(target) { z -> target = z; WorkoutVoicePrefs.setTargetZone(context, z) }
                 OutlinedTextField(
                     colors = noopFieldColors(),
                     value = query, onValueChange = { query = it },
@@ -187,6 +172,10 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                         StartSportRow(sp, isSelected = sp == selected) { selected = sp; gpsOn = sp.isDistanceSport; picked = true }
                     }
                     Overline(uiString(R.string.cx_all_sports))
+                }
+                if (filtered.isEmpty()) {
+                    Text(com.noop.core.StudioText.t("No workouts found"), style = NoopType.headline, color = Palette.textPrimary)
+                    Text(com.noop.core.StudioText.t("Try a different activity name."), style = NoopType.footnote, color = Palette.textSecondary)
                 }
                 filtered.forEach { sp ->
                     StartSportRow(sp, isSelected = sp == selected) { selected = sp; gpsOn = sp.isDistanceSport; picked = true }
@@ -219,7 +208,38 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 Button(colors = solidButtonColors(), onClick = startSelected, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text(uiString(R.string.l10n_workout_start_start_selected_name_10603889, WorkoutEditing.shownSport(selected.name)))
                 }
-                StrapReadyButton(vm, selected, gpsOn, onReady = onDismiss)
+                StrapReadyButton(vm, selected, gpsOn, onReady = {
+                    com.noop.ui.forge.QuickStartPrefs.setTargetZone(context, selected.name, WorkoutVoicePrefs.targetZone(context))
+                    onDismiss()
+                })
+            }
+        }
+    }
+}
+
+/** The target zone of a workout, off or 1 to 5: on the start page and in the quick start's choices. */
+@Composable
+internal fun TargetZoneRow(target: Int?, onPick: (Int?) -> Unit) {
+    val context = LocalContext.current
+    val zones = remember { ProfileStore.from(context.applicationContext).hrZoneSet.zones }
+    Text(androidx.compose.ui.res.stringResource(R.string.wv_target_zone), style = NoopType.subhead, color = Palette.textPrimary)
+    // The chosen zone's own range from the profile, or that nothing will buzz (iOS `ZoneTrainingTargetPicker`).
+    val band = zones.firstOrNull { it.number == target }
+    Text(if (band == null) com.noop.core.StudioText.t("No training buzzes will be sent.")
+         else com.noop.core.StudioText.t("Zone %lld · %lld–%lld BPM", band.number, band.lower.toInt(), band.upper.toInt()),
+         style = NoopType.footnote, color = Palette.textSecondary)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
+        (listOf<Int?>(null) + (1..5).toList()).forEach { z ->
+            val on = z == target
+            androidx.compose.foundation.layout.Box(
+                Modifier.weight(1f).heightIn(min = 48.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                    .background(if (on) Palette.accent.copy(alpha = 0.18f) else Palette.surfaceRaised)
+                    .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onPick(z) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(if (z == null) androidx.compose.ui.res.stringResource(R.string.wv_off) else uiString(R.string.l10n_live_workout_screen_z_z_d3991a28, z),
+                     color = if (on) Palette.accent.legibleOnWash(0.18f) else Palette.textSecondary, maxLines = 1, softWrap = false)
             }
         }
     }

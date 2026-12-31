@@ -192,8 +192,9 @@ private fun ForgeHeaderCoach(page: CoachPage) {
     // The coach's identity (Svea, Marv, a symbol or the wearer's own photo), read once; Svea until it is known.
     val identity by produceState<CoreCoach.Identity?>(null) { value = withContext(Dispatchers.IO) { CoreCoach.identity() } }
     val name = stringResource(R.string.nav_coach)
+    val spoken = if (unseen) name + ", " + com.noop.core.StudioText.t("New message from the coach") else name
     Box(Modifier.size(width = HEADER_TARGET, height = ForgeMetrics.minHitTarget).clickable(role = Role.Button) { open(page) }
-            .semantics { contentDescription = name }, contentAlignment = Alignment.Center) {
+            .semantics { contentDescription = spoken }, contentAlignment = Alignment.Center) {
         Box {
             CoachIdentityAvatar(identity, HEADER_CIRCLE)
             if (unseen) Box(Modifier.align(Alignment.TopEnd).offset(x = 1.dp, y = (-1).dp).size(9.dp)

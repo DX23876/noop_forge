@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Eco
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.Close
@@ -98,20 +99,28 @@ internal fun AddPill(text: String, description: String, onClick: () -> Unit) {
     }
 }
 
+/** The food groups the diet plan has often, so a food of one carries a leaf in the lists; empty without a plan. */
+internal val LocalFoodSuits = androidx.compose.runtime.staticCompositionLocalOf<Set<String>> { emptySet() }
+
 /** One food to pick: its picture, name and energy, a visible star, and its last amount as a one-tap add. */
 @Composable
 internal fun FoodPickRow(item: CoreFood.Item, motif: String?, lastGrams: Double?, favourite: Boolean,
                          onPick: () -> Unit, onFavourite: (Boolean) -> Unit, onQuickAdd: ((Double) -> Unit)?) {
     Row(Modifier.fillMaxWidth().padding(vertical = ForgeMetrics.space1), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Row(Modifier.weight(1f).clickable(role = Role.Button, onClick = onPick), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        Row(Modifier.weight(1f).clickable(role = Role.Button, onClickLabel = StudioText.t("Choose the amount"), onClick = onPick),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             FoodThumb(motif)
             Column(Modifier.weight(1f)) {
                 Text(item.name, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text, maxLines = 2)
                 val extra = when (item.source) { "recipe" -> stringResource(R.string.food_recipe); "own" -> stringResource(R.string.food_yours); else -> null }
-                Text(listOfNotNull(item.brand, stringResource(R.string.food_kcal_per_100g, kcalText(item.per100g["energy_kcal"])), extra).joinToString(" · "),
-                     style = Forge.type.footnote, color = Forge.colors.textSecondary, maxLines = 2)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+                    if (motif != null && motif in LocalFoodSuits.current) {
+                        Icon(Icons.Rounded.Eco, StudioText.t("Suits your plan"), tint = nutrientTint("fiber_g", Forge.colors.dark), modifier = Modifier.size(14.dp))
+                    }
+                    Text(listOfNotNull(item.brand, stringResource(R.string.food_kcal_per_100g, kcalText(item.per100g["energy_kcal"])), extra).joinToString(" · "),
+                         style = Forge.type.footnote, color = Forge.colors.textSecondary, maxLines = 2)
+                }
             }
         }
         IconButton(onClick = { onFavourite(!favourite) }) {

@@ -118,13 +118,15 @@ internal data class VitalDetailModel(
 private val SERIES_BACKED_VITAL_KEYS = setOf("fitness_age", "vitality", "steps_est", "active_kcal", "rest", "vo2max_est")
 
 @Composable
-fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String, summary: String) -> Unit)? = null) {
+fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String, summary: String) -> Unit)? = null,
+                      /** A measure of "All metrics" that has no vital page of its own: its page is this one, over its stored days. */
+                      entry: com.noop.core.CoreMetricExplorer.Row? = null) {
     val days by vm.recentDays.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val tempUnit = UnitPrefs.temperature(context)
     // The Effort detail renders per the user's Effort display scale (0-100 vs 0-21), like the Today tile.
     val effortScale = UnitPrefs.effortScale(context)
-    val isSeriesBacked = key in SERIES_BACKED_VITAL_KEYS
+    val isSeriesBacked = entry != null || key in SERIES_BACKED_VITAL_KEYS
     val isStepsDetail = key == "steps_est"
     val activeStrapId by vm.activeStrapIdFlow.collectAsStateWithLifecycle()
 
@@ -140,7 +142,9 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
     if (isSeriesBacked) {
         LaunchedEffect(key, refreshTick) {
             // Several of these series are the core's own tile reads, which wait for it.
-            seriesDetail = withContext(Dispatchers.IO) { buildSeriesVitalDetail(vm, key) }
+            seriesDetail = withContext(Dispatchers.IO) {
+                if (entry != null) explorerDetail(entry, UnitPrefs.system(context)) else buildSeriesVitalDetail(vm, key)
+            }
             seriesLoaded = true
         }
     }
@@ -156,9 +160,10 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
     // and 95 % on the page it opened (2026-12-16).
     val coreRevision by com.noop.core.CoreShadow.dataRevision.collectAsState()
     val coreReadings by produceState<CoreVitalReadings?>(null, key, coreRevision, skinTempPreferred) {
-        value = withContext(Dispatchers.IO) { coreVitalReadings(key, skinTempPreferred) }
+        // A measure opened from "All metrics" shows the source it was opened for.
+        value = if (entry != null) null else withContext(Dispatchers.IO) { coreVitalReadings(key, skinTempPreferred) }
     }
-    val coreLoaded = key !in CORE_READ_VITAL_KEYS || !com.noop.core.SwiftCore.available || coreReadings != null
+    val coreLoaded = entry != null || key !in CORE_READ_VITAL_KEYS || !com.noop.core.SwiftCore.available || coreReadings != null
     val detail = remember(roomDetail, coreReadings, days, tempUnit) {
         roomDetail?.let { withCoreReadings(it, coreReadings, days, activeStrapId, tempUnit) }
     }
@@ -171,7 +176,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
     // Today screen uses.
     val showDayCycleBackground = remember { NoopPrefs.showDayCycleBackground(context) }
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(context) }
-    val pageTitle = detail?.title ?: uiString(if (isStepsDetail) R.string.l10n_health_screen_steps_cdde4f20 else R.string.cx_vital_signs)
+    val pageTitle = detail?.title ?: entry?.title ?: uiString(if (isStepsDetail) R.string.l10n_health_screen_steps_cdde4f20 else R.string.cx_vital_signs)
     ScreenScaffold(
         title = pageTitle,
         // The HRV page explains the gaps between heartbeats beside its title, as iOS's metric page does.
@@ -286,7 +291,7 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
         // iOS `MetricDetailView` under its chart: the figures, "Ask coach", what moved with the measure, then the
         // readings. The figures and correlations come from the shared core over the window shown here.
         val revision by com.noop.core.CoreShadow.dataRevision.collectAsState()
-        val (catalogKey, catalogSource) = vitalCatalogId(key)
+        val (catalogKey, catalogSource) = entry?.let { it.key to it.source } ?: vitalCatalogId(key)
         val insights by produceState<com.noop.core.CoreMetricDetail.Insights?>(null, filteredPoints, effectiveRange, revision) {
             value = withContext(Dispatchers.IO) {
                 com.noop.core.CoreRead.open(context)
@@ -310,7 +315,8 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                 ?: "${if (d >= 0) "+" else "−"}$magnitude ${detail.unit}".trim()
         }
         insights?.let { ins ->
-            VitalStatTiles(ins, values, effectiveRange, withUnit(latest.second), latestLabel, detail.color, withUnit, signed)
+            VitalStatTiles(ins, values, effectiveRange, withUnit(latest.second), latestLabel, detail.color, withUnit, signed,
+                           countCaption = stepsSeries?.let { stepsCountCaption(it.points.size, it.granularity) })
             if (onAskCoach != null && ins.n > 0) {
                 val summary = buildString {
                     append("${detail.title}: ${withUnit(latest.second)} as of ${latest.first}.")
@@ -322,14 +328,18 @@ fun VitalDetailScreen(vm: AppViewModel, key: String, onAskCoach: ((title: String
                         append(" Change vs the previous window: ${signed(d)}")
                         ins.pctChange?.let { append(String.format(java.util.Locale.US, " (%+.1f%%)", it)) }
                         append(".")
-                        val better = vitalHigherIsBetter(key)
+                        val better = if (entry != null) entry.higherIsBetter else vitalHigherIsBetter(key)
                         if (ins.direction != 0 && better != null) {
                             append(" For this metric, ${if (better) "higher" else "lower"} is better, so this is ")
                             append(if ((ins.direction > 0) == better) "a move in the good direction." else "a move in the unwanted direction.")
                         }
                     }
                 }
-                VitalAskCoach(detail.title) { onAskCoach(detail.title, summary) }
+                VitalAskCoach(detail.title) {
+                    // Which way it moved decides what is worth asking, as on the iPhone's card.
+                    CoachHandoff.pendingCardQuestions = ins.questions.takeIf { it.isNotEmpty() }
+                    onAskCoach(detail.title, summary)
+                }
             }
         }
         if (!isStepsDetail) VitalCorrelationsCard(detail.title, insights?.correlations)
@@ -724,6 +734,41 @@ internal suspend fun buildSeriesVitalDetail(vm: AppViewModel, key: String): Vita
         )
     }
     else -> null
+}
+
+/** What a steps average is over: the days, weeks or months it is drawn as (iOS `statisticCountCaption`). */
+private fun stepsCountCaption(count: Int, granularity: StepsDetailGranularity): String = when (granularity) {
+    StepsDetailGranularity.DAILY -> if (count == 1) StudioText.t("1 observed day") else StudioText.t("%lld observed days", count)
+    StepsDetailGranularity.WEEKLY -> if (count == 1) StudioText.t("1 week · averages per observed day")
+                                     else StudioText.t("%lld weeks · averages per observed day", count)
+    StepsDetailGranularity.MONTHLY -> if (count == 1) StudioText.t("1 month · averages per observed day")
+                                      else StudioText.t("%lld months · averages per observed day", count)
+}
+
+/** A measure of "All metrics" as this page draws one; a weight follows the wearer's unit. */
+private fun explorerDetail(entry: com.noop.core.CoreMetricExplorer.Row, system: UnitSystem): VitalDetailModel {
+    val mass = entry.unit == "kg"
+    val readings = com.noop.core.CoreMetricExplorer.series(entry.key, entry.source)
+        .map { (day, value) -> VitalReading(day, if (mass) UnitFormatter.mass(value, system) else value, entry.source) }
+    return VitalDetailModel(
+        key = entry.key, title = entry.title, unit = if (mass) UnitFormatter.massUnit(system) else entry.unit,
+        color = explorerTint(entry.category), readings = readings,
+        format = { v ->
+            if (entry.decimals == 0) java.text.NumberFormat.getIntegerInstance().format(v.roundToInt())
+            else String.format(java.util.Locale.getDefault(), "%.${entry.decimals}f", v)
+        },
+    )
+}
+
+/** A catalogue category's colour (iOS `ForgeMetricRow.tint`). */
+internal fun explorerTint(category: String): Color = when (category) {
+    "Heart" -> Palette.metricRose
+    "Charge" -> Palette.chargeColor
+    "Rest" -> Palette.restColor
+    "Effort" -> Palette.effortColor
+    "Health" -> Palette.metricPurple
+    "Nutrition" -> Palette.metricAmber
+    else -> Palette.metricCyan
 }
 
 // MARK: - Empty state

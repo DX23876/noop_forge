@@ -59,7 +59,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -517,6 +519,7 @@ fun CompareScreen(vm: AppViewModel) {
                     )
                 }
             }
+            val timeRange = StudioText.t("Time range")
             SegmentedPillControl(
                 items = CompareRange.entries.toList(),
                 selection = range,
@@ -525,6 +528,7 @@ fun CompareScreen(vm: AppViewModel) {
                     range = it
                     ComparePrefs.writeRange(context, it)
                 },
+                modifier = Modifier.semantics { contentDescription = timeRange },
             )
             // Only a widened range says so, as on iOS; the reading count is not repeated here.
             if (selected.size >= minSelection && anyWidened) {
@@ -542,10 +546,8 @@ fun CompareScreen(vm: AppViewModel) {
             if (nonEmpty.isEmpty()) {
                 if (loadedOnce) {
                     item {
-                        DataPendingNote(
-                            title = uiString(R.string.l10n_compare_screen_compare_needs_at_least_two_metrics_2bfe1fad),
-                            body = StudioText.t("Compare needs at least two metrics with history. Import your WHOOP export in Data Sources first."),
-                        )
+                        // Two measures are chosen; it is the range that holds nothing.
+                        EmptyNote(StudioText.t("No data for these metrics in %@. Widen the range or pick metrics you've logged.", range.phrase))
                     }
                 } else {
                     item { EmptyNote(StudioText.t("Reading your history…")) }
@@ -901,6 +903,10 @@ private fun OverlayChart(series: List<CompareSeries>, modifier: Modifier, runsBy
             ?: StudioText.t("No data")
 
     CompareReadout(reader, prepared, ::said)
+    // The axis says low, mid and high: every series runs on its own scale.
+    val measurer = rememberTextMeasurer()
+    val axisStyle = NoopType.footnote.copy(color = Palette.textTertiary)
+    val axisWords = listOf("low", "mid", "high").map { measurer.measure(StudioText.t(it), axisStyle, maxLines = 1) }
     // Build the per-series Paths in drawWithCache — rebuilt only when the prepared pairs or the canvas
     // size change (NOT on unrelated recompositions), instead of allocating a fresh Path every frame.
     Box(
@@ -974,7 +980,7 @@ private fun OverlayChart(series: List<CompareSeries>, modifier: Modifier, runsBy
                         if (w <= 0f || h <= 0f) return@onDrawBehind
 
                         // Faint low / mid / high gridlines.
-                        for (f in listOf(0f, 0.5f, 1f)) {
+                        for ((step, f) in listOf(0f, 0.5f, 1f).withIndex()) {
                             val y = topPad + (1f - f) * usableH
                             drawLine(
                                 color = gridColor,
@@ -982,6 +988,9 @@ private fun OverlayChart(series: List<CompareSeries>, modifier: Modifier, runsBy
                                 end = Offset(w, y),
                                 strokeWidth = 1f,
                             )
+                            // Under the top line, over the others, so none leaves the plot.
+                            val word = axisWords[step]
+                            drawText(word, topLeft = Offset(0f, if (step == 2) y else y - word.size.height))
                         }
 
                         if (minOrd == null || maxOrd == null) return@onDrawBehind

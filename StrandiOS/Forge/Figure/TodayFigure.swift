@@ -292,6 +292,8 @@ struct TodayFigureView: View {
 /// The three to choose from, as pictures with their names. Nobody is not among them: that is the switch, or the offer's button.
 struct FigureChoices: View {
     let chosen: Figure.Person?
+    /// The edge of the chosen one: the theme's accent, or the setup's own.
+    var ring = ForgeColor.accent
     let onChoose: (Figure.Person) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -313,7 +315,7 @@ struct FigureChoices: View {
             }
             .padding(.vertical, 10)
             .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.fill))
-            .overlay { RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).strokeBorder(ForgeColor.accent, lineWidth: isOn ? 2 : 0) }
+            .overlay { RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).strokeBorder(ring, lineWidth: isOn ? 2 : 0) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

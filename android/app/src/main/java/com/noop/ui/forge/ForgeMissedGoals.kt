@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreGoals
+import com.noop.core.StudioText
 import com.noop.ui.legibleOnWash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -45,8 +46,8 @@ import kotlinx.coroutines.withContext
  * (`goals.answerMissed`): the journal entry for a journal-linked goal, the late tick for any other on Yes.
  *
  * The question leaves the list at once and the answer is written when the undo bar goes, as on iOS (decision 7).
- * On Today it shows at most [limit] questions with a link to the rest ([onAll]). The iPhone's "Add the workout" for a
- * workout goal opens the manual workout sheet, which Android does not have yet; a workout goal is answered Yes or No.
+ * On Today it shows at most [limit] questions with a link to the rest ([onAll]). A workout goal also
+ * offers "Add the workout", which opens the form for one that already happened.
  */
 @Composable
 internal fun ForgeMissedGoalsBlock(missed: List<CoreGoals.Missed>, limit: Int? = null, onAll: (() -> Unit)? = null,
@@ -96,6 +97,10 @@ private fun MissedRow(item: CoreGoals.Missed, onNo: () -> Unit, onYes: () -> Uni
                  maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(item.question, style = Forge.type.caption, color = colors.textSecondary)
             item.journalNote?.let { Text(it, style = Forge.type.caption, color = colors.textTertiary) }
+            if (item.kind == "workout") {
+                Text(StudioText.t("Add the workout"), style = Forge.type.caption, color = colors.accent,
+                     modifier = Modifier.clickable(role = Role.Button) { ForgeLogRequest.addWorkout = true }.padding(vertical = 6.dp))
+            }
         }
         Spacer(Modifier.width(8.dp))
         Box(Modifier.size(44.dp).clip(CircleShape).background(colors.inset)

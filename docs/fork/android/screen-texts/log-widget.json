@@ -1,4 +1,4 @@
-{"open_at_most": 1, "texts": [
-  {"text": "Coffee", "file": "NOOPLogWidget.swift", "why": "open"},
+{"open_at_most": 0, "texts": [
+  {"text": "Coffee", "file": "NOOPLogWidget.swift", "why": "iphone: a sample tile in the iPhone's widget gallery, drawn before the wearer chose entries; Android's picker shows its own preview"},
   {"text": "Pick up to four entries this widget logs with one tap. Medicines have a number here, in the order of your journal.", "file": "NOOPLogWidget.swift", "why": "words: Pick up to four entries this widget logs with one tap. / Medicines have a number here, in the order of your journal."}
 ]}

@@ -241,6 +241,14 @@ final class CoreTrainingReportsTests: XCTestCase {
         let finished = await CoreTrainingReports.strength(reader: reader, weekOffset: -1, now: now)
         XCTAssertNil(finished.weekDay, "a finished week may be judged")
         XCTAssertFalse(report.thinlyRated, "every working set carries an RPE")
+        XCTAssertEqual(report.loadBars.week.count, 7)
+        XCTAssertEqual(report.loadBars.twelveWeeks.count, 12)
+        XCTAssertNil(report.loadBars.week.last?.value, "a day that has not come has no bar")
+        XCTAssertNil(report.loadBars.usual, "five weeks are not enough for a usual week")
+        let coach = try XCTUnwrap(report.coach)
+        XCTAssertEqual(coach.questions.count, 3)
+        XCTAssertTrue(coach.summary.hasPrefix("This week: 1 sessions, 1 working sets"), coach.summary)
+        XCTAssertEqual(report.routineQuestions.count, 1)
         try contract(report, name: "strength")
 
         // Three more sets of the running week without a rating leave one of four rated.

@@ -800,6 +800,8 @@ internal fun BarChart(
     reader: ForgeChartReader? = null,
     // What an empty slot says when it is read; the core's words for a day without data.
     emptyNote: String = "",
+    // What the chart is called when it is read; null says the bars' own range.
+    summary: String? = null,
 ) {
     val cleanValues = remember(values) { values.map { if (it.isFinite() && it > 0.0) it else 0.0 } }
     // The cleaned list flattens a non-finite value to 0.0 so it draws nothing, which is right for the
@@ -829,7 +831,7 @@ internal fun BarChart(
 
     // ONE collapsed semantics node so the a11y delegate reads a single bar-series summary instead of
     // walking every bar. Summarises the (zeroed-non-finite) source values the bars are scaled from.
-    val axSummary = seriesSummary(cleanValues, StudioText.t("Bars"))
+    val axSummary = summary ?: seriesSummary(cleanValues, StudioText.t("Bars"))
     val read = { i: Int ->
         // The raw list decides whether a slot has a value at all; an empty one says so instead of answering zero.
         val has = values.getOrNull(i)?.isFinite() == true

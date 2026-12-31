@@ -8,7 +8,9 @@ import WhoopStore
 /// Analysis migration required: no. The taps are the wearer's own input.
 public enum RepCounterBook {
     static let settingsId = "settings"
-    static let boardDays = 28
+    public static let boardDays = 28
+    /// How far back a run of days is followed once it fills the days before: a board reads four weeks as long as that is enough.
+    static let streakDays = [120, 800]
 
     public struct Row: Codable, Equatable, Sendable, Identifiable {
         public var move: RepMove
@@ -51,22 +53,30 @@ public enum RepCounterBook {
 
     public static func board(_ store: WhoopStore, now: Int, timeZone: TimeZone) async -> Board {
         let today = day(now, timeZone: timeZone), settings = await Self.settings(store)
-        let from = WallClock.shift(today, by: -(boardDays - 1))
-        let taps = await Self.taps(store, from: from, to: today)
-        let workouts = await logged(store, from: now - (boardDays + 1) * 86_400, to: now + 86_400, timeZone: timeZone)
-        return board(taps: taps, workouts: workouts, settings: settings, today: today, now: now, timeZone: timeZone)
+        func read(_ days: Int) async -> Board {
+            let taps = await Self.taps(store, from: WallClock.shift(today, by: -(days - 1)), to: today)
+            let workouts = await logged(store, from: now - (days + 1) * 86_400, to: now + 86_400, timeZone: timeZone)
+            return board(taps: taps, workouts: workouts, settings: settings, today: today, now: now, timeZone: timeZone, days: days)
+        }
+        var days = boardDays, out = await read(days)
+        // A run that fills every day before today may have begun earlier.
+        for more in streakDays where out.rows.contains(where: { $0.streak >= days - 1 }) {
+            days = more
+            out = await read(days)
+        }
+        return out
     }
 
-    public static func board(taps: [RepCounter.Tap], workouts: [RepCounter.Logged], settings: RepCounterSettings, today: String, now: Int, timeZone: TimeZone) -> Board {
-        let days = (0..<boardDays).map { WallClock.shift(today, by: $0 - (boardDays - 1)) }
+    public static func board(taps: [RepCounter.Tap], workouts: [RepCounter.Logged], settings: RepCounterSettings, today: String, now: Int, timeZone: TimeZone,
+                             days: Int = boardDays) -> Board {
+        let first = WallClock.shift(today, by: -(days - 1)), lastSeven = (0..<7).map { WallClock.shift(today, by: $0 - 6) }
         let rows = RepMove.allCases.map { move -> Row in
             let own = taps.filter { $0.move == move }, done = workouts.filter { $0.move == move }
-            var totals: [String: Int] = [:]
-            for d in days { totals[d] = RepCounter.total(move, day: d, taps: own, workouts: done) }
+            let totals = RepCounter.totals(move, taps: own, workouts: done).filter { $0.key >= first && $0.key <= today }
             let target = settings.target(move)
             return Row(move: move, total: totals[today] ?? 0, fromWorkouts: done.filter { $0.day == today }.flatMap(\.reps).reduce(0, +), target: target,
                        amount: settings.amount(move), streak: target.map { RepCounter.streak(move, target: $0, today: today, totals: totals) } ?? 0,
-                       week: days.suffix(7).map { totals[$0] ?? 0 })
+                       week: lastSeven.map { totals[$0] ?? 0 })
         }
         func rank(_ r: Row) -> Int { r.move == settings.move ? 0 : (r.target != nil || r.week.contains { $0 > 0 } ? 1 : 2) }
         let sorted = rows.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
@@ -83,8 +93,10 @@ public enum RepCounterBook {
     }
 
     /// Changes the amount of a tap, the target or the movement that stands first. A target of 0 takes it away.
+    /// A read that failed throws before anything is written: the defaults would take the place of the wearer's targets.
     public static func change(move: RepMove, amount: Int? = nil, target: Int? = nil, first: Bool = false, store: WhoopStore, now: Int) async throws {
-        var s = await Self.settings(store)
+        let row = try await store.raceRecord(.repCounter, id: settingsId)
+        var s: RepCounterSettings = row.flatMap { RaceLibrary.read($0) } ?? RepCounterSettings()
         if let amount { s.amounts[move.rawValue] = min(RepCounterSettings.amountRange.upperBound, max(1, amount)) }
         if let target {
             let range = RepCounterSettings.targetRange

@@ -152,7 +152,8 @@ internal fun ForgeCoachButton(viewModel: AppViewModel) {
                 .clickable(role = Role.Button, onClickLabel = label) { open = true },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Rounded.AutoAwesome, contentDescription = label, tint = colors.onAccentFixed, modifier = Modifier.size(24.dp))
+            Icon(Icons.Rounded.AutoAwesome,
+                 contentDescription = if (unseen) listOfNotNull(label, com.noop.core.StudioText.t("New message from the coach")).joinToString(", ") else label, tint = colors.onAccentFixed, modifier = Modifier.size(24.dp))
         }
         if (unseen) {
             Box(

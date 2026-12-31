@@ -31,6 +31,11 @@ public enum StudioSessionRecord {
         row.sport == workoutSport(.mobility, title: "") && row.endTs - row.startTs < 1_200
     }
 
+    /// Whether the day's training is done with this workout: a walk and a few minutes of stretching leave it open.
+    public static func isTraining(_ row: WorkoutRow) -> Bool {
+        !isShortStretch(row) && AthleteModelPass.family(sport: row.sport, kind: .other) != .walking
+    }
+
     /// The manual workout row for a session that ran from `startTs` to `endTs` on the wall clock with
     /// `activeSeconds` outside pauses; nil under a minute of activity, which is a tap through the screen rather than a
     /// session. The window is the wall clock's, never `endTs - activeSeconds`: pauses and the time spent on the

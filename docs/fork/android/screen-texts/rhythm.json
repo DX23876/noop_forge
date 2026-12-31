@@ -1,8 +1,6 @@
-{"open_at_most": 3, "texts": [
+{"open_at_most": 0, "texts": [
   {"text": "Weekly", "file": "RhythmAgeViews.swift", "why": "unshown: no iPhone page opens RhythmAgeSection"},
   {"text": "Beta", "file": "RhythmAgeViews.swift", "why": "unshown: no iPhone page opens RhythmAgeSection"},
   {"text": "See details", "file": "RhythmAgeViews.swift", "why": "unshown: no iPhone page opens RhythmAgeSection"},
-  {"text": "Reading your daily rhythm…", "file": "RhythmAgeViews.swift", "why": "open"},
-  {"text": "Beat-to-beat variation", "file": "RhythmView.swift", "why": "open"},
-  {"text": "Extra or skipped beats", "file": "RhythmView.swift", "why": "open"}
+  {"text": "Reading your daily rhythm…", "file": "RhythmAgeViews.swift", "why": "iphone: Android draws loading tiles until the reading arrives (ForgePageLoading in ForgeRhythmAge.kt)"}
 ]}

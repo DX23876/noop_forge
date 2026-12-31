@@ -32,6 +32,8 @@ object CoreFood {
         val amountEstimated: Boolean = false,
         /** The meal photo it was logged from (core `FoodPhotoStore`), shared by every entry of that meal. */
         val photoId: String? = null,
+        /** The nutrients whose value is an estimate or a typical one. */
+        val estimated: Set<String> = emptySet(),
     )
 
     /** [motif] names the still life the meal card shows (`FoodGroupMotif`), null without one. */
@@ -48,6 +50,10 @@ object CoreFood {
     data class Week(val days: List<WeekDay>, val loggedDays: Int, val score: Score?)
     data class Habit(val kind: String, val days: Int, val entries: List<Entry>, val motif: String?)
     data class SentencePoint(val nutrient: String, val plenty: Boolean, val watch: Boolean)
+    /** [offPlan] names the food group the plan keeps rare that brought a quarter of the day (`FoodDaySentence.offPlan`). */
+    data class Sentence(val points: List<SentencePoint> = emptyList(), val offPlan: String? = null) {
+        val isEmpty get() = points.isEmpty() && offPlan == null
+    }
     data class Day(val day: String, val meals: List<Meal>, val totals: Map<String, Double>, val otherKcal: Double?, val otherSource: String?,
                    val empty: List<Slot> = emptyList())
     data class Pack(val country: String, val iso: String, val rows: Int, val builtAt: String, val sha256: String)
@@ -120,6 +126,7 @@ object CoreFood {
         numbers(json.optJSONObject("totals")), json.optJSONObject("per100g")?.let(::numbers), json.optString("origin"),
         json.text("healthId"), json.text("recipeId"), json.text("portionId"), json.optBoolean("amountEstimated", false),
         json.text("photoId"),
+        json.optJSONArray("estimated")?.let { a -> (0 until a.length()).map { a.optString(it) }.toSet() } ?: emptySet(),
     )
 
     private fun items(json: JSONObject?, key: String = "items"): List<Item> {
@@ -476,14 +483,15 @@ object CoreFood {
 
     /** The evening sentence's observations for [day], read against the same goals as the plate and the card. */
     fun sentence(day: String, proteinGoalG: Double?, sex: String, age: Int, weightKg: Double?, heightCm: Double?, energyKcal: Double?,
-                 targets: String? = null): List<SentencePoint> {
+                 targets: String? = null, plan: String? = null): Sentence {
         val args = JSONObject().put("day", day).put("sex", sex).put("age", age)
-        targets?.let { args.put("targets", it) }
+        targets?.let { args.put("targets", it) }; plan?.let { args.put("plan", it) }
         proteinGoalG?.let { args.put("proteinGoalG", it) }; weightKg?.let { args.put("weightKg", it) }
         heightCm?.let { args.put("heightCm", it) }; energyKcal?.let { args.put("energyKcal", it) }
-        val array = call("food.sentence", args)?.optJSONArray("points") ?: return emptyList()
-        return (0 until array.length()).mapNotNull { i ->
+        val json = call("food.sentence", args) ?: return Sentence()
+        val array = json.optJSONArray("points") ?: JSONArray()
+        return Sentence((0 until array.length()).mapNotNull { i ->
             array.optJSONObject(i)?.let { SentencePoint(it.optString("nutrient"), it.optBoolean("plenty"), it.optBoolean("watch")) }
-        }
+        }, json.text("offPlan"))
     }
 }

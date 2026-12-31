@@ -379,7 +379,10 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
                         Text(stringResource(R.string.forge_plan_cancel), color = Forge.colors.text)
                     }
                     TextButton(onClick = {
-                        scope.launch { core(context) { CorePlans.delete(planId) }; onBack() }
+                        scope.launch {
+                            if (core(context) { CorePlans.delete(planId) }) onBack()
+                            else sayFailed(context, "The plan could not be deleted.")
+                        }
                     }) {
                         Text(stringResource(R.string.forge_plan_delete),
                              color = ForgeTokens.Color.systemRed.resolve())
@@ -685,7 +688,7 @@ internal fun ForgePlanEditor(plan: CorePlans.Plan?, onClose: () -> Unit) {
                   else stringResource(R.string.forge_plan_edit), onClose, trailing = {
             TextButton(enabled = title.isNotBlank(), onClick = {
                 scope.launch {
-                    core(context) {
+                    val saved = core(context) {
                         CorePlans.save(id = plan?.id, title = title.trim(), kind = kind,
                                        notes = notes.trim(), targets = true,
                                        sessionsPerWeek = sessions.takeIf { it > 0 },
@@ -695,7 +698,7 @@ internal fun ForgePlanEditor(plan: CorePlans.Plan?, onClose: () -> Unit) {
                                        blockProgression = progression, clearBlock = !hasBlock,
                                        risingSets = if (kind == "strength") rising else "")
                     }
-                    onClose()
+                    if (saved == null) sayFailed(context, "The plan could not be saved.") else onClose()
                 }
             }) { Text(stringResource(R.string.forge_plan_save), color = Forge.colors.charge,
                       style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold)) }

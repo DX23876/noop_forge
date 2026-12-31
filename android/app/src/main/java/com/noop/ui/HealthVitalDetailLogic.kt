@@ -336,11 +336,13 @@ internal fun projectStepsDetail(
     val accessibility = if (buckets.isEmpty()) {
         resolveString(com.noop.R.string.steps_no_data, emptyArray())
     } else {
-        resolveString(com.noop.R.string.steps_chart_summary, arrayOf(buckets.size, labels.zip(buckets).joinToString(
-            separator = "; ",
-        ) { (label, bucket) ->
-            "$label, ${stepsBucketValueLabel(bucket.mean.toDouble(), granularity, resolveString)}"
-        }))
+        // The newest bar only, as the iPhone says it: the others are read one by one on the chart itself.
+        val noun = com.noop.core.StudioText.t(if (buckets.size == 1) "bar" else "bars")
+        com.noop.core.StudioText.t(when (granularity) {
+            StepsDetailGranularity.DAILY -> "Steps chart, %lld daily %@, latest %lld steps, %@"
+            StepsDetailGranularity.WEEKLY -> "Steps chart, %lld weekly %@, latest %lld average steps per observed day, %@"
+            StepsDetailGranularity.MONTHLY -> "Steps chart, %lld monthly %@, latest %lld average steps per observed day, %@"
+        }, buckets.size, noun, buckets.last().mean, labels.last())
     }
     return StepsDetailUiSeries(buckets, granularity, points, labels, accessibility)
 }

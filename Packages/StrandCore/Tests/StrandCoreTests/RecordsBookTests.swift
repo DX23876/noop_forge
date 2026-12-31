@@ -65,6 +65,32 @@ final class RecordsBookTests: XCTestCase {
         XCTAssertNil(board.rows.first?.target)
     }
 
+    func testARunOfDaysIsCountedPastTheFourWeeksOfTheBoard() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await RepCounterBook.change(move: .pushUps, target: 20, store: store, now: noon)
+        // Yesterday and the 149 days before it; today is still open.
+        for n in 1...150 {
+            _ = try await RepCounterBook.log(.pushUps, reps: 20, token: "\(n)", store: store, now: noon - n * 86_400, timeZone: berlin)
+        }
+        var board = await RepCounterBook.board(store, now: noon, timeZone: berlin)
+        var row = try XCTUnwrap(board.rows.first)
+        XCTAssertEqual(row.streak, 150); XCTAssertEqual(row.week, [20, 20, 20, 20, 20, 20, 0])
+        _ = try await RepCounterBook.log(.pushUps, reps: 20, token: "today", store: store, now: noon, timeZone: berlin)
+        board = await RepCounterBook.board(store, now: noon, timeZone: berlin)
+        row = try XCTUnwrap(board.rows.first)
+        XCTAssertEqual(row.streak, 151)
+    }
+
+    func testAMovementOfANewerVersionInFrontKeepsTheTargets() async throws {
+        let store = try await WhoopStore.inMemory()
+        let json = #"{"move":"burpees","amounts":{"burpees":7,"squats":25},"targets":{"burpees":50,"squats":100}}"#
+        try await store.upsertRaceRecord(.repCounter, RaceRecord(id: RepCounterBook.settingsId, json: json, updatedAt: noon))
+        try await RepCounterBook.change(move: .pushUps, amount: 15, store: store, now: noon)
+        let kept = await RepCounterBook.settings(store)
+        XCTAssertEqual(kept.targets, ["burpees": 50, "squats": 100])
+        XCTAssertEqual(kept.amounts, ["burpees": 7, "squats": 25, "pushUps": 15])
+    }
+
     func testTapsBecomeSetsOnlyInTheirWindow() async throws {
         let store = try await WhoopStore.inMemory()
         for (id, at) in [("a", 0), ("b", 86_400)] {

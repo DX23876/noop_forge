@@ -347,6 +347,7 @@ object CoreShadow {
             put("spo2CandidateDisplay", true)
             put("whoop4Spo2Candidate", NoopPrefs.whoop4Spo2Candidate(context))
             put("effortStrengthBonus", CoreFeatures.effortStrengthBonus(context))
+            put("watchEffortFill", CoreFeatures.watchEffortFill(context))
             put("historyRescore", historyRescore)
             put("afterOffload", afterOffload)
             if (editedSleepDays.isNotEmpty()) put("editedSleepDays", org.json.JSONArray(editedSleepDays))

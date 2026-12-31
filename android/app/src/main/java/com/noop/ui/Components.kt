@@ -714,6 +714,8 @@ fun <T> SegmentedPillControl(
     // history builds. Defaulted so every existing call site is untouched.
     enabled: (T) -> Boolean = { true },
     accessibilityLabel: String? = null,
+    // A fill of the caller's own for the chosen segment with its text colour (the setup's ember); null follows the accent.
+    chosen: Pair<Color, Color>? = null,
 ) {
     val outerShape = RoundedCornerShape(50)
     val scrollsForLargeText = adaptsToAvailableWidth && LocalDensity.current.fontScale > 1f
@@ -745,7 +747,8 @@ fun <T> SegmentedPillControl(
             // chrome, not gold). Unselected stays clear with tertiary text; disabled dims further.
             val pillShape = RoundedCornerShape(50)
             val pillBg = if (selected) {
-                if (Palette.isLight) Modifier.background(Palette.accent, pillShape)
+                if (chosen != null) Modifier.background(chosen.first, pillShape)
+                else if (Palette.isLight) Modifier.background(Palette.accent, pillShape)
                 else Modifier.background(Brush.linearGradient(*Palette.goldGradient.toTypedArray()), pillShape)
             } else {
                 Modifier
@@ -774,6 +777,7 @@ fun <T> SegmentedPillControl(
                     maxLines = if (adaptsToAvailableWidth) 1 else Int.MAX_VALUE,
                     overflow = if (adaptsToAvailableWidth) TextOverflow.Ellipsis else TextOverflow.Clip,
                     color = when {
+                        selected && chosen != null -> chosen.second
                         selected && Palette.isLight -> androidx.compose.ui.graphics.Color.White
                         selected -> Palette.goldDeepText
                         !itemEnabled -> Palette.textTertiary.copy(alpha = 0.45f)
@@ -1679,12 +1683,12 @@ fun StepperButton(symbol: String, onClick: () -> Unit, label: String, enabled: B
  * no iOS field has.
  */
 @androidx.compose.runtime.Composable
-fun noopFieldColors() = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+fun noopFieldColors(accent: Color = Palette.accent) = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
     focusedTextColor = Palette.textPrimary,
     unfocusedTextColor = Palette.textPrimary,
     disabledTextColor = Palette.textTertiary,
-    cursorColor = Palette.accent,
-    focusedBorderColor = Palette.accent,
+    cursorColor = accent,
+    focusedBorderColor = accent,
     unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
     disabledBorderColor = androidx.compose.ui.graphics.Color.Transparent,
     errorBorderColor = Palette.statusCritical,

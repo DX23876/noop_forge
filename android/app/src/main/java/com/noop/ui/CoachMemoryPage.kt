@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreCoach
 import com.noop.core.CoreCoachMemory
+import com.noop.core.StudioText
 import com.noop.ai.CoachMemoryModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -37,22 +38,30 @@ import kotlinx.coroutines.withContext
 
 /**
  * The coach's memory, as the iOS Memory page (`CoachSettingsView.memorySubpage`): every fact with its category and
- * where it came from, a way to add one, and per fact Edit, Expire today (or Remove expiry) and Delete; Forget
- * everything asks first. The facts live in the shared coach (`CoachMemory`).
+ * where it came from, grouped by what needs the wearer first, a way to add one, and per fact Confirm, Pin, Edit, Expire
+ * today (or Remove expiry) and Delete; Forget everything asks twice. The facts live in the shared coach (`CoachMemory`).
  */
 @Composable
 fun CoachMemoryPage() {
     val scope = rememberCoroutineScope()
     var memory by remember { mutableStateOf<CoreCoach.Memory?>(null) }
+    var full by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf("") }
     fun run(op: String? = null, id: String? = null, text: String? = null, category: String? = null) {
-        scope.launch { withContext(Dispatchers.IO) { CoreCoach.memory(op, id, text, category) }?.let { memory = it } }
+        scope.launch {
+            withContext(Dispatchers.IO) { CoreCoach.memory(op, id, text, category) }?.let {
+                memory = it
+                // A sentence that was not saved stays in the field.
+                if (op == "add") { if (it.saved) draft = "" else full = true }
+            }
+        }
     }
     LaunchedEffect(Unit) { run() }
-    var draft by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("other") }
     var editing by remember { mutableStateOf<CoreCoach.Fact?>(null) }
     var editText by remember { mutableStateOf("") }
     var confirmForget by remember { mutableStateOf(false) }
+    var reallyForget by remember { mutableStateOf(false) }
     val m = memory
 
     ScreenScaffold(title = stringResource(R.string.coach_memory)) {
@@ -60,6 +69,8 @@ fun CoachMemoryPage() {
             NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Overline(stringResource(R.string.coach_memory_add))
+                    Text(StudioText.t("One short sentence the coach should know about you — a constraint, an injury, how you like to train."),
+                         style = NoopType.footnote, color = Palette.textSecondary)
                     OutlinedTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.fillMaxWidth(),
                                       colors = noopFieldColors(), shape = RoundedCornerShape(14.dp))
                     var menu by remember { mutableStateOf(false) }
@@ -73,7 +84,7 @@ fun CoachMemoryPage() {
                             }
                         }
                         androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-                        TextButton(enabled = draft.isNotBlank(), onClick = { run("add", text = draft, category = category); draft = "" }) {
+                        TextButton(enabled = draft.isNotBlank(), onClick = { run("add", text = draft, category = category) }) {
                             Text(stringResource(R.string.coach_memory_add_action))
                         }
                     }
@@ -81,15 +92,24 @@ fun CoachMemoryPage() {
             }
             if (m != null && m.facts.isEmpty()) {
                 Text(stringResource(R.string.coach_memory_empty), style = NoopType.subhead, color = Palette.textSecondary)
+                Text(StudioText.t(EMPTY_MEMORY), style = NoopType.footnote, color = Palette.textSecondary)
             }
-            m?.facts?.forEach { f -> FactRow(f, onEdit = { editing = f; editText = f.text },
-                onExpire = { run(if (f.expires != null) "unexpire" else "expire", id = f.id) }, onDelete = { run("remove", id = f.id) }) }
+            m?.reach?.let { Text(it, style = NoopType.footnote, color = Palette.textSecondary) }
+            // The core hands the facts over group by group, what waits for the wearer first.
+            val facts = m?.facts.orEmpty()
+            facts.forEachIndexed { i, f ->
+                if (f.group.isNotEmpty() && f.group != facts.getOrNull(i - 1)?.group) Overline(f.group)
+                FactRow(f, onConfirm = { run("confirm", id = f.id) }, onPin = { run(if (f.pinned) "unpin" else "pin", id = f.id) },
+                    onEdit = { editing = f; editText = f.text },
+                    onExpire = { run(if (f.expires != null) "unexpire" else "expire", id = f.id) }, onDelete = { run("remove", id = f.id) })
+            }
             if (m != null && m.facts.isNotEmpty()) {
                 TextButton(onClick = { confirmForget = true }) {
                     Text(stringResource(R.string.coach_memory_forget_all), color = Palette.statusCritical)
                 }
             }
             SemanticMemoryCard()
+            SummariseChatsCard(onFacts = { run() })
             HiddenPatternsCard()
         }
     }
@@ -108,25 +128,82 @@ fun CoachMemoryPage() {
             onDismissRequest = { confirmForget = false },
             title = { Text(stringResource(R.string.coach_memory_forget_all_title)) },
             text = { Text(stringResource(R.string.coach_memory_forget_all_body)) },
-            confirmButton = { TextButton(onClick = { run("clear"); confirmForget = false }) {
+            confirmButton = { TextButton(onClick = { confirmForget = false; reallyForget = true }) {
                 Text(stringResource(R.string.coach_memory_forget_all), color = Palette.statusCritical) } },
             dismissButton = { TextButton(onClick = { confirmForget = false }) { Text(stringResource(R.string.l10n_coach_screen_cancel_77dfd213)) } },
         )
     }
+    // The second question names what cannot be learned again, as iOS.
+    if (reallyForget) {
+        AlertDialog(
+            onDismissRequest = { reallyForget = false },
+            title = { Text(StudioText.t("Really forget everything?")) },
+            text = { Text(m?.forgetWarning.orEmpty()) },
+            confirmButton = { TextButton(onClick = { run("clear"); reallyForget = false }) {
+                Text(StudioText.t("Forget permanently"), color = Palette.statusCritical) } },
+            dismissButton = { TextButton(onClick = { reallyForget = false }) { Text(stringResource(R.string.l10n_coach_screen_cancel_77dfd213)) } },
+        )
+    }
+    if (full) {
+        AlertDialog(
+            onDismissRequest = { full = false },
+            title = { Text(StudioText.t("Memory")) },
+            text = { Text(StudioText.t("Nothing was saved. Coach memory is full of pinned or more strongly verified facts. Remove one before trying again.")) },
+            confirmButton = { TextButton(onClick = { full = false }) { Text(StudioText.t("OK")) } },
+        )
+    }
 }
 
+/** iOS `memoryMaintenanceBar`: distilling finished chats into facts, on its own or for the open chat now. */
 @Composable
-private fun FactRow(f: CoreCoach.Fact, onEdit: () -> Unit, onExpire: () -> Unit, onDelete: () -> Unit) {
+private fun SummariseChatsCard(onFacts: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var settings by remember { mutableStateOf<CoreCoach.CoachSettings?>(null) }
+    var outcome by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { settings = withContext(Dispatchers.IO) { CoreCoach.settings() } }
+    val s = settings ?: return
+    NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ToggleRow(stringResource(R.string.coach_settings_summarise), s.autoSummarizeDetail, s.autoSummarize) { on ->
+                scope.launch {
+                    withContext(Dispatchers.IO) { CoreCoach.updateSettings(org.json.JSONObject().put("autoSummarize", on)) }
+                        ?.let { settings = it }
+                }
+            }
+            Text(StudioText.t("Optional: turning this on sends a finished chat to your provider. Without it, saved facts and local chat history still remain on your device."),
+                 style = NoopType.caption, color = Palette.textSecondary)
+            TextButton(onClick = {
+                scope.launch { outcome = withContext(Dispatchers.IO) { CoreCoach.summarizeNow() }; onFacts() }
+            }) { Text(StudioText.t("Summarise this chat now"), color = Palette.accent) }
+            outcome?.let { Text(it, style = NoopType.footnote, color = Palette.textSecondary) }
+        }
+    }
+}
+
+/** What an empty memory says and how it fills, one catalogue key. */
+private const val EMPTY_MEMORY = "The coach hasn't saved anything about you yet. It adds a fact when you tell it something durable — an injury, a constraint, how you like to train — and \"Summarise past chats\" below distils older conversations into facts too. You can also add one yourself."
+
+@Composable
+private fun FactRow(f: CoreCoach.Fact, onConfirm: () -> Unit, onPin: () -> Unit, onEdit: () -> Unit, onExpire: () -> Unit, onDelete: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
+    var details by remember(f.id) { mutableStateOf(false) }
     NoopCard(padding = 14.dp, tint = Palette.chargeColor) {
         Column(Modifier.fillMaxWidth().clickable { menu = true }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(f.text, style = NoopType.body, color = if (f.active) Palette.textPrimary else Palette.textTertiary)
             Text("${f.categoryLabel} · ${f.source}", style = NoopType.caption, color = Palette.textTertiary)
+            if (details) f.details.drop(1).forEach { Text(it, style = NoopType.caption, color = Palette.textTertiary) }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!f.confirmed) TextButton(onClick = onConfirm) { Text(StudioText.t("Confirm")) }
+                if (f.details.size > 1) TextButton(onClick = { details = !details }) {
+                    Text(if (details) StudioText.t("Hide details") else StudioText.t("Details"), color = Palette.textSecondary)
+                }
+            }
             if (!f.active) {
                 Text(stringResource(R.string.coach_memory_expired), style = NoopType.caption, color = Palette.textTertiary,
                      modifier = Modifier.clip(RoundedCornerShape(50)).background(Palette.surfaceInset).padding(horizontal = 8.dp, vertical = 2.dp))
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                DropdownMenuItem(text = { Text(if (f.pinned) StudioText.t("Unpin") else StudioText.t("Pin")) }, onClick = { menu = false; onPin() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.coach_memory_edit)) }, onClick = { menu = false; onEdit() })
                 DropdownMenuItem(
                     text = { Text(stringResource(if (f.expires != null) R.string.coach_memory_unexpire else R.string.coach_memory_expire)) },

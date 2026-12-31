@@ -124,7 +124,8 @@ final class SleepStageEditTests: XCTestCase {
     func testASplitNight() async throws {
         let store = try await WhoopStore.inMemory()
         _ = try await store.upsertSleepSessions([night(0, 3), night(3.5, 8)], deviceId: computed)
-        let picture = try XCTUnwrap(SleepStageEdit.picture(try await rows(store, computed)))
+        let stored = try await rows(store, computed)
+        let picture = try XCTUnwrap(SleepStageEdit.picture(stored))
         XCTAssertTrue(picture.measured.contains(Stretch(start: at(3), end: at(3.5), stage: "wake")))
 
         try await save(store, computed, [Stretch(start: at(2.5), end: at(4), stage: "light")])

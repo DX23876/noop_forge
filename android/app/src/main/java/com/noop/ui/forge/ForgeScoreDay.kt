@@ -209,6 +209,7 @@ internal fun ForgeScoreDayColumns(days: List<String>, onOpen: (String) -> Unit, 
                                   chart: @Composable () -> Unit) {
     val today = logicalDayNow().toString()
     val reader = rememberChartReader(days)
+    val open = com.noop.core.StudioText.t("Open this day")
     ForgeChartReadout(reader, rest.takeIf { it >= 0 }, reading = reading)
     Box(Modifier
         .forgeChartReading(reader, days.size) { at, size -> ForgeChartReadingMath.slot(at.x, size.width.toFloat(), 0f, days.size) }
@@ -219,7 +220,7 @@ internal fun ForgeScoreDayColumns(days: List<String>, onOpen: (String) -> Unit, 
                 val label = scoreDayTitle(LocalDate.parse(day))
                 Box(Modifier.weight(1f).fillMaxHeight().then(
                     if (day > today) Modifier
-                    else Modifier.clickable(role = Role.Button) { onOpen(day) }.semantics { contentDescription = label }))
+                    else Modifier.clickable(role = Role.Button, onClickLabel = open) { onOpen(day) }.semantics { contentDescription = label }))
             }
         }
     }

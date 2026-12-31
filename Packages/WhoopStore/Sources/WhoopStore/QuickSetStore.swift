@@ -1,7 +1,7 @@
 import Foundation
 import GRDB
 
-// MARK: - Taps of the quick counter (migration v149)
+// MARK: - Taps of the quick counter (migration v146)
 //
 // `quickSet` is one tap: "20 push-ups" in between. The id is the tap's own token, so a tap that arrives twice (a double
 // tap, a widget that delivers again) stays one row. What the taps count for is StrandTraining's `RepCounter`; the targets

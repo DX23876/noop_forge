@@ -108,7 +108,7 @@ object CoreLongTermGoals {
     }
 
     /** A goal's journey (`GoalJourney`, Apple's `JourneyView` for a catalog goal). Times are seconds since 1970. */
-    data class Activity(val sport: String, val startTs: Long)
+    data class Activity(val key: String, val sport: String, val startTs: Long)
     data class HistoryLine(val ts: Double, val what: String)
     data class Journey(
         val id: String, val title: String, val status: String, val timeSummary: String?, val acknowledgedReason: String?,
@@ -128,7 +128,7 @@ object CoreLongTermGoals {
             id = o.getString("id"), title = o.getString("title"), status = o.getString("status"),
             timeSummary = o.str("timeSummary"), acknowledgedReason = o.str("acknowledgedReason"),
             appearsReached = o.optBoolean("appearsReached"), datePassed = o.optBoolean("datePassed"),
-            activities = o.optJSONArray("activities").objects().map { Activity(it.getString("sport"), it.getLong("startTs")) },
+            activities = o.optJSONArray("activities").objects().map { Activity(it.optString("key"), it.getString("sport"), it.getLong("startTs")) },
             history = o.optJSONArray("history").objects().map { HistoryLine(it.getDouble("ts"), it.getString("what")) },
         )
     }
@@ -146,6 +146,29 @@ object CoreLongTermGoals {
                          it.optBoolean("available"), it.str("reason"), it.optJSONArray("sportChoices").strings())
             },
         )
+    }
+
+    /** A start pack of the setup's first step: a goal sized from the last weeks and the weekly goals under it. */
+    data class PackExtra(val title: String, val exists: Boolean)
+    data class Pack(val id: String, val title: String, val goalTitle: String, val line: String, val sameAs: String?,
+                    val measuring: String?, val extras: List<PackExtra>)
+
+    fun packs(context: Context, dismissedWorkouts: List<String>): List<Pack> {
+        if (!SwiftCore.available || !CoreUserInputs.ensure(context)) return emptyList()
+        val json = SwiftCore.call("goals.longTermPacks", args(context, dismissedWorkouts).toString())
+        return runCatching { JSONArray(json) }.getOrNull().objects().map { o ->
+            Pack(o.getString("id"), o.getString("title"), o.getString("goalTitle"), o.getString("line"), o.str("sameAs"),
+                 o.str("measuring"), o.optJSONArray("extras").objects().map { PackExtra(it.getString("title"), it.optBoolean("exists")) })
+        }
+    }
+
+    fun addPack(context: Context, dismissedWorkouts: List<String>, id: String, extras: List<Int>): CoreGoals.Change {
+        if (!SwiftCore.available || !CoreUserInputs.ensure(context)) return CoreGoals.Change(false, "unavailable")
+        val json = SwiftCore.call("goals.addLongTermPack", args(context, dismissedWorkouts).put("id", id)
+            .put("extras", JSONArray(extras)).toString()) ?: return CoreGoals.Change(false, "unavailable")
+        val o = runCatching { JSONObject(json) }.getOrNull() ?: return CoreGoals.Change(false, "unavailable")
+        if (o.optBoolean("ok")) CoreShadow.noteDataChanged()
+        return CoreGoals.Change(o.optBoolean("ok"), o.str("error"))
     }
 
     /** "suggest", "ageless" (the suggestion with the target [State.lever] asks for), "sum", "weekly" or "none", as `CoreLongTermGoals.draft` applies them. */
