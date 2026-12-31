@@ -199,7 +199,8 @@ enum class ForgeSettingsPage(val titleRes: Int, val subtitleRes: Int, val icon: 
 }
 
 /**
- * The hub's groups in iOS order (`SettingsHubLayout`). Siri has no Android counterpart, so its row is left out;
+ * The hub's groups in iOS order (`SettingsHubLayout`). Siri has no Android counterpart; "Quick actions" stands in its
+ * place on the index (`NewDesignHub`);
  * Today & Trends carries only its cards.
  */
 internal val HUB_GROUPS = listOf(
@@ -286,6 +287,8 @@ enum class ForgeSettingsSub(val titleRes: Int, val closes: Boolean = false) {
     ThemeLibrary(R.string.tl_title),
     /** The setup's four finished looks (iOS `ForgeReadyLooksView`), from Appearance. It names itself. */
     ReadyLooks(R.string.l10n_settings_screen_appearance_41def7a0),
+    /** The quick settings tiles and the app icon's menu (iOS lists its own on "Siri & Shortcuts"). */
+    QuickActions(R.string.forge_db_quick_actions),
     /** What the setup left for later (iOS `ForgeFinishSetupPage`), from Today and You. It names itself. */
     FinishSetup(R.string.l10n_settings_screen_settings_c7f73bb5),
 }
@@ -382,6 +385,7 @@ fun ForgeSettings(viewModel: AppViewModel, onClose: () -> Unit, initialPage: For
             pageStates.SaveableStateProvider(shown.encode()) {
             when (val top = shown.lastOrNull()) {
                 null -> if (ForgeDesign.preview) NewDesignHub(onClose, onOpen = { push(Route.Page(it)) }, onOpenLooks = { push(Route.Sub(ForgeSettingsSub.ReadyLooks)) },
+                                                             onOpenQuickActions = { push(Route.Sub(ForgeSettingsSub.QuickActions)) },
                                                              onSearch = hubSearch)
                         else Hub(onClose, onOpen = { push(Route.Page(it)) })
                 is Route.Page ->
@@ -428,7 +432,8 @@ private fun Hub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit) {
  * The Forge Settings index, in the same order as iOS: search, the profile, then the pages grouped by what they change.
  */
 @Composable
-private fun NewDesignHub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit, onOpenLooks: () -> Unit, onSearch: (() -> Unit)?) {
+private fun NewDesignHub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Unit, onOpenLooks: () -> Unit, onOpenQuickActions: () -> Unit,
+                         onSearch: (() -> Unit)?) {
     val context = LocalContext.current
     val colors = Forge.colors
     LaunchedEffect(Unit) { ForgeBackground.load(context) }
@@ -497,10 +502,14 @@ private fun NewDesignHub(onClose: () -> Unit, onOpen: (ForgeSettingsPage) -> Uni
             page(ForgeSettingsPage.TodayTrends, hue = MenuHue.green),
             page(ForgeSettingsPage.LanguageUnits, value = language.autonym.takeUnless { language == AppLanguage.SYSTEM }, hue = MenuHue.gray),
         ))
-        // One row, as on the iPhone: wrist alerts and quiet hours open from that page. Siri has no counterpart here.
+        // As on the iPhone: wrist alerts and quiet hours open from the first page; the tiles stand where Siri does.
         group(StudioText.t("Reminders and shortcuts"), listOf(
             // alerts in red, as the page has always been marked
-            page(ForgeSettingsPage.Notifications, hue = MenuHue.red)))
+            page(ForgeSettingsPage.Notifications, hue = MenuHue.red),
+            {
+                HubRow(Icons.Rounded.TouchApp, MenuHue.pink.symbol(), stringResource(R.string.forge_db_quick_actions),
+                       StudioText.t("Buttons in the quick settings and on the app icon"), onClick = onOpenQuickActions)
+            }))
         group(StudioText.t("Calculation"), listOf(
             // coach purple is the Coach row's
             page(ForgeSettingsPage.Calculations, hue = MenuHue.mint),
@@ -823,6 +832,7 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.DeleteEverything -> DeleteEverythingPage(onBack, onExportFirst = { onOpen(ForgeSettingsSub.ExportEverything) },
                                                                           onBackupFirst = { onOpen(ForgeSettingsSub.BackupSync) })
         ForgeSettingsSub.ConversationDial -> ForgeConversationDialPage(onBack)
+        ForgeSettingsSub.QuickActions -> ForgeQuickActionsPage(onBack)
         ForgeSettingsSub.Learned -> ForgeLearnedPage(onBack)
         ForgeSettingsSub.ProjectRoadmap -> SettingsColumn {
             PageTitle(stringResource(R.string.forge_roadmap_title), onBack)

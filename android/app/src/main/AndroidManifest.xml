@@ -244,7 +244,7 @@
 
         <!-- Sign in with ChatGPT: the browser returns here once the loopback listener has read the callback
              (`ChatGPTLogin`). It only brings NOOP back to the front; the URL carries nothing. -->
-        <!-- The launcher shortcuts "Log water" and "Rate workout" (`QuickShortcuts`): no page of its own. -->
+        <!-- The app icon's menu (`QuickShortcuts`): no page of its own. -->
         <activity
             android:name="com.noop.ui.QuickLogActivity"
             android:exported="false"
@@ -424,6 +424,76 @@
             <meta-data
                 android:name="android.service.quicksettings.TOGGLEABLE_TILE"
                 android:value="true" />
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- The everyday actions as tiles (`QuickTiles.kt`). -->
+        <service
+            android:name="com.noop.tiles.StartWorkoutTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_quick_workout"
+            android:label="@string/forge_qa_start_workout"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.noop.tiles.FastTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_quick_fast"
+            android:label="@string/w23_fasting"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="true" />
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.noop.tiles.LogWaterTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_shortcut_water"
+            android:label="@string/w2_shortcut_water"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.noop.tiles.LogFoodTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_quick_food"
+            android:label="@string/food_log_food"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.noop.tiles.CounterTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_quick_counter"
+            android:label="@string/rc_widget_name"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.noop.tiles.MarkMomentTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_quick_moment"
+            android:label="@string/fsp3_dt_mark_moment"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>

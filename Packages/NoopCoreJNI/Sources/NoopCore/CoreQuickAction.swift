@@ -10,6 +10,15 @@ enum CoreQuickAction {
         var sport: String?
     }
 
+    /// `quickAction.fresh` {at, now}, unix seconds: whether a page asked for at `at` may still open.
+    static func fresh(_ args: [String: Any]) -> String {
+        guard let at = (args["at"] as? NSNumber)?.doubleValue, let now = (args["now"] as? NSNumber)?.doubleValue else {
+            return #"{"error":"args"}"#
+        }
+        let request = QuickActionRequest(page: .startWorkout, at: Date(timeIntervalSince1970: at))
+        return CoreRead.json(["fresh": request.isFresh(now: Date(timeIntervalSince1970: now))])
+    }
+
     static func workout(_ args: [String: Any]) -> String {
         let running = (args["running"] as? NSNumber)?.boolValue ?? false
         let recent = args["recent"] as? [String] ?? []

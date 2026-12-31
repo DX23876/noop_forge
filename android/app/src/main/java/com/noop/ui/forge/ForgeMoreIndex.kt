@@ -439,7 +439,7 @@ fun rememberMoreNavigator(): MoreNavigator {
  */
 @Composable
 fun MoreIndexSections(nav: MoreNavigator, onOpenSettings: () -> Unit,
-                      onOpenSettingsPage: (ForgeSettingsPage) -> Unit = { onOpenSettings() }) {
+                      onOpenSettingsPage: (ForgeSettingsPage, ForgeSettingsSub?) -> Unit = { _, _ -> onOpenSettings() }) {
     var query by rememberSaveable { mutableStateOf("") }
     // Opening a page from the search closes the keyboard first; otherwise it stayed up over the page it opened.
     val focus = LocalFocusManager.current

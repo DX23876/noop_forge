@@ -60,6 +60,13 @@ object CoreFasting {
         return (obj("fasting.stop", JSONObject())?.optString("outcome") ?: "none").also { CoreShadow.noteDataChanged() }
     }
 
+    /** Brings the clock to [on] with the length chosen last; asked twice, the second changes nothing. For the quick
+     *  settings tile. "started", "alreadyRunning", "ended", "dropped" or "nothingRuns"; null when nothing was done. */
+    fun turn(context: Context, on: Boolean): String? {
+        CoreRead.open(context)
+        return obj("fasting.turn", JSONObject().put("on", on))?.optString("outcome").also { CoreShadow.noteDataChanged() }
+    }
+
     /** The answer to "Did this meal end your fast?"; asked once per fast either way. */
     fun answer(context: Context, endFast: Boolean): String {
         CoreRead.open(context)

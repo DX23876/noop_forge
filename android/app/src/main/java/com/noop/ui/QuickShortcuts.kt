@@ -10,6 +10,9 @@ import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import com.noop.NoopApplication
 import com.noop.R
+import com.noop.tiles.QuickActionNavigation
+import com.noop.tiles.QuickActionPage
+import com.noop.tiles.QuickActions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,36 +20,42 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The two one-tap entries outside the app, as iOS's "Log Water" and "Rate Workout" App Intents (d7b759c37): held
- * on the launcher icon, "Log water" logs 250 ml (the watch's amount, through the Log sheet's own path,
- * `HydrationStore.log`) without opening the app, and "Rate workout" opens the rating of the session that ended last
- * within a day and a half (`training.latestToRate`, `SessionRatingReminders.latestToRate` in the core). An Android
- * shortcut cannot carry a number, so the rating itself is given on that session's page, as the rating notification
- * opens it. Dynamic shortcuts, because the application id changes with the build flavour and a static
- * `shortcuts.xml` names it.
+ * The app icon's menu, the four entries a launcher shows: start a workout and log food open their page, "Log water" logs
+ * one cup without opening the app, and "Rate workout" opens the rating of the session that ended last within a day and a
+ * half (`SessionRatingReminders.latestToRate` in the core). An Android shortcut cannot carry a number, so the rating
+ * itself is given on that session's page. While water is switched off the quick counter takes its place. Dynamic
+ * shortcuts, because the application id changes with the build flavour and a static `shortcuts.xml` names it.
  */
 object QuickShortcuts {
     const val ACTION_WATER = "com.noop.shortcut.LOG_WATER"
     const val ACTION_RATE = "com.noop.shortcut.RATE_WORKOUT"
-    /** One cup in the wearer's unit (core `WaterUnits`): 250 ml or 8 fl oz. */
-    internal fun waterMl(context: Context): Int = com.noop.core.CoreWater.quick(context).cupMl
+    const val ACTION_WORKOUT = "com.noop.shortcut.START_WORKOUT"
+    const val ACTION_FOOD = "com.noop.shortcut.LOG_FOOD"
+    const val ACTION_COUNTER = "com.noop.shortcut.COUNTER"
 
     fun publish(context: Context) {
         runCatching {
-            val water = ShortcutInfoCompat.Builder(context, "log-water")
-                .setShortLabel(context.getString(R.string.w2_shortcut_water))
-                .setLongLabel(com.noop.core.StudioText.t("Log %@ of water",
-                    com.noop.core.CoreWater.drink(waterMl(context).toDouble(), UnitPrefs.system(context)).text))
-                .setIcon(IconCompat.createWithResource(context, R.drawable.ic_shortcut_water))
-                .setIntent(Intent(context, QuickLogActivity::class.java).setAction(ACTION_WATER))
-                .build()
-            val rate = ShortcutInfoCompat.Builder(context, "rate-workout")
-                .setShortLabel(context.getString(R.string.w2_shortcut_rate))
-                .setLongLabel(context.getString(R.string.w2_shortcut_rate_long))
-                .setIcon(IconCompat.createWithResource(context, R.drawable.ic_widget_effort))
-                .setIntent(Intent(context, QuickLogActivity::class.java).setAction(ACTION_RATE))
-                .build()
-            ShortcutManagerCompat.setDynamicShortcuts(context, listOf(water, rate))
+            // Through the invisible page, which stamps the time of the press on what it opens.
+            fun entry(id: String, action: String, icon: Int, short: String, long: String = short) =
+                ShortcutInfoCompat.Builder(context, id).setShortLabel(short).setLongLabel(long)
+                    .setIcon(IconCompat.createWithResource(context, icon))
+                    .setIntent(Intent(context, QuickLogActivity::class.java).setAction(action))
+            val second = if (QuickActions.waterOn(context)) {
+                val units = UnitPrefs.system(context)
+                val cup = com.noop.core.CoreWater.drink(com.noop.core.CoreWater.quick(units).cupMl.toDouble(), units).text
+                entry("log-water", ACTION_WATER, R.drawable.ic_shortcut_water, context.getString(R.string.w2_shortcut_water),
+                      com.noop.core.StudioText.t("Log %@ of water", cup))
+            } else {
+                entry("counter", ACTION_COUNTER, R.drawable.ic_quick_counter, context.getString(R.string.rc_widget_name))
+            }
+            val shown = listOf(
+                entry("start-workout", ACTION_WORKOUT, R.drawable.ic_quick_workout, context.getString(R.string.forge_qa_start_workout)),
+                entry("log-food", ACTION_FOOD, R.drawable.ic_quick_food, context.getString(R.string.food_log_food)),
+                second,
+                entry("rate-workout", ACTION_RATE, R.drawable.ic_widget_effort, context.getString(R.string.w2_shortcut_rate),
+                      context.getString(R.string.w2_shortcut_rate_long)),
+            )
+            ShortcutManagerCompat.setDynamicShortcuts(context, shown.mapIndexed { rank, entry -> entry.setRank(rank).build() })
         }
     }
 }
@@ -64,23 +73,17 @@ class QuickLogActivity : Activity() {
         CoroutineScope(SupervisorJob() + Dispatchers.Main).launch {
             when (action) {
                 QuickShortcuts.ACTION_WATER -> {
-                    val said = withContext(Dispatchers.IO) {
-                        runCatching {
-                            com.noop.core.CoreRead.open(app)
-                            val ml = QuickShortcuts.waterMl(app)
-                            val total = com.noop.analytics.HydrationStore.log(app, (app as NoopApplication).repository, ml)
-                            val units = UnitPrefs.system(app)
-                            // Beside the goal, as on every page: it reads as the goal only once that is reached.
-                            val repo = (app as NoopApplication).repository
-                            val strain = repo.daysMerged(app.activeDeviceId).lastOrNull { it.day == com.noop.analytics.HydrationStore.dayKey() }?.strain
-                            val goalMl = com.noop.analytics.HydrationGoal.dailyGoalMl(ProfileStore.from(app).sex, strain)
-                            com.noop.core.StudioText.t("Logged %@ of water. Today: %@.",
-                                com.noop.core.CoreWater.drink(ml.toDouble(), units).text,
-                                com.noop.core.CoreWater.total(total, units, goalMl.toDouble()).text)
-                        }.getOrNull()
+                    // A menu entry the wearer pinned stays on the home screen after water was switched off.
+                    val said = if (!QuickActions.waterOn(app)) {
+                        com.noop.core.StudioText.t("Water is switched off in Forge, so nothing was logged.")
+                    } else {
+                        withContext(Dispatchers.IO) { runCatching { QuickActions.logCup(app as NoopApplication) }.getOrNull() }
                     }
                     Toast.makeText(app, said ?: app.getString(R.string.w2_shortcut_not_saved), Toast.LENGTH_LONG).show()
                 }
+                QuickShortcuts.ACTION_WORKOUT -> open(app, QuickActionPage.StartWorkout)
+                QuickShortcuts.ACTION_FOOD -> open(app, QuickActionPage.LogFood)
+                QuickShortcuts.ACTION_COUNTER -> open(app, QuickActionPage.Counter)
                 QuickShortcuts.ACTION_RATE -> {
                     val session = withContext(Dispatchers.IO) {
                         runCatching {
@@ -100,4 +103,6 @@ class QuickLogActivity : Activity() {
         }
         finish()
     }
+
+    private fun open(app: Context, page: QuickActionPage) = app.startActivity(QuickActionNavigation.intent(app, page))
 }

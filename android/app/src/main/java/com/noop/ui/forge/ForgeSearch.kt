@@ -71,13 +71,14 @@ internal fun ForgeSearchOverlay(viewModel: AppViewModel, onDismiss: () -> Unit) 
     val more = rememberMoreNavigator()
     var settings by rememberSaveable { mutableStateOf(false) }
     var settingsPage by rememberSaveable { mutableStateOf<ForgeSettingsPage?>(null) }
+    var settingsSub by rememberSaveable { mutableStateOf<ForgeSettingsSub?>(null) }
     // Takes every touch, so nothing reaches the tab underneath.
     Box(Modifier.fillMaxSize().pointerInput(Unit) {
         awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } }
     }) {
         ForgeSceneBackdrop(ForgeBackdrop.Sky) {
             BackHandler(onBack = onDismiss)
-            SearchPage(onBack = onDismiss, onOpenSettingsPage = { settingsPage = it }) { dest ->
+            SearchPage(onBack = onDismiss, onOpenSettingsPage = { page, sub -> settingsPage = page; settingsSub = sub }) { dest ->
                 if (dest == MoreDest.Settings) settings = true else more.push(MoreRoute.Dest(dest))
             }
         }
@@ -86,13 +87,13 @@ internal fun ForgeSearchOverlay(viewModel: AppViewModel, onDismiss: () -> Unit) 
     if (settings) ForgeOverlayPage(onDismiss = { settings = false }) { ForgeSettings(viewModel, onClose = { settings = false }) }
     settingsPage?.let { page ->
         ForgeOverlayPage(onDismiss = { settingsPage = null }) {
-            ForgeSettings(viewModel, onClose = { settingsPage = null }, initialPage = page)
+            ForgeSettings(viewModel, onClose = { settingsPage = null }, initialPage = page, initialSub = settingsSub)
         }
     }
 }
 
 @Composable
-private fun SearchPage(onBack: () -> Unit, onOpenSettingsPage: (ForgeSettingsPage) -> Unit, onOpen: (MoreDest) -> Unit) {
+private fun SearchPage(onBack: () -> Unit, onOpenSettingsPage: (ForgeSettingsPage, ForgeSettingsSub?) -> Unit, onOpen: (MoreDest) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     val focus = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -154,7 +155,7 @@ internal fun SearchRecentChips(onPick: (String) -> Unit): Boolean {
  */
 @Composable
 internal fun SearchResultsList(q: String, dismissKeyboard: () -> Unit, open: (MoreDest) -> Unit,
-                               onOpenSettingsPage: (ForgeSettingsPage) -> Unit) {
+                               onOpenSettingsPage: (ForgeSettingsPage, ForgeSettingsSub?) -> Unit) {
     val context = LocalContext.current
     // The one watch-active question, so the Settings results leave out what the hub leaves out.
     val found = rememberSearchResults(q, rememberWatchActive())
@@ -194,7 +195,7 @@ internal fun SearchResultsList(q: String, dismissKeyboard: () -> Unit, open: (Mo
                 HubRow(e.page.icon, e.page.tint(), e.title(context), stringResource(e.page.titleRes)) {
                     dismissKeyboard()
                     SearchRecents.remember(context, q)
-                    onOpenSettingsPage(e.page)
+                    onOpenSettingsPage(e.page, e.sub)
                 }
                 if (i < found.settings.lastIndex) HubDivider(MenuRowLabelInset)
             }

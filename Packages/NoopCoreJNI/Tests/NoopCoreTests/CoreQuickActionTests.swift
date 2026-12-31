@@ -13,4 +13,10 @@ final class CoreQuickActionTests: XCTestCase {
         XCTAssertEqual(try call(["asked": "Weightlifting"]), ["answer": "strength"])
         XCTAssertEqual(try call([:]), ["answer": "choose"])
     }
+
+    func testAnOldPressOpensNothing() {
+        XCTAssertEqual(CoreQuickAction.fresh(["at": 1_000.0, "now": 1_010.0]), #"{"fresh":true}"#)
+        XCTAssertEqual(CoreQuickAction.fresh(["at": 1_000.0, "now": 9_000.0]), #"{"fresh":false}"#)
+        XCTAssertEqual(CoreQuickAction.fresh([:]), #"{"error":"args"}"#)
+    }
 }

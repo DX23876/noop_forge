@@ -24,7 +24,7 @@
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "${change} in ${applicationName}"
+            "value" : "${change} con ${applicationName}"
           }
         },
         "pl" : {
