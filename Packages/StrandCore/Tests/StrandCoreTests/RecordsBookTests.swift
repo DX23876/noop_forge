@@ -36,6 +36,24 @@ final class RecordsBookTests: XCTestCase {
         XCTAssertEqual(after.rows.first?.total, 0); XCTAssertNil(after.lastTapId)
     }
 
+    func testTheUndoTakesTheLastOfTwoTapsInOneSecond() async throws {
+        let store = try await WhoopStore.inMemory()
+        for (token, reps) in [("m", 10), ("z", 20), ("a", 5)] {
+            _ = try await RepCounterBook.log(.pushUps, reps: reps, token: token, store: store, now: noon, timeZone: berlin)
+        }
+        var board = await RepCounterBook.board(store, now: noon, timeZone: berlin)
+        XCTAssertEqual(board.lastTapId, "a"); XCTAssertEqual(board.lastTapReps, 5)
+        let newest = try await store.lastQuickSet(day: "2027-01-15")
+        XCTAssertEqual(newest?.id, "a", "the store names the same one")
+        try await store.deleteQuickSet(id: "a")
+        board = await RepCounterBook.board(store, now: noon, timeZone: berlin)
+        XCTAssertEqual(board.lastTapId, "z")
+        // An older moment that arrives late is not the last tap.
+        _ = try await RepCounterBook.log(.squats, reps: 8, token: "late", store: store, now: noon - 60, timeZone: berlin)
+        board = await RepCounterBook.board(store, now: noon, timeZone: berlin)
+        XCTAssertEqual(board.lastTapId, "z")
+    }
+
     func testTheDayTurnsAtFour() async throws {
         XCTAssertEqual(RepCounterBook.day(noon + 15 * 3_600, timeZone: berlin), "2027-01-15", "three in the morning")
         XCTAssertEqual(RepCounterBook.day(noon + 16 * 3_600, timeZone: berlin), "2027-01-16")
