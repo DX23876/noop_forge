@@ -290,11 +290,6 @@ internal object TodayFigure {
         "figure_svea_after" -> R.drawable.figure_svea_after
         "figure_svea_rest" -> R.drawable.figure_svea_rest
         "figure_svea_night" -> R.drawable.figure_svea_night
-        "figure_svea_morning0" -> R.drawable.figure_svea_morning0
-        "figure_svea_training0" -> R.drawable.figure_svea_training0
-        "figure_svea_after0" -> R.drawable.figure_svea_after0
-        "figure_svea_rest0" -> R.drawable.figure_svea_rest0
-        "figure_svea_night0" -> R.drawable.figure_svea_night0
         "figure_marv_morning0" -> R.drawable.figure_marv_morning0
         "figure_marv_training0" -> R.drawable.figure_marv_training0
         "figure_marv_after0" -> R.drawable.figure_marv_after0
@@ -427,7 +422,7 @@ internal fun TodayFigureView(modifier: Modifier, reduceMotion: Boolean) {
                 if (run == null) { seen.animateTo(1f, tween(250)); scope.launch { TodayFigure.done(context, place) } }
             }
             TodayFigure.Place.Leaving -> {
-                run = plays(shown.leave, from = false)
+                run = if (TodayFigure.turn?.scene?.painted == true) null else plays(shown.leave, from = false)
                 if (run == null) { seen.animateTo(0f, tween(250)); scope.launch { TodayFigure.done(context, place) } }
             }
             else -> {

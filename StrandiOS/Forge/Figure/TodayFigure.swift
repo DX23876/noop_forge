@@ -63,7 +63,7 @@ final class TodayFigure: ObservableObject {
     var act: FigureAct {
         switch place {
         case .coming: return FigureAct(what: .enter)
-        case .leaving: return FigureAct(what: .leave)
+        case .leaving: return FigureAct(what: .leave, scene: scene)
         case .away, .standing: return scene == nil || over == turn ? FigureAct(what: .stand) : FigureAct(what: .gesture, turn: turn, scene: scene)
         }
     }

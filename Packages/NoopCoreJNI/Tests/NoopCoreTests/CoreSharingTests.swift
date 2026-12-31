@@ -93,6 +93,12 @@ final class CoreSharingTests: XCTestCase {
         let step = (spots?["medal"]?.first?["steps"] as? [[String: Any]])?.first
         XCTAssertNotNil(step?["picture"] as? String); XCTAssertNotNil(step?["ms"] as? NSNumber); XCTAssertNotNil(step?["lift"]); XCTAssertNotNil(step?["lean"])
         XCTAssertNotNil(spots?["medal"]?.first?["end"] as? String); XCTAssertNotNil(spots?["medal"]?.first?["gesture"] as? String)
+        _ = try await call("figure.choose", ["person": "svea"])
+        for (gesture, painted) in [("relax", true), ("cheer", false)] {
+            let scene = (try await call("figure.read", ["poseOnly": true, "play": gesture])["spots"] as? [String: [[String: Any]]])?["today"]?.first
+            XCTAssertEqual(scene?["painted"] as? Bool, painted, "the phone is told what has no clip")
+        }
+        _ = try await call("figure.choose", ["person": "marv"])
         let choice = try await call("figure.choice")
         XCTAssertEqual(choice["last"] as? String, "marv"); XCTAssertEqual(choice["answered"] as? Bool, true)
         let first = try await call("figure.next", ["gestures": ["cheer", "proud"], "last": "cheer"])
