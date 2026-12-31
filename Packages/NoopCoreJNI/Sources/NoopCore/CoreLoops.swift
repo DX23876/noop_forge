@@ -9,12 +9,30 @@ import WhoopStore
 /// the wearer said yes to `askText`.
 @MainActor
 enum CoreLoops {
-    struct LoopWire: Encodable { var loop: LoopRoutes.Suggestion; var polyline: String; var climbText: String; var terrainText: String; var groundText: String; var noteTexts: [String] }
+    struct LoopWire: Encodable { var loop: LoopRoutes.Suggestion; var polyline: String; var climbText: String; var terrainText: String; var groundText: String; var noteTexts: [String], knownText: String? }
+    struct TurnedWire: Encodable { var turned: OwnRoutes.Turned, polyline: String, usesText: String, family: String? }
+    /// Own ways where there is no loop (`LoopRoutes.Own`).
+    struct OwnWire: Encodable {
+        var routes: [CoreRouteSuggestions.SuggestionWire], turned: [TurnedWire], missingText: String?
+        var titleText = CorePhrase.text(LoopText.ownInstead), turnsAfterText = CorePhrase.text(LoopText.turnsAfter), whyTurnedText = CorePhrase.text(LoopText.turned)
+        var shapeText = CorePhrase.text(RoutePlanText.shape(.outAndBack))
+        init(_ o: LoopRoutes.Own, forToday: Bool) {
+            routes = o.routes.map { CoreRouteSuggestions.SuggestionWire($0, nil) }
+            turned = o.turned.map { t in
+                var bare = t
+                bare.line = []
+                return TurnedWire(turned: bare, polyline: RouteMatch.encode(t.line), usesText: CorePhrase.text(WayText.uses(t.times)),
+                                  family: t.sessionId.split(separator: "|", maxSplits: 2).last.map { SessionMeasures.family(sport: String($0)).rawValue })
+            }
+            missingText = o.missing.map { CorePhrase.text(LoopText.missingOwn($0, forToday: forToday)) }
+        }
+    }
     struct OfferWire: Encodable { var id: LoopRoutes.Offer; var text: String }
     struct Wire: Encodable {
         var wish: LoopWish?
         var loops: [LoopWire]
         var missing: LoopRoutes.Missing?, missingText: String?
+        var own: OwnWire?
         var isUnfinished: Bool, unfinishedText: String?
         var offers: [OfferWire]
         var brokenTexts: [String]
@@ -30,6 +48,8 @@ enum CoreLoops {
     struct ChoicesWire: Encodable {
         /// The words above and below the choices, there before anything is searched.
         var title = CorePhrase.text(LoopText.title), methodText = CorePhrase.text(LoopText.method)
+        /// The same while no map data is on the phone.
+        var wishTitle = CorePhrase.text(LoopText.wishTitle), wishMethodText = CorePhrase.text(LoopText.wishMethod), wishFindText = CorePhrase.text(LoopText.wishFind)
         var ground = LoopWish.Ground.allCases.map { Choice(id: $0.rawValue, text: CorePhrase.text(LoopText.choice($0))) }
         var hills = LoopWish.Hills.allCases.map { Choice(id: $0.rawValue, text: CorePhrase.text(LoopText.choice($0))) }
         var ranges = Dictionary(uniqueKeysWithValues: LoopWish.Sport.allCases.map { s in (s.rawValue, Range(shortestM: LoopWish.range(s).lowerBound, longestM: LoopWish.range(s).upperBound)) })
@@ -75,8 +95,10 @@ enum CoreLoops {
                     var bare = l
                     bare.line = []
                     return LoopWire(loop: bare, polyline: RouteMatch.encode(l.line), climbText: CorePhrase.text(LoopText.climb(l)), terrainText: CorePhrase.text(LoopText.terrain(l.terrain)),
-                                    groundText: CorePhrase.text(LoopText.ground(l.ground)), noteTexts: l.notes.map { CorePhrase.text(LoopText.note($0)) })
+                                    groundText: CorePhrase.text(LoopText.ground(l.ground)), noteTexts: l.notes.map { CorePhrase.text(LoopText.note($0)) },
+                                    knownText: l.knownShare.map { CorePhrase.text(LoopText.known($0)) })
                 }, missing: r.missing, missingText: r.missing.map { CorePhrase.text(LoopText.missing($0, sport, longer: search.longer)) },
+                                          own: r.own.map { OwnWire($0, forToday: args["session"] != nil) },
                                           isUnfinished: r.isUnfinished, unfinishedText: r.isUnfinished && !r.loops.isEmpty ? CorePhrase.text(LoopText.unfinished) : nil,
                                           offers: r.offers.map { OfferWire(id: $0, text: CorePhrase.text(LoopText.offer($0))) },
                                           brokenTexts: r.brokenRegions.map { id in CorePhrase.text(LoopText.broken(names.first { $0.id == id }?.name(language) ?? id)) }, shortestM: r.shortestM, longestM: r.longestM, region: r.region, date: r.date,

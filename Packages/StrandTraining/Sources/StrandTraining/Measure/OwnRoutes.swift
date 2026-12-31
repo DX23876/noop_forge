@@ -43,6 +43,20 @@ public enum OwnRoutes {
         public var line: [RouteFix]
     }
 
+    /// The first part of an own way and the same back again, for a length no own way has.
+    public struct Turned: Codable, Equatable, Sendable, Identifiable {
+        public var id: String { sessionId }
+        /// The last session on the way it is taken from.
+        public var sessionId: String
+        public var distanceM: Double
+        public var turnsAtM: Double
+        /// At the pace of the session.
+        public var seconds: Double?
+        /// How often the way was taken.
+        public var times: Int
+        public var line: [RouteFix]
+    }
+
     /// Why there is nothing.
     public enum Missing: String, Codable, CaseIterable, Sendable {
         /// Not a run or ride that needs a way: rest, strength, a treadmill, a race.
@@ -157,6 +171,40 @@ public enum OwnRoutes {
         return out
     }
 
+    /// Up to `count` ways there and back over the beginning of own ways that start near here, the most used first.
+    public static func turned(_ way: SessionWay, past: [Past], near: RouteFix, count: Int = most) -> [Turned] {
+        guard let wish = way.meters, wish >= 2 * RouteMatch.minMeters, count > 0 else { return [] }
+        let newest = past.filter { $0.track.meters >= RouteMatch.minMeters && $0.track.fixes.count >= 2 }.sorted { $0.startTs > $1.startTs }
+        let close = grouped(newest).filter { RouteMatch.distance($0.start, near) <= nearM[way.family] ?? 3_000 }.sorted { ($0.all.count, $0.last.startTs) > ($1.all.count, $1.last.startTs) }
+        let half = wish / 2
+        var out: [Turned] = [], shapes: [Shape] = []
+        for g in close where out.count < count {
+            let track = g.last.track
+            let isLoop = RouteMatch.distance(g.start, track.fixes[track.fixes.count - 1]) <= loopGapM
+            // Late on a loop the way home is ahead and not behind. Where the recording has a hole nobody knows the way.
+            guard track.meters >= (isLoop ? wish : half), abs(track.meters - wish) > lengthRoom * wish,
+                  let end = track.along.firstIndex(where: { $0 >= half }), end > 0, !track.breaks.contains(where: { $0 <= end }) else { continue }
+            let span = track.along[end] - track.along[end - 1], share = span > 0 ? (half - track.along[end - 1]) / span : 1
+            let a = track.fixes[end - 1], b = track.fixes[end]
+            let there = Array(track.fixes[..<end]) + [RouteFix(lat: a.lat + share * (b.lat - a.lat), lon: a.lon + share * (b.lon - a.lon))]
+            let shape = Shape(there), middle = max(1, there.count / 2)
+            // A way that comes back on itself before the turn would be walked four times.
+            guard there.count > 2, Shape(Array(there[middle...])).share(in: Shape(Array(there[...(middle - 1)]))) < 0.3,
+                  !shapes.contains(where: { shape.share(in: $0) >= mostShared }) else { continue }
+            shapes.append(shape)
+            out.append(Turned(sessionId: g.last.id, distanceM: 2 * half, turnsAtM: half, seconds: way.seconds.map { ($0 / 60).rounded() * 60 }, times: g.all.count,
+                              line: there + there.dropLast().reversed()))
+        }
+        return out
+    }
+
+    /// The part of a line that runs over ground the wearer has been on, 0 to 1. nil without recorded ways.
+    public static func known(_ line: [RouteFix], past: [Past]) -> Double? {
+        guard !past.isEmpty, line.count >= 2 else { return nil }
+        let wanted = Shape(line)
+        return wanted.share(in: past.lazy.filter { wanted.isNear($0.track.fixes) }.map { Shape($0.track.fixes) })
+    }
+
     /// The session's own speed on this way, faster or slower by what the way itself did to the wearer before (from three
     /// times on), give or take how much their speed differs from day to day. Whole minutes.
     private static func expected(_ g: Group, sessionSpeed: Double?, speeds: [Double]) -> ClosedRange<Double>? {
@@ -240,6 +288,21 @@ public enum OwnRoutes {
             guard !samples.isEmpty else { return 0 }
             let near = samples.filter { f in var hit = false; other.ground.forEachNear(f) { _ in hit = true }; return hit }.count
             return Double(near) / Double(samples.count)
+        }
+
+        /// The part of this way that runs over the ground of any of the others.
+        func share<S: Sequence>(in others: S) -> Double where S.Element == Shape {
+            guard !samples.isEmpty else { return 0 }
+            var open = samples
+            for o in others where !open.isEmpty {
+                open = open.filter { f in var hit = false; o.ground.forEachNear(f) { _ in hit = true }; return !hit }
+            }
+            return 1 - Double(open.count) / Double(samples.count)
+        }
+
+        /// Some point of the line lies as close as this way is long: anything else cannot touch it.
+        func isNear(_ line: [RouteFix]) -> Bool {
+            stride(from: 0, to: line.count, by: 10).contains { RouteMatch.distance(middle, line[$0]) <= max(1_000, meters) }
         }
 
         func isSame(_ other: Shape) -> Bool {

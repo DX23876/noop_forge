@@ -100,8 +100,22 @@ internal class ShownWay(val id: String, val title: String, val polyline: String,
             return ShownWay("line:${wire.optString("polyline")}", far, wire.optString("polyline"),
                 listOfNotNull(Fact(StudioText.t("Distance"), far),
                               Fact(StudioText.t("Climb"), StudioText.t("About %@", UnitFormatter.elevationFromMeters(l.optDouble("climbAboutM"), units))),
-                              Fact(StudioText.t("Up and down"), wire.optString("terrainText")), time(l.dbl("seconds"), null), Fact(StudioText.t("Surface"), wire.optString("groundText"))),
-                wire.optJSONArray("noteTexts").strings(), credit = credit)
+                              time(l.dbl("seconds"), null), Fact(StudioText.t("Up and down"), wire.optString("terrainText")), Fact(StudioText.t("Surface"), wire.optString("groundText")),
+                              wire.str("knownText")?.let { Fact(StudioText.t("Known ways"), it) }),
+                wire.optJSONArray("noteTexts").strings(), taken = wire.str("knownText"), credit = credit)
+        }
+
+        /** The beginning of an own way there and back; [own] is `own` of `loops.find`. */
+        fun turned(wire: JSONObject, own: JSONObject, units: UnitSystem): ShownWay? {
+            val t = wire.optJSONObject("turned") ?: return null
+            val far = distance(t, units)
+            val turn = UnitFormatter.distanceFromMeters(t.optDouble("turnsAtM"), units)
+            val after = own.optString("turnsAfterText")
+            return ShownWay("line:${wire.optString("polyline")}", far, wire.optString("polyline"),
+                listOfNotNull(Fact(StudioText.t("Distance"), far), Fact(StudioText.t("Shape"), own.optString("shapeText")), Fact(after, turn), time(t.dbl("seconds"), null),
+                              Fact(StudioText.t("Times taken"), wire.optString("usesText"))),
+                listOf(own.optString("whyTurnedText")), taken = listOf(after, turn).joinToString(" "), workout = Workout.of(t.optString("sessionId")),
+                family = wire.str("family"))
         }
 
         private fun distance(json: JSONObject, units: UnitSystem) = UnitFormatter.distanceFromMeters(json.optDouble("distanceM"), units)

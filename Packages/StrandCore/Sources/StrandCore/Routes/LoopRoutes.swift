@@ -95,12 +95,16 @@ public enum LoopRoutes {
         public var twiceShare: Double
         public var notes: [Note]
         public var line: [RouteFix]
+        /// The share over ground the wearer has been on. nil without recorded ways of this sport.
+        public var knownShare: Double?
     }
 
     public struct Result: Codable, Equatable, Sendable {
         public var wish: LoopWish?
         public var loops: [Suggestion] = []
         public var missing: Missing?
+        /// Without a loop: what the wearer's own recorded ways give for the same wish. nil when there are loops, or no wish that can be looked for.
+        public var own: Own?
         public var offers: [Offer] = []
         /// The search ran out of time. With `loops`, there may be better ones.
         public var isUnfinished = false
@@ -113,20 +117,41 @@ public enum LoopRoutes {
         public init(wish: LoopWish? = nil, missing: Missing? = nil) { self.wish = wish; self.missing = missing }
     }
 
+    /// Own ways instead of loops: whole ones that fit, and the beginning of others there and back.
+    public struct Own: Codable, Equatable, Sendable {
+        public var routes: [OwnRoutes.Suggestion]
+        public var turned: [OwnRoutes.Turned]
+        /// Set when there are neither.
+        public var missing: OwnRoutes.Missing?
+        public var isEmpty: Bool { routes.isEmpty && turned.isEmpty }
+    }
+
+    static func own(_ way: SessionWay, past: [OwnRoutes.Past], near: RouteFix, today: String) -> Own {
+        let fit = OwnRoutes.suggest(way, past: past, near: near, today: today)
+        // Hills cannot be promised on a part of a way.
+        let turned = way.kind == .hills ? [] : OwnRoutes.turned(way, past: past, near: near, count: OwnRoutes.most - fit.suggestions.count)
+        return Own(routes: fit.suggestions, turned: turned, missing: fit.suggestions.isEmpty && turned.isEmpty ? fit.missing : nil)
+    }
+
     /// Assumptions: the seconds a search may take, and the metres to the first way that are not worth a word.
     static let patience = 6.0, awayM = 80.0, farM = 400.0
 
     public static func read(_ ask: Ask, from start: RouteFix, search: Search = Search(), folder: URL, store: WhoopStore, now: Int, timeZone: TimeZone) async throws -> Result {
         // Whether the session needs a way at all does not hang on the pace.
         guard let any = ask.way(easy: 1), any.meters != nil else { return Result(missing: .noSession) }
-        let easy = try await RouteSuggestions.past(ask.family, store: store, now: now, timeZone: timeZone).easy
+        let (past, easy) = try await RouteSuggestions.past(ask.family, store: store, now: now, timeZone: timeZone)
         guard let way = ask.way(easy: easy), let wish = ask.wish(way) else { return Result(missing: .noPace) }
         // An easy or long day may go uphill, but the gentlest way comes first. Who chose for themselves gets the best loop first.
         var gentlest = wish.hills == .any
         if case .own = ask { gentlest = false }
-        let speed = way.seconds.flatMap { s in way.meters.map { $0 / s } }, first = gentlest
+        let speed = way.seconds.flatMap { s in way.meters.map { $0 / s } }, first = gentlest, today = WallClock.reading(now, timeZone: timeZone).day
         // The search takes up to seconds: never on the thread that draws.
-        return await Task.detached(priority: .userInitiated) { find(wish, from: start, search: search, folder: folder, metersPerSecond: speed, gentlestFirst: first) }.value
+        return await Task.detached(priority: .userInitiated) {
+            var out = find(wish, from: start, search: search, folder: folder, metersPerSecond: speed, gentlestFirst: first)
+            for i in out.loops.indices { out.loops[i].knownShare = OwnRoutes.known(out.loops[i].line, past: past) }
+            if out.loops.isEmpty { out.own = own(way, past: past, near: start, today: today) }
+            return out
+        }.value
     }
 
     static func find(_ wish: LoopWish, from start: RouteFix, search: Search = Search(), folder: URL, metersPerSecond: Double?, gentlestFirst: Bool = false, seconds: Double? = nil) -> Result {
@@ -202,6 +227,28 @@ public enum LoopText {
         case .rolling: return CatalogPhrase("loops.terrain.rolling", "Rolling")
         case .hilly: return CatalogPhrase("loops.terrain.hilly", "Hilly")
         }
+    }
+    /// How much of a loop the wearer knows, to ten percent.
+    public static func known(_ share: Double) -> CatalogPhrase {
+        let tens = Int((share * 10).rounded()) * 10
+        switch tens {
+        case ...0: return CatalogPhrase("loops.known.none", "All new to you")
+        case 100...: return CatalogPhrase("loops.known.all", "All known to you")
+        default: return CatalogPhrase("loops.known.about", "About %lld %% known to you", [.int(tens)])
+        }
+    }
+    public static let turnsAfter = CatalogPhrase("loops.turned.after", "Turn around after")
+    public static let turned = CatalogPhrase("loops.turned.why", "The beginning of a route you recorded, there and back.")
+    /// Above own routes that stand in for loops.
+    public static let ownInstead = CatalogPhrase("loops.own.instead", "These come from routes you recorded.")
+    /// The card while no map data is on the phone.
+    public static let wishTitle = CatalogPhrase("loops.wish.title", "A route by distance or time")
+    public static let wishMethod = CatalogPhrase("loops.wish.method", "Looked for among the routes you recorded near here. Where you are stays on the phone.")
+    public static let wishFind = CatalogPhrase("loops.wish.find", "Find routes from here")
+    /// Why the own routes give nothing. `forToday` when a session of the plan asked.
+    public static func missingOwn(_ m: OwnRoutes.Missing, forToday: Bool) -> CatalogPhrase {
+        if m == .noneThisLong, !forToday { return CatalogPhrase("loops.own.noneThisLong", "None of your recorded routes here is long enough for this or about this long.") }
+        return RouteSuggestionText.missing(m)
     }
     /// Beside loops when the time was up.
     public static let unfinished = CatalogPhrase("loops.unfinished", "The search was not finished. There may be better loops.")

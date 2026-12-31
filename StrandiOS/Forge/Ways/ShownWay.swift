@@ -72,7 +72,8 @@ struct ShownWay: Identifiable, Equatable {
         notes = [String(localized: "The course of your race, from the file you loaded.")]
     }
 
-    init(_ s: OwnRoutes.Suggestion, way: SessionWay) {
+    /// `way` when the session of the day asked: then the page says why it fits.
+    init(_ s: OwnRoutes.Suggestion, way: SessionWay?) {
         id = "session:\(s.sessionId)"
         title = RaceUnits.distance(s.distanceM)
         line = s.line
@@ -80,19 +81,35 @@ struct ShownWay: Identifiable, Equatable {
                  Fact(label: String(localized: "Shape"), value: Self.shape(isLoop: s.isLoop)),
                  Fact(label: String(localized: "Times taken"), value: WayText.uses(s.times).words),
                  Fact(label: String(localized: "Last time"), value: StudioDateText.dayOfMonth(s.lastDay))].compactMap { $0 }
-        notes = [RouteSuggestionText.why(s, way).words]
+        notes = way.map { [RouteSuggestionText.why(s, $0).words] } ?? []
         workout = Workout(sessionId: s.sessionId)
     }
 
+    init(_ t: OwnRoutes.Turned) {
+        id = "line:\(RouteMatch.encode(t.line))"
+        title = RaceUnits.distance(t.distanceM)
+        line = t.line
+        facts = [Fact(label: String(localized: "Distance"), value: RaceUnits.distance(t.distanceM)), Fact(label: String(localized: "Shape"), value: RoutePlanText.shape(.outAndBack).words),
+                 Fact(label: LoopText.turnsAfter.words, value: RaceUnits.distance(t.turnsAtM)), Self.time(t.seconds, nil),
+                 Fact(label: String(localized: "Times taken"), value: WayText.uses(t.times).words)].compactMap { $0 }
+        notes = [LoopText.turned.words]
+        taken = "\(LoopText.turnsAfter.words) \(RaceUnits.distance(t.turnsAtM))"
+        workout = Workout(sessionId: t.sessionId)
+        family = workout.map { SessionMeasures.family(sport: $0.sport) }
+    }
+
     init(_ s: LoopRoutes.Suggestion) {
+        let known = s.knownShare.map { LoopText.known($0).words }
         id = "line:\(RouteMatch.encode(s.line))"
         title = RaceUnits.distance(s.meters)
         line = s.line
         facts = [Fact(label: String(localized: "Distance"), value: RaceUnits.distance(s.meters)),
                  Fact(label: String(localized: "Climb"), value: String(localized: "About \(RaceUnits.height(Double(s.climbAboutM)))")),
-                 Fact(label: String(localized: "Up and down"), value: LoopText.terrain(s.terrain).words), Self.time(s.seconds, nil),
-                 Fact(label: String(localized: "Surface"), value: LoopText.ground(s.ground).words)].compactMap { $0 }
+                 Self.time(s.seconds, nil), Fact(label: String(localized: "Up and down"), value: LoopText.terrain(s.terrain).words),
+                 Fact(label: String(localized: "Surface"), value: LoopText.ground(s.ground).words),
+                 known.map { Fact(label: String(localized: "Known ways"), value: $0) }].compactMap { $0 }
         notes = s.notes.map { LoopText.note($0).words }
+        taken = known
         credit = RouteCredits.line.words
     }
 
