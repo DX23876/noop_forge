@@ -47,7 +47,7 @@ private const val BRAND_WORD = "Forge"
 internal sealed interface ShareSubject {
     /** [words]: "Cycling, 2026". */
     data class Map(val family: String?, val year: Int?, val words: String) : ShareSubject
-    data class Line(val polyline: String, val credit: String?) : ShareSubject
+    data class Line(val polyline: String, val credit: String?, val note: String? = null) : ShareSubject
 }
 
 /** What stands on the picture. The lines have been through the core's hiding already. */
@@ -95,7 +95,7 @@ internal fun WayShareFlow(subject: ShareSubject, onDismiss: () -> Unit) {
     val now = phase
     if (now is SharePhase.Ready) {
         ForgeShareSheet("forge-way", onDismiss, listOf(ForgePictureOption("figure", now.picture.option, true)),
-                        note = StudioText.t("Start, end and private places are hidden. Streets are left out.")) { on, _ -> WayPictureView(now.picture, "figure" in on) }
+                        note = listOfNotNull(StudioText.t("Start, end and private places are hidden. Streets are left out."), (subject as? ShareSubject.Line)?.note).joinToString(" ")) { on, _ -> WayPictureView(now.picture, "figure" in on) }
         return
     }
     StrengthSheet(StudioText.t("Share a picture"), onDismiss, confirm = StudioText.t("Share"), canConfirm = false, onConfirm = {}) {

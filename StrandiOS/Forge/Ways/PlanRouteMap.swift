@@ -27,7 +27,7 @@ struct PlanRouteMap: View {
                 UserAnnotation()
                 ForEach(Array(model.plan.legs.enumerated()), id: \.offset) { _, leg in
                     MapPolyline(coordinates: leg.line.map(\.coordinate))
-                        .stroke(ForgeColor.trainingAccent, style: Self.stroke(leg.source))
+                        .stroke(ForgeColor.trainingAccent, style: Self.stroke(isStraight: leg.isStraight))
                 }
                 ForEach(Array(model.plan.points.enumerated()), id: \.offset) { i, point in
                     Annotation(coordinate: point.coordinate, anchor: .center) { mark(i) } label: { EmptyView() }
@@ -52,9 +52,8 @@ struct PlanRouteMap: View {
 
     // MARK: On the map
 
-    private static func stroke(_ source: RoutePlan.Source) -> StrokeStyle {
-        let isStraight = source == .straight || source == .open
-        return StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round, dash: isStraight ? [2, 9] : [])
+    private static func stroke(isStraight: Bool) -> StrokeStyle {
+        StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round, dash: isStraight ? [2, 9] : [])
     }
 
     private func mark(_ i: Int) -> some View {

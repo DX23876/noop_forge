@@ -8,6 +8,10 @@ import Foundation
 //
 // Undo is a copy of the plan from before: it is a value.
 //
+// A line from Apple's directions may be shown and followed, never kept: `Leg.encode` writes the wearer's two points and how far it was between them.
+// That is the one place where it is decided, so nothing that stores, sends or exports a plan can hold more. Read again, the leg waits for its line
+// (`isBare`) and is asked for as an open one is; without an answer it stays the straight line between the points.
+//
 // Analysis migration required: no. The wearer's input.
 
 public struct RoutePlan: Codable, Equatable, Sendable {
@@ -31,15 +35,27 @@ public struct RoutePlan: Codable, Equatable, Sendable {
         public var source: Source
         /// Metres of it that follow no path.
         public var straightM: Double
+        /// A leg of Apple's as it was read from a store: only the points are there. How far the way was then, else nil.
+        private(set) var keptM: Double?
+        public var isBare: Bool { keptM != nil }
+        /// Drawn as what it is, a line that follows no path.
+        public var isStraight: Bool { source == .open || source == .straight || isBare }
 
         static func open(_ a: RouteFix, _ b: RouteFix) -> Leg { Leg(from: a, to: b, line: [a, b], heights: nil, source: .open, straightM: 0) }
-        public var meters: Double { RouteMatch.length(line) }
+        public var meters: Double { keptM ?? RouteMatch.length(line) }
+        /// As it may be kept and given on.
+        var kept: Leg {
+            guard source == .apple, !isBare else { return self }
+            var l = Leg(from: from, to: to, line: [from, to], heights: nil, source: .apple, straightM: straightM)
+            l.keptM = meters
+            return l
+        }
 
         init(from: RouteFix, to: RouteFix, line: [RouteFix], heights: [Double]?, source: Source, straightM: Double) {
             self.from = from; self.to = to; self.line = line; self.heights = heights; self.source = source; self.straightM = straightM
         }
 
-        enum CodingKeys: String, CodingKey { case from, to, line, heights, source, straightM }
+        enum CodingKeys: String, CodingKey { case from, to, line, heights, source, straightM, meters }
         public init(from decoder: Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
             from = try c.decode(RouteFix.self, forKey: .from); to = try c.decode(RouteFix.self, forKey: .to)
@@ -49,12 +65,17 @@ public struct RoutePlan: Codable, Equatable, Sendable {
             // A source a newer app wrote is looked for again.
             source = Source(rawValue: try c.decode(String.self, forKey: .source)) ?? .open
             straightM = try c.decodeIfPresent(Double.self, forKey: .straightM) ?? 0
+            guard source == .apple else { return }
+            keptM = try c.decodeIfPresent(Double.self, forKey: .meters).flatMap { $0.isFinite && $0 > 0 ? $0 : nil } ?? RouteMatch.length(line)
+            line = [from, to]; heights = nil
         }
         public func encode(to encoder: Encoder) throws {
             var c = encoder.container(keyedBy: CodingKeys.self)
             try c.encode(from, forKey: .from); try c.encode(to, forKey: .to)
-            try c.encode(RouteMatch.encode(line), forKey: .line)
-            try c.encodeIfPresent(heights?.map { ($0 * 10).rounded() / 10 }, forKey: .heights)
+            let l = kept
+            try c.encodeIfPresent(l.keptM?.rounded(), forKey: .meters)
+            try c.encode(RouteMatch.encode(l.line), forKey: .line)
+            try c.encodeIfPresent(l.heights?.map { ($0 * 10).rounded() / 10 }, forKey: .heights)
             try c.encode(source.rawValue, forKey: .source); try c.encode(straightM.rounded(), forKey: .straightM)
         }
     }
@@ -127,14 +148,15 @@ public struct RoutePlan: Codable, Equatable, Sendable {
             guard Self.families.contains(f) else { return self }
             p.family = f
             // On foot is on foot. A ride may not go everywhere a walk does.
-            if (f == .cycling) != (family == .cycling) { p.reopen() }
-        case .reopen: p.reopen()
+            if (f == .cycling) != (family == .cycling) { p.reopen(bare: true) }
+        case .reopen: p.reopen(bare: false)
         }
         p.arrange()
         return p
     }
 
-    private mutating func reopen() { legs = legs.map { $0.source == .file ? $0 : .open($0.from, $0.to) } }
+    /// A bare leg is looked for in any case. Opened, it would forget how far it was.
+    private mutating func reopen(bare: Bool) { legs = legs.map { $0.source == .file || ($0.isBare && !bare) ? $0 : .open($0.from, $0.to) } }
 
     /// A position as a leg stores it, about a metre exact.
     private static func place(_ f: RouteFix) -> RouteFix? {
@@ -153,10 +175,10 @@ public struct RoutePlan: Codable, Equatable, Sendable {
     // MARK: Finding the ways
 
     public struct Gap: Equatable, Hashable, Sendable { public var from: RouteFix, to: RouteFix }
-    /// The legs nobody looked for yet.
+    /// The legs nobody looked for yet, and those whose line was not kept.
     public var gaps: [Gap] {
         var out: [Gap] = []
-        for l in legs where l.source == .open {
+        for l in legs where l.source == .open || l.isBare {
             let g = Gap(from: l.from, to: l.to)
             if !out.contains(g) { out.append(g) }
         }
@@ -175,13 +197,13 @@ public struct RoutePlan: Codable, Equatable, Sendable {
         for f in path + [gap.to] where RouteMatch.distance(line[line.count - 1], f) >= 0.5 { line.append(f) }
         if line.count < 2 { line.append(gap.to) }
         let aside = (before > Self.beside ? before : 0) + (after > Self.beside ? after : 0)
-        for i in legs.indices where legs[i].source == .open && legs[i].from == gap.from && legs[i].to == gap.to {
+        for i in legs.indices where (legs[i].source == .open || legs[i].isBare) && legs[i].from == gap.from && legs[i].to == gap.to {
             legs[i] = Leg(from: gap.from, to: gap.to, line: line, heights: heights, source: source, straightM: aside)
         }
         return true
     }
 
-    /// Makes what is still open a straight line.
+    /// Makes what is still open a straight line. A bare leg is drawn as one already and keeps what is known of it.
     public mutating func fillStraight() {
         for i in legs.indices where legs[i].source == .open {
             let l = legs[i]
@@ -214,6 +236,15 @@ public struct RoutePlan: Codable, Equatable, Sendable {
         return CourseRoute.climb(shape == .outAndBack ? all + all.reversed() : all)
     }
 
+    public var usesApple: Bool { legs.contains { $0.source == .apple } }
+    /// Part of it is only known by its points.
+    public var isBare: Bool { legs.contains(where: \.isBare) }
+    /// The plan as it may be kept and given on: without a line of Apple's.
+    public var kept: RoutePlan {
+        var p = self
+        p.legs = legs.map(\.kept)
+        return p
+    }
     public var usesMapData: Bool { legs.contains { $0.source == .region } }
     public var isReady: Bool { points.count >= 2 && !legs.isEmpty }
     /// Long enough to be followed in a workout.

@@ -49,7 +49,7 @@ struct WorkoutStartExtras: View {
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary).fixedSize(horizontal: false, vertical: true)
             }
         }
-        .sheet(isPresented: $picks) { FollowRoutePicker(ways: ways.all, family: family, chosen: extras.pending.follow?.id) { extras.pending.follow = $0 } }
+        .sheet(isPresented: $picks) { FollowRoutePicker(ways: ways.all, family: family, chosen: extras.pending.follow?.id) { extras.pending.follow = $0; extras.findChosen() } }
     }
     #endif
 
@@ -148,8 +148,7 @@ struct FollowRoutePicker: View {
         if let repo = AppModel.shared?.repo { Task { await FollowableWays.shared.read(repo, sport: family.rawValue) } }
         let entry = PlannedRouteBook.Entry(route)
         guard entry.canBeFollowed else { return }
-        let way = ShownWay(entry)
-        choose(LiveWorkoutExtras.Follow(id: way.id, title: way.title, line: RouteMatch.encode(way.line)))
+        choose(ShownWay(entry).follow())
         // The planner closes itself; the list behind it has done its part.
         dismiss()
     }

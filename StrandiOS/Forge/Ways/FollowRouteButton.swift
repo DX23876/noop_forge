@@ -10,7 +10,7 @@ import WhoopStore
 ///
 /// Analysis migration required: no.
 struct FollowRouteButton: View {
-    /// `session:<device|start|sport>`, `course:<id>` or `line:<polyline>`.
+    /// `session:<device|start|sport>`, `course:<id>`, `plan:<id>` or `line:<polyline>`.
     let wayId: String
     let title: String
     /// The sport the way is meant for, where that is known.
@@ -32,6 +32,8 @@ private struct FollowRouteSheet: View {
     @EnvironmentObject private var session: ActiveSessionController
     @Environment(\.dismiss) private var dismiss
     @State private var line: [RouteFix]?
+    /// What may be stored of it with the workout, where that is less.
+    @State private var keptLine: [RouteFix]?
     @State private var failed = false
     @State private var isReversed = false
     @State private var sport = "Running"
@@ -86,6 +88,15 @@ private struct FollowRouteSheet: View {
         if line == nil, let index = RoutePlan.families.firstIndex(where: { $0 == family }) { sport = Self.sports[index] }
         if let polyline = tail(.line) { line = RouteMatch.decode(polyline); failed = line == nil; return }
         guard let store = await repo.storeHandle() else { failed = true; return }
+        if let id = tail(.plan) {
+            guard let stored = try? await PlannedRouteBook.route(id, store: store) else { failed = true; return }
+            take(stored)
+            guard stored.plan.isBare else { return }
+            var whole = stored
+            whole.plan = await AppleWays.shared.completing(stored.plan)
+            if !Task.isCancelled { take(whole) }
+            return
+        }
         var route: RouteToFollow?
         if let id = tail(.course) { route = await RunningBook.route(course: id, store: store) }
         if let id = tail(.session) {
@@ -99,15 +110,22 @@ private struct FollowRouteSheet: View {
         failed = line == nil
     }
 
-    /// The three forms a way id can take (ids, never shown).
-    private enum WayKind: String { case line, course, session }
+    private func take(_ planned: PlannedRoute) {
+        let entry = PlannedRouteBook.Entry(planned)
+        line = entry.line
+        keptLine = entry.usesApple ? entry.keptLine : nil
+    }
+
+    /// The forms a way id can take (ids, never shown).
+    private enum WayKind: String { case line, course, session, plan }
     private func tail(_ kind: WayKind) -> String? {
         let prefix = kind.rawValue + String(Character(UnicodeScalar(58)))
         return wayId.hasPrefix(prefix) ? String(wayId.dropFirst(prefix.count)) : nil
     }
 
     private func start(_ line: [RouteFix]) {
-        let follow = LiveWorkoutExtras.Follow(id: wayId, title: title, line: RouteMatch.encode(line), isReversed: isReversed)
+        let follow = LiveWorkoutExtras.Follow(id: wayId, title: title, line: RouteMatch.encode(keptLine ?? line), isReversed: isReversed,
+                                              found: keptLine == nil ? nil : RouteMatch.encode(line))
         dismiss()
         if isRunningOutside {
             LiveWorkoutExtras.shared.startFollowing(follow)

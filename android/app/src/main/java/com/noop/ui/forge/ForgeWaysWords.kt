@@ -27,6 +27,7 @@ internal class ShownWay(val id: String, val title: String, val polyline: String,
                         /** Set when the way comes out of map data. */ val credit: String? = null,
                         /** For a session: why it fits and how far off it starts. */ val fits: List<String> = emptyList(),
                         /** Set for a route the wearer planned: it can be changed, deleted and given on as a file. */ val plannedId: String? = null,
+                        /** What a file or a picture of it leaves out. */ val exportNote: String? = null,
                         /** The sport it is meant for (`PlannedDay.Family`). */ val family: String? = null, /** Following asks for a line of some length. */ val canBeFollowed: Boolean = true) {
     class Fact(val label: String, val value: String)
 
@@ -58,6 +59,7 @@ internal class ShownWay(val id: String, val title: String, val polyline: String,
             val sport = families[family] ?: wire.optString("title")
             return ShownWay("line:${wire.optString("polyline")}", wire.optString("name").ifEmpty { "$sport, $far" }, wire.optString("polyline"),
                 listOfNotNull(Fact(StudioText.t("Distance"), far), Fact(StudioText.t("Climb"), climbWords(wire, units)), time(seconds, null), Fact(StudioText.t("Sport"), sport), shape(wire)),
+                listOfNotNull(wire.str("bareText")), exportNote = wire.str("exportText"),
                 taken = StudioText.t("Planned by you"), credit = wire.str("creditText"), plannedId = wire.optString("id"), family = family, canBeFollowed = wire.optBoolean("canBeFollowed"))
         }
 
