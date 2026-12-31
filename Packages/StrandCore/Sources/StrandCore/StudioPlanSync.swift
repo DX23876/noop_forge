@@ -175,7 +175,8 @@ public enum StudioPlanSync {
               var routine = StudioMaterialize.routine(for: session, planId: dayPlanId, week: week, now: now), !routine.exercises.isEmpty else { return nil }
         if !addsSets {
             for i in routine.exercises.indices {
-                routine.exercises[i].progression?.bodyweightMaxSets = routine.exercises[i].sets.filter { $0.phase == .work }.count
+                let planned = routine.exercises[i].sets.filter { $0.phase == .work }.count
+                routine.exercises[i].progression?.bodyweightMaxSets = planned
             }
         }
         let programId = StudioMaterialize.programId(planId: dayPlanId)

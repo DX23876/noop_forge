@@ -233,7 +233,8 @@ fun StudioCompletionView(session: JSONObject, seconds: Int, recap: JSONObject?, 
                 answers.put("liked", JSONObject(liked.toMap()))
                 onSave(answers)
             }
-            Text(StudioText.t("Save without answers"), style = Forge.type.subhead, color = Forge.colors.textSecondary,
+            // Only beside open questions: without any, both buttons would do the same.
+            if (asksEffort || tellingMore) Text(StudioText.t("Save without answers"), style = Forge.type.subhead, color = Forge.colors.textSecondary,
                  modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(role = Role.Button, onClick = onNotNow)
                      .padding(vertical = 12.dp),
                  textAlign = androidx.compose.ui.text.style.TextAlign.Center)

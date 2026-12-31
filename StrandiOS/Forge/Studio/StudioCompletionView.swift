@@ -262,7 +262,7 @@ struct StudioCompletionView: View {
     private var buttons: some View {
         VStack(spacing: 8) {
             Button {
-                onSave(StudioCompletionAnswers(effort: effort, feeling: feeling, length: length, sore: sore, liked: liked))
+                onSave(StudioCompletionAnswers(effort: effort, feeling: feeling, length: length, sore: sore, liked: liked, runWalk: runWalk))
             } label: {
                 Text(String(localized: "Save session"))
                     .font(ForgeFont.roundedText(.headline, .bold))
@@ -275,13 +275,16 @@ struct StudioCompletionView: View {
                     .contentShape(Capsule())
             }
             .buttonStyle(StudioPressStyle())
-            Button(action: onNotNow) {
-                Text(String(localized: "Save without answers"))
-                    .font(ForgeFont.text(.callout))
-                    .frame(maxWidth: .infinity, minHeight: 44)
+            // Only beside open questions: without any, both buttons would do the same.
+            if asksEffort || tellingMore {
+                Button(action: onNotNow) {
+                    Text(String(localized: "Save without answers"))
+                        .font(ForgeFont.text(.callout))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.plainRow)
+                .foregroundStyle(ForgeColor.secondary)
             }
-            .buttonStyle(.plainRow)
-            .foregroundStyle(ForgeColor.secondary)
         }
     }
 }
