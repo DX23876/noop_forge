@@ -290,6 +290,9 @@ final class CoreRunningTests: XCTestCase {
         let plan = TrainingHero.read(.planned, planned: .sessions([practice, run]))
         XCTAssertEqual(plan.options.map(\.id), ["b", "a"])
         XCTAssertEqual(plan.options.map(\.needsChoice), [false, true])
+        // The week's line counts the day as open while the plan still offers a session, whatever else was trained.
+        XCTAssertTrue(plan.planIsOpen)
+        XCTAssertFalse(TrainingHero.read(.planned, planned: .done).planIsOpen)
         // One name stands once.
         XCTAssertEqual(TrainingHero.namedOnce(plan.options + plan.options).map(\.id), ["b", "a"])
         // A day off says so and offers nothing by name.

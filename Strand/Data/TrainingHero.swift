@@ -42,6 +42,11 @@ struct TrainingHero {
     /// The photo of a day without a session: the shoes that stay by the door where the day says so, else somebody training.
     var photo: String { options.first?.photo ?? (words == nil ? WearerPicture.training(.strength) : "msg_rest_shoes") }
 
+    /// The plan still has a session open today. The week's line asks this too: another workout done today does not close it.
+    var planIsOpen: Bool {
+        options.contains { option in if case .planned = option.start { return true } else { return false } }
+    }
+
     /// Two suggestions can carry one name (a walk for the plan, a walk for today): the first one stands for both.
     static func namedOnce(_ options: [Option]) -> [Option] {
         var seen = Set<String>()

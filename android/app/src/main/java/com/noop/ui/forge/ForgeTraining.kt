@@ -374,7 +374,8 @@ private fun TrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             if (!s.hasDraft && runningSport == null) ForgeTrainingHero(viewModel, daySession, onOpenLogger = { page = TrainingPage.Session },
                                                                        onSaved = { viewModel.loadWorkouts(); reload() }) { showAll = true }
             // A wearer who hid "Your week" keeps it hidden.
-            if (com.noop.core.CorePageLayout.WEEK in arrange.layout.visible) TrainingWeekStrip(s.week, viewModel)
+            if (com.noop.core.CorePageLayout.WEEK in arrange.layout.visible) TrainingWeekStrip(s.week, viewModel,
+                dueToday = daySession?.optJSONObject("hero")?.optBoolean("planIsOpen") == true)
             ForgeRecordDaySlot(viewModel)
             MovementTodayRows()
             val programmes = LocalForgeOpenDest.current.takeIf { pageReady("programmes") }

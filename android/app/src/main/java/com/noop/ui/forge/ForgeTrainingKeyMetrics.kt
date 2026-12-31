@@ -215,7 +215,7 @@ internal fun rememberTrainingToday(workouts: List<com.noop.data.WorkoutRow>): Lo
  * schedule's does.
  */
 @Composable
-internal fun TrainingWeekStrip(planned: List<CoreTraining.PlannedDay>, viewModel: AppViewModel) {
+internal fun TrainingWeekStrip(planned: List<CoreTraining.PlannedDay>, viewModel: AppViewModel, dueToday: Boolean) {
     val colors = Forge.colors
     val zone = java.time.ZoneId.systemDefault()
     val workouts by viewModel.workouts.collectAsState()
@@ -236,8 +236,10 @@ internal fun TrainingWeekStrip(planned: List<CoreTraining.PlannedDay>, viewModel
     val planned = remember(week) { week.filter { it.routineIds.isNotEmpty() }.map { LocalDate.parse(it.day) }.toSet() }
     // The mountain, with the week's way up on it: the share the line below says in words.
     val place = LocalForgePlace.current
-    val share = if (planned.isEmpty() || !read) null
-                else days.indices.count { days[it] in planned && byDay[it].isNotEmpty() } / planned.size.toFloat()
+    // Today's session is done when the photo above no longer offers it; another workout in its place leaves it open.
+    val today = week.firstOrNull { it.isToday }?.let { LocalDate.parse(it.day) }
+    val open = days.indices.count { days[it] in planned && (byDay[it].isEmpty() || (dueToday && days[it] == today)) }
+    val share = if (planned.isEmpty() || !read) null else (planned.size - open) / planned.size.toFloat()
     androidx.compose.runtime.LaunchedEffect(place, share) { place?.way = share }
     ForgeCard(Modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
@@ -254,7 +256,6 @@ internal fun TrainingWeekStrip(planned: List<CoreTraining.PlannedDay>, viewModel
             }
             // How many are left is counted against the sessions, so it waits for them.
             if (planned.isNotEmpty() && read) {
-                val open = days.indices.count { days[it] in planned && byDay[it].isEmpty() }
                 Text(if (open == 0) stringResource(R.string.forge_tw_all_planned_done)
                      else stringResource(R.string.forge_tw_planned_left, open, planned.size),
                      style = Forge.type.caption, color = colors.textSecondary)

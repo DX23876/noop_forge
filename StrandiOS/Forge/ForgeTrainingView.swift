@@ -283,7 +283,9 @@ struct ForgeTrainingView: View {
         }
         let top = max(byDay.map(minutes).max() ?? 0, 1)
         let plan = zip(weekDays, byDay).filter { isPlanned($0.0) }
-        let open = plan.filter { $0.1.isEmpty }.count
+        // Today's session is done when the photo above no longer offers it; another workout in its place leaves it open.
+        let dueToday = TrainingHero.read(daySession.day, planned: daySession.planned).planIsOpen
+        let open = plan.filter { day, rows in rows.isEmpty || (dueToday && cal.isDate(day, inSameDayAs: headDay)) }.count
         // The way up the theme's mountain: the share the line below says in words.
         let share: Double? = plan.isEmpty || !recentLoaded ? nil : Double(plan.count - open) / Double(plan.count)
         return HStack(alignment: .bottom, spacing: 16) {

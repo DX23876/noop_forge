@@ -474,9 +474,8 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
                 set.done -> Box(Modifier.size(26.dp).background(Forge.colors.trainingFill, CircleShape), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
                 }
-                isNext -> Box(Modifier.size(26.dp).border(1.5.dp, lift, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = lift, modifier = Modifier.size(16.dp))
-                }
+                // Empty until it is ticked: a check in it, even as an outline, read as already done.
+                isNext -> Box(Modifier.size(26.dp).border(2.dp, lift, CircleShape))
                 else -> Box(Modifier.size(26.dp).border(1.5.dp, Forge.colors.textTertiary, CircleShape))
             }
         }

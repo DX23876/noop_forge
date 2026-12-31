@@ -76,6 +76,7 @@ enum CoreDaySession {
         var card: [String: Any] = ["photo": hero.photo]
         card["source"] = hero.source
         card["words"] = hero.words
+        card["planIsOpen"] = hero.planIsOpen
         card["options"] = hero.options.map { option -> [String: Any] in
             var row: [String: Any] = ["id": option.id, "title": option.title, "photo": option.photo]
             row["line"] = option.line

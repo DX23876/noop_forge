@@ -25,6 +25,8 @@ from __future__ import annotations
 import argparse
 import datetime as _dt
 import hashlib
+import os
+import shutil
 import subprocess
 import sys
 import time
@@ -42,6 +44,15 @@ LAUNCH_PASS = "launch pass finished"
 # Seconds a page gets in a running app before the first look; a page still loading is waited for as ever.
 QUICK_START_WAIT = 1.0
 PERMISSIONS = ["BLUETOOTH_SCAN", "BLUETOOTH_CONNECT", "ACCESS_FINE_LOCATION", "POST_NOTIFICATIONS"]
+
+
+DEMO_FAMILY = "io.github.dx23876.noop.demo"
+
+
+def find_adb() -> str:
+    """adb from the path, else from the Android SDK, which a plain shell on a Mac does not have on its path."""
+    sdk = Path(os.environ.get("ANDROID_HOME") or Path.home() / "Library/Android/sdk") / "platform-tools" / "adb"
+    return shutil.which("adb") or (str(sdk) if sdk.exists() else "adb")
 
 
 class Adb:
@@ -73,6 +84,7 @@ class Capture:
         defaults = reg.get("defaults", {}).get("android", {})
         self.debuggable: bool | None = None
         self.package = args.package or defaults.get("package", "io.github.dx23876.noop.demo.debug")
+        self.package_named = bool(args.package)
         self.activity = args.activity or defaults.get("activity", "com.noop.ui.MainActivity")
         self.app_locale_set = False
         self.look = looks.from_args(args)
@@ -84,7 +96,12 @@ class Capture:
         devices = [l for l in self.adb.run("devices").stdout.splitlines()[1:] if l.strip().endswith("device")]
         if not devices:
             sys.exit("no running emulator or device (adb devices lists none)")
-        if f"package:{self.package}" not in self.adb.shell("pm", "list", "packages", self.package):
+        installed = self.adb.shell("pm", "list", "packages", DEMO_FAMILY).split()
+        # Whichever demo build is there, debug or release-like; a package named by hand is taken at its word.
+        demos = [line.removeprefix("package:") for line in installed]
+        if not self.package_named and self.package not in demos and len(demos) == 1:
+            self.package = demos[0]
+        if self.package not in demos and f"package:{self.package}" not in self.adb.shell("pm", "list", "packages", self.package):
             sys.exit(f"{self.package} is not installed (build and install the demo debug APK first)")
 
     def prepare(self) -> None:
@@ -369,7 +386,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--package", default="")
     ap.add_argument("--activity", default="")
     ap.add_argument("--serial", default=None)
-    ap.add_argument("--adb", default="adb")
+    ap.add_argument("--adb", default=find_adb())
     ap.add_argument("--no-dedupe", action="store_true", help="capture pages that open the same Android page twice")
     ap.add_argument("--strict", action="store_true", help="exit 1 when any capture is not ok (crash, broken dump)")
     ap.add_argument("--list", action="store_true", help="print the plan and exit; needs no device")

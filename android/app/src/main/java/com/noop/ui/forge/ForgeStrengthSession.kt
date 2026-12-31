@@ -40,7 +40,6 @@ import com.noop.core.CoreTrainingSession
 import com.noop.core.StudioText
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitSystem
-import com.noop.ui.durationText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.debounce
@@ -56,7 +55,7 @@ import kotlin.math.roundToInt
 internal fun ForgeDoneHero(s: CoreTrainingSession.Output, mass: UnitSystem, distance: UnitSystem) {
     val figures = s.summary?.let { sum ->
         listOfNotNull(
-            s.durationS?.let { durationText(maxOf(60.0, it) / 60) to StudioText.t("Active") },
+            s.durationS?.let { durationWords(maxOf(60.0, it) / 60) to StudioText.t("Active") },
             whole(sum.workingSets) to StudioText.t("Work sets"),
             sum.volumeKg.takeIf { it > 0 }?.let { strengthWeight(it, mass) to StudioText.t("Volume") })
     } ?: listOfNotNull(
@@ -80,7 +79,7 @@ internal fun StrengthStatsCard(s: CoreTrainingSession.Output, summary: CoreTrain
         // One exercise is named in the list below, and a volume of nothing says nothing (iOS `sessionFacts`).
         summary.exerciseCount.takeIf { it > 1 }?.let { whole(it) to StudioText.t("exercises") },
         if (underHero || summary.volumeKg <= 0) null else strengthWeight(summary.volumeKg, mass) to StudioText.t("volume"),
-        s.durationS?.takeIf { it > 0 && !underHero }?.let { durationText(it / 60) to StudioText.t("time") },
+        s.durationS?.takeIf { it > 0 && !underHero }?.let { durationWords(it / 60) to StudioText.t("time") },
         s.avgHr?.let { whole(it) to StudioText.t("avg heart") },
         s.energyKcal?.let { whole(it.roundToInt()) to StudioText.t("kcal") },
         summary.meanRPE?.let { oneDigit(it) to StudioText.t("mean RPE") },
@@ -194,7 +193,7 @@ private fun setText(s: CoreTrainingSession.Set, kind: String, mass: UnitSystem, 
         s.leftReps?.let { parts += "× " + whole(it) + " " + androidx.compose.ui.res.stringResource(com.noop.R.string.forge_library_left) }
         s.rightReps?.let { parts += "× " + whole(it) + " " + androidx.compose.ui.res.stringResource(com.noop.R.string.forge_library_right) }
     } else s.reps?.let { parts += "× " + whole(it) }
-    s.durationS?.takeIf { it > 0 }?.let { parts += if (it >= 60) durationText(it / 60) else StudioText.t("%lld s", it.roundToInt()) }
+    s.durationS?.takeIf { it > 0 }?.let { parts += if (it >= 60) durationWords(it / 60) else StudioText.t("%lld s", it.roundToInt()) }
     s.distanceM?.takeIf { it > 0 }?.let { parts += UnitFormatter.distanceFromMeters(it, distance) }
     return if (parts.isEmpty()) StudioText.t("logged") else parts.joinToString(" ")
 }
