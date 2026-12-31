@@ -161,6 +161,35 @@ final class TrainingProgramStoreTests: XCTestCase {
         XCTAssertEqual(runs[0].outcome, .abandoned)
     }
 
+    /// A plan laid aside by a slip of the finger, or for a week away, goes on in the week it was in; after more than two
+    /// weeks it begins again.
+    func testAShortRestKeepsTheWeekAndALongOneBeginsAgain() async throws {
+        let store = try await WhoopStore.inMemory()
+        let plan = TrainingProgram(title: "Eight weeks", block: TrainingProgramBlock(weeks: 8))
+        try await store.upsertTrainingProgram(plan)
+        func start() async throws -> String? { try await store.trainingPrograms().first { $0.id == plan.id }?.block?.startedOn }
+
+        try await store.activateTrainingProgram(id: plan.id, day: "2026-11-02", now: 1)
+        try await store.deactivateTrainingProgram(id: plan.id, day: "2026-11-18", now: 2)
+        try await store.activateTrainingProgram(id: plan.id, day: "2026-11-18", now: 3)
+        var kept = try await start()
+        XCTAssertEqual(kept, "2026-11-02", "the same day: nothing is lost")
+        var runs = try await store.trainingBlockRuns(programId: plan.id)
+        XCTAssertEqual(runs.map(\.outcome), [.running])
+
+        try await store.deactivateTrainingProgram(id: plan.id, day: "2026-11-18", now: 4)
+        try await store.activateTrainingProgram(id: plan.id, day: "2026-11-26", now: 5)
+        kept = try await start()
+        XCTAssertEqual(kept, "2026-11-09", "eight days off: one week later, still week three")
+
+        try await store.deactivateTrainingProgram(id: plan.id, day: "2026-11-26", now: 6)
+        try await store.activateTrainingProgram(id: plan.id, day: "2026-12-20", now: 7)
+        kept = try await start()
+        XCTAssertEqual(kept, "2026-12-20")
+        runs = try await store.trainingBlockRuns(programId: plan.id)
+        XCTAssertEqual(runs.map(\.outcome), [.abandoned, .running])
+    }
+
     /// "Carry on" after a block report runs the block again from today; the finished run stays as it was.
     func testRestartingABlockOpensANewRunFromToday() async throws {
         let store = try await WhoopStore.inMemory()

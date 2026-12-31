@@ -162,12 +162,17 @@ extension WhoopStore {
     /// what may run beside what lives in `TrainingProgramActivation`, tested there, and this only
     /// writes what it returns.
     ///
-    /// A block starts counting from `day`, which is why the day is passed in rather than read here.
+    /// A block starts counting from `day`, which is why the day is passed in rather than read here. One laid aside for
+    /// a short time goes on in the week it was in, and its run opens again (`TrainingProgramActivation.resumedStart`).
     @discardableResult
     public func activateTrainingProgram(id: UUID, day: String, now: Int) async throws -> Bool {
         try syncWrite { db in
             let programs = try Self.readPrograms(db)
-            let changed = TrainingProgramActivation.activate(id, in: programs, day: day, now: now)
+            var changed = TrainingProgramActivation.activate(id, in: programs, day: day, now: now)
+            if let i = changed.firstIndex(where: { $0.id == id && $0.isActive }), let block = changed[i].block,
+               let start = try Self.reopenBlockRun(programId: id, block: block, day: day, in: db) {
+                changed[i].block?.startedOn = start
+            }
             for program in changed { try Self.writeProgram(program, in: db) }
             // A plan taken up with a block opens a run; the plan it replaced closes its own.
             for program in changed {
@@ -247,6 +252,27 @@ extension WhoopStore {
                               block.progression.rawValue, TrainingBlockRun.Outcome.running.rawValue])
     }
 
+    /// Opens the plan's last run again when it rested for a short time only, and answers the day its block counts from.
+    static func reopenBlockRun(programId: UUID, block: TrainingProgramBlock, day: String, in db: Database) throws -> String? {
+        guard let row = try Row.fetchOne(db, sql: """
+            SELECT * FROM trainingBlockRun WHERE programId = ? ORDER BY startedOn DESC, rowid DESC LIMIT 1
+            """, arguments: [programId.uuidString]), let run = Self.blockRun(row),
+            let start = TrainingProgramActivation.resumedStart(of: run, weeks: block.weeks, on: day) else { return nil }
+        try db.execute(sql: "UPDATE trainingBlockRun SET startedOn = ?, endedOn = NULL, outcome = ? WHERE id = ?",
+                       arguments: [start, TrainingBlockRun.Outcome.running.rawValue, run.id.uuidString])
+        return start
+    }
+
+    private static func blockRun(_ row: Row) -> TrainingBlockRun? {
+        guard let id = UUID(uuidString: row["id"]), let program = UUID(uuidString: row["programId"]) else { return nil }
+        return TrainingBlockRun(
+            id: id, programId: program, startedOn: row["startedOn"], endedOn: row["endedOn"],
+            weeks: row["weeks"], deloadInFinalWeek: row["deloadInFinalWeek"],
+            deloadEveryWeeks: row["deloadEveryWeeks"], deloadFactor: row["deloadFactor"],
+            progression: BlockProgressionPolicy(rawValue: row["progression"]) ?? .none,
+            outcome: TrainingBlockRun.Outcome(rawValue: row["outcome"]) ?? .running)
+    }
+
     /// Closes whatever run is open for a plan. Nothing happens when none is.
     static func closeBlockRun(programId: UUID, day: String,
                               outcome: TrainingBlockRun.Outcome, in db: Database) throws {
@@ -266,16 +292,7 @@ extension WhoopStore {
             } else {
                 rows = try Row.fetchAll(db, sql: "SELECT * FROM trainingBlockRun ORDER BY startedOn")
             }
-            return rows.compactMap { row in
-                guard let id = UUID(uuidString: row["id"]),
-                      let program = UUID(uuidString: row["programId"]) else { return nil }
-                return TrainingBlockRun(
-                    id: id, programId: program, startedOn: row["startedOn"], endedOn: row["endedOn"],
-                    weeks: row["weeks"], deloadInFinalWeek: row["deloadInFinalWeek"],
-                    deloadEveryWeeks: row["deloadEveryWeeks"], deloadFactor: row["deloadFactor"],
-                    progression: BlockProgressionPolicy(rawValue: row["progression"]) ?? .none,
-                    outcome: TrainingBlockRun.Outcome(rawValue: row["outcome"]) ?? .running)
-            }
+            return rows.compactMap(Self.blockRun)
         }
     }
 

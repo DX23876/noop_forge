@@ -4255,3 +4255,11 @@ Analysis migration required: no.
 - **The Mac keeps its own pages.** It has no figure and no training pages.
 
 Analysis migration required: no. The answer about experience only presets questions and plans, no score reads it.
+
+## A plan that rested for up to two weeks goes on where it was (2026-12-31)
+
+Letting a strength plan rest and following it again used to start its block at week one, even seconds later, so one
+wrong tap lost the week. Now a rest of at most 14 days keeps the week: the block's start moves by the whole weeks the
+plan rested and its run opens again. After more than two weeks, a finished block or a changed length, it begins anew.
+
+Analysis migration required: no. The plan is input.

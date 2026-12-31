@@ -196,8 +196,8 @@ public enum TrainingProgramActivation {
             var updated = program
             updated.isActive = shouldBeActive
             // A block counts from the day its plan started, so taking a plan up stamps that day and
-            // standing it down clears it: a plan taken up again begins a new block rather than
-            // resuming a run it was not doing. Activating a plan that is already active leaves its
+            // standing it down clears it: a plan taken up again begins a new block, unless it rested
+            // for a short time only (`resumedStart`, which the store applies). Activating a plan that is already active leaves its
             // start alone, or every visit to the button would reset the block to week one.
             if updated.block != nil {
                 if shouldBeActive, !program.isActive { updated.block?.startedOn = day }
@@ -208,6 +208,23 @@ public enum TrainingProgramActivation {
             changed.append(updated)
         }
         return changed
+    }
+
+    /// How long a plan may rest and still go on where it was. After two weeks off the weights and minutes of its week
+    /// no longer fit, so the block begins again.
+    public static let resumeDays = 14
+
+    /// The day a block counts from when its plan is taken up again on `day` after `run`: the same week as when it was
+    /// laid aside, moved by the whole weeks it rested. Nil when it begins again: it rested too long, was finished, was
+    /// changed to another length, or had run out.
+    public static func resumedStart(of run: TrainingBlockRun, weeks: Int, on day: String) -> String? {
+        guard run.outcome == .abandoned, run.weeks == weeks, let ended = run.endedOn,
+              let rested = TrainingBlockState.dayDifference(from: ended, to: day), (0...resumeDays).contains(rested),
+              let done = TrainingBlockState.dayDifference(from: run.startedOn, to: ended), done >= 0, done < weeks * 7
+        else { return nil }
+        let start = PlannedWeek.addDays(run.startedOn, rested / 7 * 7)
+        guard let since = TrainingBlockState.dayDifference(from: start, to: day), since < weeks * 7 else { return nil }
+        return start
     }
 
     /// The plans as they stand after standing `id` down. Empty when it was not active anyway.
