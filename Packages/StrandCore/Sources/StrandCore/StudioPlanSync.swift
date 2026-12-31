@@ -169,10 +169,15 @@ public enum StudioPlanSync {
 
     /// Keeps a strength session as a routine the logger can start, in a resting carrier no list shows, and answers its id.
     /// Older ones nothing was logged with go.
-    public static func keepDaySession(store: WhoopStore, _ session: StudioSession, today: String,
+    public static func keepDaySession(store: WhoopStore, _ session: StudioSession, today: String, addsSets: Bool = true,
                                       now: Int = Int(Date().timeIntervalSince1970)) async throws -> UUID? {
         guard let week = StudioDay.days(from: "2026-01-01", to: today),
-              let routine = StudioMaterialize.routine(for: session, planId: dayPlanId, week: week, now: now), !routine.exercises.isEmpty else { return nil }
+              var routine = StudioMaterialize.routine(for: session, planId: dayPlanId, week: week, now: now), !routine.exercises.isEmpty else { return nil }
+        if !addsSets {
+            for i in routine.exercises.indices {
+                routine.exercises[i].progression?.bodyweightMaxSets = routine.exercises[i].sets.filter { $0.phase == .work }.count
+            }
+        }
         let programId = StudioMaterialize.programId(planId: dayPlanId)
         if !(try await store.trainingPrograms()).contains(where: { $0.id == programId }) {
             try await store.upsertTrainingProgram(TrainingProgram(

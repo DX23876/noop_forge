@@ -161,9 +161,12 @@ public struct StrengthAdjustments: Codable, Equatable, Sendable {
         for e in draft.exercises.indices {
             let spell = eased(draft.exercises[e].exerciseId, on: day) != nil
             guard spell || choice != nil else { continue }
+            let before = draft.exercises[e].sets
             Self.ease(e, in: &draft, sets: spell || choice?.easesSets == true,
                       weight: spell || choice?.easesWeight == true,
                       stepKg: stepKg(draft.exercises[e]), loads: loads(draft.exercises[e]))
+            // "Lighter weights" leaves a movement without a weight as it was: then nothing says it was made easier.
+            guard draft.exercises[e].sets != before else { continue }
             draft.exercises[e].progressionReason = spell ? .exerciseEased : .easierDay
         }
     }

@@ -121,7 +121,8 @@ internal fun ForgeRepCounterPage(@Suppress("UNUSED_PARAMETER") viewModel: AppVie
                     Hero(rows.first(), words, counter, editing == rows.first().optString("id"), toggle)
                 }
                 RepCounterPageBlock.Undo -> {
-                    UndoLine(counter)
+                    // Its place stays when there is nothing to undo, so the rows below never move between two taps.
+                    Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) { UndoLine(counter) }
                 }
                 RepCounterPageBlock.Others -> {
                     ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
@@ -165,7 +166,8 @@ private fun Hero(row: JSONObject, words: JSONObject, counter: Counter, editing: 
             val notes = row.optJSONArray("notes").strings()
             if (notes.isNotEmpty()) Text(notes.joinToString(" · "), style = Forge.type.caption, color = colors.textSecondary)
             val week = row.optJSONArray("week").ints()
-            if (week.any { it > 0 }) Week(week, row.target())
+            // Always there: when it appeared with the first tap, the button moved away from under the thumb.
+            if (week.isNotEmpty()) Week(week, row.target())
             Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(CircleShape).background(colors.trainingFill)
                     .clickable(role = Role.Button) { ForgeHaptic.COMMIT.play(view); counter.tap(row) }
                     .clearAndSetSemantics { contentDescription = row.optString("spoken") }, contentAlignment = Alignment.Center) {

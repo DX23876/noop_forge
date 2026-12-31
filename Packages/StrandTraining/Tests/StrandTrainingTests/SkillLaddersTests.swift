@@ -56,6 +56,21 @@ final class SkillLaddersTests: XCTestCase {
         XCTAssertNil(SkillLadders.placed(.pullUp, step: 9, in: plain))
     }
 
+    /// The logger works with what the ladder asks for: from 8 repetitions up to its 12, and it stays there until the second day.
+    func testAStepGrowsToItsMarkAndStaysThere() {
+        let step = SkillLadder.pistol.steps[0]
+        let plan = SkillLadders.progression(step)
+        XCTAssertEqual([plan.repsMin, plan.repsMax, plan.bodyweightMaxSets], [step.reps - 4, step.reps, step.sets])
+        func next(_ reps: Int) -> ProgressionPrescription {
+            let done = Array(repeating: reps, count: step.sets)
+            return TrainingProgressionEngine.next(configuration: plan, history: [.init(weightKg: nil, completedReps: done, targetReps: done)],
+                                                  mode: .bodyweightReps)
+        }
+        XCTAssertEqual(next(8).reps, 9)
+        XCTAssertEqual(next(step.reps).reps, step.reps)
+        XCTAssertEqual(next(step.reps).setCount, step.sets, "never a further set at fewer repetitions")
+    }
+
     func testAnExerciseWithTheWearersOwnSetsIsNeverReplaced() throws {
         var own = SkillLadders.exercise(SkillLadder.pullUp.steps[1])
         own.sets = [RoutineSetPlan(targetWeightKg: 40, repsMin: 6, repsMax: 8)]

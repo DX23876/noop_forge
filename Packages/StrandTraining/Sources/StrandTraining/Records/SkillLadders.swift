@@ -157,13 +157,22 @@ public enum SkillLadders {
     }
 
     public static func exercise(_ step: SkillStep) -> RoutineExercise {
-        RoutineExercise(exerciseId: step.id, sets: sets(step), restSeconds: 120)
+        RoutineExercise(exerciseId: step.id, sets: sets(step), restSeconds: 120, progression: progression(step))
+    }
+
+    /// One repetition more each time it worked, up to the step's mark and no further set after it: a fourth set would
+    /// send the wearer back to the fewest repetitions on the day the mark has to be met a second time.
+    public static func progression(_ step: SkillStep) -> ProgressionConfiguration {
+        let plan = sets(step)
+        return ProgressionConfiguration(policy: .doubleProgression, repsMin: plan[0].repsMin ?? 1, repsMax: plan[0].repsMax ?? step.reps,
+                                        bodyweightMaxSets: plan.count)
     }
 
     /// The entry stands as `exercise` wrote it. Once the wearer gave it sets, a weight, a rest or a note of their own, or put
     /// it there themselves, it is theirs.
     static func isOwn(_ e: RoutineExercise, _ step: SkillStep) -> Bool {
-        guard e.exerciseId == step.id, e.restSeconds == 120, e.warmupRestSeconds == nil, e.progression == nil else { return false }
+        guard e.exerciseId == step.id, e.restSeconds == 120, e.warmupRestSeconds == nil,
+              e.progression == nil || e.progression == progression(step) else { return false }
         guard e.barWeightKg == nil, (e.note ?? "").isEmpty, e.warmupSteps == nil else { return false }
         let plan = sets(step)
         guard e.sets.count == plan.count else { return false }
@@ -202,6 +211,6 @@ public enum SkillLadders {
         var list = [plan(steps[p.current])]
         if p.current > 0 { list.append(plan(steps[p.current - 1])) }
         return StudioSession(id: "skill-\(p.ladder.rawValue)", family: .strength, effort: .steady, title: title, weekday: weekday,
-                             minutes: 10 * list.count, content: .strength(StudioStrength(exercises: list, progression: .off)))
+                             minutes: 10 * list.count, content: .strength(StudioStrength(exercises: list, progression: .doubleProgression)))
     }
 }

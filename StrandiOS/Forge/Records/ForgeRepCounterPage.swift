@@ -73,7 +73,8 @@ struct ForgeRepCounterPage: View {
         case .first:
             RepCounterHero(row: first, editing: editing == first.id, model: model) { toggle(first.id) }
         case .undo:
-            RepCounterUndo(page: page, model: model)
+            // Its place stays when there is nothing to undo, so the rows below never move between two taps.
+            RepCounterUndo(page: page, model: model).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         case .others:
             ForgeGroup {
                 ForEach(Array(page.rows.dropFirst().enumerated()), id: \.element.id) { n, row in
@@ -116,7 +117,8 @@ private struct RepCounterHero: View {
             if !row.notes.isEmpty {
                 Text(verbatim: row.notes.joined(separator: " · ")).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            if row.week.contains(where: { $0 > 0 }) { RepCounterWeek(week: row.week, target: row.target) }
+            // Always there: when it appeared with the first tap, the button moved away from under the thumb.
+            RepCounterWeek(week: row.week, target: row.target)
             Button { StrandHaptic.commit.play(); model.tap(row, repo: repo) } label: {
                 Text(verbatim: "+" + String(row.amount)).font(ForgeFont.roundedText(.title2, .bold)).foregroundStyle(ForgeColor.onTrainingAccent)
                     .frame(maxWidth: .infinity, minHeight: 60).background(Capsule().fill(ForgeColor.trainingFill)).contentShape(Capsule())
@@ -257,6 +259,10 @@ private struct RepCounterUndo: View {
     @WatchedRepository() private var repo: Repository
 
     var body: some View {
+        ZStack(alignment: .leading) { line }
+    }
+
+    @ViewBuilder private var line: some View {
         if model.failed {
             Text("Not saved. Try again.").font(ForgeFont.caption).foregroundStyle(StrandPalette.statusWarningForeground)
         } else if let undo = page.undo {

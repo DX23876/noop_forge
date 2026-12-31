@@ -92,7 +92,7 @@ enum SkillLadderActions {
     /// The step on its own, as a routine the logger starts.
     static func start(_ p: SkillLadders.Progress, today: String, store: WhoopStore, now: Int) async -> UUID? {
         let session = SkillLadders.session(p, title: SkillLadderText.name(p.ladder).words, weekday: StudioDay.weekday(today) ?? .monday)
-        return (try? await StudioPlanSync.keepDaySession(store: store, session, today: today, now: now)) ?? nil
+        return (try? await StudioPlanSync.keepDaySession(store: store, session, today: today, addsSets: false, now: now)) ?? nil
     }
 
     /// The wearer's own workouts, without those a Studio plan writes itself: a step put in there would be gone with the next week.
