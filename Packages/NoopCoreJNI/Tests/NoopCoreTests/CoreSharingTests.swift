@@ -87,12 +87,18 @@ final class CoreSharingTests: XCTestCase {
         XCTAssertTrue((yes["still"] as? String)?.hasPrefix("figure_marv") == true); XCTAssertNotNil(yes["enter"])
         let stills = yes["stills"] as? [String]; XCTAssertEqual(stills?.first, yes["still"] as? String); XCTAssertEqual(stills?.count, stills.map { Set($0).count })
         XCTAssertNotNil((yes["remarks"] as? [String: String])?["workoutMoment"], "\(yes)")
-        XCTAssertEqual(yes["standing"] as? String != nil, Figure.Person.marv.hasClips)
+        XCTAssertTrue((yes["standing"] as? String)?.hasPrefix("figure_marv") == true)
         let spots = yes["spots"] as? [String: [[String: Any]]]
         XCTAssertEqual(Set((spots ?? [:]).keys), ["today", "pageEnd", "medal", "workout", "battery", "empty"])
         let step = (spots?["medal"]?.first?["steps"] as? [[String: Any]])?.first
         XCTAssertNotNil(step?["picture"] as? String); XCTAssertNotNil(step?["ms"] as? NSNumber); XCTAssertNotNil(step?["lift"]); XCTAssertNotNil(step?["lean"])
         XCTAssertNotNil(spots?["medal"]?.first?["end"] as? String); XCTAssertNotNil(spots?["medal"]?.first?["gesture"] as? String)
+        _ = try await call("figure.choose", ["person": "svea"])
+        for (gesture, painted) in [("relax", true), ("cheer", false)] {
+            let scene = (try await call("figure.read", ["poseOnly": true, "play": gesture])["spots"] as? [String: [[String: Any]]])?["today"]?.first
+            XCTAssertEqual(scene?["painted"] as? Bool, painted, "the phone is told what has no clip")
+        }
+        _ = try await call("figure.choose", ["person": "marv"])
         let choice = try await call("figure.choice")
         XCTAssertEqual(choice["last"] as? String, "marv"); XCTAssertEqual(choice["answered"] as? Bool, true)
         let first = try await call("figure.next", ["gestures": ["cheer", "proud"], "last": "cheer"])

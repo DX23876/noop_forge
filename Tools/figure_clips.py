@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Puts the rendered frames of one figure into the shape both apps carry: its clips and its still pictures.
 
-    python3 Tools/figure_clips.py <folder with the frames> svea|grist|marv [--stills-only]
+    python3 Tools/figure_clips.py <folder with the frames> svea|grist|marv [--stills-only] [--only cheer,yawn]
 
 In: `<folder>/<clip>/f000.png` and so on, 30 frames a second, transparent, 720 by 918 pixels for 2.45 metres of height, the camera always
 at the same place; `<folder>/way.json` says for the clips that walk how far they have gone at every frame, in metres, one value more than
@@ -14,11 +14,16 @@ clip's own outline and three pixels a point of a figure 164 points high. Beside 
 clip, so another figure needs another folder and no code.
 
 The still pictures are frames of the same clips under the names the core asks for (`Figure.Person.still`, `scene`), with the feet in the
-middle of the lower edge, so the end of a clip and the picture after it lie on one another.
+middle of the lower edge, so the end of a clip and the picture after it lie on one another. Pictures of a gesture the core calls painted
+(`Figure.painted`) are drawn by hand and stay as they are.
+
+With `--only` the clips named and the pictures taken from them are made again and all others stay; `cheer` has to be there as well, for
+the place at rest.
 
 Needs ffmpeg with VideoToolbox, cwebp, sips, numpy and Pillow, so it runs on a Mac and never in a build.
 """
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -51,7 +56,20 @@ STILLS = {
         "morning": ("morning", 60), "morning2": ("morning", 125), "training": ("training", 90), "training2": ("training", 45),
         "after": ("after", 45), "after2": ("after", 135), "rest": ("restDay", 45), "rest2": ("restDay", 88), "night": ("night", 63), "night2": ("night", 84),
     },
+    "svea": {
+        "": ("cheer", 0), "action": ("proud", 100), "calm": ("idea", 40), "calm2": ("listen", 54), "proud": ("funny", 40), "waving": ("wave", 40), "sleepy": ("yawn", 20),
+        "cheer1": ("cheer", 33), "cheer2": ("cheer", 60), "stretch1": ("stretch", 58), "stretch2": ("stretch", 97), "yawn": ("yawn", 87),
+        "run1": ("warmUp", 34), "run2": ("warmUp", 70), "fun1": ("playful", 50), "fun2": ("funny", 95),
+    },
 }
+
+
+def painted(who):
+    """The gestures the core shows of somebody in painted pictures (`Figure.painted`): they have no clip and their pictures are not made here."""
+    core = (ROOT / "Packages/StrandCore/Sources/StrandCore/Figure/FigureScene.swift").read_text()
+    table = re.search(r"static let painted: \[Person: Set<Gesture>\] = \[(.+)\]\n", core).group(1)
+    mine = re.search(rf"\.{who}: \[([^\]]*)\]", table)
+    return set(re.findall(r"\.(\w+)", mine.group(1))) if mine else set()
 
 
 def size():
@@ -103,16 +121,19 @@ def encode(a, name, ios, android):
         "-preset", "veryslow", "-crf", "25", "-pix_fmt", "yuv420p", "-g", "300", "-bf", "2", *colour, str(android / f"{name}-packed.mp4"))
 
 
-def clips(source, who):
+def clips(source, who, only=()):
     import numpy as np
     ios, android = ROOT / "FigureClips/figure" / who, ROOT / "android/app/src/main/assets/figure" / who
     for folder in (ios, android):
         folder.mkdir(parents=True, exist_ok=True)
-        for old in folder.iterdir():
+        for old in folder.iterdir() if not only else ():
             old.unlink()
     rest = feet(read([source / "cheer/f000.png"])[0])
     ways, rows, place, edges = json.loads((source / "way.json").read_text()), {}, {}, {}
-    for name in CLIPS:
+    if only:
+        rows = {row["name"]: row for row in json.loads((ios / "clips.json").read_text())["clips"]}
+        assert not set(only) & set(WALKS), "the walks join one another: make all clips again"
+    for name in (c for c in CLIPS if c not in painted(who) and (not only or c in only)):
         paths = sorted((source / name).glob("f*.png"))
         if not paths:
             sys.exit(f"no frames of {name}")
@@ -134,7 +155,7 @@ def clips(source, who):
         rows[name] = dict(name=name, frames=len(paths), width=int(width), height=int(bottom - top), anchor=0, floor=0, way=way)
         print(name, len(paths), "frames", width, "x", bottom - top, "goes", way[-1], "points", flush=True)
     # A walk never stands still, so it is laid over the frame of the clip it joins.
-    for walk, frame, joint, other in (("walkL", 0, "halt", 0), ("walkR", 1, "start", 1)):
+    for walk, frame, joint, other in (("walkL", 0, "halt", 0), ("walkR", 1, "start", 1)) if not only else ():
         a, b = edges[walk][frame], edges[joint][other]
         place[walk] = place[joint][0] + a[0] - b[0], place[joint][1] + a[2] - b[2]
     for name, (anchor, floor) in place.items():
@@ -144,13 +165,15 @@ def clips(source, who):
         (folder / "clips.json").write_text(text)
 
 
-def stills(source, who):
+def stills(source, who, only=()):
     import numpy as np
     from PIL import Image
-    wanted = dict(STILLS[who], **{f"{look}0": (clip, 0) for look, clip in OUTFITS.items()})
+    wanted = dict(STILLS[who], **{f"{look}0": (clip, 0) for look, clip in OUTFITS.items() if clip not in painted(who)})
     _, _, floor, middle = feet(read([source / "cheer/f000.png"])[0])
     with tempfile.TemporaryDirectory() as folder:
         for look, (clip, frame) in wanted.items():
+            if only and clip not in only:
+                continue
             a = read([source / clip / f"f{frame:03d}.png"])[0]
             seen = a[..., 3] > 0
             xs, top = np.where(seen.any(0))[0], int(np.where(seen.any(1))[0][0])
@@ -165,12 +188,13 @@ def stills(source, who):
             subprocess.run(["sips", "-s", "format", "heic", "-s", "formatOptions", "70", png, "--out", assets / f"{name}.heic"], check=True, capture_output=True)
             (assets / "Contents.json").write_text('{\n  "images" : [ { "filename" : "%s.heic", "idiom" : "universal" } ],\n  "info" : { "author" : "xcode", "version" : 1 }\n}\n' % name)
             subprocess.run(["cwebp", "-quiet", "-q", "86", png, "-o", ROOT / f"android/app/src/main/res/drawable-nodpi/{name}.webp"], check=True)
-    print(len(wanted), "still pictures")
+    print("still pictures done")
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 3 or sys.argv[2] not in STILLS:
         sys.exit(__doc__)
-    stills(Path(sys.argv[1]), sys.argv[2])
+    chosen = tuple(sys.argv[sys.argv.index("--only") + 1].split(",")) if "--only" in sys.argv else ()
+    stills(Path(sys.argv[1]), sys.argv[2], chosen)
     if "--stills-only" not in sys.argv:
-        clips(Path(sys.argv[1]), sys.argv[2])
+        clips(Path(sys.argv[1]), sys.argv[2], chosen)

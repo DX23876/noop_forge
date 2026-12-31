@@ -422,7 +422,7 @@ internal fun TodayFigureView(modifier: Modifier, reduceMotion: Boolean) {
                 if (run == null) { seen.animateTo(1f, tween(250)); scope.launch { TodayFigure.done(context, place) } }
             }
             TodayFigure.Place.Leaving -> {
-                run = plays(shown.leave, from = false)
+                run = if (TodayFigure.turn?.scene?.painted == true) null else plays(shown.leave, from = false)
                 if (run == null) { seen.animateTo(0f, tween(250)); scope.launch { TodayFigure.done(context, place) } }
             }
             else -> {

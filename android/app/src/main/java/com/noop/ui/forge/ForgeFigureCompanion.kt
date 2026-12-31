@@ -44,8 +44,11 @@ import org.json.JSONArray
 /** One picture of a gesture and how the body stands in it, as the core said it (`Figure.Step`). */
 internal class FigureStep(val picture: String, val ms: Int, val lift: Float, val lean: Float)
 
-/** A gesture: the clip of its name, which begins and ends in the picture [stand], or a few pictures one after another and the one it stays in (`Figure.Scene`). */
-internal class FigureScene(val gesture: String, val steps: List<FigureStep>, val end: String, val stand: String? = null) {
+/**
+ * A gesture: the clip of its name, which begins and ends in the picture [stand], or a few pictures one after another and the one it stays
+ * in. One that is [painted] has no clip, and nobody walks off out of it (`Figure.Scene`).
+ */
+internal class FigureScene(val gesture: String, val steps: List<FigureStep>, val end: String, val stand: String? = null, val painted: Boolean = false) {
     /** The picture it stands in before and after, where its clip is played ([moving]) and where it is not. */
     fun rests(moving: Boolean): String = if (moving) stand ?: end else end
 
@@ -54,7 +57,7 @@ internal class FigureScene(val gesture: String, val steps: List<FigureStep>, val
             val steps = s.optJSONArray("steps").jsonItems().map {
                 FigureStep(it.str("picture").orEmpty(), it.optInt("ms"), it.optDouble("lift", 0.0).toFloat(), it.optDouble("lean", 0.0).toFloat())
             }
-            FigureScene(s.str("gesture") ?: return@mapNotNull null, steps, s.str("end") ?: return@mapNotNull null, s.str("stand"))
+            FigureScene(s.str("gesture") ?: return@mapNotNull null, steps, s.str("end") ?: return@mapNotNull null, s.str("stand"), s.optBoolean("painted"))
         }
     }
 }

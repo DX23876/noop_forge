@@ -32,11 +32,11 @@ final class FigureClipsTests: XCTestCase {
         XCTAssertFalse(clips.has([]))
     }
 
-    /// Who has clips has every one of them in the app, or it would stand still in the middle of a gesture.
-    func testWhoHasClipsHasAllOfThem() throws {
-        for person in Figure.Person.allCases where person.hasClips {
+    /// Every figure has every clip the core plays of it, or it would stand still in the middle of a gesture.
+    func testEveryFigureHasAllClips() throws {
+        for person in Figure.Person.allCases {
             let clips = try XCTUnwrap(FigureClips.load(person), person.rawValue)
-            XCTAssertTrue(clips.has(Figure.clips), person.rawValue)
+            XCTAssertEqual(Set(clips.book.clips.map(\.name)), Set(person.clips), person.rawValue)
             for clip in clips.book.clips { XCTAssertTrue(FileManager.default.fileExists(atPath: clips.url(clip).path), clip.name) }
         }
     }
@@ -45,7 +45,7 @@ final class FigureClipsTests: XCTestCase {
     func testEveryPoseHasItsPicture() {
         for person in Figure.Person.allCases {
             for name in Figure.Pose.allCases.flatMap({ person.stills($0) }) { XCTAssertNotNil(UIImage(named: name), name) }
-            for name in Figure.Gesture.allCases.compactMap({ person.scene($0).stand }) { XCTAssertNotNil(UIImage(named: name), name) }
+            for name in Figure.Gesture.allCases.map({ person.scene($0) }).flatMap({ [$0.stand, $0.end] }) { XCTAssertNotNil(UIImage(named: name), name) }
             for name in Figure.Outfit.allCases.flatMap({ person.stills(.calm, $0) }) { XCTAssertNotNil(UIImage(named: name), name) }
         }
     }

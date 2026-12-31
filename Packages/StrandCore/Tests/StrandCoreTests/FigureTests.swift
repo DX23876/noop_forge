@@ -120,16 +120,34 @@ final class FigureTests: XCTestCase {
 
     /// What the clips begin and end in, beside the pictures above.
     func testAClipBeginsAndEndsInAPicture() {
-        func standing(_ p: Figure.Person) -> Set<String> { Set(Figure.Gesture.allCases.compactMap { p.scene($0).stand }) }
+        func standing(_ p: Figure.Person) -> Set<String> { Set(Figure.Gesture.allCases.map { p.scene($0).stand }) }
+        XCTAssertEqual(standing(.svea), ["figure_svea", "figure_svea_morning2", "figure_svea_training2", "figure_svea_after2", "figure_svea_rest2", "figure_svea_night2", "figure_svea_relax"])
         XCTAssertEqual(standing(.marv), ["figure_marv", "figure_marv_morning0", "figure_marv_training0", "figure_marv_after0", "figure_marv_rest0", "figure_marv_night0"])
         XCTAssertEqual(standing(.grist), ["figure_grist", "figure_grist_morning0", "figure_grist_training0", "figure_grist_after0", "figure_grist_rest0", "figure_grist_night0"])
         for p in Figure.Person.allCases {
             let scene = p.scene(.training)
             XCTAssertEqual(scene.rests(moving: false), scene.end)
-            XCTAssertEqual(scene.rests(moving: true), p.hasClips ? "figure_\(p.rawValue)_training0" : scene.end)
-            XCTAssertEqual(p.standing(nil) != nil, p.hasClips)
+            XCTAssertEqual(scene.rests(moving: true), p == .svea ? "figure_svea_training2" : "figure_\(p.rawValue)_training0")
         }
-        XCTAssertEqual(Set(Figure.clips).count, 4 + Figure.Gesture.allCases.count)
+    }
+
+    /// Svea's painted clothes and her blanket have no clip: no scene mixes them with the shirt and leggings of her clips.
+    func testPaintedClothesAreNeverMixedWithClips() {
+        XCTAssertEqual(Set(Figure.Person.svea.clips), ["walkL", "halt", "start", "walkR", "cheer", "proud", "wave", "idea", "listen", "stretch", "yawn", "warmUp", "playful", "funny"])
+        for p in [Figure.Person.marv, .grist] { XCTAssertEqual(Set(p.clips).count, 4 + Figure.Gesture.allCases.count) }
+        let clothes = Set(Figure.Outfit.allCases.flatMap { Figure.Person.svea.stills(.calm, $0) } + ["figure_svea_relax"])
+        for p in Figure.Person.allCases { for g in Figure.Gesture.allCases {
+            let scene = p.scene(g)
+            XCTAssertEqual(scene.painted, !p.clips.contains(g.rawValue), "\(p) \(g)")
+            XCTAssertEqual(p.leaving(nil, after: scene).isEmpty, scene.painted)
+            guard p == .svea else { continue }
+            for picture in scene.steps.map(\.picture) + [scene.end, scene.stand] { XCTAssertEqual(clothes.contains(picture), scene.painted, "\(g): \(picture)") }
+        } }
+        for outfit in Figure.Outfit.allCases {
+            XCTAssertTrue(clothes.contains(Figure.Person.svea.standing(outfit)))
+            XCTAssertEqual(Figure.Person.svea.entering(outfit), []); XCTAssertEqual(Figure.Person.svea.leaving(outfit, after: nil), [])
+        }
+        XCTAssertEqual(Figure.Person.svea.leaving(nil, after: nil), ["start", "walkR"])
     }
 
     func testItReactsToTheDay() {
