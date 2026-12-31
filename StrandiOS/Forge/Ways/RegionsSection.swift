@@ -37,8 +37,9 @@ struct RegionsSection: View {
         } message: { _ in
             Text(verbatim: RouteRegionHost.list?.host.map { RouteRegionHostText.servedBy($0).words } ?? "")
         }
-        .confirmationDialog("Delete this map data?", isPresented: deletes, titleVisibility: .visible, presenting: removed) { id in
+        .alert("Delete this map data?", isPresented: deletes, presenting: removed) { id in
             Button("Delete", role: .destructive) { shelf.remove(id) }
+            Button("Cancel", role: .cancel) {}
         }
     }
 

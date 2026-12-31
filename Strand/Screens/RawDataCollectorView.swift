@@ -59,22 +59,18 @@ struct RawDataCollectorView: View {
         .onChangeCompat(of: live.bonded) { bonded in
             if bonded, let active = store.active { _ = model.ble.startGroundTruthRawCapture(sessionId: active.id) }
         }
-        .confirmationDialog("Delete this session?", isPresented: Binding(
+        .alert("Delete this session?", isPresented: Binding(
             get: { deleteCandidate != nil }, set: { if !$0 { deleteCandidate = nil } }
-        ), titleVisibility: .visible) {
+        ), presenting: deleteCandidate) { session in
             Button("Delete", role: .destructive) {
-                guard let session = deleteCandidate else { return }
                 deleteCandidate = nil
                 Task { await delete(session) }
             }
             Button("Cancel", role: .cancel) { deleteCandidate = nil }
-        } message: {
-            if let session = deleteCandidate {
-                Text("The session \(Self.range(session)) and its captured raw data will be deleted permanently.")
-            }
+        } message: { session in
+            Text("The session \(Self.range(session)) and its captured raw data will be deleted permanently.")
         }
-        .confirmationDialog("Delete all sessions?", isPresented: $confirmDeleteAll,
-                            titleVisibility: .visible) {
+        .alert("Delete all sessions?", isPresented: $confirmDeleteAll) {
             Button("Delete all", role: .destructive) { Task { await deleteAll() } }
             Button("Cancel", role: .cancel) { }
         } message: {

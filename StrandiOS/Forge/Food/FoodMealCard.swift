@@ -73,8 +73,7 @@ struct FoodMealCard: View {
             }
         }
         .forgeCard()
-        .confirmationDialog(Text("Delete \(FoodText.meal(meal.kind))?"), isPresented: $confirmingDelete,
-                            titleVisibility: .visible) {
+        .alert(Text("Delete \(FoodText.meal(meal.kind))?"), isPresented: $confirmingDelete) {
             Button("Delete meal", role: .destructive) { onDelete(meal.entries) }
             Button("Cancel", role: .cancel) {}
         } message: {

@@ -148,8 +148,9 @@ struct ForgeJetLagView: View {
                 Task { await save(destination: destination, start: start) }
             }
         }
-        .confirmationDialog("Remove this trip?", isPresented: $confirmRemove, titleVisibility: .visible) {
+        .alert("Remove this trip?", isPresented: $confirmRemove) {
             Button("Remove trip", role: .destructive) { Task { await remove() } }
+            Button("Cancel", role: .cancel) {}
         }
     }
 

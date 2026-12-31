@@ -54,6 +54,7 @@ struct TrainingExerciseLibraryView: View {
     @State private var favoritesOnly = false
     @State private var showingMusclePicker = false
     @State private var figuresOnly = false
+    @State private var showingFilter = false
     @AppStorage("training.favoriteExerciseIds") private var favoritePayload = ""
     var weightUnitSetting = TrainingWeightUnitSetting()
 
@@ -134,30 +135,7 @@ struct TrainingExerciseLibraryView: View {
                 }
             }
             ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Picker("Body region", selection: $region) {
-                        Text("Any body region").tag(TrainingBodyRegion?.none)
-                        ForEach(TrainingBodyRegion.allCases.filter { $0 != .other }) { value in
-                            Text(TrainingDisplayNames.region(value)).tag(TrainingBodyRegion?.some(value))
-                        }
-                    }
-                    Picker("Muscle", selection: $muscle) {
-                        Text("Any muscle").tag(String?.none)
-                        ForEach(TrainingMuscleCatalog.all) { item in
-                            Text(TrainingDisplayNames.muscle(item.id)).tag(String?.some(item.id))
-                        }
-                    }
-                    Picker("Type", selection: $measurement) {
-                        Text("Any type").tag(TrainingMeasurementMode?.none)
-                        ForEach(TrainingMeasurementMode.allCases, id: \.rawValue) { value in
-                            Text(TrainingDisplayNames.measurement(value)).tag(TrainingMeasurementMode?.some(value))
-                        }
-                    }
-                    if hasActiveFilters {
-                        Divider()
-                        Button("Clear filters") { clearFilters() }
-                    }
-                } label: {
+                Button { showingFilter = true } label: {
                     Label("Filter", systemImage: hasActiveFilters
                           ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                 }
@@ -173,6 +151,7 @@ struct TrainingExerciseLibraryView: View {
                 } label: { Label("More", systemImage: "ellipsis.circle") }
             }
         }
+        .sheet(isPresented: $showingFilter) { filterSheet }
         .sheet(item: $selected) { exercise in
             NavigationStack {
                 TrainingExerciseDetailView(
@@ -314,6 +293,50 @@ struct TrainingExerciseLibraryView: View {
     /// The row's quick action: the mode's pick, or adding to a running workout while browsing.
     private var pickAction: ((TrainingExercise) -> Void)? {
         mode == .browse ? onAddToWorkout : onPick
+    }
+
+    /// The list's filters in a sheet from below, as on Android: three choices are more than a menu shows at a glance.
+    private var filterSheet: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("Body region", selection: $region) {
+                        Text("Any body region").tag(TrainingBodyRegion?.none)
+                        ForEach(TrainingBodyRegion.allCases.filter { $0 != .other }) { value in
+                            Text(TrainingDisplayNames.region(value)).tag(TrainingBodyRegion?.some(value))
+                        }
+                    }
+                    Picker("Muscle", selection: $muscle) {
+                        Text("Any muscle").tag(String?.none)
+                        ForEach(TrainingMuscleCatalog.all) { item in
+                            Text(TrainingDisplayNames.muscle(item.id)).tag(String?.some(item.id))
+                        }
+                    }
+                    Picker("Type", selection: $measurement) {
+                        Text("Any type").tag(TrainingMeasurementMode?.none)
+                        ForEach(TrainingMeasurementMode.allCases, id: \.rawValue) { value in
+                            Text(TrainingDisplayNames.measurement(value)).tag(TrainingMeasurementMode?.some(value))
+                        }
+                    }
+                }
+                if hasActiveFilters {
+                    Button("Clear filters") { clearFilters(); showingFilter = false }
+                }
+            }
+            .forgeListBackground()
+            .navigationTitle(Text("Filter"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { showingFilter = false } }
+            }
+        }
+        #if os(iOS)
+        .noopSheetPresentation(largeFirst: false)
+        #else
+        .frame(minWidth: 380, minHeight: 300)
+        #endif
     }
 
     private var hasActiveFilters: Bool {

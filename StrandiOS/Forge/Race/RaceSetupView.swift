@@ -131,9 +131,9 @@ struct RaceShoesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .pageTopBar(page.map { Text(verbatim: $0.title) }, pageTop)
         .task { page = await studio.shoesPage(open: open, repo: repo) }
-        .confirmationDialog(String(localized: "Delete these shoes?"), isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } },
-                            titleVisibility: .visible, presenting: deleting) { id in
+        .alert(String(localized: "Delete these shoes?"), isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } }, presenting: deleting) { id in
             Button(String(localized: "Delete"), role: .destructive) { send(id, "") }
+            Button("Cancel", role: .cancel) {}
         } message: { _ in Text(String(localized: "Their distance goes with them. Your runs stay.")) }
     }
 

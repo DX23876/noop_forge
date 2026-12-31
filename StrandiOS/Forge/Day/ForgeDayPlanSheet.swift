@@ -105,9 +105,9 @@ struct ForgeDayPlanSheet: View {
                     Button("Save") { save() }.disabled(saving || !isRead || trimmed.isEmpty || (repeats == .days && weekdays.isEmpty))
                 }
             }
-            .confirmationDialog(Text("Delete"), isPresented: $asksRemove) {
-                Button("Only this day", role: .destructive) { remove(onlyThisDay: true) }
-                Button("This and all following days", role: .destructive) { remove(onlyThisDay: false) }
+            .choiceSheet(Text("Delete"), isPresented: $asksRemove) {
+                [SheetChoice(Text("Only this day"), role: .destructive) { remove(onlyThisDay: true) },
+                 SheetChoice(Text("This and all following days"), role: .destructive) { remove(onlyThisDay: false) }]
             }
         }
         .presentationDetents([.large])

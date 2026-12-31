@@ -258,8 +258,7 @@ struct TrainingProgramDetailView: View {
                 }
             }
         }
-        .confirmationDialog("Delete this plan?", isPresented: $confirmingDelete,
-                            titleVisibility: .visible) {
+        .alert("Delete this plan?", isPresented: $confirmingDelete) {
             Button("Delete plan", role: .destructive) {
                 Task { await model.deleteProgram(current.id, repo: repo); dismiss() }
             }

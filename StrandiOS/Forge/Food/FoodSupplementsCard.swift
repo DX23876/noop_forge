@@ -46,8 +46,7 @@ struct FoodSupplementsCard: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
         .background(ForgeCardSurface(radius: ForgeRadius.card))
-        .confirmationDialog(Text("Delete \(deleting?.name ?? "")?"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                            titleVisibility: .visible, presenting: deleting) { row in
+        .alert(Text("Delete \(deleting?.name ?? "")?"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), presenting: deleting) { row in
             Button("Delete", role: .destructive) { delete(row) }
             Button("Cancel", role: .cancel) {}
         } message: { _ in

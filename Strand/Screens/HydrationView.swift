@@ -106,7 +106,7 @@ struct HydrationView: View {
                 showCustomSizeSheet = false
             } onCancel: { showCustomSizeSheet = false }
         }
-        .confirmationDialog("Clear today's water?", isPresented: $confirmClear, titleVisibility: .visible) {
+        .alert("Clear today's water?", isPresented: $confirmClear) {
             Button("Clear today", role: .destructive) {
                 Task {
                     _ = await repo.clearHydration()

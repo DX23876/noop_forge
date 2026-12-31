@@ -41,12 +41,10 @@ struct IntervalsICUPlanOutSection: View {
         }
         .task { await model.reload(repo: repo) }
         .sheet(item: $model.preview) { IntervalsICUPlanOutSheet(model: model, preview: $0).environmentObject(repo) }
-        .confirmationDialog("Stop sending planned sessions?", isPresented: $asksToStop, titleVisibility: .visible) {
-            Button("Stop and take them off", role: .destructive) { model.stop(takeOff: true, repo: repo) }
-            Button("Stop and leave them there") { model.stop(takeOff: false, repo: repo) }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Only sessions Forge sent are taken off, from today on.")
+        .choiceSheet(Text("Stop sending planned sessions?"), isPresented: $asksToStop,
+                     message: Text("Only sessions Forge sent are taken off, from today on.")) {
+            [SheetChoice(Text("Stop and take them off"), role: .destructive) { model.stop(takeOff: true, repo: repo) },
+             SheetChoice(Text("Stop and leave them there")) { model.stop(takeOff: false, repo: repo) }]
         }
     }
 

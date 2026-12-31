@@ -70,7 +70,7 @@ struct PeriodGoalDetailView: View {
         .sheet(isPresented: Binding(get: { journeyId != nil }, set: { if !$0 { journeyId = nil } })) {
             if let journeyId { JourneyView(goalId: journeyId) }
         }
-        .confirmationDialog("Delete this goal?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
+        .alert("Delete this goal?", isPresented: $showDeleteConfirm) {
             Button("Delete goal", role: .destructive) {
                 store.remove(goalId)
                 refresh()
@@ -80,16 +80,14 @@ struct PeriodGoalDetailView: View {
         } message: {
             Text("This removes the goal and its history from the device. Ending it keeps the history.")
         }
-        .confirmationDialog("Pause this goal?", isPresented: $showPauseConfirm, titleVisibility: .visible) {
-            ForEach(CoachGoal.PauseReason.allCases) { reason in
-                Button(reason.label.localizedCatalogValue) {
+        .choiceSheet(Text("Pause this goal?"), isPresented: $showPauseConfirm,
+                     message: Text("Paused weeks are protected: they don't count as missed and your series stays.")) {
+            CoachGoal.PauseReason.allCases.map { reason in
+                SheetChoice(Text(reason.label.localizedCatalogValue)) {
                     store.pause(goalId, reason: reason)
                     refresh()
                 }
             }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Paused weeks are protected: they don't count as missed and your series stays.")
         }
     }
 

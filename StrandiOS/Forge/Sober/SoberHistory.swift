@@ -124,9 +124,9 @@ struct SoberHistoryCards: View {
                     .buttonStyle(.plain)
                 }
             }
-            .confirmationDialog("Remove this entry?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
-                                titleVisibility: .visible, presenting: removing) { entry in
+            .alert("Remove this entry?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing) { entry in
                 Button("Remove", role: .destructive) { remove(entry.id) }
+                Button("Cancel", role: .cancel) {}
             }
         }
         if counter.record.stretches.count > 1 {

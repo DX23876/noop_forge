@@ -63,8 +63,18 @@ internal fun WeighInEditor(draft: WeighInDraft, fmt: WeightFormat, onCancel: () 
     var picking by remember { mutableStateOf(false) }
     // The core's plausibility bounds (GoalMeasure.weightTrend, 25 to 400 kg): a value outside is dropped there.
     val kg = weightForStore(text, fmt.units)?.takeIf { it in 25.0..400.0 }
-    SettingsColumn {
-        PageTitle(stringResource(if (draft.id == null) R.string.wt_log else R.string.wt_edit_weigh_in), onCancel)
+    ForgeEditorSheet(onDismissRequest = onCancel,
+        title = { Text(stringResource(if (draft.id == null) R.string.wt_log else R.string.wt_edit_weigh_in)) },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.forge_lay_cancel)) } },
+        confirmButton = {
+            TextButton(enabled = kg != null, onClick = {
+                // A weigh-in on another day keeps the time it would have had; today's is now.
+                val now = Instant.now()
+                val at = if (day == LocalDate.now()) now
+                         else day.atTime(draft.at.atZone(ZoneId.systemDefault()).toLocalTime()).atZone(ZoneId.systemDefault()).toInstant()
+                kg?.let { onSave(it, at, note.trim().ifEmpty { null }, waterMark) }
+            }) { Text(stringResource(R.string.forge_lay_save), fontWeight = FontWeight.SemiBold) }
+        }) {
         ForgeCard(Modifier.fillMaxWidth()) {
             OutlinedTextField(value = text, onValueChange = { v -> text = v.filter { it.isDigit() || it == '.' || it == ',' }.take(6) },
                               singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -100,18 +110,7 @@ internal fun WeighInEditor(draft: WeighInDraft, fmt: WeightFormat, onCancel: () 
                      color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            onDelete?.let { TextButton(onClick = it) { Text(stringResource(R.string.forge_body_delete), color = ForgeTokens.Color.systemRed.resolve()) } }
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.forge_lay_cancel)) }
-            TextButton(enabled = kg != null, onClick = {
-                // A weigh-in on another day keeps the time it would have had; today's is now.
-                val now = Instant.now()
-                val at = if (day == LocalDate.now()) now
-                         else day.atTime(draft.at.atZone(ZoneId.systemDefault()).toLocalTime()).atZone(ZoneId.systemDefault()).toInstant()
-                kg?.let { onSave(it, at, note.trim().ifEmpty { null }, waterMark) }
-            }) { Text(stringResource(R.string.forge_lay_save), fontWeight = FontWeight.SemiBold) }
-        }
+        onDelete?.let { TextButton(onClick = it, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.forge_body_delete), color = ForgeTokens.Color.systemRed.resolve()) } }
     }
     if (picking) ForgeDayPicker(day, onPick = { day = it }, onDismiss = { picking = false })
 }
@@ -124,8 +123,14 @@ internal fun EventEditor(draft: EventDraft, onCancel: () -> Unit, onSave: (Strin
     var day by remember { mutableStateOf(draft.day) }
     var picking by remember { mutableStateOf(false) }
     val fmt = rememberWeightFormat(com.noop.ui.UnitPrefs.system(LocalContext.current))
-    SettingsColumn {
-        PageTitle(stringResource(if (draft.id == null) R.string.wt_new_date else R.string.wt_edit_date), onCancel)
+    ForgeEditorSheet(onDismissRequest = onCancel,
+        title = { Text(stringResource(if (draft.id == null) R.string.wt_new_date else R.string.wt_edit_date)) },
+        dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.forge_lay_cancel)) } },
+        confirmButton = {
+            TextButton(enabled = name.isNotBlank(), onClick = { onSave(name.trim(), day.toString()) }) {
+                Text(stringResource(R.string.forge_lay_save), fontWeight = FontWeight.SemiBold)
+            }
+        }) {
         ForgeCard(Modifier.fillMaxWidth()) {
             OutlinedTextField(value = name, onValueChange = { name = it.take(60) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
                               colors = forgeFieldColors(), label = { Text(stringResource(R.string.wt_date_name)) })
@@ -137,14 +142,7 @@ internal fun EventEditor(draft: EventDraft, onCancel: () -> Unit, onSave: (Strin
             }
             Text(stringResource(R.string.wt_date_footer), style = Forge.type.footnote, color = colors.textSecondary)
         }
-        Row(Modifier.fillMaxWidth()) {
-            onDelete?.let { TextButton(onClick = it) { Text(stringResource(R.string.wt_delete_date), color = ForgeTokens.Color.systemRed.resolve()) } }
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = onCancel) { Text(stringResource(R.string.forge_lay_cancel)) }
-            TextButton(enabled = name.isNotBlank(), onClick = { onSave(name.trim(), day.toString()) }) {
-                Text(stringResource(R.string.forge_lay_save), fontWeight = FontWeight.SemiBold)
-            }
-        }
+        onDelete?.let { TextButton(onClick = it, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.wt_delete_date), color = ForgeTokens.Color.systemRed.resolve()) } }
     }
     if (picking) {
         val state = androidx.compose.material3.rememberDatePickerState(
@@ -164,7 +162,7 @@ internal fun EventEditor(draft: EventDraft, onCancel: () -> Unit, onSave: (Strin
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun WeightSettingsPage(settings: CoreWeight.Settings, rates: CoreWeight.Rates?, fmt: WeightFormat, onBack: () -> Unit,
+internal fun WeightSettingsSheet(settings: CoreWeight.Settings, rates: CoreWeight.Rates?, fmt: WeightFormat, onBack: () -> Unit,
                                 onSave: (CoreWeight.Settings) -> Unit) {
     val context = LocalContext.current
     val colors = Forge.colors
@@ -177,8 +175,26 @@ internal fun WeightSettingsPage(settings: CoreWeight.Settings, rates: CoreWeight
     var pickingTime by remember { mutableStateOf(false) }
     val minutes0 = BodyMeasurementReminder.dailyMinutes(context)
     var minutes by remember { mutableStateOf(minutes0) }
-    SettingsColumn {
-        PageTitle(stringResource(R.string.wt_settings), onBack)
+    val scroll = androidx.compose.foundation.rememberScrollState()
+    // A refused reminder is said in the last card, which may be out of sight below the word that was tapped.
+    androidx.compose.runtime.LaunchedEffect(denied) { if (denied) scroll.animateScrollTo(scroll.maxValue) }
+    ForgeEditorSheet(onDismissRequest = onBack, title = { Text(stringResource(R.string.wt_settings)) }, tall = true, scroll = scroll,
+        dismissButton = { TextButton(onClick = onBack) { Text(stringResource(R.string.forge_lay_cancel)) } },
+        confirmButton = {
+            TextButton(onClick = {
+                val app = context.applicationContext
+                val on = reminderOn
+                val kept = s.copy(manualWishKgPerWeek = if (manualOn) Math.round(manualKg * 10) / 10.0 else null)
+                var refused = false
+                // Arming the reminder asks the core for the next day, so it runs behind the tap.
+                ForgeWrites.run(after = { denied = refused; if (!refused) onSave(kept) }) {
+                    BodyMeasurementReminder.setDaily(app, minutes, reminderDays)
+                    if (on != BodyMeasurementReminder.dailyEnabled(app)) {
+                        refused = !BodyMeasurementReminder.setEnabled(app, on, daily = true)
+                    }
+                }
+            }) { Text(stringResource(R.string.wt_done), fontWeight = FontWeight.SemiBold) }
+        }) {
         ForgeTitledCard(stringResource(R.string.wt_forecast), stringResource(R.string.wt_settings_forecast_footer)) {
             Text(stringResource(R.string.wt_start_from), style = Forge.type.footnote, color = colors.textSecondary)
             ForgeSegmented(listOf(stringResource(R.string.wt_basis_trend_short), stringResource(R.string.wt_basis_low_short)),
@@ -259,23 +275,6 @@ internal fun WeightSettingsPage(settings: CoreWeight.Settings, rates: CoreWeight
                     }
                 }
             }
-        }
-        Row(Modifier.fillMaxWidth()) {
-            Spacer(Modifier.weight(1f))
-            TextButton(onClick = onBack) { Text(stringResource(R.string.forge_lay_cancel)) }
-            TextButton(onClick = {
-                val app = context.applicationContext
-                val on = reminderOn
-                val kept = s.copy(manualWishKgPerWeek = if (manualOn) Math.round(manualKg * 10) / 10.0 else null)
-                var refused = false
-                // Arming the reminder asks the core for the next day, so it runs behind the tap.
-                ForgeWrites.run(after = { denied = refused; if (!refused) onSave(kept) }) {
-                    BodyMeasurementReminder.setDaily(app, minutes, reminderDays)
-                    if (on != BodyMeasurementReminder.dailyEnabled(app)) {
-                        refused = !BodyMeasurementReminder.setEnabled(app, on, daily = true)
-                    }
-                }
-            }) { Text(stringResource(R.string.wt_done), fontWeight = FontWeight.SemiBold) }
         }
     }
     if (pickingTime) {

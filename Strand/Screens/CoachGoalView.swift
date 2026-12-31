@@ -151,14 +151,14 @@ struct CoachGoalEditorView: View {
             }
             // #R-multi-goal: a second goal of a kind is the wearer's call. Offered as a choice, never a
             // silent overwrite or a silent refusal; "Keep both" only while the active-goal ceiling has room.
-            .confirmationDialog("Replace your existing goal?", isPresented: $showReplaceConfirm, titleVisibility: .visible) {
-                Button("Replace it") { proceedPastLimitCheck() }
+            .choiceSheet(Text("Replace your existing goal?"), isPresented: $showReplaceConfirm,
+                         message: Text("You already have an active \(kind.label.localizedCatalogValue) goal. Replacing it closes that one out — its story stays in your history."),
+                         onCancel: { replaceCandidateId = nil }) {
+                var ways = [SheetChoice(Text("Replace it")) { proceedPastLimitCheck() }]
                 if store.hasRoom(replacing: editingGoalId) {
-                    Button("Keep both") { replaceCandidateId = nil; proceedPastLimitCheck() }
+                    ways.append(SheetChoice(Text("Keep both")) { replaceCandidateId = nil; proceedPastLimitCheck() })
                 }
-                Button("Cancel", role: .cancel) { replaceCandidateId = nil }
-            } message: {
-                Text("You already have an active \(kind.label.localizedCatalogValue) goal. Replacing it closes that one out — its story stays in your history.")
+                return ways
             }
             .alert("You're at the limit", isPresented: $showLimitReached) {
                 Button("OK", role: .cancel) {}

@@ -597,12 +597,12 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
         var text by remember(r) { mutableStateOf(one(com.noop.ui.UnitFormatter.lengthValue(r.value, units)).replace(',', '.')) }
         var at by remember(r) { mutableStateOf(r.takenAt ?: (System.currentTimeMillis() / 1000)) }
         val day = java.time.Instant.ofEpochSecond(at).atZone(zone)
-        androidx.compose.material3.AlertDialog(onDismissRequest = { editing = null },
+        ForgeEditorSheet(onDismissRequest = { editing = null },
             title = { Text(stringResource(R.string.body_edit_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(value = text, onValueChange = { v -> text = v.filter { it.isDigit() || it == '.' || it == ',' }.take(6) },
-                                      singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                      modifier = Modifier.fillMaxWidth(), singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                                       label = { Text(info?.label ?: key) }, suffix = { Text(com.noop.ui.UnitFormatter.lengthUnit(units)) }, colors = forgeFieldColors())
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(R.string.body_edit_taken), style = Forge.type.body, color = colors.text,

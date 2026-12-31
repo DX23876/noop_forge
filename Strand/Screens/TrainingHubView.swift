@@ -38,7 +38,6 @@ struct TrainingHubView: View {
     @State private var showingAddRoutineSheet = false
     @State private var showingPlanBuilder = false
     @State private var showingTemplates = false
-    @State private var routineActionsFor: TrainingRoutine?
     @AppStorage("training.weekStartsOn") private var weekStartRaw = TrainingWeekStart.monday.rawValue
 
     var body: some View {
@@ -50,15 +49,6 @@ struct TrainingHubView: View {
 
     private var routineSheets: some View {
         planSheets
-        .sheet(item: $routineActionsFor) { routine in
-            NavigationStack {
-                RoutineActionsSheet(
-                    routine: routine,
-                    onPreview: { previewRoutine = routine },
-                    onEdit: { editingRoutine = .existing(routine) },
-                    onDuplicate: { Task { await model.duplicateRoutine(routine, repo: repo) } })
-            }
-        }
         .sheet(item: $previewRoutine) { routine in
             NavigationStack {
                 TrainingRoutinePreviewView(routine: routine, exercises: model.exerciseById,
@@ -513,11 +503,11 @@ struct TrainingHubView: View {
                                 Image(systemName: "play.fill")
                             }.buttonStyle(.noopProminent).noopTint(StrandPalette.trainingTint)
                             .accessibilityLabel(Text("Start \(routine.title)"))
-                            Button { routineActionsFor = routine } label: {
+                            Menu { routineActions(routine) } label: {
                                 Image(systemName: "ellipsis.circle")
                                     .accessibilityLabel(Text("Routine options"))
                             }
-                            .buttonStyle(.plain).foregroundStyle(StrandPalette.textSecondary)
+                            .menuStyle(.button).buttonStyle(.plain).foregroundStyle(StrandPalette.textSecondary)
                         }
                     }
                 }
@@ -542,12 +532,21 @@ struct TrainingHubView: View {
         }
     }
 
+    /// What can be done with one routine, as a menu at the button that was tapped.
+    @ViewBuilder private func routineActions(_ routine: TrainingRoutine) -> some View {
+        Button { previewRoutine = routine } label: { Label("Preview", systemImage: "eye") }
+        Button { editingRoutine = .existing(routine) } label: { Label("Edit", systemImage: "slider.horizontal.3") }
+        Button { Task { await model.duplicateRoutine(routine, repo: repo) } } label: {
+            Label("Duplicate", systemImage: "plus.square.on.square")
+        }
+    }
+
     private var forgeHubSkin: Bool { NoopVisualStyle.skin == .forge }
 
     /// New design: a routine as a line. The name opens its options, the play button starts it.
     private func forgeRoutineRow(_ routine: TrainingRoutine, plan: String = "") -> some View {
         HStack(spacing: NoopMetrics.space2) {
-            Button { routineActionsFor = routine } label: {
+            Menu { routineActions(routine) } label: {
                 HStack(spacing: NoopMetrics.space3) {
                     // The routine's own picture rather than one dumbbell for all of them: three routines
                     // called Push, Pull and Legs looked identical in this list.
@@ -567,6 +566,7 @@ struct TrainingHubView: View {
                 }
                 .contentShape(Rectangle())
             }
+            .menuStyle(.button)
             .buttonStyle(.plain)
             .accessibilityHint(Text("Routine options"))
             Button { start([routine]) } label: {

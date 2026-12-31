@@ -49,12 +49,19 @@ struct StudioPlanView: View {
     @EnvironmentObject private var wearer: ProfileStore
     @State private var remindersOpen = false
     @State private var walkBreaksOpen = false
+    @State private var optionsOpen = false
+    /// What was tapped in the options sheet, opened once it has closed.
+    @State private var optionNext: PlanOption?
+    @State private var page: PlanPage?
     @State private var movingDay: StudioMoveDaySheet.Item?
     /// The session whose sheet closes first, then the move opens: two sheets never stack.
     @State private var moveNext: StudioMoveDaySheet.Item?
     /// The photo has scrolled under the bar: the bar takes its material and the plan's name.
     @State private var heroGone = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private enum PlanPage: Hashable { case race, audit, forecast, profile, runWalk, pause }
+    private enum PlanOption { case page(PlanPage), reminders, walkBreaks, putAside }
 
     private struct Opened: Identifiable {
         let session: StudioSession
@@ -128,6 +135,8 @@ struct StudioPlanView: View {
             }
         }
         .toolbar { ToolbarItem(placement: .topBarTrailing) { menu } }
+        .sheet(isPresented: $optionsOpen, onDismiss: openOption) { options }
+        .navigationDestination(item: $page) { destination($0) }
         .onAppear { selected = current ?? 0 }
         .animation(.spring(duration: 0.35, bounce: 0.15), value: selected)
         .task(id: plan.id) {
@@ -187,7 +196,7 @@ struct StudioPlanView: View {
                                     },
                                     exerciseName: studio.exerciseName, planId: plan.id, week: guidedWeek)
         }
-        .confirmationDialog(String(localized: "Put this plan aside?"), isPresented: $confirmRest, titleVisibility: .visible) {
+        .alert(String(localized: "Put this plan aside?"), isPresented: $confirmRest) {
             // The page closes once the plan is aside: it would otherwise keep showing a plan the week no longer
             // has, with nothing saying it was put aside (seen in the simulator 2026-12-11).
             Button(String(localized: "Put aside"), role: .destructive) {
@@ -196,6 +205,7 @@ struct StudioPlanView: View {
                     dismiss()
                 }
             }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text(String(localized: "Its coming days leave your week. Sessions you already did stay in your history."))
         }
@@ -356,45 +366,92 @@ struct StudioPlanView: View {
     }
 
     private var menu: some View {
-        Menu {
-            if let race = studio.leadingRace(plan) {
-                NavigationLink {
-                    RacePageView(studio: studio, plan: plan, goalId: race.id)
-                } label: { Label(String(localized: "Your race"), systemImage: "flag.checkered") }
-            }
-            NavigationLink {
-                StudioAuditView(plan: plan, audit: studio.audit(plan, limits: limits), experience: studio.profile.experience)
-            } label: { Label(StudioWarmText.auditTitle, systemImage: "checklist") }
-            NavigationLink {
-                StudioForecastPage(studio: studio, plan: plan)
-            } label: { Label(StudioWarmText.forecastTitle, systemImage: "chart.line.uptrend.xyaxis") }
-            NavigationLink {
-                StudioAthleteProfileView(profile: plan.setup.effectiveProfile(studio.profile),
-                                         detailed: plan.setup.detailed,
-                                         exerciseName: studio.exerciseName, setup: plan.setup,
-                                         onThreshold: { await studio.load(repo: repo) })
-            } label: { Label(String(localized: "What your training shows"), systemImage: "person.text.rectangle") }
-            Button { remindersOpen = true } label: { Label(String(localized: "Reminders"), systemImage: "bell") }
-            if PageReady.runWalk, StudioController.takesWalkBreaks(plan) {
-                Button { walkBreaksOpen = true } label: { Label(RunWalkText.breaksTitle.words, systemImage: "figure.walk") }
-            }
-            // Destination links: this page is itself pushed by one, and a route would open below it, out of sight.
-            if PageReady.runWalk, plan.runWalk != nil {
-                NavigationLink { ForgeRunWalkPage() } label: { Label(RunWalkText.title.words, systemImage: "figure.run") }
-            }
-            if PageReady.planPause {
-                NavigationLink { ForgePlanPausePage() } label: { Label(String(localized: "Pause the plan"), systemImage: "pause") }
-            }
-            Divider()
-            Button(role: .destructive) { confirmRest = true } label: {
-                Label(String(localized: "Put plan aside"), systemImage: "pause.circle")
-            }
-        } label: {
+        Button { optionsOpen = true } label: {
             // White on the photo, the bar's own colour once the photo has gone: never the tab's green.
             Image(systemName: "ellipsis")
                 .font(.system(.body, weight: .bold))
                 .foregroundStyle(heroGone ? ForgeColor.trainingAccent : ForgeColor.onDarkPhoto)
                 .accessibilityLabel(Text(String(localized: "Plan options")))
+        }
+    }
+
+    /// The plan's pages and settings, up to nine of them: a sheet in groups, where a menu would run down the screen.
+    private var options: some View {
+        NavigationStack {
+            List {
+                Section {
+                    if studio.leadingRace(plan) != nil {
+                        option(String(localized: "Your race"), "flag.checkered", .page(.race))
+                    }
+                    option(StudioWarmText.auditTitle, "checklist", .page(.audit))
+                    option(StudioWarmText.forecastTitle, "chart.line.uptrend.xyaxis", .page(.forecast))
+                    option(String(localized: "What your training shows"), "person.text.rectangle", .page(.profile))
+                }
+                Section {
+                    option(String(localized: "Reminders"), "bell", .reminders)
+                    if PageReady.runWalk, StudioController.takesWalkBreaks(plan) {
+                        option(RunWalkText.breaksTitle.words, "figure.walk", .walkBreaks)
+                    }
+                    if PageReady.runWalk, plan.runWalk != nil {
+                        option(RunWalkText.title.words, "figure.run", .page(.runWalk))
+                    }
+                    if PageReady.planPause {
+                        option(String(localized: "Pause the plan"), "pause", .page(.pause))
+                    }
+                }
+                Section {
+                    option(String(localized: "Put plan aside"), "pause.circle", .putAside, role: .destructive)
+                }
+            }
+            .forgeListBackground()
+            .navigationTitle(String(localized: "Plan options"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { optionsOpen = false } }
+            }
+        }
+        .noopSheetPresentation(largeFirst: false)
+    }
+
+    private func option(_ title: String, _ symbol: String, _ choice: PlanOption, role: ButtonRole? = nil) -> some View {
+        Button(role: role) {
+            optionNext = choice
+            optionsOpen = false
+        } label: {
+            Label(title, systemImage: symbol)
+                .foregroundStyle(role == .destructive ? ForgeColor.destructive : ForgeColor.text)
+        }
+    }
+
+    /// What was picked opens once the options sheet is gone: two sheets never stack.
+    private func openOption() {
+        let choice = optionNext
+        optionNext = nil
+        switch choice {
+        case .page(let next): page = next
+        case .reminders: remindersOpen = true
+        case .walkBreaks: walkBreaksOpen = true
+        case .putAside: confirmRest = true
+        case nil: break
+        }
+    }
+
+    // Views, not routes: this page is itself pushed by a link, and a route would open below it, out of sight.
+    @ViewBuilder private func destination(_ page: PlanPage) -> some View {
+        switch page {
+        case .race:
+            if let race = studio.leadingRace(plan) { RacePageView(studio: studio, plan: plan, goalId: race.id) }
+        case .audit:
+            StudioAuditView(plan: plan, audit: studio.audit(plan, limits: limits), experience: studio.profile.experience)
+        case .forecast:
+            StudioForecastPage(studio: studio, plan: plan)
+        case .profile:
+            StudioAthleteProfileView(profile: plan.setup.effectiveProfile(studio.profile),
+                                     detailed: plan.setup.detailed,
+                                     exerciseName: studio.exerciseName, setup: plan.setup,
+                                     onThreshold: { await studio.load(repo: repo) })
+        case .runWalk: ForgeRunWalkPage()
+        case .pause: ForgePlanPausePage()
         }
     }
 

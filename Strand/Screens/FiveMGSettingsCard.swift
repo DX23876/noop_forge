@@ -118,21 +118,18 @@ struct FiveMGSettingsCard: View {
         // #174: the switch going OFF is the moment to offer the undo. Declining leaves the flags set and
         // says so — which is still an improvement on the old behaviour, where the same tap silently left
         // them set with no indication either way.
-        .confirmationDialog("Clear the R22 flags on your strap?",
-                            isPresented: $confirmingDeepDataDisable, titleVisibility: .visible) {
+        .alert("Clear the R22 flags on your strap?",
+                            isPresented: $confirmingDeepDataDisable) {
             Button("Clear flags on strap") { model.ble.disableWhoop5DeepData() }
             Button("Just stop sending", role: .cancel) { }
         } message: {
             Text("Turning this switch off only stops Forge sending the unlock. The flags it already wrote stay on the strap until something clears them. Forge can write the off value to all 16 now and read each one back so you can see what the strap actually stores. Needs the strap connected and bonded.")
         }
-        .confirmationDialog("Mark optical experiment phase",
-                            isPresented: $showOpticalPhasePicker, titleVisibility: .visible) {
-            ForEach(PuffinOpticalExperimentPhase.allCases, id: \.self) { phase in
-                Button(phase.displayName) { markOpticalPhase(phase) }
+        .choiceSheet(Text("Mark optical experiment phase"), isPresented: $showOpticalPhasePicker,
+                     message: Text("A marker starts the selected phase and ends the previous one. This only timestamps the local capture file; it sends nothing to the strap.")) {
+            PuffinOpticalExperimentPhase.allCases.map { phase in
+                SheetChoice(Text(phase.displayName)) { markOpticalPhase(phase) }
             }
-            Button("Cancel", role: .cancel) { }
-        } message: {
-            Text("A marker starts the selected phase and ends the previous one. This only timestamps the local capture file; it sends nothing to the strap.")
         }
     }
 

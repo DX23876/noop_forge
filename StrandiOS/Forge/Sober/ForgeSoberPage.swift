@@ -145,11 +145,13 @@ struct ForgeSoberPage: View {
                 row("trash", "Delete this counter", tint: ForgeColor.destructive) { asksDelete = true }
             }
         }
-        .confirmationDialog("End this counter?", isPresented: $asksEnd, titleVisibility: .visible) {
+        .alert("End this counter?", isPresented: $asksEnd) {
             Button("End") { run { await model.end(counter.id, repo) } }
+            Button("Cancel", role: .cancel) {}
         } message: { Text("Everything you logged stays here and you can go on later.") }
-        .confirmationDialog("Delete this counter?", isPresented: $asksDelete, titleVisibility: .visible) {
+        .alert("Delete this counter?", isPresented: $asksDelete) {
             Button("Delete", role: .destructive) { run { await model.delete(counter.id, repo) } }
+            Button("Cancel", role: .cancel) {}
         } message: { Text("Its days, urges and notes are gone for good. This cannot be undone.") }
     }
 

@@ -51,7 +51,7 @@ struct IntervalsICUView: View {
             IntervalsICUPreviewSheet(model: model, preview: preview)
                 .environmentObject(repo)
         }
-        .confirmationDialog("Disconnect intervals.icu?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
+        .alert("Disconnect intervals.icu?", isPresented: $confirmDisconnect) {
             Button("Disconnect", role: .destructive) { model.disconnect(repo: repo) }
             Button("Cancel", role: .cancel) {}
         } message: {

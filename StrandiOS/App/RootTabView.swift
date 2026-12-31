@@ -506,13 +506,13 @@ struct RootTabView: View {
     /// The coach's question, the running session and the shell's own sheets.
     private func showingSheets(_ view: some View) -> some View {
         view
-        .confirmationDialog("Let the coach use your data for this?",
+        .alert("Let the coach use your data for this?",
                             isPresented: Binding(get: { pendingAsk != nil }, set: { if !$0 { pendingAsk = nil } }),
-                            titleVisibility: .visible) {
-            Button("Allow and ask") { sendPendingAsk(withData: true) }
-            Button("Ask without my data") { sendPendingAsk(withData: false) }
+               presenting: pendingAsk) { question in
+            Button("Allow and ask") { send(question, withData: true) }
+            Button("Ask without my data") { send(question, withData: false) }
             Button("Cancel", role: .cancel) { pendingAsk = nil }
-        } message: {
+        } message: { _ in
             Text("Data sharing is off, so the coach only sees your question. Allowing it sends a short summary of your relevant metrics to your provider when you ask. You can turn it off again in Coach settings.")
         }
         .activeSessionPresentation()
@@ -1564,8 +1564,7 @@ struct RootTabView: View {
         presentCoach()
     }
 
-    private func sendPendingAsk(withData: Bool) {
-        guard let question = pendingAsk else { return }
+    private func send(_ question: String, withData: Bool) {
         pendingAsk = nil
         if withData { coach.dataConsent = true }
         coach.newConversation()

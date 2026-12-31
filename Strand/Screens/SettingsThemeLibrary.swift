@@ -98,22 +98,24 @@ struct SettingsThemeLibrary: View {
                 renaming = nil
             }
         }
-        .confirmationDialog("Delete this theme?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
-                            titleVisibility: .visible) {
+        .alert("Delete this theme?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+               presenting: deleting) { theme in
             Button("Delete", role: .destructive) {
-                if let theme = deleting { store.delete(theme.id) }
+                store.delete(theme.id)
                 deleting = nil
             }
-        } message: {
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
             Text("The theme is removed from this phone. Export it first if you want to keep a copy.")
         }
-        .confirmationDialog("Reset to the original?", isPresented: Binding(get: { resetting != nil }, set: { if !$0 { resetting = nil } }),
-                            titleVisibility: .visible) {
+        .alert("Reset to the original?", isPresented: Binding(get: { resetting != nil }, set: { if !$0 { resetting = nil } }),
+               presenting: resetting) { theme in
             Button("Reset", role: .destructive) {
-                if let theme = resetting { store.resetAdjustment(theme.id) }
+                store.resetAdjustment(theme.id)
                 resetting = nil
             }
-        } message: {
+            Button("Cancel", role: .cancel) {}
+        } message: { _ in
             Text("Your changes to this theme are removed.")
         }
         .alert("Something went wrong", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {

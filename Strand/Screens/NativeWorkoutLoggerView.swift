@@ -261,39 +261,10 @@ struct NativeWorkoutLoggerView: View {
                 }
             }
             .sheet(isPresented: $showingExercises) { exercisePicker }
-            .confirmationDialog(painSwap?.recurring == true
-                                ? JointPainText.recurring
-                                : JointPainText.offer,
-                                isPresented: Binding(get: { painSwap != nil }, set: { if !$0 { painSwap = nil } }),
-                                titleVisibility: .visible) {
-                if let swap = painSwap {
-                    ForEach(swap.suggestions, id: \.id) { other in
-                        Button(ExerciseNameText.title(other)) { model.replaceExercise(swap.entryId, with: other, movesOn: guides); painSwap = nil }
-                    }
-                    Button(JointPainText.library) {
-                        replacementExerciseId = swap.entryId; painSwap = nil; showingExercises = true
-                    }
-                    Button(JointPainText.keep, role: .cancel) { painSwap = nil }
-                }
-            }
-            .confirmationDialog(LoggerHelpText.takenTitle,
-                                isPresented: Binding(get: { takenSwap != nil }, set: { if !$0 { takenSwap = nil } }),
-                                titleVisibility: .visible) {
-                if let swap = takenSwap {
-                    if swap.canPostpone {
-                        Button(LoggerHelpText.doLater) { model.postponeExercise(swap.entryId); takenSwap = nil }
-                    }
-                    ForEach(swap.suggestions, id: \.id) { other in
-                        Button(ExerciseNameText.title(other)) {
-                            model.replaceExercise(swap.entryId, with: other, standIn: true, movesOn: guides); takenSwap = nil
-                        }
-                    }
-                    Button(JointPainText.library) {
-                        replacementExerciseId = swap.entryId; takenSwap = nil; showingExercises = true
-                    }
-                    Button(LoggerHelpText.wait, role: .cancel) { takenSwap = nil }
-                }
-            }
+            .choiceSheet(item: $painSwap, title: { Text($0.recurring ? JointPainText.recurring : JointPainText.offer) },
+                         cancel: Text(JointPainText.keep)) { painChoices($0) }
+            .choiceSheet(item: $takenSwap, title: { _ in Text(LoggerHelpText.takenTitle) },
+                         cancel: Text(LoggerHelpText.wait)) { takenChoices($0) }
             .sheet(item: $plateRequest) { request in
                 NavigationStack { TrainingPlateCalculatorView(targetKg: request.targetKg) }
             }
@@ -2306,6 +2277,33 @@ struct NativeWorkoutLoggerView: View {
             if await model.discard() {
                 session.strengthDiscarded()
             }
+        }
+    }
+
+    private func painChoices(_ swap: PainSwap) -> [SheetChoice] {
+        swap.suggestions.map { other in
+            SheetChoice(Text(ExerciseNameText.title(other))) { model.replaceExercise(swap.entryId, with: other, movesOn: guides) }
+        } + [libraryChoice(swap.entryId)]
+    }
+
+    private func takenChoices(_ swap: TakenSwap) -> [SheetChoice] {
+        var ways: [SheetChoice] = []
+        if swap.canPostpone {
+            ways.append(SheetChoice(Text(LoggerHelpText.doLater)) { model.postponeExercise(swap.entryId) })
+        }
+        ways += swap.suggestions.map { other in
+            SheetChoice(Text(ExerciseNameText.title(other))) {
+                model.replaceExercise(swap.entryId, with: other, standIn: true, movesOn: guides)
+            }
+        }
+        ways.append(libraryChoice(swap.entryId))
+        return ways
+    }
+
+    private func libraryChoice(_ entryId: UUID) -> SheetChoice {
+        SheetChoice(Text(JointPainText.library)) {
+            replacementExerciseId = entryId
+            showingExercises = true
         }
     }
 

@@ -459,24 +459,17 @@ private struct DevicesContent: View {
         }
         // WHOOP 4.0 reboot probe (#235): only reachable with Test Centre → Connection on and a 4.0 connected.
         // Tries each candidate frame one at a time so the strap log shows which one actually reboots.
-        .confirmationDialog("WHOOP 4.0 reboot probe",
-                            isPresented: Binding(get: { probeTarget != nil },
-                                                 set: { if !$0 { probeTarget = nil } }),
-                            titleVisibility: .visible,
-                            presenting: probeTarget) { _ in
-            ForEach(RebootProbeVariant.allCases, id: \.self) { variant in
-                Button(variant.menuLabel) { model.rebootProbe(variant); probeTarget = nil }
+        .choiceSheet(item: $probeTarget, title: { _ in Text("WHOOP 4.0 reboot probe") },
+                     message: { _ in Text("The WHOOP 4.0 reboot frame isn't confirmed — a normal Restart is ignored (#235). Send each candidate and watch BOTH the strap log and the strap itself. “no disconnect within 12s” means the strap ignored the frame. A “link dropped” line means the frame reached the strap — but a dropped link alone isn't a reboot: a real reboot also switches the strap's sensor light off for a few seconds, so if the light stayed on it was just a dropped connection, not a reboot. Non-destructive — your data is kept. Please share the log so we can pin the real frame.") }) { _ in
+            RebootProbeVariant.allCases.map { variant in
+                SheetChoice(Text(variant.menuLabel)) { model.rebootProbe(variant) }
             }
-            Button("Cancel", role: .cancel) { probeTarget = nil }
-        } message: { _ in
-            Text("The WHOOP 4.0 reboot frame isn't confirmed — a normal Restart is ignored (#235). Send each candidate and watch BOTH the strap log and the strap itself. “no disconnect within 12s” means the strap ignored the frame. A “link dropped” line means the frame reached the strap — but a dropped link alone isn't a reboot: a real reboot also switches the strap's sensor light off for a few seconds, so if the light stayed on it was just a dropped connection, not a reboot. Non-destructive — your data is kept. Please share the log so we can pin the real frame.")
         }
         // #592 extended-battery opcode probe: read-only, dumps the strap's full raw reply so a capture
         // settles the disputed GET_EXTENDED_BATTERY_INFO number (98 vs an APK decompile's 87).
-        .confirmationDialog("Battery-info probe (#592 RE)",
+        .alert("Battery-info probe (#592 RE)",
                             isPresented: Binding(get: { batteryProbeTarget != nil },
                                                  set: { if !$0 { batteryProbeTarget = nil } }),
-                            titleVisibility: .visible,
                             presenting: batteryProbeTarget) { _ in
             Button("Send probe (read-only)") { model.probeExtendedBatteryInfo(); batteryProbeTarget = nil }
             Button("Cancel", role: .cancel) { batteryProbeTarget = nil }
@@ -533,17 +526,14 @@ private struct DevicesContent: View {
         // sheets above (the dialog chain is already near the limit; a 6th/7th inline modifier tips it over).
         .modifier(ForgetDeviceSheet(registry: registry, target: $forgetTarget))
         // After removing the active device, offer to pick a new active one (if any remain).
-        .confirmationDialog("Pick a new active strap",
-                            isPresented: $pickNewActive,
-                            titleVisibility: .visible) {
+        .choiceSheet(Text("Pick a new active strap"), isPresented: $pickNewActive,
+                     message: Text("You removed your active strap. Choose which paired band provides your live data, or leave none active and pair one later."),
+                     cancel: Text("Leave none active")) {
             // I-1: import sources (Oura cloud import, file imports) are excluded — they're data
             // partitions, not live devices, and must never be offered as an active-strap candidate.
-            ForEach(activatableDevices) { device in
-                Button(device.displayName) { registry.setActive(device.id) }
+            activatableDevices.map { device in
+                SheetChoice(Text(device.displayName)) { registry.setActive(device.id) }
             }
-            Button("Leave none active", role: .cancel) { }
-        } message: {
-            Text("You removed your active strap. Choose which paired band provides your live data, or leave none active and pair one later.")
         }
     }
 
@@ -1643,10 +1633,9 @@ private struct BodyLocationProbeSheets: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog("Body-location probe (#690 RE)",
+            .alert("Body-location probe (#690 RE)",
                                 isPresented: Binding(get: { target != nil },
                                                      set: { if !$0 { target = nil } }),
-                                titleVisibility: .visible,
                                 presenting: target) { _ in
                 Button("Send probe (read-only)") { model.probeBodyLocationAndStatus(); target = nil }
                 Button("Cancel", role: .cancel) { target = nil }
@@ -1715,10 +1704,9 @@ private struct FeatureFlagProbeSheets: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog("Feature-flag probe (#761 RE)",
+            .alert("Feature-flag probe (#761 RE)",
                                 isPresented: Binding(get: { target != nil },
                                                      set: { if !$0 { target = nil } }),
-                                titleVisibility: .visible,
                                 presenting: target) { _ in
                 Button("Send probe (read-only)") { model.probeFeatureFlags(); target = nil }
                 Button("Cancel", role: .cancel) { target = nil }
@@ -1751,17 +1739,11 @@ private struct EcgProbeSheets: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog("WHOOP MG ECG capture (experimental)",
-                                isPresented: Binding(get: { target != nil },
-                                                     set: { if !$0 { target = nil } }),
-                                titleVisibility: .visible,
-                                presenting: target) { device in
-                Button("Start ECG capture") { model.ecgStartCapture(); target = nil }
-                Button("Stop ECG capture") { model.ecgStopCapture(); target = nil }
-                Button("Set which wrist you wear it on…") { target = nil; wristTarget = device }
-                Button("Cancel", role: .cancel) { target = nil }
-            } message: { _ in
-                Text("Forge is not a medical device and this is not an ECG test. It asks your MG to start its ECG subsystem and logs whatever comes back — unvalidated instrumentation for protocol research, never a measurement or a diagnosis, including any heart-rhythm classification the strap happens to send. Don't use it to make a health decision; see a doctor if you have symptoms.\n\nHold the two indents on the clasp with the fingers of your other hand for the whole capture. The MG measures across your wrist AND that clasp, so until you hold it the circuit is open, the strap has nothing to record, and you would see zero packets whatever the firmware did.\n\nNobody has confirmed a strap honours these commands, so the likely outcome is that nothing happens. Everything here is reversible: “Stop” turns the streams back off. Results land in the strap log.")
+            .choiceSheet(item: $target, title: { _ in Text("WHOOP MG ECG capture (experimental)") },
+                         message: { _ in Text("Forge is not a medical device and this is not an ECG test. It asks your MG to start its ECG subsystem and logs whatever comes back — unvalidated instrumentation for protocol research, never a measurement or a diagnosis, including any heart-rhythm classification the strap happens to send. Don't use it to make a health decision; see a doctor if you have symptoms.\n\nHold the two indents on the clasp with the fingers of your other hand for the whole capture. The MG measures across your wrist AND that clasp, so until you hold it the circuit is open, the strap has nothing to record, and you would see zero packets whatever the firmware did.\n\nNobody has confirmed a strap honours these commands, so the likely outcome is that nothing happens. Everything here is reversible: “Stop” turns the streams back off. Results land in the strap log.") }) { device in
+                [SheetChoice(Text("Start ECG capture")) { model.ecgStartCapture() },
+                 SheetChoice(Text("Stop ECG capture")) { model.ecgStopCapture() },
+                 SheetChoice(Text("Set which wrist you wear it on…")) { wristTarget = device }]
             }
             // Wrist selection: its own step, with its own confirmation and its own warning.
             //
@@ -1918,10 +1900,9 @@ private struct DeviceConfigProbeSheets: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog("Device-config read probe (#103 RE)",
+            .alert("Device-config read probe (#103 RE)",
                                 isPresented: Binding(get: { target != nil },
                                                      set: { if !$0 { target = nil } }),
-                                titleVisibility: .visible,
                                 presenting: target) { _ in
                 Button("Send probe (read-only)") { model.probeDeviceConfigValues(); target = nil }
                 Button("Cancel", role: .cancel) { target = nil }

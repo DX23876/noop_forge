@@ -198,18 +198,13 @@ struct JournalEntryEditor: View {
     /// The merge and release confirmations, kept apart from the form so each part type-checks on its own.
     private func withDialogs<Content: View>(_ content: Content) -> some View {
         content
-        .confirmationDialog(Text("Which one stays?"), isPresented: Binding(get: { mergeWith != nil },
-                                                                             set: { if !$0 { mergeWith = nil } }),
-                            titleVisibility: .visible, presenting: mergeWith) { other in
-            Button("Keep \(entry?.name ?? row.id)") { Task { await model.merge(other.id, into: row.id) } }
-            Button("Keep \(other.name)") { Task { await model.merge(row.id, into: other.id); dismiss() } }
-            Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("The other one is archived and its answers count here. Separate undoes it at any time.")
+        .choiceSheet(item: $mergeWith, title: { _ in Text("Which one stays?") },
+                     message: { _ in Text("The other one is archived and its answers count here. Separate undoes it at any time.") }) { other in
+            [SheetChoice(Text("Keep \(entry?.name ?? row.id)")) { Task { await model.merge(other.id, into: row.id) } },
+             SheetChoice(Text("Keep \(other.name)")) { Task { await model.merge(row.id, into: other.id); dismiss() } }]
         }
-        .confirmationDialog(Text("Release this question?"), isPresented: Binding(get: { releasing != nil },
-                                                                                  set: { if !$0 { releasing = nil } }),
-                            titleVisibility: .visible, presenting: releasing) { item in
+        .alert(Text("Release this question?"), isPresented: Binding(get: { releasing != nil },
+                                                                                  set: { if !$0 { releasing = nil } }), presenting: releasing) { item in
             Button("Release") { Task { await model.release(item.wording) } }
             Button("Cancel", role: .cancel) {}
         } message: { item in
@@ -1364,9 +1359,8 @@ struct JournalWordingsSheet: View {
                 }
             }
         }
-        .confirmationDialog(Text("Release this question?"), isPresented: Binding(get: { releasing != nil },
-                                                                                  set: { if !$0 { releasing = nil } }),
-                            titleVisibility: .visible, presenting: releasing) { item in
+        .alert(Text("Release this question?"), isPresented: Binding(get: { releasing != nil },
+                                                                                  set: { if !$0 { releasing = nil } }), presenting: releasing) { item in
             Button("Release") { Task { await model.release(item.wording) } }
             Button("Cancel", role: .cancel) {}
         } message: { item in

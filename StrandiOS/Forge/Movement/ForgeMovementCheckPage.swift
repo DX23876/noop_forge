@@ -30,7 +30,7 @@ struct ForgeMovementCheckPage: View {
         .fullScreenCover(isPresented: $testing, onDismiss: { Task { await load() } }) {
             if let page { MovementCheckRun(page: page) }
         }
-        .confirmationDialog("Delete", isPresented: $confirmsDelete) {
+        .alert("Delete", isPresented: $confirmsDelete) {
             Button("Delete", role: .destructive) { delete() }
             Button("Cancel", role: .cancel) {}
         }

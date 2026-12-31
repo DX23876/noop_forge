@@ -260,7 +260,7 @@ internal fun ForgeFoodNutrientsPage(week: CoreFood.NutrientReport, day: CoreFood
                                          row.source == "own" -> StudioText.t("Your target")
                                          else -> null
                                      }, supplements = supplementNote(row), over = upperNote(row))
-                        androidx.compose.material3.DropdownMenu(menuFor == row.nutrient, onDismissRequest = { menuFor = null }) {
+                        Box(Modifier.align(Alignment.End)) { androidx.compose.material3.DropdownMenu(menuFor == row.nutrient, onDismissRequest = { menuFor = null }) {
                             androidx.compose.material3.DropdownMenuItem(
                                 text = { Text((if (row.nutrient in pinned) StudioText.t("Unpin from the Food page") else StudioText.t("Pin to the Food page"))) },
                                 onClick = { menuFor = null; onPin(row.nutrient) })
@@ -271,7 +271,7 @@ internal fun ForgeFoodNutrientsPage(week: CoreFood.NutrientReport, day: CoreFood
                                 androidx.compose.material3.DropdownMenuItem(text = { Text(StudioText.t("Set your own target")) },
                                     onClick = { menuFor = null; targetFor = row })
                             }
-                        }
+                        } }
                         if (open == row.nutrient && row.topFoods.isNotEmpty()) {
                             Column(Modifier.padding(start = 44.dp, top = ForgeMetrics.space2), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(stringResource(R.string.food_nutrients_from), style = Forge.type.caption, color = Forge.colors.textSecondary)

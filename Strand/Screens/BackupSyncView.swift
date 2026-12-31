@@ -83,17 +83,13 @@ struct BackupSyncView: View {
         }
         .onChangeCompat(of: folderLabel) { _ in reloadList() }
         // What to do with one backup in the list.
-        .confirmationDialog(chosen.map { primaryLabel($0) } ?? "", isPresented: Binding(
-            get: { chosen != nil }, set: { if !$0 { chosen = nil } }
-        ), titleVisibility: .visible, presenting: chosen) { snap in
-            Button("Check thoroughly") { runThoroughCheck(snap) }
-            Button("Restore this backup", role: .destructive) {
+        .choiceSheet(item: $chosen, title: { Text(verbatim: primaryLabel($0)) },
+                     message: { _ in Text("Check thoroughly restores the backup into a throwaway copy and opens it. Your data is not touched.") }) { snap in
+            [SheetChoice(Text("Check thoroughly")) { runThoroughCheck(snap) },
+             SheetChoice(Text("Restore this backup"), role: .destructive) {
                 pendingRestore = snap
                 confirmRestore = true
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: { _ in
-            Text("Check thoroughly restores the backup into a throwaway copy and opens it. Your data is not touched.")
+            }]
         }
         // Title and buttons reuse catalogue strings that already carry every locale (#1807, as in Settings).
         .alert("Backup problem", isPresented: $showOversizeImport) {

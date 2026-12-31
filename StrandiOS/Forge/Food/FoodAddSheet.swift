@@ -175,7 +175,7 @@ struct FoodAddSheet: View {
                      : "The whole pot weighs \(FoodText.grams(FoodPot.weight(of: pot))) g.")
             }
             .sheet(item: $editingPot) { FoodPotEditSheet(pot: $0, model: model).environmentObject(repo) }
-            .confirmationDialog(Text(discardTitle), isPresented: $confirmingDiscard, titleVisibility: .visible) {
+            .alert(Text(discardTitle), isPresented: $confirmingDiscard) {
                 Button("Discard", role: .destructive, action: discard)
                 Button("Keep adding", role: .cancel) {}
             } message: {

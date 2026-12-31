@@ -154,11 +154,11 @@ struct SettingsThemeEditor: View {
                         .disabled(!hasChanges || draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
-            .confirmationDialog("Discard your changes?", isPresented: $confirmsDiscard, titleVisibility: .visible) {
+            .alert("Discard your changes?", isPresented: $confirmsDiscard) {
                 Button("Discard changes", role: .destructive) { dismiss() }
                 Button("Keep editing", role: .cancel) {}
             }
-            .confirmationDialog("Reset to the original?", isPresented: $confirmsReset, titleVisibility: .visible) {
+            .alert("Reset to the original?", isPresented: $confirmsReset) {
                 Button("Reset", role: .destructive) {
                     dismiss()
                     store.resetAdjustment(session.theme.id)

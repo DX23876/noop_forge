@@ -11,13 +11,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -94,11 +91,11 @@ internal fun FoodCopyDialog(day: LocalDate, onDismiss: () -> Unit, onCopy: (List
         }
     }
 
-    AlertDialog(
+    ForgeEditorSheet(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.food_copy_title)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { month = month.minusMonths(1) }) {
                         Icon(Icons.Rounded.ChevronLeft, contentDescription = stringResource(R.string.food_copy_prev_month), tint = colors.text)

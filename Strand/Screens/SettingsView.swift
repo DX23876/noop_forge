@@ -448,8 +448,8 @@ struct SettingsPageContent: View, Equatable {
         } message: {
             Text(oversizeRestoreMessage)
         }
-        .confirmationDialog("Recalibrate your Charge baseline?",
-                            isPresented: $showRecalibrateConfirm, titleVisibility: .visible) {
+        .alert("Recalibrate your Charge baseline?",
+                            isPresented: $showRecalibrateConfirm) {
             Button("Recalibrate") { recalibrateHrvBaseline() }
             Button("Cancel", role: .cancel) { }
         } message: {
@@ -1413,8 +1413,8 @@ private struct AnalysisMaintenanceSettingsCard: View {
         Group {
             if NoopVisualStyle.skin == .forge { forgeCard } else { classicCard }
         }
-        .confirmationDialog("Recalculate the last 21 days?",
-                            isPresented: $confirmingReanalysis, titleVisibility: .visible) {
+        .alert("Recalculate the last 21 days?",
+                            isPresented: $confirmingReanalysis) {
             Button("Recalculate") { Task { _ = await engine.manuallyReanalyzeRecent() } }
             Button("Cancel", role: .cancel) { }
         } message: {

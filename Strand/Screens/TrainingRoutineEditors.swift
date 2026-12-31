@@ -65,28 +65,6 @@ struct AddRoutineActionsSheet: View {
     }
 }
 
-/// One routine's actions, in the same sheet presentation as editing it — replaces the "⋯" `Menu` popup.
-struct RoutineActionsSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    let routine: TrainingRoutine
-    let onPreview: () -> Void
-    let onEdit: () -> Void
-    let onDuplicate: () -> Void
-
-    var body: some View {
-        List {
-            Button { dismiss(); onPreview() } label: { Label("Preview", systemImage: "eye") }
-            Button { dismiss(); onEdit() } label: { Label("Edit", systemImage: "slider.horizontal.3") }
-            Button { dismiss(); onDuplicate() } label: {
-                Label("Duplicate", systemImage: "plus.square.on.square")
-            }
-        }
-        .forgeListBackground()
-        .ownNameTitle(routine.title)
-        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
-    }
-}
-
 /// One day of the week in the new design's routine editor.
 private struct ForgeWeekdayChip: View {
     let title: LocalizedStringKey
@@ -290,7 +268,7 @@ struct RoutineEditorView: View {
                 })
             }
         }
-        .confirmationDialog("Delete this routine?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+        .alert("Delete this routine?", isPresented: $confirmingDelete) {
             Button("Delete routine", role: .destructive) { onDelete(routine.id); dismiss() }
             Button("Cancel", role: .cancel) {}
         } message: {

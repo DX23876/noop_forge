@@ -4263,3 +4263,22 @@ wrong tap lost the week. Now a rest of at most 14 days keeps the week: the block
 plan rested and its run opens again. After more than two weeks, a finished block or a changed length, it begins anew.
 
 Analysis migration required: no. The plan is input.
+
+## Which presentation is for what (2026-12-31)
+
+The same choice on both phones, in each system's own form:
+
+1. **Two to six quick actions on one thing:** a menu that opens from the button that was tapped. On Android the `DropdownMenu`
+   stands in a `Box` with that button, never in the row or page around it.
+2. **Choosing one value:** a menu at the value, with up and down arrows. Long lists, search or several values: a sheet.
+3. **Settings, filters or more than six options from the top right:** a sheet from below with "Done".
+4. **A small editor:** a sheet as tall as its fields, the way out left and the word that saves right
+   (`noopSheetPresentation`, Android `ForgeEditorSheet`). Never an `AlertDialog` with text fields.
+5. **A yes or no, above all before deleting:** a system alert in the middle. A question with several answers: a sheet with one row
+   an answer (`choiceSheet`, Android `ForgeChoiceSheet`).
+6. **A page or a task of its own:** a page that is pushed, or a full screen cover for a task with its own end.
+
+A `confirmationDialog` shows as a bubble at the view it is attached to, so it is allowed only on the control that opens it.
+`Tools/test_page_dialogs.py` holds the list. What a sheet's row opens next opens once the sheet has closed.
+
+Analysis migration required: no.

@@ -291,17 +291,15 @@ struct SleepNightEditing: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog("Delete this nap?", isPresented: Binding(
+            .alert("Delete this nap?", isPresented: Binding(
                 get: { editor.napPendingDelete != nil }, set: { if !$0 { editor.napPendingDelete = nil } }),
-                                titleVisibility: .visible) {
+                                presenting: editor.napPendingDelete) { nap in
                 Button("Delete nap", role: .destructive) {
-                    if let nap = editor.napPendingDelete {
-                        Task { await editor.deleteNap(nap, repo: repo, appModel: appModel) }
-                    }
+                    Task { await editor.deleteNap(nap, repo: repo, appModel: appModel) }
                     editor.napPendingDelete = nil
                 }
                 Button("Cancel", role: .cancel) { editor.napPendingDelete = nil }
-            } message: {
+            } message: { _ in
                 Text("It no longer counts toward the day's sleep, and the next analysis leaves it out.")
             }
             // Adding a sleep the detector never found: the same editor, the same guards, with the window
@@ -316,6 +314,9 @@ struct SleepNightEditing: ViewModifier {
                     await Self.saveAdded(bedTs: bedTs, wakeTs: wakeTs, editor: editor,
                                          repo: repo, appModel: appModel)
                 })
+                #if os(iOS)
+                .noopSheetPresentation(largeFirst: false)
+                #endif
             }
             .sheet(item: $editor.wakeEdit) { edit in
                 // Validate against the WHOLE bridged night, not just its selector-winning fragment.
