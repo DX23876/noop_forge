@@ -41,7 +41,8 @@ public struct RestTimerRules: Codable, Equatable, Sendable {
     /// What a rest timer reads: the seconds left, and once it is over the seconds past zero when the wearer wants them.
     public func reading(_ timer: WorkoutTimerState, now: Int) -> (remaining: Int, over: Int) {
         let remaining = WorkoutTimerCoordinator.remaining(timer, now: now)
-        guard countPastZero, timer.kind != .timedSet, timer.pausedRemainingSeconds == nil, remaining == 0 else {
+        // A held set always counts on: what is held past the goal is saved, so it is shown.
+        guard countPastZero || timer.kind == .timedSet, timer.pausedRemainingSeconds == nil, remaining == 0 else {
             return (remaining, 0)
         }
         return (0, max(0, now - timer.endsAtTs))

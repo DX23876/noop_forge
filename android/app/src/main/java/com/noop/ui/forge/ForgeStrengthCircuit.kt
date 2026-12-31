@@ -260,7 +260,7 @@ internal fun TimedSetDock(timed: CoreStrengthRound.TimedSet, onFinish: () -> Uni
         Column(Modifier.weight(1f)) {
             Text(timed.hold ?: StudioText.t("Time"), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold),
                  color = if (timed.hold == null) Forge.colors.textSecondary else Forge.colors.accent)
-            Text(workoutClock((timed.remaining ?: 0).toLong()), color = Forge.colors.text,
+            Text((timed.over?.takeIf { it > 0 }?.let { "+" + workoutClock(it.toLong()) } ?: workoutClock((timed.remaining ?: 0).toLong())), color = Forge.colors.text,
                  style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.figureLarge, fontFeatureSettings = "tnum"),
                  modifier = Modifier.semantics { contentDescription = label })
         }

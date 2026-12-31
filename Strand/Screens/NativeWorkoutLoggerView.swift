@@ -192,10 +192,23 @@ struct NativeWorkoutLoggerView: View {
                 // with the keyboard; SwiftUI's keyboard toolbar never appeared over this pad.
                 if showsNumberPadBar {
                     numberPadBar
-                } else if let timer = model.activeTimer {
-                    WorkoutRestDock(timer: timer, model: model, effort: liveEffort,
-                                    provider: loggerProvider, watchFeed: session.watchHeartRate,
-                                    readiness: restReadiness)
+                } else {
+                    VStack(spacing: 0) {
+                        if let removed = model.removal {
+                            WorkoutUndoBar(removed: removed) { model.undoRemoval() }
+                                .task(id: removed) {
+                                    try? await Task.sleep(nanoseconds: 8_000_000_000)
+                                    if !Task.isCancelled, model.removal == removed { model.removal = nil }
+                                }
+                        }
+                        if let timer = model.activeTimer {
+                            WorkoutRestDock(timer: timer, model: model, effort: liveEffort,
+                                            provider: loggerProvider, watchFeed: session.watchHeartRate,
+                                            readiness: restReadiness)
+                        } else if model.isReadyToFinish, !guides, !model.isRetrospective {
+                            WorkoutFinishBar { requestFinish() }
+                        }
+                    }
                 }
             }
             // Outside the dock's inset, so the backdrop also runs behind the dock.
@@ -1917,12 +1930,29 @@ struct NativeWorkoutLoggerView: View {
                 }
             }
             Spacer()
-            Button("Done") { focusedSetField = nil }.fontWeight(.semibold)
+            if let next = nextField {
+                Button("Next") { focusedSetField = next }.fontWeight(.semibold)
+                    .padding(.trailing, NoopMetrics.space4)
+            }
+            Button("Done") { focusedSetField = nil }.fontWeight(nextField == nil ? .semibold : .regular)
         }
         .font(StrandFont.subhead)
         .padding(.horizontal, NoopMetrics.screenPadding)
         .padding(.vertical, NoopMetrics.space3)
         .background(.bar)
+    }
+
+    /// The value typed after this one in the same set: from the weight to the repetitions, from the left side to the right.
+    private var nextField: TrainingSetField? {
+        guard let field = focusedSetField,
+              let exercise = model.draft.exercises.first(where: { $0.sets.contains { $0.id == field.setId } }) else { return nil }
+        let definition = model.definitions[exercise.exerciseId]
+        switch field.metric {
+        case .weight where definition?.mode.recordsRepetitions == true:
+            return TrainingSetField(setId: field.setId, metric: definition?.isUnilateral == true ? .leftReps : .reps)
+        case .leftReps: return TrainingSetField(setId: field.setId, metric: .rightReps)
+        default: return nil
+        }
     }
 
     /// Committing the typed weight first, so the calculator starts from the number on the pad.

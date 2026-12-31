@@ -1557,6 +1557,15 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         (context.applicationContext as NoopApplication).ble
             .externalLog("Training: a change did not take — no draft, or the store refused the write")
     }
+    // The exercise last removed or cut short, until it is brought back or the bar goes (iOS `removal`).
+    var removal by remember { mutableStateOf<WorkoutRemoval?>(null) }
+    fun takeOut(exercise: CoreTraining.DraftExercise, title: String, skipped: Boolean) {
+        change {
+            CoreTraining.exerciseUndo(exercise.id)?.let { removal = WorkoutRemoval(title, skipped, it) }
+            if (skipped) CoreTraining.skipExercise(exercise.id) else CoreTraining.removeExercise(exercise.id)
+        }
+        if (!skipped && exercise.sets.any { it.id == rest?.setId }) rest = null
+    }
     // Ticking a set off starts its rest. How long is the core's rule on both phones (`NativeWorkoutEngine.restTimer`): the
     // exercise's own, the warm-up's, the short pause after a rest-pause set, the walk inside a superset, none in a
     // circuit on the clock. It reads the saved draft, so it is asked once the tick is stored.
@@ -1981,9 +1990,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                              onClick = { menu = false; historyFor = exercise.exerciseId })
                             if (exercise.sets.any { !it.done }) DropdownMenuItem(
                                 text = { Text(StudioText.t("Skip remaining sets")) },
-                                onClick = { menu = false; change { CoreTraining.skipExercise(exercise.id) } })
+                                onClick = { menu = false; takeOut(exercise, definitions[exercise.exerciseId]?.title ?: exercise.exerciseId, skipped = true) })
                             DropdownMenuItem(text = { Text(stringResource(R.string.forge_lg_remove), color = ForgeTokens.Color.systemRed.resolve()) },
-                                             onClick = { menu = false; change { CoreTraining.removeExercise(exercise.id) } })
+                                             onClick = { menu = false; takeOut(exercise, definitions[exercise.exerciseId]?.title ?: exercise.exerciseId, skipped = false) })
                         }
                     }
                 }
@@ -2055,6 +2064,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                  } else null) { updated ->
                         val saving = change { CoreTraining.setValues(exercise.id, updated) }
                         if (!set.done && updated.done) afterTick(exercise.id, set.id, saving)
+                        // The tick came too early: its rest and the alarm go with it.
+                        if (set.done && !updated.done && rest?.setId == set.id) rest = null
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
@@ -2213,6 +2224,11 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             RestDock(r, onChange = { rest = it }, cue = cue,
                      modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding())
         }
+        val bottom = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
+        val gone = removal
+        if (gone != null) WorkoutUndoBar(gone, onUndo = { removal = null; change { CoreTraining.restoreExercise(gone.undo) } },
+                                         onGone = { removal = null }, modifier = bottom)
+        else if (rest == null && !guides && draft?.let(::readyToFinish) == true) WorkoutFinishBar({ requestFinish() }, bottom)
     }
     strengthSheet?.let { sheet ->
         val open = d

@@ -51,6 +51,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.TextRange
@@ -430,7 +431,7 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
             val name = if (field == TrainingSetInput.Weight && assisted) StudioText.t("Assistance in %@", UnitFormatter.massUnit(massUnits))
                        else guidedFieldName(field, massUnits, distanceUnits)
             ValuePill(entry[field], field.decimal, fieldWidth(field, showsPrevious), onChange = { entry.type(field, it) },
-                      onDone = { commit() }, name = name)
+                      onDone = { commit() }, name = name, hasNext = field != columns.last())
         }
         onStartTimed?.let { start ->
             val label = StudioText.t("Start timed set")
@@ -510,7 +511,7 @@ internal fun rememberSetEntry(set: CoreTraining.DraftSet, columns: List<Training
 /** A value in its inset pill, centred, committed on Done or when the field loses focus. */
 @Composable
 internal fun ValuePill(value: String, decimal: Boolean, modifier: Modifier, onChange: (String) -> Unit, onDone: () -> Unit,
-                       style: TextStyle = Forge.type.subhead, height: Dp = 40.dp, name: String? = null) {
+                       style: TextStyle = Forge.type.subhead, height: Dp = 40.dp, name: String? = null, hasNext: Boolean = false) {
     var focused by remember { mutableStateOf(false) }
     // The text and its selection, so a tap on a set's number selects it and the next digits replace it. With a
     // plain String the cursor landed where the finger did: "5" then "4" gave 45 repetitions (emulator 2026-11-27).
@@ -532,9 +533,9 @@ internal fun ValuePill(value: String, decimal: Boolean, modifier: Modifier, onCh
         }, singleLine = true,
         textStyle = style.copy(color = Forge.colors.text, textAlign = TextAlign.Center, fontFeatureSettings = "tnum"),
         cursorBrush = SolidColor(Forge.colors.accent),
-        keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number, imeAction = ImeAction.Done),
-        // Done closes the pad; losing focus commits the value below.
-        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+        keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number, imeAction = if (hasNext) ImeAction.Next else ImeAction.Done),
+        // Done closes the pad, Next goes on to the set's next value; losing focus commits the value below.
+        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }, onNext = { focusManager.moveFocus(FocusDirection.Next) }),
         modifier = modifier.then(if (name == null) Modifier else Modifier.semantics { contentDescription = name })
             .height(height).background(Forge.colors.inset, shape)
             .border(1.5.dp, if (focused) Forge.colors.accent else Color.Transparent, shape)

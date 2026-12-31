@@ -64,6 +64,7 @@ final class WorkoutStepRulesTests: XCTestCase {
         let ex = NativeWorkoutExercise(exerciseId: "squat", sets: [
             NativeWorkoutSet(index: 0, phase: .warmup, isCompleted: true),
             NativeWorkoutSet(index: 1, isCompleted: true),
+            NativeWorkoutSet(index: 2),
         ], restSeconds: 180, warmupRestSeconds: 60)
         let d = draft([ex])
         let warm = NativeWorkoutEngine.restTimer(afterSet: 0, ofExercise: 0, in: d, restPauseSeconds: 20, now: 500)
@@ -79,6 +80,7 @@ final class WorkoutStepRulesTests: XCTestCase {
         let ex = NativeWorkoutExercise(exerciseId: "press", sets: [
             origin,
             NativeWorkoutSet(index: 1, intensifier: .restPause, isCompleted: true, parentSetId: origin.id),
+            NativeWorkoutSet(index: 2),
         ], restSeconds: 120)
         let timer = NativeWorkoutEngine.restTimer(afterSet: 1, ofExercise: 0, in: draft([ex]), restPauseSeconds: 20, now: 0)
         XCTAssertEqual(timer?.kind, .restPause)
@@ -98,7 +100,7 @@ final class WorkoutStepRulesTests: XCTestCase {
     }
 
     func testZeroRestStartsNoTimer() {
-        let ex = NativeWorkoutExercise(exerciseId: "curl", sets: [NativeWorkoutSet(index: 0, isCompleted: true)],
+        let ex = NativeWorkoutExercise(exerciseId: "curl", sets: [NativeWorkoutSet(index: 0, isCompleted: true), NativeWorkoutSet(index: 1)],
                                        restSeconds: 0)
         XCTAssertNil(NativeWorkoutEngine.restTimer(afterSet: 0, ofExercise: 0, in: draft([ex]), restPauseSeconds: 20, now: 0))
     }

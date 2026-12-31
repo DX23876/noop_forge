@@ -22,6 +22,8 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     /// Why the last strap double-tap or Watch "complete set" was not acted on, shown on the phone and the
     /// Lock Screen: the missing buzz alone does not say why. Cleared by the next completed set, or dismissed.
     @Published private(set) var strapNotice: String?
+    /// The exercise last removed or cut short, until it is brought back or the notice goes.
+    @Published var removal: WorkoutRemoval?
     /// The one load offered for the next set (`GymCoach.nextSet`): from the reserve logged for the set, else the gym
     /// coach's rule of thumb from this exercise's history. Android shows the same offer through the core.
     @Published private(set) var loadOffer: LoadOffer?
@@ -103,7 +105,7 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     private unowned let controller: ActiveSessionController
     private let exerciseTitles: [String: String]
     private let exerciseModes: [String: TrainingMeasurementMode]
-    private let definitions: [String: TrainingExercise]
+    let definitions: [String: TrainingExercise]
     private var pendingPersist: Task<Void, Never>?
     private var debouncedPersist: Task<Void, Never>?
     private var discarded = false
@@ -359,6 +361,8 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     }
 
     func removeExercise(_ id: UUID) {
+        rememberRemoval(of: id, wasSkipped: false)
+        endTimer(ofExercise: id)
         try? NativeWorkoutEngine.removeExercise(id, from: &draft)
         touchAndPersist()
     }
@@ -397,6 +401,9 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
             refreshLoadOffer(exerciseIndex: exerciseIndex, setIndex: setIndex)
             // The start has passed: an unanswered lighter-day card goes (the ledger keeps it as said).
             lighterDay = nil
+        } else {
+            // The tick came too early: its rest, the notification and the strap's buzz go with it.
+            endTimer(ofExercise: draft.exercises[exerciseIndex].id, set: draft.exercises[exerciseIndex].sets[setIndex].id)
         }
         touchAndPersist(immediate: true)
     }
@@ -414,6 +421,36 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         let set = draft.exercises[at.exercise].sets[at.set].id
         if proposal.kind == .newSet { toggleSet(exerciseIndex: at.exercise, setIndex: at.set) } else { touchAndPersist(immediate: true) }
         return set
+    }
+
+    /// Keeps what brings the exercise back; the next removal replaces it.
+    private func rememberRemoval(of id: UUID, wasSkipped: Bool) {
+        guard let point = NativeWorkoutEngine.undoPoint(for: id, in: draft) else { return }
+        let exercise = point.entry.exerciseId
+        removal = WorkoutRemoval(title: exerciseTitles[exercise] ?? exercise, wasSkipped: wasSkipped, point: point)
+    }
+
+    /// Brings back the exercise that was last removed or cut short, with its sets.
+    func undoRemoval() {
+        guard let removal else { return }
+        self.removal = nil
+        NativeWorkoutEngine.restore(removal.point, in: &draft)
+        touchAndPersist(immediate: true)
+    }
+
+    /// Stops a rest or timed set that belongs to an exercise, or to one of its sets, that no longer stands as it did.
+    private func endTimer(ofExercise id: UUID, set: UUID? = nil) {
+        guard let timer = draft.timer, timer.exerciseId == id, set == nil || timer.setId == set else { return }
+        draft.timer = nil
+        draft.timerPausedByWorkout = nil
+        TrainingRestNotification.cancel(for: draft.id)
+    }
+
+    /// Every set is ticked and nothing runs: the logger offers the way out.
+    var isReadyToFinish: Bool {
+        !draft.exercises.isEmpty && draft.timer == nil && !(draft.circuits ?? []).contains(where: \.isRunning)
+            && draft.exercises.contains { $0.sets.contains(where: \.isCompleted) }
+            && NativeWorkoutEngine.nextOpenSet(in: draft) == nil
     }
 
     func skipRest() {
@@ -554,12 +591,9 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         let nextId = draft.exercises.indices
             .first { $0 > index && draft.exercises[$0].sets.contains(where: { !$0.isCompleted }) }
             .map { draft.exercises[$0].id }
+        rememberRemoval(of: exerciseId, wasSkipped: true)
         try? NativeWorkoutEngine.skipRemainingSets(of: exerciseId, in: &draft)
-        if let timer = draft.timer, timer.kind == .timedSet, timer.exerciseId == exerciseId {
-            draft.timer = nil
-            draft.timerPausedByWorkout = nil
-            TrainingRestNotification.cancel(for: draft.id)
-        }
+        if draft.timer?.kind == .timedSet { endTimer(ofExercise: exerciseId) }
         if let nextId, let next = draft.exercises.firstIndex(where: { $0.id == nextId }) {
             selectExercise(at: next)
         } else {
@@ -806,7 +840,7 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         guard TrainingPreferences.timerFeedbackEnabled else { return }
         TrainingRestNotification.schedule(identifier: draft.id,
             at: Date(timeIntervalSince1970: TimeInterval(timer.endsAtTs)),
-            kind: timer.kind, sound: TrainingPreferences.timerSoundEnabled)
+            kind: timer.kind, sound: TrainingPreferences.timerSoundEnabled, next: timer.kind == .timedSet ? nil : nextSetReadout)
     }
 
     /// A number typed or stepped into a set. The open sets riding along with it follow the change

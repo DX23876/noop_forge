@@ -72,7 +72,7 @@ final class StrengthSessionTests: XCTestCase {
     // MARK: Rest rules
 
     func testTheRestRulesDefaultToWhatTheTimerAlwaysDid() throws {
-        var d = draft([("a", [set(0, 1, 1)]), ("b", [set(0, 1, 1)])])
+        var d = draft([("a", [set(0, 1, 1), set(1, 1, 1)]), ("b", [set(0, 1, 1), set(1, 1, 1)])])
         try NativeWorkoutEngine.formSuperset(d.exercises.map(\.id), in: &d)
         d.exercises[0].sets[0].isCompleted = true
         XCTAssertNil(NativeWorkoutEngine.restTimer(afterSet: 0, ofExercise: 0, in: d, restPauseSeconds: 20, now: 0))

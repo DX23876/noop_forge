@@ -10,7 +10,7 @@ enum TrainingRestNotification {
     private static func id(_ workoutId: UUID) -> String { identifierPrefix + workoutId.uuidString }
 
     static func schedule(identifier workoutId: UUID, at date: Date,
-                         kind: WorkoutTimerKind, sound: Bool) {
+                         kind: WorkoutTimerKind, sound: Bool, next: StrengthNextSet? = nil) {
         let center = UNUserNotificationCenter.current()
         Task {
             let settings = await center.notificationSettings()
@@ -25,6 +25,8 @@ enum TrainingRestNotification {
             let content = UNMutableNotificationContent()
             content.title = String(localized: kind == .timedSet ? "Set complete" : "Rest complete")
             content.body = String(localized: kind == .timedSet ? "Your timed set is ready to finish." : "Your next set is ready.")
+            // What comes next, so a glance at the wrist or the Lock Screen is enough.
+            if let next { content.body = [next.exercise, next.label, next.target].compactMap { $0 }.joined(separator: " · ") }
             if sound { content.sound = self.sound(TrainingPreferences.restRules.sound) }
             let seconds = max(1, date.timeIntervalSinceNow)
             NotificationQueue.add(UNNotificationRequest(identifier: id(workoutId), content: content,

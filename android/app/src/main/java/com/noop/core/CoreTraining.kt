@@ -348,6 +348,10 @@ object CoreTraining {
         call("training.changeDraft", JSONObject().put("change", "removeExercise").put("exercise", exercise))
             ?.let(::parseDraft)
 
+    /** The exercise as it stands, asked before it is removed or cut short, and handed back to [restoreExercise]. */
+    fun exerciseUndo(exercise: String): String? = call("training.exerciseUndo", JSONObject().put("exercise", exercise))
+    fun restoreExercise(undo: String): Draft? = change(JSONObject().put("change", "restoreExercise").put("undo", undo))
+
     /** The current draft unchanged; null when no session is in progress. */
     fun draft(): Draft? = call("training.changeDraft", JSONObject().put("change", "none"))?.let(::parseDraft)
 

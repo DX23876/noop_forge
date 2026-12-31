@@ -837,6 +837,11 @@ public enum CoreTraining {
             try? NativeWorkoutEngine.addWarmup(to: exerciseUUID, mode: definition?.mode ?? .weightReps,
                                                incrementKg: step, steps: TrainingPreferences.warmupSteps,
                                                loads: TrainingPreferences.ownedLoads(for: equipment), in: &draft)
+        case "restoreExercise":
+            // {undo}: what `training.exerciseUndo` answered before the exercise was removed or cut short.
+            guard let undo = (args["undo"] as? String).flatMap({ try? JSONDecoder().decode(WorkoutUndo.self, from: Data($0.utf8)) })
+            else { return draft }
+            NativeWorkoutEngine.restore(undo, in: &draft)
         case "dissolveSuperset":
             guard let exerciseUUID, let group = draft.exercises.first(where: { $0.id == exerciseUUID })?.supersetId
             else { return draft }

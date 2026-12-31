@@ -74,6 +74,8 @@ extension NativeWorkoutEngine {
         let exercise = draft.exercises[exerciseIndex]
         let set = exercise.sets[setIndex]
         guard !isInRunningCircuit(exerciseIndex, in: draft) else { return nil }
+        // Nothing left to rest for: after the last set of the workout a rest would only announce a set that is not there.
+        guard draft.exercises.contains(where: { $0.sets.contains { !$0.isCompleted } }) else { return nil }
         guard shouldRest(after: set, exerciseIndex: exerciseIndex, in: draft) else {
             return WorkoutTimerCoordinator.start(kind: .rest, seconds: rules.betweenSupersetMembersS,
                                                  exerciseId: exercise.id, setId: set.id, now: now)

@@ -506,6 +506,11 @@ extension CoreCall {
         case "training.changeDraft":
             return CoreRead.json(await CoreTraining.changeDraft(store: store, args: args, reader: reader,
                                                                 dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? []))
+        case "training.exerciseUndo":
+            // {exercise}: the exercise as it stands, to hand back in `restoreExercise`.
+            guard let draft = (try? await store.workoutDraft()) ?? nil, let id = (args["exercise"] as? String).flatMap(UUID.init(uuidString:)),
+                  let undo = NativeWorkoutEngine.undoPoint(for: id, in: draft) else { return nil }
+            return CoreRead.json(undo)
         case "training.spokenSave":
             // {proposal, entry?}: the confirmed set in its row of the open workout. A new one is ticked off, its rest is the page's.
             return CoreRead.json(await CoreTraining.saveSpoken(store: store, args: args, reader: reader,
