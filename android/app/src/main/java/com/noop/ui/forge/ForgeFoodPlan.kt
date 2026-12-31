@@ -481,7 +481,7 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
             when (step) {
                 0 -> {
                     ExplainCard(stringResource(R.string.diet_explain_start_title), stringResource(R.string.diet_explain_start),
-                                if (start == null) "diet_photo_start" else "diet_photo_change")
+                                if (start == null) wearerPhoto("diet_photo_start_m", "diet_photo_start", "diet_photo_start") else "diet_photo_change")
                     title(R.string.diet_q_mode)()
                     ChoiceCard(null, stringResource(R.string.diet_mode_simple), stringResource(R.string.diet_mode_simple_detail),
                                draft.mode == "simple") { draft = draft.copy(mode = "simple", steering = "coached",

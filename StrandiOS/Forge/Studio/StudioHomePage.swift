@@ -65,7 +65,7 @@ struct StudioHomePage: View {
     private var start: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                StudioPhotoHeader(photo: kind == .studio ? "studioPhoto_hybrid" : "studioPhoto_race", title: title, height: 340)
+                StudioPhotoHeader(photo: kind == .studio ? WearerPicture.name("studioPhoto_hybrid") : "studioPhoto_race", title: title, height: 340)
                     .studioPhotoGone($photoGone)
                 VStack(alignment: .leading, spacing: 16) {
                     if studio.loaded { offer } else { ForgeLinesLoading(lines: 3).forgeCard() }

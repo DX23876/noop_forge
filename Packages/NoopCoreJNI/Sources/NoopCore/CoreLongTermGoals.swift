@@ -11,6 +11,8 @@ public enum CoreLongTermGoals {
     public struct Template: Encodable {
         public var id: String, area: String, title: String, blurb: String, available: Bool, reason: String?
         public var sportChoices: [String]
+        /// The photo behind the goal's card (`GoalPhoto`), an asset name of the iPhone.
+        public var photo: String
     }
 
     public struct Catalog: Encodable {
@@ -104,7 +106,7 @@ public enum CoreLongTermGoals {
             if case .unavailable(let why) = availability { reason = why }
             return Template(id: item.id.rawValue, area: item.area.rawValue, title: item.title, blurb: item.blurb,
                             available: availability == .available, reason: reason,
-                            sportChoices: item.sportChoices.map(\.label))
+                            sportChoices: item.sportChoices.map(\.label), photo: GoalPhoto.name(for: item.area))
         }
         return Catalog(areas: areas, templates: templates)
     }
@@ -202,6 +204,8 @@ public enum CoreLongTermGoals {
         /// What reaching the target is worth in AgeLess (only while AgeLess is on), and a note when another goal
         /// measures the same thing with a different number (`GoalConflicts`).
         public var ageless: String?, conflict: String?
+        /// The photo behind the goal's head (`GoalPhoto`), an asset name of the iPhone.
+        public var photo: String
     }
 
     /// The goal with the reading its page shows, for the coach's tip on it. Nil when it is gone or has none.
@@ -276,7 +280,8 @@ public enum CoreLongTermGoals {
                         raiseSuggested: raiseSuggested,
                         ageless: week.flatMap { AgeLessGoalLink.years(goal: snapshot.goal, week: $0) }
                             .map { AgeLessGoalLink.worthLine(years: $0) },
-                        conflict: GoalConflicts.longTermNotes(context.goals.goals).first { $0.goalId == uuid }?.text)
+                        conflict: GoalConflicts.longTermNotes(context.goals.goals).first { $0.goalId == uuid }?.text,
+                        photo: GoalPhoto.name(for: snapshot.goal))
         }
     }
 

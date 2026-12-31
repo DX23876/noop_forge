@@ -105,9 +105,11 @@ struct RacePageModel: Codable, Equatable {
 }
 
 enum RacePage {
-    static func photo(_ goal: StudioGoal) -> String {
-        if goal.multisport != nil { return "studioPhoto_quick" }
-        return goal.family == .cycling ? "goalPhoto_ride" : "studioPhoto_race"
+    /// What the race is, with the wearer in it where a person is close enough to tell (`WearerPicture`).
+    static func photo(_ goal: StudioGoal, trail: Bool) -> String {
+        if goal.multisport != nil { return WearerPicture.name("studioPhoto_triathlon_f") }
+        if goal.family == .cycling { return "racePhoto_ride" }
+        return trail ? WearerPicture.name("racePhoto_trail_f") : "studioPhoto_race"
     }
 
     /// `others` are the finishing times of the other strategies, for their difference.
@@ -130,7 +132,7 @@ enum RacePage {
         } else if let m = s.multisport {
             figures.append(.init(value: RaceUnits.distance(m.format.distanceM), label: String(localized: "Distance")))
         }
-        return RacePageModel(goalId: goal.id, title: title, subtitle: subtitle, photo: photo(goal), figures: figures,
+        return RacePageModel(goalId: goal.id, title: title, subtitle: subtitle, photo: photo(goal, trail: s.setup.trail), figures: figures,
                              cards: cards(s, others: others, busy: weatherBusy), sheet: sheet(s, title: title),
                              editTitle: String(localized: "Change race details"))
     }

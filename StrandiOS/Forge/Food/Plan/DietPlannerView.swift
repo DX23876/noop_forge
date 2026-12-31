@@ -122,7 +122,7 @@ struct DietPlannerView: View {
 
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 16) {
-            DietExplainCard(image: start == nil ? "dietPhoto_start" : "dietPhoto_change",
+            DietExplainCard(image: start == nil ? WearerPicture.name("dietPhoto_start") : "dietPhoto_change",
                             title: DietText.explainStartTitle, text: DietText.explainStart)
             title("How much do you want to set yourself?")
             HStack(spacing: 12) {

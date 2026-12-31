@@ -21,7 +21,7 @@ struct StrengthEnduranceView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                StudioPhotoHeader(photo: ask.sport == .cycling ? "goalPhoto_ride" : "goalPhoto_run",
+                StudioPhotoHeader(photo: ask.sport == .cycling ? "goalPhoto_ride" : WearerPicture.name("goalPhoto_run"),
                                   eyebrow: page?.race, title: String(localized: "Strength for endurance"), height: 280)
                     .studioPhotoGone($photoGone)
                 VStack(alignment: .leading, spacing: 16) {

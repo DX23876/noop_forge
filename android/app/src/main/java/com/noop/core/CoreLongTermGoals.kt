@@ -14,7 +14,9 @@ import org.json.JSONObject
  */
 object CoreLongTermGoals {
     data class Template(val id: String, val area: String, val title: String, val blurb: String, val available: Boolean,
-                        val reason: String?, val sportChoices: List<String>)
+                        val reason: String?, val sportChoices: List<String>,
+                        /** The photo behind the goal's card, by its shared asset name (`GoalPhoto`). */
+                        val photo: String? = null)
     data class Catalog(val areas: List<String>, val templates: List<Template>)
 
     /** The setup's state, sent back unchanged with every action. Dates are seconds since 1970. */
@@ -71,6 +73,8 @@ object CoreLongTermGoals {
         val ageless: String? = null, val conflict: String? = null,
         /** Where the goal ladder's next rung sits in [raise] (Q46), so "aim higher" opens on it. */
         val raiseSuggested: Int = 0,
+        /** The photo behind the head, by its shared asset name (`GoalPhoto`). */
+        val photo: String? = null,
     )
 
     fun page(context: Context, dismissedWorkouts: List<String>, id: String): Page? {
@@ -103,7 +107,7 @@ object CoreLongTermGoals {
             reached = o.optBoolean("reached"), keepWeightAt = o.dbl("keepWeightAt"),
             raise = o.optJSONArray("raise").objects().map { Option(it.getDouble("value"), it.getString("text")) },
             pinned = o.optBoolean("pinned"), ageless = o.str("ageless"), conflict = o.str("conflict"),
-            raiseSuggested = o.optInt("raiseSuggested"),
+            raiseSuggested = o.optInt("raiseSuggested"), photo = o.str("photo"),
         )
     }
 
@@ -143,7 +147,7 @@ object CoreLongTermGoals {
             areas = o.optJSONArray("areas").strings(),
             templates = o.optJSONArray("templates").objects().map {
                 Template(it.getString("id"), it.getString("area"), it.getString("title"), it.getString("blurb"),
-                         it.optBoolean("available"), it.str("reason"), it.optJSONArray("sportChoices").strings())
+                         it.optBoolean("available"), it.str("reason"), it.optJSONArray("sportChoices").strings(), it.str("photo"))
             },
         )
     }
@@ -192,7 +196,7 @@ object CoreLongTermGoals {
             .put("ageless", CoreFeatures.healthspan(context)).put("profileWeightKg", profile.weightKg)
             .put("dismissedWorkouts", JSONArray(dismissedWorkouts))
             // The safety layer's record and the age, so the catalog can hold back maximum-strength goals (Q67).
-            .put("age", profile.age)
+            .put("age", profile.age).put("picturePerson", profile.picturePerson)
             .apply { com.noop.ui.NoopPrefs.of(context).getString(TrainingGuidancePrefs.SAFETY, null)?.let { put("safety", it) } }
     }
 

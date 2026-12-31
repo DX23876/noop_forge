@@ -60,7 +60,7 @@ struct ForgeAgeLessView: View {
                     ForgePageLoading(cards: 2)
                 } else {
                     // No sex in the profile or too few nights: the shipped section says which.
-                    GoalHeroImage(name: "ageLessIntroPhoto")
+                    GoalHeroImage(name: WearerPicture.name("ageLessIntroPhoto"))
                         .frame(height: NoopMetrics.tileHeight)
                         .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card))
                     ForgeAgeLessBuilding().frame(maxWidth: .infinity, alignment: .leading).forgeCard(radius: ForgeRadius.card, padding: 16)

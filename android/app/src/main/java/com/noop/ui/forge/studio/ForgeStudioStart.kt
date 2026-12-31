@@ -86,6 +86,7 @@ import com.noop.ui.forge.ForgeCard
 import com.noop.ui.forge.ForgeMetrics
 import com.noop.ui.forge.forgeSheetGlow
 import com.noop.ui.forge.roundedFamily
+import com.noop.ui.forge.wearerPhoto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -208,7 +209,7 @@ private fun StartContent(hasCoach: Boolean, offerWalk: Boolean, offerRun: Boolea
         // The fastest way in leads, as the one big picture with the Training orange to press.
         Box(Modifier.fillMaxWidth().heightIn(min = 240.dp).clip(RoundedCornerShape(studioCardRadius))
                 .semantics(mergeDescendants = true) {}.startPress { pick("quick") }) {
-            StudioPhotoImage("studioPhoto_quick", Modifier.matchParentSize())
+            StudioPhotoImage(wearerPhoto("studioPhoto_quick", "studioPhoto_quick_f"), Modifier.matchParentSize())
             Box(Modifier.matchParentSize().background(Brush.verticalGradient(
                 listOf(ForgePhoto.shade.copy(alpha = 0f), ForgePhoto.shade.copy(alpha = 0.75f)))))
             Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(20.dp),

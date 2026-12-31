@@ -23,7 +23,7 @@ struct IntervalsICUView: View {
                        subtitle: "Send your values and workouts to your own intervals.icu account, and fetch activities and your plan back.") {
             VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                 // The page's own photograph, decorative only (it replaced the running goal's stand-in).
-                GoalHeroImage(name: "intervalsHero")
+                GoalHeroImage(name: WearerPicture.name("intervalsHero"))
                     .frame(height: 200)
                     .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                 connectionGroup
