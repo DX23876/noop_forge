@@ -498,7 +498,9 @@ final class OlderStrapRecordsTests: XCTestCase {
         var packages = URL(fileURLWithPath: #filePath)
         for _ in 0..<4 { packages.deleteLastPathComponent() }
         let root = packages.deletingLastPathComponent()
-        let owners: Set<String> = ["StrapPairingStore.swift", "DeviceRegistryStore.swift", "RestoreSafetyNet.swift"]
+        let owners: Set<String> = ["StrapPairingStore.swift", "DeviceRegistryStore.swift", "RestoreSafetyNet.swift",
+                                   // Counts it with the readings after a rebuild; reads no row.
+                                   "StoreRescueReport.swift"]
         var found: Set<String> = []
         for folder in ["Packages", "Strand", "StrandiOS", "StrandiOSShared", "StrandiOSWidgets", "android/app/src/main"] {
             guard let files = FileManager.default.enumerator(at: root.appendingPathComponent(folder),

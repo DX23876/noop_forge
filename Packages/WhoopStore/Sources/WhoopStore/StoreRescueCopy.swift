@@ -7,6 +7,9 @@ import GRDB
 /// table is read row by row from both ends towards the damage and then in ever smaller stretches in between, so a
 /// torn page costs the rows on it and not the table.
 ///
+/// Whatever may meet damage is read through a connection of its own. A read that fails on a damaged page also blocks the
+/// transaction it runs in: SQLite refuses its commit, and with it every row already written.
+///
 /// Analysis migration required: no.
 enum StoreRescueCopy {
     /// - Parameter stepwise: build the schema only as far as the old file had come, copy, then run the remaining
@@ -49,7 +52,12 @@ enum StoreRescueCopy {
             try migrator.migrate(queue)
         }
         try attach(copy, to: queue)
-        let report = try queue.writeWithoutTransaction { db in try copyAll(db, tables: tables, exactly: stepwise) }
+        let source = try DatabaseQueue(path: copy)
+        defer { try? source.close() }
+        // Without a transaction around the reads: each ends by itself, and with it what a damaged page left behind.
+        let report = try source.writeWithoutTransaction { old in
+            try queue.writeWithoutTransaction { db in try copyAll(db, from: old, tables: tables, exactly: stepwise) }
+        }
         try detach(from: queue)
         if stepwise { try migrator.migrate(queue) }
         return report
@@ -119,7 +127,7 @@ enum StoreRescueCopy {
 
     /// - Parameter exactly: refuse a file with tables or columns the schema built so far lacks. Its record of steps
     ///   does not tell the truth then, and today's schema has more places for its rows.
-    private static func copyAll(_ db: Database, tables: [String], exactly: Bool) throws -> StoreRescueReport {
+    private static func copyAll(_ db: Database, from old: Database, tables: [String], exactly: Bool) throws -> StoreRescueReport {
         var report = StoreRescueReport()
         // Triggers count, log and refuse rows; the rows they made are copied too, so none may fire here.
         let triggers = try Row.fetchAll(db, sql: "SELECT name, sql FROM main.sqlite_master WHERE type = 'trigger'")
@@ -129,7 +137,7 @@ enum StoreRescueCopy {
         let ours = Set(try String.fetchAll(db, sql: "SELECT name FROM main.sqlite_master WHERE type = 'table'"))
         if exactly {
             for table in tables {
-                let theirs = (try? columns(db, "old", table)) ?? []
+                let theirs = (try? columns(old, "main", table)) ?? []
                 guard ours.contains(table), Set(theirs).isSubset(of: try columns(db, "main", table)) else {
                     throw StoreRescueError.failed("more in the file than its steps say")
                 }
@@ -137,15 +145,12 @@ enum StoreRescueCopy {
         }
         for table in tables {
             guard ours.contains(table) else {
-                report.unknown[table] = count(db, table) ?? -1
+                report.unknown[table] = count(old, table) ?? -1
                 continue
             }
-            try db.inTransaction(.deferred) {
-                try copyTable(db, table, into: &report)
-                return .commit
-            }
+            try copyTable(db, from: old, table, into: &report)
         }
-        try carryUpstreamMarks(db)
+        try carryUpstreamMarks(db, from: old)
         try removeOrphans(db, tables: tables.filter(ours.contains), from: &report)
         try repairCounters(db, report: report)
         for trigger in triggers { try db.execute(sql: trigger.sql) }
@@ -155,21 +160,21 @@ enum StoreRescueCopy {
 
     /// A store that came from upstream NOOP says so by upstream's own migration names; days scored there are treated
     /// differently (`openedFromUpstreamMigrations`). Names of a newer version are left behind: it would skip them.
-    private static func carryUpstreamMarks(_ db: Database) throws {
-        let applied = (try? String.fetchSet(db, sql: "SELECT identifier FROM old.grdb_migrations")) ?? []
+    private static func carryUpstreamMarks(_ db: Database, from old: Database) throws {
+        let applied = (try? String.fetchSet(old, sql: "SELECT identifier FROM grdb_migrations")) ?? []
         for name in UpstreamMigrationBridge.upstreamOnly where applied.contains(name) {
             try db.execute(sql: "INSERT OR IGNORE INTO main.grdb_migrations (identifier) VALUES (?)", arguments: [name])
         }
     }
 
     private static func count(_ db: Database, _ table: String) -> Int? {
-        try? Int.fetchOne(db, sql: "SELECT COUNT(*) FROM old.\(table.quotedDatabaseIdentifier)")
+        try? Int.fetchOne(db, sql: "SELECT COUNT(*) FROM \(table.quotedDatabaseIdentifier)")
     }
 
-    private static func copyTable(_ db: Database, _ table: String, into report: inout StoreRescueReport) throws {
+    private static func copyTable(_ db: Database, from old: Database, _ table: String, into report: inout StoreRescueReport) throws {
         let name = table.quotedDatabaseIdentifier
         let theirs: Set<String>
-        do { theirs = Set(try columns(db, "old", table)) } catch {
+        do { theirs = Set(try columns(old, "main", table)) } catch {
             guard isDamage(error) else { throw error }
             report.unreadable.append(table)
             return
@@ -179,28 +184,31 @@ enum StoreRescueCopy {
         report.unknownColumns += theirs.subtracting(ours).sorted().map { "\(table).\($0)" }
         guard !shared.isEmpty else { return }
         // Rows a migration puts into a new store give way to the old file's, but only when that can be read.
-        let readable = (try? Row.fetchOne(db, sql: "SELECT 1 FROM old.\(name) LIMIT 1")) != nil
-        if readable { try db.execute(sql: "DELETE FROM main.\(name)") }
-
+        let readable = (try? Row.fetchOne(old, sql: "SELECT 1 FROM \(name) LIMIT 1")) != nil
         let list = shared.map(\.quotedDatabaseIdentifier).joined(separator: ", ")
-        let before = db.totalChangesCount
         do {
             // The table's own order, never an index: an index can be damaged beside a whole table.
-            // In a savepoint of its own: stopped by damage, the rows it had written go again before the slow way.
-            try db.inSavepoint {
+            // In a transaction of its own: stopped by damage, the rows it had written go again before the slow way.
+            var copied = 0
+            try db.inTransaction(.deferred) {
+                if readable { try db.execute(sql: "DELETE FROM main.\(name)") }
                 try db.execute(sql: "INSERT OR IGNORE INTO main.\(name) (\(list)) SELECT \(list) FROM old.\(name) NOT INDEXED")
+                copied = db.changesCount
                 return .commit
             }
+            report.carried[table] = copied
+            // Rows a rule of today's schema refuses are left out by the statement; the count says how many.
+            if let held = count(old, table), held > copied { report.left[table] = held - copied }
         } catch {
             guard isDamage(error) else { throw error }
-            try Salvage(table: table, columns: shared, hasRowid: hasRowid(db, table)).run(db)
+            var saved = 0
+            try db.inTransaction(.deferred) {
+                if readable { try db.execute(sql: "DELETE FROM main.\(name)") }
+                saved = try Salvage(table: table, columns: shared, hasRowid: hasRowid(old, table), old: old).run(db)
+                return .commit
+            }
+            report.carried[table] = saved
             report.unreadable.append(table)
-        }
-        let carried = db.totalChangesCount - before
-        report.carried[table] = carried
-        // Rows a rule of today's schema refuses are left out by the statement; the count says how many.
-        if !report.unreadable.contains(table), let held = count(db, table), held > carried {
-            report.left[table] = held - carried
         }
     }
 
@@ -211,7 +219,7 @@ enum StoreRescueCopy {
     }
 
     private static func hasRowid(_ db: Database, _ table: String) -> Bool {
-        let sql = try? String.fetchOne(db, sql: "SELECT sql FROM old.sqlite_master WHERE type = 'table' AND name = ?",
+        let sql = try? String.fetchOne(db, sql: "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?",
                                        arguments: [table])
         let words = (sql ?? "").uppercased().split(whereSeparator: { $0.isWhitespace || $0 == ")" })
         return !words.suffix(2).elementsEqual(["WITHOUT", "ROWID"])
@@ -281,6 +289,8 @@ private struct Salvage {
     let table: String
     let columns: [String]
     let hasRowid: Bool
+    /// The damaged file, read through its own connection.
+    let old: Database
 
     private var name: String { table.quotedDatabaseIdentifier }
     private var list: String { columns.map(\.quotedDatabaseIdentifier).joined(separator: ", ") }
@@ -299,12 +309,19 @@ private struct Salvage {
         var finished: Bool
     }
 
-    func run(_ db: Database) throws {
+    /// Returns how many rows came over.
+    func run(_ db: Database) throws -> Int {
+        let before = db.totalChangesCount
+        try readAround(db)
+        return db.totalChangesCount - before
+    }
+
+    private func readAround(_ db: Database) throws {
         if hasRowid {
             try walk(db, Line(key: "rowid", device: nil, repeats: false), within: nil)
         } else if columns.contains("deviceId"), columns.contains("ts") {
             let later = Int64(Date().timeIntervalSince1970) + 86_400
-            for device in try devices(db) {
+            for device in try devices() {
                 // No strap wrote anything before 2015.
                 try walk(db, Line(key: "ts", device: device, repeats: true), within: 1_420_070_400...later)
             }
@@ -313,19 +330,19 @@ private struct Salvage {
             let key = try db.primaryKey(table, in: "main").columns.map(\.quotedDatabaseIdentifier)
             for direction in ["ASC", "DESC"] {
                 let order = key.map { "\($0) \(direction)" }.joined(separator: ", ")
-                _ = try insert(db, "SELECT NULL, \(list) FROM old.\(name) NOT INDEXED ORDER BY \(order)", [])
+                _ = try insert(db, "SELECT NULL, \(list) FROM \(name) NOT INDEXED ORDER BY \(order)", [])
             }
         }
     }
 
     /// The devices whose rows to look for: those the table still names, and those the registry knows.
-    private func devices(_ db: Database) throws -> [String] {
+    private func devices() throws -> [String] {
         var found: Set<String> = []
         var after = ""
         while true {
             do {
-                let next = try String.fetchOne(db, sql: """
-                    SELECT deviceId FROM old.\(name) NOT INDEXED WHERE deviceId > ? ORDER BY deviceId LIMIT 1
+                let next = try String.fetchOne(old, sql: """
+                    SELECT deviceId FROM \(name) NOT INDEXED WHERE deviceId > ? ORDER BY deviceId LIMIT 1
                     """, arguments: [after])
                 guard let next else { break }
                 found.insert(next)
@@ -337,7 +354,7 @@ private struct Salvage {
         }
         for source in ["pairedDevice", "device"] {
             do {
-                found.formUnion(try String.fetchAll(db, sql: "SELECT id FROM old.\(source)"))
+                found.formUnion(try String.fetchAll(old, sql: "SELECT id FROM \(source)"))
             } catch let error as DatabaseError where error.resultCode == .SQLITE_FULL {
                 throw error
             } catch {
@@ -393,7 +410,7 @@ private struct Salvage {
         }
         let filter = rules.isEmpty ? "" : "WHERE " + rules.joined(separator: " AND ")
         return try insert(db, """
-            SELECT \(line.key), \(list) FROM old.\(name) NOT INDEXED \(filter)
+            SELECT \(line.key), \(list) FROM \(name) NOT INDEXED \(filter)
             ORDER BY \(line.key) \(descending ? "DESC" : "ASC")
             """, arguments)
     }
@@ -404,7 +421,7 @@ private struct Salvage {
         let write = try db.cachedStatement(sql: "INSERT OR IGNORE INTO main.\(name) (\(list)) VALUES (\(marks))")
         var last: Int64?
         do {
-            let rows = try Row.fetchCursor(db, sql: sql, arguments: StatementArguments(arguments))
+            let rows = try Row.fetchCursor(old, sql: sql, arguments: StatementArguments(arguments))
             while let row = try rows.next() {
                 var values: [DatabaseValue] = []
                 values.reserveCapacity(columns.count)
