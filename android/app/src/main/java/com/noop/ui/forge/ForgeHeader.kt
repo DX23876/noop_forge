@@ -211,7 +211,7 @@ internal fun ForgeHeaderButton(icon: ImageVector, label: String, modifier: Modif
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center) {
         HeaderCircle {
-            Icon(icon, contentDescription = null, tint = if (prominent) Forge.colors.accent else Forge.colors.text,
+            Icon(icon, contentDescription = null, tint = if (prominent) Forge.colors.appAccent else Forge.colors.text,
                  modifier = Modifier.size(if (prominent) HEADER_GLYPH + 2.dp else HEADER_GLYPH))
         }
     }
