@@ -47,6 +47,22 @@ struct StoreProblemHost: View {
     }
 }
 
+/// Says that a store opened after the app had already started without one (`AppModel.runStoreSteps`).
+@MainActor
+final class LateStoreOpening: ObservableObject {
+    @Published private(set) var count = 0
+    func noteOpened() { count += 1 }
+}
+
+/// Draws the app anew after such an opening. Pages read the store when they appear, and many keep what they read,
+/// also that there was nothing.
+struct RedrawsForLateStore<Content: View>: View {
+    @ObservedObject var opening: LateStoreOpening
+    @ViewBuilder let content: () -> Content
+
+    var body: some View { content().id(opening.count) }
+}
+
 /// Follows the store's state until it is open and runs what the page offers.
 @MainActor
 final class StoreProblemModel: ObservableObject {
@@ -81,6 +97,7 @@ final class StoreProblemModel: ObservableObject {
     @Published private(set) var asks = Question.notice("")
 
     private var demo: StoreProblemDemo?
+    private var settled = false
     private let path = try? StorePaths.defaultDatabasePath()
 
     /// Asks once a second until a store has opened in this process, then never again. Only seconds with the app in
@@ -104,9 +121,9 @@ final class StoreProblemModel: ObservableObject {
         while !Task.isCancelled {
             let state = StoreOpenStatus.state(path: path)
             if state.opened {
-                let report = await Task.detached { StoreRescue.unreadReport(path: path) }.value
-                problem = nil
-                result = report.map(StoreRebuildResult.init)
+                await settle(path: path)
+                // Whatever a launch without a store left undone.
+                await app.runStoreSteps()
                 return
             }
             if Self.inFront { seen += 1 }
@@ -202,11 +219,20 @@ final class StoreProblemModel: ObservableObject {
         }
     }
 
+    /// `watch` sees the open store within a second and has the app take it.
     private func reopen(path: String, app: AppModel) async {
         StoreOpenStatus.allowRetry(path: path)
         guard await app.repo.storeHandle() != nil else { return }
-        await app.ble.bootstrapStore()
-        await app.repo.refresh()
+        await settle(path: path)
+    }
+
+    /// The store is open: the page goes, or says once what a rebuild carried over.
+    private func settle(path: String) async {
+        guard !settled else { return }
+        settled = true
+        let report = await Task.detached { StoreRescue.unreadReport(path: path) }.value
+        problem = nil
+        result = report.map(StoreRebuildResult.init)
     }
 
     private func ask(_ question: Question) {
