@@ -173,7 +173,8 @@ private fun YouFact(icon: ImageVector, label: String, value: String, source: Str
     val colors = Forge.colors
     val shape = RoundedCornerShape(ForgeMetrics.lRadius)
     Row(modifier.clip(shape).background(forgeCardSurface())
-            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick,
+                    onClickLabel = com.noop.core.StudioText.t("Opens alarms, where the wake time is set.")) else Modifier)
             .padding(horizontal = ForgeMetrics.space3, vertical = ForgeMetrics.space2),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         Box(Modifier.size(30.dp).clip(RoundedCornerShape(50)).background(tint.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {

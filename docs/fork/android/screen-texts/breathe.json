@@ -1,6 +1,5 @@
 {"open_at_most": 0, "texts": [
   {"text": "Fire a single haptic pulse on the strap (needs a connected strap)", "file": "BreathingView.swift", "why": "iphone: a Mac tooltip on the haptic test button, there is no hover on a phone"},
   {"text": "Couldn't start. Needs a connected strap and a resting heart rate.", "file": "BiofeedbackController.swift", "why": "words: Connect your strap. Calm me is a felt rhythm on the wrist, so it needs a connected strap."},
-  {"text": "Breathe mode", "file": "BreathingView.swift", "why": "iphone: names the picker for VoiceOver; on Android each segment says its own name and whether it is chosen"},
   {"text": "For haptic guidance, open the breathing exercise in the Forge app on your Apple Watch.", "file": "BreathingView.swift", "why": "iphone: Forge on the Apple Watch; Android names its own watch in watch_breathe_haptic_hint"}
 ]}

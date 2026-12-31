@@ -1,18 +1,7 @@
-{"open_at_most": 14, "texts": [
-  {"text": "Stress check-in", "file": "StressCheckInCard.swift", "why": "open"},
-  {"text": "Passive", "file": "StressCheckInCard.swift", "why": "open"},
-  {"text": "Your HRV dipped while you were still. Want a minute to breathe?", "file": "StressCheckInCard.swift", "why": "open"},
-  {"text": "Breathe now", "file": "StressCheckInCard.swift", "why": "open"},
-  {"text": "Turn off", "file": "StressCheckInCard.swift", "why": "open"},
-  {"text": "Relaxation guidance from your own numbers: not a health alert, and not a diagnosis. Trends matter more than any single number.", "file": "StressCheckInCard.swift", "why": "open"},
-  {"text": "Your HRV is %.0f ms now, against your usual of about %.0f ms (an estimate).", "file": "StressCheckInCard.swift", "why": "open"},
-  {"text": "Reading your heart data", "file": "StressView.swift", "why": "open"},
-  {"text": "Why is my stress like this today?", "file": "StressView.swift", "why": "open"},
-  {"text": "What can I do to bring it down?", "file": "StressView.swift", "why": "open"},
-  {"text": "Autonomic load through the day", "file": "StressView.swift", "why": "open"},
+{"open_at_most": 0, "texts": [
+  {"text": "Reading your heart data", "file": "StressView.swift", "why": "iphone: a heading over the loading note; Android shows the same note without it (StressLoading)"},
+  {"text": "Autonomic load through the day", "file": "StressView.swift", "why": "words: Stress through the day"},
   {"text": "{}{} vs base", "file": "StressView.swift", "why": "unshown: the code is there, no iPhone page draws StressView.markerTile"},
-  {"text": "Open Data Sources", "file": "StressView.swift", "why": "open"},
-  {"text": "Autonomic load today: {}", "file": "StressView.swift", "why": "open"},
-  {"text": "Today's stress split: calm {}, moderate {}, high {}.", "file": "StressView.swift", "why": "open"},
+  {"text": "Today's stress split: calm {}, moderate {}, high {}.", "file": "StressView.swift", "why": "words: %1$s %2$s hours"},
   {"text": "Historical trend", "file": "StressView.swift", "why": "unshown: no iPhone page opens StressPreviewHarness"}
 ]}

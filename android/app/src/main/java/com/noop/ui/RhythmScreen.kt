@@ -329,7 +329,23 @@ private fun SummaryCard(
             }
             StatusChip(label)
             Text(headlineDetail(label), style = NoopType.subhead, color = Palette.textSecondary)
+            // The night's two shares as calm bars, as on the iPhone: a picture only, the grid below says each number.
+            if (headline != null) {
+                ShareRow(StudioText.t("Beat-to-beat variation"), headline.normRmssd, Palette.restBright)
+                ShareRow(StudioText.t("Extra or skipped beats"), headline.ectopicFraction, Palette.restColor)
+            }
         }
+    }
+}
+
+@Composable
+private fun ShareRow(label: String, share: Double?, tint: Color) {
+    Column(Modifier.clearAndSetSemantics {}, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Overline(label, modifier = Modifier.weight(1f), color = Palette.textTertiary)
+            Text(percent(share), style = NoopType.footnote, color = Palette.textSecondary)
+        }
+        LiquidTube(frac = share ?: 0.0, tint = tint, height = 8.dp, animated = false)
     }
 }
 

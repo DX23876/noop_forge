@@ -493,6 +493,7 @@ fun BreatheScreen(viewModel: AppViewModel) {
             items = BreatheMode.entries.toList(),
             selection = mode,
             label = { breatheModeLabel(it) },
+            accessibilityLabel = StudioText.t("Breathe mode"),
             onSelect = {
                 if (running) stopSession()
                 mode = it
@@ -1120,8 +1121,7 @@ private fun honestNudgeLine(n: StressNudgeCenter.Nudge): String? {
     val fast = n.fastRMSSD ?: return null
     val base = n.baselineRMSSD ?: return null
     if (base <= 0.0) return null
-    return String.format(Locale.US,
-        "RMSSD %.0f ms now vs your ~%.0f ms baseline (estimate from PPG-derived R-R).", fast, base)
+    return StudioText.t("Your HRV is %.0f ms now, against your usual of about %.0f ms (an estimate).", fast, base)
 }
 
 // ════════════════════════════════════════════════════════════════════════════

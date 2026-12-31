@@ -190,6 +190,7 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}, journal
     var answersSeq by remember { mutableStateOf(0) }
     var behaviours by remember { mutableStateOf<Map<String, Set<String>>>(emptyMap()) }
     var controls by remember { mutableStateOf<Map<String, Set<String>>>(emptyMap()) }
+    var answersRead by remember { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(journal.revision, currentDayKey, answersSeq) {
         val answers = withContext(kotlinx.coroutines.Dispatchers.IO) {
             com.noop.core.CoreJournal.answers(ctx, "2000-01-01", currentDayKey)
@@ -199,6 +200,7 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}, journal
         for ((day, key, answeredYes) in answers) (if (answeredYes) yes else no).getOrPut(key) { mutableSetOf() }.add(day)
         behaviours = yes
         controls = no
+        answersRead = true
     }
 
     // --- Personal-experiment state (LOCAL ONLY, SharedPreferences, parity with the
@@ -240,8 +242,8 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}, journal
     val showDayCycleBackground = remember { NoopPrefs.showDayCycleBackground(skyCtx) }
     val skyBehindCards = remember { NoopPrefs.skyBehindCards(skyCtx) }
     LazyScreenScaffold(
-        title = uiString(R.string.l10n_insights_screen_insights_b4510362),
-        subtitle = uiString(R.string.l10n_insights_screen_interrogate_what_affects_what),
+        title = if (journalHidden) stringResource(R.string.f_journal_experiments) else uiString(R.string.l10n_insights_screen_insights_b4510362),
+        subtitle = StudioText.t("Patterns in your own data: association, not cause."),
         topBackground = screenBackdropSlot(showDayCycleBackground, skyBehindCards),
         fullBleedBackground = screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
     ) {
@@ -269,7 +271,17 @@ fun InsightsScreen(vm: AppViewModel, onOpenInsightsHub: () -> Unit = {}, journal
             SectionHeader(title = stringResource(R.string.jb_what_it_went_with),
                 overline = stringResource(R.string.jb_your_journal))
         }
-        item { JournalEffectsSection(journal) }
+        // Reading and "nothing logged yet" are two different answers; the empty comparisons said neither.
+        when {
+            !answersRead -> item { NoopCard { Text(StudioText.t("Reading your journal and outcomes…"), style = NoopType.subhead, color = Palette.textSecondary) } }
+            behaviours.isEmpty() -> item {
+                NoopCard {
+                    Text(if (journalHidden) stringResource(R.string.jb_fills_in) else StudioText.t("Log behaviours above. After a few days of answers, Forge ranks how each one moves your charge, HRV and rest. Importing a WHOOP export (which includes its journal) backfills history instantly."),
+                        style = NoopType.subhead, color = Palette.textSecondary)
+                }
+            }
+            else -> item { JournalEffectsSection(journal) }
+        }
 
         item { Spacer(Modifier.height(Metrics.sectionGap - 20.dp)) }
 
@@ -525,7 +537,7 @@ private fun ActivityCostCard(cost: com.noop.core.CoreActivityCost.Cost) {
                     modifier = Modifier.weight(1f),
                     label = uiString(R.string.l10n_insights_screen_sessions_e11e37a9),
                     value = "${cost.sessions}",
-                    caption = if (solid) "solid" else "building",
+                    caption = if (solid) StudioText.t("solid") else StudioText.t("building"),
                     accent = Palette.textPrimary,
                 )
             }
@@ -679,6 +691,7 @@ private fun ExperimentSetupCard(
                     selection = outcome,
                     label = { it.label },
                     onSelect = onOutcome,
+                    accessibilityLabel = StudioText.t("Experiment outcome metric"),
                 )
             }
             ExperimentField(StudioText.t("Window")) {
@@ -687,6 +700,7 @@ private fun ExperimentSetupCard(
                     selection = length,
                     label = { it.label },
                     onSelect = onLength,
+                    accessibilityLabel = StudioText.t("Experiment window length"),
                 )
             }
 

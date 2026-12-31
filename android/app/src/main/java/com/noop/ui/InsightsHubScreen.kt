@@ -108,7 +108,7 @@ fun InsightsHubScreen(vm: AppViewModel) {
     // PERF (#707): lazy scaffold — each section (and its standalone Spacer, a real child of the eager
     // `spacedBy(20.dp)` Column) becomes one `item { }`, so the LazyColumn's matching `spacedBy(20.dp)`
     // reproduces identical spacing and only on-screen sections compose + are semantics-walked.
-    LazyScreenScaffold(title = uiString(R.string.l10n_insights_hub_screen_insights_b4510362), subtitle = StudioText.t("Patterns in your own data: association, not cause.")) {
+    LazyScreenScaffold(title = StudioText.t("What works"), subtitle = StudioText.t("Patterns in your own data: association, not cause.")) {
         if (!state.loaded) {
             item {
             NoopCard {
@@ -162,6 +162,7 @@ private fun MoversSection(
             selection = outcome,
             label = { it.shownLabel },
             onSelect = onOutcome,
+            accessibilityLabel = StudioText.t("Outcome metric"),
         )
 
         if (ranked.isEmpty()) {
@@ -190,7 +191,7 @@ private fun DoseSection(cards: List<DoseCardData>) {
         if (cards.isEmpty()) {
             NoopCard {
                 Text(
-                    uiString(R.string.l10n_insights_hub_screen_log_alcohol_or_late_caffeine_with_dec9dadf),
+                    StudioText.t("Log alcohol or caffeine with an amount on at least eight days and Forge reads how much each extra drink or 100 mg tends to move your numbers. Until it is mostly yours, the card says so."),
                     style = NoopType.subhead,
                     color = Palette.textSecondary,
                 )
@@ -280,6 +281,7 @@ private fun DamageForecast(
             selection = previewDose,
             label = { card.doseChoiceLabel(it) },
             onSelect = onPreviewDose,
+            accessibilityLabel = StudioText.t("Preview dose"),
         )
 
         Text(

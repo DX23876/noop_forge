@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import androidx.compose.material3.TextButton
 import com.noop.ui.forge.forgeChartSteps
 import com.noop.ui.forge.forgeChartReading
 import com.noop.ui.forge.forgeChartMark
@@ -464,6 +465,8 @@ private fun ForgeStressHeaderActions(model: StressModel?, daytime: DaytimeStress
             Row(
                 Modifier.clip(CircleShape).background(Palette.surfaceInset)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                        CoachHandoff.pendingCardQuestions = listOf(StudioText.t("Why is my stress like this today?"),
+                            StudioText.t("What can I do to bring it down?"), StudioText.t("Should I train today?"))
                         onAskCoach(StudioText.t("Stress"), stressCoachSummary(model, daytime))
                     }
                     .padding(horizontal = 11.dp, vertical = 6.dp),
@@ -1376,7 +1379,7 @@ private fun daytimeLineDescription(hours: List<DaytimeStress.HourPoint>): String
     val scored = hours.mapNotNull { p -> p.level?.let { p.hour to it } }
     if (scored.isEmpty()) return StudioText.t("No intraday stress data yet today.")
     val parts = scored.map { "${it.first}:00 ${String.format(Locale.getDefault(), "%.1f", it.second)}" }
-    return "Hourly stress today: " + parts.joinToString(", ")
+    return StudioText.t("Autonomic load today: %@", parts.joinToString(", "))
 }
 
 // MARK: - Time-in-band — Calm / Moderate / High split of the scored waking hours (liquid tubes)
@@ -1885,6 +1888,11 @@ private fun StressEmpty(watch: Boolean = false) {
                else com.noop.core.CoreCharts.missing(com.noop.core.CoreCharts.Need.READING)?.text
                    ?: StudioText.t("No stress history yet. Import your WHOOP export in Data Sources to see it."),
     )
+    // The strap fills it by itself; an import is the shorter way there (iOS's button on the same empty page).
+    val open = com.noop.ui.forge.LocalForgeOpenDest.current
+    if (!watch && open != null) {
+        TextButton(onClick = { open(com.noop.ui.forge.MoreDest.DataSources) }) { Text(StudioText.t("Open Data Sources"), style = NoopType.subhead) }
+    }
 }
 
 /** Under the hour-by-hour view while a watch is the active device: its hours are estimated (iOS `watchHourlyNote`). */

@@ -324,6 +324,10 @@ private fun weightFace(): LumenFace {
 @Composable
 private fun cycleFace(viewModel: AppViewModel): LumenFace {
     val context = LocalContext.current
+    // Off is not "learning": the tile says where the cycle is switched on.
+    if (!com.noop.ui.NoopPrefs.cycleTracking(context)) {
+        return LumenFace(stringResource(R.string.lumen_t_cycle), com.noop.core.StudioText.t("Set up in Settings"))
+    }
     // The phase and cycle day the cycle card and page read (`rememberCycle`).
     val loaded = rememberCycle(viewModel, 0, showFertile = remember { CyclePagePrefs.showFertile(context) })
     val snap = loaded?.snap

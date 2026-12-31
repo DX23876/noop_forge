@@ -55,5 +55,6 @@ internal fun HealthMeasuresSetting() {
         outcome == TrainingHealthConnect.Outcome.NO_ACCESS ->
             MarkedNote(StudioText.t("Health Connect lets Forge read none of this. Allow it in the Health Connect settings."), warning = true)
         outcome == TrainingHealthConnect.Outcome.FAILED -> MarkedNote(StudioText.t("Health Connect did not answer. Try again later."), warning = true)
+        else -> MarkedNote(StudioText.t("If nothing appears after a workout, check in Health Connect what Forge may read."), warning = false)
     }
 }

@@ -1,7 +1,5 @@
-{"open_at_most": 2, "texts": [
-  {"text": "Rating {} of 10", "file": "MomentumAnswers.swift", "why": "open"},
+{"open_at_most": 0, "texts": [
   {"text": "Momentum — open all {} insights", "file": "MomentumCard.swift", "why": "unshown: no iPhone page opens MomentumCard"},
-  {"text": "Going well", "file": "MomentumView.swift", "why": "open"},
   {"text": "Right now", "file": "MomentumView.swift", "why": "unshown: no iPhone page opens MomentumTier"},
   {"text": "Running out of time", "file": "MomentumView.swift", "why": "unshown: no iPhone page opens MomentumTier"},
   {"text": "Training and recovery", "file": "MomentumView.swift", "why": "unshown: no iPhone page opens MomentumTier"},

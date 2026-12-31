@@ -1,5 +1,5 @@
-{"open_at_most": 3, "texts": [
-  {"text": "Stretch", "file": "WeightDetailView.swift", "why": "open"},
-  {"text": "Delete weigh-in", "file": "WeightDetailView.swift", "why": "open"},
-  {"text": "Notifications are off for NOOP Forge. Turn them on in the system settings.", "file": "WeightTrackerSheets.swift", "why": "open"}
+{"open_at_most": 0, "texts": [
+  {"text": "Stretch", "file": "WeightDetailView.swift", "why": "iphone: a chart series name (PlottableValue) that is never drawn"},
+  {"text": "Delete weigh-in", "file": "WeightDetailView.swift", "why": "words: Delete"},
+  {"text": "Notifications are off for NOOP Forge. Turn them on in the system settings.", "file": "WeightTrackerSheets.swift", "why": "words: Notifications are turned off for NOOP Forge in system settings, so a reminder would never arrive. Nothing was scheduled."}
 ]}

@@ -45,6 +45,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.CoreIntervalsICU
+import com.noop.core.StudioText
 import com.noop.data.WorkoutRow
 import com.noop.ui.IntervalsICUAutoScheduler
 import kotlinx.coroutines.launch
@@ -249,9 +250,18 @@ internal fun ForgeIntervalsICUPage(onBack: () -> Unit) {
                              else stringResource(R.string.icu_plan_empty), style = Forge.type.footnote,
                              color = Forge.colors.textSecondary, modifier = Modifier.padding(vertical = ForgeMetrics.space1))
                     }
+                    if (items.isNotEmpty()) {
+                        Text(StudioText.t("Next 14 days"), style = Forge.type.subhead, color = Forge.colors.textSecondary,
+                             modifier = Modifier.padding(top = ForgeMetrics.space3))
+                    }
                     items.forEach { item ->
                         RowDivider()
                         PlanRow(item)
+                    }
+                    if (items.isNotEmpty()) {
+                        Text(StudioText.t("Workouts Forge can guide are offered first when you start intervals."),
+                             style = Forge.type.footnote, color = Forge.colors.textSecondary,
+                             modifier = Modifier.padding(vertical = ForgeMetrics.space1))
                     }
                 }
                 DirectionStatusLines(s.status[CoreIntervalsICU.PLAN], CoreIntervalsICU.PLAN in s.status.inbox,
@@ -370,7 +380,7 @@ private fun PlanRow(item: CoreIntervalsICU.PlanItem) {
                      color = Forge.colors.textSecondary)
             }
         }
-        Text(item.name ?: item.sport ?: "", style = Forge.type.body, color = Forge.colors.text)
+        Text(item.name ?: item.sport ?: StudioText.t("Planned workout"), style = Forge.type.body, color = Forge.colors.text)
         Text(if (item.guided) stringResource(R.string.icu_plan_guided) else icuReasonText(item.reason),
              style = Forge.type.footnote, color = if (item.guided) Forge.colors.accent else Forge.colors.textSecondary)
     }

@@ -1,4 +1,4 @@
-{"open_at_most": 2, "texts": [
-  {"text": "Day {} of {}: {} compared with before.", "file": "ForgeJetLag.swift", "why": "open"},
-  {"text": "Today: daylight {} to {}, keep the light low {} to {}, bed around {}.", "file": "ForgeJetLag.swift", "why": "open"}
+{"open_at_most": 0, "texts": [
+  {"text": "Day {} of {}: {} compared with before.", "file": "ForgeJetLag.swift", "why": "words: Day %1$d of %2$d: %3$s compared with before."},
+  {"text": "Today: daylight {} to {}, keep the light low {} to {}, bed around {}.", "file": "ForgeJetLag.swift", "why": "words: Today: daylight %1$s to %2$s, keep the light low %3$s to %4$s, bed around %5$s."}
 ]}

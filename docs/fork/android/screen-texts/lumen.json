@@ -1,5 +1,4 @@
-{"open_at_most": 3, "texts": [
-  {"text": "Top", "file": "LumenCards.swift", "why": "open"},
-  {"text": "Set a wake time", "file": "LumenTiles.swift", "why": "open"},
-  {"text": "Set up in Settings", "file": "LumenTiles.swift", "why": "open"}
+{"open_at_most": 0, "texts": [
+  {"text": "Top", "file": "LumenCards.swift", "why": "iphone: a chart axis name (PlottableValue) that is never drawn"},
+  {"text": "Set a wake time", "file": "LumenTiles.swift", "why": "iphone: Android's wake time always has a value (rememberTomorrowWake), so the tile always names a bedtime"}
 ]}
