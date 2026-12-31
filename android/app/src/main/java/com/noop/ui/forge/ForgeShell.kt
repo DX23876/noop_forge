@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -146,6 +147,10 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
             else -> FreeTab.pageOf(t)?.let { openDest?.invoke(it) }
         }
     }
+    // The week's goals above the bar, while the wearer has them there (Settings, Goals).
+    var week by remember { mutableStateOf<List<com.noop.core.CoreGoals.Period>>(emptyList()) }
+    if (TabBarHabits.goalsWeek && ForgeDesign.preview) GoalsWeekReader { week = it }
+    val weekShown = TabBarHabits.goalsWeek && ForgeDesign.preview && week.isNotEmpty()
     // Each tab stands on the theme's place in its own way; a page opened over it has none and lies on the dark one.
     val place = remember(tab) { ForgePlaceState(tab) }
     // The open tab travels with its pages, so a pushed page's glow takes its tab's colour (iOS `\.forgeTab`).
@@ -175,8 +180,11 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
                         .pageSwipe(shown.indexOf(tab), shown.size, TabBarHabits.swipes && tab != ForgeTab.Today, swipeShift) {
                             shown.getOrNull(it)?.let(choose)
                         }) {
-                    Content(tab, width, PaddingValues(bottom = if (compact) ForgeMetrics.tabBarClearance + 16.dp
-                                                               else ForgeMetrics.space4), screen)
+                    // The row's own height, which grows with the text size, so the page's end stays clear of it.
+                    var weekHeight by remember { mutableStateOf(0) }
+                    val weekClearance = if (weekShown) with(androidx.compose.ui.platform.LocalDensity.current) { weekHeight.toDp() } + ForgeMetrics.space2 else 0.dp
+                    Content(tab, width, PaddingValues(bottom = weekClearance + if (compact) ForgeMetrics.tabBarClearance + 16.dp
+                                                                               else ForgeMetrics.space4), screen)
                     // A theme's fade above the bar (`tabBar.contentFade`, Lumen): the page eases into the canvas
                     // over the fade and the canvas fills the bar's strip; nothing under every other theme.
                     if (compact) ForgeTabBarFade(TAB_BAR_STRIP, Modifier.align(Alignment.BottomCenter),
@@ -184,7 +192,10 @@ fun ForgeShell(screen: @Composable (tab: ForgeTab, padding: PaddingValues, width
                     val place = Modifier.align(Alignment.BottomCenter).navigationBarsPadding()
                         .padding(horizontal = ForgeMetrics.screenPadding, vertical = 8.dp)
                     if (compact && small) SmallTabBar(tab, place) { small = false }
-                    else if (compact) ForgeTabBar(tab, onSelect = choose, modifier = place)
+                    else Column(place, verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (weekShown) GoalsWeekRow(week, tabBarFill(), Modifier.onSizeChanged { weekHeight = it.height }) { select(ForgeTab.Goals) }
+                        if (compact) ForgeTabBar(tab, onSelect = choose)
+                    }
                 }
             }
         }
