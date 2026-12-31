@@ -2,6 +2,7 @@
 import SwiftUI
 import StrandAnalytics
 import StrandCore
+import StrandDesign
 import StrandTraining
 
 /// What waits on a way when it is started at a time of day: when one is back, light, weather, wind, what it asks and what to take. Only lines

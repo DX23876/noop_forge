@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import StrandDesign
 import StrandTraining
 
 /// How a workout's way went: the whole against even effort, what stands out, and behind one tap every section. Nothing on a way without hills.

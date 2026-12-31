@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import StrandDesign
 import StrandTraining
 
 /// One way: the map, its figures, what to look out for, and what can be done with it.

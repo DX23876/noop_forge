@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import StrandCore
+import StrandDesign
 import StrandTraining
 
 /// Every route of the wearer, planned or taken: searched, by sport, and in the order they ask for (`RouteShelf`).
