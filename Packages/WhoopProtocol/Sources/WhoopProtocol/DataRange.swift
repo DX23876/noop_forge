@@ -106,6 +106,16 @@ public enum DataRange {
         return behind
     }
 
+    /// Where the strap's acknowledged page stands on its ring, beside `pagesBehind`, for a progress display that follows
+    /// the pages of the chunks. nil for the replies `pagesBehind` refuses.
+    public static func ring(from frame: [UInt8], cmdOff: Int) -> (acked: Int, behind: Int, capacity: Int)? {
+        guard let behind = pagesBehind(from: frame, cmdOff: cmdOff) else { return nil }
+        func u32(_ o: Int) -> Int {
+            Int(frame[o]) | Int(frame[o + 1]) << 8 | Int(frame[o + 2]) << 16 | Int(frame[o + 3]) << 24
+        }
+        return (u32(cmdOff + 16), behind, u32(cmdOff + 24))
+    }
+
     /// The records a WHOOP 4.0 says it still holds and has room for (#87, 20 of 20 replies on one strap), at
     /// `cmdOff + 28/32`. `used` counts the waiting v24 records and one more; `free` is nominal, ten records per free page,
     /// which is also the check that the reply has this layout. Diagnostic only; WHOOP 5 counts otherwise and gets nil.

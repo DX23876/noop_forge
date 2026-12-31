@@ -140,6 +140,14 @@ final class DataRangeTests: XCTestCase {
         XCTAssertEqual(DataRange.pagesBehind(from: pagesFrame(cmdOff: 6, w: 100, u: 800, t: 1000), cmdOff: 6), 300)
     }
 
+    func testRing_namesTheAcknowledgedPageAndTheSize() {
+        let wrapped = DataRange.ring(from: pagesFrame(cmdOff: 10, w: 100, u: 800, t: 1000), cmdOff: 10)
+        XCTAssertEqual(wrapped?.acked, 800)
+        XCTAssertEqual(wrapped?.behind, 300)
+        XCTAssertEqual(wrapped?.capacity, 1000)
+        XCTAssertNil(DataRange.ring(from: pagesFrame(cmdOff: 6, w: 1, u: 1, t: 0), cmdOff: 6))
+    }
+
     func testPagesBehind_whoop5CmdOff10() { // offsets shift with cmdOff; same math
         XCTAssertEqual(DataRange.pagesBehind(from: pagesFrame(cmdOff: 10, w: 500, u: 200, t: 1024), cmdOff: 10), 300)
     }
