@@ -5,12 +5,16 @@ import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
+import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
+import okio.BufferedSource
 import okio.GzipSource
 import okio.buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -165,5 +169,35 @@ class PushHttpTransportPolicyTest {
             .get("$url/inbox", emptyMap(), PushHttpTransport.MAX_INBOX_BYTES)
 
         assertEquals(PushHttpTransport.MAX_INBOX_BYTES + 1, (answer as CorePushBridge.Answer.Response).body.size)
+    }
+
+    /**
+     * The answer must not be read on the caller's thread. Only the enqueue is asynchronous: the callback
+     * resumes the coroutine on the caller's dispatcher, and the body is then drained with a blocking read
+     * there, which on the settings screen's Main scope is `NetworkOnMainThreadException`. This pins the
+     * guarantee the transport now makes for every caller.
+     */
+    @Test fun theAnswerIsReadOffTheCallersThread() = runBlocking {
+        val caller = Thread.currentThread()
+        val payload = "{\"type\":\"error\"}".toByteArray()
+        var reader: Thread? = null
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
+                .code(500).message("response")
+                .body(object : ResponseBody() {
+                    override fun contentType() = null
+                    override fun contentLength() = payload.size.toLong()
+                    override fun source(): BufferedSource {
+                        reader = Thread.currentThread()
+                        return Buffer().write(payload)
+                    }
+                }).build()
+        }.build()
+
+        val answer = PushHttpTransport("secret", client).get(url, emptyMap(), 1024)
+
+        assertEquals(payload.size, (answer as CorePushBridge.Answer.Response).body.size)
+        assertNotNull("the response body was never read", reader)
+        assertNotSame("the response body was read on the caller's thread", caller, reader)
     }
 }

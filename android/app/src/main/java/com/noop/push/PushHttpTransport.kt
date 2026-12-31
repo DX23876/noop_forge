@@ -1,7 +1,9 @@
 package com.noop.push
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.MediaType
@@ -60,7 +62,19 @@ internal class PushHttpTransport(
         header("Authorization", "Bearer $bearerToken")
     }
 
-    private suspend fun answer(maxBytes: Int, build: () -> Request): CorePushBridge.Answer = try {
+    /**
+     * One request, read on a background dispatcher.
+     *
+     * `await()` makes only the enqueue asynchronous: when the callback resumes the coroutine, it resumes on the
+     * caller's dispatcher, and the response body is then drained with a blocking `InputStream.read` there. On
+     * the settings screen the caller is the composition's Main scope, so that read is network I/O on the main
+     * thread and Android throws `NetworkOnMainThreadException`. Dispatching here covers every caller — the
+     * screen, the inbox and the worker — instead of asking each one to remember.
+     */
+    private suspend fun answer(maxBytes: Int, build: () -> Request): CorePushBridge.Answer =
+        withContext(Dispatchers.IO) { readAnswer(maxBytes, build) }
+
+    private suspend fun readAnswer(maxBytes: Int, build: () -> Request): CorePushBridge.Answer = try {
         client.newCall(build()).await().use { response ->
             val bytes = response.body?.byteStream()?.use { input ->
                 val bounded = ByteArray(maxBytes + 1)
