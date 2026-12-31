@@ -11,8 +11,11 @@ struct WayFavouriteRow: View {
     @State private var failed = false
     @EnvironmentObject private var repo: Repository
 
+    /// A bare line is in no list.
+    private var isListed: Bool { !way.id.hasPrefix("line:") }
+
     var body: some View {
-        if !way.id.hasPrefix("line:") {
+        if isListed {
             let isOn = isFavourite == true
             Button { mark(!isOn) } label: {
                 ForgeRow(systemImage: isOn ? "star.fill" : "star", tint: ForgeColor.trainingAccent,
