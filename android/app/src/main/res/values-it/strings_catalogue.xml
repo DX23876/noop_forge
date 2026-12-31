@@ -7283,6 +7283,9 @@
     <string name="raw_diag_r22_clear">Cancella i flag R22 storici sul cinturino</string>
     <string name="raw_diag_r22_enable">Invia sequenza di abilitazione per R22 precedente</string>
     <string name="raw_diag_title">DIAGNOSTICA PROTOCOLLO 5/MG</string>
+    <string name="rc_choose_text">Scegli l’esercizio che questo widget conta per primo. Senza scelta segue l’app.</string>
+    <string name="rc_widget_desc">20 piegamenti nei momenti liberi, con un tocco.</string>
+    <string name="rc_widget_name">Contatore rapido</string>
     <string name="recording_chip_detail_connected_no_data">Ancora nessuna frequenza cardiaca in diretta né cronologia sincronizzata in questa sessione.</string>
     <string name="recording_chip_detail_history_experimental">La sincronizzazione della cronologia è sperimentale su 5.0.</string>
     <string name="recording_chip_detail_last_synced">Riconnettiti per recuperare i dati più recenti.</string>

@@ -7241,6 +7241,9 @@
     <string name="raw_diag_r22_clear">Clear legacy R22 flags on strap</string>
     <string name="raw_diag_r22_enable">Send legacy R22 enable sequence</string>
     <string name="raw_diag_title">5/MG PROTOCOL DIAGNOSTICS</string>
+    <string name="rc_choose_text">Pick the exercise this widget counts first. Without a choice it follows the app.</string>
+    <string name="rc_widget_desc">20 push-ups in between, with one tap.</string>
+    <string name="rc_widget_name">Quick counter</string>
     <string name="recording_chip_detail_connected_no_data">No live heart rate or synced history yet this session.</string>
     <string name="recording_chip_detail_history_experimental">History sync is experimental on 5.0.</string>
     <string name="recording_chip_detail_last_synced">Reconnect to pull the latest.</string>
