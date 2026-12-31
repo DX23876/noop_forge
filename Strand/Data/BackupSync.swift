@@ -638,6 +638,15 @@ enum FolderBackup {
         return isHere() ? source : nil
     }
 
+    /// Whether the file in the folder is a backup to add and not to restore (`BackupArchive.isAddable`), asked before
+    /// the safety copy of a restore is written.
+    static func isAddable(snapshotNamed name: String) -> Bool {
+        guard let folder = resolveFolder() else { return false }
+        let scoped = folder.startAccessingSecurityScopedResource()
+        defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
+        return BackupArchive.isAddable(folder.appendingPathComponent(name))
+    }
+
     /// Restore a snapshot the user picked FROM THE CONFIGURED FOLDER. Resolves the bookmark, brackets
     /// security-scoped access, and hands the concrete file to `DataBackup.restore(from:)` - so every
     /// hardened safety (magic-byte + GRDB-origin validation, sidecar snapshot, rollback) still applies.

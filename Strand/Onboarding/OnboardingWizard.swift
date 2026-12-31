@@ -88,6 +88,8 @@ public struct OnboardingWizard: View {
         return flow.resume(UserDefaults.standard.string(forKey: Self.resumeKey))
     }
     @State private var glow = false
+    /// A backup made in Aura is being added on the first page.
+    @State private var addingBackup = false
     #if os(iOS)
     @Environment(\.colorScheme) private var colorScheme
     #endif
@@ -144,6 +146,7 @@ public struct OnboardingWizard: View {
             #endif
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .disabled(addingBackup)
         .background(StrandPalette.surfaceBase.ignoresSafeArea())
         // One accent through the whole setup, system controls included.
         .tint(StrandPalette.forgeEmber)
@@ -188,7 +191,12 @@ public struct OnboardingWizard: View {
     @ViewBuilder
     private var page: some View {
         switch step {
-        case .welcome: WelcomeStep()
+        case .welcome:
+            #if os(iOS)
+            WelcomeStep()
+            #else
+            WelcomeStep(adding: $addingBackup)
+            #endif
         case .device: DeviceStep(device: $device)
         case .watch: WatchSetupStep()
         case .ring: RingSetupStep()
@@ -361,7 +369,7 @@ public struct OnboardingWizard: View {
                 }
                 #if os(iOS)
                 // A new phone with a backup from the old one starts from that backup instead of from nothing (package E).
-                if step == .welcome { WelcomeRestore(explains: false).frame(minHeight: 44) }
+                if step == .welcome { WelcomeRestore(explains: false, adding: $addingBackup).frame(minHeight: 44) }
                 #endif
             }
             .frame(maxWidth: 620)
@@ -616,6 +624,7 @@ private struct WelcomeStep: View {
 }
 #else
 private struct WelcomeStep: View {
+    @Binding var adding: Bool
     @State private var appear = false
     private var welcomeMark: some View { ForgeWelcomeMark() }
 
@@ -649,7 +658,7 @@ private struct WelcomeStep: View {
                 Spacer()
                 // A new phone with a backup from the old one starts from that backup instead of from nothing
                 // (package E).
-                WelcomeRestore()
+                WelcomeRestore(adding: $adding)
                     .opacity(appear ? 1 : 0)
             }
         }
@@ -670,6 +679,8 @@ private struct WelcomeRestore: View {
     @State private var oversize: String?
     /// A backup made in Aura fills the new store, and setup goes on.
     @State private var auraFile: URL?
+    /// The import runs on without this page, but its report is shown here: the setup waits.
+    @Binding var adding: Bool
 
     var body: some View {
         VStack(spacing: 6) {
@@ -691,7 +702,7 @@ private struct WelcomeRestore: View {
                     .multilineTextAlignment(.center)
             }
         }
-        .offersForkBackup($auraFile)
+        .offersForkBackup($auraFile, adding: $adding)
         .alert(String(localized: "Backup restored"), isPresented: $restored) {
             Button { finish(); AppRestart.now() } label: { AppRestart.buttonTitle }
             Button("Later", role: .cancel) { finish() }

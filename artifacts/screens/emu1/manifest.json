@@ -1,0 +1,95 @@
+{
+ "schema": 1,
+ "run": "emu1",
+ "created": "2026-12-31T14:54:31Z",
+ "note": "Captured from the demo seed (iOS --demo-data, the Android demo flavour): synthetic data, no personal data.",
+ "platforms": [
+  "android"
+ ],
+ "languages": [
+  "en"
+ ],
+ "entries": [
+  {
+   "page": "forgecore",
+   "title": "Forgecore",
+   "group": "forgecore",
+   "platform": "android",
+   "lang": "en",
+   "dir": "android/en/forgecore",
+   "appearances": [
+    "light"
+   ],
+   "viewports": 2,
+   "texts": 15,
+   "status": "ok",
+   "same_as": null,
+   "pngs": [
+    "android/en/forgecore/light-01.png",
+    "android/en/forgecore/light-02.png"
+   ]
+  },
+  {
+   "page": "sub-backupsync",
+   "title": "Automatic backups",
+   "group": "settings",
+   "platform": "android",
+   "lang": "en",
+   "dir": "android/en/sub-backupsync",
+   "appearances": [
+    "light"
+   ],
+   "viewports": 2,
+   "texts": 20,
+   "status": "ok",
+   "same_as": null,
+   "pngs": [
+    "android/en/sub-backupsync/light-01.png",
+    "android/en/sub-backupsync/light-02.png"
+   ]
+  },
+  {
+   "page": "tab:training",
+   "title": "Training",
+   "group": "training",
+   "platform": "android",
+   "lang": "en",
+   "dir": "android/en/tab_training",
+   "appearances": [
+    "light"
+   ],
+   "viewports": 6,
+   "texts": 34,
+   "status": "ok",
+   "same_as": null,
+   "pngs": [
+    "android/en/tab_training/light-01.png",
+    "android/en/tab_training/light-02.png",
+    "android/en/tab_training/light-03.png",
+    "android/en/tab_training/light-04.png",
+    "android/en/tab_training/light-05.png",
+    "android/en/tab_training/light-06.png"
+   ]
+  }
+ ],
+ "pairs": [
+  {
+   "page": "forgecore",
+   "lang": "en",
+   "ios": null,
+   "android": "android/en/forgecore"
+  },
+  {
+   "page": "sub-backupsync",
+   "lang": "en",
+   "ios": null,
+   "android": "android/en/sub-backupsync"
+  },
+  {
+   "page": "tab:training",
+   "lang": "en",
+   "ios": null,
+   "android": "android/en/tab_training"
+  }
+ ]
+}

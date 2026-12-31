@@ -1,6 +1,7 @@
 package com.noop.ui.forge
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
@@ -15,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,19 +23,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreImport
 import com.noop.core.StudioText
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import com.noop.ingest.ImportProgress
+import com.noop.ui.AppViewModel
+import com.noop.ui.ImportRunner
 
 /**
  * The one place a backup file is chosen recognises a backup made in Aura and asks here whether to add what is missing
  * (owner 2026-12-31, iOS `ForkBackupOffer.swift`). Nothing is replaced, so no safety copy and no restart belong to it.
- * [onAdded] runs once the import ended.
+ * It runs through [ImportRunner] like every import: one at a time, kept alive when the page goes, and noted in the log.
  */
 @Composable
-internal fun ForkBackupOffer(uri: Uri, onAdded: () -> Unit, onDismiss: () -> Unit) {
+internal fun ForkBackupOffer(uri: Uri, viewModel: AppViewModel, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     var adding by remember(uri) { mutableStateOf(false) }
     var outcome by remember(uri) { mutableStateOf<String?>(null) }
 
@@ -62,10 +61,16 @@ internal fun ForkBackupOffer(uri: Uri, onAdded: () -> Unit, onDismiss: () -> Uni
             text = { Text(StudioText.t("Forge adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Your data stays. Only nights you corrected in Aura replace nights here that you never corrected.")) },
             confirmButton = {
                 TextButton(onClick = {
-                    adding = true
-                    scope.launch {
-                        outcome = withContext(Dispatchers.IO) { CoreImport.importForkBackup(context, uri) }.message
-                        onAdded()
+                    val app = context.applicationContext
+                    adding = ImportRunner.run(app, viewModel, onDone = { summary ->
+                        outcome = summary.message
+                        viewModel.loadWorkouts()
+                    }) { CoreImport.importForkBackup(app, uri) }
+                    if (!adding) {
+                        // Another import holds the slot; its own step says so. This question stays open.
+                        ImportProgress.state.value?.let {
+                            Toast.makeText(context, ImportProgress.stepLabel(context, it), Toast.LENGTH_LONG).show()
+                        }
                     }
                 }) { Text(StudioText.t("Add")) }
             },

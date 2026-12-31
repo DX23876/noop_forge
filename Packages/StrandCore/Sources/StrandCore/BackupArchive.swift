@@ -428,7 +428,10 @@ public enum BackupArchive {
         let origin = backupOrigin(of: backupTables)
         let holdsData = backupTables.contains("device") || backupTables.contains("hrSample")
         // Named before a converter or the swap trips over its tables with a cause nobody can read (#203).
-        if extractedDir != nil, (try? WhoopStore.checkForkBackup(at: source.path)) != nil { return .failure(.addableBackup) }
+        // Its early builds wrote the bare database, which is read by name only: the picked file is never opened for writing.
+        if extractedDir != nil {
+            if (try? WhoopStore.checkForkBackup(at: source.path)) != nil { return .failure(.addableBackup) }
+        } else if WhoopStore.namesForkBackup(backupTables) { return .failure(.addableBackup) }
         var adoptedDirectory: URL?
         defer { if let adoptedDirectory { try? fm.removeItem(at: adoptedDirectory) } }
         if origin == .android, let adoptRoomStore {
@@ -878,6 +881,22 @@ public enum BackupArchive {
         }
     }
 
+    /// Whether the picked file is a backup to add and not to restore, told without unpacking it: the bare database by its
+    /// tables, a zip by the settings the fork writes beside it. Asked before a restore writes its safety copy, which
+    /// would take the place of the copy an earlier restore can still be undone with. A zip without those settings is
+    /// recognised by the restore itself.
+    public static func isAddable(_ picked: URL) -> Bool {
+        guard isZipFile(at: picked) else {
+            return isSQLiteFile(at: picked) && WhoopStore.namesForkBackup(sqliteTableNames(at: picked))
+        }
+        guard let archive = try? Archive(url: picked, accessMode: .read, pathEncoding: nil),
+              let entry = archive.first(where: { ($0.path as NSString).lastPathComponent == BackupSettings.entryName }),
+              entry.uncompressedSize <= UInt64(maxSettingsBytes) else { return false }
+        var data = Data()
+        guard (try? archive.extract(entry) { data.append($0) }) != nil else { return false }
+        return ForkBackupFile.wroteSettings(data)
+    }
+
     /// A copy of the database in a backup file, for reading it without restoring it (`ForkBackupFile`): the file's own
     /// SQLite entry, checked against its fingerprint, or the file itself when it is a plain database. Both the picked
     /// file and the live store stay untouched. `directory` is the caller's to remove.
@@ -886,7 +905,14 @@ public enum BackupArchive {
         guard fm.fileExists(atPath: picked.path) else { throw ImportError.fileNotFound(picked.path) }
         let database = directory.appendingPathComponent(entryName)
         if isZipFile(at: picked) {
-            do { try extractBackupZip(at: picked, into: directory) } catch BackupArchiveError.entryTooLarge {
+            // The wearer agreed to add this file, so a long history is no reason to refuse it. What the archive says it
+            // holds must fit on the device, and one that says less than it holds meets the usual ceiling.
+            let declared = databaseBytes(inBackupAt: picked) ?? 0
+            let free = (try? fm.attributesOfFileSystem(forPath: directory.path)[.systemFreeSize] as? NSNumber)?.int64Value
+            if let free, declared > free { throw ImportFailure(problem: .noSpace, technical: "database larger than the free space") }
+            do {
+                try extractBackupZip(at: picked, into: directory, allowOversize: declared > maxSQLiteBytes)
+            } catch BackupArchiveError.entryTooLarge {
                 throw ImportFailure(problem: .tooLarge, technical: "database over the limit")
             } catch BackupArchiveError.contentDamaged {
                 throw ImportFailure(problem: .damaged, technical: "fingerprint differs")

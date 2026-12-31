@@ -12,7 +12,8 @@ private struct ForkBackupOffer: ViewModifier {
     @Binding var file: URL?
     @State private var asked: URL?
     @State private var asking = false
-    @State private var adding = false
+    /// Held by the caller, so that a page around this one can wait with it.
+    @Binding var adding: Bool
     @State private var outcome = ""
     @State private var told = false
 
@@ -57,7 +58,10 @@ private struct ForkBackupOffer: ViewModifier {
 
 extension View {
     /// Asks what to do with a backup of Aura as soon as `file` holds one.
-    func offersForkBackup(_ file: Binding<URL?>) -> some View { modifier(ForkBackupOffer(file: file)) }
+    /// `adding` is true while the backup is read, for a page that must not be left meanwhile.
+    func offersForkBackup(_ file: Binding<URL?>, adding: Binding<Bool>) -> some View {
+        modifier(ForkBackupOffer(file: file, adding: adding))
+    }
 }
 
 @MainActor

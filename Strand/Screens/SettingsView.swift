@@ -126,6 +126,7 @@ struct SettingsPageContent: View, Equatable {
     @State var backupAlertMessage = ""
     /// A picked backup that was made in Aura.
     @State var auraFile: URL?
+    @State var addingAura = false
     @State var showBackupAlert = false
     /// #1807: a restore refused ONLY for size is recoverable, so it gets its own two-button alert rather
     /// than the shared single-OK one every other backup outcome uses.
@@ -436,7 +437,7 @@ struct SettingsPageContent: View, Equatable {
         .settingsDestinations(declaresDestinations) { route in
             settingsSubpageContent(route)
         }
-        .offersForkBackup($auraFile)
+        .offersForkBackup($auraFile, adding: $addingAura)
         .alert(backupAlertTitle, isPresented: $showBackupAlert) {
             Button("OK", role: .cancel) { }
         } message: {

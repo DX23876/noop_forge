@@ -320,6 +320,11 @@ enum DataBackup {
         guard let pickedSource = await DocumentPicker.importFile(backupContentTypes()) else { return .cancelled }
         #endif
 
+        // Added, not restored: the copy an earlier restore can be undone with stays, and none is written for this one.
+        if await Task.detached(priority: .userInitiated, operation: { BackupArchive.isAddable(pickedSource) }).value {
+            return .addable(pickedSource)
+        }
+
         if let safetyCheckpoint {
             if case .failed(let why) = await RestoreSafetyCopy.write(checkpoint: safetyCheckpoint) {
                 return .failure(RestoreSafetyCopy.stoppedText(why))

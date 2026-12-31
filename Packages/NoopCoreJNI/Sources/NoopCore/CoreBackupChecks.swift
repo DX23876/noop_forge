@@ -14,6 +14,9 @@ enum CoreBackupChecks {
         case "backup.checks.noteRun": return noteRun(args)
         case "backup.checks.failing": return CoreRead.json(["failing": BackupChecks.isFailing()])
         case "backup.databaseBytes": return databaseBytes(args)
+        case "backup.isAddable":
+            guard let path = args["path"] as? String, path.hasPrefix("/") else { return #"{"error":"invalid"}"# }
+            return CoreRead.json(["addable": BackupArchive.isAddable(URL(fileURLWithPath: path))])
         case "backup.problemText":
             // The iPhone's words for the same code (`BackupProblemText`).
             return CoreRead.json(["message": BackupProblemText.message(code: args["code"] as? String ?? "",

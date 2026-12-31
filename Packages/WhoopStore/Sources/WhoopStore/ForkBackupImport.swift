@@ -65,6 +65,8 @@ extension WhoopStore {
     }
 
     /// Whether the database at `path` is a fork's store this import reads, by its tables. Throws the reason otherwise.
+    /// Opens the database for writing, so `path` is a copy of the caller's (`namesForkBackup` first tells whether one is
+    /// worth making).
     public static func checkForkBackup(at path: String) throws {
         let tables: [String: Set<String>]
         do {
@@ -80,6 +82,11 @@ extension WhoopStore {
             }
         } catch { throw ForkBackupError.unreadable }
         try recognise(tables)
+    }
+
+    /// Whether a database with these tables can be a fork's backup at all, from their names alone.
+    public static func namesForkBackup(_ tables: Set<String>) -> Bool {
+        ForkBackupTables.ownMarks.isDisjoint(with: tables) && tables.isSuperset(of: ForkBackupTables.marks.keys)
     }
 
     private static func recognise(_ tables: [String: Set<String>]) throws {
