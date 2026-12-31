@@ -23,7 +23,7 @@ struct GoalStatusWord {
                                        symbol: "circle.fill", tone: .positive)
         // Its own key and text: the bare word "Close" is also the close button's, and `GoalStatusStyle.word`
         // renders the key, so "Close" read as "Schließen" on the Training week goals (critique 2026-11-28).
-        case .close:      return .init(key: "Nearly on track", text: String(localized: "Nearly on track"),
+        case .close:      return .init(key: "Can catch up", text: String(localized: "Can catch up"),
                                        symbol: "exclamationmark", tone: .warning)
         case .behind:     return .init(key: "Behind", text: String(localized: "Behind"),
                                        symbol: "arrow.down.right", tone: .critical)

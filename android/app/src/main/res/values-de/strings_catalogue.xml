@@ -2675,7 +2675,7 @@
     <string name="forge_goals_s_achieved">Erreicht</string>
     <string name="forge_goals_s_ahead">Voraus</string>
     <string name="forge_goals_s_behind">Im Rückstand</string>
-    <string name="forge_goals_s_close">Knapp dran</string>
+    <string name="forge_goals_s_close">Noch aufholbar</string>
     <string name="forge_goals_s_no_data">Keine Daten</string>
     <string name="forge_goals_s_on_track">Auf Kurs</string>
     <string name="forge_goals_s_out_of_reach">Nicht mehr drin</string>

@@ -2690,7 +2690,7 @@
     <string name="forge_goals_s_achieved">Logrado</string>
     <string name="forge_goals_s_ahead">Por delante</string>
     <string name="forge_goals_s_behind">Por detrás</string>
-    <string name="forge_goals_s_close">Casi en ritmo</string>
+    <string name="forge_goals_s_close">Aún recuperable</string>
     <string name="forge_goals_s_no_data">Sin datos</string>
     <string name="forge_goals_s_on_track">En camino</string>
     <string name="forge_goals_s_out_of_reach">Fuera de alcance</string>

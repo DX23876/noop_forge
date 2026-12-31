@@ -2675,7 +2675,7 @@
     <string name="forge_goals_s_achieved">Achieved</string>
     <string name="forge_goals_s_ahead">Ahead</string>
     <string name="forge_goals_s_behind">Behind</string>
-    <string name="forge_goals_s_close">Nearly on track</string>
+    <string name="forge_goals_s_close">Can catch up</string>
     <string name="forge_goals_s_no_data">No data</string>
     <string name="forge_goals_s_on_track">On track</string>
     <string name="forge_goals_s_out_of_reach">Out of reach</string>

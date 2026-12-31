@@ -2705,7 +2705,7 @@
     <string name="forge_goals_s_achieved">Достигнуто</string>
     <string name="forge_goals_s_ahead">Впереди</string>
     <string name="forge_goals_s_behind">Позади</string>
-    <string name="forge_goals_s_close">Почти по плану</string>
+    <string name="forge_goals_s_close">Можно наверстать</string>
     <string name="forge_goals_s_no_data">Нет данных</string>
     <string name="forge_goals_s_on_track">На ходу</string>
     <string name="forge_goals_s_out_of_reach">Недостижимо</string>

@@ -2660,7 +2660,7 @@
     <string name="forge_goals_s_achieved">已达成</string>
     <string name="forge_goals_s_ahead">领先</string>
     <string name="forge_goals_s_behind">落后</string>
-    <string name="forge_goals_s_close">接近进度</string>
+    <string name="forge_goals_s_close">还能赶上</string>
     <string name="forge_goals_s_no_data">无数据</string>
     <string name="forge_goals_s_on_track">步入正轨</string>
     <string name="forge_goals_s_out_of_reach">已无法达成</string>
