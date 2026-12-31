@@ -143,6 +143,8 @@ private fun WayPage(opened: ShownWay, onBack: () -> Unit) {
             }
         }
         pacing?.let { WayPaceCard(it, way.family, way.title) }
+        // Without a pace nobody can say when it ends.
+        if (pacing?.seconds != null) WayBeforeCard(way)
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             val last = way.workout
             if (vm != null && last != null) LastWorkoutRow(vm, last)

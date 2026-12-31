@@ -11,6 +11,7 @@ struct WayProfileView: View {
     let pacing: RoutePacing
     /// Names the picture for somebody who cannot see it.
     let spoken: String
+    @FollowsSettings(UnitPrefs.distanceSystemKey, UnitPrefs.systemKey) private var followed
 
     static let strength: [Double] = [0, 0.3, 0.6, 0.95]
 

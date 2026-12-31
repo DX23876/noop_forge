@@ -1,4 +1,5 @@
 import Foundation
+import StrandAnalytics
 import StrandCore
 import StrandImport
 import StrandTraining
@@ -48,11 +49,19 @@ enum CoreWayPlan {
             noteText = CorePhrase.text(p.reliefM == nil ? WayPaceText.noHeights : (p.seconds == nil ? RoutePlanText.paceUnknown : WayPaceText.method))
         }
     }
+    struct BeforeWire: Encodable {
+        var startMinute: Int, startValue: String, tomorrowText: String?, lines: [WayOutlookLine], sourceText: String?
+        var titleText = WayOutlookText.title, startText = WayOutlookText.start
+        init(_ o: WayOutlook) {
+            startMinute = o.startMinute; startValue = RaceUnits.timeOfDay(o.startMinute); tomorrowText = o.isTomorrow ? WayOutlookText.tomorrow : nil
+            lines = WayOutlookText.lines(o); sourceText = WayOutlookText.source(o)
+        }
+    }
     struct FilesWire: Encodable { var hides: Bool, titleText = CorePhrase.text(RouteFiles.title), detailText = CorePhrase.text(RouteFiles.detail), noteText: String }
     struct FileWire: Encodable { var ok = true, path: String }
     struct GroundWire: Encodable { var roads: [String], ways: [String], creditText = CorePhrase.text(RouteCredits.line) }
 
-    static func run(_ op: String, _ args: [String: Any], store: WhoopStore) async -> String {
+    static func run(_ op: String, _ args: [String: Any], store: WhoopStore, reader: StoreReader) async -> String {
         let badArgs = #"{"error":"args"}"#
         let clock = CoreClock(args)
         func number(_ key: String) -> Double? { (args[key] as? NSNumber)?.doubleValue }
@@ -70,6 +79,22 @@ enum CoreWayPlan {
                 let family = (args["family"] as? String).flatMap(PlannedDay.Family.init(rawValue:))
                 guard let p = try await WayPace.pacing(way, family: family, store: store, now: clock.now, timeZone: clock.timeZone) else { return "{}" }
                 return CoreRead.json(LookWire(p))
+            case "wayplan.before":
+                guard let way = (args["way"] as? String).flatMap(WayRef.init) else { return badArgs }
+                let family = (args["family"] as? String).flatMap(PlannedDay.Family.init(rawValue:))
+                // The words of `WayOutlookText` read the phone's units from here.
+                for (key, stored) in [("bodyUnit", UnitPrefs.systemKey), ("distanceUnit", UnitPrefs.distanceSystemKey), ("temperatureUnit", UnitPrefs.temperatureKey),
+                                      ("effortScale", UnitPrefs.effortScaleKey)] {
+                    if let raw = args[key] as? String { UserDefaults.standard.set(raw, forKey: stored) }
+                }
+                let start = (args["startMinute"] as? NSNumber)?.intValue ?? WayOutlook.nextStart(now: clock.now, timeZone: clock.timeZone)
+                let age = number("age").map { Int($0) }.flatMap { $0 > 0 ? $0 : nil }
+                let wearer = WayOutlook.Wearer(weightKg: number("weightKg"), heightCm: number("heightCm"), maxHR: number("maxHR") ?? Double(StrainScorer.defaultMaxHR()), sex: args["sex"] as? String ?? "",
+                                               safety: EnduranceSafety(TrainingSafety.Settings.decode(args["safety"] as? String), age: age),
+                                               battery: try? await CoreEnergyBattery.reading(args, reader: reader).get())
+                guard let read = try await WayPace.read(way, family: family, store: store, now: clock.now, timeZone: clock.timeZone),
+                      let o = await WayOutlook.read(read, startMinute: start, wearer: wearer, reader: reader, now: clock.now, timeZone: clock.timeZone) else { return "{}" }
+                return CoreRead.json(BeforeWire(o))
             case "wayplan.families":
                 return CoreRead.json(RoutePlan.families.map(CoreOwnRoutes.FamilyWire.init))
             case "wayplan.pace":
@@ -130,7 +155,7 @@ enum CoreWayPlan {
         } catch let r as WayBook.PlaceRefusal {
             return CoreRead.json(["error": r.rawValue, "text": CorePhrase.text(WayText.refusal(r))])
         } catch {
-            return ["wayplan.pace", "wayplan.open", "wayplan.look"].contains(op) ? #"{"error":"read"}"# : #"{"error":"write"}"#
+            return ["wayplan.pace", "wayplan.open", "wayplan.look", "wayplan.before"].contains(op) ? #"{"error":"read"}"# : #"{"error":"write"}"#
         }
     }
 

@@ -64,6 +64,17 @@ final class EnergyBatteryTests: XCTestCase {
         XCTAssertTrue(r.forecast.isEmpty)
     }
 
+    func testWhatTrainingWouldTakeIsWhatItTakes() throws {
+        // An hour at 140 later today against the same day with that hour in it.
+        let before = try ok(day(4)), after = try ok(day(5, parts: [(4, 5, 140)]))
+        let cost = try XCTUnwrap(B.cost(minutes: 60, meanPulse: 140, restingHR: 55, maxHR: 190, sex: "male", after: before))
+        XCTAssertEqual(cost, -after.points(.load), accuracy: 0.3)
+        // On top of a hard morning the same hour takes less.
+        let hard = try ok(day(4, parts: [(1, 3, 150)]))
+        XCTAssertLessThan(try XCTUnwrap(B.cost(minutes: 60, meanPulse: 140, restingHR: 55, maxHR: 190, sex: "male", after: hard)), cost)
+        XCTAssertNil(B.cost(minutes: 60, meanPulse: 80, restingHR: 55, maxHR: 190, sex: "male", after: before), "no load at that pulse")
+    }
+
     func testTheMorningFollowsTheNightAndCharge() throws {
         var last = -1.0
         for c in stride(from: 0.0, through: 100, by: 10) { let r = try ok(day(0.5, charge: c)); XCTAssertGreaterThan(r.start, last); last = r.start }

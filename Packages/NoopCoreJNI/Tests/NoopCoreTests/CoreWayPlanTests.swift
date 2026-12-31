@@ -15,7 +15,7 @@ final class CoreWayPlanTests: XCTestCase {
         let store = try await WhoopStore.inMemory()
         func call(_ op: String, _ args: [String: Any] = [:]) async throws -> [String: Any] {
             let base: [String: Any] = ["now": 1_790_000_000, "timeZone": "UTC", "folder": home.appendingPathComponent("maps").path]
-            let out = await CoreWayPlan.run(op, base.merging(args) { $1 }, store: store)
+            let out = await CoreWayPlan.run(op, base.merging(args) { $1 }, store: store, reader: StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: ["my-whoop"]))
             return try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any], out)
         }
         var state = try await call("wayplan.edit", ["action": "family", "family": "walking"])
@@ -39,8 +39,10 @@ final class CoreWayPlanTests: XCTestCase {
         let open = try await call("wayplan.open", ["id": id]); XCTAssertEqual(open["name"] as? String, "Canal"); XCTAssertEqual(((open["state"] as? [String: Any])?["points"] as? [Any])?.count, 2)
         let look = try await call("wayplan.look", ["way": "plan:\(id)"])
         XCTAssertNotNil(look["meters"], "\(look)"); XCTAssertNil(look["reliefM"], "heights are not known"); XCTAssertEqual((look["sections"] as? [Any])?.count, 0)
-        XCTAssertEqual((try await call("wayplan.look", ["way": "plan:gone"])).count, 0)
-        XCTAssertEqual((try await call("wayplan.look", ["way": "nonsense"]))["error"] as? String, "args")
+        let lost = try await call("wayplan.look", ["way": "plan:gone"]); XCTAssertEqual(lost.count, 0)
+        let odd = try await call("wayplan.look", ["way": "nonsense"]); XCTAssertEqual(odd["error"] as? String, "args")
+        let early = try await call("wayplan.before", ["way": "plan:\(id)", "maxHR": 190, "sex": "male"])
+        XCTAssertEqual(early.count, 0, "without a pace nobody can say when it ends")
         _ = try await call("wayplan.delete", ["id": id])
         let gone = try await call("wayplan.open", ["id": id]); XCTAssertEqual(gone["error"] as? String, "notFound"); XCTAssertNotNil(gone["text"])
         try Data("no".utf8).write(to: URL(fileURLWithPath: file))

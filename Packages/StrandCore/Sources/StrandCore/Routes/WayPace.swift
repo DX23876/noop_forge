@@ -54,22 +54,37 @@ public enum WayPace {
         return await pacer(family, metersPerSecond: speed, store: store, now: now)
     }
 
+    /// A way with its places and how it goes.
+    public struct Read: Sendable {
+        public var pacing: RoutePacing
+        public var profile: [CoursePoint]
+        public var family: PlannedDay.Family
+    }
+
     /// nil for a line without anything known about it, and for a way that is gone. `family` is the sport it is meant for, where the way itself
     /// does not say.
     public static func pacing(_ way: WayRef, family: PlannedDay.Family? = nil, store: WhoopStore, now: Int, timeZone: TimeZone) async throws -> RoutePacing? {
+        try await read(way, family: family, store: store, now: now, timeZone: timeZone)?.pacing
+    }
+
+    public static func read(_ way: WayRef, family: PlannedDay.Family? = nil, store: WhoopStore, now: Int, timeZone: TimeZone) async throws -> Read? {
         switch way {
         case .line: return nil
         case .plan(let id):
             guard let r = try await PlannedRouteBook.route(id, store: store) else { return nil }
-            return r.plan.pacing(try await pacer(r.plan.family, store: store, now: now, timeZone: timeZone))
+            let pace = try await pacer(r.plan.family, store: store, now: now, timeZone: timeZone)
+            return r.plan.pacing(pace).map { Read(pacing: $0, profile: r.plan.profile, family: r.plan.family) }
         case .course(let id):
             guard let course = await RaceLibrary.course(id, store: store)?.route else { return nil }
             let family = family ?? .running
-            return RoutePacing(course, meters: course.lengthM, pacer: try await pacer(family, store: store, now: now, timeZone: timeZone), family: family)
+            let pace = try await pacer(family, store: store, now: now, timeZone: timeZone)
+            let places = course.samples.map { CoursePoint(lat: $0.lat, lon: $0.lon, elevationM: course.hasElevation ? $0.elevationM : nil) }
+            return Read(pacing: RoutePacing(course, meters: course.lengthM, pacer: pace, family: family), profile: places, family: family)
         case .session(let key):
             let family = SessionMeasures.family(sport: key.sport)
             guard let (track, profile) = await recorded(key, store: store) else { return nil }
-            return RoutePacing(profile, meters: track.meters, pacer: try await pacer(family, store: store, now: now, timeZone: timeZone), family: family)
+            let pace = try await pacer(family, store: store, now: now, timeZone: timeZone)
+            return RoutePacing(profile, meters: track.meters, pacer: pace, family: family).map { Read(pacing: $0, profile: profile, family: family) }
         }
     }
 
