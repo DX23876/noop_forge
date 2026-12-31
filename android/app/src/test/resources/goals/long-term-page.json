@@ -92,7 +92,7 @@
   "goalStatus" : "active",
   "heroCaption" : "of 5",
   "heroValue" : "0",
-  "id" : "1720A604-9B43-4AE4-950F-6F60D8B282C0",
+  "id" : "0535B08D-63FB-4F62-AA48-094EF167457D",
   "insights" : [
     {
       "caption" : "Behind",
@@ -107,12 +107,13 @@
       "value" : "1"
     },
     {
-      "caption" : "27 weeks left",
+      "caption" : "26 weeks left",
       "icon" : "calendar",
       "title" : "Needed per week",
       "value" : "0"
     }
   ],
+  "photo" : "goalPhoto_run",
   "pinned" : false,
   "raise" : [
     {

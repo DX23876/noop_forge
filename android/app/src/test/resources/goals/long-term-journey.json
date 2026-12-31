@@ -6,15 +6,15 @@
   "datePassed" : false,
   "history" : [
     {
-      "ts" : 1798372226.217113,
+      "ts" : 1798701400.56914,
       "what" : "Goal updated"
     },
     {
-      "ts" : 1798372226.144078,
+      "ts" : 1798701400.480916,
       "what" : "Goal set"
     }
   ],
-  "id" : "1720A604-9B43-4AE4-950F-6F60D8B282C0",
+  "id" : "0535B08D-63FB-4F62-AA48-094EF167457D",
   "status" : "active",
   "timeSummary" : "26 weeks to go",
   "title" : "Collect workouts"
