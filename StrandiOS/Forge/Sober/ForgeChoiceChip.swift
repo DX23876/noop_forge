@@ -8,15 +8,17 @@ import StrandDesign
 struct ForgeChoiceChip: View {
     let title: String
     let isOn: Bool
+    /// The colour of the area the chip stands in.
+    var tint: Color = ForgeColor.accent
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Text(verbatim: title).font(ForgeFont.rowLabel)
-                .foregroundStyle(isOn ? ForgeColor.accent.legibleOnWash(0.18) : ForgeColor.text)
+                .foregroundStyle(isOn ? tint.legibleOnWash(0.18) : ForgeColor.text)
                 .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: 36)
-                .background(Capsule().fill(isOn ? ForgeColor.accent.opacity(0.18) : ForgeColor.fill))
+                .background(Capsule().fill(isOn ? tint.opacity(0.18) : ForgeColor.fill))
                 // The finger gets the full height, the eye the capsule.
                 .padding(.vertical, 4).contentShape(Rectangle())
         }

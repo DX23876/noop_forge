@@ -127,8 +127,7 @@ internal fun PrivatePart(title: String?, foot: String? = null, content: @Composa
 
 /** One answer of several: a word in a capsule, filled once it is chosen. */
 @Composable
-internal fun PrivateChip(title: String, isOn: Boolean, onClick: () -> Unit) {
-    val tint = Forge.colors.accent
+internal fun PrivateChip(title: String, isOn: Boolean, tint: Color = Forge.colors.accent, onClick: () -> Unit) {
     Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = if (isOn) tint.legibleOnWash(0.18f) else Forge.colors.text,
          modifier = Modifier.clip(RoundedCornerShape(50)).background(if (isOn) tint.copy(alpha = 0.18f) else Forge.colors.inset)
              .selectable(isOn, role = Role.Button, onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 14.dp))
@@ -137,9 +136,9 @@ internal fun PrivateChip(title: String, isOn: Boolean, onClick: () -> Unit) {
 /** The answers beside each other as far as they fit, none or one of them chosen. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PrivateChips(choices: List<Pair<String, String>>, chosen: String?, onChange: (String?) -> Unit) =
+internal fun PrivateChips(choices: List<Pair<String, String>>, chosen: String?, tint: Color = Forge.colors.accent, onChange: (String?) -> Unit) =
     FlowRow(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        choices.forEach { (id, text) -> PrivateChip(text, chosen == id) { onChange(if (chosen == id) null else id) } }
+        choices.forEach { (id, text) -> PrivateChip(text, chosen == id, tint) { onChange(if (chosen == id) null else id) } }
     }
 
 /** A day and a time that lie behind now, each opening its own picker. */

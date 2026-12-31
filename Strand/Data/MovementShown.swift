@@ -121,10 +121,10 @@ enum MovementShown {
 
     /// The pictures in the app. `Tools/test_movement_photos.py` holds this list against both phones' files.
     static let photos: Set<String> = [
-        "after_sitting_m", "before_lifting_m", "before_run_f", "desk_m",
-        "hips_ankles_m", "morning_f", "shoulders_f", "test_armsOverhead_f",
-        "test_deepSquat_m", "test_kneeToWall_f", "test_legRaise_m", "warm_up_f",
-        "whole_body_mobility_f",
+        "after_lifting_f", "after_run_m", "after_sitting_m", "before_bed_m",
+        "before_lifting_m", "before_run_f", "desk_m", "hips_ankles_m",
+        "morning_f", "shoulders_f", "test_armsOverhead_f", "test_deepSquat_m",
+        "test_kneeToWall_f", "test_legRaise_m", "warm_up_f", "whole_body_mobility_f",
     ]
 
     // MARK: Programmes

@@ -109,8 +109,8 @@ internal fun ForgeProgrammesPage(viewModel: AppViewModel, onBack: () -> Unit, on
         val cards = page.optJSONArray("cards").objects().filter { (kind.isEmpty() || it.optString("kind") == kind) && it.optJSONArray("lengths").holds(length) }
         val showsStrength = (kind.isEmpty() || kind == "strength") && page.optJSONArray("strengthLengths").holds(length)
         Column {
-            WaysChips(StudioText.t("Kind"), kinds, kind) { kind = it }
-            WaysChips(StudioText.t("Length"), page.optJSONArray("lengths").objects().map { it.optString("id") to it.optString("title") }, length) { length = it }
+            WaysChips(StudioText.t("Kind"), kinds, kind, training = true) { kind = it }
+            WaysChips(StudioText.t("Length"), page.optJSONArray("lengths").objects().map { it.optString("id") to it.optString("title") }, length, training = true) { length = it }
         }
         if (kind.isEmpty() && length == "any") {
             page.optJSONObject("suggestion")?.let { fits ->
