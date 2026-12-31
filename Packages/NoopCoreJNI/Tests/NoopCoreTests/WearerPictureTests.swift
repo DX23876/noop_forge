@@ -17,6 +17,7 @@ final class WearerPictureTests: XCTestCase {
         XCTAssertEqual(photo("Pull", strength: true, .woman), "afterPhoto_strength_f1")
         XCTAssertEqual(photo("Running", minute: 1, .man), "afterPhoto_run_m2")
         XCTAssertEqual(photo("Hiking", .man), "afterPhoto_walk_m1")
+        XCTAssertEqual(photo("Treadmill run", .man), "afterPhoto_hiit_m1", "no sunset behind a treadmill")
         XCTAssertEqual(photo("Yoga", .man), "afterPhoto_calm_m1")
         XCTAssertEqual(Set((0..<4).map { photo("Tennis", minute: $0, nil) }).count, 4)
         let names = Set(WearerPicture.pairs.flatMap { [$0.man, $0.woman] })

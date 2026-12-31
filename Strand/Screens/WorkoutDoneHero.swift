@@ -14,6 +14,10 @@ struct WorkoutDoneHero: View {
 
     private let ink = Color.white  // theme-ok: on a photo
 
+    /// Eases in: a straight ramp showed its beginning as an edge across a bright sky.
+    private static let shade: [Gradient.Stop] = [(0.12, 0), (0.26, 0.06), (0.38, 0.2), (0.5, 0.42), (0.62, 0.62), (1, 0.86)]
+        .map { Gradient.Stop(color: .black.opacity($0.1), location: $0.0) }  // theme-ok: on a photo
+
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space4) {
             Spacer(minLength: 184)
@@ -44,8 +48,7 @@ struct WorkoutDoneHero: View {
                 .overlay { GoalHeroImage(name: photo).scaleEffect(shown || reduceMotion ? 1 : 1.06) }
                 #endif
                 .overlay {
-                    LinearGradient(stops: [.init(color: .clear, location: 0.25), .init(color: .black.opacity(0.6), location: 0.58),  // theme-ok: on a photo
-                                           .init(color: .black.opacity(0.86), location: 1)], startPoint: .top, endPoint: .bottom)  // theme-ok: on a photo
+                    LinearGradient(stops: Self.shade, startPoint: .top, endPoint: .bottom)
                 }
                 .accessibilityHidden(true)
         }

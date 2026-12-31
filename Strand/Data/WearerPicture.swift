@@ -26,12 +26,14 @@ enum WearerPicture {
     /// The photo for the page after a workout: somebody of the wearer's sex who has just done it. Every sport has two scenes, and the
     /// start decides which, so one workout keeps its picture and the next may show another. Without a known sex the people take turns.
     static func after(sport: String, strength: Bool, startTs: Int, person: MedalSeries.Person? = WearerPicture.person()) -> String {
+        // A treadmill or an indoor bike has no sunset behind it: the training hall stands for them.
+        let indoors = WorkoutCatalog.sport(named: sport)?.isIndoor == true
         let kind: String
         switch strength ? .strength : SessionMeasures.family(sport: sport) {
         case .strength: kind = "strength"
-        case .running: kind = "run"
-        case .walking, .hiking: kind = "walk"
-        case .cycling: kind = "ride"
+        case .running: kind = indoors ? "hiit" : "run"
+        case .walking, .hiking: kind = indoors ? "hiit" : "walk"
+        case .cycling: kind = indoors ? "hiit" : "ride"
         case .swimming: kind = "swim"
         case .mobility: kind = "calm"
         case .hiit, .rowing: kind = "hiit"

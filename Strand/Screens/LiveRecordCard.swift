@@ -13,7 +13,8 @@ struct LiveRecordCard: View {
     @FollowsSettings("units.distance", "units.system") private var followed
 
     private var attempt: RecordAttempt? {
-        guard let a = store.attempt, a.day == Repository.localDayKey(workout.start), AthleteModelPass.family(sport: workout.sport, kind: .other) == .running else { return nil }
+        // Never on a treadmill: the record is read from the route, and the card would look for GPS for good.
+        guard let a = store.attempt, a.day == Repository.localDayKey(workout.start), workout.sport == "Running" else { return nil }
         return a
     }
 
