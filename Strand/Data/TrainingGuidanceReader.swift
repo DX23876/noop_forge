@@ -211,8 +211,9 @@ enum TrainingGuidanceReader {
                                       sessions: sessions, resolution: resolution, ratings: ratings,
                                       strengthWorkouts: strength.workouts, offset: offset, days: days, counted: minutes)
 
+        // Ten minutes of stretching leave the day's training still to do.
         let trainedToday = sessions.contains {
-            AnalyticsEngine.dayString($0.row.startTs, offsetSec: offset) == today
+            !StudioSessionRecord.isShortStretch($0.row) && AnalyticsEngine.dayString($0.row.startTs, offsetSec: offset) == today
         } || strength.workouts.contains { AnalyticsEngine.dayString($0.startTs, offsetSec: offset) == today }
 
         let todayRow = days.first { $0.day == today }
@@ -531,7 +532,7 @@ enum TrainingGuidanceReader {
                 let day = AnalyticsEngine.dayString(s.row.startTs, offsetSec: offset)
                 let starts = Set(s.components.map { $0.row.startTs } + [s.row.startTs])
                 return (day == yesterday || day == today) && s.row.endTs <= now
-                    && s.row.endTs - s.row.startTs >= 600
+                    && s.row.endTs - s.row.startTs >= 600 && !StudioSessionRecord.isShortStretch(s.row)
                     && !ratedIds.contains(s.id) && starts.isDisjoint(with: ratedStarts)
             }
             .max { $0.row.endTs < $1.row.endTs }

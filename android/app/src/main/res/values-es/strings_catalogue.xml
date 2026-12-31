@@ -5286,7 +5286,7 @@
     <string name="fsp6_help_tc_blurb">Activa una prueba para lo que va mal, ponte la pulsera y luego toca «Reportar un error con mi registro». El registro de tu pulsera, la recalibración, la exportación programada y las sondas experimentales también viven aquí.</string>
     <string name="fsp6_how_explained">Explicado</string>
     <string name="fsp6_how_model">Tu modelo</string>
-    <string name="fsp6_lab_blurb">Funciones sin terminar. Desactivadas por defecto; puedes volver a desactivarlas cuando quieras.</string>
+    <string name="fsp6_lab_blurb">Funciones sin terminar. Puedes activar o desactivar cada una cuando quieras.</string>
     <string name="fsp6_ss_motion">Movimiento</string>
     <string name="fsp6_ss_style">Estilo</string>
     <string name="fsp6_ss_today_cards">Tarjetas de Hoy</string>

@@ -61,10 +61,13 @@ PARTS = {
     "WhatsNewView": "fixed head",
     # Sheets below the status bar with nothing over them.
     "ForgeLogSheet": "sheet without a bar",
+    "SkillPlaceSheet": "sheet without a bar",
     "ManualWorkoutSheet": "sheet without a bar",
     "TrendsReportSheet": "sheet without a bar",
     "CoachLetterView": "a letter that fills its sheet",
     "SharedActivityStatusSheet": "sheet without a bar",
+    "MovementDrillSheet": "short sheet with only Done above it; its first line is its head",
+    "StudioDrillStage": "the steps of one drill inside the guided session, under its header",
     "YesterdayCheckSheet": "as tall as its one card",
 }
 

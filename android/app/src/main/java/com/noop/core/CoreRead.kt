@@ -51,6 +51,8 @@ object CoreRead {
         val partialPercent: Int? = null,
         /** Whether the night was staged on patchy movement (how loudly is `sleep.nightFacts`' `sparseNote`). */
         val stagingSparse: Boolean = false,
+        /** Whether the wearer set stages of this night by hand (core `SleepStageCorrection`). */
+        val stagesEdited: Boolean = false,
     ) {
         data class Stage(val stage: String, val start: Long, val end: Long)
 
@@ -180,7 +182,8 @@ object CoreRead {
                   o.double("hrv"), o.getBoolean("edited"), stages, minutes, blocks,
                   source = if (o.has("source") && !o.isNull("source")) o.getString("source") else null,
                   partialPercent = o.int("partialPercent"),
-                  stagingSparse = o.optBoolean("stagingSparse", false))
+                  stagingSparse = o.optBoolean("stagingSparse", false),
+                  stagesEdited = o.optBoolean("stagesEdited", false))
         }
     }
 

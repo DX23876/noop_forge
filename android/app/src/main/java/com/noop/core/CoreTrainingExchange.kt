@@ -33,7 +33,7 @@ object CoreTrainingExchange {
     fun planSheet(context: Context, generatedOn: String): Sheet? =
         call("training.planSheet", weekStart(context).put("generatedOn", generatedOn))?.let(::sheet)
 
-    /** "ok", "openGym" for a file the routine review takes, "invalid" for anything else. */
+    /** "ok", "openGym" for a file the routine review takes, "notSaved" for a good plan the phone could not store, "invalid" for anything else. */
     fun importPlan(text: String): String =
         call("training.importPlan", JSONObject().put("text", text))?.optString("result") ?: "invalid"
 

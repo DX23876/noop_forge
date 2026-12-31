@@ -536,7 +536,7 @@ fun StudioImportView(hasCoach: Boolean, onPick: (JSONObject) -> Unit, onBack: ()
             stored = false
             // An unreadable file reads as "{}", which the review page answers with what it expects.
             routines = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes().decodeToString() } }.getOrNull()
+                com.noop.core.CoreTrainingExchange.text(context, uri)
             }.orEmpty().ifBlank { "{}" }
         }
     }

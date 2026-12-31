@@ -269,8 +269,17 @@ public enum IntervalsICUWorkoutExport {
         guard let row = await resolve(workoutID: workoutID, reader: reader) else {
             return .skipped(Refusal.notFound.rawValue)
         }
+        var way = await track(row)
+        do {
+            let cut = try await RouteFiles.cut(RouteFiles.Way(route: way.route, times: way.recordedTimes, heights: way.elevations),
+                                               from: row.startTs, to: row.endTs, store: reader.store)
+            way.route = cut.route; way.recordedTimes = cut.times; way.elevations = cut.heights
+        } catch {
+            // A private place that cannot be read: the way must not go up whole, and sent without it the workout would never get one.
+            return .skipped("privatePlaces")
+        }
         let export: Export
-        switch await build(row: row, reader: reader, track: await track(row), calendar: calendar) {
+        switch await build(row: row, reader: reader, track: way, calendar: calendar) {
         case .failure(let refusal):
             return .skipped(refusal.rawValue)
         case .success(let value):

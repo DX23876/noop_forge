@@ -130,6 +130,8 @@ internal class WidgetPalette(val theme: Theme, val dark: Boolean) {
     val charge: Color = colors.charge.c()
     val effort: Color = colors.effort.c()
     val rest: Color = colors.rest.c()
+    /** A goal that is met (iOS `statusPositive`). */
+    val good: Color = (theme.palette?.status?.good ?: ForgeTokens.StrandPalette.statusPositive).c()
 
     /** The widget's outer corner, the theme's panel radius. */
     val panelRadius: Dp = theme.radii.panel.dp

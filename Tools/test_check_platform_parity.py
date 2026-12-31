@@ -145,6 +145,22 @@ class GitRangeTests(unittest.TestCase):
         self._git("rm", "-q", "--cached", "StrandiOS/Forge/Elsewhere.swift")
         self.assertEqual(cpp.check_commit_msg(str(message), self.map), 0)
 
+    def test_a_screen_moved_out_of_its_group_is_new_in_the_hook_and_in_a_range(self):
+        body = "a line of a screen\n" * 40
+        self._commit({"StrandiOS/Forge/ForgeTodayView.swift": body, "android/forge/ForgeToday.kt": "b"}, "feat")
+        base = self._git("rev-parse", "HEAD").strip()
+        self._git("mv", "StrandiOS/Forge/ForgeTodayView.swift", "StrandiOS/Forge/Elsewhere.swift")
+        message = self.repo / "msg"
+        message.write_text("refactor: x\n\nAndroid: nothing\n", encoding="utf-8")
+        with contextlib.redirect_stderr(io.StringIO()) as said:
+            self.assertEqual(cpp.check_commit_msg(str(message), self.map), 1)
+            self._git("commit", "-q", "-m", "refactor: x\n\nAndroid: nothing")
+            self.assertEqual(cpp.check_range(f"{base}..HEAD", self.map), 1)
+        self.assertEqual(said.getvalue().count("  - StrandiOS/Forge/Elsewhere.swift"), 2)
+        self._git("mv", "StrandiOS/Forge/Elsewhere.swift", "StrandiOS/Forge/ForgeTodayView.swift")
+        self._git("commit", "-q", "-m", "refactor: back\n\nAndroid: nothing")
+        self.assertEqual(cpp.check_range(f"{base}..HEAD", self.map), 0)
+
     def test_range_fails_on_ios_only_commit(self):
         self._commit({"StrandiOS/Forge/ForgeTodayView.swift": "a"}, "feat: today")
         self.assertEqual(cpp.check_range(f"{self.base}..HEAD", self.map), 1)

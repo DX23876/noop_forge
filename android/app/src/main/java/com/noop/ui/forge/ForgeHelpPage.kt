@@ -96,6 +96,12 @@ internal fun ForgeHelpPage(viewModel: com.noop.ui.AppViewModel, title: String, o
         ForgeStrapHelpPage(viewModel, onBack = { strapHelp = false }, onOpen = {})
         return
     }
+    var reporting by rememberSaveable { mutableStateOf(false) }
+    var report by rememberSaveable { mutableStateOf("") }
+    if (reporting) {
+        ProblemReportPage(viewModel, report, onDraft = { report = it }, picture = null, onBack = { reporting = false })
+        return
+    }
     var query by rememberSaveable { mutableStateOf("") }
     var read by remember { mutableStateOf(false) }
     val page by produceState(CoreHelp.Page(emptyList(), emptyMap()), query) {
@@ -140,6 +146,9 @@ internal fun ForgeHelpPage(viewModel: com.noop.ui.AppViewModel, title: String, o
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = 0.dp) {
             HubRow(Icons.Rounded.Checklist, MenuHue.blue.symbol(), StudioText.t("Connection help"),
                    StudioText.t("Step by step when your strap does not connect.")) { strapHelp = true }
+            HubDivider(MenuRowLabelInset)
+            HubRow(Icons.Rounded.BugReport, MenuHue.red.symbol(), StudioText.t("Report a problem"),
+                   StudioText.t("With a picture and your log, if you want. Or shake your phone.")) { reporting = true }
             HubDivider(MenuRowLabelInset)
             HubRow(Icons.Rounded.Replay, MenuHue.green.symbol(), StudioText.t("Set up again"),
                    StudioText.t("Goal, training, look and figure, page by page.")) {

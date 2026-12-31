@@ -125,6 +125,9 @@ internal fun RouteElevationCard(e: CoreTrainingSession.Elevation) {
     }
 }
 
+/** How long the live route rests before it is counted again: five seconds at first, half a minute for a way of hours. */
+internal fun liveRoutePauseMs(points: Int): Long = (5_000L + points * 2L).coerceAtMost(30_000L)
+
 /**
  * What the route of the running workout says, read again every few seconds: the state of the GPS, the pace now, the height and the
  * kilometres so far (iOS `LiveWorkoutRouteCard`, `LiveWorkoutElevationPage`, `LiveWorkoutSectionsPage`).
@@ -135,12 +138,18 @@ internal fun LiveRouteCards(sport: String, isPaused: Boolean) {
     val imperial = UnitPrefs.distanceSystem(c) == UnitSystem.IMPERIAL
     var height by remember { mutableStateOf<Double?>(null) }
     val read by produceState<CoreTrainingSession.Splits?>(null, sport, imperial) {
+        var counted = -1
         while (true) {
-            value = withContext(Dispatchers.Default) {
-                CoreTrainingSession.splits(GpsSession.state.value.points, emptyList(), sport, imperial, live = true)
-            } ?: value
+            // The whole way is counted each time: not without a new point, and less often the longer it is.
+            val points = GpsSession.state.value.points
+            if (points.size != counted) {
+                value = withContext(Dispatchers.Default) {
+                    CoreTrainingSession.splits(points, emptyList(), sport, imperial, live = true)
+                } ?: value
+                counted = points.size
+            }
             height = GpsSession.seaLevelHeightM()
-            delay(5_000)
+            delay(liveRoutePauseMs(points.size))
         }
     }
     GpsStatusLine(isPaused)

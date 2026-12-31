@@ -247,6 +247,7 @@ private struct SetupPhotoGrid<Content: View>: View {
 // MARK: - Goal
 
 struct SetupGoalPage: View {
+    @FollowsSettings("profile.bodyFormulaSex", "profile.sex", "onboarding.todayLaid") private var followed
     /// In the order they were tapped, which is their rank.
     @Binding var picked: [OnboardingPackage]
     @ObservedObject private var today = ForgeTodayWidgetStore.shared
@@ -315,6 +316,7 @@ struct SetupGoalPage: View {
 // MARK: - Training
 
 struct SetupExperiencePage: View {
+    @FollowsSettings("profile.bodyFormulaSex", "profile.sex") private var followed
     @Binding var answers: SetupAnswers
 
     var body: some View {
@@ -378,6 +380,7 @@ struct SetupDaysPage: View {
 }
 
 struct SetupPlacePage: View {
+    @FollowsSettings("training.availableEquipment") private var followed
     @Binding var answers: SetupAnswers
 
     var body: some View {

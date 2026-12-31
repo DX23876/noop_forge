@@ -34,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.AddCircleOutline
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.ChatBubble
@@ -115,6 +116,7 @@ internal enum class ForgeLogChoice(val id: String? = null, val icon: ImageVector
     Drink("drink", Icons.Rounded.WaterDrop, MenuTopic.water.hue),
     Journal("journal", Icons.AutoMirrored.Rounded.MenuBook, MenuTopic.journal.hue),
     AddWorkout("addWorkout", Icons.Rounded.Event, MenuHue.yellow),
+    Counter("counter", Icons.Rounded.AddCircleOutline, MenuHue.blue),
     Sleep("sleep", Icons.Rounded.Bedtime, MenuTopic.sleep.hue),
     /** The fasting timer: the sheet starts or ends the fast itself. */
     Fasting("fasting", Icons.Rounded.Timer, MenuHue.mint),
@@ -196,6 +198,7 @@ internal fun ForgeLogSheet(viewModel: AppViewModel, coachOn: Boolean, coachPhoto
                     "weight" -> WeightRow(sheet?.lastKg) { weighedIn = it }
                     "water" -> if (waterOn) WaterCounter(viewModel)
                     "quickLog" -> ForgeQuickLogCard()
+                    "counter" -> ForgeRepCounterCard()
                 }
             }
             ForgeQuickLineField(viewModel, coachOn, onPick = onPick)

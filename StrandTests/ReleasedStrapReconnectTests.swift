@@ -1,5 +1,6 @@
 import XCTest
 import Combine
+import WhoopProtocol
 import WhoopStore
 @testable import Strand
 
@@ -122,6 +123,24 @@ final class ReleasedStrapReconnectTests: XCTestCase {
 
         coordinator.activeDeviceChanged(to: "whoop-readded")
         XCTAssertEqual(starts, 0, "adopt-in-place is right while the link really is up (#74)")
+    }
+
+    /// A connect to an identifier the strap may have given up is helped by a scan, on screen and only while nothing else
+    /// uses the radio or asks the wearer.
+    func testAPendingConnectIsListenedBesideOnScreenOnly() {
+        func answer(pending: Bool = true, allowed: Bool = true, scanning: Bool = false, listing: Bool = false,
+                    asking: Bool = false, onScreen: Bool = true) -> BLEManager.ListenBeside {
+            BLEManager.listensBeside(pending: pending, allowed: allowed, scanning: scanning, listing: listing,
+                                     asking: asking, onScreen: onScreen)
+        }
+        XCTAssertEqual(answer(), .listen)
+        XCTAssertEqual(answer(onScreen: false), .later)
+        XCTAssertEqual(answer(pending: false), .no)
+        XCTAssertEqual(answer(allowed: false), .no)
+        XCTAssertEqual(answer(scanning: true), .no)
+        XCTAssertEqual(answer(listing: true), .no)
+        XCTAssertEqual(answer(asking: true), .no)
+        XCTAssertGreaterThan(BLEManager.listenBesideRound, StrapClaim.unheardSeconds)
     }
 
     /// A link that names no characteristic is dropped twice in a row at most, never one that has answered.

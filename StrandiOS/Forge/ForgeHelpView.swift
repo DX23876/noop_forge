@@ -12,6 +12,7 @@ struct ForgeHelpView: View {
     @State private var query = ""
     @State private var tipsOn = HelpTips.isEnabled()
     @State private var scrolledPast = false
+    @StateObject private var report = ProjectReportModel()
     /// The one answer that stands open.
     @State private var open: HelpTopic?
 
@@ -44,6 +45,14 @@ struct ForgeHelpView: View {
                     NavigationLink { ForgePlainPage(title: AppPages.title(.strapHelp), tab: .today) { StrapHelpList() } } label: {
                         ForgeRow(systemImage: AppPages.ID.strapHelp.symbol, tint: AppleInspiredColorRole.blue.color, title: AppPages.title(.strapHelp),
                                  subtitle: String(localized: "Step by step when your strap does not connect."), compact: true, menuRole: .blue)
+                    }
+                    .buttonStyle(.plain)
+                    ForgeRowDivider(inset: ForgeRowDivider.menuInset)
+                    NavigationLink { ReportProblemView(model: report) } label: {
+                        ForgeRow(systemImage: "ladybug", tint: AppleInspiredColorRole.red.color,
+                                 title: String(localized: "Report a problem"),
+                                 subtitle: String(localized: "With a picture and your log, if you want. Or shake your phone."),
+                                 compact: true, menuRole: .red)
                     }
                     .buttonStyle(.plain)
                     ForgeRowDivider(inset: ForgeRowDivider.menuInset)

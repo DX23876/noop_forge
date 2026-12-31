@@ -47,7 +47,7 @@
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeJetLag*.kt", "android/app/src/main/java/com/noop/notif/JetLagNotifier.kt"]
     },
     "sleep": {
-      "ios": ["StrandiOS/Forge/ForgeSleepView.swift", "StrandiOS/Forge/ForgeNightBreakdown.swift", "StrandiOS/Forge/ForgeFreeDaySleepCard.swift", "Strand/Screens/SleepView.swift", "Strand/Screens/Sleep*.swift", "Strand/Screens/StagesCard.swift", "Strand/Screens/StagesVsTypicalCard.swift", "Strand/Screens/NightDetailCard.swift", "Strand/Screens/HoursVsNeededCard.swift", "Strand/Screens/AsleepDurationCard.swift", "Strand/Screens/DeletedSleepNightsSection.swift", "StrandiOS/Forge/ForgeBedtimeRegularityCard.swift", "StrandiOS/Forge/ForgeNightHeartRate.swift", "StrandiOS/Forge/ForgeSimilarNightsCard.swift", "StrandiOS/Forge/ForgeSleepDebtView.swift", "StrandiOS/Forge/ForgeSleepHead.swift", "StrandiOS/Forge/ForgeSleepPeriodsView.swift", "StrandiOS/Forge/ForgeSleepTrend.swift", "StrandiOS/Forge/ForgeSleepWidgets.swift", "StrandiOS/Forge/ForgeStageLanes.swift", "StrandiOS/Forge/ForgeTomorrowCharge.swift"],
+      "ios": ["StrandiOS/Forge/ForgeSleepView.swift", "StrandiOS/Forge/ForgeSleepStageEditor.swift", "StrandiOS/Forge/ForgeNightBreakdown.swift", "StrandiOS/Forge/ForgeFreeDaySleepCard.swift", "Strand/Screens/SleepView.swift", "Strand/Screens/Sleep*.swift", "Strand/Screens/StagesCard.swift", "Strand/Screens/StagesVsTypicalCard.swift", "Strand/Screens/NightDetailCard.swift", "Strand/Screens/HoursVsNeededCard.swift", "Strand/Screens/AsleepDurationCard.swift", "Strand/Screens/DeletedSleepNightsSection.swift", "StrandiOS/Forge/ForgeBedtimeRegularityCard.swift", "StrandiOS/Forge/ForgeNightHeartRate.swift", "StrandiOS/Forge/ForgeSimilarNightsCard.swift", "StrandiOS/Forge/ForgeSleepDebtView.swift", "StrandiOS/Forge/ForgeSleepHead.swift", "StrandiOS/Forge/ForgeSleepPeriodsView.swift", "StrandiOS/Forge/ForgeSleepTrend.swift", "StrandiOS/Forge/ForgeSleepWidgets.swift", "StrandiOS/Forge/ForgeStageLanes.swift", "StrandiOS/Forge/ForgeTomorrowCharge.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeSleep*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNightFacts.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeFreeDaySleepCard.kt", "android/app/src/main/java/com/noop/ui/Sleep*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeStageLanes.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeNightPulse.kt"]
     },
     "health": {
@@ -174,6 +174,10 @@
       "ios": ["StrandiOS/Forge/ForgeHelpView.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeHelpPage.kt"]
     },
+    "shake-report": {
+      "ios": ["StrandiOS/App/ShakeReportWatch.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeShakeReport.kt"]
+    },
     "intervals-icu": {
       "ios": ["StrandiOS/IntervalsICU/*.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeIntervalsICU*.kt"]
@@ -210,6 +214,18 @@
       "ios": ["StrandiOS/Forge/Race/PastWeatherConsent.swift", "StrandiOS/Forge/Heat/PastWeatherHours.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgePastWeather.kt"]
     },
+    "record-day": {
+      "ios": ["StrandiOS/Forge/Records/ForgeRecordDay*.swift", "Strand/Screens/LiveRecordCard.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeRecordDay*.kt"]
+    },
+    "skill-ladders": {
+      "ios": ["StrandiOS/Forge/Records/ForgeSkillLadder*.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeSkillLadders.kt"]
+    },
+    "rep-counter": {
+      "ios": ["StrandiOS/Forge/Records/ForgeRepCounter*.swift", "StrandiOS/Widgets/RepCounterWidgetBridge.swift", "StrandiOSShared/RepCounterWidgetSnapshot.swift", "StrandiOSWidgets/NOOPRepCounterWidget.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeRepCounter.kt", "android/app/src/main/java/com/noop/widget/RepCounterWidget*.kt"]
+    },
     "day-session": {
       "ios": ["StrandiOS/Forge/Plan/ForgeDaySession*.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeDaySession*.kt"]
@@ -229,6 +245,10 @@
     "heat": {
       "ios": ["StrandiOS/Forge/Heat/ForgeHeat*.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeHeat*.kt"]
+    },
+    "programmes": {
+      "ios": ["StrandiOS/Forge/Movement/**", "Strand/Screens/ExerciseReportButton.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeExerciseReport.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeProgrammes*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeMovement*.kt"]
     },
     "strength-test": {
       "ios": ["StrandiOS/Forge/Strength/StrengthTest*.swift"],

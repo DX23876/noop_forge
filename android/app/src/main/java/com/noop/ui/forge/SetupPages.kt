@@ -206,7 +206,7 @@ private fun SetupPhotoTile(photo: String, title: String, line: String?, on: Bool
 private fun SetupMark(on: Boolean, rank: Int?, ring: Color = Forge.colors.textTertiary, modifier: Modifier = Modifier) {
     Box(modifier.size(26.dp).clip(CircleShape).then(if (on) Modifier.background(Forge.colors.accent) else Modifier.border(1.5.dp, ring, CircleShape))
             .clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
-        if (on && rank != null) Text("$rank", style = Forge.type.footnote.copy(fontWeight = FontWeight.Bold), color = Forge.colors.onAccent)
+        if (on && rank != null) Text(rank.toString(), style = Forge.type.footnote.copy(fontWeight = FontWeight.Bold), color = Forge.colors.onAccent)
         else if (on) Icon(Icons.Rounded.Check, contentDescription = null, tint = Forge.colors.onAccent, modifier = Modifier.size(18.dp))
     }
 }
@@ -286,7 +286,7 @@ internal fun SetupDaysPage(page: CoreSetup.Page, words: CoreSetup.Words, answers
                                    .semantics(mergeDescendants = true) { contentDescription = choice.title; selected = on }
                                    .padding(vertical = 16.dp),
                                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Text("$count", style = Forge.type.heroNumber, color = Forge.colors.text, modifier = Modifier.clearAndSetSemantics {})
+                            Text(count.toString(), style = Forge.type.heroNumber, color = Forge.colors.text, modifier = Modifier.clearAndSetSemantics {})
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 repeat(7) { day ->
                                     Box(Modifier.size(7.dp).background(if (day < count) Forge.colors.accent else Forge.colors.systemFill, CircleShape))

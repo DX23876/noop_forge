@@ -179,4 +179,57 @@ final class LoopFinderTests: XCTestCase {
         XCTAssertEqual(wish(.recovery, .cycling)?.ground, .firm); XCTAssertEqual(wish(.long), LoopWish(.running, meters: 8_000))
         XCTAssertNil(try XCTUnwrap(SessionWay(.easy, .running, seconds: 1_800)).meters); XCTAssertNil(SessionWay(.easy, .running, seconds: 1_800).flatMap(LoopWish.init), "a time without a pace is no length")
     }
+
+    // MARK: The way between two places
+
+    func testAWayBeginsAndEndsOnAWayAndNotOnlyAtJunctions() throws {
+        let finder = LoopFinder(Self.flat, sport: .running)
+        // In the middle of a street, some metres beside it.
+        func between(_ a: WayPoint, _ b: WayPoint) -> WayPoint { WayPoint(lat: (a.lat + b.lat) / 2 + 8, lon: (a.lon + b.lon) / 2) }
+        let a = between(Self.point(33, 33), Self.point(34, 33)), b = between(Self.point(37, 36), Self.point(38, 36))
+        let way = try XCTUnwrap(finder.way(from: a, to: b))
+        XCTAssertLessThan(way.startAwayM, 20); XCTAssertLessThan(way.endAwayM, 20)
+        let line = way.line
+        XCTAssertLessThan(try XCTUnwrap(line.first.map { WayPoint($0.lat, $0.lon).meters(to: a) }), 20)
+        XCTAssertLessThan(try XCTUnwrap(line.last.map { WayPoint($0.lat, $0.lon).meters(to: b) }), 20)
+        let straight = a.meters(to: b), length = RouteMatch.length(line)
+        XCTAssertGreaterThan(length, straight); XCTAssertLessThan(length, 1.6 * straight, "no way round")
+        // Every step stays on a street: no jump longer than one.
+        for (p, q) in zip(line, line.dropFirst()) { XCTAssertLessThan(RouteMatch.distance(p, q), 220) }
+        XCTAssertEqual(Set(way.heights), [100])
+        // The same way back.
+        let back = try XCTUnwrap(finder.way(from: b, to: a))
+        XCTAssertEqual(RouteMatch.length(back.line), length, accuracy: 0.15 * length)
+    }
+
+    func testAWayOnOneStreetIsThePartBetweenTheTwoPlaces() throws {
+        let finder = LoopFinder(Self.flat, sport: .running), a = Self.point(33, 33), b = Self.point(34, 33)
+        func share(_ f: Double) -> WayPoint { WayPoint(lat: a.lat + Int32(Double(b.lat - a.lat) * f), lon: a.lon + Int32(Double(b.lon - a.lon) * f)) }
+        let way = try XCTUnwrap(finder.way(from: share(0.2), to: share(0.7)))
+        XCTAssertEqual(RouteMatch.length(way.line), a.meters(to: b) / 2, accuracy: 6)
+        let back = try XCTUnwrap(finder.way(from: share(0.7), to: share(0.2)))
+        XCTAssertEqual(back.line.first, way.line.last); XCTAssertEqual(back.line.last, way.line.first)
+    }
+
+    func testARideKeepsOffWaysItMayNotTake() throws {
+        // Every street open to walkers only: no way for a bike anywhere.
+        let walkers = Self.town(access: .foot), a = Self.point(33, 33), b = Self.point(36, 35)
+        XCTAssertNil(LoopFinder(walkers, sport: .cycling).way(from: a, to: b))
+        XCTAssertNotNil(LoopFinder(walkers, sport: .running).way(from: a, to: b))
+        XCTAssertNil(LoopFinder(WayRegion(points: [], heights: [], edges: []), sport: .running).way(from: a, to: b))
+    }
+
+    func testTheHeightsAlongAWayAreItsClimb() throws {
+        let west = Self.point(30, 40).lon
+        let hill = Self.town(height: { p in 100 + Int(Double(p.lon - west) / 40) })
+        let way = try XCTUnwrap(LoopFinder(hill, sport: .running).way(from: Self.point(31, 40), to: Self.point(39, 40)))
+        let up = Double(Self.point(39, 40).lon - Self.point(31, 40).lon) / 40
+        XCTAssertEqual(CourseRoute.climb(way.heights), up, accuracy: up * 0.3)
+    }
+
+    func testTheGroundUnderAPlanIsLimited() {
+        let d = Self.flat.drawing(around: middle, reach: 1_000)
+        XCTAssertGreaterThan(d.roads.count, 5); XCTAssertGreaterThan(d.ways.count, 50)
+        XCTAssertEqual(Self.flat.drawing(around: middle, reach: 5_000, most: 40).roads.count + Self.flat.drawing(around: middle, reach: 5_000, most: 40).ways.count, 40)
+    }
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +20,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.noop.core.CoreStudio.str
 import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** What stands above the plan's page. */
@@ -47,6 +49,13 @@ internal fun ForgeMealPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onOp
     LifecycleResumeEffect(model) {
         scope.launch { model.open() }
         onPauseOrDispose { }
+    }
+    // Left open past the change of day, the page would say it could not be read.
+    LaunchedEffect(model) {
+        while (true) {
+            delay(30_000)
+            if (model.isOfAnotherDay) model.open()
+        }
     }
 
     // A goal set there counts here at once.

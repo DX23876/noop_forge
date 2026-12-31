@@ -1,4 +1,8 @@
 {
+ "exdb:0006": [
+  "Lie on your back, bend your knees and put your feet flat. Lift your shoulders a little.",
+  "Reach for one heel, then for the other. Your neck stays long and your lower back on the floor."
+ ],
  "exdb:0017": [
   "Choose the help weight, then kneel or stand on the pad and take the handles. More weight makes it easier.",
   "Pull yourself up until your chin is at the height of your hands, then go down slowly.",
@@ -116,6 +120,10 @@
   "Push through that foot, stand up tall, then step down with control.",
   "Finish one leg first, then do the other."
  ],
+ "exdb:0464": [
+  "Support yourself on your forearms and toes, your body in one line.",
+  "Turn your hips slowly to one side and then to the other. Keep breathing. Too hard? Put your knees down."
+ ],
  "exdb:0472": [
   "Hang from the bar with straight arms and tighten your belly.",
   "Raise your legs to hip height, then lower them slowly.",
@@ -149,6 +157,10 @@
   "Lie on your side, bend your top leg and take hold of your ankle.",
   "Pull your heel gently towards your bottom until the front of your thigh stretches. Breathe calmly, then change sides."
  ],
+ "exdb:0643": [
+  "Stretch one arm up and bend it so that the hand hangs behind your head.",
+  "Pull the elbow gently with the other hand until the back of your upper arm stretches. Then change sides."
+ ],
  "exdb:0651": [
   "Hang from the handles with your palms facing each other and your arms straight.",
   "Pull yourself up until your chin is over your hands, then lower yourself slowly.",
@@ -164,14 +176,30 @@
   "Lower your chest until it is just above the floor, then push yourself up again.",
   "Do not let your hips sag. Too hard? Put your hands on a bench or a table."
  ],
+ "exdb:0669": [
+  "Bring one straight arm across your chest.",
+  "Pull it closer with the other arm until the back of your shoulder stretches. The shoulder stays low. Then change sides."
+ ],
+ "exdb:0705": [
+  "Lie on your side with your hand under your shoulder and your feet together.",
+  "Lift your hips until your body is in one line and keep breathing. Too hard? Put the lower knee down."
+ ],
  "exdb:0710": [
   "Stand upright, on one leg, and hold on to something if you like.",
   "Lift the other leg straight out to the side, hold for a moment, then lower it slowly. Your upper body stays upright."
+ ],
+ "exdb:0721": [
+  "Hold one arm out in front of you with the elbow straight.",
+  "Pull the hand gently towards you with the other hand until your forearm stretches. Then change sides."
  ],
  "exdb:0739": [
   "Sit down with your back flat against the pad and your feet about hip width apart on the plate.",
   "Release the brake, bend your knees slowly and push the plate away again.",
   "Keep your lower back on the pad and do not lock your knees at the top."
+ ],
+ "exdb:0794": [
+  "Stand with your feet hip-width apart and reach one arm up and over your head.",
+  "Lean slowly to the side until your flank stretches. Do not tip forward. Then change sides."
  ],
  "exdb:0841": [
   "Fasten the weight to a belt and hang from the bar with your palms facing away.",
@@ -182,6 +210,10 @@
   "Sit down with your feet on the plate, knees slightly bent and back straight, and take the handle.",
   "Pull the handle to your belly and bring your shoulder blades together, then let it go forward slowly.",
   "Your upper body stays almost still. Do not round your back at the front."
+ ],
+ "exdb:0872": [
+  "Lie on your back, arms beside you, and lift your bent legs.",
+  "Roll your hips slowly off the floor and lower them just as slowly. No swinging."
  ],
  "exdb:0970": [
   "Loop the band over the bar and put a foot or a knee in it. A thicker band helps more.",
@@ -210,22 +242,46 @@
   "Pull yourself up until your chin is over the bar, then lower yourself slowly.",
   "Do not swing and keep your shoulders away from your ears."
  ],
+ "exdb:1346": [
+  "Kneel on the floor and put your hands far in front of you.",
+  "Push your hips back and let your chest sink until you feel the sides of your back. Breathe calmly."
+ ],
  "exdb:1353": [
   "Hold the ball in both hands at your chest and go down into a half squat.",
   "Stand up fast and throw the ball straight up, then catch it with bent knees. You need free space above you."
+ ],
+ "exdb:1365": [
+  "Stand up, put your hands together and stretch your arms out in front of you.",
+  "Push your hands away and let your upper back become round until it stretches between the shoulder blades."
+ ],
+ "exdb:1366": [
+  "Lie face down with your hands beside your chest.",
+  "Press yourself up slowly and open your chest, only as far as your lower back feels good. Lower yourself and repeat."
+ ],
+ "exdb:1368": [
+  "Stand on one leg and put the tip of the other foot on the floor. Hold on to something if you like.",
+  "Draw slow, large circles with the ankle, first one way, then the other. Then change sides."
  ],
  "exdb:1372": [
   "Stand with the balls of your feet on the step and let your heels sink.",
   "Rise onto your toes as high as you can, hold for a moment, then lower your heels slowly.",
   "Keep your knees almost straight and do not bounce."
  ],
+ "exdb:1373": [
+  "Stand upright, feet hip-width apart. Hold on to something if you like.",
+  "Rise slowly onto your toes and lower your heels just as slowly."
+ ],
  "exdb:1387": [
   "Hold on to a wall and stand on one leg.",
   "Rise onto your toes as high as you can, hold for a moment, then lower your heel slowly. Then change legs."
  ],
+ "exdb:1403": [
+  "Stand or sit upright and let your shoulders hang.",
+  "Tilt one ear towards the shoulder until the other side of your neck stretches lightly. Do not pull. Then change sides."
+ ],
  "exdb:1405": [
-  "Link your fingers in front of your chest and turn your palms away from you.",
-  "Raise your straight arms slowly until you feel a gentle stretch. Breathe calmly."
+  "Put your hands on a table or the back of a chair that cannot slip and step back.",
+  "Lower your chest between your straight arms until you feel a gentle stretch. Breathe calmly."
  ],
  "exdb:1407": [
   "Put your hands on a wall and take a step back with one leg.",
@@ -236,9 +292,17 @@
   "Push yourself back up and do the other side. The straight leg stays straight.",
   "Too hard? Do it without the bar."
  ],
+ "exdb:1422": [
+  "Lie on your back with bent knees and press your lower back into the floor.",
+  "Roll your hips up bone by bone until your body is straight from shoulders to knees, then roll back down slowly."
+ ],
  "exdb:1424": [
-  "Sit on the floor and put one ankle on the opposite thigh, with one hand behind you.",
-  "Press the bent knee gently away from you until your bottom stretches. Then change sides."
+  "Sit on the floor with one leg stretched out and put the other foot on the outside of that knee.",
+  "Hold the bent knee and turn your upper body towards it until your bottom stretches. Then change sides."
+ ],
+ "exdb:1428": [
+  "Hold your forearms in front of you and let your shoulders hang.",
+  "Draw slow circles with both wrists, first one way, then the other."
  ],
  "exdb:1459": [
   "Stand upright with the dumbbells in front of your thighs and your knees slightly bent.",
@@ -255,10 +319,18 @@
   "Release the brake, bend your knees slowly and push the plate away again.",
   "Keep your lower back on the pad and do not lock your knees at the top."
  ],
+ "exdb:1471": [
+  "Bend forward and put your hands on the floor, with soft knees if you need them.",
+  "Walk your hands forward until your body is in one line, then walk back and stand up."
+ ],
  "exdb:1476": [
   "Stand on one leg and hold the other leg out in front of you.",
   "Go down slowly as far as you stay in control, then push yourself up through your heel.",
   "Too hard? Sit down onto a chair and stand up again."
+ ],
+ "exdb:1494": [
+  "Sit upright, put the soles of your feet together and let your knees fall out to the sides.",
+  "Hold your feet and lean forward from the hips until the insides of your thighs stretch lightly. Do not press the knees."
  ],
  "exdb:1548": [
   "Sit on the edge of a chair and stretch one leg out, heel on the floor.",
@@ -267,6 +339,18 @@
  "exdb:1604": [
   "Take a big step forward and put both hands on the floor beside your front foot.",
   "Turn your upper body to the front leg and reach that arm to the ceiling. Hold for a moment, then change sides."
+ ],
+ "exdb:1685": [
+  "Stand with your feet shoulder-width apart and go down into a squat as far as is comfortable.",
+  "Stand up and reach both arms to the ceiling. Flow from one into the other."
+ ],
+ "exdb:1687": [
+  "Stand upright and take a step back with one leg.",
+  "Bend your knees lightly and reach both arms up. Come back and change legs each time."
+ ],
+ "exdb:1688": [
+  "Take a step forward and bend both knees.",
+  "Turn your upper body towards the front leg, come back and change legs each time. The front knee stays over the foot."
  ],
  "exdb:1757": [
   "Stand on one leg with a slightly bent knee and a dumbbell in the opposite hand.",
@@ -297,12 +381,24 @@
   "Go straight down until your back knee is just above the floor, then push up through your front heel. Then change legs."
  ],
  "exdb:2567": [
-  "Sit on the floor and put one foot on the outside of the other knee.",
-  "Turn your upper body gently towards the bent knee until your bottom stretches. Then change sides."
+  "Sit on the front of a chair and put one ankle on the opposite thigh.",
+  "Lean forward with a long back until your bottom stretches. Then change sides."
+ ],
+ "exdb:2571": [
+  "Go on all fours and move your knees wide apart.",
+  "Rock your hips slowly back towards your heels and forward again. Your back stays long."
+ ],
+ "exdb:3021": [
+  "Support yourself on straight arms, your body in one line. Easier with your knees down.",
+  "Let your chest sink between the shoulder blades, then push the floor away. Your elbows stay straight."
  ],
  "exdb:3168": [
   "Hold on to something firm with straight arms and go down into a squat.",
   "Pull yourself up with your arms and legs, bring your shoulder blades together, then go down slowly."
+ ],
+ "exdb:3360": [
+  "Go on all fours and lift your knees a hand's width off the floor.",
+  "Crawl forward and back with small steps, opposite hand and foot together. Your back stays flat."
  ],
  "exdb:3561": [
   "Lie on your back with bent knees and lift your hips until your body is straight from shoulders to knees.",

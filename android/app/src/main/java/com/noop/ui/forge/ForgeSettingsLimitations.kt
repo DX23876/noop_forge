@@ -75,7 +75,7 @@ internal fun LimitationsSettingsPage(title: String, onBack: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 LegendRow(Support.FULL, StudioText.t("Forge shows it, read from the strap and worked out on this device"))
                 LegendRow(Support.PARTIAL, stringResource(R.string.fsw2_lim_legend_partial))
-                LegendRow(Support.NONE, stringResource(R.string.fsw2_lim_legend_none))
+                LegendRow(Support.NONE, StudioText.t("Not from this strap. Blood oxygen can also come from a WHOOP or Health export. A WHOOP 4.0 may show an experimental value that is not confirmed."))
             }
         }
         SettingsCard(title = StudioText.t("What you can do with it"),

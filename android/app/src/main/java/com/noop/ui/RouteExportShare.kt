@@ -6,6 +6,7 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.noop.analytics.RouteMath
+import com.noop.core.CoreRead
 import com.noop.core.SwiftCore
 import com.noop.data.WorkoutRow
 import com.noop.ingest.RouteExport
@@ -17,14 +18,13 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * Share a recorded workout route as a GPX/FIT file — the UI-layer wrapper around the pure
- * [com.noop.ingest.RouteExport] builder (which stays Android-free/JVM-testable). Mirrors
+ * Share a recorded workout route as a GPX/FIT file. Mirrors
  * [LogExport.shareStrapLog]: write the bytes to a shared cache subdir, then hand a FileProvider URI to a
  * chooser. The Swift twin is `WorkoutDetailView.exportRoute`.
  *
  * The file is built by the shared Swift `RouteExporter` (core op `export.route`), so it carries the measured
  * point times and heights from [RoutePointStore] and, in a FIT, the session's heart-rate curve, as on iOS.
- * Without the core the Kotlin [RouteExport] builds the older lat/lon-only file.
+ * It leaves out the wearer's private places; without the core nobody knows them, so there is no file then.
  */
 object RouteExportShare {
 
@@ -37,18 +37,10 @@ object RouteExportShare {
         runCatching {
             // Named like iOS `WorkoutFileExport`: a file without a track is a workout, not a route.
             val filename = "${if (track.size >= 2) "noop-route" else "noop-workout"}-${row.startTs}.${format.ext}"
-            // Build the file AND write it off the main thread — a long route (10k+ points) is a non-trivial
-            // string/byte build, and file IO must never block the UI. Only the chooser launch stays on Main.
+            // A long route is work, and file IO must never block the UI. Only the chooser launch stays on Main.
             val file = withContext(Dispatchers.IO) {
                 val out = File(File(context.cacheDir, "exports").apply { mkdirs() }, filename)
-                if (!exportThroughCore(context, format, track, row, out)) {
-                    val points = track.map { RouteExport.Point(it.lat, it.lon) }
-                    val bytes = RouteExport.render(
-                        format, points, row.startTs, row.endTs, row.sport,
-                        distanceM = row.distanceM, energyKcal = row.energyKcal, avgHr = row.avgHr, maxHr = row.maxHr,
-                    )
-                    out.writeBytes(bytes)
-                }
+                write(context, format, track, row, out)?.let { throw Refused(it) }
                 out
             }
             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
@@ -61,19 +53,23 @@ object RouteExportShare {
             }
             context.startActivity(Intent.createChooser(send, null))
         }.onFailure {
-            Toast.makeText(context, StudioText.t("The export file could not be created or shared."), Toast.LENGTH_LONG).show()
+            val text = (it as? Refused)?.text?.ifEmpty { null } ?: StudioText.t("The export file could not be created or shared.")
+            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
         }
     }
 
-    /** Ask the core to write the file; false when it is not loaded or did not write, so the caller falls back. */
-    private fun exportThroughCore(
+    /** Why there is no file; empty when only the usual sentence fits. */
+    private class Refused(val text: String) : Exception()
+
+    /** Asks the core to write the file. Null when it did, else why not. There is no other way to a file: only the core knows the private places. */
+    private fun write(
         context: Context,
         format: RouteExport.Format,
         track: List<RouteMath.LatLng>,
         row: WorkoutRow,
         out: File,
-    ): Boolean {
-        if (!SwiftCore.available) return false
+    ): String? {
+        if (!SwiftCore.available) return ""
         // Measured points only when they are the same fixes as the polyline the map shows.
         val all = RoutePointStore.load(context, row.startTs, row.sport)
         val part = all?.let { RoutePointStore.within(it, row.startTs, row.endTs) }?.takeIf { it.size in 2 until all.size }
@@ -94,7 +90,8 @@ object RouteExportShare {
             args.put("timesMs", JSONArray(measured.map { it.tMs }))
             args.put("altitudes", JSONArray(measured.map { it.altitudeM ?: JSONObject.NULL }))
         }
-        val answer = runCatching { SwiftCore.call("export.route", args.toString()) }.getOrNull() ?: return false
-        return runCatching { JSONObject(answer).optBoolean("ok") }.getOrDefault(false) && out.length() > 0
+        CoreRead.open(context)
+        val answer = runCatching { JSONObject(SwiftCore.call("export.route", args.toString()).orEmpty()) }.getOrNull()
+        return if (answer?.optBoolean("ok") == true && out.length() > 0) null else answer?.optString("text").orEmpty()
     }
 }

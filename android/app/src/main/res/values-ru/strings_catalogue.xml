@@ -5315,7 +5315,7 @@
     <string name="fsp6_help_tc_blurb">Включите тест для проблемы, наденьте браслет, затем нажмите «Сообщить об ошибке, приложив журнал». Здесь же находятся журнал браслета, повторная калибровка, запланированный экспорт и экспериментальные пробы.</string>
     <string name="fsp6_how_explained">Объяснение</string>
     <string name="fsp6_how_model">Твоя модель</string>
-    <string name="fsp6_lab_blurb">Незавершённые функции. По умолчанию выключены; их можно снова выключить в любой момент.</string>
+    <string name="fsp6_lab_blurb">Незавершённые функции. Каждую можно включить или выключить в любой момент.</string>
     <string name="fsp6_ss_motion">Движение</string>
     <string name="fsp6_ss_style">Стиль</string>
     <string name="fsp6_ss_today_cards">Карточки на «Сегодня»</string>

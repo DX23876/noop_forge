@@ -244,6 +244,11 @@ public enum ShadowSession {
         continuation?.finish()
     }
 
+    private static func isRegisteredWhoop(_ id: String, in store: WhoopStore) -> Bool {
+        let devices = (try? DeviceRegistryStore(dbQueue: store.registryWriter).all()) ?? []
+        return devices.contains { $0.id == id && SourceIdentity.isWhoop($0) }
+    }
+
     @MainActor
     private static func run(stream: AsyncStream<Event>, store: WhoopStore, deviceId: String) async {
         let collector = Collector(store: store, deviceId: deviceId)
@@ -315,7 +320,13 @@ public enum ShadowSession {
                 await collector.flush()
                 deviceId = id
                 collector.deviceId = id
-                backfiller.deviceId = id
+                // A chunk still being sent stays with the strap that sent it, and is not confirmed, so that strap sends
+                // it again. Where the old entry is gone, it became this one: then the chunk moves along.
+                if backfiller.isBackfilling, isRegisteredWhoop(backfiller.deviceId, in: store) {
+                    backfiller.strapChanges(to: id)
+                } else {
+                    backfiller.deviceId = id
+                }
             }
             state.lock.withLock { state.processed += 1 }
         }

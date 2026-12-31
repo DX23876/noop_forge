@@ -224,6 +224,7 @@ struct ForgeTodayView: View {
             }
         }
         .task(id: reloadKey) { await load() }
+        .modifier(RecordDayLoader())
     }
 
     /// Between two groups of the page; two cards inside one stand `ForgeSpacing.cardGap` apart.
@@ -304,6 +305,7 @@ struct ForgeTodayView: View {
                                                rings: messageRings, open: openMessage, act: actOnMessage,
                                                newDay: { foregroundReturns += 1 })
                                 .onReceive(NotificationCenter.default.publisher(for: .noopWakeConfirmed)) { _ in Task { await load() } }
+                            ForgeRecordDaySlot()
                             goalsLine
                             }
                         }

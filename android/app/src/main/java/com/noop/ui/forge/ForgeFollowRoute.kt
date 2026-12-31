@@ -38,28 +38,31 @@ import kotlinx.coroutines.withContext
 /**
  * "Follow" on the page of a way: which sport, which direction, then the workout starts with the way on its map. With a workout
  * running that records its route, that one follows it. [wayId] is `session:<device|start|sport>`, `course:<id>` or `line:<polyline>`.
+ * [family] is the sport the way is meant for, where that is known.
  *
  * Analysis migration required: no.
  */
 @Composable
-internal fun FollowRouteButton(wayId: String, title: String) {
+internal fun FollowRouteButton(wayId: String, title: String, family: String? = null) {
     var open by remember { mutableStateOf(false) }
     val vm = activityViewModel() ?: return
     ForgeCardButtons(StudioText.t("Follow this route"), tint = Forge.colors.trainingAccent) { open = true }
-    if (open) WaysWindow({ open = false }) { FollowPage(vm, wayId, title) { open = false } }
+    if (open) WaysWindow({ open = false }) { FollowPage(vm, wayId, title, family) { open = false } }
 }
 
 private val SPORTS = listOf("Running", "Walking", "Hiking", "Cycling")
+/** The same as `PlannedDay.Family` names them. */
+private val FAMILIES = listOf("running", "walking", "hiking", "cycling")
 
 @Composable
-private fun FollowPage(vm: AppViewModel, wayId: String, title: String, onClose: () -> Unit) {
+private fun FollowPage(vm: AppViewModel, wayId: String, title: String, family: String?, onClose: () -> Unit) {
     val c = LocalContext.current
     var line by remember { mutableStateOf<String?>(null) }
     var safety by remember { mutableStateOf("") }
     var failed by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
     var reversed by remember { mutableStateOf(false) }
-    var sport by remember { mutableStateOf(wayId.substringAfterLast("|", "").takeIf { it in SPORTS } ?: "Running") }
+    var sport by remember { mutableStateOf(wayId.substringAfterLast("|", "").takeIf { it in SPORTS } ?: SPORTS.getOrNull(FAMILIES.indexOf(family)) ?: "Running") }
     var live by remember { mutableStateOf(false) }
     LaunchedEffect(attempt) {
         failed = false

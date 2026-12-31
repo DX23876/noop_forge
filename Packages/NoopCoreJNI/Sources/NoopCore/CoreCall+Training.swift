@@ -252,6 +252,9 @@ extension CoreCall {
             return CoreRead.json(await CoreTrainingWeek.list(args, store: store))
         case "plan.pause.read", "plan.pause.preview", "plan.pause.set", "plan.pause.end", "plan.pause.undo":
             return await CorePlanPause.run(op, args, store: store)
+        case "plan.movement.page", "plan.movement.today", "plan.movement.detail", "plan.movement.days", "plan.movement.check",
+             "plan.movement.keepCheck", "plan.movement.deleteCheck":
+            return await CoreMovement.run(op, args, store: store)
         case "plan.day.movePreview", "plan.day.move":
             return await CorePlanMove.dated(args, save: op == "plan.day.move", store: store)
         case "plan.day.save":
@@ -281,10 +284,10 @@ extension CoreCall {
                                                              exerciseVO2max: args["exerciseVO2max"] as? Bool ?? false,
                                                              manualVO2: manualVO2(args)))
         case "training.recomputeCardio":
-            await CoreTrainingLoad.recomputeCardioHistory(
+            let kept = await CoreTrainingLoad.recomputeCardioHistory(
                 reader: reader, maxHR: (args["maxHR"] as? NSNumber)?.doubleValue ?? Double(StrainScorer.defaultMaxHR()),
                 sex: string("sex"), dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? [])
-            return ok(true)
+            return ok(kept)
         case "training.doubtful":
             return CoreRead.json(await CoreTrainingLoad.doubtful(
                 reader: reader, from: (args["from"] as? NSNumber)?.intValue ?? 0, to: (args["to"] as? NSNumber)?.intValue ?? 0,

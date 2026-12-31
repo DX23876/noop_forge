@@ -3,7 +3,7 @@ import StrandTraining
 import WhoopStore
 
 // OwnRouteBook.swift: every way the wearer can follow without map data: the ones they recorded, and the course of a race in
-// their plans.
+// their plans, the ones they planned.
 //
 // Reads what the map reads (`RouteDigests`). A line that leaves the app goes through `WayBook.shared`, as every other one.
 //
@@ -25,6 +25,8 @@ public enum OwnRouteBook {
         /// The often used first.
         public var routes: [OwnRoutes.Own]
         public var courses: [Course]
+        /// Set on the map or brought from a file, the newest first.
+        public var planned: [PlannedRouteBook.Entry]
         /// The sports there are routes for.
         public var families: [PlannedDay.Family]
     }
@@ -37,7 +39,8 @@ public enum OwnRouteBook {
         }
         let used = Set(routes.map(\.family))
         return Page(routes: routes.sorted { ($0.times, $0.lastDay, $0.sessionId) > ($1.times, $1.lastDay, $1.sessionId) },
-                    courses: try await courses(store: store), families: PlannedDay.Family.allCases.filter(used.contains))
+                    courses: try await courses(store: store), planned: try await PlannedRouteBook.entries(store: store),
+                    families: PlannedDay.Family.allCases.filter(used.contains))
     }
 
     static func courses(store: WhoopStore) async throws -> [Course] {

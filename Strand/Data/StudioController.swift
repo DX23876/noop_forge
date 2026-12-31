@@ -25,6 +25,8 @@ final class StudioController: ObservableObject {
     @Published private(set) var drafts: [StudioPlan] = []
     /// No Studio plan and hardly any training lately: the tab offers one workout first (`StudioFirstSteps.invites`).
     @Published private(set) var newcomer = false
+    /// The day a running record was found in reach, so that the weather of today is asked for (`recordDay`).
+    var recordRunDay: String?
     /// Today's open strength routines of the active plan (`StudioPlanSync.todayRoutines`), which its starts look their
     /// own session up in: the followed programme's open routines never hold them, because the carrier rests.
     @Published private(set) var todayRoutines: [TrainingRoutine] = []
@@ -289,6 +291,9 @@ final class StudioController: ObservableObject {
             return
         }
         await repo.studioSaveManualWorkout(row)
+        if MovementProgrammes.named(session) != nil, let store = await repo.studioStore() {
+            try? await MovementBook.finished(session, on: today, store: store, now: now)
+        }
         if finish.sensors {
             if let store = await repo.studioStore(),
                let key = await SessionMeasures.key(startTs: row.startTs, sport: row.sport, store: store) {

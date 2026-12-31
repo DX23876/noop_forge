@@ -601,6 +601,9 @@ public enum CoreCall {
             return CoreRead.json(["seeded": wrote])
         }
         // The Training Studio (`CoreStudio`): the shared `StudioController` and every Studio page.
+        // The words beside a record run, asked every few seconds, and the quick counter with its widget.
+        if op.hasPrefix("records.") { return await CoreRecords.live(op, args) }
+        if op.hasPrefix("counter.") { return await CoreRepCounter.run(op, args, store: store) }
         if op.hasPrefix("studio.") { return await CoreStudio.run(op, args, reader: reader) }
         if op.hasPrefix("input.") || op.hasPrefix("lanes.") { return await CoreUserInputs.run(op, json: argsJSON, store: store) }
         if op.hasPrefix("journal.") { return await CoreJournal.run(op, args: args, json: argsJSON, reader: reader) }
@@ -619,6 +622,8 @@ public enum CoreCall {
         if op.hasPrefix("routes.") { return await CoreRoutes.run(op, args, store: store) }
         // New loops out of a region of map data on the phone, and those regions.
         if op.hasPrefix("loops.") || op.hasPrefix("regions.") { return await CoreLoops.run(op, args, store: store) }
+        // Ways the wearer plans point by point, and what a file of a workout leaves out.
+        if op.hasPrefix("wayplan.") { return await CoreWayPlan.run(op, args, store: store) }
         // The map of all ways and the places kept private (endurance package).
         if op.hasPrefix("ways.") { return await CoreWays.run(op, args, store: store) }
         // A workout made shorter, and brought back.

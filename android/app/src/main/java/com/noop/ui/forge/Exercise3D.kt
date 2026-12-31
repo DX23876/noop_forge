@@ -132,7 +132,7 @@ private fun Exercise3DScreen(animation: String, title: String, startsPlaying: Bo
 }
 
 @Composable
-private fun Exercise3DFigure(animation: String, title: String, free: Boolean, playing: Boolean, asleep: Boolean, resets: Int, onFailed: () -> Unit) {
+internal fun Exercise3DFigure(animation: String, title: String, free: Boolean, playing: Boolean, asleep: Boolean, resets: Int, onFailed: () -> Unit) {
     var shown by remember(animation) { mutableStateOf(false) }
     val label = StudioText.t("Exercise demonstration for %@", title)
     Box(Modifier.fillMaxSize().background(Forge.colors.surface).semantics { contentDescription = label }, contentAlignment = Alignment.Center) {

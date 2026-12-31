@@ -25,7 +25,10 @@ import java.util.Locale
 internal class ShownWay(val id: String, val title: String, val polyline: String, val facts: List<Fact>, val notes: List<String> = emptyList(),
                         /** "Used 12 times", for a row. */ val taken: String? = null, /** The last workout on it. */ val workout: Workout? = null,
                         /** Set when the way comes out of map data. */ val credit: String? = null,
-                        /** For a session: why it fits and how far off it starts. */ val fits: List<String> = emptyList()) {
+                        /** For a session: why it fits and how far off it starts. */ val fits: List<String> = emptyList(),
+                        /** Set for a route the wearer planned: it can be changed, deleted and given on as a file. */ val plannedId: String? = null,
+                        /** What a file or a picture of it leaves out. */ val exportNote: String? = null,
+                        /** The sport it is meant for (`PlannedDay.Family`). */ val family: String? = null, /** Following asks for a line of some length. */ val canBeFollowed: Boolean = true) {
     class Fact(val label: String, val value: String)
 
     class Workout(val startTs: Long, val sport: String) {
@@ -36,8 +39,8 @@ internal class ShownWay(val id: String, val title: String, val polyline: String,
     }
 
     val line: List<LatLng> by lazy { runCatching { RouteMath.decode(polyline) }.getOrDefault(emptyList()) }
-    /** The two figures that tell it from the others, for a row. */
-    val summary: String get() = facts.drop(1).take(2).joinToString(" · ") { it.value }
+    /** The two figures that tell it from the others, for a row. A name of the wearer's own does not say how far it is. */
+    val summary: String get() = facts.drop(if (plannedId == null) 1 else 0).take(2).joinToString(" · ") { it.value }
 
     companion object {
         /** Of `routes.own`. */
@@ -48,6 +51,21 @@ internal class ShownWay(val id: String, val title: String, val polyline: String,
                 listOf(Fact(StudioText.t("Distance"), far), climb(r, wire, units), shape(r), Fact(StudioText.t("Times taken"), wire.optString("usesText")), last(r)),
                 taken = wire.str("usesText"), workout = Workout.of(r.optString("sessionId")))
         }
+
+        /** A planned route of `routes.own`; [seconds] at the wearer's own pace, where it is known. */
+        fun planned(wire: JSONObject, families: Map<String, String>, units: UnitSystem, seconds: Double? = null): ShownWay {
+            val far = distance(wire, units)
+            val family = wire.optString("family")
+            val sport = families[family] ?: wire.optString("title")
+            return ShownWay("line:${wire.optString("polyline")}", wire.optString("name").ifEmpty { "$sport, $far" }, wire.optString("polyline"),
+                listOfNotNull(Fact(StudioText.t("Distance"), far), Fact(StudioText.t("Climb"), climbWords(wire, units)), time(seconds, null), Fact(StudioText.t("Sport"), sport), shape(wire)),
+                listOfNotNull(wire.str("bareText")), exportNote = wire.str("exportText"),
+                taken = StudioText.t("Planned by you"), credit = wire.str("creditText"), plannedId = wire.optString("id"), family = family, canBeFollowed = wire.optBoolean("canBeFollowed"))
+        }
+
+        /** Climb out of map data or a file, rounded, in the wearer's unit. */
+        fun climbWords(wire: JSONObject, units: UnitSystem): String =
+            wire.dbl("climbAboutM")?.takeIf { it > 0 }?.let { StudioText.t("About %@", UnitFormatter.elevationFromMeters(it, units)) } ?: wire.optString("climbText")
 
         fun course(wire: JSONObject, units: UnitSystem): ShownWay? {
             val c = wire.optJSONObject("course") ?: return null
@@ -100,12 +118,12 @@ internal class ShownWay(val id: String, val title: String, val polyline: String,
 }
 
 /** What `routes.own` answered, ready to draw. */
-internal class OwnWays(val courses: List<ShownWay>, val routes: List<Pair<String, ShownWay>>, val families: List<Pair<String, String>>, val emptyText: String) {
+internal class OwnWays(val planned: List<ShownWay>, val courses: List<ShownWay>, val routes: List<Pair<String, ShownWay>>, val families: List<Pair<String, String>>, val emptyText: String) {
     companion object {
         fun of(json: JSONObject, units: UnitSystem): OwnWays {
             val families = json.optJSONArray("families").objects().map { it.optString("id") to it.optString("text") }
             val words = families.toMap()
-            return OwnWays(json.optJSONArray("courses").objects().mapNotNull { ShownWay.course(it, units) },
+            return OwnWays(json.optJSONArray("planned").objects().map { ShownWay.planned(it, words, units) }, json.optJSONArray("courses").objects().mapNotNull { ShownWay.course(it, units) },
                            json.optJSONArray("routes").objects().mapNotNull { r -> ShownWay.own(r, words, units)?.let { (r.optJSONObject("route")?.optString("family") ?: "") to it } }, families, json.optString("emptyText"))
         }
     }

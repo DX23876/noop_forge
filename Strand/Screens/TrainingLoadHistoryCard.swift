@@ -44,7 +44,7 @@ struct ForgeLoadHistoryCard: View {
 
     var body: some View {
         let shown = samples(lane)
-        let spots = spots(shown)
+        let spots = self.spots(shown)
         return VStack(alignment: .leading, spacing: NoopMetrics.space2) {
             ForgeSectionHeading("Last 8 weeks")
             NoopCard {
@@ -111,7 +111,7 @@ struct ForgeLoadHistoryCard: View {
                         Text(verbatim: spot.note ?? "").font(StrandFont.number(34)).foregroundStyle(StrandPalette.textSecondary)
                     }
                 }
-                let band = band(for: spot)
+                let band = self.band(for: spot)
                 Text(verbatim: band?.label ?? (spot.value == nil ? " " : spot.note ?? " "))
                     .font(StrandFont.subhead.weight(.semibold))
                     .foregroundStyle(band?.color.legibleText ?? StrandPalette.textSecondary)

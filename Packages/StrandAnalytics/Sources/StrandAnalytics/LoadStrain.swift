@@ -114,7 +114,8 @@ public struct PerformanceLevel: Equatable, Sendable {
         let steps = zip(values.dropFirst(), values).map { abs($0 - $1) }
         // The median step of a normal scatter is 0.954 of its standard deviation; a median's error is 1.253 of a mean's.
         let deviation = median(steps) / 0.954
-        return deviation / level * 1.253 * (1 / Double(recentSessions) + 1 / Double(values.count)).squareRoot()
+        let shares: Double = 1 / Double(recentSessions) + 1 / Double(values.count)
+        return deviation / level * 1.253 * shares.squareRoot()
     }
 
     /// Strength from every lift: down when at least two lifts and half of the known ones are, since the day that

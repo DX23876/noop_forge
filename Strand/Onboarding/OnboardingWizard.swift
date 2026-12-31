@@ -21,6 +21,7 @@ import UserNotifications
 // Presentation is wired centrally; this view only calls onFinished() when complete.
 
 public struct OnboardingWizard: View {
+    @FollowsSettings("onboarding.resumeStep", NoopVisualStyle.ForgeColorProfile.storageKey) private var followed
 
     /// Called when the user finishes (or skips to the end of) onboarding.
     public var onFinished: () -> Void

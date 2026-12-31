@@ -128,7 +128,7 @@ private fun GoalTile(goal: CoreGoals.Period, wide: Boolean, modifier: Modifier, 
     var pausing by remember { mutableStateOf(false) }
     fun change(action: String, reason: String? = null) {
         scope.launch {
-            withContext(Dispatchers.IO) { CoreGoals.changePeriodGoal(goal.id, action, reason = reason) }
+            if (!withContext(Dispatchers.IO) { CoreGoals.changePeriodGoal(goal.id, action, reason = reason) }.ok) sayNotSaved(context)
             onChanged()
         }
     }
@@ -201,6 +201,7 @@ private fun GoalTileLine(goal: CoreGoals.Period, tint: Color) {
 @Composable
 internal fun PeriodGoalsPage(period: String, output: CoreGoals.Output?, onBack: () -> Unit, onOpen: (String) -> Unit,
                              onAdd: () -> Unit, onChanged: () -> Unit) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var arranging by remember { mutableStateOf(false) }
     val goals = output?.period.orEmpty().filter { it.period == period }
@@ -223,7 +224,7 @@ internal fun PeriodGoalsPage(period: String, output: CoreGoals.Output?, onBack: 
             Text(StudioText.t("Today shows the first three."), style = Forge.type.caption, color = Forge.colors.textTertiary)
             fun move(id: String, action: String) {
                 scope.launch {
-                    withContext(Dispatchers.IO) { CoreGoals.changePeriodGoal(id, action) }
+                    if (!withContext(Dispatchers.IO) { CoreGoals.changePeriodGoal(id, action) }.ok) sayNotSaved(context)
                     onChanged()
                 }
             }
@@ -270,10 +271,11 @@ private fun GoalGroup(title: String, goals: List<CoreGoals.Period>, onOpen: (Str
 /** What the page asks: a goal whose long-term goal ended, a weekly goal under a long-term rate, and too many weekly goals. */
 @Composable
 internal fun GoalOfferCards(output: CoreGoals.Output, onPauseOne: () -> Unit, onChanged: () -> Unit) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     fun answer(kind: String, id: String, yes: Boolean) {
         scope.launch {
-            withContext(Dispatchers.IO) { CoreGoals.answerOffer(kind, id, yes) }
+            if (!withContext(Dispatchers.IO) { CoreGoals.answerOffer(kind, id, yes) }.ok) sayNotSaved(context)
             onChanged()
         }
     }

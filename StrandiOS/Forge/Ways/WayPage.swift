@@ -9,7 +9,7 @@ struct WayPage: View {
     var body: some View {
         ForgePlainPage(title: way.title, tab: .training) {
             ForgeWayMap(ways: [.init(id: way.id, lines: [way.line.map(\.coordinate)])], height: 320, credit: way.credit, spoken: spoken)
-            FollowRouteButton(wayId: way.id, title: way.title)
+            if way.canBeFollowed { FollowRouteButton(wayId: way.id, title: way.title, family: way.family) }
             if !way.notes.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(way.notes, id: \.self) { note in
@@ -37,8 +37,9 @@ struct WayPage: View {
                 }
                 .buttonStyle(.plain)
             }
+            if let id = way.plannedId { PlannedWayActions(id: id, title: way.title, note: way.exportNote) }
         }
-        .sheet(isPresented: $shares) { WayShareFlow(subject: .line(way.line, credit: way.credit)) }
+        .sheet(isPresented: $shares) { WayShareFlow(subject: .line(way.keptLine ?? way.line, credit: way.credit, note: way.exportNote)) }
     }
 
     private var spoken: String { String(localized: "Map of the route: \(way.title)") }

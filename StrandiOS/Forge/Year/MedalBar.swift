@@ -72,24 +72,36 @@ private struct MedalGlass: View, Animatable {
         let step = h * 1.15
         for i in 0...Int(bar.width / step) + 1 {
             let x = bar.minX + CGFloat(i) * step - step / 2
-            var up = Path(); up.move(to: CGPoint(x: x, y: bar.minY)); up.addLine(to: CGPoint(x: x + step, y: bar.minY)); up.addLine(to: CGPoint(x: x + step / 2, y: bar.maxY)); up.closeSubpath()
-            var down = Path(); down.move(to: CGPoint(x: x + step / 2, y: bar.maxY)); down.addLine(to: CGPoint(x: x + step * 1.5, y: bar.maxY)); down.addLine(to: CGPoint(x: x + step, y: bar.minY)); down.closeSubpath()
-            inner.fill(up, with: .color(.white.opacity([0.26, 0.10, 0.18][i % 3])))
-            inner.fill(down, with: .color(.black.opacity([0.10, 0.22, 0.14][i % 3])))
+            let middle: CGFloat = x + step / 2, right: CGFloat = x + step, far: CGFloat = x + step * 1.5
+            let up = facet([CGPoint(x: x, y: bar.minY), CGPoint(x: right, y: bar.minY), CGPoint(x: middle, y: bar.maxY)])
+            let down = facet([CGPoint(x: middle, y: bar.maxY), CGPoint(x: far, y: bar.maxY), CGPoint(x: right, y: bar.minY)])
+            let bright: Double = [0.26, 0.10, 0.18][i % 3], dark: Double = [0.10, 0.22, 0.14][i % 3]
+            inner.fill(up, with: .color(Color.white.opacity(bright))) // theme-ok: light and shadow on the glass
+            inner.fill(down, with: .color(Color.black.opacity(dark))) // theme-ok: light and shadow on the glass
         }
         let shine = CGRect(x: bar.minX + h * 0.35, y: bar.minY + h * 0.12, width: max(0, bar.width - h * 0.7), height: h * 0.16)
         inner.fill(Path(roundedRect: shine, cornerRadius: h * 0.08), with: .color(.white.opacity(0.45)))
         // A light runs along the glass, then the tube rests for a while.
         let at = light * 4.2 / 1.3
         if at > 0, at < 1 {
-            let x = bar.minX - h + (bar.width + 2 * h) * at
-            var band = Path(); band.move(to: CGPoint(x: x, y: bar.minY)); band.addLine(to: CGPoint(x: x + h * 1.3, y: bar.minY)); band.addLine(to: CGPoint(x: x + h * 0.6, y: bar.maxY)); band.addLine(to: CGPoint(x: x - h * 0.7, y: bar.maxY)); band.closeSubpath()
-            inner.fill(band, with: .color(.white.opacity(0.55 * sin(.pi * at))))
+            let x: CGFloat = bar.minX - h + (bar.width + 2 * h) * at
+            let band = facet([CGPoint(x: x, y: bar.minY), CGPoint(x: x + h * 1.3, y: bar.minY),
+                              CGPoint(x: x + h * 0.6, y: bar.maxY), CGPoint(x: x - h * 0.7, y: bar.maxY)])
+            let shown: Double = 0.55 * sin(Double.pi * Double(at))
+            inner.fill(band, with: .color(Color.white.opacity(shown))) // theme-ok: light and shadow on the glass
         }
         // The tip burns brightest.
-        let tip = CGPoint(x: bar.maxX - h * 0.5, y: bar.midY)
-        inner.fill(Path(ellipseIn: CGRect(x: tip.x - h * 1.6, y: tip.y - h * 1.6, width: h * 3.2, height: h * 3.2)),
-                   with: .radialGradient(Gradient(colors: [.white.opacity(0.85), .white.opacity(0)]), center: tip, startRadius: 0, endRadius: h * 1.6))
+        let tip = CGPoint(x: bar.maxX - h * 0.5, y: bar.midY), reach: CGFloat = h * 1.6
+        let around = CGRect(x: tip.x - reach, y: tip.y - reach, width: reach * 2, height: reach * 2)
+        let burn = Gradient(colors: [Color.white.opacity(0.85), Color.white.opacity(0)]) // theme-ok: light and shadow on the glass
+        inner.fill(Path(ellipseIn: around), with: .radialGradient(burn, center: tip, startRadius: 0, endRadius: reach))
+    }
+
+    private func facet(_ corners: [CGPoint]) -> Path {
+        var path = Path()
+        path.addLines(corners)
+        path.closeSubpath()
+        return path
     }
 }
 #endif

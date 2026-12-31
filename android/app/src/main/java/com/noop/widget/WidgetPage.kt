@@ -26,7 +26,8 @@ enum class WidgetPage(val path: String) {
     Goals("goals"),
     Heart("heart"),
     Stress("stress"),
-    Coach("coach");
+    Coach("coach"),
+    Counter("counter");
 
     companion object {
         /** The page behind [path]; null for one this build does not know. */

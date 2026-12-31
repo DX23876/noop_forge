@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.noop.core.CoreDayPlan
 import com.noop.core.CoreStudio.str
 import com.noop.core.StudioText
@@ -93,6 +94,10 @@ internal fun ForgeDayPlanSheet(target: DayPlanTarget, onChanged: () -> Unit, onT
     var remind by remember(target) { mutableStateOf(if (row == null) 0 else row.jsonLong("remindBefore")?.toInt()) }
     var asksRemove by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
+    // Read again after a visit to the settings.
+    var seen by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) { seen += 1; onPauseOrDispose { } }
+    val isSilent = remember(seen) { !notificationsOn(context) }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onDismiss() }
 
     fun remove(onlyThisDay: Boolean) {
@@ -150,7 +155,7 @@ internal fun ForgeDayPlanSheet(target: DayPlanTarget, onChanged: () -> Unit, onT
         PrivatePart(StudioText.t("Reminder")) {
             PrivateChips(listOf("none" to StudioText.t("No reminder")) + (listOf(0, 10, 30, 60, 1_440) + listOfNotNull(remind)).distinct().sorted().map { "$it" to reminderText(it) },
                          remind?.toString() ?: "none") { remind = it?.toIntOrNull() }
-            if (remind != null && !notificationsOn(context)) {
+            if (remind != null && isSilent) {
                 Text(StudioText.t("Notifications are off"), style = Forge.type.caption, color = Forge.colors.textSecondary)
                 ForgeTextAction(StudioText.t("Open Settings")) { openNotificationSettings(context) }
             }

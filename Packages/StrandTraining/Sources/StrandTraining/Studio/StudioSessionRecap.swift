@@ -50,7 +50,12 @@ public struct StudioSessionRecap: Equatable, Sendable {
             return GoalLine(goal: goal, done: serving.filter { done.contains($0.id) }.count, planned: serving.count)
         }.filter { $0.planned > 0 }
         let stepsTotal = player.map(\.stepCount).flatMap { $0 > 0 ? $0 : nil }
-        let stepsDone = player.flatMap { p in stepsTotal.map { max(0, min($0, p.current) - p.skippedSteps) } }
+        let stepsDone: Int? = player.flatMap { p in
+            stepsTotal.map { total in
+                let passed = p.steps.prefix(p.current).filter { !$0.isReady }.count
+                return max(0, min(total, passed) - p.skippedSteps)
+            }
+        }
         return StudioSessionRecap(
             minutes: Int((Double(max(0, seconds)) / 60).rounded()),
             stepsDone: stepsDone, stepsTotal: stepsTotal,

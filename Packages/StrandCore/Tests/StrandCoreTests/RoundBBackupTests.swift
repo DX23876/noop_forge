@@ -17,6 +17,7 @@ final class RoundBBackupTests: XCTestCase {
 
     /// Migration name and the tables it made, newest first (a table goes before the one it refers to).
     static let added: [(migration: String, tables: [String])] = [
+        ("v149-quick-sets", ["quickSet"]),
         ("v145-day-plan", ["dayPlanTick", "dayPlan"]),
         ("v144-rebuild-day-scan", ["rebuildDayScan"]),
         ("v143-food-plan", ["foodPlan"]),
@@ -53,6 +54,7 @@ final class RoundBBackupTests: XCTestCase {
         try await store.saveFoodPlan([FoodPlanItem(id: "f", day: "2026-01-07", meal: "lunch", foodId: nil, name: "Müsli", grams: 60, per100g: ["energy_kcal": 370], createdAt: 12)])
         try await store.saveRebuildDayScans([RebuildDayScanRow(day: "2026-01-07", recipe: 1, payload: Data([1, 2]))], deviceId: "d")
         try await store.saveDayPlans([DayPlanRow(id: "d", title: "Zahnärztin", startDay: "2026-01-05", minute: 600, durationMin: 30, weekdays: [2, 4], remindBefore: 15, createdTs: 13)])
+        try await store.addQuickSet(QuickSetRow(id: "q", day: "2026-01-05", ts: 13, move: "pushUps", reps: 20))
         try await store.setDayPlanTick(planId: "d", day: "2026-01-05", state: "done", at: 14)
         try await store.setMealPlanTick(MealPlanTick(foodId: "bls:G620100", grams: 300, throughDay: "2026-01-08", tickedTs: 9))
     }

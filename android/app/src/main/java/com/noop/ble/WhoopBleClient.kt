@@ -31,7 +31,6 @@ import com.noop.NoopApplication
 import com.noop.data.HrRow
 import com.noop.data.InsertCounts
 import com.noop.data.RrRow
-import com.noop.data.EventEntry
 import com.noop.data.StandardHrMapping
 import com.noop.data.StreamBatch
 import com.noop.data.StreamPersistence
@@ -4018,9 +4017,7 @@ class WhoopBleClient(
     private var batchStartedAtMs = System.currentTimeMillis()
 
     /** Standard 0x2A37 HR/RR/contact buffer — the reliable, always-on stream. */
-    private val stdHr = ArrayList<HrRow>()
-    private val stdRr = ArrayList<RrRow>()
-    private val stdContact = ArrayList<EventEntry>()
+    private val stdHeld = StandardHrBuffer()
 
     // --- Offload frame drain (preserves START/data/END arrival order; port of routeBackfillFrame) ---
 
@@ -4472,12 +4469,36 @@ class WhoopBleClient(
         }
     }
 
+    /** Whether the radio is off now, and whether a link was up or being looked for when it went. Main looper only. */
+    private var radioOff = false
+    private var resumesAfterRadio = false
+
+    /** Registered for the process: this client outlives every page and the background service, and without the service
+     *  nobody else hears the radio, so a link stayed shown and nothing came back with it. */
+    private val radioReceiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(receiver: Context?, intent: android.content.Intent?) {
+            when (intent?.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)) {
+                // Turning off is the earliest signal; by then the binder is already on its way down.
+                BluetoothAdapter.STATE_TURNING_OFF, BluetoothAdapter.STATE_OFF -> onBluetoothRadioOff()
+                BluetoothAdapter.STATE_ON -> onBluetoothRadioOn()
+            }
+        }
+    }
+
+    init {
+        runCatching {
+            androidx.core.content.ContextCompat.registerReceiver(context.applicationContext, radioReceiver,
+                android.content.IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED),
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        }
+    }
+
     /**
      * The OS Bluetooth radio was turned OFF (or is turning off). #314: turning Bluetooth off does NOT
      * deliver onConnectionStateChange(DISCONNECTED) for our GATT, so the orphaned link lingered —
      * gatt/cmdCharacteristic stayed non-null, state.connected stayed true, and the UI kept showing live
      * HR/buzz/sync that wasn't real (and the next write crashed on a dead binder). Called from
-     * [WhoopConnectionService]'s ACTION_STATE_CHANGED receiver. Runs the FULL teardown synchronously on
+     * [radioReceiver]. Runs the FULL teardown synchronously on
      * the main looper so the UI flips to disconnected immediately. Idempotent — a no-op if already down.
      *
      * NOTE: the auto-reconnect that [teardownAfterGattFailure] suppresses (it sets intentionalDisconnect)
@@ -4486,6 +4507,8 @@ class WhoopBleClient(
      */
     fun onBluetoothRadioOff() {
         handler.post {
+            // Said twice (turning off, then off): the first one still knows whether a link was wanted.
+            if (!radioOff) { radioOff = true; resumesAfterRadio = !intentionalDisconnect && (gatt != null || _state.value.connected || scanning) }
             if (gatt == null && !_state.value.connected) {
                 log("Bluetooth radio off — already disconnected")
                 return@post
@@ -4508,7 +4531,13 @@ class WhoopBleClient(
      */
     fun onBluetoothRadioOn() {
         handler.post {
+            radioOff = false
             if (gatt != null || _state.value.connected) return@post   // already (re)connected
+            // Without the background service only a link that Bluetooth itself ended comes back: one the wearer
+            // ended stays ended, and an app that was never asked to connect does not start by itself.
+            if (!resumesAfterRadio && !com.noop.ui.NoopPrefs.backgroundConnection(context)) return@post
+            if (com.noop.ui.NoopPrefs.disconnectedByWearer(context)) return@post
+            resumesAfterRadio = false
             // #1030 (ryanbr): this radio-on reconnect supersedes any pending backoff timer (both branches below (re)connect).
             cancelPendingReconnect()
             val dev = lastDevice
@@ -4705,12 +4734,16 @@ class WhoopBleClient(
      */
     fun setActiveDeviceId(id: String) {
         if (id.isEmpty()) return
-        deviceId = id
+        // In one step with the buffer: what it holds was measured by the strap before.
+        synchronized(collectorLock) {
+            if (id != deviceId) stdHeld.strapChanges(deviceId)
+            deviceId = id
+        }
         backfiller.deviceId = id
         // Fork (DX23876): the shared core banks the same frames and must file them under the same strap; its
         // union reads also pick up the registry as it stands now.
         com.noop.core.CoreShadow.followActive(id)
-        ioScope.launch { com.noop.core.CoreShadow.followDevices(context, id) }
+        ioScope.launch { com.noop.core.CoreShadow.followDevices(context, id); flushStandardHr() }
     }
 
     /**
@@ -4799,11 +4832,9 @@ class WhoopBleClient(
      * non-WHOOP match, or an id already correct all leave it alone.
      *  - the matched row is already the current id -> no write.
      *
-     * Known narrow residual: the disconnect path flushes buffered live rows best-effort, and the persist
-     * sites read [deviceId] at PERSIST time — so a flush still in flight when the next link re-points the
-     * id would attribute the previous link's tail to the new strap. It needs a re-point to happen at all,
-     * which only occurs when the resolved row differs from the current id: never on a settled
-     * single-WHOOP install. Swift twin carries the same note.
+     * What the previous link left in the buffers stays with its own strap: the standard readings carry their id
+     * ([StandardHrBuffer]), and the shared core, which stores every other frame, takes the change of strap in order
+     * with the frames it was sent.
      */
     private fun adoptSourceIdentity(address: String?) {
         val addr = address ?: return
@@ -12289,28 +12320,31 @@ class WhoopBleClient(
     private fun ingestStandardHr(hr: Int, rr: List<Int>, contact: StandardHrContact, ts: Long,
                                  family: DeviceFamily) {
         val shouldFlush = synchronized(collectorLock) {
-            if (hr in 30..220) stdHr.add(HrRow(ts, hr))
             val source = when (family) {
                 DeviceFamily.WHOOP5 -> com.noop.protocol.RrSourceChannel.WHOOP5_STANDARD
                 DeviceFamily.WHOOP4 -> com.noop.protocol.RrSourceChannel.WHOOP4_STANDARD
                 else -> null
             }
-            for (r in rr) if (r in 250..3000) stdRr.add(RrRow(ts, r, source))
-            stdContact.add(StandardHrMapping.contactEvent(ts, contact))
-            standardHrBufferReachedFlushThreshold(stdHr.size, stdRr.size, stdContact.size)
+            stdHeld.add(HrRow(ts, hr), rr.map { RrRow(ts, it, source) }, StandardHrMapping.contactEvent(ts, contact))
+            stdHeld.isDue
         }
         if (shouldFlush) ioScope.launch { flushStandardHr() }
     }
 
-    /** Persist the buffered standard HR/RR. Re-buffers on failure. Port of `Collector.flushStandardHR`. */
+    /** Persist the buffered standard HR/RR, each under the strap that measured it. Re-buffers on failure. Port of
+     *  `Collector.flushStandardHR` and `flushLeftBehind`. */
     private suspend fun flushStandardHr() {
-        val (hr, rr, contact) = synchronized(collectorLock) {
-            if (stdHr.isEmpty() && stdRr.isEmpty() && stdContact.isEmpty()) return
-            val h = ArrayList(stdHr); val r = ArrayList(stdRr)
-            val c = ArrayList(stdContact)
-            stdHr.clear(); stdRr.clear(); stdContact.clear()
-            Triple(h, r, c)
-        }
+        val (active, batches) = synchronized(collectorLock) { deviceId to stdHeld.take(deviceId) }
+        for (batch in batches) storeStandardHr(batch, active)
+    }
+
+    private suspend fun storeStandardHr(batch: StandardHrBuffer.Batch, active: String) {
+        val hr = batch.hr; val rr = batch.rr; val contact = batch.contact
+        // Only a strap that was left asks the registry: its entry may have become the active one meanwhile.
+        val registered = if (batch.deviceId == active) null else runCatching {
+            (context.applicationContext as? com.noop.NoopApplication)?.deviceRegistry?.all()?.map { it.id }?.toSet()
+        }.getOrNull()
+        val owner = StandardHrBuffer.owner(batch.deviceId, active, registered)
         // #1118: census this batch BEFORE it is stored, exactly as the historical path does, so a
         // strap log carries one `ratioRep` per transport. If each transport reports ~1.0 while the
         // stored night reads 2.77, the over-count is the UNION of the transports and no single
@@ -12326,12 +12360,10 @@ class WhoopBleClient(
             }
         }
         try {
-            addBankedLive(repository.insert(StreamBatch(hr = hr, rr = rr, events = contact), deviceId))
+            addBankedLive(repository.insert(StreamBatch(hr = hr, rr = rr, events = contact), owner))
             liveInsertFailuresStd.set(0)
         } catch (t: Throwable) {
-            synchronized(collectorLock) {
-                stdHr.addAll(0, hr); stdRr.addAll(0, rr); stdContact.addAll(0, contact)
-            }
+            synchronized(collectorLock) { stdHeld.putBack(batch) }
             // Swallowing this made the instrumentation above read like success: a store failing every
             // insert produced a log full of `rr emit ... offered=N` and no sign that none of it landed.
             val runLength = liveInsertFailuresStd.incrementAndGet()

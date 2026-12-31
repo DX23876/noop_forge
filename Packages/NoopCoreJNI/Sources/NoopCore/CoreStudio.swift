@@ -41,6 +41,7 @@ enum CoreStudio {
         case "day": answer = await CoreDaySession.run(op, args, studio: studio, host: host)
         case "running": answer = await CoreRunning.run(op, args, studio: studio, host: host)
         case "strengthTest": answer = await CoreStrengthTest.run(op, args, studio: studio, host: host)
+        case "record", "skills": answer = await CoreRecords.run(op, args, studio: studio, host: host)
         case "goals": answer = await CoreStudioGoals.run(op, args, studio: studio, host: host)
         case "plan": answer = await CoreStudioPlan.run(op, args, studio: studio, host: host)
         case "editor": answer = await CoreStudioEditor.run(op, args, studio: studio, host: host)

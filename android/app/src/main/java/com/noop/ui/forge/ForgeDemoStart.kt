@@ -195,11 +195,12 @@ object ForgeDemoStart {
         "trainingstudio" to MoreDest.TrainingStudio, "race" to MoreDest.Race,
         "inbox" to MoreDest.Inbox, "history" to MoreDest.History, "data" to MoreDest.Data,
         // Round B: opened by name before they have their content, so that a package sees its page while it builds it.
-        "extras" to MoreDest.Extras, "daysession" to MoreDest.DaySession, "runwalk" to MoreDest.RunWalk, "planpause" to MoreDest.PlanPause,
+        "extras" to MoreDest.Extras, "programmes" to MoreDest.Programmes, "movementcheck" to MoreDest.MovementCheck, "daysession" to MoreDest.DaySession, "runwalk" to MoreDest.RunWalk, "planpause" to MoreDest.PlanPause,
         "speed" to MoreDest.Speed, "heat" to MoreDest.Heat, "strengthtest" to MoreDest.StrengthTest, "ways" to MoreDest.Ways,
-        "privateplaces" to MoreDest.PrivatePlaces, "newroutes" to MoreDest.NewRoutes, "yearinsport" to MoreDest.YearInSport, "mealplan" to MoreDest.MealPlan,
+        "planroute" to MoreDest.PlanRoute, "privateplaces" to MoreDest.PrivatePlaces, "newroutes" to MoreDest.NewRoutes, "yearinsport" to MoreDest.YearInSport, "mealplan" to MoreDest.MealPlan,
         "shoppinglist" to MoreDest.ShoppingList, "labreport" to MoreDest.LabReport, "sober" to MoreDest.Sober, "medication" to MoreDest.Medication,
         "agesliders" to MoreDest.AgeSliders, "straphelp" to MoreDest.StrapHelp, "forgecore" to MoreDest.Forgecore, "bodyscan" to MoreDest.BodyScan,
+        "recordday" to MoreDest.RecordDay, "skills" to MoreDest.SkillLadders, "counter" to MoreDest.RepCounter,
     )
 
 
@@ -242,6 +243,7 @@ object ForgeDemoStart {
             key == "forgecycle" -> Target.Cycle
             key == "weekly" -> Target.WeeklyReport
             key == "weekplan" -> Target.WeekPlan
+            key == "programme" -> Target.More(MoreDest.Programmes)
             key == "day" -> Target.Day(0)
             key == "yesterday" -> Target.Day(1)
             key == "battery" -> Target.Battery
@@ -266,7 +268,7 @@ object ForgeDemoStart {
 
     /** Every route name this build can open, for the screenshot tool's self-check. */
     internal fun knownRoutes(): Set<String> =
-        moreRoutes.keys + settingsSubs.keys + setOf("settings", "settings-hub", "you", "settings-strap", "trends", "forgecycle", "weekly", "weekplan", "day", "yesterday", "battery",
+        moreRoutes.keys + settingsSubs.keys + setOf("settings", "settings-hub", "you", "settings-strap", "trends", "forgecycle", "weekly", "weekplan", "programme", "day", "yesterday", "battery",
               "jetlag", "yearletter", "strengthchanges", "endurancestrength", "log", "search", "fullday", "charge", "forge-effort",
               "forge-rest", "sub-themeeditor", "sub-fontpicker", "metric-hrv", "metric-recovery", "metric-steps")
 
@@ -323,6 +325,8 @@ object ForgeDemoStart {
         val target = parse(context).target
         if (targetTaken) return null
         targetTaken = true
+        // "programme" is one programme's own page, the same one iOS opens.
+        if (parsedNames.second.equals("programme", ignoreCase = true)) ProgrammeAsked.id = "before-bed"
         return target
     }
 

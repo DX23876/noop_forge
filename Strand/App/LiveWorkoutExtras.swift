@@ -22,15 +22,20 @@ final class LiveWorkoutExtras: ObservableObject {
 
     /// A route as it is followed.
     struct Follow: Codable, Equatable {
-        /// `session:…`, `course:…` or `line:…`.
+        /// `session:…`, `course:…`, `plan:…` or `line:…`.
         var id: String
         var title: String
-        /// The way as it was recorded, encoded.
+        /// The way as it was recorded or may be kept, encoded.
         var line: String
         var isReversed = false
+        /// The way of a planned route with its line from Apple Maps. In memory only: after a restart it is asked for again.
+        var found: String?
+
+        private enum CodingKeys: String, CodingKey { case id, title, line, isReversed }
+        static let planned = "plan:"
 
         var route: RouteToFollow? {
-            RouteMatch.decode(line).flatMap { RouteToFollow($0) }.map { isReversed ? $0.reversed : $0 }
+            RouteMatch.decode(found ?? line).flatMap { RouteToFollow($0) }.map { isReversed ? $0.reversed : $0 }
         }
     }
 
@@ -170,6 +175,7 @@ final class LiveWorkoutExtras: ObservableObject {
         armed = nil
         openFollower()
         openTrack()
+        findFollowed()
     }
 
     private func reset() {
@@ -205,9 +211,8 @@ final class LiveWorkoutExtras: ObservableObject {
         let points = app.gpsRecorder.measuredPoints
         if points.count < cursor { cursor = points.count }
         while cursor < points.count {
-            let p = points[cursor]
+            let fix = Self.fix(points[cursor])
             cursor += 1
-            let fix = TimedFix(lat: p.lat, lon: p.lon, ts: Double(p.tMs) / 1_000, accuracyM: p.accuracyM, segment: p.segment)
             here = fix
             if let from = plan?.followFrom, fix.ts >= from, let event = follower?.step(fix) { tell(event, app: app, at: fix.ts, date: date) }
             if let from = plan?.trackFrom, fix.ts >= from {
@@ -217,6 +222,54 @@ final class LiveWorkoutExtras: ObservableObject {
         }
         applyMarks(until: now)
     }
+
+    private static func fix(_ p: WorkoutRoutePoint) -> TimedFix {
+        TimedFix(lat: p.lat, lon: p.lon, ts: Double(p.tMs) / 1_000, accuracyM: p.accuracyM, segment: p.segment)
+    }
+
+    // MARK: A planned route whose line was not kept
+
+    /// Asks for it once the workout runs. Until an answer comes the straight line between the points is followed.
+    private func findFollowed() {
+        #if os(iOS)
+        guard let asked = plan?.follow, asked.found == nil, let start = plan?.startTs else { return }
+        Task { @MainActor [weak self] in
+            guard let line = await Self.found(asked), let self, self.plan?.startTs == start, self.plan?.follow?.id == asked.id, self.plan?.follow?.found == nil else { return }
+            plan?.follow?.found = line
+            openFollower()
+            // What was walked so far belongs to it as well, in silence.
+            if let from = plan?.followFrom, let points = AppModel.shared?.gpsRecorder.measuredPoints {
+                for p in points.prefix(cursor) where Double(p.tMs) / 1_000 >= from { _ = follower?.step(Self.fix(p)) }
+            }
+            offSince = nil
+            showFollow()
+        }
+        #endif
+    }
+
+    /// The same for a route chosen before the start, while there is a network more likely than on the way.
+    func findChosen() {
+        #if os(iOS)
+        guard let asked = pending.follow, asked.found == nil else { return }
+        Task { @MainActor [weak self] in
+            guard let line = await Self.found(asked), let self, self.pending.follow?.id == asked.id else { return }
+            pending.follow?.found = line
+        }
+        #endif
+    }
+
+    #if os(iOS)
+    /// nil when nothing is missing, nothing was found or the route was changed meanwhile.
+    private static func found(_ f: Follow) async -> String? {
+        guard f.id.hasPrefix(Follow.planned), let store = await AppModel.shared?.repo.storeHandle(),
+              var route = try? await PlannedRouteBook.route(String(f.id.dropFirst(Follow.planned.count)), store: store), route.plan.isBare,
+              RouteMatch.encode(PlannedRouteBook.Entry(route).keptLine) == f.line else { return nil }
+        let whole = await AppleWays.shared.completing(route.plan)
+        guard whole != route.plan else { return nil }
+        route.plan = whole
+        return RouteMatch.encode(PlannedRouteBook.Entry(route).line)
+    }
+    #endif
 
     private func applyMarks(until ts: Double) {
         guard let marks = plan?.marks else { return }
@@ -277,6 +330,7 @@ final class LiveWorkoutExtras: ObservableObject {
         offSince = nil
         openFollower()
         showFollow()
+        findFollowed()
     }
 
     func stopFollowing() {

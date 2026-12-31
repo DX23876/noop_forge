@@ -199,6 +199,20 @@ internal fun ThemeBackdrop(modifier: Modifier = Modifier, kind: ThemeBackdropKin
 }
 
 /**
+ * The unpacked pictures of the places. Every page has a backdrop of its own, and two that stand on the same place share one
+ * picture; what no page shows any more goes with the next collection. Off the main thread.
+ */
+internal object ThemePictures {
+    private val held = java.util.concurrent.ConcurrentHashMap<String, java.lang.ref.WeakReference<Bitmap>>()
+
+    /** Null where it cannot be read (Android 8 knows no HEIF). */
+    fun read(context: Context, path: String): Bitmap? = held[path]?.get() ?: synchronized(this) {
+        held[path]?.get() ?: runCatching { context.assets.open(path).use { BitmapFactory.decodeStream(it) } }.getOrNull()
+            ?.also { held[path] = java.lang.ref.WeakReference(it) }
+    }
+}
+
+/**
  * A baked landscape (iOS `ThemeLandscapeScene`): the place's stills lie in `assets/<id>/`, copied from `Scenery/<id>` when
  * the app is built. Android shows the still for the hour and lets its water run over it (`motion.webp` says where water is,
  * `noise.webp` is the noise its waves are read from); clouds and smoke stand still.
@@ -268,7 +282,7 @@ half4 main(float2 px) {
                     runCatching {
                         val name = JSONObject(SwiftCore.call("tarn.still", at?.let { "{\"at\":$it}" } ?: "{}")).getString("name")
                         if (name == shown) null
-                        else context.assets.open("$place/stills/$name.heic").use { BitmapFactory.decodeStream(it) }?.also { shown = name }
+                        else ThemePictures.read(context, "$place/stills/$name.heic")?.also { shown = name }
                     }.getOrNull()
                 }?.let { value = it }
                 if (at != null) break
@@ -285,8 +299,15 @@ half4 main(float2 px) {
     @Composable
     private fun Moving(place: String, still: Bitmap, paused: Boolean) {
         val context = LocalContext.current
-        val maps = remember(place) {
-            listOf("motion", "noise").map { name -> context.assets.open("$place/$name.webp").use { requireNotNull(BitmapFactory.decodeStream(it)) } }
+        val read by produceState<List<Bitmap>?>(null, place) {
+            value = null
+            value = withContext(Dispatchers.Default) { listOf("motion", "noise").mapNotNull { ThemePictures.read(context, "$place/$it.webp") } }
+        }
+        val maps = read?.takeIf { it.size == 2 }
+        if (maps == null) {
+            Image(remember(still) { still.asImageBitmap() }, contentDescription = null, modifier = Modifier.fillMaxSize(),
+                  contentScale = ContentScale.Crop, alignment = Alignment.TopCenter)
+            return
         }
         val shader = remember(still, maps) {
             fun input(b: Bitmap, tile: Shader.TileMode) = BitmapShader(b, tile, tile).apply { filterMode = BitmapShader.FILTER_MODE_LINEAR }
@@ -303,6 +324,12 @@ half4 main(float2 px) {
     }
 }
 
+/** About thirty pictures a second. It sleeps in between: asking for every frame would keep a fast display awake at its full rate. */
+internal suspend fun nextSceneFrame(draw: (nanos: Long) -> Unit) {
+    delay(28)
+    withFrameNanos(draw)
+}
+
 /** Draws [shader] over its room at most thirty times a second, which is enough for water; its `size` is in points, as on the iPhone. */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
@@ -312,7 +339,7 @@ private fun ThemeMovingPicture(shader: RuntimeShader, paused: Boolean, modifier:
     LaunchedEffect(paused) {
         if (paused) return@LaunchedEffect
         var last = withFrameNanos { it }
-        while (true) withFrameNanos { now -> if (now - last >= 32_000_000) { nanos += minOf(now - last, 100_000_000); last = now } }
+        while (true) nextSceneFrame { now -> nanos += minOf(now - last, 100_000_000); last = now }
     }
     Canvas(modifier) {
         shader.setFloatUniform("size", size.width / density, size.height / density)
@@ -386,7 +413,7 @@ half4 main(float2 px) {
                         val now = JSONObject(SwiftCore.call("tarn.photo", at?.let { "{\"at\":$it}" } ?: "{}"))
                         val names = listOf(now.getString("from"), now.getString("to"))
                         held = names.distinct().associateWith { name ->
-                            held[name] ?: context.assets.open("$place/$name.heic").use { requireNotNull(BitmapFactory.decodeStream(it)) }
+                            held[name] ?: requireNotNull(ThemePictures.read(context, "$place/$name.heic"))
                         }
                         Light(held.getValue(names[0]), held.getValue(names[1]), now.getDouble("mix").toFloat())
                     }.getOrNull()
@@ -417,10 +444,13 @@ half4 main(float2 px) {
             Moving(scene.id, light, paused, scrim)
             return
         }
-        Box(scrim) {
-            Layer(light.from, 1f)
-            if (light.mix > 0f) Layer(light.to, light.mix)
-        }
+        Still(light, scrim)
+    }
+
+    @Composable
+    private fun Still(light: Light, modifier: Modifier) = Box(modifier) {
+        Layer(light.from, 1f)
+        if (light.mix > 0f) Layer(light.to, light.mix)
     }
 
     @Composable
@@ -433,8 +463,14 @@ half4 main(float2 px) {
     @Composable
     private fun Moving(place: String, light: Light, paused: Boolean, modifier: Modifier) {
         val context = LocalContext.current
-        val marks = remember(place) {
-            context.assets.open("$place/motion.png").use { requireNotNull(BitmapFactory.decodeStream(it)) }
+        val read by produceState<Bitmap?>(null, place) {
+            value = null
+            value = withContext(Dispatchers.Default) { ThemePictures.read(context, "$place/motion.png") }
+        }
+        val marks = read
+        if (marks == null) {
+            Still(light, modifier)
+            return
         }
         val shader = remember(light, marks) {
             fun input(b: Bitmap) = BitmapShader(b, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply { filterMode = BitmapShader.FILTER_MODE_LINEAR }
@@ -469,7 +505,7 @@ internal object ThemeGlowScene {
         LaunchedEffect(paused) {
             if (paused) return@LaunchedEffect
             var last = withFrameNanos { it }
-            while (true) withFrameNanos { now -> nanos += now - last; last = now }
+            while (true) nextSceneFrame { now -> nanos += now - last; last = now }
         }
         Picture(scene, Modifier) { glow(nanos / 1e9, scene.number("breathSeconds")) }
     }

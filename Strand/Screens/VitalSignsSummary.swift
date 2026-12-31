@@ -81,7 +81,9 @@ struct BodyVitalReading: Identifiable {
     /// — StatTile's caption is a plain String rendered via Text(String), which never consults the catalog.
     var stateText: String {
         switch (banding.band, banding.basis) {
-        case (.noData, _):               return String(localized: "No data")
+        // A value nobody judges is a WHOOP 4.0's blood oxygen.
+        case (.noData, _):               return value == nil ? String(localized: "No data")
+                                                             : String(localized: "Experimental, not confirmed")
         case (.inRange, .personal):      return String(localized: "In your range")
         case (.outOfRange, .personal):   return String(localized: "Outside your range")
         case (.inRange, .population):    return String(localized: "In the typical range")
@@ -216,6 +218,8 @@ enum BodyVitalSigns {
         let respRow = latest(respPoints)
         let spo2Row = latest(spo2Points)
         let spo2IsCandidate = spo2Row?.isStrapOxygen == true
+        let spo2Unjudged = StrapOxygen.isUnconfirmed(spo2IsCandidate ? .strapOxygen : .imported,
+                                                     activeIsWhoop4: WhoopModel.persisted.deviceFamily == .whoop4)
         let rhrRow = latest(rhrPoints)
         let hrvRow = latest(hrvPoints)
         let skinRowDeviation = latest(skinPoints)
@@ -330,9 +334,10 @@ enum BodyVitalSigns {
                 value: spo2Row?.value,
                 format: { String(format: "%.0f", $0) },
                 // Population-only on purpose: an absolute <95% floor is meaningful regardless of
-                // personal baseline (no "spo2" MetricCfg exists).
+                // personal baseline (no "spo2" MetricCfg exists). A WHOOP 4.0's figure is not confirmed, so it is
+                // neither called good nor low and does not count in the vitals' headline.
                 banding: VitalBands.band(
-                    value: spo2Row?.value,
+                    value: spo2Unjudged ? nil : spo2Row?.value,
                     history: [],
                     populationRange: 95...100,
                     cfg: nil

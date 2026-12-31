@@ -1,4 +1,8 @@
 {
+ "exdb:0006": [
+  "Leg dich auf den Rücken, stell die Füße auf und heb die Schultern ein wenig an.",
+  "Greif erst zur einen, dann zur anderen Ferse. Der Nacken bleibt lang und der untere Rücken am Boden."
+ ],
  "exdb:0017": [
   "Stell die Hilfe ein, knie oder steh auf dem Polster und greif zu. Mehr Gewicht macht es leichter.",
   "Zieh dich hoch, bis das Kinn auf Höhe der Hände ist, und geh langsam wieder runter.",
@@ -116,6 +120,10 @@
   "Drück dich mit diesem Fuß hoch, steh aufrecht und geh kontrolliert wieder runter.",
   "Mach erst ein Bein fertig, dann das andere."
  ],
+ "exdb:0464": [
+  "Stütz dich auf Unterarme und Zehen, der Körper bildet eine Linie.",
+  "Dreh die Hüfte langsam zur einen und dann zur anderen Seite. Atme weiter. Zu schwer? Setz die Knie ab."
+ ],
  "exdb:0472": [
   "Häng dich mit gestreckten Armen an die Stange und spann den Bauch an.",
   "Heb die Beine bis auf Hüfthöhe und senk sie langsam.",
@@ -149,6 +157,10 @@
   "Leg dich auf die Seite, beug das obere Bein und fass den Knöchel.",
   "Zieh die Ferse sanft zum Po, bis es vorn im Oberschenkel zieht. Atme ruhig, dann wechsel die Seite."
  ],
+ "exdb:0643": [
+  "Streck einen Arm nach oben und beug ihn, bis die Hand hinter dem Kopf hängt.",
+  "Zieh den Ellbogen sanft mit der anderen Hand, bis die Rückseite des Oberarms zieht. Dann wechsle die Seite."
+ ],
  "exdb:0651": [
   "Häng dich an die Griffe, die Handflächen zeigen zueinander, die Arme sind gestreckt.",
   "Zieh dich hoch, bis das Kinn über den Händen ist, und lass dich langsam ab.",
@@ -164,14 +176,30 @@
   "Senk die Brust bis kurz über den Boden und drück dich wieder hoch.",
   "Die Hüfte hängt nicht durch. Zu schwer? Stütz die Hände auf eine Bank oder einen Tisch."
  ],
+ "exdb:0669": [
+  "Führ einen gestreckten Arm quer vor die Brust.",
+  "Zieh ihn mit dem anderen Arm heran, bis die hintere Schulter zieht. Die Schulter bleibt unten. Dann wechsle die Seite."
+ ],
+ "exdb:0705": [
+  "Leg dich auf die Seite, die Hand unter der Schulter, die Füße zusammen.",
+  "Heb die Hüfte, bis der Körper eine Linie bildet, und atme weiter. Zu schwer? Setz das untere Knie ab."
+ ],
  "exdb:0710": [
   "Steh aufrecht auf einem Bein und halt dich fest, wenn du magst.",
   "Heb das andere Bein gestreckt zur Seite, halt kurz und senk es langsam. Der Oberkörper bleibt aufrecht."
+ ],
+ "exdb:0721": [
+  "Streck einen Arm nach vorn, der Ellbogen ist gerade.",
+  "Zieh die Hand sanft mit der anderen zu dir, bis der Unterarm zieht. Dann wechsle die Seite."
  ],
  "exdb:0739": [
   "Setz dich hin, der Rücken flach am Polster, die Füße etwa hüftbreit auf der Platte.",
   "Lös die Sperre, beug langsam die Knie und drück die Platte wieder weg.",
   "Der untere Rücken bleibt am Polster. Streck die Knie oben nicht ganz durch."
+ ],
+ "exdb:0794": [
+  "Stell dich hüftbreit hin und führ einen Arm nach oben über den Kopf.",
+  "Neig dich langsam zur Seite, bis die Flanke zieht. Kipp nicht nach vorn. Dann wechsle die Seite."
  ],
  "exdb:0841": [
   "Befestige das Gewicht am Gürtel und häng dich an die Stange, die Handflächen zeigen von dir weg.",
@@ -182,6 +210,10 @@
   "Setz dich hin, die Füße an die Platte, die Knie leicht gebeugt, der Rücken gerade, und nimm den Griff.",
   "Zieh den Griff zum Bauch und die Schulterblätter zusammen, dann lass ihn langsam nach vorn.",
   "Der Oberkörper bleibt fast still. Mach vorn keinen runden Rücken."
+ ],
+ "exdb:0872": [
+  "Leg dich auf den Rücken, die Arme neben dir, und heb die gebeugten Beine an.",
+  "Roll das Becken langsam vom Boden ab und senk es ebenso langsam. Kein Schwung."
  ],
  "exdb:0970": [
   "Leg das Band um die Stange und stell einen Fuß oder ein Knie hinein. Ein dickeres Band hilft mehr.",
@@ -210,22 +242,46 @@
   "Zieh dich hoch, bis das Kinn über der Stange ist, und lass dich langsam ab.",
   "Hol keinen Schwung und zieh die Schultern nicht zu den Ohren."
  ],
+ "exdb:1346": [
+  "Knie dich hin und setz die Hände weit vor dir auf.",
+  "Schieb die Hüfte nach hinten und lass die Brust sinken, bis du die Seiten des Rückens spürst. Atme ruhig."
+ ],
  "exdb:1353": [
   "Halte den Ball mit beiden Händen an der Brust und geh halb in die Hocke.",
   "Steh schnell auf und wirf den Ball gerade nach oben. Fang ihn mit gebeugten Knien. Über dir muss Platz sein."
+ ],
+ "exdb:1365": [
+  "Stell dich hin, leg die Hände zusammen und streck die Arme nach vorn.",
+  "Schieb die Hände von dir weg und lass den oberen Rücken rund werden, bis es zwischen den Schulterblättern zieht."
+ ],
+ "exdb:1366": [
+  "Leg dich auf den Bauch, die Hände neben der Brust.",
+  "Drück dich langsam hoch und öffne die Brust, nur so weit, wie es dem unteren Rücken guttut. Senk dich ab und wiederhole."
+ ],
+ "exdb:1368": [
+  "Steh auf einem Bein und setz die andere Fußspitze auf. Halt dich fest, wenn du magst.",
+  "Mach langsame, große Kreise mit dem Fußgelenk, erst in die eine, dann in die andere Richtung. Dann wechsle die Seite."
  ],
  "exdb:1372": [
   "Stell dich mit den Fußballen auf die Stufe und lass die Fersen sinken.",
   "Geh so hoch du kannst auf die Zehenspitzen, halt kurz und senk die Fersen langsam.",
   "Die Knie bleiben fast gestreckt. Wipp nicht."
  ],
+ "exdb:1373": [
+  "Steh aufrecht, die Füße hüftbreit. Halt dich fest, wenn du magst.",
+  "Heb dich langsam auf die Zehen und senk die Fersen ebenso langsam."
+ ],
  "exdb:1387": [
   "Halt dich an einer Wand fest und steh auf einem Bein.",
   "Geh so hoch du kannst auf die Zehenspitzen, halt kurz und senk die Ferse langsam. Dann das andere Bein."
  ],
+ "exdb:1403": [
+  "Steh oder sitz aufrecht und lass die Schultern hängen.",
+  "Neig ein Ohr zur Schulter, bis die andere Seite des Nackens leicht zieht. Nicht ziehen. Dann wechsle die Seite."
+ ],
  "exdb:1405": [
-  "Verschränk die Finger vor der Brust und dreh die Handflächen von dir weg.",
-  "Heb die gestreckten Arme langsam, bis es leicht zieht. Atme ruhig."
+  "Leg die Hände auf einen Tisch oder eine Stuhllehne, die nicht wegrutscht, und geh einen Schritt zurück.",
+  "Senk die Brust zwischen die gestreckten Arme, bis es sanft zieht. Atme ruhig."
  ],
  "exdb:1407": [
   "Stütz die Hände an die Wand und mach mit einem Bein einen Schritt zurück.",
@@ -236,9 +292,17 @@
   "Drück dich zurück und nimm die andere Seite. Das gestreckte Bein bleibt gestreckt.",
   "Zu schwer? Mach es ohne Stange."
  ],
+ "exdb:1422": [
+  "Leg dich mit angewinkelten Knien auf den Rücken und drück den unteren Rücken in den Boden.",
+  "Roll die Hüfte Wirbel für Wirbel hoch, bis Schultern und Knie eine Linie bilden, und roll langsam wieder ab."
+ ],
  "exdb:1424": [
-  "Setz dich auf den Boden und leg einen Knöchel auf den anderen Oberschenkel, eine Hand stützt hinten.",
-  "Drück das gebeugte Knie sanft von dir weg, bis es im Po zieht. Dann wechsel die Seite."
+  "Setz dich auf den Boden, streck ein Bein aus und stell den anderen Fuß außen neben dieses Knie.",
+  "Halt das gebeugte Knie und dreh den Oberkörper zu ihm, bis dein Po zieht. Dann wechsle die Seite."
+ ],
+ "exdb:1428": [
+  "Halt die Unterarme vor dich und lass die Schultern hängen.",
+  "Kreise langsam mit beiden Handgelenken, erst in die eine, dann in die andere Richtung."
  ],
  "exdb:1459": [
   "Steh aufrecht, die Kurzhanteln vor den Oberschenkeln, die Knie leicht gebeugt.",
@@ -255,10 +319,18 @@
   "Lös die Sperre, beug langsam die Knie und drück die Platte wieder weg.",
   "Der untere Rücken bleibt am Polster. Streck die Knie oben nicht ganz durch."
  ],
+ "exdb:1471": [
+  "Beug dich nach vorn und setz die Hände auf, gern mit weichen Knien.",
+  "Lauf mit den Händen nach vorn, bis der Körper eine Linie bildet, dann zurück und richte dich auf."
+ ],
  "exdb:1476": [
   "Steh auf einem Bein und streck das andere nach vorn.",
   "Geh langsam so tief, wie du die Kontrolle behältst, und drück dich über die Ferse hoch.",
   "Zu schwer? Setz dich auf einen Stuhl und steh wieder auf."
+ ],
+ "exdb:1494": [
+  "Sitz aufrecht, leg die Fußsohlen aneinander und lass die Knie zur Seite sinken.",
+  "Halt die Füße und neig dich aus der Hüfte vor, bis die Innenseiten der Oberschenkel leicht ziehen. Drück nicht auf die Knie."
  ],
  "exdb:1548": [
   "Setz dich auf die Stuhlkante und streck ein Bein aus, die Ferse auf dem Boden.",
@@ -267,6 +339,18 @@
  "exdb:1604": [
   "Mach einen großen Schritt nach vorn und setz beide Hände neben den vorderen Fuß.",
   "Dreh den Oberkörper zum vorderen Bein und streck diesen Arm zur Decke. Halt kurz, dann wechsel die Seite."
+ ],
+ "exdb:1685": [
+  "Stell dich schulterbreit hin und geh so tief in die Hocke, wie es bequem ist.",
+  "Steh auf und streck beide Arme zur Decke. Geh fließend vom einen ins andere über."
+ ],
+ "exdb:1687": [
+  "Steh aufrecht und mach mit einem Bein einen Schritt zurück.",
+  "Beug die Knie leicht und streck beide Arme nach oben. Komm zurück und wechsle jedes Mal das Bein."
+ ],
+ "exdb:1688": [
+  "Mach einen Schritt nach vorn und beug beide Knie.",
+  "Dreh den Oberkörper zum vorderen Bein, komm zurück und wechsle jedes Mal das Bein. Das vordere Knie bleibt über dem Fuß."
  ],
  "exdb:1757": [
   "Steh auf einem Bein, das Knie leicht gebeugt, in der anderen Hand eine Kurzhantel.",
@@ -297,12 +381,24 @@
   "Geh gerade nach unten, bis das hintere Knie knapp über dem Boden ist, und drück dich über die vordere Ferse hoch. Dann das andere Bein."
  ],
  "exdb:2567": [
-  "Setz dich auf den Boden und stell einen Fuß außen neben das andere Knie.",
-  "Dreh den Oberkörper sanft zum gebeugten Knie, bis es im Po zieht. Dann wechsel die Seite."
+  "Setz dich vorn auf einen Stuhl und leg einen Knöchel auf den anderen Oberschenkel.",
+  "Neig dich mit langem Rücken nach vorn, bis dein Po zieht. Dann wechsle die Seite."
+ ],
+ "exdb:2571": [
+  "Geh in den Vierfüßlerstand und setz die Knie weit auseinander.",
+  "Schaukle mit der Hüfte langsam zu den Fersen und wieder nach vorn. Der Rücken bleibt lang."
+ ],
+ "exdb:3021": [
+  "Stütz dich auf gestreckte Arme, der Körper bildet eine Linie. Leichter geht es auf den Knien.",
+  "Lass die Brust zwischen den Schulterblättern sinken und schieb den Boden dann weg. Die Ellbogen bleiben gerade."
  ],
  "exdb:3168": [
   "Halt dich mit gestreckten Armen an etwas Festem fest und geh in die Hocke.",
   "Zieh dich mit Armen und Beinen hoch und die Schulterblätter zusammen, dann geh langsam runter."
+ ],
+ "exdb:3360": [
+  "Geh in den Vierfüßlerstand und heb die Knie eine Handbreit vom Boden.",
+  "Krabble mit kleinen Schritten vor und zurück, Hand und Fuß gegengleich. Der Rücken bleibt flach."
  ],
  "exdb:3561": [
   "Leg dich mit gebeugten Knien auf den Rücken und heb die Hüfte, bis der Körper von den Schultern bis zu den Knien gerade ist.",

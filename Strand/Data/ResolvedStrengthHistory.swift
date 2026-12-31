@@ -27,6 +27,17 @@ struct ResolvedStrengthSession: Identifiable, Sendable {
 }
 
 
+/// A set tapped into the quick counter. It counts for its muscles only: no session, no training day, no strength trend.
+struct QuickMuscleSet: Sendable {
+    let ts: Int
+    let exerciseId: String
+    let title: String
+    let anatomy: ExerciseAnatomy
+
+    /// Nobody rates a tap, so it counts like any unrated set.
+    static let stimulus = MuscleStimulus.unratedProximity
+}
+
 struct ResolvedStrengthHistory: Sendable {
     let sessions: [ResolvedStrengthSession]
     let workouts: [HevyWorkout]
@@ -34,17 +45,21 @@ struct ResolvedStrengthHistory: Sendable {
     /// Start of the repository query, including weeks with no workout. This is the evidence needed to
     /// distinguish a genuinely complete eight-week baseline from eight workouts spread over years.
     let historyAvailableFrom: Int?
+    /// Taps of the quick counter that no logged workout holds.
+    let quickSets: [QuickMuscleSet]
 
     /// The window every "all history" training view reads, so Training, Strength and Cardio agree on
     /// what "All" means.
     static let allHistoryDays = TrainingHistoryWindow.allDays
 
     init(sessions: [ResolvedStrengthSession], workouts: [HevyWorkout],
-         templates: [String: HevyExerciseTemplate], historyAvailableFrom: Int? = nil) {
+         templates: [String: HevyExerciseTemplate], historyAvailableFrom: Int? = nil,
+         quickSets: [QuickMuscleSet] = []) {
         self.sessions = sessions
         self.workouts = workouts
         self.templates = templates
         self.historyAvailableFrom = historyAvailableFrom
+        self.quickSets = quickSets
     }
 
     var unmappedExerciseTitles: [String] {
@@ -57,7 +72,7 @@ struct ResolvedStrengthHistory: Sendable {
     /// contributes to one strength trend without copying either workout.
     func muscleMetricSets() -> [MuscleMetricSet] {
         let reference = MuscleStimulus.StrengthReference(workouts: workouts, templates: templates)
-        return sessions.flatMap { session in
+        let logged = sessions.flatMap { session in
             session.exercises.flatMap { exercise -> [MuscleMetricSet] in
                 let template = exercise.source.templateId.flatMap { templates[$0] }
                 let exerciseId = exercise.anatomy?.id
@@ -82,6 +97,13 @@ struct ResolvedStrengthHistory: Sendable {
                 }
             }
         }
+        let tapped = quickSets.map { set in
+            MuscleMetricSet(sessionId: "quick|\(set.ts)", sessionTitle: set.title, exerciseId: set.anatomy.id, exerciseTitle: set.title,
+                            startTs: set.ts, isWarmup: false, rpeWasRecorded: false, stimulus: QuickMuscleSet.stimulus, estimatedOneRepMaxKg: nil,
+                            primaryMuscleIds: set.anatomy.primaryMuscleIds, secondaryMuscleIds: set.anatomy.secondaryMuscleIds,
+                            stabilizerMuscleIds: set.anatomy.stabilizerMuscleIds, isWholeSession: false)
+        }
+        return logged + tapped
     }
 }
 
@@ -130,6 +152,14 @@ struct DetailedMuscleLoadSnapshot: Sendable {
                     }
                 }
             }
+        }
+        for set in history.quickSets where set.ts >= from && set.ts <= to {
+            working += 1
+            mapped += 1
+            var amount = QuickMuscleSet.stimulus
+            if let now { amount *= exp(-Double(max(0, now - set.ts)) / (72 * 3_600)) }
+            for muscle in set.anatomy.primaryMuscleIds { values[muscle, default: 0] += amount }
+            for muscle in set.anatomy.secondaryMuscleIds { values[muscle, default: 0] += amount * MuscleStimulus.secondaryShare }
         }
         return .init(byMuscle: values, workingSets: working, mappedSets: mapped, ratedSets: rated)
     }
@@ -190,8 +220,16 @@ enum StrengthHistoryReader {
                                     aliases: aliases))
         }
         resolved.sort { $0.startTs > $1.startTs }
+        // The muscle views look back eight weeks at most; older taps are not read.
+        let credits = await RepCounterBook.credits(store, from: max(from, now - 70 * 86_400), to: now, timeZone: .current)
+        let quick = credits.compactMap { credit -> QuickMuscleSet? in
+            guard let item = nativeDefinitions[credit.move.exerciseId],
+                  let anatomy = ExerciseAnatomyCatalog.resolve(title: item.title, source: .noopNative, sourceId: item.id,
+                                                               equipmentIds: item.equipmentIds, mode: item.mode) else { return nil }
+            return QuickMuscleSet(ts: credit.ts, exerciseId: item.id, title: ExerciseTitles.title(item), anatomy: anatomy)
+        }
         return .init(sessions: resolved, workouts: resolved.map(\.workout), templates: templates,
-                     historyAvailableFrom: from)
+                     historyAvailableFrom: from, quickSets: quick)
     }
 
     private nonisolated static func pagedStrengthWorkouts(store: WhoopStore, from: Int,

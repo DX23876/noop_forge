@@ -159,6 +159,7 @@ internal fun ForgeVitalBandsSection(vitals: List<Vital>, recalculating: Boolean)
 /** A band can be shown only when its verdict and reference agree with the reading. */
 internal fun resolveVitalBand(v: Vital): CoreForgeDisplay.UsualBand? {
     val value = v.value ?: return null
+    if (v.unconfirmed) return null
     val band = CoreForgeDisplay.usualBand(v.key, value, v.bandHistory) ?: return null
     return band.takeIf {
         it.inside == (v.banding.band == VitalBands.Band.IN_RANGE) &&

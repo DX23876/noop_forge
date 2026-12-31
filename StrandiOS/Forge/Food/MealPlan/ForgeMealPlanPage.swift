@@ -31,7 +31,15 @@ struct ForgeMealPlanPage: View {
         }
         .animation(reduceMotion ? nil : .smooth, value: model.day)
         .strandHaptic(.success, trigger: model.eatenHere)
-        .task { await model.open(repo: repo, profile: Repository.analyticsProfile(profile)) }
+        .task {
+            await model.open(repo: repo, profile: Repository.analyticsProfile(profile))
+            // Left open past the change of day, the page would say it could not be read.
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(30))
+                guard !Task.isCancelled, model.isOfAnotherDay else { continue }
+                await model.open(repo: repo, profile: Repository.analyticsProfile(profile))
+            }
+        }
         .onChange(of: scenePhase) { _, phase in if phase == .active, model.phase != .loading { Task { await model.read() } } }
         .sheet(item: $sheet, onDismiss: sheetClosed) { shown in
             switch shown {

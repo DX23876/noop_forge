@@ -192,6 +192,8 @@ extension AppPages.ID {
         case .status: return "bandage"
         case .addDevice: return "plus.circle"
         case .extras: return "square.stack.3d.up.badge.automatic"
+        case .programmes: return "figure.flexibility"
+        case .movementCheck: return "ruler"
         case .daySession: return "figure.run"
         case .runWalk: return "figure.walk"
         case .planPause: return "pause.circle"
@@ -199,6 +201,7 @@ extension AppPages.ID {
         case .heat: return "thermometer.sun"
         case .strengthTest: return "scalemass"
         case .ways: return "map"
+        case .planRoute: return "point.topleft.down.to.point.bottomright.curvepath"
         case .privatePlaces: return "eye.slash"
         case .newRoutes: return "point.topleft.down.to.point.bottomright.curvepath"
         case .yearInSport: return "sparkles.rectangle.stack"
@@ -211,6 +214,9 @@ extension AppPages.ID {
         case .strapHelp: return "checklist"
         case .forgecore: return "circle.dotted.circle"
         case .bodyScan: return "figure.arms.open"
+        case .recordDay: return "flag.checkered"
+        case .skillLadders: return "stairs"
+        case .repCounter: return "plus.circle"
         }
     }
 
@@ -287,6 +293,8 @@ extension AppPages.ID {
         case .deleteAll: return .forge(.deleteAll)
         case .yourData: return .forge(.yourData)
         case .extras: return .forge(.extras)
+        case .programmes: return .forge(.programmes)
+        case .movementCheck: return .forge(.movementCheck)
         case .daySession: return .forge(.daySession)
         case .runWalk: return .forge(.runWalk)
         case .planPause: return .forge(.planPause)
@@ -294,6 +302,7 @@ extension AppPages.ID {
         case .heat: return .forge(.heat)
         case .strengthTest: return .forge(.strengthTest)
         case .ways: return .forge(.ways)
+        case .planRoute: return .forge(.planRoute)
         case .privatePlaces: return .forge(.privatePlaces)
         case .newRoutes: return .forge(.newRoutes)
         case .yearInSport: return .forge(.yearInSport)
@@ -305,6 +314,9 @@ extension AppPages.ID {
         case .ageSliders: return .forge(.ageSliders)
         case .forgecore: return .forge(.forgecore)
         case .bodyScan: return .forge(.bodyScan)
+        case .recordDay: return .forge(.recordDay)
+        case .skillLadders: return .forge(.skillLadders)
+        case .repCounter: return .forge(.repCounter)
         case .strapHelp: return .forge(.strapHelp)
         // Things to do: `opens` has answered already, or the tab hands the action over.
         case .arrangeToday, .trainingSettings, .foodData, .addSleep, .startWorkout, .status, .addDevice: return nil
@@ -445,14 +457,14 @@ struct ForgeLabNote: View {
 
 /// Effort's note while "Strength in Effort" is on. Its own view, so the Effort page reads no Lab switch itself.
 struct ForgeEffortLabNote: View {
-    @AppStorage(PuffinExperiment.effortStrengthBonusKey) private var on = false
+    @AppStorage(PuffinExperiment.effortStrengthBonusKey) private var on = true
     var body: some View { if on { ForgeLabNote(feature: String(localized: "Strength in Effort")) } }
 }
 
 /// The vitals' note while a WHOOP 4.0's blood oxygen comes from the Lab switch, and only on a 4.0, the one strap
-/// the switch acts on.
+/// the switch acts on. The page shows it only beside such a value.
 struct ForgeSpo2LabNote: View {
-    @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var on = false
+    @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var on = true
     var body: some View {
         if on, WhoopModel.persisted.deviceFamily == .whoop4 {
             ForgeLabNote(feature: String(localized: "Blood oxygen on a WHOOP 4.0"))

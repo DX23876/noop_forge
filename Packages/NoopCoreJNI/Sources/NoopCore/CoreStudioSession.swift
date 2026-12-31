@@ -247,7 +247,7 @@ enum CoreStudioSession {
         let run = g.run, player = run.player, session = run.session
         var out: [String: Any] = [
             "token": token, "finished": player.isFinished,
-            "step": min(player.current + 1, player.stepCount), "stepCount": player.stepCount,
+            "step": min(player.position, player.stepCount), "stepCount": player.stepCount,
             "title": StudioSessionText.title(session), "photo": StudioKind.photo(session.family),
             "tint": StudioKind.tint(session.family).token, "big": StudioGuidedText.big(player),
             "current": player.current, "paused": player.paused, "seconds": player.totalSeconds,
@@ -270,6 +270,14 @@ enum CoreStudioSession {
             }
         }
         if let next = player.next, next.startCue != .done { out["nextTitle"] = StudioGuidedText.title(next) }
+        // A drill is shown by its figure: which exercise, which one of how many, how it goes and what comes after it.
+        if let step = player.step, step.isDrill, let id = step.exerciseId, let shown = MovementShown.exercise(id) {
+            var drill: [String: Any] = ["exerciseId": shown.id, "steps": MovementShown.steps(id), "ready": step.isReady]
+            drill["number"] = player.drill.map { MovementText.number($0.number, of: $0.count).words }
+            out["drill"] = drill
+            out["nextTitle"] = player.nextDrill.map(StudioGuidedText.title)
+        }
+        out["asksEffort"] = run.asksEffort
         return CoreStudio.object(out)
     }
 

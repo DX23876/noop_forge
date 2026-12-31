@@ -41,6 +41,7 @@ internal fun widgetPlace(page: WidgetPage, tabs: List<ForgeTab>): WidgetPlace? {
         WidgetPage.Energy -> WidgetPlace.Energy
         WidgetPage.Heart -> WidgetPlace.Heart
         WidgetPage.Coach -> WidgetPlace.Coach
+        WidgetPage.Counter -> WidgetPlace.Dest(MoreDest.RepCounter)
     }
 }
 

@@ -698,7 +698,7 @@ internal fun PeriodDoubtCards(goal: CoreGoals.Period, onAnswered: () -> Unit) {
     groups.forEach { group ->
         SameSessionCard(group) { merge ->
             scope.launch {
-                withContext(Dispatchers.IO) { com.noop.core.CoreTrainingLoad.decidePair(group.map { it.id }, merge) }
+                if (!withContext(Dispatchers.IO) { com.noop.core.CoreTrainingLoad.decidePair(group.map { it.id }, merge) }) sayNotSaved(context)
                 read()
                 onAnswered()
             }

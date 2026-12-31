@@ -892,6 +892,7 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                            onShowNightAt: (Long) -> Unit) {
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var editing by remember { mutableStateOf<CoreRead.Night?>(null) }
+    var editingStages by remember { mutableStateOf<CoreRead.Night?>(null) }
     // Non-null while the "add a sleep" dialog is up, holding the window its pickers open with.
     var adding by remember { mutableStateOf<Pair<Long, Long>?>(null) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -976,6 +977,9 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
             scope.launch { changes.accept(applySleepDelete(viewModel, context, n)) }
         }, onDismiss = { editing = null })
     }
+    editingStages?.let { n ->
+        ForgeSleepStageEditor(n, zone, viewModel, onDismiss = { editingStages = null })
+    }
     changes.problem?.let { text ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { changes.problem = null },
@@ -1057,7 +1061,8 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
                     SleepPageBlock.Night -> if (night != null && wakeDay != null) {
                         SleepNightCard(night, zone, days,
                                        isOura = com.noop.data.DeviceBrandCatalog.isOura(viewModel.activeStrapId),
-                                       onEdit = { editing = night }, showMakeUp = false, showLanes = false)
+                                       onEdit = { editing = night }, showMakeUp = false, showLanes = false,
+                                       onEditStages = { editingStages = night })
                         DayNaps(night, wakeDay, zone, onDelete = { nap ->
                             // The nap's own row, as the core named it. Searching for it again by time window read one lane
                             // only, so a nap NOOP had computed itself could not be deleted and said nothing.

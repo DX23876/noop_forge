@@ -85,7 +85,7 @@ private fun words(page: WaysMapPage, family: String, year: Int) =
     (page.families.toMap()[family] ?: StudioText.t("All sports")) + ", " + if (year == 0) StudioText.t("all years") else year.toString()
 
 /**
- * Every way the wearer took on one map, their routes, new ones, and the places no picture shows (`CoreWays`, `CoreRoutes`). The
+ * Planning a route, every way the wearer took on one map, their routes, new ones, and the places no picture shows (`CoreWays`, `CoreRoutes`). The
  * iPhone's `ForgeWaysPage`. Reads what `CoreRouteRefresh` left behind; it is never started from here.
  *
  * Analysis migration required: no.
@@ -116,7 +116,7 @@ internal fun Ways(onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
         if (got != null) page = WaysMapPage(got)
         mapFailed = got == null
     }
-    LaunchedEffect(round) {
+    LaunchedEffect(round, PlannedRoutes.changes) {
         val got = CoreRoutes.own(context).json
         if (got != null) own = OwnWays.of(got, units)
         ownFailed = got == null
@@ -124,7 +124,8 @@ internal fun Ways(onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
     val shown = page
     val mine = own
     ForgePlainPage(MoreDest.Ways.pageTitle(), onBack) {
-        if (shown?.years?.isEmpty() == true && mine != null && mine.routes.isEmpty() && mine.courses.isEmpty()) {
+        PlanRouteEntry(mine?.routes?.firstOrNull()?.first)
+        if (shown?.years?.isEmpty() == true && mine != null && mine.routes.isEmpty() && mine.courses.isEmpty() && mine.planned.isEmpty()) {
             ForgeCard(Modifier.fillMaxWidth()) { FigureBesideEmpty { ForgeStateLine(ForgeShown.Empty(shown.emptyText.orEmpty())) } }
         } else {
             if (shown == null || shown.years.isNotEmpty()) ForgeCard(Modifier.fillMaxWidth()) {
@@ -148,8 +149,8 @@ internal fun Ways(onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
                 }
             }
             Text(StudioText.t("Your routes"), Modifier.padding(top = ForgeMetrics.space3).semantics { heading() }, style = Forge.type.title2, color = Forge.sceneInk.text)
-            if (mine != null && mine.routes.size + mine.courses.size > 0) {
-                WayRows(mine.courses + mine.routes.take(FEW).map { it.second }, { way = it }) {
+            if (mine != null && mine.routes.size + mine.courses.size + mine.planned.size > 0) {
+                WayRows(mine.planned + mine.courses + mine.routes.take(FEW).map { it.second }, { way = it }) {
                     if (mine.routes.size > FEW) {
                         HubDivider(ForgeMetrics.space4)
                         HubRow(Icons.AutoMirrored.Rounded.FormatListBulleted, Forge.colors.trainingAccent, StudioText.t("All your routes"), "", mine.routes.size.toString()) { listsAll = true }

@@ -69,8 +69,13 @@ enum ForgeRoute: Hashable, Codable {
     /// What a person has to want first, each with its switch and its lock.
     case extras
     /// The pages of round B. Each is filled by its package; `PageReady` says which can already be found.
-    case daySession, runWalk, planPause, speed, heat, strengthTest, ways, privatePlaces, newRoutes, yearInSport
+    case programmes, movementCheck
+    /// One ready programme, by its id.
+    case programme(String)
+    case daySession, runWalk, planPause, speed, heat, strengthTest, ways, planRoute, privatePlaces, newRoutes, yearInSport
     case mealPlan, shoppingList, labReport, ageSliders, strapHelp, forgecore
+    /// The record in reach today, skills step by step, repetitions in between.
+    case recordDay, skillLadders, repCounter
     /// The private pages. They open behind their switch and their lock.
     case sober, medication, bodyScan
 }
@@ -124,6 +129,9 @@ extension View {
             case .readyLooks: ForgeReadyLooksView()
             case .whatIsComing: ForgeWhatIsComingPage()
             case .extras: ForgeExtrasPage()
+            case .programmes: ForgeProgrammesPage()
+            case .programme(let id): ForgeProgrammePage(id: id)
+            case .movementCheck: ForgeMovementCheckPage()
             case .daySession: ForgeDaySessionPage()
             case .runWalk: ForgeRunWalkPage()
             case .planPause: ForgePlanPausePage()
@@ -131,6 +139,7 @@ extension View {
             case .heat: ForgeHeatPage()
             case .strengthTest: StrengthTestWeekPage()
             case .ways: ForgeWaysPage()
+            case .planRoute: PlanRoutePage()
             case .privatePlaces: ForgePrivatePlacesPage()
             case .newRoutes: ForgeNewRoutesPage()
             case .yearInSport: ForgeYearInSportPage()
@@ -142,6 +151,9 @@ extension View {
             case .ageSliders: ForgeAgeSlidersPage()
             case .forgecore: ForgeDayBatteryPage()
             case .bodyScan: ForgeSwitchedPage(area: .bodyScan) { ForgeBodyScanPage() }
+            case .recordDay: ForgeRecordDayPage()
+            case .skillLadders: ForgeSkillLaddersPage()
+            case .repCounter: ForgeRepCounterPage()
             case .strapHelp: ForgePlainPage(title: AppPages.title(.strapHelp), tab: .today) { StrapHelpList() }
             }
         }

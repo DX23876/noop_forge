@@ -16,6 +16,7 @@ import com.noop.core.StudioText
 import com.noop.ingest.FoodHealthConnect
 import com.noop.ui.logicalDayNow
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -73,6 +74,8 @@ internal class MealPlanModel(private val context: Context) {
     private var goals: Map<String, JSONObject> = emptyMap()
 
     val day: JSONObject? get() = days[if (tomorrow) next else today]
+    /** The day has changed since the plan was read: what is held is of yesterday. */
+    val isOfAnotherDay: Boolean get() = phase == Phase.Ready && today !in days
     val items: List<JSONObject> get() = day?.optJSONArray("items").objects()
     /** The meal to eat next: the first one still open that can be logged as it stands. */
     val nextId: String? get() = if (tomorrow) null
@@ -201,16 +204,17 @@ internal class MealPlanModel(private val context: Context) {
 
     /**
      * Kept at once, as every other setting, one after the other in the order of the taps. False when it was not kept: then the old
-     * choice still counts and stands there again. The meals are read again when the sheet closes.
+     * choice still counts and stands there again. The meals are read again when the sheet closes, which no longer takes back what
+     * was tapped before: it may still wait behind an earlier tap.
      */
-    suspend fun leaveOut(diets: List<MealDiet>, foods: List<String>): Boolean {
+    suspend fun leaveOut(diets: List<MealDiet>, foods: List<String>): Boolean = withContext(NonCancellable) {
         refusal = null
         leftOut = leftOut.copy(diets = diets, foods = foods)
         val mine = ++leavingCount
-        return leaving.withLock {
+        leaving.withLock {
             val answer = CoreMealPlan.setExclusions(context, diets.filter { it.on }.map { it.id }, foods)
             // Something tapped since then is still on its way: its own turn shows what is kept.
-            if (answer.ok && mine != leavingCount) return true
+            if (answer.ok && mine != leavingCount) return@withContext true
             if (!answer.ok) refusal = MealRefusal(null, answer.refusalText ?: notSaved())
             (answer.json ?: CoreMealPlan.exclusions(context).json)?.let { leftOut = MealLeftOut.of(it) }
             answer.ok

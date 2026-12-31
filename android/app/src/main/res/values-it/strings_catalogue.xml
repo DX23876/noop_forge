@@ -5286,7 +5286,7 @@
     <string name="fsp6_help_tc_blurb">Attiva un test per ciò che non va, indossa la fascia, poi tocca «Segnala un bug con il mio log». Anche il registro della fascia, la ricalibrazione, l\'esportazione pianificata e le sonde sperimentali si trovano qui.</string>
     <string name="fsp6_how_explained">Spiegato</string>
     <string name="fsp6_how_model">Il tuo modello</string>
-    <string name="fsp6_lab_blurb">Funzioni non finite. Disattivate per impostazione predefinita; puoi spegnerle quando vuoi.</string>
+    <string name="fsp6_lab_blurb">Funzioni non finite. Puoi attivarle o disattivarle in qualsiasi momento.</string>
     <string name="fsp6_ss_motion">Movimento</string>
     <string name="fsp6_ss_style">Stile</string>
     <string name="fsp6_ss_today_cards">Schede di Oggi</string>

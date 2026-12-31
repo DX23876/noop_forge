@@ -190,6 +190,7 @@ struct StudioBuilderView: View {
             StudioGoalStackView(stack: $b.goals, onDetails: { editing = $0 }, quick: isQuick)
             strengthOffer
             balanceOffer
+            if b.offersMovement { StudioMovementOffer(extra: $b.setup.movementExtra) }
         case .why:
             StudioMotiveCard(motives: $b.motives, ownWhy: $b.ownWhy)
         case .week:

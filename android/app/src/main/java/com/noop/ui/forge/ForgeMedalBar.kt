@@ -46,7 +46,7 @@ internal fun MedalBar(share: Double, colours: List<String>, height: Dp, modifier
     LaunchedEffect(moves) {
         if (!moves) return@LaunchedEffect
         val began = withFrameNanos { it }
-        while (true) withFrameNanos { if (it - began - nanos >= 32_000_000) nanos = it - began }
+        while (true) nextSceneFrame { nanos = it - began }
     }
     Canvas(modifier.height(height)) { paintGlass(tones, ink, full, if (moves) nanos / 1e9f else null, glows = runs) }
 }

@@ -156,6 +156,36 @@ final class BackfillerStaleSessionTests: XCTestCase {
         XCTAssertEqual(r.acked(), [1, 3])
     }
 
+    /// The strap's entry takes on its serial number while a chunk is being written: the rows are written under the new id
+    /// too before the ack, for the old one is read by nobody any more.
+    func testAChunkFollowsAnEntryThatIsRenamedWhileItIsWritten() async {
+        @MainActor final class RenamingStore: BackfillStoreWriting {
+            var owners: [String] = []
+            var onInsert: (() -> Void)?
+            func insert(_ streams: Streams, deviceId: String) async throws
+                -> (hr: Int, rr: Int, events: Int, battery: Int, spo2: Int, skinTemp: Int, resp: Int, gravity: Int) {
+                owners.append(deviceId)
+                onInsert?()
+                onInsert = nil
+                return (0, 0, 0, 0, 0, 0, 0, 0)
+            }
+            #if canImport(Compression)
+            func enqueueRawBatch(_ meta: RawBatchMeta, frames: [[UInt8]]) async throws {}
+            #endif
+            func setCursor(_ name: String, _ value: Int) async throws {}
+            func cursor(_ name: String) async throws -> Int? { nil }
+        }
+        let store = RenamingStore()
+        var ownersAtAck: [String] = []
+        let backfiller = Backfiller(store: store, deviceId: "my-whoop", ackTrim: { _, _ in ownersAtAck = store.owners },
+                                    rejectedSink: { _, _, _ in true })
+        store.onInsert = { backfiller.deviceId = "whoop-serial" }
+        backfiller.begin(family: .whoop4)
+        await backfiller.ingest(rejectedRecord())
+        await backfiller.ingest(historyEnd(trim: 42))
+        XCTAssertEqual(ownersAtAck, ["my-whoop", "whoop-serial"])
+    }
+
     /// An END whose chunk this session never saw begin frees records that never came: held, and only for so long.
     func testAnEndWithoutItsChunkIsHeldOnAFive() {
         func holds(_ family: DeviceFamily, _ sawStart: Bool, _ trim: UInt32, _ held: Int) -> Bool {

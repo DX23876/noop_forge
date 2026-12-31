@@ -224,7 +224,8 @@ private struct MedalSheet: View {
     @State private var shown: MedalCollection.Step?
     /// The angle it rests at, and what the finger adds.
     @State private var rest = 0.0
-    @State private var drag = 0.0
+    /// Goes back to nothing by itself, also when the system takes the finger away (a call, the notifications).
+    @GestureState private var drag = 0.0
     /// Whether the medal is scrolled away: then the bar carries the name, so no text runs behind "Done".
     @State private var heroGone = false
 
@@ -290,12 +291,11 @@ private struct MedalSheet: View {
         .saturation(earned ? 1 : 0).opacity(earned ? 1 : 0.45)
         .contentShape(Rectangle())
         .gesture(DragGesture(minimumDistance: 12)
-            .onChanged { drag = $0.translation.width * 0.8 }
+            .updating($drag) { value, state, _ in state = value.translation.width * 0.8 }
             .onEnded { value in
                 // It comes to rest on the side the push carries it to.
                 let to = ((rest + value.predictedEndTranslation.width * 0.8) / 180).rounded() * 180
-                rest += drag
-                drag = 0
+                rest += value.translation.width * 0.8
                 withAnimation(reduceMotion ? nil : .spring(duration: 0.8, bounce: 0.25)) { rest = to }
             })
         .onTapGesture { withAnimation(reduceMotion ? nil : .spring(duration: 0.8, bounce: 0.25)) { rest += 180 } }

@@ -52,7 +52,8 @@ enum CoreProject {
         case "project.report":
             let page = await store.forWriting()
             let service = ProjectService(service: page.service)
-            let result = await service.report(text: args["text"] as? String ?? "",
+            let result = await service.report(text: ShakeReport.text(args["text"] as? String ?? "",
+                                                                     version: args["version"] as? String),
                                               wantsThread: args["thread"] as? Bool ?? true,
                                               language: args["lang"] as? String
                                                   ?? ProjectService.currentLanguage)
@@ -67,6 +68,19 @@ enum CoreProject {
             }
             guard case .failed(let why) = result else { return #"{"ok":false}"# }
             return no(why)
+        case "project.shakeRule":
+            return CoreRead.json(["force": ShakeReport.strokeForce, "window": Double(ShakeReport.windowMillis)])
+        case "project.shake":
+            // The last second of the accelerometer and what is going on in the app; the answer is whether to ask.
+            let millis = (args["millis"] as? [NSNumber] ?? []).map(\.intValue)
+            let force = (args["force"] as? [NSNumber] ?? []).map(\.doubleValue)
+            let offer = ShakeReport.isShake(millis: millis, force: force)
+                && ShakeReport.offers(isOn: args["on"] as? Bool ?? ShakeReport.defaultOn,
+                                      workoutRunning: args["workout"] as? Bool ?? false,
+                                      reportOpen: args["open"] as? Bool ?? false,
+                                      isTyping: args["typing"] as? Bool ?? false,
+                                      secondsSinceLast: (args["since"] as? NSNumber)?.doubleValue)
+            return CoreRead.json(["offer": offer])
         case "project.reports":
             struct Row: Encodable {
                 let code: String, title: String, sent: String, seenStatus: String, seenMessages: Int

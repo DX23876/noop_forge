@@ -604,6 +604,7 @@ private fun MetricTile(metric: String) {
 @Composable
 private fun PeriodGoalPage(goal: CoreGoals.Period?, read: Boolean, longTerm: List<CoreGoals.LongTerm>,
                            onOpenLongTerm: (String) -> Unit, onBack: () -> Unit, onChanged: () -> Unit, onRemoved: () -> Unit) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var confirmDelete by remember { mutableStateOf(false) }
     var choosingPause by remember { mutableStateOf(false) }
@@ -611,8 +612,8 @@ private fun PeriodGoalPage(goal: CoreGoals.Period?, read: Boolean, longTerm: Lis
         val id = goal?.id ?: return
         val periodStart = goal.periodStart
         scope.launch {
-            withContext(Dispatchers.IO) { CoreGoals.changePeriodGoal(id, action, target, reason, periodStart) }
-            after()
+            val kept = withContext(Dispatchers.IO) { CoreGoals.changePeriodGoal(id, action, target, reason, periodStart) }.ok
+            if (kept) after() else { sayNotSaved(context); onChanged() }
         }
     }
     SettingsColumn {

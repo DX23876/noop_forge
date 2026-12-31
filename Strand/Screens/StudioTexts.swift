@@ -588,6 +588,7 @@ struct StudioPacingLine: Codable, Equatable {
 /// Words of the guided session: what the step is, the big figure, the aim and the spoken cue.
 enum StudioGuidedText {
     static func title(_ step: GuidedStep) -> String {
+        if step.isDrill, let id = step.exerciseId { return MovementShown.name(id) }
         if step.role == .drill, let name = StudioStepText.swimDrill(step.cueKey) { return name }
         if let role = step.role, step.exerciseId == nil { return StudioStepText.role(role, cue: step.cueKey) }
         if step.role == .recover { return String(localized: "Recover") }
@@ -606,7 +607,22 @@ enum StudioGuidedText {
         return Duration.seconds(player.stepSeconds).formatted(.time(pattern: .minuteSecond))
     }
 
+    /// Under a drill's name: what the seconds before it are for, else its side.
+    static func drillNote(_ step: GuidedStep) -> String? {
+        if let ready = MovementText.ready(step.cueKey) { return ready.words }
+        return step.side.map { MovementText.side($0).words }
+    }
+
+    /// A drill's name once, when it begins; changing sides and the next round need only their own word.
+    private static func drillSpoken(_ step: GuidedStep) -> String {
+        if step.cueKey == GuidedScript.readyKey { return MovementText.ready(step.cueKey).map { "\($0.words). \(title(step))" } ?? title(step) }
+        if let ready = MovementText.ready(step.cueKey) { return ready.words }
+        if step.startCue == .setReady { return MovementText.go.words }
+        return [title(step), drillNote(step)].compactMap { $0 }.joined(separator: ". ")
+    }
+
     static func aim(_ step: GuidedStep) -> String? {
+        if step.isDrill { return drillNote(step) }
         if let band = step.paceBand, step.swim == true {
             return String(localized: "Pace \(StudioStepText.swimPace(band.lowerBound))–\(StudioStepText.swimPace(band.upperBound)) /100 m")
         }
@@ -627,6 +643,7 @@ enum StudioGuidedText {
         switch cue {
         case .start, .next, .nextExercise, .setReady, .restOver:
             guard let step else { return "" }
+            if step.isDrill { return drillSpoken(step) }
             let words = [title(step), aim(step)].compactMap { $0 }.joined(separator: ". ")
             return StudioStepText.tip(step.cueKey).map { "\(words). \($0)" } ?? words
         case .halfway: return String(localized: "Halfway")
@@ -820,7 +837,7 @@ enum StudioSessionText {
             }
             return [name, letter].compactMap { $0 }.joined(separator: " ")
         }
-        guard let name = StudioSessionTitle.match(session) else { return session.title }
+        guard let name = StudioSessionTitle.match(session) else { return MovementText.title(of: session)?.words ?? session.title }
         let f = session.family
         switch name {
         case .long: return f == .running ? String(localized: "Long run") : String(localized: "Long \(StudioKind.name(f))")
@@ -1780,6 +1797,7 @@ enum StudioDateText {
     }
 
     static func weekday(_ day: String) -> String { format(day, "EEE") }
+    static func fullWeekday(_ day: String) -> String { format(day, "EEEE") }
     static func dayOfMonth(_ day: String) -> String { format(day, "d MMM") }
     /// Day and month in digits ("14.12." in German), for the board's narrow day column.
     static func numericDay(_ day: String) -> String { format(day, "dM") }

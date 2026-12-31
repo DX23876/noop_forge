@@ -452,7 +452,7 @@ enum SettingsSearchCatalog {
         SettingsSearchEntry(
             id: .testCentre,
             title: "Test Centre",
-            keywords: ["diagnostics", "bug report", "strap log", "scheduled export", "experimental probes"]
+            keywords: ["diagnostics", "bug report", "shake", "strap log", "scheduled export", "experimental probes"]
         ),
         SettingsSearchEntry(
             id: .diagnostics,

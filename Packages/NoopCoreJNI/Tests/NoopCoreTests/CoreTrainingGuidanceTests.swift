@@ -90,6 +90,7 @@ final class CoreTrainingGuidanceTests: XCTestCase {
     /// Lifting has its own scale: its pulse is taken out of the active minutes, a run at the same time stays in, and a
     /// day nobody measured is not a day without movement.
     func testTheMinutesLeaveLiftingOutAndKnowTheirGaps() async throws {
+        await SpanMinutes.shared.forget()
         let store = try await WhoopStore.inMemory(), reader = StoreReader(store: store, activeDeviceId: "my-whoop", registeredWhoopIds: [])
         let start = 1_780_000_000 / 86_400 * 86_400 + 12 * 3_600
         let day = AnalyticsEngine.dayString(start, offsetSec: 0), id = StoreReader.computedReadIds(activeDeviceId: "my-whoop").first!

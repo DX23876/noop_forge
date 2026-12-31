@@ -435,7 +435,7 @@ struct ForgeDailyChart: View {
     private var chart: some View {
         VStack(alignment: .leading, spacing: 8) {
             if points.count > 1 {
-                let slots = slots, gaps = gaps(slots)
+                let slots = slots, gaps = self.gaps(slots)
                 let places = slots.indices.compactMap { i in slots[i].point.map { (at: i, point: $0) } }
                 let spots = ChartReadingMath.spots(places.map { (Double($0.at), points[$0.point].1) }, gaps: gaps)
                 ChartReadout(reader, rest: spots.lastIndex { $0.point != nil }) { reading(slots, spots, at: $0) }

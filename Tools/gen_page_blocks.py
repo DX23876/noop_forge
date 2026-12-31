@@ -61,10 +61,12 @@ def problems(name: str, swift: dict[str, str], kt: dict[str, str]) -> list[str]:
     """Each app switches over the page's blocks, and nothing in that switch lets a block fall through. The switch stands
     either over a stored name read back as a case, or first in the function or loop that is handed the block."""
     found = []
-    for app, files, over, handed, way_out in (
+    for app, files, over, handed, way_out, whole in (
         ("iPhone", swift, rf"\bswitch {name}\(rawValue: [^)]*\) ", rf"_ \w+: {name}\b|\b{name}\.allCases\b(?!\.map)",
-         re.compile(r"^\s*(?:@unknown )?default\s*:", re.M)),
-        ("Android", kt, rf"\bwhen \({name}\.of\(\w+\)\) ", rf"\b{name}\.entries\b(?!\.map)", re.compile(r"\belse\s*->")),
+         re.compile(r"^\s*(?:@unknown )?default\s*:", re.M),
+         rf"\b{name}\.allCases\b|\b{name}\(rawValue: "),
+        ("Android", kt, rf"\bwhen \({name}\.of\(\w+\)\) ", rf"\b{name}\.entries\b(?!\.map)", re.compile(r"\belse\s*->"),
+         rf"\b{name}\.entries\b|\b{name}\.of\("),
     ):
         switches = []
         for text in (COMMENT.sub("", t) for t in files.values() if name in t):
@@ -75,6 +77,9 @@ def problems(name: str, swift: dict[str, str], kt: dict[str, str]) -> list[str]:
                     switches.append(block_after(body, m.start()))
         if not switches:
             found.append(f"{name}: no {app} page switches over its blocks")
+        # A switch that is called by hand, block by block, would leave a new block out although it names it.
+        elif not any(re.search(whole, COMMENT.sub("", t)) for t in files.values()):
+            found.append(f"{name}: the {app} page walks neither the whole list nor a stored order")
         if any(way_out.search(top_level(body)) for body in switches):
             found.append(f"{name}: the {app} page has a default, so a new block would be left out unseen")
     return found

@@ -31,6 +31,7 @@ public enum MuscleFatigueMetric {
         var residual: [String: Double] = [:]
         var sessionTotals: [String: [String: Double]] = [:]
         var evidenceByMuscle: [String: [MuscleMetricEvidence]] = [:]
+        let single = Set(work.filter { !$0.isWholeSession }.map(\.sessionId))
 
         for set in work {
             for credit in set.muscleCredits {
@@ -51,7 +52,9 @@ public enum MuscleFatigueMetric {
         readings.reserveCapacity(residual.count)
         for (muscleId, value) in residual {
             let sessions = sessionTotals[muscleId] ?? [:]
-            let typical = MuscleMetricMath.median(Array(sessions.values)) ?? 0
+            // Single sets in between would make a usual session look small and the muscle tired after any workout.
+            let whole = sessions.filter { !single.contains($0.key) }
+            let typical = MuscleMetricMath.median(Array((whole.isEmpty ? sessions : whole).values)) ?? 0
             let relative = typical > 0 ? min(1, value / typical) : 0
             let tau = max(3_600, tauByMuscle[muscleId] ?? 72 * 3_600)
             let evidence = MuscleMetricMath.aggregatedEvidence(evidenceByMuscle[muscleId] ?? [])

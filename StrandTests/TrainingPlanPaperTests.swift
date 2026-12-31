@@ -19,6 +19,20 @@ final class TrainingPlanPaperTests: XCTestCase {
         }
     }
 
+    /// A note longer than a page is handed over in pieces, or its end would run off the paper.
+    func testALongNoteComesInPieces() {
+        XCTAssertEqual(TrainingPlanPDFPage.pieces(nil), [])
+        XCTAssertEqual(TrainingPlanPDFPage.pieces("Slowly down\nfast up"), ["Slowly down\nfast up"])
+        let lines = (1...60).map { "Line \($0)" }
+        let byLine = TrainingPlanPDFPage.pieces(lines.joined(separator: "\n"))
+        XCTAssertEqual(byLine.count, 5)
+        XCTAssertEqual(byLine.joined(separator: "\n"), lines.joined(separator: "\n"))
+        let one = Array(repeating: "word", count: 1_000).joined(separator: " ")
+        let byWord = TrainingPlanPDFPage.pieces(one)
+        XCTAssertTrue(byWord.allSatisfy { $0.count <= 900 })
+        XCTAssertEqual(byWord.joined(separator: " "), one)
+    }
+
     @MainActor
     func testAShortPlanStaysOnOnePage() throws {
         let url = try XCTUnwrap(TrendsReportRenderer.makePaper(parts: [AnyView(Text(verbatim: "One"))],

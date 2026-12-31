@@ -1,9 +1,12 @@
 package com.noop.ui.forge
 
+import androidx.compose.material.icons.rounded.AddCircleOutline
 import androidx.compose.material.icons.rounded.SportsGymnastics
+import androidx.compose.material.icons.rounded.Stairs
 import androidx.compose.material.icons.rounded.Accessibility
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Route
 import androidx.compose.material.icons.rounded.Restaurant
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -17,6 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.ShowChart
 import androidx.compose.material.icons.rounded.Air
 import androidx.compose.material.icons.rounded.Alarm
@@ -267,13 +272,16 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     // Round B ([ForgeNewPage]). The core's table names a page only once it has its content (`PageReady`); until then it is
     // in no list and no search ([shown]).
     Extras(null, 0, Icons.Rounded.Extension, page = "extras", searchOnly = true, english = "Extras"),
+    Programmes(MoreCategory.HealthBody, 0, Icons.Rounded.SelfImprovement, page = "programmes", searchOnly = true, english = "Ready programmes"),
+    MovementCheck(MoreCategory.HealthBody, 0, Icons.Rounded.Straighten, page = "movementCheck", searchOnly = true, english = "Movement check"),
     DaySession(MoreCategory.HealthBody, 0, Icons.Rounded.Today, page = "daySession", searchOnly = true, english = "Your session for today"),
     RunWalk(MoreCategory.HealthBody, 0, Icons.Rounded.DirectionsWalk, page = "runWalk", searchOnly = true, english = "Run with walking breaks"),
     PlanPause(MoreCategory.HealthBody, 0, Icons.Rounded.PauseCircleOutline, page = "planPause", searchOnly = true, english = "Pause the plan"),
     Speed(MoreCategory.HealthBody, 0, Icons.Rounded.Speed, page = "speed", searchOnly = true, english = "Speed and best times"),
     Heat(MoreCategory.HealthBody, 0, Icons.Rounded.WbSunny, page = "heat", searchOnly = true, english = "Used to heat"),
     StrengthTest(MoreCategory.HealthBody, 0, Icons.Rounded.Dumbbell, page = "strengthTest", searchOnly = true, english = "Find your weights"),
-    Ways(MoreCategory.HealthBody, 0, Icons.Rounded.Map, page = "ways", searchOnly = true, english = "Your ways"),
+    Ways(MoreCategory.HealthBody, 0, Icons.Rounded.Map, page = "ways", searchOnly = true, english = "Routes"),
+    PlanRoute(MoreCategory.HealthBody, 0, Icons.Rounded.Route, page = "planRoute", searchOnly = true, english = "Plan a route"),
     PrivatePlaces(MoreCategory.HealthBody, 0, Icons.Rounded.LocationOff, page = "privatePlaces", searchOnly = true, english = "Private places"),
     NewRoutes(MoreCategory.HealthBody, 0, Icons.Rounded.AltRoute, page = "newRoutes", searchOnly = true, english = "New routes"),
     YearInSport(MoreCategory.HealthBody, 0, Icons.Rounded.EmojiEvents, page = "yearInSport", searchOnly = true, english = "Your year in sport"),
@@ -286,6 +294,9 @@ enum class MoreDest(val category: MoreCategory?, val titleRes: Int, val icon: Im
     StrapHelp(null, 0, Icons.Rounded.BuildCircle, page = "strapHelp", searchOnly = true, english = "Connection help"),
     Forgecore(null, 0, Icons.Rounded.BatteryChargingFull, page = "forgecore", searchOnly = true, english = "Core Battery"),
     BodyScan(MoreCategory.HealthBody, 0, Icons.Rounded.AccessibilityNew, page = "bodyScan", searchOnly = true, english = "Body scan"),
+    RecordDay(MoreCategory.HealthBody, 0, Icons.Rounded.SportsScore, page = "recordDay", searchOnly = true, english = "Record day"),
+    SkillLadders(MoreCategory.HealthBody, 0, Icons.Rounded.Stairs, page = "skillLadders", searchOnly = true, english = "First pull-up and other skills"),
+    RepCounter(MoreCategory.HealthBody, 0, Icons.Rounded.AddCircleOutline, page = "repCounter", searchOnly = true, english = "Quick counter"),
 }
 
 /** The Settings screen a destination is, for the pages that live in Settings' own stack. */
@@ -601,7 +612,8 @@ internal val MoreDest.menuHue: MenuHue
         // Round B
         MoreDest.Extras -> MenuTopic.mind.hue
         MoreDest.DaySession, MoreDest.RunWalk, MoreDest.PlanPause, MoreDest.Speed,
-        MoreDest.Heat, MoreDest.StrengthTest, MoreDest.NewRoutes, MoreDest.YearInSport -> MenuTopic.training.hue
+        MoreDest.Heat, MoreDest.StrengthTest, MoreDest.PlanRoute, MoreDest.NewRoutes, MoreDest.YearInSport -> MenuTopic.training.hue
+        MoreDest.Programmes, MoreDest.MovementCheck -> MenuHue.indigo
         MoreDest.Ways, MoreDest.Sober -> MenuHue.teal
         MoreDest.PrivatePlaces -> MenuHue.pink
         MoreDest.MealPlan, MoreDest.ShoppingList -> MenuTopic.food.hue
@@ -610,6 +622,9 @@ internal val MoreDest.menuHue: MenuHue
         MoreDest.AgeSliders -> MenuTopic.coach.hue
         MoreDest.StrapHelp, MoreDest.Forgecore -> MenuTopic.device.hue
         MoreDest.BodyScan -> MenuTopic.body.hue
+        MoreDest.RecordDay -> MenuHue.red
+        MoreDest.SkillLadders -> MenuHue.purple
+        MoreDest.RepCounter -> MenuHue.pink
     }
 
 @Composable
@@ -834,9 +849,10 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
             MoreDest.YourData, MoreDest.PowerSaving, MoreDest.IntervalsICU, MoreDest.SelfHostedPush, MoreDest.TestCentre, MoreDest.WhatIsRead,
             MoreDest.ArrangeToday, MoreDest.AddSleep, MoreDest.StartWorkout, MoreDest.Status, MoreDest.AddDevice, MoreDest.Biomarkers,
             // Opened above ([ForgeNewPage]).
-            MoreDest.Extras, MoreDest.DaySession, MoreDest.RunWalk, MoreDest.PlanPause, MoreDest.Speed, MoreDest.Heat, MoreDest.StrengthTest,
-            MoreDest.Ways, MoreDest.PrivatePlaces, MoreDest.NewRoutes, MoreDest.YearInSport, MoreDest.MealPlan, MoreDest.ShoppingList, MoreDest.LabReport,
-            MoreDest.Sober, MoreDest.Medication, MoreDest.AgeSliders, MoreDest.StrapHelp, MoreDest.Forgecore, MoreDest.BodyScan -> Unit
+            MoreDest.Programmes, MoreDest.MovementCheck, MoreDest.Extras, MoreDest.DaySession, MoreDest.RunWalk, MoreDest.PlanPause, MoreDest.Speed, MoreDest.Heat, MoreDest.StrengthTest,
+            MoreDest.Ways, MoreDest.PlanRoute, MoreDest.PrivatePlaces, MoreDest.NewRoutes, MoreDest.YearInSport, MoreDest.MealPlan, MoreDest.ShoppingList, MoreDest.LabReport,
+            MoreDest.Sober, MoreDest.Medication, MoreDest.AgeSliders, MoreDest.StrapHelp, MoreDest.Forgecore, MoreDest.BodyScan,
+            MoreDest.RecordDay, MoreDest.SkillLadders, MoreDest.RepCounter -> Unit
         }
     }
 }

@@ -165,6 +165,15 @@ class RepositoryWatchTests(unittest.TestCase):
 
 # Views without `.refresh` that hand the repository on, and why nothing they draw can go stale.
 HANDS_ON = {
+    "ForgeRecordDaySlot": "read in a button; what it draws is handed in",
+    "ForgeRepCounterPage": "read in a task that runs again with new sets",
+    "RepCounterHero": "read in a button; what it draws is handed in",
+    "RepCounterRow": "read in a button; what it draws is handed in",
+    "RepCounterSettingsRows": "read in a button; what it draws is handed in",
+    "RepCounterUndo": "read in a button; what it draws is handed in",
+    "ForgeRepCounterCard": "read in a task that runs again with new sets",
+    "ForgeSkillLaddersPage": "read in a task that runs again with new sets",
+    "SkillPlaceSheet": "read in a task and a button; the sheet reads itself anew when it opens",
     "ActivityStatusQuickSheet": "read once after the status was set, to ask about the plan; the last step reads for itself",
     "StudioMoveDaySheet": "read in tasks and buttons; the plan it moves is the one it was opened with",
     "StudioWalkBreaksSheet": "read in a task and its buttons; the sheet reads itself anew when it opens",
@@ -188,6 +197,9 @@ HANDS_ON = {
     "StrengthTestWeekCard": "read in a task that runs again with new workouts and sets",
     "StrengthOffersCard": "read in a task or a button, or handed to a child view that follows it itself",
     "StudioActiveCard": "read in a task or a button, or handed to a child view that follows it itself",
+    "ForgeProgrammesPage": "read in a task that runs again on the way back, or handed to the plan it opens",
+    "ForgeProgrammePage": "read in a task or a button, or handed to a child view that follows it itself",
+    "ForgeMovementCheckPage": "read in a task or a button, or handed to a child view that follows it itself",
     "ForgeYearInSportPage": "read in a task that runs again with new workouts and sets",
     "MedalCollectionView": "read in a task that runs again with new workouts and sets",
     "MedalsWithinReach": "read in a task that runs again with new workouts and sets",

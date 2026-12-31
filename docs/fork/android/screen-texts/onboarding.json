@@ -1,4 +1,4 @@
-{"open_at_most": 34, "texts": [
+{"open_at_most": 33, "texts": [
   {"text": "I understand", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "I'm wearing it", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Backup restored", "file": "OnboardingWizard.swift", "why": "open"},
@@ -28,7 +28,6 @@
   {"text": "System follows your {}'s light or dark setting.", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Connect Apple Health", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "If you don't see the prompt, enable NOOP Forge under Settings › Health › Data Access & Devices.", "file": "OnboardingWizard.swift", "why": "open"},
-  {"text": "Priority {}", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Apple Watch (Beta)", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Your Apple Watch", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Three habits make the scores as good as the watch allows.", "file": "OnboardingWizard.swift", "why": "open"},
@@ -42,6 +41,5 @@
   {"text": "Everything is stored on {}. No account, no cloud, nobody reading along.", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"},
   {"text": "What Forge does", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"},
   {"text": "Three things up front.", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"},
-  {"text": "Welcome to Forge", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"},
-  {"text": "Wear the strap tonight. Tomorrow morning you see your first night. Until then you can start a workout.", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"}
+  {"text": "Welcome to Forge", "file": "OnboardingWizard.swift", "why": "unshown: a page of the Mac's setup, the phones have their own"}
 ]}

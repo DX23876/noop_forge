@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
@@ -62,23 +63,23 @@ internal data class WaysArea(val south: Double, val west: Double, val north: Dou
         }
         /** [meters] to every side of [middle]. */
         fun around(middle: LatLng, meters: Double): WaysArea {
-            val up = meters / METERS_PER_DEGREE
-            val side = up / shrink(middle.lat)
+            val up = meters / WAYS_METERS_PER_DEGREE
+            val side = up / waysShrink(middle.lat)
             return WaysArea(middle.lat - up, middle.lon - side, middle.lat + up, middle.lon + side)
         }
     }
 }
 
-private const val METERS_PER_DEGREE = 111_320.0
-private fun shrink(lat: Double) = cos(lat * PI / 180).coerceAtLeast(0.01)
+internal const val WAYS_METERS_PER_DEGREE = 111_320.0
+internal fun waysShrink(lat: Double) = cos(lat * PI / 180).coerceAtLeast(0.01)
 
 /** What lies in the middle and how large it is drawn (pixels for one metre). */
-private data class WaysCamera(val middle: LatLng, val perMeter: Double) {
+internal data class WaysCamera(val middle: LatLng, val perMeter: Double) {
     companion object {
         fun on(area: WaysArea, size: IntSize, margin: Float): WaysCamera {
             // Never closer than a hundred metres, so that a short way is not blown up to a zigzag.
-            val wide = ((area.east - area.west) * METERS_PER_DEGREE * shrink(area.middle.lat)).coerceAtLeast(100.0)
-            val high = ((area.north - area.south) * METERS_PER_DEGREE).coerceAtLeast(100.0)
+            val wide = ((area.east - area.west) * WAYS_METERS_PER_DEGREE * waysShrink(area.middle.lat)).coerceAtLeast(100.0)
+            val high = ((area.north - area.south) * WAYS_METERS_PER_DEGREE).coerceAtLeast(100.0)
             return WaysCamera(area.middle, minOf((size.width - 2 * margin).coerceAtLeast(1f) / wide, (size.height - 2 * margin).coerceAtLeast(1f) / high))
         }
     }
@@ -92,11 +93,15 @@ private data class WaysCamera(val middle: LatLng, val perMeter: Double) {
  * [onZoom] is told how many metres one dp covers, [onMiddle] what lies in the middle, both once the fingers have moved it.
  * [circleM] draws a circle of that radius in the middle, which stands still while the ways move under it.
  *
+ * [onTap] is told the place under the finger and how many metres one dp covers there; the double tap then does nothing, so that points
+ * can be set quickly. [over] draws above the ways and is given where a place lies.
+ *
  * Analysis migration required: no. Presentation only.
  */
 @Composable
 internal fun WaysCanvas(lines: List<WaysLine>, area: WaysArea?, spoken: String, modifier: Modifier = Modifier, moves: Boolean = false, quiet: Boolean = false,
-                        circleM: Double? = null, onZoom: ((Double) -> Unit)? = null, onMiddle: ((LatLng) -> Unit)? = null) {
+                        circleM: Double? = null, onZoom: ((Double) -> Unit)? = null, onMiddle: ((LatLng) -> Unit)? = null,
+                        onTap: ((LatLng, Double) -> Unit)? = null, over: (DrawScope.((LatLng) -> Offset) -> Unit)? = null) {
     var size by remember { mutableStateOf(IntSize.Zero) }
     /** Null until the fingers moved it: then it lies on [area]. */
     var moved by remember(area) { mutableStateOf<WaysCamera?>(null) }
@@ -104,6 +109,8 @@ internal fun WaysCanvas(lines: List<WaysLine>, area: WaysArea?, spoken: String, 
     val around = Forge.colors.accent
     val zoomed by rememberUpdatedState(onZoom)
     val middle by rememberUpdatedState(onMiddle)
+    val tapped by rememberUpdatedState(onTap)
+    val above by rememberUpdatedState(over)
     val density = androidx.compose.ui.platform.LocalDensity.current
     val margin = with(density) { 24.dp.toPx() }
     fun camera(): WaysCamera? = moved ?: area?.takeIf { size.width > 0 }?.let { WaysCamera.on(it, size, margin) }
@@ -113,7 +120,7 @@ internal fun WaysCanvas(lines: List<WaysLine>, area: WaysArea?, spoken: String, 
         // What lay under the fingers stays under them.
         val dx = (at.x - size.width / 2.0) * (1 / old.perMeter - 1 / next) - pan.x / next
         val dy = (at.y - size.height / 2.0) * (1 / old.perMeter - 1 / next) - pan.y / next
-        moved = WaysCamera(LatLng((old.middle.lat - dy / METERS_PER_DEGREE).coerceIn(-85.0, 85.0), old.middle.lon + dx / (METERS_PER_DEGREE * shrink(old.middle.lat))), next)
+        moved = WaysCamera(LatLng((old.middle.lat - dy / WAYS_METERS_PER_DEGREE).coerceIn(-85.0, 85.0), old.middle.lon + dx / (WAYS_METERS_PER_DEGREE * waysShrink(old.middle.lat))), next)
     }
     if (moves) LaunchedEffect(area) {
         snapshotFlow { moved }.collect { it?.let { camera -> zoomed?.invoke(density.density / camera.perMeter); middle?.invoke(camera.middle) } }
@@ -121,7 +128,13 @@ internal fun WaysCanvas(lines: List<WaysLine>, area: WaysArea?, spoken: String, 
     Spacer(modifier.clipToBounds().onSizeChanged { size = it }
         .then(if (!moves) Modifier else Modifier
             .pointerInput(area) { detectTransformGestures { at, pan, by, _ -> zoom(by, at, pan) } }
-            .pointerInput(area) { detectTapGestures(onDoubleTap = { zoom(2f, it) }) })
+            .pointerInput(area) { detectTapGestures(onDoubleTap = { at: Offset -> zoom(2f, at) }.takeIf { onTap == null }, onTap = { at ->
+                camera()?.let { now ->
+                    val lat = now.middle.lat - (at.y - size.height / 2.0) / (WAYS_METERS_PER_DEGREE * now.perMeter)
+                    val lon = now.middle.lon + (at.x - size.width / 2.0) / (WAYS_METERS_PER_DEGREE * waysShrink(now.middle.lat) * now.perMeter)
+                    tapped?.invoke(LatLng(lat.coerceIn(-85.0, 85.0), lon), density.density / now.perMeter)
+                }
+            }) })
         .clearAndSetSemantics { contentDescription = spoken }
         .drawWithCache {
             // Once for these lines: metres from their middle, moved and scaled while drawing.
@@ -129,7 +142,7 @@ internal fun WaysCanvas(lines: List<WaysLine>, area: WaysArea?, spoken: String, 
             val paths = if (origin == null) emptyList() else lines.groupBy { it.level }.toSortedMap().map { (level, group) ->
                 level to Path().apply {
                     group.forEach { line -> line.points.forEachIndexed { i, p ->
-                        val x = ((p.lon - origin.lon) * METERS_PER_DEGREE * shrink(origin.lat)).toFloat(); val y = ((origin.lat - p.lat) * METERS_PER_DEGREE).toFloat()
+                        val x = ((p.lon - origin.lon) * WAYS_METERS_PER_DEGREE * waysShrink(origin.lat)).toFloat(); val y = ((origin.lat - p.lat) * WAYS_METERS_PER_DEGREE).toFloat()
                         if (i == 0) moveTo(x, y) else lineTo(x, y)
                     } }
                 }
@@ -137,14 +150,18 @@ internal fun WaysCanvas(lines: List<WaysLine>, area: WaysArea?, spoken: String, 
             onDrawBehind {
                 val now = camera() ?: return@onDrawBehind
                 if (origin != null) withTransform({
-                    translate(this.size.width / 2 + ((origin.lon - now.middle.lon) * METERS_PER_DEGREE * shrink(origin.lat) * now.perMeter).toFloat(),
-                              this.size.height / 2 + ((now.middle.lat - origin.lat) * METERS_PER_DEGREE * now.perMeter).toFloat())
+                    translate(this.size.width / 2 + ((origin.lon - now.middle.lon) * WAYS_METERS_PER_DEGREE * waysShrink(origin.lat) * now.perMeter).toFloat(),
+                              this.size.height / 2 + ((now.middle.lat - origin.lat) * WAYS_METERS_PER_DEGREE * now.perMeter).toFloat())
                     scale(now.perMeter.toFloat(), now.perMeter.toFloat(), Offset.Zero)
                 }) {
                     paths.forEach { (level, path) ->
                         drawPath(path, tint.copy(alpha = WaysLevel.opacity(level)),
                                  style = Stroke((WaysLevel.width(level).dp.toPx() / now.perMeter).toFloat(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                     }
+                }
+                above?.invoke(this) { p ->
+                    Offset((this.size.width / 2 + (p.lon - now.middle.lon) * WAYS_METERS_PER_DEGREE * waysShrink(now.middle.lat) * now.perMeter).toFloat(),
+                           (this.size.height / 2 + (now.middle.lat - p.lat) * WAYS_METERS_PER_DEGREE * now.perMeter).toFloat())
                 }
                 if (circleM != null) {
                     val radius = (circleM * now.perMeter).toFloat()
@@ -165,8 +182,8 @@ internal fun WayShape(line: List<LatLng>, modifier: Modifier = Modifier) {
         val camera = WaysCamera.on(area, IntSize(size.width.toInt(), size.height.toInt()), 4.dp.toPx())
         val path = Path()
         line.forEachIndexed { i, p ->
-            val x = (size.width / 2 + (p.lon - camera.middle.lon) * METERS_PER_DEGREE * shrink(camera.middle.lat) * camera.perMeter).toFloat()
-            val y = (size.height / 2 + (camera.middle.lat - p.lat) * METERS_PER_DEGREE * camera.perMeter).toFloat()
+            val x = (size.width / 2 + (p.lon - camera.middle.lon) * WAYS_METERS_PER_DEGREE * waysShrink(camera.middle.lat) * camera.perMeter).toFloat()
+            val y = (size.height / 2 + (camera.middle.lat - p.lat) * WAYS_METERS_PER_DEGREE * camera.perMeter).toFloat()
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         drawPath(path, tint, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))

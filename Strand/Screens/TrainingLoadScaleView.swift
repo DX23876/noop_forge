@@ -10,6 +10,8 @@ import SwiftUI
 struct TrainingLoadScaleSection<Link: View>: View {
     let scale: TrainingLoadScale
     let nights: RecoveryState
+    /// The last answer was not kept.
+    let answerFailed: Bool
     let onFeeling: (WeekFeeling?) -> Void
     /// Wraps a lane's card in the way to its own page.
     @ViewBuilder let link: (TrainingLaneKind, TrainingLoadScaleCard) -> Link
@@ -101,6 +103,9 @@ struct TrainingLoadScaleSection<Link: View>: View {
                         .buttonStyle(.plain)
                     }
                 }
+                if answerFailed {
+                    Text("Not saved. Try again.").font(StrandFont.caption).foregroundStyle(StrandPalette.statusCritical)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -181,43 +186,62 @@ private struct TrainingLoadScaleLine: View {
         return out
     }
 
+    private var edges: (good: Int?, aLot: Int) { AmountScale.edges(lane.reading.lane) }
+    private var markInUnit: Int { lane.reading.lane == .cardio && rated ? lane.mark.value : 0 }
+
+    // The chart in pieces, because the older compiler that builds the release gives up on one expression this long.
+    @ChartContentBuilder private var band: some ChartContent {
+        if rated, let good = edges.good {
+            RectangleMark(yStart: .value("", good), yEnd: .value("", edges.aLot)).foregroundStyle(tint.opacity(0.10))
+        }
+        if rated {
+            RuleMark(y: .value("", edges.aLot)).lineStyle(StrokeStyle(lineWidth: 1)).foregroundStyle(StrandPalette.hairline)
+                .annotation(position: .top, alignment: .leading, spacing: 2) { edge(TrainingLoadScaleText.word(.aLot)) }
+            if let good = edges.good {
+                RuleMark(y: .value("", good)).lineStyle(StrokeStyle(lineWidth: 1)).foregroundStyle(StrandPalette.hairline)
+            }
+            if markInUnit > 0, markInUnit != edges.good {
+                RuleMark(y: .value("", markInUnit)).lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4])).foregroundStyle(StrandPalette.textSecondary)
+            }
+        }
+    }
+
+    @ChartContentBuilder private func curve(_ shown: [Dot]) -> some ChartContent {
+        ForEach(shown) { dot in
+            AreaMark(x: .value("", dot.id), yStart: .value("", 0), yEnd: .value("", dot.amount), series: .value("", dot.run))
+                .interpolationMethod(.monotone)
+                .foregroundStyle(LinearGradient(colors: [tint.opacity(0.24), tint.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+            LineMark(x: .value("", dot.id), y: .value("", dot.amount), series: .value("", dot.run))
+                .interpolationMethod(.monotone).lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)).foregroundStyle(tint)
+        }
+        if let last = shown.last {
+            PointMark(x: .value("", last.id), y: .value("", last.amount)).symbolSize(50).foregroundStyle(tint)
+        }
+    }
+
+    @ChartContentBuilder private var strengthDays: some ChartContent {
+        if lane.reading.lane == .strength {
+            ForEach(lane.points.indices.filter { lane.points[$0].isStrengthDay }, id: \.self) { i in
+                PointMark(x: .value("", i), y: .value("", 0)).symbolSize(9).foregroundStyle(tint.opacity(0.7))
+            }
+        }
+    }
+
+    private func top(_ shown: [Dot]) -> Double {
+        let highest: Int = shown.map(\.amount).max() ?? 0, line: Int = rated ? edges.aLot : 0
+        return Double(max(highest, markInUnit, line, 1)) * 1.15
+    }
+
     var body: some View {
-        let edges = AmountScale.edges(lane.reading.lane), dots = dots
-        let markInUnit = lane.reading.lane == .cardio && rated ? lane.mark.value : 0
-        let top = Double(max(dots.map(\.amount).max() ?? 0, markInUnit, rated ? edges.aLot : 0, 1)) * 1.15
+        let shown = dots
         VStack(alignment: .leading, spacing: NoopMetrics.space1) {
             Chart {
-                if rated, let good = edges.good {
-                    RectangleMark(yStart: .value("", good), yEnd: .value("", edges.aLot)).foregroundStyle(tint.opacity(0.10))
-                }
-                if rated {
-                    RuleMark(y: .value("", edges.aLot)).lineStyle(StrokeStyle(lineWidth: 1)).foregroundStyle(StrandPalette.hairline)
-                        .annotation(position: .top, alignment: .leading, spacing: 2) { edge(TrainingLoadScaleText.word(.aLot)) }
-                    if let good = edges.good {
-                        RuleMark(y: .value("", good)).lineStyle(StrokeStyle(lineWidth: 1)).foregroundStyle(StrandPalette.hairline)
-                    }
-                    if markInUnit > 0, markInUnit != edges.good {
-                        RuleMark(y: .value("", markInUnit)).lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4])).foregroundStyle(StrandPalette.textSecondary)
-                    }
-                }
-                ForEach(dots) { dot in
-                    AreaMark(x: .value("", dot.id), yStart: .value("", 0), yEnd: .value("", dot.amount), series: .value("", dot.run))
-                        .interpolationMethod(.monotone)
-                        .foregroundStyle(LinearGradient(colors: [tint.opacity(0.24), tint.opacity(0.02)], startPoint: .top, endPoint: .bottom))
-                    LineMark(x: .value("", dot.id), y: .value("", dot.amount), series: .value("", dot.run))
-                        .interpolationMethod(.monotone).lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)).foregroundStyle(tint)
-                }
-                if let last = dots.last {
-                    PointMark(x: .value("", last.id), y: .value("", last.amount)).symbolSize(50).foregroundStyle(tint)
-                }
-                if lane.reading.lane == .strength {
-                    ForEach(lane.points.indices.filter { lane.points[$0].isStrengthDay }, id: \.self) { i in
-                        PointMark(x: .value("", i), y: .value("", 0)).symbolSize(9).foregroundStyle(tint.opacity(0.7))
-                    }
-                }
+                band
+                curve(shown)
+                strengthDays
             }
             .chartXScale(domain: 0...max(lane.points.count, 1))
-            .chartYScale(domain: 0...top)
+            .chartYScale(domain: 0...top(shown))
             .chartXAxis(.hidden)
             .chartYAxis {
                 AxisMarks(position: .trailing, values: .automatic(desiredCount: 2)) { _ in

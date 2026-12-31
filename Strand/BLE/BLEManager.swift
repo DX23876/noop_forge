@@ -1559,6 +1559,84 @@ public final class BLEManager: NSObject, ObservableObject {
         log("Leaving a STANDING connect outstanding for \(p.identifier) — CoreBluetooth will reconnect "
             + "whenever the strap is reachable, including while the app is suspended (#1413)")
         central.connect(p, options: nil)
+        listenBesidePendingConnect()
+    }
+
+    // MARK: Listening beside a targeted connect
+
+    /// How long a targeted connect waits before the air is listened to as well, and how long each of the two rounds is.
+    /// A round is longer than the patience `StrapClaim` asks for, so the second one can put the question.
+    static let listenBesideDelay: TimeInterval = 30
+    static let listenBesideRound: TimeInterval = StrapClaim.unheardSeconds + 2
+    private var listenBesideWork: DispatchWorkItem?
+    /// The running scan is only the one beside a targeted connect; any other scan takes over from it (`startScan`).
+    private var isListeningBeside = false
+
+    /// Whether to listen now, wait for the app to be on screen, or let it be.
+    enum ListenBeside: Equatable { case listen, later, no }
+
+    nonisolated static func listensBeside(pending: Bool, allowed: Bool, scanning: Bool, listing: Bool, asking: Bool,
+                                          onScreen: Bool) -> ListenBeside {
+        guard pending, allowed, !scanning, !listing, !asking else { return .no }
+        return onScreen ? .listen : .later
+    }
+
+    /// iOS can still hand out an object for an identifier the strap no longer answers to. The connect to it waits for
+    /// ever, no scan runs, and the strap under its new identifier is never heard. So after a while on screen the air is
+    /// listened to as well; the connect stays outstanding, and what is heard goes through the usual rules.
+    private func listenBesidePendingConnect() {
+        guard preferredPeripheralUUID != nil else { return }
+        scheduleListenBeside(after: Self.listenBesideDelay) { $0.listenBeside(round: 1) }
+    }
+
+    private func scheduleListenBeside(after seconds: TimeInterval, _ next: @escaping @MainActor (BLEManager) -> Void) {
+        listenBesideWork?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.listenBesideWork = nil
+            next(self)
+        }
+        listenBesideWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: work)
+    }
+
+    private func listenBeside(round: Int) {
+        #if os(iOS)
+        let onScreen = UIApplication.shared.applicationState == .active
+        #else
+        let onScreen = true
+        #endif
+        let pending = !state.connected && peripheral?.state != .connected && central.state == .poweredOn
+        let allowed = !intentionalDisconnect && !autoReconnectPausedForBondLoop && preferredPeripheralUUID != nil
+            && whoopConnectAllowed("listen-beside")
+        switch Self.listensBeside(pending: pending, allowed: allowed, scanning: central.isScanning && !isListeningBeside,
+                                  listing: isPresentingScan, asking: !strapChoice.isEmpty, onScreen: onScreen) {
+        case .no:
+            endListeningBeside()
+        case .later:
+            endListeningBeside()
+            listenBesidePendingConnect()
+        case .listen:
+            if round == 1 {
+                log("The selected strap has not answered yet; listening for it under a new identifier as well")
+                // The patience counts from here, so the second round can put the question whenever a stranger was first heard.
+                namedStrapUnheardSince = Date()
+            }
+            startScan(for: selectedModel, allowFallback: false)
+            isListeningBeside = true
+            scheduleListenBeside(after: Self.listenBesideRound) { manager in
+                // A scan names each strap once, so a second one is needed to hear it again after the patience is over.
+                if round == 1 { manager.listenBeside(round: 2) } else { manager.endListeningBeside() }
+            }
+        }
+    }
+
+    private func endListeningBeside() {
+        listenBesideWork?.cancel()
+        listenBesideWork = nil
+        guard isListeningBeside else { return }
+        isListeningBeside = false
+        if !isPresentingScan { stopScanning() }
     }
 
     /// Multi-WHOOP stale-pin recovery (#52). The identifier of the last peripheral that reached a GENUINE
@@ -2183,6 +2261,7 @@ public final class BLEManager: NSObject, ObservableObject {
             log("Connecting to selected strap \(preferred) — targeted")
             preparePeripheral(p)
             central.connect(p, options: nil)
+            listenBesidePendingConnect()
             return
         }
         #if os(iOS)
@@ -2753,6 +2832,7 @@ public final class BLEManager: NSObject, ObservableObject {
             return
         }
         cancelScanFallback()            // no family-rotation timer should fire during a present-scan
+        endListeningBeside()
         isPresentingScan = true
         discoveredWhoops = []           // fresh list each time the wizard opens the scan
         stopScanning()
@@ -6252,11 +6332,13 @@ public final class BLEManager: NSObject, ObservableObject {
     /// `scanFallbackDelaySeconds` of no discovery — recovers reconnect when the persisted preference is
     /// stale after an update/restore. Discovery/connect cancels the pending rotation. (PR#195)
     /// No gate here, deliberately: the ONLY callers are `connectCore` — reached from the user's Connect or
-    /// from the already-gated `connectFromSystem` — and this method's own family-rotation timer, which
-    /// cannot start a scan that one of those did not. Gating here as well would block the user's Connect.
+    /// from the already-gated `connectFromSystem` — `listenBeside`, which asks the gate itself, and this method's own
+    /// family-rotation timer, which cannot start a scan that one of those did not. Gating here as well would
+    /// block the user's Connect.
     private func startScan(for model: WhoopModel, allowFallback: Bool) {
         advertisementLogged = false
         cancelScanFallback()
+        isListeningBeside = false
         // Each scan asks the registry again and listens again: between two scans the wearer can have
         // named a strap (a pairing, a merge) or forgotten one, and a stale answer here is exactly the
         // kind of readout that outlives the thing it read.
@@ -7438,6 +7520,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         standingConnectAt = nil     // #1413: a live link means no standing connect is outstanding
         cancelReconnectWait()
         reconnectWait.requestHeld()
+        endListeningBeside()
         cancelPausedRetry()
         pausedRequestOutstanding = false
         restoredPeripheral = nil

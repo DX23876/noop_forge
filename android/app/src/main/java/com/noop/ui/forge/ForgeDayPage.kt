@@ -326,7 +326,7 @@ internal fun ForgeDayTrail(viewModel: AppViewModel, day: String, row: CoreRead.D
         if (row.ahead) planning = DayPlanTarget.New(CoreDayPage.moment(row, share)) else logging = minOf(CoreDayPage.moment(row, share), read.page.now)
     }, onTick = { e ->
         scope.launch {
-            if (!CoreDayPlan.done(context, e.refs[0], e.refs[1], e.done != true).ok) return@launch
+            if (!CoreDayPlan.done(context, e.refs[0], e.refs[1], e.done != true).ok) { sayNotSaved(context); return@launch }
             DayPlanReminder.refreshSoon(context, changed = true)
             ForgeHaptic.SUCCESS.play(view)
             changes += 1

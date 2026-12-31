@@ -461,4 +461,12 @@ public struct GuidedStep: Codable, Equatable, Hashable, Sendable {
         self.reps = reps; self.suggestedKg = suggestedKg; self.round = round; self.side = side; self.basis = basis
         self.startCue = startCue; self.haptic = haptic
     }
+
+    /// The seconds before a drill, its other side or its next round (`StudioDrill.ready`).
+    public var isReady: Bool {
+        guard let cueKey else { return false }
+        return GuidedScript.readyKeys.contains(cueKey)
+    }
+    /// A drill of a mobility session or the seconds before it; strength steps carry an `entryId`.
+    public var isDrill: Bool { exerciseId != nil && entryId == nil }
 }

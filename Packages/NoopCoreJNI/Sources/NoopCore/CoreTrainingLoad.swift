@@ -274,14 +274,17 @@ public enum CoreTrainingLoad {
 
     /// Prices every stored cardio session again with the current maximum heart rate, wherever its heart rate is still
     /// stored; a session whose heart rate is gone keeps its load (iOS `Repository.recomputeCardioLoadHistory`).
+    /// False when the store refused the new rows.
+    @discardableResult
     public static func recomputeCardioHistory(reader: StoreReader, maxHR: Double, sex: String,
                                               dismissedWorkoutSpans: [String],
-                                              now: Int = Int(Date().timeIntervalSince1970)) async {
+                                              now: Int = Int(Date().timeIntervalSince1970)) async -> Bool {
         let fusion = await TrainingSessionResolver.read(reader: reader, from: now - TrainingHistoryWindow.allDays * 86_400,
                                                         to: now + 86_400, dismissedDetectedSpans: dismissedWorkoutSpans)
-        _ = await CardioLoadPricing.price(fusion.sessions, reader: reader, maxHR: maxHR, sex: sex, dataRevision: 0,
-                                          cache: CardioLoadCache(), budget: Int.max, recompute: true)
+        let pass = await CardioLoadPricing.price(fusion.sessions, reader: reader, maxHR: maxHR, sex: sex, dataRevision: 0,
+                                                 cache: CardioLoadCache(), budget: Int.max, recompute: true)
         await MainActor.run { last = nil }
+        return !pass.resolution.ledgerRefused
     }
 
     static func exerciseOutput(_ weekly: [ExerciseVO2max.WeeklyEstimate], used: Int, onFoot: Int,
