@@ -290,11 +290,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         else pendingSport?.let { viewModel.startWorkout(it, gpsEnabled = granted) { showLive = true } }
     }
     fun startCardio(sport: Sport, gps: Boolean, zone: Int? = QuickStartPrefs.targetZone(context, sport.name)) {
-        RecentSportsPrefs.record(context, sport.name)
-        QuickStartPrefs.setRoute(context, sport.name, gps)
-        QuickStartPrefs.setTargetZone(context, sport.name, zone)
-        // What the workout starts with, whichever way it starts: here, or with a double tap on the strap.
-        com.noop.ui.WorkoutVoicePrefs.setTargetZone(context, zone)
+        QuickStartPrefs.remember(context, sport, gps, zone)
         if (gps) { pendingSport = sport; startWithGps() } else viewModel.startWorkout(sport, gpsEnabled = false) { showLive = true }
     }
 
@@ -846,6 +842,15 @@ internal object QuickStartPrefs {
         .getInt("training.quickStart.zone.$name", 0).takeIf { it in 1..5 }
     fun setTargetZone(context: android.content.Context, name: String, zone: Int?) =
         NoopPrefs.of(context).edit().putInt("training.quickStart.zone.$name", zone ?: 0).apply()
+
+    /** Keeps what [sport] starts with for next time, and puts it among the recent ones. */
+    fun remember(context: android.content.Context, sport: Sport, gps: Boolean, zone: Int?) {
+        RecentSportsPrefs.record(context, sport.name)
+        setRoute(context, sport.name, gps)
+        setTargetZone(context, sport.name, zone)
+        // What the workout starts with, whichever way it starts: here, or with a double tap on the strap.
+        com.noop.ui.WorkoutVoicePrefs.setTargetZone(context, zone)
+    }
 }
 
 /** A section as iOS heads it (`SectionHeader(title, overline:)`): small caps over a title, an action on the right. */

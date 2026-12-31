@@ -36,6 +36,15 @@ enum QuickLogWidgetBridge {
         await publish(repo: repo, spent: token)
     }
 
+    /// The Control Center button: the widget's water tile, tapped as it stands now, so two quick presses are one cup here
+    /// as there. Nothing happens while water is switched off.
+    static func tapWater() async {
+        guard let repo = repository else { return }
+        await refresh(repo: repo)
+        guard let tile = QuickLogWidgetSnapshot.load()?.tiles.first(where: { $0.id == QuickLog.water }) else { return }
+        await tap(id: QuickLog.water, token: tile.token, scale: nil)
+    }
+
     /// One entry into the store that owns it. Nil when nothing could be stored; a token stored before answers with a
     /// receipt that says so.
     @discardableResult
@@ -85,7 +94,10 @@ enum QuickLogWidgetBridge {
                                               validUntil: Date(timeIntervalSince1970: TimeInterval(board.validUntil)),
                                               morning: board.morning.map { tile($0, name: String(localized: "How did you sleep?")) },
                                               morningUntil: board.morningUntil.map { Date(timeIntervalSince1970: TimeInterval($0)) })
-        if snapshot.save() { WidgetCenter.shared.reloadTimelines(ofKind: QuickLogWidgetSnapshot.widgetKind) }
+        if snapshot.save() {
+            WidgetCenter.shared.reloadTimelines(ofKind: QuickLogWidgetSnapshot.widgetKind)
+            QuickActionsBridge.reload(QuickControlState.waterKind)
+        }
     }
 }
 #endif

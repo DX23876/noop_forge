@@ -45,6 +45,16 @@ enum CoreFasting {
                 return CoreRead.json(FastingTimer.status(fast, now: now))
             case "fasting.stop":
                 return outcome(try await FastingTimer.stop(store: store, at: int("at") ?? now))
+            // The quick settings tile: brings the clock to `on`, twice the same answer.
+            case "fasting.turn":
+                guard let on = (args["on"] as? NSNumber)?.boolValue else { return #"{"error":"args"}"# }
+                switch try await FastingTimer.turn(on: on, store: store, now: now) {
+                case .started: return CoreRead.json(OutcomeWire(outcome: "started", line: nil))
+                case .alreadyRunning: return CoreRead.json(OutcomeWire(outcome: "alreadyRunning", line: nil))
+                case .ended(let fast): return CoreRead.json(OutcomeWire(outcome: "ended", line: FastingTimer.line(fast)))
+                case .dropped: return CoreRead.json(OutcomeWire(outcome: "dropped", line: nil))
+                case .nothingRuns: return CoreRead.json(OutcomeWire(outcome: "nothingRuns", line: nil))
+                }
             case "fasting.answer":
                 return outcome(try await FastingTimer.answer(store: store, endFast: (args["end"] as? NSNumber)?.boolValue ?? false, now: now))
             case "fasting.delete":

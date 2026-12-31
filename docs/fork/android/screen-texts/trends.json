@@ -1,7 +1,6 @@
 {"open_at_most": 0, "texts": [
   {"text": "Dashboard sections", "file": "TrendsDashboardView.swift", "why": "unshown: no iPhone page opens TrendsDashboardView"},
   {"text": "More workouts", "file": "TrendsDashboardView.swift", "why": "unshown: no iPhone page opens TrendsDashboardView"},
-  {"text": "Quick actions", "file": "TrendsDashboardView.swift", "why": "unshown: no iPhone page opens TrendsDashboardView"},
   {"text": "Start a workout, log your journal, or breathe", "file": "TrendsDashboardView.swift", "why": "unshown: no iPhone page opens TrendsDashboardView"},
   {"text": "Your trends", "file": "TrendsDashboardView.swift", "why": "unshown: no iPhone page opens TrendsDashboardView"},
   {"text": "View all", "file": "TrendsDashboardView.swift", "why": "unshown: no iPhone page opens TrendsDashboardView"},

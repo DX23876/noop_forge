@@ -584,6 +584,9 @@ public enum CoreCall {
         if op == "widgets.scoreAge" { return CoreWidgetAge.run(args) }
         // Starting and finishing a workout with a double tap on the strap (`StrapWorkoutTap`), pure.
         if op.hasPrefix("strapWorkout.") { return CoreStrapWorkout.run(op, args) }
+        // "Start workout" from the quick settings tile and the app icon (`QuickWorkoutStart`), pure.
+        if op == "quickAction.workout" { return CoreQuickAction.workout(args) }
+        if op == "quickAction.fresh" { return CoreQuickAction.fresh(args) }
         guard let (store, _) = ShadowSession.storeAndPath, let reader = ShadowSession.reader else {
             return #"{"error":"noStore"}"#
         }

@@ -1,5 +1,6 @@
 import SwiftUI
 import Combine
+import StrandCore
 import StrandDesign
 
 /// One tapped notification: the page it leads to (`NotificationRoute`) and what it was about.
@@ -182,6 +183,9 @@ final class NavRouter: ObservableObject {
     /// The page a message on Today's card or in the inbox leads to, a key both phones know (`MessageKinds.Traits.page`).
     /// The iOS shell opens it and resets this to nil.
     @Published var messagePage: String?
+
+    /// A page Siri, a Shortcut or Control Center asked for. It waits here until the shell stands (`QuickActionRequest`).
+    @Published var quickRequest: QuickActionRequest?
 
     /// A tapped notification, until the shell opened its page. Kept here rather than sent as an event, so a tap that
     /// starts the app is still there once the shell stands and the first-run pages are done.

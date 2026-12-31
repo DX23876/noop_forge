@@ -121,6 +121,32 @@ public enum FastingTimer {
         return .kept(running)
     }
 
+    /// What a switch outside the app did (Siri, Control Center, the quick settings tile).
+    public enum TurnOutcome: Equatable, Sendable {
+        case started(FastingWindow)
+        case alreadyRunning(FastingWindow)
+        case ended(FastingWindow)
+        /// Ended within `minimumSeconds` of its start: not kept.
+        case dropped
+        case nothingRuns
+    }
+
+    /// Brings the clock to `on`, so the same press delivered twice changes nothing the second time. A new fast takes the
+    /// length chosen last, as the plus sheet's one tap does.
+    @discardableResult
+    public static func turn(on: Bool, store: WhoopStore, now: Int) async throws -> TurnOutcome {
+        if on {
+            if let running = try await store.runningFast() { return .alreadyRunning(running) }
+            let target = await lastTargetMinutes(store: store)
+            return .started(try await start(store: store, now: now, targetMinutes: target))
+        }
+        switch try await stop(store: store, at: now) {
+        case .kept(let fast): return .ended(fast)
+        case .dropped: return .dropped
+        case .none: return .nothingRuns
+        }
+    }
+
     // MARK: - A meal during a fast
 
     /// Called after meals were saved (`FoodLog.save`): the first one eaten during a running fast whose question was

@@ -81,6 +81,7 @@ fun ForgeMoreScreen(padding: PaddingValues, viewModel: AppViewModel) {
     var settings by remember { mutableStateOf(false) }
     var profilePage by remember { mutableStateOf(false) }
     var settingsPage by remember { mutableStateOf<ForgeSettingsPage?>(null) }
+    var settingsSub by remember { mutableStateOf<ForgeSettingsSub?>(null) }
     var devices by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val more = rememberMoreNavigator()
@@ -107,7 +108,7 @@ fun ForgeMoreScreen(padding: PaddingValues, viewModel: AppViewModel) {
         ProfileRow(open = profilePage, onClick = { profilePage = true })
         DeviceRow(viewModel, onClick = { devices = true })
 
-        MoreIndexSections(more, onOpenSettings = { settings = true }, onOpenSettingsPage = { settingsPage = it })
+        MoreIndexSections(more, onOpenSettings = { settings = true }, onOpenSettingsPage = { page, sub -> settingsPage = page; settingsSub = sub })
         Text(stringResource(R.string.forge_version, BuildIdentity.uiVersion), style = Forge.type.caption,
              color = Forge.sceneInk.tertiary)
         Text(stringResource(R.string.forge_privacy), style = Forge.type.caption, color = Forge.sceneInk.tertiary)
@@ -127,7 +128,7 @@ fun ForgeMoreScreen(padding: PaddingValues, viewModel: AppViewModel) {
     }
     settingsPage?.let { page ->
         ForgeOverlayPage(onDismiss = { settingsPage = null }) {
-            ForgeSettings(viewModel, onClose = { settingsPage = null }, initialPage = page)
+            ForgeSettings(viewModel, onClose = { settingsPage = null }, initialPage = page, initialSub = settingsSub)
         }
     }
     // The Settings' own Devices page, so Strap Health and Training sensors are there from here too.

@@ -352,6 +352,10 @@
       "android": [],
       "iphone_only": "Siri and the Shortcuts app exist on Apple devices only."
     },
+    "quick-controls": {
+      "ios": ["StrandiOS/System/QuickActionIntents.swift", "StrandiOS/System/QuickActionsBridge.swift", "StrandiOSShared/QuickControlIntents.swift", "StrandiOSWidgets/NOOPQuickControls.swift"],
+      "android": ["android/app/src/main/java/com/noop/tiles/QuickActions.kt", "android/app/src/main/java/com/noop/tiles/QuickTiles.kt", "android/app/src/main/java/com/noop/ui/QuickShortcuts.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeQuickActionsPage.kt"]
+    },
     "theme-place": {
       "ios": ["StrandiOS/Tarn/ForgePlace.swift", "StrandiOS/Tarn/TarnScene.swift", "StrandiOS/Tarn/PhotoPlaceView.swift", "StrandiOS/Forge/ForgeCovered.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgePlace.kt", "android/app/src/main/java/com/noop/ui/forge/ThemeBackdrop.kt"]

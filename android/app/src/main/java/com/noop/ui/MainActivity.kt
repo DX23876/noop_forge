@@ -87,6 +87,7 @@ class MainActivity : ComponentActivity() {
         com.noop.widget.WeightNavigation.accept(intent)
         com.noop.widget.ScoreNavigation.accept(intent)
         com.noop.widget.WidgetPageNavigation.accept(intent)
+        com.noop.tiles.QuickActionNavigation.accept(intent)
         com.noop.notif.JournalNavigation.accept(intent)
         com.noop.ui.forge.FoodBlockShare.accept(intent)
         com.noop.notif.StressCheckInNotifier.accept(intent)
@@ -111,7 +112,7 @@ class MainActivity : ComponentActivity() {
         // The fitness and energy widgets too, as the iPhone publishes them with its main glance (2026-11-28).
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.FitnessWidgets.refresh(applicationContext) } }
         lifecycleScope.launch(Dispatchers.IO) { runCatching { com.noop.widget.DayWidgets.refreshEnergy(applicationContext) } }
-        // The launcher's "Log water" and "Rate workout" (iOS's two App Intents), kept current with the app.
+        // The app icon's menu, kept current with the app.
         // The core reads the body unit for the texts it writes itself (the race page, the coach); a restored backup
         // changes it without the settings page.
         lifecycleScope.launch(Dispatchers.IO) {
@@ -167,6 +168,7 @@ class MainActivity : ComponentActivity() {
         com.noop.widget.WeightNavigation.accept(intent)
         com.noop.widget.ScoreNavigation.accept(intent)
         com.noop.widget.WidgetPageNavigation.accept(intent)
+        com.noop.tiles.QuickActionNavigation.accept(intent)
         com.noop.notif.JournalNavigation.accept(intent)
         com.noop.ui.forge.FoodBlockShare.accept(intent)
         com.noop.notif.StressCheckInNotifier.accept(intent)
@@ -1195,6 +1197,9 @@ object NoopPrefs {
 
     fun setHydrationTracking(context: Context, enabled: Boolean) {
         of(context).edit().putBoolean(KEY_HYDRATION_TRACKING, enabled).apply()
+        // The app icon's menu offers water only while it is on.
+        val app = context.applicationContext
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.IO).launch { QuickShortcuts.publish(app) }
     }
 
     /** "Day-cycle background" (#698): the time-of-day scene (sunrise / day / dusk / night) behind the

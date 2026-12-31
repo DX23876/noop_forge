@@ -271,7 +271,7 @@
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:page-siri"},
-      "android": {"status": "n/a", "reason": "Siri and Shortcuts are Apple-only; the Android hub leaves the row out (HUB_GROUPS)"}
+      "android": {"status": "n/a", "reason": "Siri and Shortcuts are Apple-only; Android lists its tiles on Quick actions (siri)"}
     },
     {
       "id": "page-languageunits",
@@ -545,12 +545,12 @@
     },
     {
       "id": "siri",
-      "title": "Siri shortcuts",
+      "title": "Siri shortcuts (Android: Quick actions)",
       "group": "settings",
       "tier": "extended",
       "scrolls": true,
       "ios": {"status": "opens", "launch": "route:siri", "aliases": ["route:more-sirishortcuts"]},
-      "android": {"status": "n/a", "reason": "Siri is Apple-only"}
+      "android": {"status": "opens", "launch": "route:siri"}
     },
     {
       "id": "powersaving",

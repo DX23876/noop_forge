@@ -40,9 +40,15 @@ struct MarkMomentIntent: AppIntent {
     static let title: LocalizedStringResource = "Mark a Moment"
     static let description = IntentDescription("Record a timestamped moment in Forge.")
 
+    /// Stored at once. Only when the app's data is not there yet does the mark wait for the next time it is opened.
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        PendingIntents.append(.markMoment, at: Date())
+        let now = Date()
+        if let repo = await BackupDataIntent.repository() {
+            await MarkedMomentsModel.shared.markNow(at: now, repo: repo)
+        } else if !PendingIntents.append(.markMoment, at: now) {
+            throw QuickLogShortcutError.notSaved
+        }
         return .result(dialog: "Moment marked.")
     }
 }
@@ -283,6 +289,7 @@ enum QuickLogShortcutError: Error, CustomLocalizedStringResourceConvertible {
     case implausible
     case noRecentSession
     case notSaved
+    case waterOff
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
@@ -290,6 +297,7 @@ enum QuickLogShortcutError: Error, CustomLocalizedStringResourceConvertible {
         case .implausible: return "That value looks wrong, so nothing was logged."
         case .noRecentSession: return "No workout ended in the last day and a half."
         case .notSaved: return "Forge could not save it. Open Forge and try again."
+        case .waterOff: return "Water is switched off in Forge, so nothing was logged."
         }
     }
 }
@@ -361,11 +369,43 @@ struct RateWorkoutIntent: AppIntent {
     }
 }
 
-/// Surfaces NOOP's intents to Siri, Spotlight, and the Shortcuts gallery without any user setup. The system takes ten
-/// App Shortcuts at most and this list holds ten; "Log Water" and "Rate Workout" are in the Shortcuts app and on the
-/// Action button as actions of their own, without a phrase here.
+/// The actions Siri knows without any setup. The system takes ten App Shortcuts at most and this list holds ten, so it
+/// keeps what is said on an ordinary day. Every other action (sleep marks, a buzz, opening the goals, food from text, the
+/// backup, coffee, mood, medication, rating a workout) is in the Shortcuts app and on the Action button without a phrase
+/// here. The phrases' translations are in `AppShortcuts.xcstrings`; `Tools/test_app_shortcut_phrases.py` compares both.
 struct NOOPShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: StartWorkoutIntent(),
+                    phrases: [
+                        "Start a workout in \(.applicationName)",
+                        "Start \(\.$sport) in \(.applicationName)",
+                    ],
+                    shortTitle: "Start workout",
+                    systemImageName: "figure.run")
+        AppShortcut(intent: LogCupOfWaterIntent(),
+                    phrases: ["Log water in \(.applicationName)", "Log a glass of water in \(.applicationName)"],
+                    shortTitle: "Log Water",
+                    systemImageName: "drop.fill")
+        AppShortcut(intent: LogFoodIntent(),
+                    phrases: ["Log food in \(.applicationName)", "Log a meal in \(.applicationName)"],
+                    shortTitle: "Log food",
+                    systemImageName: "fork.knife")
+        AppShortcut(intent: FastIntent(),
+                    phrases: ["\(\.$change) in \(.applicationName)"],
+                    shortTitle: "Fasting",
+                    systemImageName: "timer")
+        AppShortcut(intent: CountRepetitionsIntent(),
+                    phrases: ["Count \(\.$exercise) in \(.applicationName)", "Count repetitions in \(.applicationName)"],
+                    shortTitle: "Quick counter",
+                    systemImageName: "plus.circle")
+        AppShortcut(intent: MarkMomentIntent(),
+                    phrases: ["Mark a moment in \(.applicationName)"],
+                    shortTitle: "Mark a Moment",
+                    systemImageName: "mappin.and.ellipse")
+        AppShortcut(intent: RecoveryStatusIntent(),
+                    phrases: ["How's my recovery in \(.applicationName)", "What's my recovery in \(.applicationName)"],
+                    shortTitle: "Recovery Status",
+                    systemImageName: "bolt.heart.fill")
         AppShortcut(intent: SyncStrapIntent(),
                     phrases: [
                         "Sync my \(.applicationName) strap",
@@ -373,42 +413,12 @@ struct NOOPShortcuts: AppShortcutsProvider {
                     ],
                     shortTitle: "Sync Strap",
                     systemImageName: "arrow.triangle.2.circlepath")
-        AppShortcut(intent: MarkMomentIntent(),
-                    phrases: ["Mark a moment in \(.applicationName)"],
-                    shortTitle: "Mark a Moment",
-                    systemImageName: "mappin.and.ellipse")
-        AppShortcut(intent: LogSleepMarkIntent(),
-                    phrases: ["Log a sleep mark in \(.applicationName)"],
-                    shortTitle: "Log Sleep Mark",
-                    systemImageName: "bed.double")
-        AppShortcut(intent: BuzzStrapIntent(),
-                    phrases: ["Buzz my \(.applicationName) strap"],
-                    shortTitle: "Buzz Strap",
-                    systemImageName: "waveform.path")
-        AppShortcut(intent: RecoveryStatusIntent(),
-                    phrases: ["How's my recovery in \(.applicationName)", "What's my recovery in \(.applicationName)"],
-                    shortTitle: "Recovery Status",
-                    systemImageName: "bolt.heart.fill")
         AppShortcut(intent: GoalsStatusIntent(),
                     phrases: ["How are my goals in \(.applicationName)", "How am I doing on my \(.applicationName) goals"],
                     shortTitle: "Goals Status",
                     systemImageName: "target")
-        AppShortcut(intent: OpenGoalsIntent(),
-                    phrases: ["Open my goals in \(.applicationName)", "Show my \(.applicationName) goals"],
-                    shortTitle: "Open Goals",
-                    systemImageName: "target")
-        AppShortcut(intent: LogFoodTextIntent(),
-                    phrases: ["Log food from text in \(.applicationName)"],
-                    shortTitle: "Log Food from Text",
-                    systemImageName: "text.badge.plus")
-        // The automatic backup a Shortcuts automation can run (Discord 2026-11-14): the file goes where the
-        // next step saves it.
-        AppShortcut(intent: BackupDataIntent(),
-                    phrases: ["Back up \(.applicationName)", "Back up my \(.applicationName) data"],
-                    shortTitle: "Back Up Data",
-                    systemImageName: "externaldrive.badge.checkmark")
-        // K9: "Ask Coach" via Siri — opens Coach with the question and sends it. The question
-        // parameter is provided via the Shortcuts app or Siri prompts for it when the phrase fires.
+        // K9: "Ask Coach" via Siri: opens Coach with the question and sends it. The question comes from the Shortcuts
+        // app, or Siri asks for it when the phrase fires.
         AppShortcut(intent: AskCoachIntent(),
                     phrases: [
                         "Ask \(.applicationName) about my recovery",

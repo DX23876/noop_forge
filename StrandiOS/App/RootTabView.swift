@@ -749,6 +749,7 @@ struct RootTabView: View {
         // through the change callback. Both route through the same screens as the centre FAB.
         .onAppear {
             presentPendingHomeScreenQuickActionIfPossible()
+            openQuickRequestIfPossible()
             ForgeDesignPrefs.mirrorToAppGroup()
         }
         .onChange(of: forgePreviewStored) { _, _ in
@@ -761,7 +762,9 @@ struct RootTabView: View {
         }
         .onChange(of: homeScreenQuickActionsEnabled) { _, _ in
             presentPendingHomeScreenQuickActionIfPossible()
+            openQuickRequestIfPossible()
         }
+        .onChange(of: router.quickRequest) { _, _ in openQuickRequestIfPossible() }
     }
 
     /// Opens what a screen, a widget or the search asked for (`NavRouter.requestedDestination`), with nothing left over it.
@@ -1041,6 +1044,38 @@ struct RootTabView: View {
         homeScreenQuickActions.consume(action)
         guard quickAction != destination else { return }
         afterClosingCovers { withAnimation(Self.sheetEase) { quickAction = destination } }
+    }
+
+    /// Siri, a Shortcut or Control Center asked for a page: it opens as the plus opens it, once the first-run pages are
+    /// done and while the request is fresh.
+    private func openQuickRequestIfPossible() {
+        guard homeScreenQuickActionsEnabled, let request = router.quickRequest else { return }
+        router.quickRequest = nil
+        guard request.isFresh(now: Date()) else { return }
+        switch request.page {
+        case .logFood:
+            guard quickAction != .logFood else { return }
+            afterClosingCovers { openLogEntry(.food) }
+        case .counter: afterClosingCovers { openLogEntry(.counter) }
+        case .startWorkout:
+            Task { @MainActor in
+                // A strength session left open by a closed app counts as running.
+                await session.restoreIfNeeded()
+                if session.hasLiveSession, session.isPresented { return }
+                afterClosingCovers { startWorkout(asked: request.sport) }
+            }
+        }
+    }
+
+    private func startWorkout(asked: String?) {
+        switch QuickWorkoutStart.answer(asked: asked, recent: RecentSportsPrefs.recent(), running: session.hasLiveSession) {
+        case .backToRunning: session.present()
+        case .choose: openLogEntry(.startWorkout)
+        case .strength: session.chooseStrengthStart()
+        case .start(let name):
+            guard let sport = WorkoutCatalog.sport(named: name) else { return openLogEntry(.startWorkout) }
+            WorkoutQuickStart.start(sport, with: .remembered(for: sport), session: session)
+        }
     }
 
     /// A routed v5 pillar screen wrapped in its own nav stack + Done button (mirrors `quickScreen`).

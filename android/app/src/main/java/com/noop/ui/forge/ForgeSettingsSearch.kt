@@ -12,7 +12,9 @@ internal class SettingsSearchEntry(val page: ForgeSettingsPage, @StringRes val t
                                   /** Acts on a strap only: search leaves it out while a Health Connect watch is the active device. */
                                   val strapOnly: Boolean = false,
                                   /** The name as a key of the shared catalogue, for a section without an Android string of its own. */
-                                  val key: String? = null) {
+                                  val key: String? = null,
+                                  /** The page below the index the entry stands for, when it is no [page] of its own. */
+                                  val sub: ForgeSettingsSub? = null) {
     fun title(context: android.content.Context): String = key?.let { com.noop.core.StudioText.t(it) } ?: context.getString(titleRes)
 }
 
@@ -64,6 +66,9 @@ internal val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         key = "Arrangement"),
     SettingsSearchEntry(ForgeSettingsPage.TodayTrends, R.string.fsp6_ss_today_cards,
         listOf("water", "hydration", "journal", "journal card", "coach on today", "coach button", "floating button", "optional trackers", "tiles", "widgets")),
+    SettingsSearchEntry(ForgeSettingsPage.Notifications, R.string.forge_db_quick_actions,
+        listOf("quick settings", "tiles", "tile", "shortcuts", "app icon", "long press", "without opening"),
+        sub = ForgeSettingsSub.QuickActions),
     SettingsSearchEntry(ForgeSettingsPage.Notifications, R.string.alerts_reminders_title,
         listOf("illness", "battery alerts", "sync reminder", "fertile days", "stress check-ins", "auto-nudge", "daily reports",
                "morning recap", "morning summary", "report replies", "support", "answers to my reports", "reminders", "alerts",

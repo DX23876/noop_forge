@@ -5,19 +5,29 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.noop.NoopApplication
 import com.noop.R
+import com.noop.analytics.Sport
+import com.noop.analytics.WorkoutSport
 import com.noop.core.CoreCoach
 import com.noop.core.CoreHelpTour
+import com.noop.core.CoreQuickAction
+import com.noop.tiles.QuickActionNavigation
+import com.noop.tiles.QuickActionPage
 import com.noop.ui.AppViewModel
+import com.noop.ui.RecentSportsPrefs
+import com.noop.ui.rememberRequestLocation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +72,46 @@ internal fun ForgeLogHost(viewModel: AppViewModel, covers: ForgeCovers, onOpenSe
         pages.push(MoreRoute.Dest(dest))
     }
 
+    // A tile or the app icon asked for a page: it opens as the plus opens it, while the press is fresh.
+    val asked by QuickActionNavigation.open.collectAsState()
+    var routeSport by remember { mutableStateOf<Sport?>(null) }
+    val startWithRoute = rememberRequestLocation { granted ->
+        routeSport?.let { sport -> viewModel.startWorkout(sport, gpsEnabled = granted) { covers.liveWorkout = true } }
+        routeSport = null
+    }
+    suspend fun startLastWorkout() {
+        val host = (context.applicationContext as NoopApplication).workouts
+        host.restored()
+        val busy = viewModel.activeWorkout.value != null || host.busy()
+        val answer = withContext(Dispatchers.IO) { CoreQuickAction.workout(RecentSportsPrefs.recent(context), busy) }
+        val sport = answer?.sport?.let { name -> WorkoutSport.all.firstOrNull { it.name == name } }
+        when {
+            // A running strength session stands on the Training tab.
+            answer?.answer == "backToRunning" ->
+                if (viewModel.activeWorkout.value != null) covers.liveWorkout = true else select(ForgeTab.Training)
+            sport == null -> covers.pickingWorkout = true
+            else -> {
+                val route = QuickStartPrefs.route(context, sport)
+                QuickStartPrefs.remember(context, sport, route, QuickStartPrefs.targetZone(context, sport.name))
+                if (route) { routeSport = sport; startWithRoute() }
+                else viewModel.startWorkout(sport, gpsEnabled = false) { covers.liveWorkout = true }
+            }
+        }
+    }
+    LaunchedEffect(asked) {
+        val request = asked ?: return@LaunchedEffect
+        // On the host's own scope: taking the request changes this effect's key and would cancel it here.
+        scope.launch {
+            QuickActionNavigation.open.value = null
+            if (!withContext(Dispatchers.IO) { CoreQuickAction.fresh(request.atMs) }) return@launch
+            covers.close()
+            when (request.page) {
+                QuickActionPage.StartWorkout -> startLastWorkout()
+                QuickActionPage.LogFood -> { FoodArrival.requestAdd(); page(MoreDest.Food) }
+                QuickActionPage.Counter -> page(MoreDest.RepCounter)
+            }
+        }
+    }
     LaunchedEffect(ForgeLogRequest.pending) { if (ForgeLogRequest.pending) ForgeTour.mark(scope, "logEntry") }
     LaunchedEffect(ForgeLogRequest.startWorkout) {
         if (ForgeLogRequest.startWorkout) { ForgeLogRequest.startWorkout = false; startOrReturn() }

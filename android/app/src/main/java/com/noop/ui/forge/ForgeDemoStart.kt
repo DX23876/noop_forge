@@ -228,7 +228,7 @@ object ForgeDemoStart {
         "howitworks" to ForgeSettingsSub.HowItWorks,
         "learned" to ForgeSettingsSub.Learned, "accuracy" to ForgeSettingsSub.Accuracy,
         "sub-themelibrary" to ForgeSettingsSub.ThemeLibrary, "readylooks" to ForgeSettingsSub.ReadyLooks,
-        "finishsetup" to ForgeSettingsSub.FinishSetup,
+        "finishsetup" to ForgeSettingsSub.FinishSetup, "siri" to ForgeSettingsSub.QuickActions,
     )
 
     /** Route names as iOS's `--demo-route` spells them; null when this app has no page for the name. */

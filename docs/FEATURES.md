@@ -860,15 +860,17 @@ ongoing foreground notification instead.
 
 | Item | What it does |
 | --- | --- |
-| App shortcuts (iPhone) | Sync Strap, Mark a Moment, Log Sleep Mark, Buzz Strap, Recovery Status ("What's my Charge"), Goals Status, Open Goals, Ask Coach, Back Up NOOP Data. |
+| Spoken to Siri (iPhone) | Start a workout, log a glass of water, log food, start or end a fast, count repetitions, mark a moment, "What's my Charge", sync the strap, goals, ask the coach. |
+| More actions in Shortcuts (iPhone) | Water with an amount, coffee, mood, Log Sleep Mark, Buzz Strap, Open Goals, Back Up NOOP Data. |
+| Control Center (iPhone, iOS 18) | Start workout, fasting on or off, a cup of water, log food, quick counter, mark a moment; the same buttons fit on the lock screen and the Action button. |
 | Export Workout Route (iPhone) | Returns the most recent GPS route as GPX or FIT for Strava, Garmin Connect or any app. Available in Shortcuts. |
 | Shortcuts Export *(optional, iPhone)* | Rewrites a text file each time you leave the app, one line per 15 minutes of heart rate, HRV and steps, so a Shortcut can move strap data into Apple Health on installs without the Health entitlement. |
-| Siri and Shortcuts page | Lists the ready-made actions with phrases and a link to build your own. |
+| Siri and Shortcuts page | Lists the phrases, the Control Center buttons and a link to build your own. |
 | Home Screen quick actions (iPhone) | Long-press the icon: Live HR, Start workout, Log journal, Goals. |
 | Mac intents | Buzz Strap, Mark a Moment and Back Up NOOP Data, while NOOP is running. |
 | Android quick actions | A "+" menu in the app for log, breathe, live HR and workout. |
-
-There are no Control Center controls.
+| Android quick settings | Tiles for start workout, fasting on or off, a cup of water, log food, quick counter, mark a moment, sync and live heart rate. Settings › Quick actions adds them (Android 13 and later). |
+| Android app icon | Hold it: start workout, log food, log water (the quick counter while water is off), rate workout. |
 
 ## Apple Watch
 
