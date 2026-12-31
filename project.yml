@@ -211,6 +211,9 @@ targets:
         # app code steps and inspects normally.
         Debug:
           SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+          # The release machines run an older Xcode that gives up on expressions this one still takes. An expression that
+          # costs this much here is named in the build log, so it is split before a release run stops on it.
+          OTHER_SWIFT_FLAGS: "$(inherited) -Xfrontend -warn-long-expression-type-checking=600"
     dependencies:
       - package: WhoopProtocol
       - package: WhoopStore
@@ -514,6 +517,9 @@ targets:
         # behaviour. macOS retains its steppable -Onone override above.
         Debug:
           SWIFT_OPTIMIZATION_LEVEL: "-O"
+          # The release machines run an older Xcode that gives up on expressions this one still takes. An expression that
+          # costs this much here is named in the build log, so it is split before a release run stops on it.
+          OTHER_SWIFT_FLAGS: "$(inherited) -Xfrontend -warn-long-expression-type-checking=600"
     dependencies:
       - package: WhoopProtocol
       - package: WhoopStore

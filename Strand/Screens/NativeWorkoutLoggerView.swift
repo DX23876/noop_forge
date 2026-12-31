@@ -120,199 +120,7 @@ struct NativeWorkoutLoggerView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                ScrollViewReader { proxy in
-                LazyVStack(spacing: 14) {
-                    if let detailOffer { detailOfferCard(detailOffer) }
-                    if guides { guidedContent }
-                    if forgeSkin {
-                        ForgeLoggerHeartCard(provider: model.isRetrospective ? .none : loggerProvider,
-                                             sourceText: physiologySource, model: model,
-                                             watchFeed: session.watchHeartRate, effort: liveEffort)
-                    } else {
-                        WorkoutLoggerHeader(model: model) {
-                            if !model.isRetrospective { physiologyCard }
-                        }
-                    }
-                    if showsStrapTapHint, !guides { StrapTapHint() }
-                    if let notice = model.strapNotice {
-                        StrapTapNotice(text: notice) { model.dismissStrapNotice() }
-                    }
-                    if let day = model.lighterDay {
-                        GymLighterDayCard(day: day, onTake: { model.answerLighterDay(took: true, choice: $0) },
-                                          onDismiss: { model.answerLighterDay(took: false) })
-                    }
-                    if let offer = model.loadOffer { loadOfferCard(offer) }
-                    // A running circuit stays on top: its rounds go on after the planned sets are used up.
-                    ForEach((model.draft.circuits ?? []).filter(\.isRunning), id: \.plan.groupId) { circuitCard($0) }
-                    if !guides {
-                        workoutContent
-                        Button { showingExercises = true } label: {
-                            Label("Add exercise", systemImage: "plus.circle.fill")
-                                .frame(maxWidth: .infinity).padding(.vertical, 10)
-                        }.buttonStyle(.noopBordered).noopTint(StrandPalette.trainingTint)
-                        noteCard
-                    }
-                    if forgeSkin, !guides {
-                        if detail == .full { loggerOptionsCard }
-                        NoopButton("Finish workout", systemImage: "checkmark", kind: .primary, fullWidth: true) {
-                            requestFinish()
-                        }
-                    }
-                }.padding(NoopMetrics.screenPadding)
-                // In the list, finishing an exercise brings the next one up. Supersets alternate between
-                // their exercises every set and stay put, which would otherwise jump on every check.
-                // The pad covers the lower half; the row being typed moves to the middle.
-                .onChangeCompat(of: focusedSetField) { field in
-                    // A field starts from its stored value each time it gains focus.
-                    typedDecimals.removeAll()
-                    guard let field else { return }
-                    withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(field.setId, anchor: .center) }
-                }
-                .onAppear { scrolledExerciseId = nextExerciseId }
-                .onChangeCompat(of: model.activeExerciseIndex) { index in
-                    guard layout == .focus, model.draft.exercises.indices.contains(index) else { return }
-                    withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(FocusPage(exercise: model.draft.exercises[index].id), anchor: .top) }
-                }
-                // The rest bar comes up over the lower edge and lay on the very set that is next. No anchor: only as far as
-                // needed, and after the bar and a change of exercise have settled.
-                .task(id: model.nextOpenSet?.setId) {
-                    guard let id = model.nextOpenSet?.setId, id != seenOpenSetId else { return }
-                    let isFirst = seenOpenSetId == nil
-                    seenOpenSetId = id
-                    guard !isFirst else { return }
-                    try? await Task.sleep(nanoseconds: 600_000_000)
-                    guard !Task.isCancelled, focusedSetField == nil else { return }
-                    withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(id) }
-                }
-                .onChangeCompat(of: nextExerciseId) { id in
-                    guard layout == .list, let id, let previous = scrolledExerciseId else {
-                        scrolledExerciseId = id
-                        return
-                    }
-                    scrolledExerciseId = id
-                    let group = { (exerciseId: UUID) -> UUID? in
-                        model.draft.exercises.first { $0.id == exerciseId }?.supersetId
-                    }
-                    if let shared = group(id), shared == group(previous) { return }
-                    withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(id, anchor: .top) }
-                }
-                }
-            }
-            .background { if !forgeSkin { StrandPalette.surfaceBase.ignoresSafeArea() } }
-            // The rest countdown stays in view while scrolling through sets.
-            .safeAreaInset(edge: .bottom) {
-                // While a number is typed, the bar over the pad replaces the rest dock. A bottom inset rises
-                // with the keyboard; SwiftUI's keyboard toolbar never appeared over this pad.
-                if showsNumberPadBar {
-                    numberPadBar
-                } else {
-                    VStack(spacing: 0) {
-                        if let removed = model.removal {
-                            WorkoutUndoBar(removed: removed) { model.undoRemoval() }
-                                .task(id: removed) {
-                                    try? await Task.sleep(nanoseconds: 8_000_000_000)
-                                    if !Task.isCancelled, model.removal == removed { model.removal = nil }
-                                }
-                        }
-                        if let timer = model.activeTimer {
-                            WorkoutRestDock(timer: timer, model: model, effort: liveEffort,
-                                            provider: loggerProvider, watchFeed: session.watchHeartRate,
-                                            readiness: restReadiness)
-                        } else if model.isReadyToFinish, !guides, !model.isRetrospective {
-                            WorkoutFinishBar { requestFinish() }
-                        }
-                    }
-                }
-            }
-            // Outside the dock's inset, so the backdrop also runs behind the dock.
-            .forgeScreenBackground()
-            #if os(iOS)
-            .environment(\.forgeTab, .training)
-            #endif
-            // The end-of-rest haptic waits here, not in the dock: the pad's bar replaces the dock while a value
-            // is typed, which is just when a rest tends to run out.
-            .task(id: runningTimerEnd) {
-                guard let end = runningTimerEnd else { return }
-                let wait = Date(timeIntervalSince1970: TimeInterval(end)).timeIntervalSinceNow
-                guard wait > 0 else { return }
-                try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
-                guard !Task.isCancelled else { return }
-                timerFinishedFeedback()
-            }
-            .navigationTitle(model.draft.title)
-            .trainingInlineNavigationTitle()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    // Minimizes. The session keeps running and stays one tap away.
-                    Button { session.minimize() } label: { Label("Back", systemImage: "chevron.down") }
-                }
-                ToolbarItem(placement: .primaryAction) { sessionMenu }
-                if forgeSkin {
-                    ToolbarItem(placement: .principal) { forgeNavigationTitle }
-                } else {
-                    ToolbarItem(placement: .confirmationAction) {
-                        // The one, clearly primary way to end the workout — colored so it doesn't read
-                        // as an ordinary nav-bar action next to "Back" and the "..." menu.
-                        Button("Finish") { requestFinish() }
-                            .fontWeight(.semibold)
-                            .tint(doneTint)
-                    }
-                }
-            }
-            .sheet(isPresented: $showingExercises) { exercisePicker }
-            .choiceSheet(item: $painSwap, title: { Text($0.recurring ? JointPainText.recurring : JointPainText.offer) },
-                         cancel: Text(JointPainText.keep)) { painChoices($0) }
-            .choiceSheet(item: $takenSwap, title: { _ in Text(LoggerHelpText.takenTitle) },
-                         cancel: Text(LoggerHelpText.wait)) { takenChoices($0) }
-            .sheet(item: $plateRequest) { request in
-                NavigationStack { TrainingPlateCalculatorView(targetKg: request.targetKg) }
-            }
-            .sheet(item: $noteRequest) { request in
-                TrainingExerciseNoteSheet(request: request) { model.setExerciseNote(request.exerciseId, $0) }
-                    .presentationDetents([.medium])
-            }
-            .sheet(item: $detailExercise) { exercise in
-                TrainingExerciseDetailSheet(exercise: exercise, performance: performance, instructionsFirst: guides)
-            }
-            .sheet(item: $restRequest) { request in
-                TrainingRestPickerSheet(request: request) { model.setRestSeconds(request.exerciseId, $0) }
-                    .presentationDetents([.height(340)])
-            }
-            .sheet(item: $strengthSheet) { strengthSheetContent($0) }
-            .sheet(item: $effortRequest) { request in
-                EffortPickerSheet(request: request) { value in
-                    if let value {
-                        model.setEffort(exerciseIndex: request.exerciseIndex, setIndex: request.setIndex,
-                                        scale: request.scale, value: value)
-                    } else {
-                        model.clearEffort(exerciseIndex: request.exerciseIndex, setIndex: request.setIndex)
-                    }
-                }
-                .presentationDetents([.medium, .large])
-            }
-            .sheet(isPresented: $showingRoutinePicker) { routinePicker }
-            .sheet(item: $historyRequest) { request in
-                NavigationStack {
-                    TrainingExerciseHistorySheet(
-                        title: request.title, mode: request.mode, unilateral: request.unilateral,
-                        entries: Array(performance.entries(for: request.id).reversed()))
-                }
-            }
-            .alert("Workout", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
-                Button("OK", role: .cancel) {}
-            } message: { Text(model.errorMessage ?? "") }
-            .sheet(isPresented: $finishing) {
-                finishSheet
-                // The title stood right under the sheet's grabber.
-                .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: NoopMetrics.space3) }
-                .onAppear {
-                    guard sessionRpe == nil || sessionRpe == filledRpe else { return }
-                    filledRpe = SessionRatingSuggestion.rpe(for: model.draft)
-                    sessionRpe = filledRpe
-                }
-                .presentationDetents([.medium, .large])
-            }
+            withSheets
             // Alerts, not confirmation dialogs: on a phone with iOS 26 a dialog on this long view became a
             // popover pointing at whatever row sat near the top, nowhere near the button that asked.
             .alert("Incomplete sets", isPresented: $confirmingPartialFinish) {
@@ -389,6 +197,207 @@ struct NativeWorkoutLoggerView: View {
                 macActivity = nil
             }
             #endif
+        }
+    }
+
+    /// The page in three steps, each its own expression: the whole chain is more than the compiler takes in one.
+    private var withSheets: some View {
+        loggerPage
+        .sheet(isPresented: $showingExercises) { exercisePicker }
+        .choiceSheet(item: $painSwap, title: { Text($0.recurring ? JointPainText.recurring : JointPainText.offer) },
+                     cancel: Text(JointPainText.keep)) { painChoices($0) }
+        .choiceSheet(item: $takenSwap, title: { _ in Text(LoggerHelpText.takenTitle) },
+                     cancel: Text(LoggerHelpText.wait)) { takenChoices($0) }
+        .sheet(item: $plateRequest) { request in
+            NavigationStack { TrainingPlateCalculatorView(targetKg: request.targetKg) }
+        }
+        .sheet(item: $noteRequest) { request in
+            TrainingExerciseNoteSheet(request: request) { model.setExerciseNote(request.exerciseId, $0) }
+                .presentationDetents([.medium])
+        }
+        .sheet(item: $detailExercise) { exercise in
+            TrainingExerciseDetailSheet(exercise: exercise, performance: performance, instructionsFirst: guides)
+        }
+        .sheet(item: $restRequest) { request in
+            TrainingRestPickerSheet(request: request) { model.setRestSeconds(request.exerciseId, $0) }
+                .presentationDetents([.height(340)])
+        }
+        .sheet(item: $strengthSheet) { strengthSheetContent($0) }
+        .sheet(item: $effortRequest) { request in
+            EffortPickerSheet(request: request) { value in
+                if let value {
+                    model.setEffort(exerciseIndex: request.exerciseIndex, setIndex: request.setIndex,
+                                    scale: request.scale, value: value)
+                } else {
+                    model.clearEffort(exerciseIndex: request.exerciseIndex, setIndex: request.setIndex)
+                }
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .sheet(isPresented: $showingRoutinePicker) { routinePicker }
+        .sheet(item: $historyRequest) { request in
+            NavigationStack {
+                TrainingExerciseHistorySheet(
+                    title: request.title, mode: request.mode, unilateral: request.unilateral,
+                    entries: Array(performance.entries(for: request.id).reversed()))
+            }
+        }
+        .alert("Workout", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: { Text(model.errorMessage ?? "") }
+        .sheet(isPresented: $finishing) {
+            finishSheet
+            // The title stood right under the sheet's grabber.
+            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: NoopMetrics.space3) }
+            .onAppear {
+                guard sessionRpe == nil || sessionRpe == filledRpe else { return }
+                filledRpe = SessionRatingSuggestion.rpe(for: model.draft)
+                sessionRpe = filledRpe
+            }
+            .presentationDetents([.medium, .large])
+        }
+    }
+
+    private var loggerPage: some View {
+        ScrollView {
+            ScrollViewReader { proxy in
+            LazyVStack(spacing: 14) {
+                if let detailOffer { detailOfferCard(detailOffer) }
+                if guides { guidedContent }
+                if forgeSkin {
+                    ForgeLoggerHeartCard(provider: model.isRetrospective ? .none : loggerProvider,
+                                         sourceText: physiologySource, model: model,
+                                         watchFeed: session.watchHeartRate, effort: liveEffort)
+                } else {
+                    WorkoutLoggerHeader(model: model) {
+                        if !model.isRetrospective { physiologyCard }
+                    }
+                }
+                if showsStrapTapHint, !guides { StrapTapHint() }
+                if let notice = model.strapNotice {
+                    StrapTapNotice(text: notice) { model.dismissStrapNotice() }
+                }
+                if let day = model.lighterDay {
+                    GymLighterDayCard(day: day, onTake: { model.answerLighterDay(took: true, choice: $0) },
+                                      onDismiss: { model.answerLighterDay(took: false) })
+                }
+                if let offer = model.loadOffer { loadOfferCard(offer) }
+                // A running circuit stays on top: its rounds go on after the planned sets are used up.
+                ForEach((model.draft.circuits ?? []).filter(\.isRunning), id: \.plan.groupId) { circuitCard($0) }
+                if !guides {
+                    workoutContent
+                    Button { showingExercises = true } label: {
+                        Label("Add exercise", systemImage: "plus.circle.fill")
+                            .frame(maxWidth: .infinity).padding(.vertical, 10)
+                    }.buttonStyle(.noopBordered).noopTint(StrandPalette.trainingTint)
+                    noteCard
+                }
+                if forgeSkin, !guides {
+                    if detail == .full { loggerOptionsCard }
+                    NoopButton("Finish workout", systemImage: "checkmark", kind: .primary, fullWidth: true) {
+                        requestFinish()
+                    }
+                }
+            }.padding(NoopMetrics.screenPadding)
+            // In the list, finishing an exercise brings the next one up. Supersets alternate between
+            // their exercises every set and stay put, which would otherwise jump on every check.
+            // The pad covers the lower half; the row being typed moves to the middle.
+            .onChangeCompat(of: focusedSetField) { field in
+                // A field starts from its stored value each time it gains focus.
+                typedDecimals.removeAll()
+                guard let field else { return }
+                withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(field.setId, anchor: .center) }
+            }
+            .onAppear { scrolledExerciseId = nextExerciseId }
+            .onChangeCompat(of: model.activeExerciseIndex) { index in
+                guard layout == .focus, model.draft.exercises.indices.contains(index) else { return }
+                withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(FocusPage(exercise: model.draft.exercises[index].id), anchor: .top) }
+            }
+            // The rest bar comes up over the lower edge and lay on the very set that is next. No anchor: only as far as
+            // needed, and after the bar and a change of exercise have settled.
+            .task(id: model.nextOpenSet?.setId) {
+                guard let id = model.nextOpenSet?.setId, id != seenOpenSetId else { return }
+                let isFirst = seenOpenSetId == nil
+                seenOpenSetId = id
+                guard !isFirst else { return }
+                try? await Task.sleep(nanoseconds: 600_000_000)
+                guard !Task.isCancelled, focusedSetField == nil else { return }
+                withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(id) }
+            }
+            .onChangeCompat(of: nextExerciseId) { id in
+                guard layout == .list, let id, let previous = scrolledExerciseId else {
+                    scrolledExerciseId = id
+                    return
+                }
+                scrolledExerciseId = id
+                let group = { (exerciseId: UUID) -> UUID? in
+                    model.draft.exercises.first { $0.id == exerciseId }?.supersetId
+                }
+                if let shared = group(id), shared == group(previous) { return }
+                withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(id, anchor: .top) }
+            }
+            }
+        }
+        .background { if !forgeSkin { StrandPalette.surfaceBase.ignoresSafeArea() } }
+        // The rest countdown stays in view while scrolling through sets.
+        .safeAreaInset(edge: .bottom) {
+            // While a number is typed, the bar over the pad replaces the rest dock. A bottom inset rises
+            // with the keyboard; SwiftUI's keyboard toolbar never appeared over this pad.
+            if showsNumberPadBar {
+                numberPadBar
+            } else {
+                VStack(spacing: 0) {
+                    if let removed = model.removal {
+                        WorkoutUndoBar(removed: removed) { model.undoRemoval() }
+                            .task(id: removed) {
+                                try? await Task.sleep(nanoseconds: 8_000_000_000)
+                                if !Task.isCancelled, model.removal == removed { model.removal = nil }
+                            }
+                    }
+                    if let timer = model.activeTimer {
+                        WorkoutRestDock(timer: timer, model: model, effort: liveEffort,
+                                        provider: loggerProvider, watchFeed: session.watchHeartRate,
+                                        readiness: restReadiness)
+                    } else if model.isReadyToFinish, !guides, !model.isRetrospective {
+                        WorkoutFinishBar { requestFinish() }
+                    }
+                }
+            }
+        }
+        // Outside the dock's inset, so the backdrop also runs behind the dock.
+        .forgeScreenBackground()
+        #if os(iOS)
+        .environment(\.forgeTab, .training)
+        #endif
+        // The end-of-rest haptic waits here, not in the dock: the pad's bar replaces the dock while a value
+        // is typed, which is just when a rest tends to run out.
+        .task(id: runningTimerEnd) {
+            guard let end = runningTimerEnd else { return }
+            let wait = Date(timeIntervalSince1970: TimeInterval(end)).timeIntervalSinceNow
+            guard wait > 0 else { return }
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            timerFinishedFeedback()
+        }
+        .navigationTitle(model.draft.title)
+        .trainingInlineNavigationTitle()
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                // Minimizes. The session keeps running and stays one tap away.
+                Button { session.minimize() } label: { Label("Back", systemImage: "chevron.down") }
+            }
+            ToolbarItem(placement: .primaryAction) { sessionMenu }
+            if forgeSkin {
+                ToolbarItem(placement: .principal) { forgeNavigationTitle }
+            } else {
+                ToolbarItem(placement: .confirmationAction) {
+                    // The one, clearly primary way to end the workout — colored so it doesn't read
+                    // as an ordinary nav-bar action next to "Back" and the "..." menu.
+                    Button("Finish") { requestFinish() }
+                        .fontWeight(.semibold)
+                        .tint(doneTint)
+                }
+            }
         }
     }
 

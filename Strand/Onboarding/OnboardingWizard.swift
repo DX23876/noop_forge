@@ -2226,14 +2226,11 @@ private struct OnboardingDayPicture: View {
     @State private var drift = false
 
     private var stops: [Gradient.Stop] {
-        let base = StrandPalette.surfaceBase
         // The photo keeps its own light; only its foot goes dark, where the slogan and the button stand.
-        return hero
-            ? [.init(color: .black.opacity(0.35), location: 0), .init(color: .black.opacity(0), location: 0.16),  // theme-ok: on a photo
-               .init(color: .black.opacity(0), location: 0.44), .init(color: .black, location: 0.66),  // theme-ok: on a photo
-               .init(color: .black, location: 1)]  // theme-ok: on a photo
-            : [.init(color: base.opacity(0.78), location: 0), .init(color: base.opacity(0.88), location: 0.2),
-               .init(color: base.opacity(0.93), location: 0.45), .init(color: base.opacity(0.96), location: 1)]
+        let photo: [(dark: Double, at: CGFloat)] = [(0.35, 0), (0, 0.16), (0, 0.44), (1, 0.66), (1, 1)]
+        let mood: [(dark: Double, at: CGFloat)] = [(0.78, 0), (0.88, 0.2), (0.93, 0.45), (0.96, 1)]
+        let color: Color = hero ? Color.black : StrandPalette.surfaceBase  // theme-ok: on a photo
+        return (hero ? photo : mood).map { step in Gradient.Stop(color: color.opacity(step.dark), location: step.at) }
     }
 
     private var index: Int { min(6, max(1, Int((progress * 5).rounded()) + 1)) }

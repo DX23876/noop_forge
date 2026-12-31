@@ -48,7 +48,9 @@ struct TrainingHero {
             switch planned {
             case .sessions(let items)?:
                 let all: [Option] = items.map { Option(id: $0.id, title: $0.title, line: $0.howLong, photo: WearerPicture.training($0.family), start: .planned($0)) }
-                return TrainingHero(source: String(localized: "Today in your plan"), options: all.filter { !$0.needsChoice } + all.filter { $0.needsChoice })
+                let ready: [Option] = all.filter { !$0.needsChoice }
+                let choosing: [Option] = all.filter { $0.needsChoice }
+                return TrainingHero(source: String(localized: "Today in your plan"), options: ready + choosing)
             case .done?: return TrainingHero(words: DaySessionText.day(.done)?.words)
             case .rest(let words)?: return TrainingHero(words: words)
             case nil: return TrainingHero()

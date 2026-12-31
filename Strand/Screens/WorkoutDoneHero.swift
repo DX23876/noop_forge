@@ -15,8 +15,10 @@ struct WorkoutDoneHero: View {
     private let ink = Color.white  // theme-ok: on a photo
 
     /// Eases in: a straight ramp showed its beginning as an edge across a bright sky.
-    private static let shade: [Gradient.Stop] = [(0.12, 0), (0.26, 0.06), (0.38, 0.2), (0.5, 0.42), (0.62, 0.62), (1, 0.86)]
-        .map { Gradient.Stop(color: .black.opacity($0.1), location: $0.0) }  // theme-ok: on a photo
+    private static let shade: [Gradient.Stop] = {
+        let steps: [(at: CGFloat, dark: Double)] = [(0.12, 0), (0.26, 0.06), (0.38, 0.2), (0.5, 0.42), (0.62, 0.62), (1, 0.86)]
+        return steps.map { step in Gradient.Stop(color: Color.black.opacity(step.dark), location: step.at) }  // theme-ok: on a photo
+    }()
 
     var body: some View {
         VStack(alignment: .leading, spacing: NoopMetrics.space4) {
