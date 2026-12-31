@@ -58,7 +58,7 @@ private suspend fun readDay(context: android.content.Context): CoreAnswer {
     return CoreDaySession.today(context, demo = planDemo(context, "demo_daysession"))
 }
 
-/** Today's session as the line under "Start training" needs it (iOS `DaySessionModel`); null while it is read or not built. */
+/** Today's session as the Training tab's head needs it (iOS `DaySessionModel`); null while it is read or not built. */
 @Composable
 internal fun rememberDaySession(): JSONObject? {
     val ready = pageReady("daySession")
@@ -67,28 +67,6 @@ internal fun rememberDaySession(): JSONObject? {
     var day by remember { mutableStateOf<JSONObject?>(null) }
     LaunchedEffect(ready, key) { if (ready) readDay(context).json?.let { day = it } }
     return day
-}
-
-/** One line on a day without a plan; the core gives none where a plan, a finished workout or a warning sign speaks. */
-@Composable
-internal fun ForgeDaySessionLine(day: JSONObject?) {
-    val line = day?.str("line") ?: return
-    val open = LocalForgeOpenDest.current ?: return
-    val symbol = when (day.str("state")) {
-        "session" -> day.optJSONObject("session")?.str("symbol")
-        "paused" -> "pause.circle"
-        else -> "moon.zzz"
-    }
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button) { open(MoreDest.DaySession) }
-            .semantics(mergeDescendants = true) {}.padding(horizontal = 14.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Icon(studioSymbol(symbol), null, tint = Forge.colors.trainingAccent, modifier = Modifier.size(24.dp))
-        Column(Modifier.weight(1f)) {
-            Text(day.optString("title"), style = Forge.type.caption, color = Forge.colors.textSecondary)
-            Text(line, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
-        }
-        Icon(studioSymbol("chevron.right"), null, tint = Forge.colors.textSecondary, modifier = Modifier.size(16.dp))
-    }
 }
 
 /**

@@ -209,13 +209,13 @@ internal fun rememberTrainingToday(workouts: List<com.noop.data.WorkoutRow>): Lo
 }
 
 /**
- * The head of Training in the new design, as iOS's `weekHead`: how long the wearer trained this week, large, and a bar
- * per day. Only today wears the tab's full colour, the days before it a quiet step of the same tone; a day the plan names
- * and nobody trained yet is a dashed stub. The days are the core's training week ([CoreTraining.PlannedDay]), so the week
- * starts where the schedule's does.
+ * The week in one line, as iOS's `weekStrip`: how long the wearer trained, how much of the plan is open, and a bar per day.
+ * Only today wears the tab's full colour, the days before it a quiet step of the same tone; a day the plan names and nobody
+ * trained yet is a dashed stub. The days are the core's training week ([CoreTraining.PlannedDay]), so the week starts where the
+ * schedule's does.
  */
 @Composable
-internal fun TrainingWeekHead(planned: List<CoreTraining.PlannedDay>, viewModel: AppViewModel) {
+internal fun TrainingWeekStrip(planned: List<CoreTraining.PlannedDay>, viewModel: AppViewModel) {
     val colors = Forge.colors
     val zone = java.time.ZoneId.systemDefault()
     val workouts by viewModel.workouts.collectAsState()
@@ -234,15 +234,21 @@ internal fun TrainingWeekHead(planned: List<CoreTraining.PlannedDay>, viewModel:
     val plannedLabel = stringResource(R.string.forge_roadmap_status_planned)
     val tint = colors.trainingAccent
     val planned = remember(week) { week.filter { it.routineIds.isNotEmpty() }.map { LocalDate.parse(it.day) }.toSet() }
+    // The mountain, with the week's way up on it: the share the line below says in words.
+    val place = LocalForgePlace.current
+    val share = if (planned.isEmpty() || !read) null
+                else days.indices.count { days[it] in planned && byDay[it].isNotEmpty() } / planned.size.toFloat()
+    androidx.compose.runtime.LaunchedEffect(place, share) { place?.way = share }
     ForgeCard(Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.forge_th_this_week), style = Forge.type.subhead, color = colors.textSecondary)
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Bottom) {
+          Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(stringResource(R.string.forge_th_this_week), style = Forge.type.caption, color = colors.textSecondary)
             when {
                 count == 0 && !read -> ForgeLinesLoading(lines = 1, modifier = Modifier.padding(vertical = 6.dp))
-                count == 0 -> FigureBesideEmpty { Text(stringResource(R.string.forge_tw_none), style = Forge.type.title2, color = colors.text) }
+                count == 0 -> FigureBesideEmpty { Text(stringResource(R.string.forge_tw_none), style = Forge.type.headline, color = colors.text) }
                 else -> {
                     ForgeFigureText(durationWords(minutes.sum()), Forge.type.heroNumber.copy(
-                        fontSize = WEEK_FIGURE * forgeFigureScale, lineHeight = 52.sp), colors.text, minScale = 0.6f)
+                        fontSize = WEEK_FIGURE * forgeFigureScale, lineHeight = 30.sp), colors.text, minScale = 0.6f)
                     Text(pluralStringResource(R.plurals.forge_tw_count, count, count), style = Forge.type.caption, color = colors.textSecondary)
                 }
             }
@@ -253,14 +259,8 @@ internal fun TrainingWeekHead(planned: List<CoreTraining.PlannedDay>, viewModel:
                      else stringResource(R.string.forge_tw_planned_left, open, planned.size),
                      style = Forge.type.caption, color = colors.textSecondary)
             }
-            // The mountain, with the week's way up on it: the share the line above says in words.
-            val place = LocalForgePlace.current
-            val share = if (planned.isEmpty() || !read) null
-                        else days.indices.count { days[it] in planned && byDay[it].isNotEmpty() } / planned.size.toFloat()
-            androidx.compose.runtime.LaunchedEffect(place, share) { place?.way = share }
-            ForgePlaceRoom(150.dp)
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.Bottom) {
+          }
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                 days.forEachIndexed { i, day ->
                     val rows = byDay[i]
                     val isToday = week[i].isToday
@@ -271,14 +271,9 @@ internal fun TrainingWeekHead(planned: List<CoreTraining.PlannedDay>, viewModel:
                                stateDescription = if (rows.isNotEmpty()) trained else if (day in planned) plannedLabel else rest
                            },
                            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        // The day's sport over its bar, as the calendar shows it.
-                        rows.firstOrNull()?.let {
-                            Icon(com.noop.ui.sportIcon(it.sport), contentDescription = null,
-                                 tint = if (isToday) tint else colors.textSecondary, modifier = Modifier.size(15.dp))
-                        }
                         val height = when {
-                            rows.isNotEmpty() -> (56 * minutes[i] / top).coerceAtLeast(8.0).dp
-                            plannedOpen -> 16.dp
+                            rows.isNotEmpty() -> (40 * minutes[i] / top).coerceAtLeast(8.0).dp
+                            plannedOpen -> 12.dp
                             else -> 4.dp
                         }
                         Box(Modifier.fillMaxWidth().height(height).drawBehind {
@@ -302,5 +297,5 @@ internal fun TrainingWeekHead(planned: List<CoreTraining.PlannedDay>, viewModel:
     }
 }
 
-/** The week's hours, the Training tab's one large figure (iOS `weekHead`, 48 points). */
-private val WEEK_FIGURE = 48.sp
+/** The week's hours (iOS `weekStrip`, 26 points). */
+private val WEEK_FIGURE = 26.sp

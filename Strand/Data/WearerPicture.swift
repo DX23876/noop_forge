@@ -45,6 +45,22 @@ enum WearerPicture {
         return "afterPhoto_\(kind)_\(who == .man ? "m" : "f")\(turn % 2 + 1)"
     }
 
+    /// The photo a session of `family` is asked for with on the Training tab: somebody in the middle of it.
+    static func training(_ family: PlannedDay.Family, person: MedalSeries.Person? = WearerPicture.person()) -> String {
+        let kind: String
+        switch family {
+        case .strength: kind = "strength"
+        case .running: kind = "run"
+        case .walking, .hiking: kind = "walk"
+        case .cycling: kind = "ride"
+        case .swimming: kind = "swim"
+        case .mobility: kind = "calm"
+        case .hiit, .rowing: kind = "hiit"
+        case .other: kind = "sport"
+        }
+        return name("trainHero_\(kind)_m", person: person)
+    }
+
     struct Pair: Equatable, Sendable { let man: String, woman: String }
 
     /// Every picture that exists with both. `Tools/test_wearer_pictures.py` holds this list against both phones' files.
@@ -83,6 +99,14 @@ enum WearerPicture {
         Pair(man: "studioPhoto_quick", woman: "studioPhoto_quick_f"),
         Pair(man: "studioPhoto_skiing_m", woman: "studioPhoto_skiing_f"),
         Pair(man: "studioPhoto_triathlon_m", woman: "studioPhoto_triathlon_f"),
+        Pair(man: "trainHero_calm_m", woman: "trainHero_calm_f"),
+        Pair(man: "trainHero_hiit_m", woman: "trainHero_hiit_f"),
+        Pair(man: "trainHero_ride_m", woman: "trainHero_ride_f"),
+        Pair(man: "trainHero_run_m", woman: "trainHero_run_f"),
+        Pair(man: "trainHero_sport_m", woman: "trainHero_sport_f"),
+        Pair(man: "trainHero_strength_m", woman: "trainHero_strength_f"),
+        Pair(man: "trainHero_swim_m", woman: "trainHero_swim_f"),
+        Pair(man: "trainHero_walk_m", woman: "trainHero_walk_f"),
         Pair(man: "trainingPlanRun", woman: "trainingPlanRunFemale"),
         Pair(man: "trainingPlanWalk", woman: "trainingPlanWalkFemale"),
     ]

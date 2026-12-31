@@ -1,0 +1,66 @@
+import Foundation
+import StrandAnalytics
+import StrandCore
+import StrandTraining
+
+/// What the Training tab opens on (owner 2026-12-31): a photo with today's session, or the words of a day that has none.
+///
+/// What stands there, in this order: what the followed plan has open today, the first that can be started leading; without a plan
+/// what would do today; otherwise the day's words and the free choice. It is never simply the last workout. Everything else that
+/// fits today is offered beside it, and the free choice always is.
+/// Both phones draw this answer; the photo is somebody of the wearer's sex (`WearerPicture.training`).
+///
+/// Analysis migration required: no.
+struct TrainingHero {
+    enum Start {
+        /// The followed plan's own session.
+        case planned(PlannedDaySession.Item)
+        /// What would do today without a plan.
+        case suggested(StudioDaySession.Choice)
+    }
+
+    struct Option: Identifiable {
+        let id: String
+        let title: String
+        let line: String?
+        let photo: String
+        let start: Start
+
+        /// A coach day or a walking plan has no start of its own; its page takes the answer.
+        var opensPage: Bool {
+            if case .planned(let item) = start, case .none = item.start { return true }
+            return false
+        }
+    }
+
+    /// Where the sessions come from: the plan, or a suggestion. Nil without a session.
+    var source: String?
+    /// The first one leads; empty on a day with nothing to do.
+    var options: [Option] = []
+    /// What the day says instead of a session.
+    var words: String?
+    /// The photo of a day without a session.
+    var photo: String { options.first?.photo ?? WearerPicture.training(.strength) }
+
+    static func read(_ day: StudioDaySession.Day?, planned: PlannedDaySession.Answer?) -> TrainingHero {
+        switch day {
+        case .planned?:
+            switch planned {
+            case .sessions(let items)?:
+                let all = items.map { Option(id: $0.id, title: $0.title, line: $0.howLong, photo: WearerPicture.training($0.family), start: .planned($0)) }
+                return TrainingHero(source: String(localized: "Today in your plan"), options: all.filter { !$0.opensPage } + all.filter(\.opensPage))
+            case .done?: return TrainingHero(words: DaySessionText.day(.done)?.words)
+            case .rest(let words)?: return TrainingHero(words: words)
+            case nil: return TrainingHero()
+            }
+        case .session(let first, let others)?:
+            let all = ([first] + others).enumerated().map { index, choice in
+                Option(id: "day-\(index)", title: DaySessionText.what(choice).words, line: DaySessionText.howLong(choice).words,
+                       photo: WearerPicture.training(choice.family), start: .suggested(choice))
+            }
+            return TrainingHero(source: String(localized: "Suggested for today"), options: all)
+        case let other?: return TrainingHero(words: DaySessionText.day(other)?.words)
+        case nil: return TrainingHero()
+        }
+    }
+}
