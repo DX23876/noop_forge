@@ -214,6 +214,9 @@ extension AppPages.ID {
         case .strapHelp: return "checklist"
         case .forgecore: return "circle.dotted.circle"
         case .bodyScan: return "figure.arms.open"
+        case .recordDay: return "flag.checkered"
+        case .skillLadders: return "stairs"
+        case .repCounter: return "plus.circle"
         }
     }
 
@@ -311,6 +314,9 @@ extension AppPages.ID {
         case .ageSliders: return .forge(.ageSliders)
         case .forgecore: return .forge(.forgecore)
         case .bodyScan: return .forge(.bodyScan)
+        case .recordDay: return .forge(.recordDay)
+        case .skillLadders: return .forge(.skillLadders)
+        case .repCounter: return .forge(.repCounter)
         case .strapHelp: return .forge(.strapHelp)
         // Things to do: `opens` has answered already, or the tab hands the action over.
         case .arrangeToday, .trainingSettings, .foodData, .addSleep, .startWorkout, .status, .addDevice: return nil

@@ -1,0 +1,6 @@
+{"open_at_most": 0, "strings": [
+  {"name": "rc_widget_name", "why": "android: a manifest label must be a resource; link it to \"Quick counter\" once the text catalogue holds that key"},
+  {"name": "rc_widget_desc", "why": "android: the widget list needs a resource; link it to \"20 push-ups in between, with one tap.\" once the text catalogue holds that key"},
+  {"name": "rc_choose_text", "why": "android: link it to \"Pick the exercise this widget counts first. Without a choice it follows the app.\" once the text catalogue holds that key"},
+  {"name": "rc_as_in_app", "why": "android: the first choice in the list of Android's widget settings; the iPhone's picker has none"}
+]}

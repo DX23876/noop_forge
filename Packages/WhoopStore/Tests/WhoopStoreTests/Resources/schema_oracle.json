@@ -147,6 +147,7 @@
   "v143-food-plan",
   "v144-rebuild-day-scan",
   "v145-day-plan",
+  "v149-quick-sets",
   "v150-sleep-stage-correction"
  ],
  "divergenceReasons": {
@@ -9215,6 +9216,54 @@
    "indices": [
     {
      "name": "idx_dayPlanTick_day",
+     "unique": false,
+     "columns": [
+      "day"
+     ]
+    }
+   ]
+  },
+  "quickSet": {
+   "platform": "ios_only",
+   "reason": "Taps of the quick counter (GRDB v149, 2026-12-31); Android reads and writes them through the shared core, Room has no twin.",
+   "columns": [
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "day",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "ts",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "move",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "reps",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "id"
+   ],
+   "indices": [
+    {
+     "name": "idx_quickSet_day",
      "unique": false,
      "columns": [
       "day"

@@ -103,7 +103,7 @@ struct ForgeLogSheet: View {
         case .workout: wideRow(.startWorkout, title: due.line)
         case .fast: wideRow(.fasting, title: PlusSheet.title(.fasting, fasting: true))
         case .journal: wideRow(.journal, title: PlusSheet.title(.journal, fasting: false))
-        case .weight, .quickLog, .frequent, .water: block(due.block)
+        case .weight, .quickLog, .frequent, .water, .counter: block(due.block)
         }
     }
 
@@ -113,6 +113,7 @@ struct ForgeLogSheet: View {
         case .weight: ForgeLogWeightRow(lastKg: content.lastKg, weighedIn: $weighedIn)
         case .water: if hydrationEnabled { waterCounter }
         case .quickLog: ForgeQuickLogCard()
+        case .counter: ForgeRepCounterCard()
         case .workout, .fast, .journal: EmptyView()
         }
     }
@@ -374,6 +375,7 @@ extension PlusMenu.Entry {
         case .drink: return "drop.fill"
         case .journal: return "book.fill"
         case .addWorkout: return "calendar.badge.plus"
+        case .counter: return "plus.circle"
         case .sleep: return "moon.fill"
         case .fasting: return "timer"
         case .status: return "bandage.fill"
@@ -392,6 +394,7 @@ extension PlusMenu.Entry {
         case .drink: return MenuTopic.water.role
         case .journal: return MenuTopic.journal.role
         case .addWorkout: return .yellow
+        case .counter: return .blue
         case .sleep: return MenuTopic.sleep.role
         case .fasting: return .mint
         case .status: return MenuTopic.neutral.role

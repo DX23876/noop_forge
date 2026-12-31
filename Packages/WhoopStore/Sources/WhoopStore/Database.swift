@@ -2936,6 +2936,12 @@ extension WhoopStore {
             try DayPlanSchema.create(db)
         }
 
+        // v149: the taps of the quick counter ("20 push-ups" in between, 2026-12-31). Wearer input, one new table that
+        // starts empty. Analysis migration required: no.
+        migrator.registerMigration("v149-quick-sets") { db in
+            try QuickSetSchema.create(db)
+        }
+
         // v150: the stages of a night the wearer set by hand, with the measured ones they lie over (2026-12-31,
         // `SleepStageCorrection`). Wearer input, one nullable column; every stored night reads as not corrected.
         // Analysis migration required: no.

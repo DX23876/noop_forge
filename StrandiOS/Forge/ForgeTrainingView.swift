@@ -138,6 +138,7 @@ struct ForgeTrainingView: View {
                             // The week, then the one action, then the rest. A wearer who hid "Your week" keeps it hidden.
                             if layoutStore.layout.isVisible("week") { weekHead } else { ForgePlaceRoom(state: place, tab: .training, height: 200) }
                             startHero
+                            ForgeRecordDaySlot()
                             if !programmes.isEmpty { MovementTodayRows(rows: programmes) }
                             exercisesRow
                             routesRow
@@ -209,6 +210,7 @@ struct ForgeTrainingView: View {
             guard PageReady.programmes, let book = await MovementReading.book(repo) else { return }
             programmes = MovementShown.today(book, today: MovementReading.today)
         }
+        .modifier(RecordDayLoader())
         .sheet(isPresented: $addingWorkout) { ForgeWorkoutEditor() }
         .alert(item: $importSummary) { summary in
             Alert(title: Text(summary.title), message: Text(summary.message), dismissButton: .default(Text("OK")))

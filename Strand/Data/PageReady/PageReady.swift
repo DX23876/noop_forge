@@ -19,6 +19,7 @@ enum PageReady {
         ("medication", medication), ("ageSliders", ageSliders), ("speed", speed), ("heat", heat), ("reserve", reserve),
         ("strengthTest", strengthTest), ("ways", ways), ("planRoute", planRoute), ("privatePlaces", privatePlaces), ("newRoutes", newRoutes),
         ("restoreWorkout", restoreWorkout), ("sharePicture", sharePicture), ("yearInSport", yearInSport), ("medals", medals),
-        ("weekSuggestion", weekSuggestion)
+        ("weekSuggestion", weekSuggestion),
+        ("recordDay", recordDay), ("skillLadders", skillLadders), ("repCounter", repCounter)
     ]
 }

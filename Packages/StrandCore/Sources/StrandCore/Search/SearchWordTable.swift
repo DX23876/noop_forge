@@ -306,5 +306,12 @@ public enum SearchWordTable {
               ru: "никотин|курение|бросить|трезвость", zh: "尼古丁|吸烟|吸煙|戒烟|戒煙|戒酒"),
         .init("year in review", de: "Jahresrückblick", es: "resumen del año", fr: "bilan de l’année", it: "riepilogo dell'anno", pl: "podsumowanie roku",
               pt: "resumo do ano", ru: "итоги года", zh: "年度回顾|年度回顧"),
+        .init("handstand|pistol squat|calisthenics|first pull-up", de: "Handstand|Klimmzug|Klimmzüge|einbeinige Kniebeuge|Körpergewicht", es: "pino|dominada|dominadas|calistenia",
+              fr: "poirier|traction|tractions|callisthénie", it: "verticale|trazione|trazioni|calisthenics", pl: "stanie na rękach|podciąganie|kalistenika",
+              pt: "pino|elevação|elevações|calistenia", ru: "стойка на руках|подтягивание|подтягивания|калистеника", zh: "倒立|引体向上|引體向上|街头健身|街頭健身"),
+        .init("push-ups|counter|in between", de: "Liegestütze|Liegestütz|Zähler|zwischendurch", es: "flexiones|contador", fr: "pompes|compteur",
+              it: "piegamenti|flessioni|contatore", pl: "pompki|licznik", pt: "flexões|contador", ru: "отжимания|счётчик", zh: "俯卧撑|伏地挺身|计数|計數"),
+        .init("record today|new record", de: "Rekordtag|neuer Rekord|Bestleistung", es: "día de récord|nuevo récord", fr: "jour de record|nouveau record",
+              it: "giorno da record|nuovo record", pl: "dzień rekordu|nowy rekord", pt: "dia de recorde|novo recorde", ru: "день рекорда|новый рекорд", zh: "破纪录|破紀錄|新纪录|新紀錄"),
     ]
 }

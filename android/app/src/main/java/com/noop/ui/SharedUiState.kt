@@ -35,6 +35,8 @@ import com.noop.ui.forge.RegionShelf
 import com.noop.ui.forge.WeekStartPrefs
 import com.noop.ui.forge.ForgecoreReading
 import com.noop.ui.forge.TodayFigure
+import com.noop.ui.forge.RecordDayState
+import com.noop.core.RecordAttempts
 
 /**
  * Creates the Compose state that whole-app objects hold, once, before anything is drawn.
@@ -61,6 +63,7 @@ object SharedUiState {
             SleepArrival, ForgeIconColors, ProjectSharingState, ShakeReportSwitch, ForgeLogRequest, ForgeHelpRequest, ForgeBackground,
             CoreTile, CoreSportName, ThemeRegistry, UserThemeStore, UserFontStore, TodayHeaderPref, TodayScoreOrderPref, FreeTab, TabBarHabits,
             ArrangementReset, ForgeExtras, ForgeOffers, ProgrammeAsked, PrivateLock, RegionShelf, PlannedRoutes, ForgecoreReading, TodayFigure,
+            RecordDayState, RecordAttempts,
             MomentumDoneToday.state(app), MomentumSwipeHintState.state(app),
         )
         UpdateStore.prepare(app)

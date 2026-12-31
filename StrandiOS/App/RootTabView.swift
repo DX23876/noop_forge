@@ -177,7 +177,8 @@ struct RootTabView: View {
             // Effort and Rest take Today's values, so they are opened from the rings instead.
             let routes: [String: ForgeRoute] = ["charge": .charge, "weekly": .weeklyReport, "forgestrength": .strength, "muscles": .muscles, "forgeworkouts": .workouts, "weekplan": .weekPlan, "search": .search, "forgeageless": .ageless, "forgecycle": .cycle, "forgefood": .food, "forgefoodadd": .foodAdd(), "fitnessprogress": .fitnessProgress, "jetlag": .jetLag, "strengthchanges": .strengthChanges, "endurancestrength": .enduranceStrength, "trainingstudio": .trainingStudio, "race": .race, "data": .data, "history": .history, "finishsetup": .finishSetup, "readylooks": .readyLooks,
                 "extras": .extras, "programmes": .programmes, "programme": .programme("before-bed"), "movementcheck": .movementCheck, "daysession": .daySession, "runwalk": .runWalk, "planpause": .planPause, "speed": .speed, "heat": .heat, "strengthtest": .strengthTest, "ways": .ways, "planroute": .planRoute, "privateplaces": .privatePlaces, "newroutes": .newRoutes,
-                "yearinsport": .yearInSport, "achievements": .achievements, "mealplan": .mealPlan, "shoppinglist": .shoppingList, "labreport": .labReport, "sober": .sober, "medication": .medication, "agesliders": .ageSliders, "forgecore": .forgecore, "bodyscan": .bodyScan, "straphelp": .strapHelp]
+                "yearinsport": .yearInSport, "achievements": .achievements, "mealplan": .mealPlan, "shoppinglist": .shoppingList, "labreport": .labReport, "sober": .sober, "medication": .medication, "agesliders": .ageSliders, "forgecore": .forgecore, "bodyscan": .bodyScan, "straphelp": .strapHelp,
+                "recordday": .recordDay, "skills": .skillLadders, "counter": .repCounter]
             // The cycle demo turns cycle tracking on; the seeder adds the cycle with `--demo-cycle`.
             if args.contains("--demo-cycle"), !UserDefaults.standard.bool(forKey: AppModel.cycleAwarenessKey) {
                 UserDefaults.standard.set(true, forKey: AppModel.cycleAwarenessKey)
@@ -996,6 +997,7 @@ struct RootTabView: View {
         case "finishSetup": pushOnToday(ForgeRoute.finishSetup)
         case "goals": router.openGoals()
         case "weight": router.openTodayDetail(.weight)
+        case "counter": pushOnToday(ForgeRoute.repCounter)
         case "plan": pushOnToday(ForgeRoute.weekPlan)
         case "backupSync": router.requestedDestination = .backupSync
         case "whatsNew": openInbox()
@@ -1499,6 +1501,7 @@ struct RootTabView: View {
             tabPaths[3] = NavigationPath()
             router.presentSleepAdd = true
         case .healthRecords: routedPillar = .labBook
+        case .counter: pushOnToday(ForgeRoute.repCounter)
         // The sheet itself starts and ends a fast.
         case .fasting: break
         }

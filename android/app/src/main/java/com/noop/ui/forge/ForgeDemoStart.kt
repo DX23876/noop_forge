@@ -200,6 +200,7 @@ object ForgeDemoStart {
         "planroute" to MoreDest.PlanRoute, "privateplaces" to MoreDest.PrivatePlaces, "newroutes" to MoreDest.NewRoutes, "yearinsport" to MoreDest.YearInSport, "mealplan" to MoreDest.MealPlan,
         "shoppinglist" to MoreDest.ShoppingList, "labreport" to MoreDest.LabReport, "sober" to MoreDest.Sober, "medication" to MoreDest.Medication,
         "agesliders" to MoreDest.AgeSliders, "straphelp" to MoreDest.StrapHelp, "forgecore" to MoreDest.Forgecore, "bodyscan" to MoreDest.BodyScan,
+        "recordday" to MoreDest.RecordDay, "skills" to MoreDest.SkillLadders, "counter" to MoreDest.RepCounter,
     )
 
 

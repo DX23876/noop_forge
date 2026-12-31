@@ -214,6 +214,18 @@
       "ios": ["StrandiOS/Forge/Race/PastWeatherConsent.swift", "StrandiOS/Forge/Heat/PastWeatherHours.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgePastWeather.kt"]
     },
+    "record-day": {
+      "ios": ["StrandiOS/Forge/Records/ForgeRecordDay*.swift", "Strand/Screens/LiveRecordCard.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeRecordDay*.kt"]
+    },
+    "skill-ladders": {
+      "ios": ["StrandiOS/Forge/Records/ForgeSkillLadder*.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeSkillLadders.kt"]
+    },
+    "rep-counter": {
+      "ios": ["StrandiOS/Forge/Records/ForgeRepCounter*.swift", "StrandiOS/Widgets/RepCounterWidgetBridge.swift", "StrandiOSShared/RepCounterWidgetSnapshot.swift", "StrandiOSWidgets/NOOPRepCounterWidget.swift"],
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeRepCounter.kt", "android/app/src/main/java/com/noop/widget/RepCounterWidget*.kt"]
+    },
     "day-session": {
       "ios": ["StrandiOS/Forge/Plan/ForgeDaySession*.swift"],
       "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeDaySession*.kt"]

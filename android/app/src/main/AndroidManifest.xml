@@ -827,6 +827,30 @@
             </intent-filter>
         </activity>
 
+        <!-- The quick counter's widget (iOS NOOPRepCounterWidget). -->
+        <receiver
+            android:name="com.noop.widget.RepCounterWidgetReceiver"
+            android:exported="true"
+            android:label="@string/rc_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/rep_counter_widget_info" />
+        </receiver>
+        <receiver
+            android:name="com.noop.widget.RepCounterTapReceiver"
+            android:exported="false" />
+        <activity
+            android:name="com.noop.widget.RepCounterWidgetConfigureActivity"
+            android:exported="true"
+            android:theme="@style/Theme.NOOP">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- Parity plan 2.3: the goals widget (iOS NOOPGoalWidget), drawn from what the app stored. -->
         <receiver
             android:name="com.noop.widget.GoalsWidgetReceiver"

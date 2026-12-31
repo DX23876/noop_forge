@@ -362,6 +362,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         if (showW && ForgeDesign.preview && !s.hasDraft && runningSport == null) {
             TrainingStartHero(daySession, onStart = { showAll = true }, onAdd = { addingWorkout = true },
                               onImported = { viewModel.loadWorkouts() })
+            ForgeRecordDaySlot(viewModel)
         }
         if (showW && ForgeDesign.preview) MovementTodayRows()
         // The way to every ready programme and every exercise, right under the start button, as iOS's `exercisesRow` (owner 2026-12-26).

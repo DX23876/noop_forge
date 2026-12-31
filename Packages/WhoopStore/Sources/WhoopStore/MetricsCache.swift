@@ -132,6 +132,7 @@ public struct SleepSessionEditMutation {
         self.newStartTs = newStartTs
         self.newEndTs = newEndTs
         self.stagesJSON = stagesJSON
+        self.stageCorrection = stageCorrection
     }
 }
 

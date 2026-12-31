@@ -68,4 +68,20 @@ final class ResolvedStrengthHistoryTests: XCTestCase {
                        accuracy: 0.0001)
         XCTAssertNil(result.byMuscle["serratus"])
     }
+
+    func testATappedSetCountsForItsMusclesAndMakesNoSession() {
+        let anatomy = ExerciseAnatomy(id: "push-up", title: "Push-up", mode: .bodyweightReps, movementPattern: .horizontalPush,
+                                      primaryMuscleIds: ["chest"], secondaryMuscleIds: ["triceps"], stabilizerMuscleIds: [])
+        let tap = QuickMuscleSet(ts: 5_000, exerciseId: "noop:push-up", title: "Push-up", anatomy: anatomy)
+        let history = ResolvedStrengthHistory(sessions: [], workouts: [], templates: [:], quickSets: [tap])
+        XCTAssertTrue(history.sessions.isEmpty)
+        let sets = history.muscleMetricSets()
+        XCTAssertEqual(sets.count, 1)
+        XCTAssertFalse(sets[0].isWholeSession)
+        XCTAssertNil(sets[0].estimatedOneRepMaxKg)
+        let load = DetailedMuscleLoadSnapshot.volume(history: history, from: 0, to: 10_000)
+        XCTAssertEqual(load.byMuscle["chest"] ?? 0, 0.75, accuracy: 0.0001)
+        XCTAssertEqual(load.byMuscle["triceps"] ?? 0, 0.375, accuracy: 0.0001)
+        XCTAssertTrue(DetailedMuscleLoadSnapshot.volume(history: history, from: 6_000, to: 10_000).byMuscle.isEmpty)
+    }
 }
