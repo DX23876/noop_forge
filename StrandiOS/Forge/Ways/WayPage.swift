@@ -8,6 +8,8 @@ struct WayPage: View {
     let way: ShownWay
     @State private var shares = false
     @State private var read: WayPace.Read?
+    @State private var best: WayAfter.Best?
+    @FollowsSettings(UnitPrefs.distanceSystemKey, UnitPrefs.systemKey) private var followed
     @EnvironmentObject private var repo: Repository
 
     var body: some View {
@@ -52,12 +54,22 @@ struct WayPage: View {
     }
 
     /// The time of the sections and the time among the figures are one.
-    private var facts: [ShownWay.Fact] { way.facts(seconds: read?.pacing.seconds) }
+    private var facts: [ShownWay.Fact] {
+        var out = way.facts(seconds: read?.pacing.seconds)
+        if let best {
+            out.append(ShownWay.Fact(label: WayAfterText.best.words, value: "\(RaceUnits.clock(best.seconds)), \(StudioDateText.dayOfMonth(best.day))"))
+        }
+        return out
+    }
 
     private func readWay() async {
         guard let ref = WayRef(way.id), let store = await repo.storeHandle() else { return }
         let found = try? await WayPace.read(ref, family: way.family, store: store, now: WaysClock.now, timeZone: .current)
-        if !Task.isCancelled { read = found }
+        if Task.isCancelled { return }
+        read = found
+        let family: PlannedDay.Family = way.family ?? way.workout.map { SessionMeasures.family(sport: $0.sport) } ?? .running
+        let fastest = await WayAfter.best(way.line, family: family, store: store, timeZone: .current)
+        if !Task.isCancelled { best = fastest }
     }
 
     private var spoken: String { String(localized: "Map of the route: \(way.title)") }

@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.core.CoreStudio.dbl
 import com.noop.core.CoreStudio.objects
 import com.noop.core.CoreStudio.str
+import com.noop.core.CoreStudio.strings
 import com.noop.core.StudioText
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
@@ -127,6 +128,74 @@ private fun SectionRow(s: WayPacing.Section, family: String?, units: UnitSystem)
             val pace = if (family == "cycling") UnitFormatter.speedFromKilometersPerHour(s.metersPerSecond?.times(3.6), units) else s.secondsPerKm?.let { UnitFormatter.paceFromSecPerKm(it, units) }
             pace?.let { Text(it, style = Forge.type.headline, color = Forge.colors.text) }
             s.endS?.let { Text(StudioText.t("After %@", durationWords(it / 60)), style = Forge.type.subhead, color = quiet) }
+        }
+    }
+}
+
+/** The core's `WayAfter` with its words: a workout's way against even effort. */
+internal class WayReview(json: JSONObject) {
+    class Section(val kind: String, val startM: Double, val endM: Double, val changeM: Double, val slope: String?, val time: String, val difference: String?)
+
+    val follow: String = json.optString("follow")
+    val title: String = json.optString("title")
+    val family: String = json.optString("family")
+    val again: String = json.optString("againText")
+    val head: String = json.optString("titleText")
+    val all: String = json.optString("allText")
+    val method: String = json.optString("methodText")
+    val sum = json.str("sumText")
+    val findings: List<String> = json.optJSONArray("findingTexts").strings()
+    val sections = json.optJSONArray("sections").objects().map {
+        Section(it.optString("kindText"), it.optDouble("startM", 0.0), it.optDouble("endM", 0.0), it.optDouble("changeM", 0.0), it.str("slopeText"), it.optString("timeText"), it.str("differenceText"))
+    }
+}
+
+/** How a workout's way went: the whole against even effort, what stands out, and behind one tap every section. Nothing on a way without hills. */
+@Composable
+internal fun WayAfterCard(review: WayReview) {
+    if (review.sections.size < 2) return
+    var opens by rememberSaveable { mutableStateOf(false) }
+    val units = UnitPrefs.distanceSystem(LocalContext.current)
+    ForgeCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            Text(review.head, Modifier.semantics { heading() }, style = Forge.type.headline, color = Forge.colors.text)
+            review.findings.forEach { Text(it, style = Forge.type.body, color = Forge.colors.text) }
+            review.sum?.let { Text(it, style = Forge.type.subhead, color = Forge.colors.textSecondary) }
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { opens = true }, verticalAlignment = Alignment.CenterVertically) {
+                Text(review.all, Modifier.weight(1f), style = Forge.type.headline, color = Forge.colors.text)
+                Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Forge.colors.textSecondary)
+            }
+        }
+    }
+    if (opens) ForgeOverlayPage({ opens = false }) {
+        ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
+            ForgePlainPage(review.head, { opens = false }) {
+                if (review.sum != null) ForgeQuietText(review.method)
+                ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                    review.sections.forEachIndexed { i, s ->
+                        if (i > 0) HubDivider(ForgeMetrics.space4)
+                        ReviewRow(s, units)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ReviewRow(s: WayReview.Section, units: UnitSystem) {
+    val quiet = Forge.colors.textSecondary
+    FlowRow(Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics(mergeDescendants = true) {}.padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
+            horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space1)) {
+        Column {
+            Text(s.kind, style = Forge.type.headline, color = Forge.colors.text)
+            Text(StudioText.t("%@ to %@", UnitFormatter.distanceFromMeters(s.startM, units), UnitFormatter.distanceFromMeters(s.endM, units)), style = Forge.type.subhead, color = quiet)
+            s.slope?.let { Text(listOf(UnitFormatter.elevationFromMeters(abs(s.changeM), units), it).joinToString(", "), style = Forge.type.subhead, color = quiet) }
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(s.time, style = Forge.type.headline, color = Forge.colors.text)
+            s.difference?.let { Text(it, style = Forge.type.subhead, color = quiet) }
         }
     }
 }

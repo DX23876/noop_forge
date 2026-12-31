@@ -43,6 +43,13 @@ object CoreWayPlan {
     suspend fun look(context: Context, way: String, family: String?): JSONObject? =
         CoreAsk.ask(context, "wayplan.look", args("way" to way, "family" to family)).json?.takeIf { it.length() > 0 }
 
+    /** A workout's way against even effort (`WayAfter`); null for one without a way that can be followed again. */
+    suspend fun after(context: Context, workout: CoreWorkoutKey): JSONObject? =
+        CoreAsk.ask(context, "wayplan.after", workout.into(JSONObject())).json?.takeIf { it.length() > 0 }
+    /** The best time over a line in its direction: `titleText`, `valueText`; null when all of it was never taken with times. */
+    suspend fun best(context: Context, polyline: String, family: String?, sport: String?): JSONObject? =
+        CoreAsk.ask(context, "wayplan.best", args("polyline" to polyline, "family" to family, "sport" to sport)).json?.takeIf { it.length() > 0 }
+
     /** What waits on a way started at a time of day (`WayOutlook`); [startMinute] null for the next quarter of an hour. Null where no pace is known. */
     suspend fun before(context: Context, way: String, family: String?, startMinute: Int?): JSONObject? =
         CoreAsk.ask(context, "wayplan.before", args("way" to way, "family" to family, "startMinute" to startMinute,

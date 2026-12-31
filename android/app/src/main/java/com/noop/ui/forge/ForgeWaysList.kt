@@ -137,8 +137,10 @@ private fun WayPage(opened: ShownWay, onBack: () -> Unit) {
     var shares by rememberSaveable { mutableStateOf(false) }
     var pacing by remember(opened) { mutableStateOf<WayPacing?>(null) }
     LaunchedEffect(way) { pacing = CoreWayPlan.look(context, way.ref, way.family)?.let { WayPacing(it, it.optDouble("meters", 0.0)) } }
+    var best by remember(opened) { mutableStateOf<ShownWay.Fact?>(null) }
+    LaunchedEffect(way.polyline) { best = CoreWayPlan.best(context, way.polyline, way.family, way.workout?.sport)?.let { ShownWay.Fact(it.optString("titleText"), it.optString("valueText")) } }
     // The time of the sections and the time among the figures are one.
-    val facts = way.facts(pacing?.seconds)
+    val facts = way.facts(pacing?.seconds) + listOfNotNull(best)
     ForgePlainPage(way.title, onBack) {
         ForgeWayMap(listOf(ForgeWay(listOf(way.line))), StudioText.t("Map of the route: %@", way.title), height = 320.dp, credit = way.credit)
         if (way.canBeFollowed) FollowRouteButton(way.id, way.title, way.family)

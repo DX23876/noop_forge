@@ -55,7 +55,7 @@ private val SPORTS = listOf("Running", "Walking", "Hiking", "Cycling")
 private val FAMILIES = listOf("running", "walking", "hiking", "cycling")
 
 @Composable
-private fun FollowPage(vm: AppViewModel, wayId: String, title: String, family: String?, onClose: () -> Unit) {
+internal fun FollowPage(vm: AppViewModel, wayId: String, title: String, family: String?, onClose: () -> Unit) {
     val c = LocalContext.current
     var line by remember { mutableStateOf<String?>(null) }
     var safety by remember { mutableStateOf("") }

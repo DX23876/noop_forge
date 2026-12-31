@@ -53,6 +53,26 @@ enum CoreWayPlan {
             noteText = CorePhrase.text(p.reliefM == nil ? WayPaceText.noHeights : (p.seconds == nil ? RoutePlanText.paceUnknown : WayPaceText.method))
         }
     }
+    /// A way after it was taken. `follow` names it for the follower, `title` is empty for a way without a name of its own.
+    struct AfterWire: Encodable {
+        struct Section: Encodable { var kindText: String, startM: Double, endM: Double, changeM: Double, slopeText: String?, timeText: String, differenceText: String? }
+        var follow: String, title: String, family: String, sections: [Section] = [], sumText: String?, findingTexts: [String] = []
+        var titleText = CorePhrase.text(WayAfterText.title), allText = CorePhrase.text(WayPaceText.all)
+        var methodText = CorePhrase.text(WayAfterText.method), againText = CorePhrase.text(WayAfterText.again)
+        init(_ r: WayAfter.Read) {
+            // The follower here opens a planned route by its line.
+            follow = r.wayId.hasPrefix("session:") ? r.wayId : "line:" + RouteMatch.encode(r.line)
+            title = r.name ?? ""; family = r.family.rawValue
+            guard let review = r.review else { return }
+            sumText = WayAfterText.sum(review).map(CorePhrase.text)
+            findingTexts = WayAfterText.findings(review).map(CorePhrase.text)
+            sections = review.sections.map { s in
+                Section(kindText: CorePhrase.text(WayPaceText.kind(s.section.kind)), startM: s.section.startM, endM: s.section.endM, changeM: s.section.changeM,
+                        slopeText: WayPaceText.slope(s.section).map(CorePhrase.text), timeText: RaceUnits.clock(s.seconds), differenceText: s.difference.map(RaceUnits.difference))
+            }
+        }
+    }
+    struct BestWire: Encodable { var seconds: Double, session: String, titleText = CorePhrase.text(WayAfterText.best), valueText: String }
     struct BeforeWire: Encodable {
         var startMinute: Int, startValue: String, tomorrowText: String?, lines: [WayOutlookLine], sourceText: String?
         var titleText = WayOutlookText.title, startText = WayOutlookText.start
@@ -100,6 +120,16 @@ enum CoreWayPlan {
                 guard let read = try await WayPace.read(way, family: family, store: store, now: clock.now, timeZone: clock.timeZone),
                       let o = await WayOutlook.read(read, startMinute: start, wearer: wearer, reader: reader, now: clock.now, timeZone: clock.timeZone) else { return "{}" }
                 return CoreRead.json(BeforeWire(o))
+            case "wayplan.after":
+                guard let key = CoreMeasures.key(args) else { return badArgs }
+                guard let read = try await WayAfter.read(key, store: store, timeZone: clock.timeZone) else { return "{}" }
+                return CoreRead.json(AfterWire(read))
+            case "wayplan.best":
+                guard let line = (args["polyline"] as? String).flatMap(RouteMatch.decode) else { return badArgs }
+                let taken = (args["sport"] as? String).map { SessionMeasures.family(sport: $0) }
+                let family = (args["family"] as? String).flatMap(PlannedDay.Family.init(rawValue:)) ?? taken ?? .running
+                guard let best = await WayAfter.best(line, family: family, store: store, timeZone: clock.timeZone) else { return "{}" }
+                return CoreRead.json(BestWire(seconds: best.seconds, session: best.session, valueText: "\(RaceUnits.clock(best.seconds)), \(StudioDateText.dayOfMonth(best.day))"))
             case "wayplan.families":
                 return CoreRead.json(RoutePlan.families.map(CoreOwnRoutes.FamilyWire.init))
             case "wayplan.pace":
