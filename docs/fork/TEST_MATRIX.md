@@ -100,6 +100,7 @@ Calls that skip a test at run time (`XCTSkip`, Kotlin `assume…`/`@Ignore`, Pyt
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreFontInspectTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreReadMeasurementTests.swift` | 2 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreSqlLimitTests.swift` | 1 |
+| `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreStoreRescueTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/CoreStrapTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/LabReportSheetTests.swift` | 1 |
 | `Packages/NoopCoreJNI/Tests/NoopCoreTests/QuickLineSheetTests.swift` | 3 |

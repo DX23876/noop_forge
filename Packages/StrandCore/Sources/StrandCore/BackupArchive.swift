@@ -550,7 +550,15 @@ public enum BackupArchive {
                 // SQLite's online backup copies page by page, which other writers would wait for. With the WAL
                 // folded in the file alone is the whole store, so a file system that can clone it does so at once.
                 if writeLock == nil || !cloneFile(dbPath, to: sidecar.path) {
-                    try snapshotLiveDatabase(from: dbURL, to: sidecar)
+                    do { try snapshotLiveDatabase(from: dbURL, to: sidecar) } catch {
+                        // No lock means SQLite called the store damaged, and such a one may not even be copied page
+                        // by page (a cut-off file, a torn header). A restore is what it needs, so the file is kept
+                        // as it stands, with its WAL, and what follows goes on.
+                        guard writeLock == nil else { throw error }
+                        removeIfPresent(sidecar)
+                        try fm.copyItem(at: dbURL, to: sidecar)
+                        try? fm.copyItem(atPath: dbPath + "-wal", toPath: sidecar.path + "-wal")
+                    }
                 }
             }
 

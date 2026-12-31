@@ -73,6 +73,12 @@ object ForgeDemoStart {
     @Volatile
     var catchUp = false
         private set
+    /** The page about a store that does not open (iOS `--demo-store-problem`, core `StoreProblemDemo`): "damaged",
+     *  "newer", "migration", "full", "unreadable", "foreign", or "result" and "empty" for the page after a rebuild. */
+    const val EXTRA_STORE_PROBLEM = "demo_store_problem"
+    @Volatile
+    var storeProblem: String? = null
+        private set
     private const val TAG = "ForgeDemoStart"
 
     /**
@@ -97,6 +103,7 @@ object ForgeDemoStart {
         mealPlan = intent?.getStringExtra(EXTRA_MEAL_PLAN)
         syncing = intent?.getBooleanExtra(EXTRA_SYNC, false) == true
         catchUp = intent?.getBooleanExtra(EXTRA_CATCH_UP, false) == true
+        storeProblem = intent?.getStringExtra(EXTRA_STORE_PROBLEM)
         // A stack photographed twice must start whole: what was wiped away last time is remembered under this key.
         if (messagesKind != null) com.noop.ui.NoopPrefs.of(context).edit().remove(com.noop.core.CoreTodayMessages.STATE_KEY).apply()
         if (intent?.getBooleanExtra(EXTRA_FRESH, false) != true) return

@@ -96,9 +96,10 @@ public enum Bridge {
         return box.value.line
     }
 
-    /// Restores over the session's store file; the app must restart before it reads the restored data.
+    /// Restores over the session's store file, or over the one that did not open; the app must restart before it
+    /// reads the restored data.
     public static func importBackup(from source: String, scratch: String, allowOversize: Bool) -> String {
-        guard let (_, path) = ShadowSession.storeAndPath else { return CoreBackup.Result.failed("noSession").line }
+        guard let path = ShadowSession.storePath else { return CoreBackup.Result.failed("noSession").line }
         final class Box: @unchecked Sendable { var value = CoreBackup.Result.failed("import") }
         let box = Box(), done = DispatchSemaphore(value: 0)
         Task.detached {

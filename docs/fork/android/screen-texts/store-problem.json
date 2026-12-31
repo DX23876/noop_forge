@@ -1,0 +1,5 @@
+{"open_at_most": 0, "texts": [
+  {"text": "Backup imported", "file": "StoreProblemView.swift", "why": "words: nothing is said, the app starts again by itself with the restored data"},
+  {"text": "Your data has been restored. Quit and reopen Forge for it to take effect.", "file": "StoreProblemView.swift", "why": "words: nothing is said, the app starts again by itself with the restored data"},
+  {"text": "{} is larger than the {} Forge restores without asking. That limit guards against a malicious archive expanding to fill this {} — a backup you exported yourself is not that. Restoring it needs the space the database will take. You'll be asked to choose the file again.", "file": "StoreProblemView.swift", "why": "words: forge_backup_too_large"}
+]}

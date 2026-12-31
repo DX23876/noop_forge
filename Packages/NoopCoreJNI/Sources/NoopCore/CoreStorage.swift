@@ -56,7 +56,7 @@ enum CoreStorage {
             let index = (args["index"] as? NSNumber)?.intValue ?? -1
             return CoreRead.json(await table(store: store, index: index))
         default:
-            return nil
+            return await CoreStoreRescue.run(op, args)
         }
     }
 

@@ -55,6 +55,7 @@ internal class CoreSharedReads(private val revision: () -> Long) {
         private val PURE_GROUPS = listOf("read.", "l10n.", "chart.", "water.", "wrist.")
         private val PURE = setOf("sql.query", "strap.clock", "strap.signal", "strap.link", "strap.radioText",
                                     "export.readable.progress", "food.photoPath", "coach.timeline",
-                                    "quickAction.workout", "quickAction.fresh")
+                                    "quickAction.workout", "quickAction.fresh",
+                                    "storage.problem", "storage.rebuildProgress", "storage.copy")
     }
 }

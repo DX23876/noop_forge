@@ -32,6 +32,9 @@ enum UpstreamMigrationBridge {
         ("v48-ecg-waveform", "v81-ecg-waveform"),
     ]
 
+    /// Every identifier only upstream writes.
+    static var upstreamOnly: [String] { equivalents.map(\.upstream) + ["v43-coach-messages"] }
+
     /// Records the fork identifiers for already-applied upstream migrations. A no-op on a fresh file,
     /// on a fork-created store, and on every launch after the first bridged one.
     static func adopt(_ writer: some DatabaseWriter) throws {
@@ -52,7 +55,7 @@ extension WhoopStore {
     /// uses. Such a store carries no fork analysis-recipe cursor, and its derived rows were scored under
     /// upstream rules, so the app must not anchor them as current.
     public func openedFromUpstreamMigrations() async throws -> Bool {
-        let ids = UpstreamMigrationBridge.equivalents.map(\.upstream) + ["v43-coach-messages"]
+        let ids = UpstreamMigrationBridge.upstreamOnly
         return try syncRead { db in
             guard try db.tableExists("grdb_migrations") else { return false }
             let marks = databaseQuestionMarks(count: ids.count)

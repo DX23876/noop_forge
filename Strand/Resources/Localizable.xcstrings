@@ -1125981,6 +1125981,64 @@
         }
       }
     },
+    "If you have one. The file that is here now is kept." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Falls du eine hast. Die Datei, die jetzt hier liegt, bleibt erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tienes una. El archivo que hay ahora se conserva."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si tu en as une. Le fichier actuel est conservé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ne hai uno. Il file attuale viene conservato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli ją masz. Obecny plik zostaje zachowany."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se tiveres uma. O ficheiro atual é guardado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если она есть. Нынешний файл сохраняется."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你有备份。当前文件会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你有備份。目前的檔案會保留。"
+          }
+        }
+      }
+    },
     "In a gym" : {
       "localizations" : {
         "de" : {
@@ -1126267,6 +1126325,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "後半程比前半程更用力。"
+          }
+        }
+      }
+    },
+    "Installing the newest version is the better way: what only that version knows would stay behind." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Besser ist es, die neueste Version zu installieren: Was nur sie kennt, würde zurückbleiben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es mejor instalar la versión más reciente: lo que solo ella conoce se quedaría atrás."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mieux vaut installer la dernière version : ce qu'elle seule connaît serait laissé de côté."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È meglio installare la versione più recente: ciò che solo quella conosce resterebbe indietro."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lepiej zainstalować najnowszą wersję: to, co zna tylko ona, zostałoby pominięte."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É melhor instalar a versão mais recente: o que só ela conhece ficaria para trás."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лучше установить последнюю версию: то, что знает только она, останется в старом файле."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更好的办法是安装最新版本：只有新版本认识的内容会留下来。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更好的辦法是安裝最新版本：只有新版本認識的內容會留下來。"
           }
         }
       }
@@ -1126909,6 +1127025,64 @@
         }
       }
     },
+    "Keep Forge open. If it is interrupted, your old file is still there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lass Forge offen. Wird es unterbrochen, ist deine alte Datei noch da."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deja Forge abierto. Si se interrumpe, tu archivo antiguo sigue ahí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laisse Forge ouvert. En cas d'interruption, ton ancien fichier est toujours là."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni Forge aperto. Se si interrompe, il tuo vecchio file è ancora lì."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zamykaj Forge. Jeśli coś to przerwie, stary plik nadal tam jest."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantém o Forge aberto. Se for interrompido, o teu ficheiro antigo continua lá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не закрывай Forge. Если процесс прервётся, старый файл останется на месте."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请保持 Forge 打开。如果中断，旧文件仍然存在。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請保持 Forge 開啟。如果中斷，舊檔案仍然存在。"
+          }
+        }
+      }
+    },
     "Keep your front door to yourself" : {
       "localizations" : {
         "de" : {
@@ -1127485,6 +1127659,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "左右兩側不一樣。"
+          }
+        }
+      }
+    },
+    "Left behind" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurückgeblieben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No recuperado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laissé de côté"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non recuperati"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pominięte"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ficou para trás"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не перенесено"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能转移"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能轉移"
           }
         }
       }
@@ -1133361,6 +1133593,64 @@
         }
       }
     },
+    "No free space left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein freier Speicher mehr"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No queda espacio libre"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus d'espace libre"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spazio libero esaurito"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak wolnego miejsca"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem espaço livre"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не осталось свободного места"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有可用空间了"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有可用空間了"
+          }
+        }
+      }
+    },
     "No Hurry" : {
       "localizations" : {
         "de" : {
@@ -1134749,6 +1135039,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未嘗試"
+          }
+        }
+      }
+    },
+    "Nothing could be read from the old file. It is still on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus der alten Datei ließ sich nichts lesen. Sie liegt noch auf diesem Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer nada del archivo antiguo. Sigue en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n'a pu être lu dans l'ancien fichier. Il est toujours sur cet appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile leggere nulla dal vecchio file. È ancora su questo dispositivo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ze starego pliku nie dało się nic odczytać. Nadal jest na tym urządzeniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler nada do ficheiro antigo. Continua neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из старого файла ничего не удалось прочитать. Он остаётся на этом устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法从旧文件读取任何内容。它仍在此设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法從舊檔案讀取任何內容。它仍在此裝置上。"
+          }
+        }
+      }
+    },
+    "Nothing could be read from the old file. You can restore a backup instead, or start with empty data. The old file stays on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus der alten Datei ließ sich nichts lesen. Du kannst stattdessen eine Sicherung wiederherstellen oder mit leeren Daten beginnen. Die alte Datei bleibt auf diesem Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo leer nada del archivo antiguo. Puedes restaurar una copia de seguridad o empezar con datos vacíos. El archivo antiguo se queda en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n'a pu être lu dans l'ancien fichier. Tu peux restaurer une sauvegarde ou repartir avec des données vides. L'ancien fichier reste sur cet appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile leggere nulla dal vecchio file. Puoi ripristinare un backup oppure iniziare con dati vuoti. Il vecchio file resta su questo dispositivo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ze starego pliku nie dało się nic odczytać. Możesz przywrócić kopię zapasową albo zacząć z pustymi danymi. Stary plik zostaje na tym urządzeniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ler nada do ficheiro antigo. Podes restaurar uma cópia de segurança ou começar com dados vazios. O ficheiro antigo fica neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Из старого файла ничего не удалось прочитать. Можно восстановить резервную копию или начать с пустыми данными. Старый файл остаётся на этом устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法从旧文件读取任何内容。你可以改为恢复备份，或以空数据开始。旧文件会留在此设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法從舊檔案讀取任何內容。你可以改為還原備份，或以空白資料開始。舊檔案會留在此裝置上。"
           }
         }
       }
@@ -1138901,6 +1139307,180 @@
         }
       }
     },
+    "Rebuild your data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten neu aufbauen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconstruir tus datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconstruire tes données"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricostruisci i tuoi dati"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odbuduj swoje dane"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconstruir os teus dados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить данные заново"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重建你的数据"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重建你的資料"
+          }
+        }
+      }
+    },
+    "Rebuild your data?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten neu aufbauen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Reconstruir tus datos?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconstruire tes données ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricostruire i tuoi dati?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odbudować twoje dane?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconstruir os teus dados?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить данные заново?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要重建你的数据吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要重建你的資料嗎？"
+          }
+        }
+      }
+    },
+    "Rebuilding your data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten werden neu aufgebaut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconstruyendo tus datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reconstruction de tes données"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricostruzione dei tuoi dati"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odbudowywanie danych"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reconstruir os teus dados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные восстанавливаются"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在重建你的数据"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在重建你的資料"
+          }
+        }
+      }
+    },
     "Recently" : {
       "localizations" : {
         "de" : {
@@ -1140249,6 +1140829,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "5 公里跑"
+          }
+        }
+      }
+    },
+    "Save a copy of your data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopie deiner Daten sichern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar una copia de tus datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer une copie de tes données"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva una copia dei tuoi dati"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz kopię swoich danych"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar uma cópia dos teus dados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить копию данных"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存一份数据副本"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存一份資料副本"
           }
         }
       }
@@ -1147935,6 +1148573,64 @@
         }
       }
     },
+    "A new file with everything that can still be read. The old one is kept." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine neue Datei mit allem, was sich noch lesen lässt. Die alte bleibt erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un archivo nuevo con todo lo que aún se puede leer. El antiguo se conserva."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nouveau fichier avec tout ce qui peut encore être lu. L'ancien est conservé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un nuovo file con tutto ciò che si può ancora leggere. Quello vecchio resta."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowy plik ze wszystkim, co da się jeszcze odczytać. Stary zostaje."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um ficheiro novo com tudo o que ainda se consegue ler. O antigo é guardado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый файл со всем, что ещё можно прочитать. Старый сохраняется."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新文件包含所有仍可读取的内容。旧文件会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新檔案包含所有仍可讀取的內容。舊檔案會保留。"
+          }
+        }
+      }
+    },
     "A new medal" : {
       "localizations" : {
         "de" : {
@@ -1147989,6 +1148685,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "獲得新獎章"
+          }
+        }
+      }
+    },
+    "A newer version of Forge has used this data and this version can't open it. Install the newest version of Forge. Nothing was changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine neuere Version von Forge hat diese Daten benutzt und diese Version kann sie nicht öffnen. Installiere die neueste Version von Forge. Es wurde nichts verändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una versión más nueva de Forge ha usado estos datos y esta versión no puede abrirlos. Instala la versión más reciente de Forge. No se ha cambiado nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une version plus récente de Forge a utilisé ces données et cette version ne peut pas les ouvrir. Installe la dernière version de Forge. Rien n'a été modifié."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una versione più recente di Forge ha usato questi dati e questa versione non riesce ad aprirli. Installa la versione più recente di Forge. Non è stato modificato nulla."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowsza wersja Forge używała tych danych i ta wersja nie może ich otworzyć. Zainstaluj najnowszą wersję Forge. Nic nie zostało zmienione."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma versão mais recente do Forge usou estes dados e esta versão não os consegue abrir. Instala a versão mais recente do Forge. Nada foi alterado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эти данные использовала более новая версия Forge, и эта версия не может их открыть. Установи последнюю версию Forge. Ничего не изменено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "较新版本的 Forge 使用过这些数据，此版本无法打开。请安装最新版本的 Forge。没有任何更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "較新版本的 Forge 使用過這些資料，此版本無法開啟。請安裝最新版本的 Forge。沒有任何變更。"
+          }
+        }
+      }
+    },
+    "A part" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Teil"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una parte"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une partie"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una parte"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Część"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma parte"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Часть"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一部分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一部分"
           }
         }
       }
@@ -1148279,6 +1149091,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "幾個不錯的星期之後輕鬆一週。沒問題。"
+          }
+        }
+      }
+    },
+    "A rebuild needs %@ of free space. There are %@. Nothing was changed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für den Neuaufbau braucht es %@ freien Speicher. Frei sind %@. Es wurde nichts verändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La reconstrucción necesita %@ de espacio libre. Hay %@. No se ha cambiado nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La reconstruction demande %@ d'espace libre. Il y a %@. Rien n'a été modifié."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ricostruzione richiede %@ di spazio libero. Ci sono %@. Non è stato modificato nulla."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odbudowa wymaga %@ wolnego miejsca. Dostępne jest %@. Nic nie zostało zmienione."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reconstrução precisa de %@ de espaço livre. Há %@. Nada foi alterado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для восстановления нужно %@ свободного места. Доступно %@. Ничего не изменено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重建需要 %@ 可用空间。目前有 %@。没有任何更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重建需要 %@ 可用空間。目前有 %@。沒有任何變更。"
           }
         }
       }
@@ -1153375,6 +1154245,64 @@
         }
       }
     },
+    "Carried over" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übernommen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repris"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperati"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeniesione"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuperado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенесено"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已转移"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已轉移"
+          }
+        }
+      }
+    },
     "Change how Forge looks" : {
       "localizations" : {
         "de" : {
@@ -1157981,6 +1158909,64 @@
         }
       }
     },
+    "Everything came over. The old file is still on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles wurde übernommen. Die alte Datei liegt noch auf diesem Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha recuperado todo. El archivo antiguo sigue en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout a été repris. L'ancien fichier est toujours sur cet appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È stato recuperato tutto. Il vecchio file è ancora su questo dispositivo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wszystko zostało przeniesione. Stary plik nadal jest na tym urządzeniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foi tudo recuperado. O ficheiro antigo continua neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё перенесено. Старый файл остаётся на этом устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部内容已转移。旧文件仍在此设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部內容已轉移。舊檔案仍在此裝置上。"
+          }
+        }
+      }
+    },
     "Everything else" : {
       "localizations" : {
         "de" : {
@@ -1159847,6 +1160833,180 @@
         }
       }
     },
+    "Forge can't open it as it is. Much of it may still be readable. Nothing was deleted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge kann sie so nicht öffnen. Vieles davon lässt sich vielleicht noch lesen. Es wurde nichts gelöscht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge no puede abrirlo tal como está. Puede que gran parte aún se pueda leer. No se ha borrado nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge ne peut pas l'ouvrir tel quel. Une grande partie est peut-être encore lisible. Rien n'a été supprimé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge non riesce ad aprirlo così com'è. Gran parte potrebbe essere ancora leggibile. Non è stato eliminato nulla."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge nie może go otworzyć w tym stanie. Możliwe, że dużą część da się jeszcze odczytać. Nic nie zostało usunięte."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Forge não o consegue abrir tal como está. Grande parte pode ainda ser legível. Nada foi apagado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge не может открыть его в таком виде. Возможно, многое ещё можно прочитать. Ничего не удалено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 无法按现状打开它。其中很多内容可能仍可读取。没有删除任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 無法按現狀開啟它。其中很多內容可能仍可讀取。沒有刪除任何內容。"
+          }
+        }
+      }
+    },
+    "Forge can't read your data right now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge kann deine Daten gerade nicht lesen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge no puede leer tus datos ahora mismo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge ne peut pas lire tes données pour le moment"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge non riesce a leggere i tuoi dati in questo momento"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge nie może teraz odczytać twoich danych"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Forge não consegue ler os teus dados neste momento"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge сейчас не может прочитать твои данные"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 目前无法读取你的数据"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 目前無法讀取你的資料"
+          }
+        }
+      }
+    },
+    "Forge could not open my data (%@)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge konnte meine Daten nicht öffnen (%@)."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge no pudo abrir mis datos (%@)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge n'a pas pu ouvrir mes données (%@)."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge non è riuscito ad aprire i miei dati (%@)."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge nie może otworzyć moich danych (%@)."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Forge não conseguiu abrir os meus dados (%@)."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge не удалось открыть мои данные (%@)."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 无法打开我的数据（%@）。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 無法開啟我的資料（%@）。"
+          }
+        }
+      }
+    },
     "Forge could not save the data from your strap. It is still on the strap. Check your free storage, then close Forge and open it again." : {
       "localizations" : {
         "de" : {
@@ -1159905,6 +1161065,238 @@
         }
       }
     },
+    "Forge could not start this right now. Close Forge, open it again and try once more." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge konnte das gerade nicht starten. Schließe Forge, öffne es wieder und versuche es noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge no pudo empezar ahora. Cierra Forge, ábrelo de nuevo e inténtalo otra vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge n'a pas pu démarrer cela maintenant. Ferme Forge, ouvre-le à nouveau et réessaie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge non è riuscito ad avviare l'operazione. Chiudi Forge, riaprilo e riprova."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge nie może teraz tego rozpocząć. Zamknij Forge, otwórz ponownie i spróbuj jeszcze raz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Forge não conseguiu começar agora. Fecha o Forge, abre-o de novo e tenta outra vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge сейчас не удалось это начать. Закрой Forge, открой снова и попробуй ещё раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 现在无法开始。请关闭 Forge，重新打开后再试一次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 現在無法開始。請關閉 Forge，重新開啟後再試一次。"
+          }
+        }
+      }
+    },
+    "Forge does not recognise this file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge erkennt diese Datei nicht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge no reconoce este archivo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge ne reconnaît pas ce fichier"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge non riconosce questo file"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge nie rozpoznaje tego pliku"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Forge não reconhece este ficheiro"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge не узнаёт этот файл"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 无法识别此文件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 無法辨識此檔案"
+          }
+        }
+      }
+    },
+    "Forge makes a new file and carries over everything it can still read. The old file stays on this device. This can take a few minutes, so keep Forge open." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge legt eine neue Datei an und übernimmt alles, was es noch lesen kann. Die alte Datei bleibt auf diesem Gerät. Das kann ein paar Minuten dauern, lass Forge so lange offen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge crea un archivo nuevo y pasa todo lo que aún puede leer. El archivo antiguo se queda en este dispositivo. Puede tardar unos minutos, así que deja Forge abierto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge crée un nouveau fichier et reprend tout ce qu'il peut encore lire. L'ancien fichier reste sur cet appareil. Cela peut prendre quelques minutes, laisse donc Forge ouvert."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge crea un nuovo file e recupera tutto ciò che riesce ancora a leggere. Il vecchio file resta su questo dispositivo. Può richiedere qualche minuto, quindi tieni Forge aperto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge tworzy nowy plik i przenosi wszystko, co jeszcze może odczytać. Stary plik zostaje na tym urządzeniu. Może to potrwać kilka minut, więc nie zamykaj Forge."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Forge cria um ficheiro novo e passa tudo o que ainda consegue ler. O ficheiro antigo fica neste dispositivo. Pode demorar alguns minutos, por isso mantém o Forge aberto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge создаёт новый файл и переносит всё, что ещё может прочитать. Старый файл остаётся на этом устройстве. Это может занять несколько минут, не закрывай Forge."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 会新建一个文件，并转移所有仍可读取的内容。旧文件会留在此设备上。这可能需要几分钟，请保持 Forge 打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 會建立新檔案，並轉移所有仍可讀取的內容。舊檔案會留在此裝置上。這可能需要幾分鐘，請保持 Forge 開啟。"
+          }
+        }
+      }
+    },
+    "Forge needs some free space to open your data and found too little. Free some space, then try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge braucht etwas freien Speicher, um deine Daten zu öffnen, und hat zu wenig gefunden. Mach etwas Platz frei und versuche es dann noch einmal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge necesita algo de espacio libre para abrir tus datos y ha encontrado muy poco. Libera espacio e inténtalo de nuevo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge a besoin d'un peu d'espace libre pour ouvrir tes données et en a trouvé trop peu. Libère de l'espace, puis réessaie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge ha bisogno di un po' di spazio libero per aprire i tuoi dati e ne ha trovato troppo poco. Libera spazio, poi riprova."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge potrzebuje trochę wolnego miejsca, aby otworzyć twoje dane, a jest go za mało. Zwolnij miejsce i spróbuj ponownie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Forge precisa de algum espaço livre para abrir os teus dados e encontrou pouco demais. Liberta espaço e tenta outra vez."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge нужно немного свободного места, чтобы открыть твои данные, а его слишком мало. Освободи место и попробуй снова."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 需要一些可用空间来打开你的数据，但空间太少。请释放一些空间后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 需要一些可用空間來開啟你的資料，但空間太少。請釋放一些空間後重試。"
+          }
+        }
+      }
+    },
     "Forge picks dishes that fill what your goal leaves. Your own dishes come first." : {
       "localizations" : {
         "de" : {
@@ -1159959,6 +1161351,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Forge 會依目標剩餘的量挑選菜餚，並優先選用你自己的菜。"
+          }
+        }
+      }
+    },
+    "Forge starts with empty data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge beginnt mit leeren Daten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge empieza con datos vacíos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge repart avec des données vides"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge inizia con dati vuoti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge zaczyna z pustymi danymi"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Forge começa com dados vazios"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge начинает с пустыми данными"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 以空数据开始"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 以空白資料開始"
           }
         }
       }
@@ -1166331,6 +1167781,122 @@
         }
       }
     },
+    "Start with empty data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit leeren Daten beginnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar con datos vacíos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repartir avec des données vides"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia con dati vuoti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij z pustymi danymi"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar com dados vazios"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать с пустыми данными"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以空数据开始"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以空白資料開始"
+          }
+        }
+      }
+    },
+    "Start with empty data?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit leeren Daten beginnen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Empezar con datos vacíos?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repartir avec des données vides ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniziare con dati vuoti?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacząć z pustymi danymi?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar com dados vazios?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать с пустыми данными?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要以空数据开始吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要以空白資料開始嗎？"
+          }
+        }
+      }
+    },
     "Starting a workout, logging food and asking the coach open Forge. Everything else works without opening it." : {
       "localizations" : {
         "de" : {
@@ -1168081,6 +1169647,64 @@
         }
       }
     },
+    "That did not work" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das hat nicht geklappt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No ha funcionado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela n'a pas marché"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non ha funzionato"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To się nie udało"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não resultou"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не получилось"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有成功"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有成功"
+          }
+        }
+      }
+    },
     "That happens to everybody. The training counts all the same." : {
       "localizations" : {
         "de" : {
@@ -1168371,6 +1169995,64 @@
         }
       }
     },
+    "The cause is filled in. You see everything before you send it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ursache ist schon eingetragen. Du siehst alles, bevor du es abschickst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La causa ya está escrita. Lo ves todo antes de enviarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cause est déjà indiquée. Tu vois tout avant l'envoi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La causa è già inserita. Vedi tutto prima di inviare."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyczyna jest już wpisana. Zobaczysz wszystko przed wysłaniem."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A causa já está preenchida. Vês tudo antes de enviar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Причина уже указана. Перед отправкой ты увидишь всё."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原因已填好。发送前你会看到全部内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原因已填好。傳送前你會看到全部內容。"
+          }
+        }
+      }
+    },
     "The Core Battery is your energy for the rest of the day. It starts with your night and sinks with training, stress and time awake. It is an estimate, how you feel counts more." : {
       "localizations" : {
         "de" : {
@@ -1168483,6 +1170165,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "斷食不到一分鐘，因此未儲存。"
+          }
+        }
+      }
+    },
+    "The file as it is, for safekeeping." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei, wie sie ist, zum Aufheben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo tal como está, para guardarlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier tel quel, pour le garder en lieu sûr."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file così com'è, da conservare."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik w obecnym stanie, na wszelki wypadek."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ficheiro tal como está, para guardar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл как есть, на всякий случай."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按现状保存文件，以备不时之需。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按現狀儲存檔案，以備不時之需。"
           }
         }
       }
@@ -1168657,6 +1170397,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "檔案不包含你的私密地點附近的部分。"
+          }
+        }
+      }
+    },
+    "The file with your data is damaged" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei mit deinen Daten ist beschädigt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El archivo con tus datos está dañado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier de tes données est endommagé"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il file con i tuoi dati è danneggiato"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik z twoimi danymi jest uszkodzony"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O ficheiro com os teus dados está danificado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл с твоими данными повреждён"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存有你数据的文件已损坏"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存有你資料的檔案已損毀"
           }
         }
       }
@@ -1169005,6 +1170803,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隨回報附上的圖片"
+          }
+        }
+      }
+    },
+    "The rebuild did not work. Your file is as it was before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Neuaufbau hat nicht geklappt. Deine Datei ist, wie sie vorher war."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La reconstrucción no ha funcionado. Tu archivo está como antes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La reconstruction n'a pas marché. Ton fichier est tel qu'il était avant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La ricostruzione non ha funzionato. Il tuo file è com'era prima."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odbudowa się nie udała. Twój plik jest taki jak wcześniej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reconstrução não resultou. O teu ficheiro está como estava antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Восстановить не удалось. Файл остался таким, каким был."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重建没有成功。你的文件和之前一样。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重建沒有成功。你的檔案和之前一樣。"
           }
         }
       }
@@ -1169527,6 +1171383,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "太陽會在結束前 %@ 下山。請帶上燈並穿亮色衣服。"
+          }
+        }
+      }
+    },
+    "The system does not let Forge read the file with your data at the moment. This often passes by itself. If it stays, restart your device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das System lässt Forge die Datei mit deinen Daten im Moment nicht lesen. Das geht oft von selbst vorbei. Wenn nicht, starte dein Gerät neu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El sistema no deja que Forge lea ahora el archivo con tus datos. Suele pasar solo. Si continúa, reinicia tu dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le système ne laisse pas Forge lire le fichier de tes données pour le moment. Cela passe souvent tout seul. Si cela dure, redémarre ton appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al momento il sistema non permette a Forge di leggere il file con i tuoi dati. Spesso passa da solo. Se continua, riavvia il dispositivo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System nie pozwala teraz Forge odczytać pliku z twoimi danymi. Często mija to samo. Jeśli nie, uruchom urządzenie ponownie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O sistema não deixa o Forge ler o ficheiro com os teus dados neste momento. Muitas vezes passa sozinho. Se continuar, reinicia o dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Система сейчас не даёт Forge прочитать файл с твоими данными. Часто это проходит само. Если нет, перезагрузи устройство."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统目前不允许 Forge 读取存有你数据的文件。这通常会自行恢复。如果一直如此，请重启设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系統目前不允許 Forge 讀取存有你資料的檔案。這通常會自行恢復。如果一直如此，請重新啟動裝置。"
           }
         }
       }
@@ -1170687,6 +1172601,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這條路線已不存在。"
+          }
+        }
+      }
+    },
+    "This version of Forge stores your data a little differently and one step of the change did not work. Your data from before that step is still there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Version von Forge speichert deine Daten etwas anders und ein Schritt der Umstellung hat nicht geklappt. Deine Daten von vor diesem Schritt sind noch da."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versión de Forge guarda tus datos de forma algo distinta y un paso del cambio no ha funcionado. Tus datos de antes de ese paso siguen ahí."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette version de Forge enregistre tes données un peu autrement et une étape du changement n'a pas marché. Tes données d'avant cette étape sont toujours là."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa versione di Forge salva i tuoi dati in modo un po' diverso e un passaggio del cambiamento non ha funzionato. I tuoi dati di prima di quel passaggio ci sono ancora."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta wersja Forge zapisuje dane trochę inaczej i jeden krok tej zmiany się nie udał. Twoje dane sprzed tego kroku nadal tam są."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta versão do Forge guarda os teus dados de forma um pouco diferente e um passo da mudança não resultou. Os teus dados de antes desse passo continuam lá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта версия Forge хранит данные немного иначе, и один шаг перехода не удался. Данные, которые были до этого шага, на месте."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本的 Forge 存储数据的方式略有不同，其中一步更改没有成功。该步骤之前的数据仍然存在。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本的 Forge 儲存資料的方式略有不同，其中一步變更沒有成功。該步驟之前的資料仍然存在。"
           }
         }
       }
@@ -1172721,6 +1174693,64 @@
         }
       }
     },
+    "What could still be read came over. The old file is still on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was sich noch lesen ließ, wurde übernommen. Die alte Datei liegt noch auf diesem Gerät."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ha recuperado lo que aún se podía leer. El archivo antiguo sigue en este dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui pouvait encore être lu a été repris. L'ancien fichier est toujours sur cet appareil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È stato recuperato ciò che si poteva ancora leggere. Il vecchio file è ancora su questo dispositivo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przeniesiono to, co dało się jeszcze odczytać. Stary plik nadal jest na tym urządzeniu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foi recuperado o que ainda se conseguia ler. O ficheiro antigo continua neste dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перенесено всё, что ещё удалось прочитать. Старый файл остаётся на этом устройстве."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍可读取的内容已转移。旧文件仍在此设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仍可讀取的內容已轉移。舊檔案仍在此裝置上。"
+          }
+        }
+      }
+    },
     "What do you have there?" : {
       "localizations" : {
         "de" : {
@@ -1173065,6 +1175095,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "來自 Apple 地圖的部分，檔案和圖片中只包含你設定的點。"
+          }
+        }
+      }
+    },
+    "Where your data should be lies a file that does not look like one Forge made. Forge has not changed it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dort, wo deine Daten sein sollten, liegt eine Datei, die nicht so aussieht, als hätte Forge sie gemacht. Forge hat sie nicht verändert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donde deberían estar tus datos hay un archivo que no parece creado por Forge. Forge no lo ha cambiado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Là où devraient être tes données se trouve un fichier qui ne semble pas créé par Forge. Forge ne l'a pas modifié."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove dovrebbero esserci i tuoi dati c'è un file che non sembra creato da Forge. Forge non lo ha modificato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W miejscu twoich danych leży plik, który nie wygląda na utworzony przez Forge. Forge go nie zmienił."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onde deviam estar os teus dados há um ficheiro que não parece ter sido criado pelo Forge. O Forge não o alterou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там, где должны быть твои данные, лежит файл, не похожий на созданный Forge. Forge его не менял."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在应存放你数据的位置有一个看起来不是 Forge 创建的文件。Forge 没有更改它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在應存放你資料的位置有一個看起來不是 Forge 建立的檔案。Forge 沒有變更它。"
           }
         }
       }
@@ -1174867,6 +1176955,296 @@
         }
       }
     },
+    "Your data comes from a newer Forge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten stammen von einer neueren Forge-Version"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos son de una versión más nueva de Forge"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données viennent d'une version plus récente de Forge"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi dati vengono da una versione più recente di Forge"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje dane pochodzą z nowszej wersji Forge"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus dados vêm de uma versão mais recente do Forge"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои данные из более новой версии Forge"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的数据来自较新版本的 Forge"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的資料來自較新版本的 Forge"
+          }
+        }
+      }
+    },
+    "Your data could not be updated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten konnten nicht aktualisiert werden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron actualizar tus datos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données n'ont pas pu être mises à jour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non è stato possibile aggiornare i tuoi dati"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zaktualizować twoich danych"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível atualizar os teus dados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось обновить твои данные"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更新你的数据"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法更新你的資料"
+          }
+        }
+      }
+    },
+    "Your data is back" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten sind wieder da"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos han vuelto"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données sont de retour"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi dati sono tornati"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje dane wróciły"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus dados estão de volta"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои данные снова на месте"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的数据回来了"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的資料回來了"
+          }
+        }
+      }
+    },
+    "Your data still can't be opened." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten lassen sich noch nicht öffnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos siguen sin poder abrirse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données ne peuvent toujours pas être ouvertes."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi dati non si possono ancora aprire."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoich danych nadal nie można otworzyć."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não é possível abrir os teus dados."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои данные по-прежнему не открываются."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的数据仍无法打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的資料仍無法開啟。"
+          }
+        }
+      }
+    },
+    "Your data was rebuilt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Daten wurden neu aufgebaut"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus datos se han reconstruido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données ont été reconstruites"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi dati sono stati ricostruiti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje dane zostały odbudowane"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os teus dados foram reconstruídos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Твои данные восстановлены заново"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的数据已重建"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的資料已重建"
+          }
+        }
+      }
+    },
     "Your energy for the rest of the day. It starts with your night and sinks with training, stress and time awake." : {
       "localizations" : {
         "de" : {
@@ -1176255,6 +1178633,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你現在的步驟"
+          }
+        }
+      }
+    },
+    "Your strap keeps its history for a while. Forge takes nothing from it until your data opens again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Strap behält seinen Verlauf eine Weile. Forge nimmt nichts davon, bis sich deine Daten wieder öffnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu strap guarda su historial un tiempo. Forge no toma nada de él hasta que tus datos se vuelvan a abrir."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton strap garde son historique un certain temps. Forge n'y prend rien tant que tes données ne s'ouvrent pas à nouveau."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo strap conserva la cronologia per un po'. Forge non preleva nulla finché i tuoi dati non si riaprono."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój strap przez jakiś czas przechowuje swoją historię. Forge nic z niego nie pobiera, dopóki twoje dane znów się nie otworzą."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu strap guarda o histórico durante algum tempo. O Forge não lhe retira nada até os teus dados voltarem a abrir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strap какое-то время хранит свою историю. Forge ничего из неё не забирает, пока данные снова не откроются."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 strap 会将历史记录保留一段时间。在数据重新打开之前，Forge 不会从中取走任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的 strap 會將歷史記錄保留一段時間。在資料重新開啟之前，Forge 不會從中取走任何內容。"
           }
         }
       }

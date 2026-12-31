@@ -51,6 +51,8 @@ public enum ShadowSession {
         var today: String?
         var store: WhoopStore?
         var path = ""
+        /// The file the latest start tried, also when it did not open: a restore must reach it (`importBackup`).
+        var attemptedPath: String?
         var deviceId = ""
         /// Every registered WHOOP, archived ones included, in registry order: the union reads cover them all
         /// as Apple's `Repository.registeredWhoopIds` and Android's Room `rawWhoopSourceIds` do.
@@ -71,6 +73,7 @@ public enum ShadowSession {
         let running = state.continuation != nil
         state.lock.unlock()
         if running { return 0 }
+        state.lock.withLock { state.attemptedPath = path }
         final class Box: @unchecked Sendable { var store: WhoopStore? }
         let box = Box()
         let opened = DispatchSemaphore(value: 0)
@@ -168,6 +171,11 @@ public enum ShadowSession {
     public static var storeAndPath: (store: WhoopStore, path: String)? {
         state.lock.lock(); defer { state.lock.unlock() }
         return state.store.map { ($0, state.path) }
+    }
+
+    /// The store's file, open or not; nil before the first attempt to start a session.
+    public static var storePath: String? {
+        state.lock.withLock { state.store == nil ? state.attemptedPath : state.path }
     }
 
     /// True while the strap is handing history over and analysis must wait (`OffloadWatch`), for work that runs
