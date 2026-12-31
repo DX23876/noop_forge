@@ -107,7 +107,7 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val colors = Forge.colors
-    val backup = rememberBackupActions()
+    val backup = rememberBackupActions(onAdded = { viewModel.loadWorkouts() })
 
     var treeUri by remember { mutableStateOf(BackupSyncPrefs.treeUri(context)) }
     var auto by remember { mutableStateOf(BackupSyncPrefs.autoEnabled(context)) }
@@ -133,6 +133,9 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
     var confirmUndo by remember { mutableStateOf(false) }
     var confirmKeep by remember { mutableStateOf(false) }
     var safetyStop by remember { mutableStateOf<Triple<Uri, ListedBackup?, String>?>(null) }
+    // A backup made in Aura that lies in the folder.
+    var addable by remember { mutableStateOf<Uri?>(null) }
+    addable?.let { uri -> ForkBackupOffer(uri, onAdded = { viewModel.loadWorkouts() }, onDismiss = { addable = null }) }
     LaunchedEffect(Unit) { undoOffer = withContext(Dispatchers.IO) { com.noop.core.CoreBackup.undoOffer() } }
 
     fun whenLabel(doc: BackupSync.SnapshotDoc): String =
@@ -210,6 +213,8 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
                     }
                     is DataBackup.ImportResult.Failed -> if (r.safetyStop) {
                         safetyStop = Triple(uri, from, r.message)
+                    } else if (r.addable) {
+                        addable = uri
                     } else {
                         // A refused file from the list is read once more against its fingerprint, so the list marks
                         // it and the message can point at the newest backup known to be whole.

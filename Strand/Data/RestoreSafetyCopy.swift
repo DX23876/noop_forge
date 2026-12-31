@@ -38,7 +38,7 @@ enum RestoreSafetyCopy {
             return .written
         case .failure(let message):
             return .failed(message)
-        case .cancelled, .imported, .restoreTooLarge:
+        case .cancelled, .imported, .restoreTooLarge, .addable:
             return .failed(String(localized: "Couldn't save a safety copy."))
         }
     }

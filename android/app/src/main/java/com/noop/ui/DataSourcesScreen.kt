@@ -99,7 +99,8 @@ import kotlinx.coroutines.withContext
 @Composable
 fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null,
                       /** Opens Health Connect's own page; null on that page itself, which then shows nothing else. */
-                      onOpenHealthConnect: (() -> Unit)? = null) {
+                      onOpenHealthConnect: (() -> Unit)? = null,
+                      onOpenBackup: (() -> Unit)? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val live by vm.live.collectAsStateWithLifecycle()
@@ -170,7 +171,6 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
     // What the last import on these two cards did, line by line. It stays on the card: a toast is gone before a
     // report of ten lines has been read.
     var wearableReport by remember { mutableStateOf<ImportSummary?>(null) }
-    var forkBackupReport by remember { mutableStateOf<ImportSummary?>(null) }
 
     // Busy flag shared by every importer's Export/Import buttons. Two inputs, ONE value every button
     // reads: an import this screen started, and an import running anywhere (which a Health Connect run
@@ -261,18 +261,6 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
             wearableReport = null
             runImport(toast = false, onFinished = { wearableReport = it; vm.loadWorkouts() }) {
                 WearableExportImporter.importExport(context, uri, vm.repo)
-            }
-        }
-    }
-
-    // A fork's backup: the core adds what is missing here and answers with the report.
-    val forkBackupLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri != null) {
-            forkBackupReport = null
-            runImport(toast = false, onFinished = { forkBackupReport = it; vm.loadWorkouts() }) {
-                CoreImport.importForkBackup(context, uri)
             }
         }
     }
@@ -1004,19 +992,18 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
         }
         }
 
-        // --- A fork's backup: adds what is missing here, never a restore. The words are the iPhone's (StudioText). ---
-        item {
+        // --- Aura's backup is chosen where every backup is, on the Backup page, which recognises it (`ForkBackupOffer`). ---
+        if (onOpenBackup != null) item {
         SourceCard(
             title = StudioText.t("Aura backup"),
-            subtitle = StudioText.t("Coming from Aura? Make a backup there and choose the file here. Forge adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Only nights you corrected there replace nights here that you never corrected."),
+            subtitle = StudioText.t("Coming from Aura? Make a backup there, then choose the file under Backup with Import. Forge recognises it and adds what it doesn't have yet."),
         ) {
             BackupButton(
-                label = StudioText.t("Choose Aura backup…"),
+                label = StudioText.t("Open Backup"),
                 icon = Icons.Filled.FileUpload,
-                enabled = !busy,
+                enabled = true,
                 modifier = Modifier.fillMaxWidth(),
-            ) { forkBackupLauncher.launch(arrayOf("*/*")) }
-            forkBackupReport?.let { ImportReport(it) }
+            ) { onOpenBackup() }
         }
         }
 

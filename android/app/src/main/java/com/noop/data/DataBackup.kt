@@ -30,9 +30,10 @@ object DataBackup {
 
         /**
          * Import failed and the original database is untouched. [safetyStop]: nothing ran because the copy of the
-         * current data could not be written (package E).
+         * current data could not be written (package E). [addable]: a backup made in Aura, which the page can offer to
+         * add (`ForkBackupOffer`).
          */
-        data class Failed(val message: String, val safetyStop: Boolean = false) : ImportResult
+        data class Failed(val message: String, val safetyStop: Boolean = false, val addable: Boolean = false) : ImportResult
 
         /** The restore stopped ONLY because the database exceeds the ceiling; the caller can offer to go ahead. */
         data class TooLarge(val message: String, val limitBytes: Long) : ImportResult
@@ -111,7 +112,8 @@ object DataBackup {
                                                                  restoring = false)),
                                         safetyStop = true)
                 } else {
-                    ImportResult.Failed(BackupFailures.say(appContext, result.why, restoring = true))
+                    ImportResult.Failed(BackupFailures.say(appContext, result.why, restoring = true),
+                                        addable = result.why == CoreBackup.ADDABLE)
                 }
             CoreBackup.Result.Done -> ImportResult.Failed(BackupFailures.say(appContext, "write", restoring = true))
         }

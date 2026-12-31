@@ -163,7 +163,7 @@ enum CoreBackupChecks {
             "failing": String(localized: "The last backups failed. Check that the backup folder is still there, then tap Back up now."),
             "damagedInList": String(localized: "A backup in your list is damaged. The others are not affected by it."),
             "otherFiles": String(localized: "Other files"),
-            "otherFilesNote": String(localized: "Import replaces everything on this phone. The file is not encrypted."),
+            "otherFilesNote": String(localized: "Import recognises the file. A Forge backup replaces everything on this phone, an Aura backup only adds what is missing. The file is not encrypted."),
             "passedTitle": String(localized: "Backup checked thoroughly"),
             "passedText": String(localized: "This backup restored into a throwaway copy without a fault. Your data was not touched."),
             "damagedTitle": String(localized: "This backup is damaged"),

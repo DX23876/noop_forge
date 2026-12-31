@@ -519,10 +519,10 @@
  },
  "Bring your data from a fork": {
   "iphone": [
-   "Strand/Screens/DataSourcesView.swift: forkBackupCard.staggeredAppear"
+   "Strand/Screens/BackupSyncView.swift: .offersForkBackup($auraFile)"
   ],
   "android": [
-   "android/app/src/main/java/com/noop/ui/DataSourcesScreen.kt: forkBackupLauncher.launch("
+   "android/app/src/main/java/com/noop/ui/forge/ForgeBackup.kt: ForkBackupOffer(current.uri"
   ]
  },
  "Shake to report a problem": {

@@ -110,7 +110,6 @@ public struct OnboardingWizard: View {
                 topBar
                     #if os(iOS)
                     .padding(.horizontal, Self.margin)
-                    // Higher on the first page, clear of the heads on the photo.
                     .padding(.top, step == .welcome ? 0 : 16)
                     #else
                     .padding(.horizontal, 36)
@@ -279,8 +278,8 @@ public struct OnboardingWizard: View {
                     .buttonStyle(.plain)
                 } else {
                     #if os(iOS)
-                    // Small in the corner, so the people on the photo have the page (owner 2026-12-31).
-                    ForgeWelcomeMark(size: 40)
+                    // The mark stands over the slogan: up here it covered a head on the photo (owner 2026-12-31).
+                    Color.clear.frame(width: 44, height: 44)
                     #else
                     Color.clear.frame(width: 64, height: 44)
                     #endif
@@ -593,6 +592,7 @@ private struct WelcomeStep: View {
     var body: some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 10) {
+                ForgeWelcomeMark(size: 44)
                 // One word under the other, closer than two lines of a text stand.
                 VStack(alignment: .leading, spacing: -22) {
                     ForEach(SetupText.slogan.uppercased().split(separator: " "), id: \.self) { word in
@@ -668,6 +668,8 @@ private struct WelcomeRestore: View {
     @State private var restored = false
     @State private var problem: String?
     @State private var oversize: String?
+    /// A backup made in Aura fills the new store, and setup goes on.
+    @State private var auraFile: URL?
 
     var body: some View {
         VStack(spacing: 6) {
@@ -689,6 +691,7 @@ private struct WelcomeRestore: View {
                     .multilineTextAlignment(.center)
             }
         }
+        .offersForkBackup($auraFile)
         .alert(String(localized: "Backup restored"), isPresented: $restored) {
             Button { finish(); AppRestart.now() } label: { AppRestart.buttonTitle }
             Button("Later", role: .cancel) { finish() }
@@ -716,6 +719,8 @@ private struct WelcomeRestore: View {
             switch result {
             case .imported:
                 restored = true
+            case .addable(let file):
+                auraFile = file
             case .cancelled:
                 break
             case .failure(let message):

@@ -384,7 +384,6 @@ fun OnboardingScreen(viewModel: AppViewModel, again: Boolean = false, onFinished
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .padding(horizontal = Metrics.screenPadding)
-                // Higher on the first page, clear of the heads on the photo.
                 .padding(top = if (page.id == "welcome") 0.dp else 16.dp, bottom = 16.dp),
         ) {
             OnboardingTopBar(
@@ -458,6 +457,7 @@ fun OnboardingScreen(viewModel: AppViewModel, again: Boolean = false, onFinished
             }
 
             OnboardingFooter(
+                onAdded = { viewModel.loadWorkouts() },
                 canGoBack = pageIndex > 0,
                 // With nothing chosen the page is skipped, and its button says so, as on iOS. Searching for a strap,
                 // the button itself is the way past it.
@@ -505,9 +505,8 @@ private fun OnboardingTopBar(welcome: Boolean, progress: Float, skip: String?, o
         ) {
             // The brand in its own ember, as the mark the flow opens with (iOS shows no word here).
             if (close != null) TopBarWord(close, onClose)
-            // Small in the corner on the first page, so the people on the photo have the page (iOS).
-            else if (welcome) ForgeWelcomeMark(40.dp)
-            else Overline(com.noop.ui.forge.BRAND, color = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard())
+            // The first page has its mark over the slogan: up here it covered a head on the photo (iOS).
+            else if (!welcome) Overline(com.noop.ui.forge.BRAND, color = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard())
             Spacer(Modifier.weight(1f))
             // The calm sound, always one tap away (onboarding round 7, iOS's speaker button).
             val context = LocalContext.current
@@ -569,12 +568,13 @@ private fun OnboardingFooter(
     quiet: Boolean,
     onBack: () -> Unit,
     onNext: () -> Unit,
+    onAdded: () -> Unit,
 ) {
     if (!canGoBack) {
         // The first page: one button over the whole width, and the way in with a backup from the old phone.
         FooterButton(cta, quiet, Modifier.fillMaxWidth().heightIn(min = 52.dp), onNext)
         Spacer(Modifier.height(4.dp))
-        WelcomeRestore()
+        WelcomeRestore(onAdded)
         return
     }
     if (second != null) androidx.compose.material3.TextButton(onClick = onSecond, modifier = Modifier.fillMaxWidth()) {
@@ -670,6 +670,7 @@ private fun WelcomeStep() {
     }
     val slogan = labels["slogan"].orEmpty()
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        ForgeWelcomeMark(44.dp)
         // One word under the other.
         Text(slogan.uppercase(java.util.Locale.ROOT).replace(' ', '\n'),
              // A mark, not a text: the size stays, so no word breaks at a larger system text (iOS).
@@ -691,12 +692,14 @@ private val CONDENSED = androidx.compose.ui.text.font.FontFamily(
  * nothing to protect, so no safety copy is written first.
  */
 @Composable
-private fun WelcomeRestore() {
+private fun WelcomeRestore(onAdded: () -> Unit) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
     var oversize by remember { mutableStateOf<android.net.Uri?>(null) }
+    var aura by remember { mutableStateOf<android.net.Uri?>(null) }
+    aura?.let { uri -> com.noop.ui.forge.ForkBackupOffer(uri, onAdded = onAdded, onDismiss = { aura = null }) }
 
     fun run(uri: android.net.Uri, allowOversize: Boolean) {
         busy = true
@@ -718,7 +721,8 @@ private fun WelcomeRestore() {
                     com.noop.ui.forge.ForgeUi.restart(context)
                 }
                 is com.noop.data.DataBackup.ImportResult.TooLarge -> oversize = uri
-                is com.noop.data.DataBackup.ImportResult.Failed -> problem = r.message
+                // A backup made in Aura fills the new store, and setup goes on.
+                is com.noop.data.DataBackup.ImportResult.Failed -> if (r.addable) aura = uri else problem = r.message
             }
         }
     }

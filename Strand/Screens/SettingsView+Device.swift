@@ -644,6 +644,8 @@ extension SettingsPageContent {
             let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
             oversizeRestoreMessage = String(localized: "\(name) is larger than the \(cap) Forge restores without asking. That limit guards against a malicious archive expanding to fill this \(Platform.deviceNoun) — a backup you exported yourself is not that. Restoring it needs the space the database will take. You'll be asked to choose the file again.")
             showOversizeRestoreConfirm = true
+        case .addable(let file):
+            auraFile = file
         case .imported:
             backupAlertTitle = String(localized: "Backup imported")
             backupAlertMessage = String(localized: "Your data has been restored. Quit and reopen Forge for it to take effect.")

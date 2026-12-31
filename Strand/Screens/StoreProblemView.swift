@@ -197,6 +197,9 @@ final class StoreProblemModel: ObservableObject {
                 self.ask(.restoreLarge(String(localized: "\(name) is larger than the \(cap) Forge restores without asking. That limit guards against a malicious archive expanding to fill this \(Platform.deviceNoun) — a backup you exported yourself is not that. Restoring it needs the space the database will take. You'll be asked to choose the file again.")))
             case .failure(let message):
                 self.ask(.notice(message))
+            // There is no store to add to yet.
+            case .addable:
+                self.ask(.notice(BackupProblemText.message(.addable)))
             case .cancelled, .exported, .exportedOversize:
                 break
             }

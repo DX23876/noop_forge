@@ -36,7 +36,7 @@ enum BackupProblemText {
         case .notBackup:
             return String(localized: "This isn't a Forge backup, so nothing was changed. Choose a file whose name ends in .noopbak.")
         case .addable:
-            return String(localized: "This backup comes from Aura, so nothing was changed. Open Data Sources and choose it under Aura backup. Forge then adds what it doesn't have yet.")
+            return String(localized: "This backup comes from Aura, so nothing was changed. Choose it with Import under Backup. Forge then adds what it doesn't have yet.")
         case .unreadable:
             return String(localized: "This backup can't be opened, so nothing was changed. If you copied or downloaded it, do that again and wait until it has finished.")
         case .damaged:

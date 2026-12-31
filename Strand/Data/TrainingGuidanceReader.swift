@@ -220,8 +220,9 @@ enum TrainingGuidanceReader {
         // Without a Charge for today the night is still on its way until midday: a strap streaming live heart rate
         // keeps its latest sample current while the night itself is not scored yet. Only after midday is a missing
         // Charge a night that was not measured.
+        let secondsToday = now - Self.localMidnight(now, offset: offset)
         let night = Self.adviceNight(charge: todayRow?.recovery, sleptMinutes: todayRow?.totalSleepMin,
-                                     hour: (now - Self.localMidnight(now, offset: offset)) / 3600)
+                                     hour: secondsToday / 3600)
 
         let goalRests = (cardioFocus.pause?.restsTheBody ?? false) || (strengthFocus.pause?.restsTheBody ?? false)
         let unwell = options.unwell || goalRests

@@ -737168,70 +737168,6 @@
         }
       }
     },
-    "Import replaces everything on %@. The file is not encrypted." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Import ersetzt alles auf %@. Die Datei ist nicht verschlüsselt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import replaces everything on %@. The file is not encrypted."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importar sustituye todo en %@. El archivo no está cifrado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’importation remplace tout sur %@. Le fichier n’est pas chiffré."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’importazione sostituisce tutto su %@. Il file non è cifrato."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import zastępuje wszystko na %@. Plik nie jest zaszyfrowany."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A importação substitui tudo em %@. O ficheiro não está encriptado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Импорт заменяет всё на %@. Файл не зашифрован."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "导入会替换%@上的所有内容。文件未加密。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "匯入會取代%@上的所有內容。檔案未加密。"
-          }
-        }
-      }
-    },
     "Steps live with your data sources" : {
       "localizations" : {
         "de" : {
@@ -788000,70 +787936,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "資料夾、每日備份、檢查、匯出和匯入"
-          }
-        }
-      }
-    },
-    "Import replaces everything on this phone. The file is not encrypted." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Import ersetzt alles auf diesem Handy. Die Datei ist nicht verschlüsselt."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import replaces everything on this phone. The file is not encrypted."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importar reemplaza todo en este teléfono. El archivo no está cifrado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importer remplace tout sur ce téléphone. Le fichier n’est pas chiffré."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’importazione sostituisce tutto su questo telefono. Il file non è cifrato."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Import zastępuje wszystko na tym telefonie. Plik nie jest szyfrowany."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importar substitui tudo neste telemóvel. O ficheiro não está encriptado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Импорт заменяет всё на этом телефоне. Файл не зашифрован."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "导入会替换这部手机上的全部内容。文件未加密。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "匯入會取代這支手機上的全部內容。檔案未加密。"
           }
         }
       }
@@ -1011025,122 +1010897,6 @@
         }
       }
     },
-    "Coming from Aura? Make a backup there and choose the file here. Forge adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Nothing that is already here is changed." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du kommst von Aura? Erstelle dort ein Backup und wähle die Datei hier aus. Forge ergänzt, was noch fehlt: Messwerte vom Strap, Nächte, Trainings, Essen, Gewicht, Tagebuch und mehr. Was schon da ist, bleibt unverändert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Vienes de Aura? Haz allí una copia y elige aquí el archivo. Forge añade lo que aún no tiene: lecturas de la pulsera, noches, entrenamientos, comida, peso, diario y más. Nada de lo que ya está aquí se cambia."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu viens d'Aura ? Fais-y une sauvegarde et choisis ici le fichier. Forge ajoute ce qu'il n'a pas encore : mesures du bracelet, nuits, entraînements, repas, poids, journal et plus. Rien de ce qui est déjà là n'est modifié."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vieni da Aura? Crea lì un backup e scegli qui il file. Forge aggiunge ciò che non ha ancora: misurazioni della fascia, notti, allenamenti, cibo, peso, diario e altro. Nulla di ciò che c'è già viene modificato."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przychodzisz z Aury? Zrób tam kopię zapasową i wybierz tutaj plik. Forge dodaje to, czego jeszcze nie ma: pomiary z paska, noce, treningi, jedzenie, wagę, dziennik i więcej. Nic z tego, co już tu jest, nie zostanie zmienione."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vens do Aura? Faz lá uma cópia e escolhe aqui o ficheiro. O Forge acrescenta o que ainda não tem: leituras da pulseira, noites, treinos, comida, peso, diário e mais. Nada do que já cá está é alterado."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ты пришёл из Aura? Сделай там резервную копию и выбери файл здесь. Forge добавит то, чего у него ещё нет: данные браслета, ночи, тренировки, еду, вес, дневник и другое. Ничего из того, что уже есть, не меняется."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从 Aura 来的？先在那边做一份备份，再在这里选择这个文件。Forge 会补上它还没有的内容：手环读数、夜晚、训练、饮食、体重、日志等。这里已有的内容不会被改动。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "從 Aura 來的？先在那邊做一份備份，再在這裡選擇這個檔案。Forge 會補上它還沒有的內容：手環讀數、夜晚、訓練、飲食、體重、日誌等。這裡已有的內容不會被更動。"
-          }
-        }
-      }
-    },
-    "Choose Aura backup…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aura-Backup auswählen…"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elegir copia de Aura…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choisir la sauvegarde Aura…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scegli backup di Aura…"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wybierz kopię z Aury…"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Escolher cópia do Aura…"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Выбрать копию Aura…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "选择 Aura 备份…"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "選擇 Aura 備份…"
-          }
-        }
-      }
-    },
     "Heart rate sharing with other devices is on the Strap page." : {
       "localizations" : {
         "de" : {
@@ -1052431,64 +1052187,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "這裡的夜晚會採用你在 Aura 中修正的時間"
-          }
-        }
-      }
-    },
-    "Coming from Aura? Make a backup there and choose the file here. Forge adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Only nights you corrected there replace nights here that you never corrected." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du kommst von Aura? Erstelle dort ein Backup und wähle die Datei hier aus. Forge ergänzt, was noch fehlt: Messwerte vom Strap, Nächte, Trainings, Essen, Gewicht, Tagebuch und mehr. Nur Nächte, die du dort korrigiert hast, ersetzen Nächte hier, die du nie korrigiert hast."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Vienes de Aura? Haz allí una copia de seguridad y elige el archivo aquí. Forge añade lo que aún no tiene: datos de la pulsera, noches, entrenamientos, comidas, peso, diario y más. Solo las noches que corregiste allí sustituyen a las de aquí que nunca corregiste."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu viens d'Aura ? Fais une sauvegarde là-bas et choisis le fichier ici. Forge ajoute ce qui lui manque encore : mesures du bracelet, nuits, entraînements, repas, poids, journal et plus. Seules les nuits que tu as corrigées là-bas remplacent celles d'ici que tu n'as jamais corrigées."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vieni da Aura? Fai lì un backup e scegli qui il file. Forge aggiunge ciò che non ha ancora: misurazioni della fascia, notti, allenamenti, cibo, peso, diario e altro. Solo le notti che hai corretto lì sostituiscono quelle di qui che non hai mai corretto."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przechodzisz z Aura? Zrób tam kopię zapasową i wybierz plik tutaj. Forge dodaje to, czego jeszcze nie ma: odczyty z paska, noce, treningi, jedzenie, wagę, dziennik i więcej. Tylko noce poprawione tam zastąpią tutejsze noce, których nigdy nie poprawiałeś."
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vens do Aura? Faz lá uma cópia de segurança e escolhe aqui o ficheiro. O Forge acrescenta o que ainda não tem: leituras da pulseira, noites, treinos, comida, peso, diário e mais. Só as noites que corrigiste lá substituem as noites daqui que nunca corrigiste."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Переходишь из Aura? Сделай там резервную копию и выбери файл здесь. Forge добавит то, чего у него ещё нет: показания браслета, ночи, тренировки, еду, вес, дневник и другое. Только ночи, которые ты исправил там, заменят здешние ночи, которые ты никогда не исправлял."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从 Aura 过来？先在那边做个备份，再在这里选择文件。Forge 会补充它还没有的内容：手环数据、睡眠、训练、饮食、体重、日志等。只有你在那边修正过的夜晚，才会替换这里你从未修正过的夜晚。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "從 Aura 過來？先在那邊做個備份，再在這裡選擇檔案。Forge 會補上它還沒有的內容：手環資料、睡眠、訓練、飲食、體重、日誌等。只有你在那邊修正過的夜晚，才會取代這裡你從未修正過的夜晚。"
           }
         }
       }
@@ -1140651,6 +1140349,122 @@
         }
       }
     },
+    "Import recognises the file. A Forge backup replaces everything on %@, an Aura backup only adds what is missing. The file is not encrypted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Import erkennt die Datei. Ein Forge-Backup ersetzt alles auf %@, ein Aura-Backup ergänzt nur, was fehlt. Die Datei ist nicht verschlüsselt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La importación reconoce el archivo. Una copia de Forge sustituye todo en %@, una copia de Aura solo añade lo que falta. El archivo no está cifrado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’importation reconnaît le fichier. Une sauvegarde Forge remplace tout sur %@, une sauvegarde Aura ajoute seulement ce qui manque. Le fichier n’est pas chiffré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’importazione riconosce il file. Un backup di Forge sostituisce tutto su %@, un backup di Aura aggiunge solo ciò che manca. Il file non è cifrato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import rozpoznaje plik. Kopia z Forge zastępuje wszystko na %@, kopia z Aury tylko dodaje to, czego brakuje. Plik nie jest zaszyfrowany."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A importação reconhece o ficheiro. Uma cópia do Forge substitui tudo em %@, uma cópia do Aura só acrescenta o que falta. O ficheiro não está encriptado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт распознаёт файл. Копия Forge заменяет всё на %@, копия Aura только добавляет недостающее. Файл не зашифрован."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入会识别文件。Forge 备份会替换%@上的所有内容，Aura 备份只补上缺少的内容。文件未加密。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯入會辨識檔案。Forge 備份會取代%@上的所有內容，Aura 備份只補上缺少的內容。檔案未加密。"
+          }
+        }
+      }
+    },
+    "Import recognises the file. A Forge backup replaces everything on this phone, an Aura backup only adds what is missing. The file is not encrypted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Import erkennt die Datei. Ein Forge-Backup ersetzt alles auf diesem Handy, ein Aura-Backup ergänzt nur, was fehlt. Die Datei ist nicht verschlüsselt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La importación reconoce el archivo. Una copia de Forge sustituye todo en este teléfono, una copia de Aura solo añade lo que falta. El archivo no está cifrado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’importation reconnaît le fichier. Une sauvegarde Forge remplace tout sur ce téléphone, une sauvegarde Aura ajoute seulement ce qui manque. Le fichier n’est pas chiffré."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’importazione riconosce il file. Un backup di Forge sostituisce tutto su questo telefono, un backup di Aura aggiunge solo ciò che manca. Il file non è cifrato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import rozpoznaje plik. Kopia z Forge zastępuje wszystko na tym telefonie, kopia z Aury tylko dodaje to, czego brakuje. Plik nie jest zaszyfrowany."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A importação reconhece o ficheiro. Uma cópia do Forge substitui tudo neste telemóvel, uma cópia do Aura só acrescenta o que falta. O ficheiro não está encriptado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импорт распознаёт файл. Копия Forge заменяет всё на этом телефоне, копия Aura только добавляет недостающее. Файл не зашифрован."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入会识别文件。Forge 备份会替换这部手机上的所有内容，Aura 备份只补上缺少的内容。文件未加密。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "匯入會辨識檔案。Forge 備份會取代這支手機上的所有內容，Aura 備份只補上缺少的內容。檔案未加密。"
+          }
+        }
+      }
+    },
     "In a gym" : {
       "localizations" : {
         "de" : {
@@ -1165827,6 +1165641,64 @@
         }
       }
     },
+    "Add your Aura backup?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Aura-Backup ergänzen?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Añadir tu copia de Aura?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter ta sauvegarde Aura ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungere il tuo backup di Aura?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodać kopię z Aury?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicionar a tua cópia do Aura?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить копию Aura?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要添加你的 Aura 备份吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要新增你的 Aura 備份嗎？"
+          }
+        }
+      }
+    },
     "Adds repetitions to the quick counter." : {
       "localizations" : {
         "de" : {
@@ -1170379,6 +1170251,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "與你的第一個 %@ 數值一起出現。這是估算值。"
+          }
+        }
+      }
+    },
+    "Coming from Aura? Make a backup there, then choose the file under Backup with Import. Forge recognises it and adds what it doesn't have yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kommst von Aura? Erstelle dort ein Backup und wähle die Datei dann unter „Backup“ mit „Importieren“ aus. Forge erkennt sie und ergänzt, was noch fehlt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Vienes de Aura? Haz allí una copia y elige el archivo en Copia de seguridad con Importar. Forge lo reconoce y añade lo que aún no tiene."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu viens d'Aura ? Fais-y une sauvegarde, puis choisis le fichier sous Sauvegarde avec Importer. Forge le reconnaît et ajoute ce qui lui manque encore."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vieni da Aura? Crea lì un backup, poi scegli il file in Backup con Importa. Forge lo riconosce e aggiunge ciò che ancora manca."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przychodzisz z Aury? Zrób tam kopię, a potem wybierz plik w sekcji Kopia zapasowa przez Importuj. Forge go rozpozna i doda to, czego jeszcze nie ma."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vens do Aura? Faz lá uma cópia e escolhe o ficheiro em Cópia de segurança com Importar. O Forge reconhece-o e acrescenta o que ainda não tem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переходишь с Aura? Сделай там резервную копию и выбери файл в разделе «Резервная копия» через «Импорт». Forge узнает его и добавит то, чего ещё нет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Aura 来的？先在那边做一份备份，再到“备份”中用“导入”选择这个文件。Forge 会识别它并补上还没有的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從 Aura 來的？先在那邊做一份備份，再到「備份」中用「匯入」選擇這個檔案。Forge 會辨識它並補上還沒有的內容。"
           }
         }
       }
@@ -1176503,6 +1176433,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "適用於你匯出的訓練以及上傳到 intervals.icu 的內容。距離和時間保持測量值不變。"
+          }
+        }
+      }
+    },
+    "Forge adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Your data stays. Only nights you corrected in Aura replace nights here that you never corrected." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge ergänzt, was noch fehlt: Messwerte vom Strap, Nächte, Trainings, Essen, Gewicht, Tagebuch und mehr. Deine Daten bleiben erhalten. Nur Nächte, die du in Aura korrigiert hast, ersetzen hier Nächte, die du nie korrigiert hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge añade lo que aún no tiene: lecturas de la pulsera, noches, entrenamientos, comida, peso, diario y más. Tus datos se conservan. Solo las noches que corregiste en Aura sustituyen a noches de aquí que nunca corregiste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge ajoute ce qu'il n'a pas encore : mesures du bracelet, nuits, entraînements, repas, poids, journal et plus. Tes données restent. Seules les nuits que tu as corrigées dans Aura remplacent ici des nuits que tu n'as jamais corrigées."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge aggiunge ciò che non ha ancora: misurazioni della fascia, notti, allenamenti, cibo, peso, diario e altro. I tuoi dati restano. Solo le notti che hai corretto in Aura sostituiscono qui quelle che non hai mai corretto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge dodaje to, czego jeszcze nie ma: pomiary z paska, noce, treningi, jedzenie, wagę, dziennik i więcej. Twoje dane zostają. Tylko noce poprawione w Aurze zastępują tu noce, których nigdy nie poprawiono."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Forge acrescenta o que ainda não tem: leituras da pulseira, noites, treinos, comida, peso, diário e mais. Os teus dados ficam. Só as noites que corrigiste no Aura substituem aqui noites que nunca corrigiste."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge добавит то, чего у него ещё нет: данные браслета, ночи, тренировки, еду, вес, дневник и другое. Твои данные останутся. Только ночи, исправленные в Aura, заменят здесь ночи без твоих исправлений."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 会补上它还没有的内容：手环读数、夜晚、训练、饮食、体重、日志等。你的数据会保留。只有你在 Aura 中更正过的夜晚，才会替换这里你从未更正过的夜晚。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 會補上它還沒有的內容：手環讀數、夜晚、訓練、飲食、體重、日誌等。你的資料會保留。只有你在 Aura 中更正過的夜晚，才會取代這裡你從未更正過的夜晚。"
           }
         }
       }
@@ -1188503,60 +1188491,60 @@
         }
       }
     },
-    "This backup comes from Aura, so nothing was changed. Open Data Sources and choose it under Aura backup. Forge then adds what it doesn't have yet." : {
+    "This backup comes from Aura, so nothing was changed. Choose it with Import under Backup. Forge then adds what it doesn't have yet." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Backup kommt von Aura, es wurde nichts geändert. Öffne die Datenquellen und wähle es unter „Aura-Backup“ aus. Forge ergänzt dann, was noch fehlt."
+            "value" : "Dieses Backup kommt von Aura, es wurde nichts geändert. Wähle es unter „Backup“ mit „Importieren“ aus. Forge ergänzt dann, was noch fehlt."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta copia viene de Aura, así que no se ha cambiado nada. Abre Fuentes de datos y elígela en «Copia de Aura». Forge añadirá lo que aún no tiene."
+            "value" : "Esta copia viene de Aura, así que no se ha cambiado nada. Elígela con Importar en Copia de seguridad. Forge añadirá lo que aún no tiene."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette sauvegarde vient d'Aura, rien n'a donc été modifié. Ouvre Sources de données et choisis-la sous « Sauvegarde Aura ». Forge ajoutera ce qui lui manque encore."
+            "value" : "Cette sauvegarde vient d'Aura, rien n'a donc été modifié. Choisis-la avec Importer sous Sauvegarde. Forge ajoutera ce qui lui manque encore."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo backup viene da Aura, quindi non è cambiato nulla. Apri Sorgenti dati e sceglilo in «Backup di Aura». Forge aggiungerà ciò che ancora manca."
+            "value" : "Questo backup viene da Aura, quindi non è cambiato nulla. Sceglilo con Importa in Backup. Forge aggiungerà ciò che ancora manca."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ta kopia pochodzi z Aury, więc nic nie zostało zmienione. Otwórz Źródła danych i wybierz ją w sekcji „Kopia z Aury”. Forge doda to, czego jeszcze nie ma."
+            "value" : "Ta kopia pochodzi z Aury, więc nic nie zostało zmienione. Wybierz ją przez Importuj w sekcji Kopia zapasowa. Forge doda to, czego jeszcze nie ma."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta cópia vem do Aura, por isso nada foi alterado. Abre Fontes de dados e escolhe-a em «Cópia do Aura». O Forge acrescenta então o que ainda não tem."
+            "value" : "Esta cópia vem do Aura, por isso nada foi alterado. Escolhe-a com Importar em Cópia de segurança. O Forge acrescenta então o que ainda não tem."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Эта копия создана в Aura, поэтому ничего не изменилось. Открой «Источники данных» и выбери её в разделе «Копия Aura». Forge добавит то, чего ещё нет."
+            "value" : "Эта копия создана в Aura, поэтому ничего не изменилось. Выбери её через «Импорт» в разделе «Резервная копия». Forge добавит то, чего ещё нет."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这个备份来自 Aura，因此没有做任何更改。请打开“数据来源”，在“Aura 备份”下选择它。Forge 会补上还没有的内容。"
+            "value" : "这个备份来自 Aura，因此没有做任何更改。请在“备份”中用“导入”选择它。Forge 会补上还没有的内容。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這個備份來自 Aura，因此沒有做任何更改。請打開「資料來源」，在「Aura 備份」下選擇它。Forge 會補上還沒有的內容。"
+            "value" : "這個備份來自 Aura，因此沒有做任何更改。請在「備份」中用「匯入」選擇它。Forge 會補上還沒有的內容。"
           }
         }
       }

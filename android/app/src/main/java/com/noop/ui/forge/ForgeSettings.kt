@@ -792,7 +792,8 @@ private fun SubScreen(sub: ForgeSettingsSub, viewModel: AppViewModel, onBack: ()
         ForgeSettingsSub.BackupSync -> BackupSyncSettingsPage(viewModel, onBack)
         ForgeSettingsSub.DataSources -> Hosted(stringResource(sub.titleRes), onBack) {
             DataSourcesScreen(viewModel, onOpenIntervalsICU = { onOpen(ForgeSettingsSub.IntervalsICU) },
-                              onOpenHealthConnect = { onOpen(ForgeSettingsSub.HealthConnect) })
+                              onOpenHealthConnect = { onOpen(ForgeSettingsSub.HealthConnect) },
+                              onOpenBackup = { onOpen(ForgeSettingsSub.BackupSync) })
         }
         ForgeSettingsSub.HealthConnect -> Hosted(stringResource(sub.titleRes), onBack) { DataSourcesScreen(viewModel) }
         ForgeSettingsSub.IntervalsICU -> ForgeIntervalsICUPage(onBack)

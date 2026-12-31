@@ -37,6 +37,8 @@ private sealed interface Notice {
     data object Imported : Notice
     data object TooLarge : Notice
     data class Failed(val message: String) : Notice
+    /** A backup made in Aura: it can be added to what is here. */
+    data class Addable(val uri: android.net.Uri) : Notice
     /** The copy of the current data could not be written, so nothing was restored (package E). */
     data class SafetyStop(val uri: android.net.Uri, val message: String) : Notice
 }
@@ -54,7 +56,7 @@ class BackupActions(val export: () -> Unit, val import: () -> Unit)
  * drawn where this is called.
  */
 @Composable
-fun rememberBackupActions(): BackupActions {
+fun rememberBackupActions(onAdded: () -> Unit = {}): BackupActions {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var notice by remember { mutableStateOf<Notice?>(null) }
@@ -63,6 +65,10 @@ fun rememberBackupActions(): BackupActions {
         if (from != null && result is CoreBackup.Result.Failed && result.why.startsWith(CoreBackup.SAFETY_COPY_PREFIX)) {
             notice = Notice.SafetyStop(from, BackupFailures.say(
                 context, result.why.removePrefix(CoreBackup.SAFETY_COPY_PREFIX), restoring = false))
+            return
+        }
+        if (from != null && result is CoreBackup.Result.Failed && result.why == CoreBackup.ADDABLE) {
+            notice = Notice.Addable(from)
             return
         }
         notice = when (result) {
@@ -101,7 +107,8 @@ fun rememberBackupActions(): BackupActions {
     }
 
     notice?.let { current ->
-        NoticeDialog(current, onDismiss = { notice = null },
+        if (current is Notice.Addable) ForkBackupOffer(current.uri, onAdded, onDismiss = { notice = null })
+        else NoticeDialog(current, onDismiss = { notice = null },
                      onRestart = { ForgeUi.restart(context) },
                      onWithoutCopy = { uri -> importFrom(uri, withSafetyCopy = false) },
                      onImportAnyway = {
@@ -144,6 +151,7 @@ private fun NoticeDialog(notice: Notice, onDismiss: () -> Unit, onRestart: () ->
         is Notice.Failed -> AlertDialog(
             onDismissRequest = onDismiss, text = { Text(notice.message) },
             confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(com.noop.R.string.forge_library_ok)) } })
+        is Notice.Addable -> Unit
         is Notice.SafetyStop -> SafetyStopDialog(stringResource(R.string.e_safety_failed, notice.message),
                                                  onWithoutCopy = { onWithoutCopy(notice.uri) }, onDismiss = onDismiss)
     }

@@ -24,6 +24,8 @@ import WhoopProtocol
 /// spelled out: its `StateObject` holds a closure, which SwiftUI always takes for a change.
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
+    /// A picked backup that was made in Aura.
+    @State var auraFile: URL?
     private let searchSeed: String
     private let initialPage: SettingsPage?
     private let declaresDestinations: Bool
@@ -434,6 +436,7 @@ struct SettingsPageContent: View, Equatable {
         .settingsDestinations(declaresDestinations) { route in
             settingsSubpageContent(route)
         }
+        .offersForkBackup($auraFile)
         .alert(backupAlertTitle, isPresented: $showBackupAlert) {
             Button("OK", role: .cancel) { }
         } message: {

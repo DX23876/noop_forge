@@ -63,6 +63,8 @@ enum DataBackup {
         /// archive, and a backup the user just picked out of their own files is a different threat model
         /// than the one it defends against. (#1807)
         case restoreTooLarge(name: String, limit: Int64)
+        /// A backup made in Aura: nothing was changed, and the page can offer to add what is missing (`offersForkBackup`).
+        case addable(URL)
         /// Something went wrong; `message` is user-facing.
         case failure(String)
     }
@@ -392,6 +394,7 @@ enum DataBackup {
         case .failure(let failure):
             // The data is as it was: a copy written for this restore undoes nothing.
             if LiveStoreReplacement.isLiveStore(dbPath) { RestoreSafetyCopy.dropUnused() }
+            if case .addableBackup = failure { return .addable(pickedSource) }
             return .failure(said(BackupProblemText.code(failure), restoring: true))
         }
     }

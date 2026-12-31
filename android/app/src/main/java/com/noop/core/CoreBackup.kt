@@ -124,6 +124,9 @@ object CoreBackup {
     /** The start of a [Result.Failed] reason when the safety copy could not be written. */
     const val SAFETY_COPY_PREFIX = "safetyCopy:"
 
+    /** The [Result.Failed] reason of a backup made in Aura: it is added, never restored (`ForkBackupOffer`). */
+    const val ADDABLE = "addableBackup"
+
     /** The copy of everything from just before the last restore, beside the database. */
     fun safetyFile(context: Context) = File(context.filesDir, "before-restore.noopbak")
 

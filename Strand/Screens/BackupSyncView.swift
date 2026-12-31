@@ -49,6 +49,8 @@ struct BackupSyncView: View {
     @State private var lastImportOversize = false
     /// After a restore: the database changed under the running app, which has to start again.
     @State private var showRestart = false
+    /// A picked backup that was made in Aura.
+    @State private var auraFile: URL?
     @State private var restartTitle = ""
 
     private enum SafetyStop: Equatable {
@@ -73,6 +75,7 @@ struct BackupSyncView: View {
             }
             }
         }
+        .offersForkBackup($auraFile)
         // Result of a backup or a restore.
         .alert(alertTitle, isPresented: $showAlert) {
             Button("OK", role: .cancel) {}
@@ -232,7 +235,7 @@ struct BackupSyncView: View {
             }
             SettingsSubGroup(
                 title: "Other files",
-                note: Text("Import replaces everything on \(Platform.deviceNounPhrase). The file is not encrypted.")
+                note: Text("Import recognises the file. A Forge backup replaces everything on \(Platform.deviceNounPhrase), an Aura backup only adds what is missing. The file is not encrypted.")
             ) {
                 // Every action here is the water topic, so each but the first names a free hue: no colour twice.
                 backupActionRow("Export…", systemImage: "square.and.arrow.up") { runExport() }
@@ -730,6 +733,9 @@ struct BackupSyncView: View {
                     let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
                     alertTitle = String(localized: "Backup problem")
                     alertMessage = String(localized: "\(name) is larger than the \(cap) Forge restores without asking. You can still restore it with Import… at the bottom of this page, which will ask you to confirm.")
+                case .addable:
+                    // The folder's access ends with the attempt; the file picker opens the same file with its own.
+                    alertTitle = String(localized: "Aura backup"); alertMessage = BackupProblemText.message(.addable)
                 case .cancelled, .exported, .exportedOversize:
                     alertTitle = String(localized: "Restore problem"); alertMessage = String(localized: "Couldn't restore that backup.")
                 }
@@ -816,7 +822,7 @@ struct BackupSyncView: View {
                 alertTitle = String(localized: "Restore problem")
                 alertMessage = message
                 showAlert = true
-            case .cancelled, .exported, .exportedOversize, .restoreTooLarge:
+            case .cancelled, .exported, .exportedOversize, .restoreTooLarge, .addable:
                 alertTitle = String(localized: "Restore problem")
                 alertMessage = String(localized: "Couldn't restore that backup.")
                 showAlert = true
@@ -861,6 +867,9 @@ struct BackupSyncView: View {
             let cap = ByteCountFormatter.string(fromByteCount: limit, countStyle: .file)
             oversizeImportMessage = String(localized: "\(name) is larger than the \(cap) Forge restores without asking. That limit guards against a malicious archive expanding to fill this \(Platform.deviceNoun) — a backup you exported yourself is not that. Restoring it needs the space the database will take. You'll be asked to choose the file again.")
             showOversizeImport = true
+            return
+        case .addable(let file):
+            auraFile = file
             return
         case .imported:
             undoOffer = RestoreSafetyCopy.offer()

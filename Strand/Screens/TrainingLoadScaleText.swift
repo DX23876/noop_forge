@@ -100,7 +100,11 @@ enum TrainingLoadScaleText {
 
     /// Every lane that holds a lot has a performance the app can see, and it holds.
     private static func keepsUp(_ scale: TrainingLoadScale) -> Bool {
-        [scale.strength, scale.cardio].compactMap { $0 }.filter { $0.reading.word == .aLot }.allSatisfy { $0.performance == .held }
+        for lane in [scale.strength, scale.cardio] {
+            guard let lane, lane.reading.word == .aLot else { continue }
+            if lane.performance != .held { return false }
+        }
+        return true
     }
 
     /// Nil where there is nothing to say.

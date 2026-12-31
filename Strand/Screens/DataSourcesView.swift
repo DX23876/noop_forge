@@ -48,10 +48,6 @@ struct DataSourcesView: View {
     @State private var wearableImporting = false
     @State private var wearableSummary: String?
     @State private var wearableFailed = false
-    // A fork's backup, added to what is here (`ForkBackupFile`).
-    @State private var forkBackupImporting = false
-    @State private var forkBackupSummary: String?
-    @State private var forkBackupFailed = false
     #if OURA_CLOUD_IMPORT
     // Oura history import (compiled in ONLY with OURA_CLOUD_IMPORT): a one-time, user-initiated,
     // foreground OAuth + backfill of the user's own history over the Oura API, as an alternative to
@@ -463,7 +459,7 @@ struct DataSourcesView: View {
                     Label(wearableImporting ? "Importing…" : "Choose export…", systemImage: "tray.and.arrow.down")
                 }
                 .buttonStyle(NoopButtonStyle(importButtonKind))
-                .disabled(model.hasActiveImport || nutritionImporting || liftingImporting || activityFileImporting || wearableImporting || forkBackupImporting)
+                .disabled(model.hasActiveImport || nutritionImporting || liftingImporting || activityFileImporting || wearableImporting)
                 if wearableImporting { ProgressView().controlSize(.small) }
             }
             if let s = wearableSummary {
@@ -473,23 +469,14 @@ struct DataSourcesView: View {
         }
     }
 
-    /// A fork's backup: adds what is missing here, never a restore. The words after it are `ImportReportText`'s.
+    /// A backup of Aura is chosen where every backup is, on the Backup page, which recognises it (`ForkBackupOffer`).
     private var forkBackupCard: some View {
         card(title: String(localized: "Aura backup"), icon: "arrow.right.doc.on.clipboard", tint: StrandPalette.accent,
-             subtitle: String(localized: "Coming from Aura? Make a backup there and choose the file here. Forge adds what it doesn't have yet: strap readings, nights, workouts, food, weight, journal and more. Only nights you corrected there replace nights here that you never corrected.")) {
-            HStack(spacing: NoopMetrics.space3) {
-                Button { presentImporter(.forkBackup) } label: {
-                    Label(forkBackupImporting ? "Importing…" : "Choose Aura backup…", systemImage: "tray.and.arrow.down")
-                }
-                .buttonStyle(NoopButtonStyle(importButtonKind))
-                .disabled(model.hasActiveImport || nutritionImporting || liftingImporting || activityFileImporting || wearableImporting || forkBackupImporting)
-                if forkBackupImporting { ProgressView().controlSize(.small) }
+             subtitle: String(localized: "Coming from Aura? Make a backup there, then choose the file under Backup with Import. Forge recognises it and adds what it doesn't have yet.")) {
+            NavigationLink(destination: BackupSyncView()) {
+                Label("Open Backup", systemImage: "externaldrive")
             }
-            if let s = forkBackupSummary {
-                Text(s).font(StrandFont.subhead)
-                    .foregroundStyle(forkBackupFailed ? StrandPalette.statusWarningForeground : StrandPalette.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            .buttonStyle(NoopButtonStyle(importButtonKind))
         }
     }
 
@@ -574,9 +561,6 @@ struct DataSourcesView: View {
         case .wearable:
             wearableSummary = said(failure, .wearable)
             wearableFailed = true
-        case .forkBackup:
-            forkBackupSummary = said(failure, .forkBackup)
-            forkBackupFailed = true
         }
     }
 
@@ -602,8 +586,6 @@ struct DataSourcesView: View {
             importActivityFile(url: url)
         case .wearable:
             importWearable(url: url)
-        case .forkBackup:
-            importForkBackup(url: url)
         }
     }
 
@@ -877,36 +859,6 @@ struct DataSourcesView: View {
         }
     }
 
-    /// Adds a fork's backup to the store. Its days with new readings are scored by the pass that also scores filled-in
-    /// older strap days (`OlderStrapRecordsModel`, asked every minute on Today).
-    private func importForkBackup(url: URL) {
-        forkBackupImporting = true
-        forkBackupSummary = nil
-        forkBackupFailed = false
-        Task {
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            do {
-                guard let store = await repo.storeHandle() else {
-                    throw ImportFailure(problem: .storeUnavailable, technical: "store not open")
-                }
-                let defaults = UserDefaults.standard
-                let report = try await ForkBackupFile.add(
-                    url, to: store,
-                    deletedNights: defaults.stringArray(forKey: Repository.dismissedSleepDefaultsKey) ?? [],
-                    deletedWorkouts: defaults.stringArray(forKey: WorkoutSource.dismissedDefaultsKey) ?? [])
-                await repo.refresh()
-                forkBackupSummary = ImportReportText.forkBackup(report)
-                FinishSetup.markDone(.importData)
-                logImport(ImportReportText.log(report))
-            } catch {
-                forkBackupSummary = said(ImportFailure(error, file: url), .forkBackup)
-                forkBackupFailed = true
-            }
-            forkBackupImporting = false
-        }
-    }
-
     /// ah-delete (#616): purge every row stored under the "apple-health" source by calling
     /// `DeviceRegistryStore.deleteAllData(deviceId:)` (via the device registry's `deleteDeviceData`,
     /// which clears all `deviceId`-keyed tables in one transaction). The registry row itself is the
@@ -966,7 +918,6 @@ struct DataSourcesView: View {
         case lifting
         case activityFile
         case wearable
-        case forkBackup
 
         var allowedContentTypes: [UTType] {
             // `.folder` lets macOS users point at an *unzipped* export directory. On iOS the Files
@@ -1017,9 +968,6 @@ struct DataSourcesView: View {
                 #else
                 return [.json, .zip, .data]
                 #endif
-            case .forkBackup:
-                // `.noopbak` has no system type; the importer looks inside, so any file can be chosen.
-                return [.zip, .data]
             }
         }
     }
