@@ -260,10 +260,10 @@ fun studioPhoto(name: String?): Int {
 
 /** iOS `GoalHeroImage`: the photo filling its box, cropped. */
 @Composable
-fun StudioPhotoImage(name: String?, modifier: Modifier = Modifier) {
+fun StudioPhotoImage(name: String?, modifier: Modifier = Modifier, alignment: Alignment = Alignment.Center) {
     val id = studioPhoto(name)
     if (id != 0) {
-        Image(painterResource(id), contentDescription = null, contentScale = ContentScale.Crop, modifier = modifier)
+        Image(painterResource(id), contentDescription = null, contentScale = ContentScale.Crop, alignment = alignment, modifier = modifier)
     } else {
         Box(modifier.background(Color.DarkGray))
     }
@@ -548,9 +548,11 @@ private fun PhotoStatusBar(onPhoto: Boolean) {
 @Composable
 fun StudioPhotoHeader(photo: String, title: String, modifier: Modifier = Modifier, eyebrow: String? = null,
                       figures: List<Pair<String, String>> = emptyList(), height: Dp = 220.dp,
-                      fadesInto: Color = ForgePhoto.shade) {
+                      fadesInto: Color = ForgePhoto.shade,
+                      /** What stays when the picture is cut to the box: the middle, or the top where a face is. */
+                      alignment: Alignment = Alignment.Center) {
     Box(modifier.fillMaxWidth().heightIn(min = height)) {
-        StudioPhotoImage(photo, Modifier.matchParentSize())
+        StudioPhotoImage(photo, Modifier.matchParentSize(), alignment)
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
             0f to ForgePhoto.shade.copy(alpha = 0.3f), 0.28f to ForgePhoto.shade.copy(alpha = 0f),
             0.62f to fadesInto.copy(alpha = 0.55f), 1f to fadesInto.copy(alpha = 0.9f))))

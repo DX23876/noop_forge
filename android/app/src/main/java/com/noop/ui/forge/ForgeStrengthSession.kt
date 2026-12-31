@@ -69,7 +69,7 @@ internal fun ForgeDoneHero(s: CoreTrainingSession.Output, mass: UnitSystem, dist
         s.avgHr?.let { "$it bpm" to StudioText.t("Average heart rate") })
     com.noop.ui.forge.studio.StudioPhotoHeader(
         s.photo.orEmpty(), if (s.summary != null) StudioText.t("Workout complete") else s.title,
-        Modifier.clip(RoundedCornerShape(ForgeMetrics.cardRadius)), eyebrow = s.takeaway, figures = figures, height = 340.dp)
+        Modifier.clip(RoundedCornerShape(ForgeMetrics.cardRadius)), eyebrow = s.takeaway, figures = figures, height = 340.dp, alignment = Alignment.TopCenter)
 }
 
 /** The session's headline figures in one card, three abreast: what was lifted first, then time and heart (iOS `forgeStats`). */
@@ -77,13 +77,15 @@ internal fun ForgeDoneHero(s: CoreTrainingSession.Output, mass: UnitSystem, dist
 internal fun StrengthStatsCard(s: CoreTrainingSession.Output, summary: CoreTrainingSession.Summary, mass: UnitSystem, underHero: Boolean = false) {
     val stats = listOfNotNull(
         if (underHero) null else whole(summary.workingSets) to StudioText.t("working sets"),
-        whole(summary.exerciseCount) to StudioText.t("exercises"),
-        if (underHero && summary.volumeKg > 0) null else strengthWeight(summary.volumeKg, mass) to StudioText.t("volume"),
+        // One exercise is named in the list below, and a volume of nothing says nothing (iOS `sessionFacts`).
+        summary.exerciseCount.takeIf { it > 1 }?.let { whole(it) to StudioText.t("exercises") },
+        if (underHero || summary.volumeKg <= 0) null else strengthWeight(summary.volumeKg, mass) to StudioText.t("volume"),
         s.durationS?.takeIf { it > 0 && !underHero }?.let { durationText(it / 60) to StudioText.t("time") },
         s.avgHr?.let { whole(it) to StudioText.t("avg heart") },
         s.energyKcal?.let { whole(it.roundToInt()) to StudioText.t("kcal") },
         summary.meanRPE?.let { oneDigit(it) to StudioText.t("mean RPE") },
     )
+    if (stats.isEmpty() && summary.volumeSets >= summary.workingSets) return
     ForgeCard(Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             stats.chunked(3).forEach { line ->

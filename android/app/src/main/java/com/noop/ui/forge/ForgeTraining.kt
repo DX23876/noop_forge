@@ -1555,6 +1555,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     fun change(block: () -> CoreTraining.Draft?) = scope.launch {
         val saved = changes.withLock { core(context, block)?.also { draft = it } }
         if (saved != null) return@launch
+        // The workout was finished or dropped elsewhere while this page stayed open: there is nothing left to change.
+        if (draft != null && core(context) { CoreTraining.snapshot(emptyList()) }?.hasDraft == false) { onClose(); return@launch }
         strapNotice = context.getString(R.string.forge_training_not_saved)
         (context.applicationContext as NoopApplication).ble
             .externalLog("Training: a change did not take — no draft, or the store refused the write")
