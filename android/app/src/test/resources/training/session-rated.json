@@ -302,6 +302,7 @@
   "kind" : "strength",
   "maxHr" : 140,
   "notes" : "Synthetic session note",
+  "photo" : "afterPhoto_strength_m1",
   "rating" : {
     "durationMinutes" : 60,
     "id" : "session-rpe-1793016000",
@@ -310,6 +311,7 @@
     "rpe" : 9,
     "timing" : "later"
   },
+  "showsSpeed" : false,
   "source" : "hevy_csv",
   "startTs" : 1793016000,
   "summary" : {

@@ -55,7 +55,9 @@
     "forearms" : 1,
     "quadriceps" : 1
   },
+  "photo" : "afterPhoto_strength_m1",
   "pulseSource" : "none",
+  "showsSpeed" : false,
   "source" : "noop_native",
   "startTs" : 1793016000,
   "summary" : {

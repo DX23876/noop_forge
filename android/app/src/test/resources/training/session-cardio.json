@@ -16,6 +16,8 @@
   "kind" : "endurance",
   "maxHr" : 170,
   "notes" : "Synthetic cardio note",
+  "photo" : "afterPhoto_run_m1",
+  "showsSpeed" : false,
   "source" : "manual",
   "startTs" : 1793016000,
   "takeaway" : "30 minutes done. They count for your week.",

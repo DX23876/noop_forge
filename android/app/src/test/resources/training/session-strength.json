@@ -302,6 +302,8 @@
   "kind" : "strength",
   "maxHr" : 140,
   "notes" : "Synthetic session note",
+  "photo" : "afterPhoto_strength_m1",
+  "showsSpeed" : false,
   "source" : "hevy_csv",
   "startTs" : 1793016000,
   "summary" : {
