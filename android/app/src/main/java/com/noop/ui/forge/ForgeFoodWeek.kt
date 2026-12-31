@@ -50,6 +50,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableIntStateOf
 import com.noop.R
 import com.noop.core.CoreFood
+import com.noop.core.StudioText
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -115,8 +116,8 @@ internal fun FoodPhotoPicture(id: String, modifier: Modifier) {
 
 /** The evening's one or two observations, under the plate. */
 @Composable
-internal fun FoodSentence(points: List<CoreFood.SentencePoint>) {
-    val text = points.mapNotNull { p ->
+internal fun FoodSentence(sentence: CoreFood.Sentence, form: String? = null) {
+    val said = sentence.points.mapNotNull { p ->
         when (p.nutrient to p.plenty) {
             "protein_g" to true -> stringResource(R.string.food_sentence_protein_plenty)
             "protein_g" to false -> stringResource(R.string.food_sentence_protein_low)
@@ -129,7 +130,12 @@ internal fun FoodSentence(points: List<CoreFood.SentencePoint>) {
                 else -> null
             }
         }
-    }.joinToString(" ")
+    }
+    // The plan's word about the day. Mid-sentence names go lower case, except in German, which capitalises its nouns.
+    val locale = Locale.getDefault()
+    val inSentence: (String) -> String = { if (locale.language == "de") it else it.lowercase(locale) }
+    val offPlan = sentence.offPlan?.let { motif -> form?.let { StudioText.t("Quite a lot of %@ for %@.", inSentence(motifName(motif)), inSentence(formName(it))) } }
+    val text = (said + listOfNotNull(offPlan)).joinToString(" ")
     if (text.isNotEmpty()) {
         Text(text, style = Forge.type.body, color = Forge.colors.text, textAlign = TextAlign.Center,
              modifier = Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4))
