@@ -2228,8 +2228,8 @@ private struct OnboardingDayPicture: View {
         // The photo keeps its own light; only its foot goes dark, where the slogan and the button stand.
         return hero
             ? [.init(color: .black.opacity(0.35), location: 0), .init(color: .black.opacity(0), location: 0.16),  // theme-ok: on a photo
-               .init(color: .black.opacity(0), location: 0.45), .init(color: .black.opacity(0.7), location: 0.68),  // theme-ok: on a photo
-               .init(color: .black.opacity(0.92), location: 1)]  // theme-ok: on a photo
+               .init(color: .black.opacity(0), location: 0.44), .init(color: .black, location: 0.66),  // theme-ok: on a photo
+               .init(color: .black, location: 1)]  // theme-ok: on a photo
             : [.init(color: base.opacity(0.78), location: 0), .init(color: base.opacity(0.88), location: 0.2),
                .init(color: base.opacity(0.93), location: 0.45), .init(color: base.opacity(0.96), location: 1)]
     }
@@ -2242,10 +2242,13 @@ private struct OnboardingDayPicture: View {
                 Image(hero ? "onboarding-people" : "onboarding-day\(index)")
                     .resizable()
                     .scaledToFill()
-                    .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+                    // The group stands in the whole width, so nobody at its edge is cut off; the dark ground goes on below it.
+                    .frame(width: geo.size.width, height: hero ? geo.size.width * 1.5 : geo.size.height, alignment: .top)
+                    .frame(height: geo.size.height, alignment: .top)
+                    .background(Color.black)  // theme-ok: on a photo
                     .blur(radius: hero ? 0 : 24, opaque: true)
                     // A blurred picture stands still: nobody sees it drift, and each frame would be blurred again.
-                    .scaleEffect(drift && hero ? 1.05 : 1.0, anchor: .top)
+                    .scaleEffect(drift && hero ? 1.03 : 1.0, anchor: .center)
                     .clipped()
                     .id(hero ? 0 : index)
                     .transition(.opacity)

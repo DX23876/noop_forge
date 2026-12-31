@@ -1960,15 +1960,16 @@ private fun OnboardingDayPicture(progress: Float, hero: Boolean) {
     val base = Palette.surfaceBase
     // The photo keeps its own light; only its foot goes dark, where the slogan and the button stand.
     val black = Color.Black  // theme-ok: on a photo
-    val stops = if (hero) arrayOf(0f to black.copy(alpha = 0.35f), 0.16f to black.copy(alpha = 0f), 0.45f to black.copy(alpha = 0f),
-                                  0.68f to black.copy(alpha = 0.7f), 1f to black.copy(alpha = 0.92f))
+    val stops = if (hero) arrayOf(0f to black.copy(alpha = 0.35f), 0.16f to black.copy(alpha = 0f), 0.44f to black.copy(alpha = 0f), 0.66f to black, 1f to black)
                 else arrayOf(0f to base.copy(alpha = 0.78f), 0.2f to base.copy(alpha = 0.88f),
                              0.45f to base.copy(alpha = 0.93f), 1f to base.copy(alpha = 0.96f))
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().then(if (hero) Modifier.background(Color.Black) else Modifier)) {  // theme-ok: on a photo
         androidx.compose.animation.Crossfade(targetState = picture, animationSpec = tween(900), label = "") { i ->
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(i), contentDescription = null,
-                contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopCenter,
+                // The group stands in the whole width, so nobody at its edge is cut off; the dark ground goes on below it.
+                contentScale = if (hero) androidx.compose.ui.layout.ContentScale.FillWidth else androidx.compose.ui.layout.ContentScale.Crop,
+                alignment = Alignment.TopCenter,
                 // Behind every page but the welcome it is a blurred mood. Before Android 12 there is no blur and the veil does it alone.
                 modifier = Modifier.fillMaxSize().then(if (hero) Modifier else Modifier.blur(24.dp)),
             )
