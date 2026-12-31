@@ -23,7 +23,7 @@ struct FollowRouteButton: View {
     }
 }
 
-private struct FollowRouteSheet: View {
+struct FollowRouteSheet: View {
     let wayId: String
     let title: String
     let family: PlannedDay.Family?

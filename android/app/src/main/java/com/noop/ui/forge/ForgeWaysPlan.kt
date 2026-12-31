@@ -20,12 +20,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Redo
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ContentCut
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.OpenWith
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -72,7 +76,6 @@ import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -94,6 +97,11 @@ internal class PlanWire(val json: JSONObject) {
     val notes = json.optJSONArray("noteTexts").strings() + listOf(json.optString("paceText"))
     val isReady = json.optBoolean("isReady")
     val isFull = json.optBoolean("isFull")
+    val canReverse = json.optBoolean("canReverse")
+    val avoidsSteep = json.optBoolean("avoidsSteep")
+    /** Set where map data can lead around steep climbs. */
+    val steepText = json.str("steepText")
+    fun canSplit(at: Int) = json.optJSONArray("canSplit")?.optBoolean(at) == true
     val credit = json.str("creditText")
 }
 
@@ -117,12 +125,15 @@ internal class PlanRouteState private constructor(val id: String?, family: Strin
     var refusal by mutableStateOf<String?>(null)
         private set
     private var past by mutableStateOf<List<JSONObject>>(emptyList())
+    /** What was taken back, the last one at the end. */
+    private var ahead by mutableStateOf<List<JSONObject>>(emptyList())
     private var pace: Double? = null
     private val order = Mutex()
     private val firstFamily = family?.takeIf { it in PlannedRoutes.FAMILIES } ?: "running"
     private val firstShape = shape
 
     val canUndo get() = past.isNotEmpty()
+    val canRedo get() = ahead.isNotEmpty()
 
     /** The stored route, or an empty plan. A draft stays as it is. */
     suspend fun open(context: Context) {
@@ -203,8 +214,31 @@ internal class PlanRouteState private constructor(val id: String?, family: Strin
         val last = past.lastOrNull() ?: return@step
         choose(null)
         val next = CoreWayPlan.edit(context, last, null, pace).json ?: return@step
+        wire?.let { ahead = ahead + it.plan }
         past = past.dropLast(1)
         wire = PlanWire(next)
+    }
+
+    suspend fun redo(context: Context) = step {
+        val last = ahead.lastOrNull() ?: return@step
+        choose(null)
+        val next = CoreWayPlan.edit(context, last, null, pace).json ?: return@step
+        wire?.let { past = past + it.plan }
+        ahead = ahead.dropLast(1)
+        wire = PlanWire(next)
+    }
+
+    /** Stores both parts as routes of their own. True when they are there. */
+    suspend fun split(context: Context, at: Int): Boolean {
+        var done = false
+        step {
+            val plan = wire?.plan ?: return@step
+            val got = CoreWayPlan.split(context, plan, at, name)
+            done = got.json?.has("ids") == true
+            if (!done) refusal = got.refusalText ?: StudioText.t("That could not be saved. Nothing was changed.")
+        }
+        if (done) { drafts.remove(id.orEmpty()); PlannedRoutes.changed() }
+        return done
     }
 
     /** The stored route's id, or null with a sentence that says why not. */
@@ -222,6 +256,7 @@ internal class PlanRouteState private constructor(val id: String?, family: Strin
 
     private fun keep(plan: JSONObject) {
         past = (past + plan).takeLast(100)
+        ahead = emptyList()
         drafts[id.orEmpty()] = this
     }
 
@@ -287,7 +322,7 @@ private fun PlanRoute(id: String?, family: String?, shape: String, onSaved: (Sho
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space4)) {
             val chosen = state.chosen
             if (wire != null) {
-                if (chosen != null) PlanPoint(state, wire, chosen) else PlanFigures(state, wire)
+                if (chosen != null) PlanPoint(state, wire, chosen) { scope.launch { if (state.split(context, chosen)) onBack() } } else PlanFigures(state, wire)
             }
             where?.let { WhereIAmNote(it, StudioText.t("Move the map to your start.")) }
             if (wire != null && chosen == null) PlanChoices(state, wire)
@@ -297,7 +332,7 @@ private fun PlanRoute(id: String?, family: String?, shape: String, onSaved: (Sho
 }
 
 /** How far around the middle the map data is drawn. */
-private const val GROUND_REACH = 2_500.0
+private const val GROUND_REACH = 2_000.0
 
 /**
  * The drawing a route is planned on: a tap sets a point, a tap on a point chooses it. Straight pieces are dashed, so that nobody takes
@@ -315,16 +350,9 @@ private fun PlanMap(state: PlanRouteState, here: LatLng?, onLocate: () -> Unit, 
     LaunchedEffect(wire != null) { if (start == null) start = wire?.pieces?.map { it.line }?.let { WaysArea.of(it) } ?: wire?.points?.firstOrNull()?.let { WaysArea.around(it, 1_500.0) } }
     val area = here?.let { at -> remember(at) { WaysArea.around(at, 1_500.0) } } ?: start ?: own?.second?.middle?.let { at -> remember(at) { WaysArea.around(at, 1_500.0) } }
     var middle by remember(area) { mutableStateOf(area?.middle) }
-    var ground by remember { mutableStateOf<JSONObject?>(null) }
-    LaunchedEffect(middle) {
-        val at = middle ?: return@LaunchedEffect
-        // While the fingers still move, the last one asks.
-        delay(250)
-        ground = CoreWayPlan.ground(context, at.lat, at.lon, GROUND_REACH).json ?: ground
-    }
-    val streets = remember(ground) { listOf("roads", "ways").flatMap { key -> ground?.optJSONArray(key).strings() }.mapNotNull { p -> runCatching { RouteMath.decode(p) }.getOrNull()?.takeIf { it.size > 1 }?.let { WaysLine(it, 0) } } }
+    val ground = rememberGround(middle, GROUND_REACH)
     // The own ways are drawn stronger than the streets, all of them grey under the route.
-    val lines = remember(streets, own) { streets + own?.first.orEmpty().map { WaysLine(it.points, if (streets.isEmpty()) 1 else 3) } }
+    val lines = remember(ground, own) { own?.first.orEmpty().map { WaysLine(it.points, if (ground?.isEmpty != false) 1 else 3) } }
     val colors = Forge.colors
     val measurer = rememberTextMeasurer()
     val number = Forge.type.caption.copy(fontWeight = FontWeight.Bold, color = colors.text)
@@ -339,8 +367,7 @@ private fun PlanMap(state: PlanRouteState, here: LatLng?, onLocate: () -> Unit, 
                 pathEffect = if (piece.isStraight) PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 9.dp.toPx())) else null))
         }
         here?.let { at ->
-            drawCircle(colors.surface, 9.dp.toPx(), place(at))
-            drawCircle(colors.accent, 6.dp.toPx(), place(at))
+            drawHere(place(at), colors.accent, colors.surface)
         }
         points.forEachIndexed { i, p ->
             val at = place(p)
@@ -355,14 +382,14 @@ private fun PlanMap(state: PlanRouteState, here: LatLng?, onLocate: () -> Unit, 
     }
     Box(modifier.background(colors.inset)) {
         if (area != null) {
-            WaysCanvas(lines, area, MoreDest.PlanRoute.pageTitle(), Modifier.fillMaxSize(), moves = true, quiet = true, onMiddle = { middle = it },
+            WaysCanvas(lines, area, MoreDest.PlanRoute.pageTitle(), Modifier.fillMaxSize(), moves = true, quiet = true, ground = ground, onMiddle = { middle = it },
                 onTap = { at, perDp ->
                     // While a point waits for its new place, a tap beside another one is that place.
                     val near = if (state.tap != PlanRouteState.Tap.Add) null else points.indices.minByOrNull { RouteMath.haversineMeters(points[it], at) }
                     if (near != null && RouteMath.haversineMeters(points[near], at) <= 24 * perDp) state.choose(if (state.chosen == near) null else near) else set(at)
                 }, over = over)
             // Said where it is missed: this app has no map of its own.
-            if (streets.isEmpty() && ground != null && points.size < 2) Text(
+            if (ground?.isEmpty == true && points.size < 2) Text(
                 if (own?.first.isNullOrEmpty()) StudioText.t("There is no map behind it here yet. A GPX file from another app shows a route best for now.") else StudioText.t("There is no map behind it here yet. The grey lines are ways you have recorded."),
                 Modifier.align(Alignment.BottomStart).padding(ForgeMetrics.space3).background(colors.surface, RoundedCornerShape(ForgeMetrics.innerRadius)).padding(ForgeMetrics.space3),
                 style = Forge.type.footnote, color = colors.text)
@@ -372,6 +399,7 @@ private fun PlanMap(state: PlanRouteState, here: LatLng?, onLocate: () -> Unit, 
         }
         Column(Modifier.align(Alignment.TopEnd).padding(ForgeMetrics.space3), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             MapTool(Icons.AutoMirrored.Rounded.Undo, StudioText.t("Undo"), state.canUndo) { scope.launch { state.undo(context) } }
+            MapTool(Icons.AutoMirrored.Rounded.Redo, StudioText.t("Redo"), state.canRedo) { scope.launch { state.redo(context) } }
             MapTool(Icons.Rounded.MyLocation, StudioText.t("Show where I am"), true, onLocate)
             MapTool(Icons.Rounded.Delete, StudioText.t("Start over"), points.isNotEmpty()) { scope.launch { state.startOver(context) } }
         }
@@ -391,7 +419,7 @@ private fun PlanMap(state: PlanRouteState, here: LatLng?, onLocate: () -> Unit, 
 
 /** A round button over the drawing; faint while there is nothing to do for it. */
 @Composable
-private fun MapTool(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) =
+internal fun MapTool(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) =
     Box(Modifier.size(48.dp).alpha(if (enabled) 1f else 0.45f).clip(CircleShape).background(Forge.colors.surface).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center) { Icon(icon, contentDescription = label, tint = Forge.colors.text, modifier = Modifier.size(22.dp)) }
 
@@ -432,14 +460,22 @@ private fun PlanChoices(state: PlanRouteState, wire: PlanWire) {
     OutlinedTextField(state.name, { state.name = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text(StudioText.t("Name, if you like")) },
                       colors = OutlinedTextFieldDefaults.colors(focusedContainerColor = Forge.colors.surface, unfocusedContainerColor = Forge.colors.surface,
                                                                 focusedTextColor = Forge.colors.text, unfocusedTextColor = Forge.colors.text))
+    if (wire.canReverse || wire.steepText != null) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+        if (wire.canReverse) HubRow(Icons.Rounded.SwapHoriz, Forge.colors.trainingAccent, StudioText.t("Turn the direction around"), "") { scope.launch { state.edit(context, args("action" to "reverse")) } }
+        if (wire.canReverse && wire.steepText != null) HubDivider(ForgeMetrics.space4)
+        wire.steepText?.let { words ->
+            Box(Modifier.padding(horizontal = ForgeMetrics.space4)) { ForgeToggleRow(words, null, wire.avoidsSteep) { on -> scope.launch { state.edit(context, args("action" to "avoidSteep", "on" to on)) } } }
+        }
+    }
 }
 
 /** What can be done with the chosen point. */
 @Composable
-private fun PlanPoint(state: PlanRouteState, wire: PlanWire, index: Int) {
+private fun PlanPoint(state: PlanRouteState, wire: PlanWire, index: Int, onSplit: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val tint = Forge.colors.trainingAccent
+    var asksSplit by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(StudioText.t("Point %lld", index + 1), Modifier.weight(1f).semantics { heading() }, style = Forge.type.headline, color = Forge.sceneInk.text)
         ForgeTextAction(StudioText.t("Done")) { state.choose(null) }
@@ -453,6 +489,14 @@ private fun PlanPoint(state: PlanRouteState, wire: PlanWire, index: Int) {
             HubRow(if (state.tap == PlanRouteState.Tap.Insert) Icons.Rounded.TouchApp else Icons.Rounded.Add, tint, StudioText.t("Add a point after it"), "") { state.wait(PlanRouteState.Tap.Insert) }
             HubDivider(MenuRowLabelInset)
         }
+        if (wire.canSplit(index)) {
+            HubRow(Icons.Rounded.ContentCut, tint, StudioText.t("Cut the route in two here"), "") { asksSplit = true }
+            HubDivider(MenuRowLabelInset)
+        }
         HubRow(Icons.Rounded.Delete, ForgeTokens.Color.systemRed.resolve(), StudioText.t("Delete"), "") { scope.launch { state.removeChosen(context) } }
     }
+    if (asksSplit) AlertDialog(onDismissRequest = { asksSplit = false }, title = { Text(StudioText.t("Cut the route in two here")) },
+        text = { Text(StudioText.t("Both parts are saved as routes of their own. A route you saved before stays as it is.")) },
+        confirmButton = { TextButton({ asksSplit = false; onSplit() }) { Text(StudioText.t("Save both parts")) } },
+        dismissButton = { TextButton({ asksSplit = false }) { Text(StudioText.t("Cancel")) } })
 }

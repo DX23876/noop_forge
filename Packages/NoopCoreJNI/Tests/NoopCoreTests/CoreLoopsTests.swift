@@ -32,6 +32,7 @@ final class CoreLoopsTests: XCTestCase {
 
         var page = try await object("loops.find", wish)
         XCTAssertEqual(page["missing"] as? String, "noRegion"); XCTAssertNotNil(page["missingText"] as? String); XCTAssertNotNil(page["creditText"] as? String)
+        let own = try XCTUnwrap(page["own"] as? [String: Any]); XCTAssertEqual((own["routes"] as? [Any])?.count, 0); XCTAssertNotNil(own["missingText"] as? String)
         page = try await object("regions.list", ["list": list, "here": here, "language": "de"])
         let row = try XCTUnwrap((page["regions"] as? [[String: Any]])?.first)
         XCTAssertEqual(row["name"] as? String, "Stadt"); XCTAssertEqual((row["row"] as? [String: Any])?["state"] as? String, "notLoaded"); XCTAssertNotNil(row["askText"] as? String)

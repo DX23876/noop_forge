@@ -11,7 +11,7 @@ public struct RouteGuide: Equatable, Sendable {
     public enum News: Equatable, Sendable {
         case follow(RouteFollower.Event)
         case turn(RouteTurnCaller.Call)
-        /// Seconds ahead of the earlier time, below 0 behind it. `isFinal` at the end of the route.
+        /// Seconds ahead of the earlier time, below 0 behind it. `isFinal` at the end of a route taken from its start.
         case race(aheadS: Double, isFinal: Bool)
     }
 
@@ -71,7 +71,7 @@ public struct RouteGuide: Equatable, Sendable {
         // Read first: `race` is being changed during the call.
         let seconds = clock.seconds, meters = route.meters
         if let ahead = race?.step(doneM: done, skippedM: skipped, clock: seconds, meters: meters, isFinished: isFinished) {
-            out.append(.race(aheadS: ahead, isFinal: isFinished))
+            out.append(.race(aheadS: ahead, isFinal: isFinished && race?.isWhole == true))
         }
         return out
     }
@@ -95,18 +95,37 @@ public enum RouteReturn {
         public var line: [RouteFix]
     }
 
+    /// Why there is nothing to choose.
+    public enum Nothing: String, Codable, CaseIterable, Sendable {
+        /// Too near for a route to follow.
+        case startIsNear
+        /// On a loop: the end is nearer than the start behind.
+        case goingOnIsShorter
+        /// On a loop: turning round saves too little.
+        case goingOnIsAboutAsShort
+    }
+    public struct Answer: Codable, Equatable, Sendable {
+        /// The shortest first, only those clearly shorter than going on.
+        public var ways: [Option]
+        /// Set when there are none.
+        public var nothing: Nothing?
+    }
+
     /// Assumptions: a place of the route this close can be reached from here; a way that saves less is not worth a choice.
     static let hereM = 25.0, leastSavedM = 300.0
+    /// Shorter than this nothing can be followed (`RouteToFollow`).
+    static let leastM = 200.0
 
-    /// The shortest first, only those clearly shorter than going on. `path` is what the map data found from here to the start.
-    public static func options(_ route: RouteToFollow, doneM: Double, here: RouteFix, path: [RouteFix]? = nil) -> [Option] {
+    /// `path` is what the map data found from here to the start.
+    public static func options(_ route: RouteToFollow, doneM: Double, here: RouteFix, path: [RouteFix]? = nil) -> Answer {
         let left = max(0, route.meters - doneM)
         // On a one-way route the end is not where it began, so going on is no way back.
         let most = route.isLoop ? left - leastSavedM : Double.infinity
-        var out: [Option] = []
+        var out: [Option] = [], shortest = Double.infinity
         func offer(_ kind: Kind, _ line: [RouteFix]) {
             let meters = RouteMatch.length(line)
-            if line.count >= 2, meters >= 200, meters <= most { out.append(Option(kind: kind, meters: meters, line: line)) }
+            shortest = min(shortest, meters)
+            if line.count >= 2, meters >= leastM, meters <= most { out.append(Option(kind: kind, meters: meters, line: line)) }
         }
         let been = route.part(from: 0, to: doneM)
         offer(.sameWay, [here] + been.reversed())
@@ -115,7 +134,9 @@ public enum RouteReturn {
             let later = route.places(here, from: min(route.meters, doneM + leastSavedM), within: hereM)
             if let at = later.last { offer(.cut, [here] + route.part(from: at, to: route.meters)) }
         }
-        return out.sorted { $0.meters < $1.meters }
+        guard out.isEmpty else { return Answer(ways: out.sorted { $0.meters < $1.meters }, nothing: nil) }
+        if route.isLoop, shortest >= left { return Answer(ways: [], nothing: .goingOnIsShorter) }
+        return Answer(ways: [], nothing: shortest < leastM ? .startIsNear : .goingOnIsAboutAsShort)
     }
 }
 

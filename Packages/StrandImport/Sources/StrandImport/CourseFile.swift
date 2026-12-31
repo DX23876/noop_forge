@@ -17,4 +17,16 @@ public struct CourseFile: Sendable, Equatable {
         let points = GpxParser.places(data: data)
         return points.count >= 2 ? CourseFile(points: points) : nil
     }
+
+    /// The way in a GPX, TCX or FIT file, a recorded one as well as a planned one. The content says what it is: files are renamed on their way.
+    public static func readAny(_ data: Data) -> CourseFile? {
+        guard data.count <= ActivityFileImporter.maxBytes else { return nil }
+        let points: [Point]
+        switch ActivityFileImporter.detectFormat(data: data) {
+        case .fit: points = FitParser.places(data: data)
+        case .tcx: points = TcxParser.places(data: data)
+        case .gpx, .unknown: points = GpxParser.places(data: data)
+        }
+        return points.count >= 2 ? CourseFile(points: points) : nil
+    }
 }

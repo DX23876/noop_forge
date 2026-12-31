@@ -21,6 +21,7 @@ public struct RouteGhost: Codable, Equatable, Sendable {
 
     /// Assumptions: how much of the route may be missing at both ends and in between.
     static let edgeM = 90.0, edgeShare = 0.03
+    static func edge(_ meters: Double) -> Double { max(edgeM, edgeShare * meters) }
 
     /// nil when the track did not take this route from its start to its end, or has no times.
     public init?(_ track: RouteTrack, on route: RouteToFollow, id: String, day: String) {
@@ -41,7 +42,7 @@ public struct RouteGhost: Codable, Equatable, Sendable {
             if let last = along.last, at <= last { continue }
             along.append(at); seconds.append(clock.seconds)
         }
-        let room = max(Self.edgeM, Self.edgeShare * route.meters)
+        let room = Self.edge(route.meters)
         guard along.count >= 10, let first = along.first, let last = along.last, first <= room, route.meters - last <= room,
               follower.reading.skippedM <= room else { return nil }
         let start = seconds[0]
@@ -92,6 +93,8 @@ public struct RouteRace: Equatable, Sendable {
     public private(set) var aheadS: Double?
     /// A piece was left out: the two are no longer the same way, and nothing is said any more.
     public private(set) var isOver = false
+    /// It began near the start. Whoever joined later was only timed over a part, and that is no time for the route.
+    public var isWhole: Bool { begun.map { $0.done <= RouteGhost.edge(ghost.meters) } ?? false }
     private var begun: (done: Double, clock: Double, skipped: Double)?
     private var told = 0
     /// Told at these shares of the way, and at its end.

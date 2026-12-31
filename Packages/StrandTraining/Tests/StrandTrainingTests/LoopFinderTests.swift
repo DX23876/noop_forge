@@ -211,6 +211,16 @@ final class LoopFinderTests: XCTestCase {
         XCTAssertEqual(back.line.first, way.line.last); XCTAssertEqual(back.line.last, way.line.first)
     }
 
+    func testAWayLeadsAroundAHillWhenAskedTo() throws {
+        func p(_ north: Double, _ east: Double) -> WayPoint { WayPoint(50 + north / 111_195, 8 + east / 71_474) }
+        // Straight over a hill of forty metres, or a sixth farther around it.
+        let points = [p(0, 0), p(500, 0), p(1_000, 0), p(500, 300)]
+        let edges = [(0, 1), (1, 2), (0, 3), (3, 2)].map { a, b in WayRegion.Edge(a: a, b: b, kind: .path, surface: .unknown, access: .foot, meters: points[a].meters(to: points[b])) }
+        let finder = LoopFinder(WayRegion(points: points, heights: [0, 40, 0, 0], edges: edges), sport: .running)
+        XCTAssertEqual(RouteMatch.length(try XCTUnwrap(finder.way(from: points[0], to: points[2])).line), 1_000, accuracy: 10)
+        XCTAssertEqual(RouteMatch.length(try XCTUnwrap(finder.way(from: points[0], to: points[2], avoidsSteep: true)).line), 1_166, accuracy: 12)
+    }
+
     func testARideKeepsOffWaysItMayNotTake() throws {
         // Every street open to walkers only: no way for a bike anywhere.
         let walkers = Self.town(access: .foot), a = Self.point(33, 33), b = Self.point(36, 35)

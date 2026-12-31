@@ -57,6 +57,8 @@ public enum RaceRecordKind: String, CaseIterable, Sendable {
     case recordCall
     /// The quick counter's movement, amounts and targets (`RepCounterSettings`): one row.
     case repCounter
+    /// A way the wearer marked as a favourite (`RouteShelf` in StrandCore), the id naming the way as pages do.
+    case favouriteRoute
 }
 
 public struct RaceRecord: Equatable, Sendable {

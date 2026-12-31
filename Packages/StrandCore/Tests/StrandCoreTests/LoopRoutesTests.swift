@@ -103,6 +103,25 @@ final class LoopRoutesTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(timed.wish).meters, 9_000, accuracy: 300); XCTAssertEqual(try XCTUnwrap(first.seconds), 3_000 * first.meters / 9_000, accuracy: 120)
     }
 
+    func testWithoutMapDataTheOwnWaysAnswer() async throws {
+        let store = try await WhoopStore.inMemory(), start = Self.t0 - 900_000
+        try await store.upsertWorkouts([WorkoutRow(startTs: start, endTs: start + 3_000, sport: "Running", source: "manual", durationS: 3_000, energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil,
+                                                   distanceM: 9_000, zonesJSON: nil, notes: nil, steps: nil)], deviceId: "strap")
+        let ok = try await RouteDigests.put((0...600).map { .init(lat: middle.lat + Double($0) * 15 / 111_195, lon: middle.lon, ts: Double(start + $0 * 5)) },
+                                            for: WorkoutKey(deviceId: "strap", startTs: start, sport: "Running"), store: store, now: 1)
+        XCTAssertTrue(ok)
+        func own(_ meters: Double?, _ seconds: Double?) async throws -> LoopRoutes.Own {
+            let r = try await LoopRoutes.read(.own(.running, meters: meters, seconds: seconds, .any, .any), from: middle, folder: folder, store: store, now: Self.t0, timeZone: TimeZone(identifier: "UTC")!)
+            XCTAssertEqual(r.missing, .noRegion)
+            return try XCTUnwrap(r.own)
+        }
+        let whole = try await own(nil, 3_000); XCTAssertEqual(whole.routes.count, 1); XCTAssertTrue(whole.turned.isEmpty, "the same way is not offered twice"); XCTAssertNil(whole.missing)
+        let back = try await own(5_000, nil); XCTAssertTrue(back.routes.isEmpty); XCTAssertEqual(try XCTUnwrap(back.turned.first).turnsAtM, 2_500); XCTAssertNil(back.missing)
+        let far = try await own(24_000, nil); XCTAssertTrue(far.isEmpty); XCTAssertEqual(far.missing, .noneThisLong)
+        XCTAssertNotEqual(LoopText.missingOwn(.noneThisLong, forToday: false).id, LoopText.missingOwn(.noneThisLong, forToday: true).id)
+        XCTAssertEqual([0, 0.04, 0.42, 0.97, 1].map { LoopText.known($0).id }, ["loops.known.none", "loops.known.none", "loops.known.about", "loops.known.all", "loops.known.all"])
+    }
+
     func testTheReasonWhenThereIsNone() async throws {
         let store = try await WhoopStore.inMemory()
         func missing(_ ask: LoopRoutes.Ask, _ at: RouteFix? = nil) async throws -> LoopRoutes.Result {
@@ -112,11 +131,12 @@ final class LoopRoutesTests: XCTestCase {
         }
         let run = LoopRoutes.Ask.own(.running, meters: 8_000, seconds: nil, .any, .any)
         var r = try await missing(run); XCTAssertEqual(r.missing, .noRegion)
+        XCTAssertEqual(r.own, LoopRoutes.Own(routes: [], turned: [], missing: .noRoutes))
         try put(Self.town(access: .foot))
         r = try await missing(run, RouteFix(lat: 52, lon: 13)); XCTAssertEqual(r.missing, .noRegion)
         r = try await missing(.own(.cycling, meters: 12_000, seconds: nil, .any, .any)); XCTAssertEqual(r.missing, .noWays)
         r = try await missing(.own(.running, meters: 90_000, seconds: nil, .any, .any)); XCTAssertEqual(r.missing, .length); XCTAssertEqual(r.longestM, 25_000)
-        r = try await missing(.kind(.easy, .strength, meters: 5_000, seconds: nil)); XCTAssertEqual(r.missing, .noSession)
+        r = try await missing(.kind(.easy, .strength, meters: 5_000, seconds: nil)); XCTAssertEqual(r.missing, .noSession); XCTAssertNil(r.own)
         // One road of ten kilometres without a turn, once at the edge of its region and once with other places all around.
         func road(_ around: [WayPoint]) -> Data {
             let points = (0...20).map { WayPoint(50 + Double($0) * 500 / 111_195, 8) } + around

@@ -75,7 +75,7 @@ final class PlannedRouteBookTests: XCTestCase {
         let whole = try await PlannedRouteBook.gpx(r.id, whole: true, title: "Run", store: store, now: now, timeZone: zone)
         let data = try XCTUnwrap(whole), text = String(decoding: data, as: UTF8.self)
         XCTAssertTrue(text.contains("Bridge &amp; back")); XCTAssertFalse(text.contains("<time>")); XCTAssertFalse(text.contains("OpenStreetMap"))
-        let same = try await PlannedRouteBook.bring(data, fileName: "Bridge.gpx", family: .walking, store: store, now: now + 5)
+        let same = try await PlannedRouteBook.bring(data, fileName: "Bridge.gpx", family: .running, store: store, now: now + 5)
         XCTAssertEqual(same.id, r.id, "the same way twice is one")
         // For others: without what lies around the start and the end.
         let shared = try await PlannedRouteBook.gpx(r.id, whole: false, title: "Run", store: store, now: now, timeZone: zone)
@@ -84,6 +84,11 @@ final class PlannedRouteBookTests: XCTestCase {
         try await PlannedRouteBook.delete(r.id, store: store)
         let back = try await PlannedRouteBook.bring(data, fileName: "My_way.gpx", family: .walking, store: store, now: now + 9)
         XCTAssertEqual(back.name, "My way"); XCTAssertEqual(back.plan.family, .walking); XCTAssertEqual(back.plan.meters, 5_000, accuracy: 15)
+        let before = try await PlannedRouteBook.all(store: store).count
+        let again = try await PlannedRouteBook.bring(data, fileName: "again.gpx", family: .walking, store: store, now: now + 10); XCTAssertEqual(again.id, back.id)
+        let ride = try await PlannedRouteBook.bring(data, fileName: "ride.gpx", family: .cycling, store: store, now: now + 11)
+        XCTAssertNotEqual(ride.id, back.id, "the same way as a ride is a route of its own"); XCTAssertEqual(ride.plan.family, .cycling)
+        let after = try await PlannedRouteBook.all(store: store).count; XCTAssertEqual(after, before + 1)
         for bad in ["", "hello", "<gpx></gpx>"] {
             do { _ = try await PlannedRouteBook.bring(Data(bad.utf8), fileName: "a", family: .running, store: store, now: now); XCTFail(bad) } catch { XCTAssertEqual(error as? PlannedRouteBook.Refusal, .file) }
         }

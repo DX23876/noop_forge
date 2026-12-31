@@ -32,6 +32,36 @@ final class OwnRoutesTests: XCTestCase {
         SessionWay(kind, family, meters: km * 1_000, easyMetersPerSecond: family == .running ? 3 : 7)!
     }
 
+    /// A straight way east with a point every 50 m.
+    private func road(_ meters: Double, north: Double = 0) -> [RouteFix] { stride(from: 0.0, through: meters, by: 50).map { move(home, $0, north) } }
+
+    func testTheBeginningOfALongerWayThereAndBack() throws {
+        let long = past(road(9_000), day: "2026-05-01"), round = past(loop(20_000, 180), day: "2026-05-02"), short = past(loop(7_000, 90), day: "2026-05-03")
+        let folded = past(road(2_500) + road(2_500).reversed().dropFirst() + road(12_000, north: 400), day: "2026-05-04")
+        let t = OwnRoutes.turned(way(.easy, km: 12), past: [long, long, round, short, folded], near: home)
+        XCTAssertEqual(t.map(\.sessionId), [long.id, round.id], "a loop shorter than the wish leads home sooner, and a way that folds back is left out")
+        for x in t {
+            XCTAssertEqual(x.distanceM, 12_000); XCTAssertEqual(x.turnsAtM, 6_000)
+            XCTAssertEqual(RouteMatch.length(x.line), 12_000, accuracy: 60); XCTAssertEqual(x.line.first, x.line.last)
+            XCTAssertNotNil(RouteToFollow(x.line))
+        }
+        XCTAssertEqual(try XCTUnwrap(t.first?.seconds), 4_000, accuracy: 400)
+        XCTAssertTrue(OwnRoutes.turned(way(.easy, km: 12), past: [long], near: move(home, 0, 20_000)).isEmpty, "far from here")
+        XCTAssertTrue(OwnRoutes.turned(way(.easy, km: 12), past: [long], near: home, count: 0).isEmpty)
+        let hole = OwnRoutes.Past(id: "h", day: "2026-05-01", startTs: 1, track: RouteTrack(fixes: road(9_000), times: [], breaks: [40]), seconds: nil, climbM: nil)
+        XCTAssertTrue(OwnRoutes.turned(way(.easy, km: 12), past: [hole], near: home).isEmpty, "nobody knows the way through a gap")
+    }
+
+    func testHowMuchOfALineIsKnown() throws {
+        let half = past(road(3_000), day: "2026-05-01"), other = past(road(6_000, north: 5_000), day: "2026-05-01")
+        XCTAssertNil(OwnRoutes.known(road(6_000), past: []))
+        XCTAssertEqual(try XCTUnwrap(OwnRoutes.known(road(6_000), past: [half, other])), 0.5, accuracy: 0.05)
+        XCTAssertEqual(OwnRoutes.known(road(6_000, north: 1_000), past: [half, other]), 0)
+        XCTAssertEqual(OwnRoutes.known(road(3_000).reversed(), past: [half]), 1)
+        let two = past(Array(road(6_000)[60...]), day: "2026-05-02")
+        XCTAssertEqual(try XCTUnwrap(OwnRoutes.known(road(6_000), past: [half, two])), 1, accuracy: 0.03, "two ways together")
+    }
+
     func testTheSameLoopIsOneWayAlsoBackwardsAndFromAnotherDoor() {
         let all = [past(loop(10_000, 0), day: "2026-05-01", climb: 40), past(loop(10_000, 0, noise: 8), day: "2026-05-10", climb: 50), past(loop(10_000, 0, backwards: true), day: "2026-05-20"),
                    past(loop(10_000, 0, turned: 60), day: "2026-05-30", climb: 60), past(loop(10_000, 180), day: "2026-06-01")]

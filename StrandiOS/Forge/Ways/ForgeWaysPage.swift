@@ -17,7 +17,7 @@ struct ForgeWaysPage: View {
                 FigureBesideEmpty { ForgeStateLine(.empty(WayText.empty.words)) }.forgeCard(radius: ForgeRadius.card, padding: 16)
             } else {
                 if model.page?.years.isEmpty != true { WaysMapCard(model: model, retry: again) }
-                OwnRoutesSection(own: model.own, failed: model.ownFailed, retry: again)
+                OwnRoutesSection(model: model, retry: again)
             }
             ForgeGroup {
                 if PageReady.newRoutes {

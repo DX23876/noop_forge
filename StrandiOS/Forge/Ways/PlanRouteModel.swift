@@ -46,6 +46,8 @@ final class PlanRouteModel {
     private(set) var refusal: String?
 
     private var past: [RoutePlan] = []
+    /// What was taken back, the last one at the end.
+    private var ahead: [RoutePlan] = []
     private var hasAsked = false
     @ObservationIgnored private var search: Task<Void, Never>?
     @ObservationIgnored private let apple = AppleWays.shared
@@ -66,6 +68,7 @@ final class PlanRouteModel {
     }
 
     var canUndo: Bool { !past.isEmpty }
+    var canRedo: Bool { !ahead.isEmpty }
     var canSave: Bool { plan.isReady && !isFinding && !isOpening }
     /// A ride drawn along ways for walking.
     var ridesOnFootways: Bool { plan.family == .cycling && !AppleWays.knowsRides && plan.legs.contains { $0.source == .apple } }
@@ -115,13 +118,23 @@ final class PlanRouteModel {
     func undo() {
         guard let last = past.popLast() else { return }
         choose(nil)
+        ahead.append(plan)
         plan = last
+        find()
+    }
+
+    func redo() {
+        guard let next = ahead.popLast() else { return }
+        choose(nil)
+        past.append(plan)
+        plan = next
         find()
     }
 
     private func replace(_ next: RoutePlan) {
         past.append(plan)
         if past.count > 100 { past.removeFirst() }
+        ahead = []
         plan = next
         Self.drafts[id ?? ""] = self
         find()
@@ -210,6 +223,23 @@ final class PlanRouteModel {
         let read = try? await WayPace.pacer(family, store: store, now: WaysClock.now, timeZone: .current)
         guard family == plan.family, !Task.isCancelled else { return }
         pace = read
+    }
+
+    /// Stores both parts as routes of their own. True when they are there.
+    func split(at i: Int, _ repo: Repository) async -> Bool {
+        refusal = nil
+        do {
+            guard let store = await repo.storeHandle() else { throw CancellationError() }
+            try await PlannedRouteBook.split(plan, at: i, name: name, store: store, now: WaysClock.now)
+            Self.drafts[id ?? ""] = nil
+            PlannedRouteChanges.shared.happened()
+            return true
+        } catch let r as PlannedRouteBook.Refusal {
+            refusal = RoutePlanText.refusal(r).words
+        } catch {
+            refusal = String(localized: "That could not be saved. Nothing was changed.")
+        }
+        return false
     }
 
     /// The stored route, or nil with a sentence that says why not.

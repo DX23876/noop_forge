@@ -30,6 +30,8 @@ import com.noop.R
 import com.noop.core.CoreRoutes
 import com.noop.core.CoreStudio.dbl
 import com.noop.core.CoreStudio.objects
+import com.noop.core.CoreStudio.str
+import com.noop.core.CoreStudio.strings
 import com.noop.core.CoreWayPlan
 import com.noop.core.StudioText
 import com.noop.ui.UnitPrefs
@@ -68,28 +70,50 @@ internal object PlannedRoutes {
         return Read.Here(ShownWay.planned(wire, families, UnitPrefs.distanceSystem(context), seconds))
     }
 
-    /** Reads the file and stores its route. The new route's id, or why there is none. */
-    suspend fun bring(context: Context, uri: Uri, family: String): Pair<String?, String?> {
-        val copy = File(context.cacheDir, "route-in.gpx")
-        val name = withContext(Dispatchers.IO) {
-            runCatching {
-                context.contentResolver.openInputStream(uri)?.use { input ->
-                    // A route is small. A film chosen by mistake is not copied to its end, and the core says that it is no route.
-                    copy.outputStream().use { out ->
-                        val part = ByteArray(64 * 1024)
-                        var all = 0L
-                        while (all < LARGEST) { val n = input.read(part); if (n < 0) break; out.write(part, 0, n); all += n }
-                    }
-                } ?: return@runCatching null
-                context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }.orEmpty()
-            }.getOrNull()
-        } ?: return null to StudioText.t("This could not be read.")
-        val got = CoreWayPlan.bring(context, copy, name, family)
-        withContext(Dispatchers.IO) { copy.delete() }
-        val id = got.json?.optString("id")
-        if (id != null) changed()
-        return id to if (id == null) got.refusalText ?: StudioText.t("This could not be read.") else null
+    /** What became of the chosen files: the routes in the list, and what to say when there is not exactly one. */
+    class Brought(val ids: List<String>, val note: String)
+
+    /** Reads the files and stores their routes. */
+    suspend fun bring(context: Context, uris: List<Uri>, family: String): Brought {
+        val folder = File(context.cacheDir, "routes-in")
+        val copies = withContext(Dispatchers.IO) {
+            folder.deleteRecursively()
+            folder.mkdirs()
+            uris.mapIndexed { i, uri -> copy(context, uri, File(folder, "$i")) }
+        }
+        try {
+            if (copies.size == 1) {
+                val (file, name) = copies[0] ?: return Brought(emptyList(), StudioText.t("This could not be read."))
+                val got = CoreWayPlan.bring(context, file, name, family)
+                val id = got.json?.str("id") ?: return Brought(emptyList(), got.refusalText ?: StudioText.t("This could not be read."))
+                changed()
+                return Brought(listOf(id), "")
+            }
+            // One that could not be copied is not there for the core either, which counts it among the failed ones.
+            val got = CoreWayPlan.bringAll(context, copies.mapIndexed { i, copy -> copy ?: (File(folder, "$i") to "") }, family)
+            val json = got.json ?: return Brought(emptyList(), StudioText.t("This could not be read."))
+            val ids = json.optJSONArray("ids").strings()
+            if (ids.isNotEmpty()) changed()
+            return Brought(ids, json.optJSONArray("noteTexts").strings().joinToString("\n"))
+        } finally {
+            withContext(Dispatchers.IO) { folder.deleteRecursively() }
+        }
     }
+
+    /** The file on the phone with the name it had, or null. */
+    private fun copy(context: Context, uri: Uri, to: File): Pair<File, String>? = runCatching {
+        val input = context.contentResolver.openInputStream(uri) ?: return null
+        // A route is small. A film chosen by mistake is not copied to its end, and the core says that it is no route.
+        input.use { from ->
+            to.outputStream().use { out ->
+                val part = ByteArray(64 * 1024)
+                var all = 0L
+                while (all < LARGEST) { val n = from.read(part); if (n < 0) break; out.write(part, 0, n); all += n }
+            }
+        }
+        val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }.orEmpty()
+        to to name
+    }.getOrElse { to.delete(); null }
 
     private const val LARGEST = 50L * 1024 * 1024
 }
@@ -103,13 +127,13 @@ internal fun PlanRouteEntry(family: String?) {
     var plans by rememberSaveable { mutableStateOf(false) }
     var reads by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf<String?>(null) }
-    val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) scope.launch {
+    val files = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        if (uris.isNotEmpty()) scope.launch {
             reads = true
             note = null
-            val (id, refusal) = PlannedRoutes.bring(context, uri, sport)
-            val way = id?.let { PlannedRoutes.read(context, it) as? PlannedRoutes.Read.Here }?.way
-            note = if (way != null) StudioText.t("%@ is in your routes.", way.title) else refusal
+            val brought = PlannedRoutes.bring(context, uris, sport)
+            val way = brought.ids.firstOrNull()?.takeIf { uris.size == 1 }?.let { PlannedRoutes.read(context, it) as? PlannedRoutes.Read.Here }?.way
+            note = if (way != null) StudioText.t("%@ is in your routes.", way.title) else brought.note.ifEmpty { null }
             reads = false
         }
     }
@@ -120,7 +144,7 @@ internal fun PlanRouteEntry(family: String?) {
         else -> R.drawable.route_photo_running
     }, StudioText.t("Your next route"), StudioText.t("Tap points on the map and see how far it is and how long it takes you.")) { plans = true }
     // The names of these files vary with the app they come from, so every file can be chosen.
-    ForgeCardButtons(MoreDest.PlanRoute.pageTitle(), StudioText.t("Open a GPX file"), tint = Forge.colors.trainingAccent, busy = reads,
+    ForgeCardButtons(MoreDest.PlanRoute.pageTitle(), StudioText.t("Open files"), tint = Forge.colors.trainingAccent, busy = reads,
                      onSecond = { files.launch(arrayOf("*/*")) }) { plans = true }
     note?.let { Text(it, style = Forge.type.body, color = Forge.sceneInk.text) }
     if (plans) PlanRouteOverlay(family = family) { plans = false }

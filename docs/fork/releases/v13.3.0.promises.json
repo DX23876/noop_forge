@@ -648,5 +648,45 @@
   "android": [
    "android/app/src/main/java/com/noop/ingest/NutritionCsvImporter.kt: CoreImport.Kind.NUTRITION"
   ]
+ },
+ "A route by wish": {
+  "iphone": [
+   "StrandiOS/Forge/Ways/OwnRoutesPage.swift: struct OwnRoutesPage"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewRoutes.kt: fun "
+  ]
+ },
+ "Before you go": {
+  "iphone": [
+   "StrandiOS/Forge/Ways/WayBeforeCard.swift: struct WayBeforeCard"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeWaysBefore.kt: fun "
+  ]
+ },
+ "On the way": {
+  "iphone": [
+   "StrandiOS/Forge/Ways/FollowRouteButton.swift: struct FollowRouteButton"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeFollowRoute.kt: fun "
+  ]
+ },
+ "Afterwards": {
+  "iphone": [
+   "StrandiOS/Forge/Ways/WayAfterCard.swift: struct WayAfterCard"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeRouteCards.kt: fun "
+  ]
+ },
+ "Your route book": {
+  "iphone": [
+   "StrandiOS/Forge/Ways/WayFavouriteRow.swift: struct WayFavouriteRow"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeWaysPlanned.kt: fun "
+  ]
  }
 }

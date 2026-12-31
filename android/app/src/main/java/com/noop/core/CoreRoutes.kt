@@ -2,6 +2,7 @@ package com.noop.core
 
 import android.content.Context
 import com.noop.core.CoreAsk.args
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** Best times and stretches walked or run again (`routes.*`; core-endurance.md, 1). [CoreRouteRefresh] keeps what they read up to date. */
@@ -29,6 +30,12 @@ object CoreRoutes {
 
     /** Every own way once and the courses of the wearer's races, with the words of their sports. */
     suspend fun own(context: Context): CoreAnswer = CoreAsk.ask(context, "routes.own")
+    /** The routes of [own] that fit a search and a sport, in an [order] of its `orders`; [items] as they came. `rows` of `id`, `isFavourite` and, with a place, `awayM`. */
+    suspend fun shelf(context: Context, items: JSONArray, search: String, family: String, order: String, lat: Double? = null, lon: Double? = null): CoreAnswer =
+        CoreAsk.ask(context, "routes.shelf", args("items" to items, "search" to search, "family" to family, "order" to order, "lat" to lat, "lon" to lon))
+    /** Whether a route is a favourite (`isFavourite`); [on] marks it or takes the mark away. [way] as pages name it. */
+    suspend fun favourite(context: Context, way: String, polyline: String, on: Boolean? = null): CoreAnswer =
+        CoreAsk.ask(context, "routes.favourite", args("way" to way, "polyline" to polyline, "on" to on))
 
     /** Own ways that fit a session of the plan (`StudioSession` as it came). */
     suspend fun suggest(context: Context, session: JSONObject, nearLat: Double? = null, nearLon: Double? = null): CoreAnswer =

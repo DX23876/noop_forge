@@ -6,7 +6,17 @@ import WhoopStore
 /// The wearer's own routes for today on Android: `routes.suggest` over `RouteSuggestions`.
 @MainActor
 enum CoreRouteSuggestions {
-    struct SuggestionWire: Encodable { var suggestion: OwnRoutes.Suggestion; var polyline: String; var whyText: String; var usesText: String; var climbUnknownText: String? }
+    struct SuggestionWire: Encodable { var suggestion: OwnRoutes.Suggestion; var polyline: String; var whyText: String?; var usesText: String; var climbUnknownText: String?
+        /// `way` when the session of the day asked: then there is a reason to give.
+        init(_ s: OwnRoutes.Suggestion, _ way: SessionWay?) {
+            suggestion = s
+            suggestion.line = []
+            polyline = RouteMatch.encode(s.line)
+            whyText = way.map { CorePhrase.text(RouteSuggestionText.why(s, $0)) }
+            usesText = CorePhrase.text(WayText.uses(s.times))
+            climbUnknownText = s.climbM == nil ? CorePhrase.text(RouteSuggestionText.climbUnknown) : nil
+        }
+    }
     struct Wire: Encodable {
         var way: SessionWay?
         var ways: Int
@@ -37,12 +47,7 @@ enum CoreRouteSuggestions {
         if args["near"] != nil, near == nil || abs(near!.lat) > 90 || abs(near!.lon) > 180 { return #"{"error":"args"}"# }
         guard let r = try? await RouteSuggestions.read(ask, near: near, store: store, now: clock.now, timeZone: clock.timeZone) else { return #"{"error":"read"}"# }
         return CoreRead.json(Wire(way: r.way, ways: r.ways, suggestions: r.way.map { way in
-            r.suggestions.map { s in
-                var bare = s
-                bare.line = []
-                return SuggestionWire(suggestion: bare, polyline: RouteMatch.encode(s.line), whyText: CorePhrase.text(RouteSuggestionText.why(s, way)),
-                                      usesText: CorePhrase.text(WayText.uses(s.times)), climbUnknownText: s.climbM == nil ? CorePhrase.text(RouteSuggestionText.climbUnknown) : nil)
-            }
+            r.suggestions.map { SuggestionWire($0, way) }
         } ?? [], missing: r.missing, missingText: r.missing.map { CorePhrase.text(RouteSuggestionText.missing($0)) }, nearestM: r.nearestM,
                                   nearestText: r.nearestM == nil ? nil : CorePhrase.text(RouteSuggestionText.nearest)))
     }

@@ -123,15 +123,41 @@ final class RouteGuideTests: XCTestCase {
 
     func testTheWaysBackAreShorterThanGoingOn() throws {
         let r = try route(square), here = F.at(600, 100)
-        let back = RouteReturn.options(r, doneM: 700, here: here, path: [here, F.at(0, 0)])
+        let back = RouteReturn.options(r, doneM: 700, here: here, path: [here, F.at(0, 0)]).ways
         XCTAssertEqual(back.map(\.kind), [.path, .sameWay])
         XCTAssertEqual(back[1].meters, 700, accuracy: 5); XCTAssertEqual(back[1].line.last, r.fixes.first)
-        XCTAssertTrue(RouteReturn.options(r, doneM: 1_900, here: F.at(0, 300)).isEmpty, "the end is close")
+        XCTAssertEqual(RouteReturn.options(r, doneM: 1_900, here: F.at(0, 300)), .init(ways: [], nothing: .goingOnIsShorter), "the end is close")
         // An eight: the route comes past its middle again.
         let eight = try route([(0, 0), (500, 0), (500, 400), (1_300, 400), (1_300, -400), (500, -400), (500, 0), (0, 10)])
-        let cut = try XCTUnwrap(RouteReturn.options(eight, doneM: 500, here: F.at(500, 0)).first { $0.kind == .cut })
+        let cut = try XCTUnwrap(RouteReturn.options(eight, doneM: 500, here: F.at(500, 0)).ways.first { $0.kind == .cut })
         XCTAssertEqual(cut.meters, 500, accuracy: 30)
         // One way: turning round is offered however far it is.
-        XCTAssertEqual(RouteReturn.options(try route([(0, 0), (2_000, 0)]), doneM: 1_500, here: F.at(1_500, 0)).map(\.kind), [.sameWay])
+        XCTAssertEqual(RouteReturn.options(try route([(0, 0), (2_000, 0)]), doneM: 1_500, here: F.at(1_500, 0)).ways.map(\.kind), [.sameWay])
+    }
+
+    func testTheStartRightBehindIsNeverBeyondTheEnd() throws {
+        let r = try route(square), oneWay = try route([(0, 0), (2_000, 0)])
+        for doneM in [0.0, 60, 190] {
+            XCTAssertEqual(RouteReturn.options(r, doneM: doneM, here: F.at(doneM, 0)).nothing, .startIsNear)
+            XCTAssertEqual(RouteReturn.options(oneWay, doneM: doneM, here: F.at(doneM, 0)).nothing, .startIsNear)
+        }
+        // Half way round a loop turning back saves little; on a one-way route going on never leads back.
+        XCTAssertEqual(RouteReturn.options(r, doneM: 1_000, here: F.at(600, 400)).nothing, .goingOnIsAboutAsShort)
+        for doneM in stride(from: 0.0, through: 2_000, by: 50) {
+            let a = RouteReturn.options(oneWay, doneM: doneM, here: F.at(doneM, 0))
+            XCTAssertEqual(a.ways.isEmpty, a.nothing != nil); XCTAssertNotEqual(a.nothing, .goingOnIsShorter); XCTAssertNotEqual(a.nothing, .goingOnIsAboutAsShort)
+        }
+    }
+
+    func testJoiningLateIsNoTimeForTheRoute() throws {
+        let line: [(Double, Double)] = [(0, 0), (2_000, 0)], r = try route(line), before = try XCTUnwrap(try ghost(3, line, on: r))
+        func finals(from: Double) -> [Bool] {
+            var g = RouteGuide(r, ghost: before), out: [Bool] = []
+            for f in run([(from, 0), (2_000, 0)], speed: 4) { for n in g.step(f) { if case .race(let a, let end) = n { XCTAssertGreaterThan(a, 0); out.append(end) } } }
+            return out
+        }
+        XCTAssertEqual(finals(from: 0).last, true)
+        let late = finals(from: 1_600)
+        XCTAssertFalse(late.isEmpty, "the lead over the rest is still said"); XCTAssertFalse(late.contains(true))
     }
 }

@@ -7,12 +7,13 @@ import StrandTraining
 struct LoopResults: View {
     let search: LoopSearch
     let session: StudioSession?
+    let hasMap: Bool
     @EnvironmentObject private var repo: Repository
 
     var body: some View {
         switch search.phase {
         case .idle:
-            if let place = search.place { WhereIAmNote(answer: place, instead: String(localized: "New loops start where you are, so they need it.")).forgeCard(radius: ForgeRadius.card, padding: 16) }
+            if let place = search.place { WhereIAmNote(answer: place, instead: hasMap ? String(localized: "New loops start where you are, so they need it.") : String(localized: "Routes near you can only be found with it.")).forgeCard(radius: ForgeRadius.card, padding: 16) }
         case .searching: ForgeStateLine(.loading(lines: 4)).forgeCard(radius: ForgeRadius.card, padding: 16)
         case .failed: ForgeStateLine(.failed(retry: { find() })).forgeCard(radius: ForgeRadius.card, padding: 16)
         case .answered: if let result = search.result { answer(result) }
@@ -34,8 +35,21 @@ struct LoopResults: View {
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary).frame(minHeight: 44)
             }
         }
+        if let own = r.own, !own.isEmpty {
+            ForgeGroup {
+                let ways: [ShownWay] = own.routes.map { ShownWay($0, way: nil) } + own.turned.map { ShownWay($0) }
+                ForEach(ways) { way in
+                    if way.id != ways.first?.id { ForgeRowDivider(inset: 76) }
+                    WayRow(way: way)
+                }
+            }
+        }
         VStack(alignment: .leading, spacing: 8) {
-            if let missing = r.missing { quiet(LoopText.missing(missing, sport, longer: search.wasLonger).words, strong: true) }
+            // Without any map data the page has said that already.
+            if let missing = r.missing, hasMap || missing != .noRegion { quiet(LoopText.missing(missing, sport, longer: search.wasLonger).words, strong: true) }
+            if let own = r.own {
+                if let none = own.missing { quiet(LoopText.missingOwn(none, forToday: session != nil).words, strong: !hasMap) } else { quiet(LoopText.ownInstead.words) }
+            }
             if r.isUnfinished, !r.loops.isEmpty { quiet(LoopText.unfinished.words) }
             ForEach(r.brokenRegions, id: \.self) { quiet(LoopText.broken(name($0)).words) }
             if RouteRegionHost.isOld(r.date, today: WaysClock.today) { quiet(RouteRegionHostText.old.words) }

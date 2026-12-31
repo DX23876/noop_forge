@@ -4,6 +4,7 @@ import android.content.Context
 import com.noop.core.CoreAsk.args
 import com.noop.ui.NoopPrefs
 import com.noop.ui.UnitPrefs
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
@@ -18,7 +19,7 @@ object CoreWayPlan {
     suspend fun pace(context: Context, family: String): Double? =
         CoreAsk.ask(context, "wayplan.pace", args("family" to family)).json?.optDouble("metersPerSecond")?.takeIf { it > 0 }
 
-    /** [change] names the `action` with what it needs: `add`, `insert`, `move`, `remove`, `shape`, `family`; null only draws the plan again. */
+    /** [change] names the `action` with what it needs: `add`, `insert`, `move`, `remove`, `shape`, `family`, `reverse`, `avoidSteep` (`on`); null only draws the plan again. */
     suspend fun edit(context: Context, plan: JSONObject?, change: JSONObject?, pace: Double?): CoreAnswer =
         CoreAsk.ask(context, "wayplan.edit", (change?.let { JSONObject(it.toString()) } ?: JSONObject()).with(context, pace).apply { plan?.let { put("plan", it) } })
     suspend fun open(context: Context, id: String, pace: Double? = null): CoreAnswer = CoreAsk.ask(context, "wayplan.open", args("id" to id).with(context, pace))
@@ -28,6 +29,12 @@ object CoreWayPlan {
 
     suspend fun bring(context: Context, file: File, name: String, family: String): CoreAnswer =
         CoreAsk.ask(context, "wayplan.bring", args("file" to file.path, "name" to name, "family" to family))
+    /** Several files at once, each copied to the phone with the name it had: the routes (`ids`) and what to say about it (`noteTexts`). */
+    suspend fun bringAll(context: Context, files: List<Pair<File, String>>, family: String): CoreAnswer =
+        CoreAsk.ask(context, "wayplan.bringAll", args("files" to JSONArray(files.map { (file, name) -> args("file" to file.path, "name" to name) }), "family" to family))
+    /** Stores both parts of a plan as routes of their own, cut at the point [index]. */
+    suspend fun split(context: Context, plan: JSONObject, index: Int, name: String): CoreAnswer =
+        CoreAsk.ask(context, "wayplan.split", args("plan" to plan, "index" to index, "name" to name))
     /** Writes a GPX file into [directory] and names it (`path`). Not [whole]: without start, end and the private places. */
     suspend fun file(context: Context, id: String, whole: Boolean, title: String, directory: File): CoreAnswer =
         CoreAsk.ask(context, "wayplan.file", args("id" to id, "whole" to whole, "title" to title, "directory" to directory.path))
@@ -35,6 +42,13 @@ object CoreWayPlan {
     /** How a way goes: heights, sections, pace (`WayPace`). [way] as pages name it (`session:`, `course:`, `plan:`); null where nothing is known. */
     suspend fun look(context: Context, way: String, family: String?): JSONObject? =
         CoreAsk.ask(context, "wayplan.look", args("way" to way, "family" to family)).json?.takeIf { it.length() > 0 }
+
+    /** A workout's way against even effort (`WayAfter`); null for one without a way that can be followed again. */
+    suspend fun after(context: Context, workout: CoreWorkoutKey): JSONObject? =
+        CoreAsk.ask(context, "wayplan.after", workout.into(JSONObject())).json?.takeIf { it.length() > 0 }
+    /** The best time over a line in its direction: `titleText`, `valueText`; null when all of it was never taken with times. */
+    suspend fun best(context: Context, polyline: String, family: String?, sport: String?): JSONObject? =
+        CoreAsk.ask(context, "wayplan.best", args("polyline" to polyline, "family" to family, "sport" to sport)).json?.takeIf { it.length() > 0 }
 
     /** What waits on a way started at a time of day (`WayOutlook`); [startMinute] null for the next quarter of an hour. Null where no pace is known. */
     suspend fun before(context: Context, way: String, family: String?, startMinute: Int?): JSONObject? =

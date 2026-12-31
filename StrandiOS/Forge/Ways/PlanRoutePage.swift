@@ -31,7 +31,7 @@ struct PlanRoutePage: View {
                     .frame(height: room.size.height * 0.56)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        if let i = model.chosen { PlanRoutePoint(model: model, index: i) } else { PlanRouteFigures(model: model) }
+                        if let i = model.chosen { PlanRoutePoint(model: model, index: i) { split(at: i) } } else { PlanRouteFigures(model: model) }
                         if let answer { WhereIAmNote(answer: answer, instead: String(localized: "Move the map to your start.")) }
                         if model.chosen == nil { PlanRouteChoices(model: model) }
                         if let refusal = model.refusal { note(refusal) }
@@ -72,6 +72,15 @@ struct PlanRoutePage: View {
             } else {
                 answer = got
             }
+        }
+    }
+
+    private func split(at i: Int) {
+        isSaving = true
+        Task {
+            let isDone = await model.split(at: i, repo)
+            isSaving = false
+            if isDone { dismiss() }
         }
     }
 
@@ -156,6 +165,18 @@ struct PlanRouteChoices: View {
             ForgeGroup {
                 TextField("Name", text: $model.name, prompt: Text("Name, if you like")).font(ForgeFont.text(.body)).textInputAutocapitalization(.sentences)
                     .submitLabel(.done).padding(.horizontal, 16).frame(minHeight: 48)
+                if model.plan.canReverse {
+                    ForgeRowDivider(inset: 16)
+                    Button { model.edit(.reverse) } label: {
+                        ForgeRow(systemImage: "arrow.left.arrow.right", tint: ForgeColor.trainingAccent, title: String(localized: "Turn the direction around"), showsChevron: false, plainMark: true)
+                    }
+                    .buttonStyle(.plain)
+                }
+                if model.hasMapData {
+                    ForgeRowDivider(inset: 16)
+                    ForgeToggleRow(title: LocalizedStringKey(RoutePlanText.avoidSteep.key), isOn: Binding(get: { model.plan.avoidsSteep }, set: { model.edit(.avoidSteep($0)) }))
+                        .padding(.horizontal, 16)
+                }
                 if !model.hasMapData {
                     ForgeRowDivider(inset: 16)
                     ForgeToggleRow(title: LocalizedStringKey("Follow paths with Apple Maps"), isOn: Binding(get: { model.usesApple }, set: { model.turn(apple: $0) }))
@@ -170,6 +191,8 @@ struct PlanRouteChoices: View {
 struct PlanRoutePoint: View {
     let model: PlanRouteModel
     let index: Int
+    let onSplit: () -> Void
+    @State private var asksSplit = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -189,6 +212,15 @@ struct PlanRoutePoint: View {
                 row("plus", String(localized: "Add a point after it"), isOn: model.tap == .insert(index)) { model.wait(for: .insert(index)) }
                     .disabled(model.plan.isFull)
                 ForgeRowDivider(inset: 56)
+                if model.plan.canSplit(at: index) {
+                    row("scissors", String(localized: "Cut the route in two here"), isOn: false) { asksSplit = true }
+                        .disabled(!model.canSave)
+                        .confirmationDialog("Cut the route in two here", isPresented: $asksSplit, titleVisibility: .visible) {
+                            Button("Save both parts", action: onSplit)
+                            Button("Cancel", role: .cancel) {}
+                        } message: { Text("Both parts are saved as routes of their own. A route you saved before stays as it is.") }
+                    ForgeRowDivider(inset: 56)
+                }
                 row("trash", String(localized: "Delete"), tint: ForgeColor.destructive, isOn: false, action: model.removeChosen)
             }
         }

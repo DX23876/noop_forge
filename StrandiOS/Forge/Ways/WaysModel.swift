@@ -13,6 +13,9 @@ final class WaysModel {
     var choice = WaysChoice()
     private(set) var page: WayBook.Page?
     private(set) var own: OwnRouteBook.Page?
+    /// The routes as the list sorts them, and each as its row shows it.
+    private(set) var items: [RouteShelf.Item] = []
+    private(set) var shown: [String: ShownWay] = [:]
     private(set) var mapFailed = false
     private(set) var ownFailed = false
 
@@ -39,7 +42,11 @@ final class WaysModel {
     func loadOwn(_ repo: Repository) async {
         do {
             guard let store = await repo.storeHandle() else { ownFailed = true; return }
-            own = try await OwnRouteBook.page(store: store, now: WaysClock.now, timeZone: .current)
+            let read = try await OwnRouteBook.page(store: store, now: WaysClock.now, timeZone: .current)
+            let ways: [ShownWay] = read.planned.map { ShownWay($0) } + read.courses.map { ShownWay($0) } + read.routes.map { ShownWay($0) }
+            items = RouteShelf.items(read) { StudioKind.name($0) }
+            shown = Dictionary(ways.map { ($0.id, $0) }) { first, _ in first }
+            own = read
             ownFailed = false
         } catch {
             if !Task.isCancelled { ownFailed = true }

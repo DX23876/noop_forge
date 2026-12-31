@@ -96,10 +96,13 @@ internal data class WaysCamera(val middle: LatLng, val perMeter: Double) {
  * [onTap] is told the place under the finger and how many metres one dp covers there; the double tap then does nothing, so that points
  * can be set quickly. [over] draws above the ways and is given where a place lies.
  *
+ * [ground] are the streets under it. [marks] are north and the scale; a picture that is shared has neither.
+ *
  * Analysis migration required: no. Presentation only.
  */
 @Composable
 internal fun WaysCanvas(lines: List<WaysLine>, area: WaysArea?, spoken: String, modifier: Modifier = Modifier, moves: Boolean = false, quiet: Boolean = false,
+                        ground: WaysGround? = null, marks: Boolean = moves,
                         circleM: Double? = null, onZoom: ((Double) -> Unit)? = null, onMiddle: ((LatLng) -> Unit)? = null,
                         onTap: ((LatLng, Double) -> Unit)? = null, over: (DrawScope.((LatLng) -> Offset) -> Unit)? = null) {
     var size by remember { mutableStateOf(IntSize.Zero) }
@@ -107,6 +110,8 @@ internal fun WaysCanvas(lines: List<WaysLine>, area: WaysArea?, spoken: String, 
     var moved by remember(area) { mutableStateOf<WaysCamera?>(null) }
     val tint = if (quiet) Forge.colors.textSecondary else Forge.colors.trainingAccent
     val around = Forge.colors.accent
+    val street = Forge.colors.textSecondary
+    val corners = rememberWaysMarks()
     val zoomed by rememberUpdatedState(onZoom)
     val middle by rememberUpdatedState(onMiddle)
     val tapped by rememberUpdatedState(onTap)
@@ -149,6 +154,9 @@ internal fun WaysCanvas(lines: List<WaysLine>, area: WaysArea?, spoken: String, 
             }
             onDrawBehind {
                 val now = camera() ?: return@onDrawBehind
+                fun place(p: LatLng) = Offset((this.size.width / 2 + (p.lon - now.middle.lon) * WAYS_METERS_PER_DEGREE * waysShrink(now.middle.lat) * now.perMeter).toFloat(),
+                                              (this.size.height / 2 + (now.middle.lat - p.lat) * WAYS_METERS_PER_DEGREE * now.perMeter).toFloat())
+                ground?.let { g -> g.origin?.let { drawGround(g, now.perMeter, place(it), street) } }
                 if (origin != null) withTransform({
                     translate(this.size.width / 2 + ((origin.lon - now.middle.lon) * WAYS_METERS_PER_DEGREE * waysShrink(origin.lat) * now.perMeter).toFloat(),
                               this.size.height / 2 + ((now.middle.lat - origin.lat) * WAYS_METERS_PER_DEGREE * now.perMeter).toFloat())
@@ -159,16 +167,14 @@ internal fun WaysCanvas(lines: List<WaysLine>, area: WaysArea?, spoken: String, 
                                  style = Stroke((WaysLevel.width(level).dp.toPx() / now.perMeter).toFloat(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                     }
                 }
-                above?.invoke(this) { p ->
-                    Offset((this.size.width / 2 + (p.lon - now.middle.lon) * WAYS_METERS_PER_DEGREE * waysShrink(now.middle.lat) * now.perMeter).toFloat(),
-                           (this.size.height / 2 + (now.middle.lat - p.lat) * WAYS_METERS_PER_DEGREE * now.perMeter).toFloat())
-                }
+                above?.invoke(this) { p -> place(p) }
                 if (circleM != null) {
                     val radius = (circleM * now.perMeter).toFloat()
                     drawCircle(around.copy(alpha = 0.14f), radius)
                     drawCircle(around, radius, style = Stroke(2.dp.toPx()))
                     drawCircle(around, 4.dp.toPx())
                 }
+                if (marks) corners.draw(this, now.perMeter, ground?.credit)
             }
         })
 }

@@ -21,15 +21,25 @@ import FoundationXML
 
 enum TcxParser {
 
-    static func parse(data: Data) -> ActivityFileImportResult {
+    /// The places of the file in order.
+    static func places(data: Data) -> [CourseFile.Point] {
+        let delegate = read(data)
+        guard !delegate.aborted else { return [] }
+        return delegate.samples.compactMap { s in s.point.map { CourseFile.Point(lat: $0.lat, lon: $0.lon, elevationM: s.elevationM) } }
+    }
+
+    private static func read(_ data: Data) -> TcxDelegate {
         let delegate = TcxDelegate()
         let parser = XMLText.parser(data)
         parser.delegate = delegate
         parser.shouldResolveExternalEntities = false
         parser.externalEntityResolvingPolicy = .never
+        _ = parser.parse()
+        return delegate
+    }
 
-        let ok = parser.parse()
-        _ = ok
+    static func parse(data: Data) -> ActivityFileImportResult {
+        let delegate = read(data)
         if delegate.aborted {
             return ActivityFileImportResult(activity: nil, kind: .tcx, skipped: delegate.skipped)
         }
