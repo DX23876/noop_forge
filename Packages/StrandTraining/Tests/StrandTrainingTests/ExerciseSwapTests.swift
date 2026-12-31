@@ -27,6 +27,14 @@ final class ExerciseSwapTests: XCTestCase {
         XCTAssertEqual(s.map(\.title), ["Dumbbell Bench Press"])
     }
 
+    /// A heavy press is swapped for another press, not for the raise that comes first in the alphabet.
+    func testAPressIsOfferedBeforeARaise() throws {
+        let library = TrainingStarterCatalog.exercises + BundledExerciseCatalog.exercises
+        let press = try XCTUnwrap(library.first { $0.id == "noop:overhead-press" })
+        let titles = ExerciseSwap.suggestions(for: press, library: library, limit: 8).map(\.title)
+        XCTAssertTrue(titles.allSatisfy { $0.localizedCaseInsensitiveContains("press") }, "\(titles)")
+    }
+
     /// A taken rack is taken for every exercise that needs it: another station first, then what the wearer knows.
     func testATakenStationIsLeftForAnother() throws {
         let library = TrainingStarterCatalog.exercises

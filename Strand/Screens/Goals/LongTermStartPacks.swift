@@ -105,7 +105,7 @@ struct LongTermStartPackSheet: View {
             }
             // A large title: inline, "Cancel" and "Add" left a pack name like "Kraft aufbauen" no room.
             .forgeListBackground()
-            .navigationTitle(pack.title)
+            .ownNameTitle(pack.title)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {

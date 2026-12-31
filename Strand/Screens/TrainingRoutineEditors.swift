@@ -82,7 +82,7 @@ struct RoutineActionsSheet: View {
             }
         }
         .forgeListBackground()
-        .navigationTitle(Text(routine.title))
+        .ownNameTitle(routine.title)
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
     }
 }
@@ -454,7 +454,7 @@ struct TrainingRoutinePreviewView: View {
             }
         }
         .forgeListBackground()
-        .navigationTitle(routine.title)
+        .ownNameTitle(routine.title)
         .safeAreaInset(edge: .bottom) {
             Button {
                 dismiss()

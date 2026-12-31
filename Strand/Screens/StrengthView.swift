@@ -580,7 +580,7 @@ struct StrengthView: View {
                 }
             }
             .forgeListBackground()
-            .navigationTitle(Text(exercise))
+            .ownNameTitle(exercise)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { mappingExercise = nil }

@@ -3,7 +3,8 @@ import Foundation
 /// Swap suggestions and "this joint hurts" (Training Load plan §9.3 Paket 2, Q24, Q25, Q73).
 ///
 /// A swap is suggested by movement pattern first, then by how many of the exercise's main muscles the other one
-/// also trains, then by whether the wearer has its equipment, from the reviewed anatomy (`TrainingMuscleProjection`).
+/// also trains, then by its helping muscles and its equipment (a barbell press is closer to a dumbbell press than to
+/// a band raise), then by whether the wearer has its equipment, from the reviewed anatomy (`TrainingMuscleProjection`).
 /// An exercise the wearer said hurts a joint is left out of the suggestions until two weeks have passed. When the
 /// same exercise is reported again within two weeks, the app says once that it is worth having it looked at; it
 /// never names a cause or a diagnosis.
@@ -92,14 +93,47 @@ public enum ExerciseSwap {
     private struct Ranked {
         let exercise: TrainingExercise
         let score: Int
+        /// How alike two exercises of the same score are, most alike highest.
+        let likeness: Int
         let samePattern: Bool
         let reviewed: Bool
+    }
+
+    private enum LoadKind { case free, guided, light }
+
+    /// Free weight, machine or cable, or what carries little load: a band or the wearer's own body.
+    private static func loadKind(_ e: TrainingExercise) -> LoadKind {
+        let ids = Set(e.equipmentIds.map(TrainingEquipmentCatalog.canonical))
+        if !ids.isDisjoint(with: ["barbell", "ez-bar", "trap-bar", "dumbbell", "kettlebell"]) { return .free }
+        return ids.isDisjoint(with: ["machine", "cable", "smith-machine"]) ? .light : .guided
+    }
+
+    /// What kind of exercise its name says it is. The big catalogue is a closed list with English names and gives most
+    /// entries no movement, so the name is what tells a press from a raise. The first word found counts: a "hip
+    /// thrust" is no "push", a "push-up" no "press".
+    private static let families = ["stretch", "pushdown", "pulldown", "pullover", "push-up", "push up", "pull-up", "pull up", "chin-up",
+                                   "chin up", "sit-up", "step-up", "deadlift", "kickback", "thrust", "bridge", "lunge", "crunch", "shrug",
+                                   "plank", "squat", "raise", "press", "curl", "extension", "fly", "row", "dip", "twist"]
+
+    private static func family(_ e: TrainingExercise) -> String? {
+        let title = e.title.lowercased()
+        guard let word = families.first(where: { title.contains($0) }) else { return nil }
+        return ["push up": "push-up", "pull up": "pull-up", "chin up": "pull-up", "chin-up": "pull-up"][word] ?? word
+    }
+
+    /// The share of all muscles either exercise works that both work, in tenths.
+    private static func likeness(_ a: Set<String>, _ b: Set<String>) -> Int {
+        let all = a.union(b).count
+        return all == 0 ? 0 : 10 * a.intersection(b).count / all
     }
 
     private static func ranked(for exercise: TrainingExercise, library: [TrainingExercise], equipment: Set<String>,
                                leavingOut: Set<String>) -> [Ranked] {
         guard let anatomy = TrainingMuscleProjection.anatomy(for: exercise) else { return [] }
         let main = Set(anatomy.primaryMuscleIds)
+        let worked = main.union(anatomy.secondaryMuscleIds)
+        let load = loadKind(exercise)
+        let own = family(exercise)
         let scored: [Ranked] = library.compactMap { other in
             guard other.id != exercise.id, !leavingOut.contains(other.id),
                   let a = TrainingMuscleProjection.anatomy(for: other) else { return nil }
@@ -110,6 +144,10 @@ public enum ExerciseSwap {
             guard hasGear else { return nil }
             return Ranked(exercise: other,
                           score: (samePattern ? 100 : 0) + shared * 10 + (other.mode == exercise.mode ? 1 : 0),
+                          likeness: likeness(worked, Set(a.primaryMuscleIds).union(a.secondaryMuscleIds))
+                              + (loadKind(other) == load ? 3 : loadKind(other) == .light ? 0 : 2)
+                              + (a.confidence == .reviewed ? 1 : 0)
+                              + (own != nil && family(other) == own ? 20 : 0) - (own != "stretch" && family(other) == "stretch" ? 20 : 0),
                           samePattern: samePattern, reviewed: a.confidence == .reviewed)
         }
         // Two catalogues can hold the same exercise under two ids (`ExerciseIdentity`): an exercise already
@@ -118,6 +156,7 @@ public enum ExerciseSwap {
         var seen: Set<String> = [ExerciseIdentity.key(exercise)]
         return scored.sorted {
             if $0.score != $1.score { return $0.score > $1.score }
+            if $0.likeness != $1.likeness { return $0.likeness > $1.likeness }
             if $0.exercise.title != $1.exercise.title { return $0.exercise.title < $1.exercise.title }
             return ExerciseIdentity.preferred($0.exercise, over: $1.exercise)
         }

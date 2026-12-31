@@ -277,8 +277,6 @@ internal fun ForgePlanDetail(planId: String, onBack: () -> Unit, onEdit: (CorePl
 
         if (current.weekReview.isNotEmpty()) {
             ForgeCard(Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.forge_plan_last_week), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold),
-                     color = Forge.colors.textSecondary)
                 current.weekReview.forEach { Text(it, style = Forge.type.subhead, color = Forge.colors.text) }
             }
         }

@@ -881,8 +881,6 @@ enum PlanIntentText {
 
 /// Last week of a plan in two sentences (Q46), toned by the plan's urgency (Q61). Shared with the Android core.
 enum WeekReviewText {
-    static var title: String { String(localized: "Last week") }
-
     static func first(_ f: WeekReview.First) -> String {
         switch f {
         case .all: return String(localized: "Last week went to plan.")

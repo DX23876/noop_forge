@@ -235,7 +235,7 @@ struct TrainingProgramDetailView: View {
             .padding(NoopMetrics.screenPadding)
         }
         .forgeScreenBackground()
-        .navigationTitle(Text(current.displayName))
+        .ownNameTitle(current.displayName)
         // Opened as a sheet from the builder or a template, this page is a dead end without it.
         .toolbar {
             if presentedAsSheet {
@@ -305,8 +305,6 @@ struct TrainingProgramDetailView: View {
     private func reviewCard(_ review: WeekReview.Review) -> some View {
         NoopCard {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
-                Label(WeekReviewText.title, systemImage: "calendar")
-                    .font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.textSecondary)
                 ForEach(WeekReviewText.lines(review), id: \.self) { line in
                     Text(line).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
