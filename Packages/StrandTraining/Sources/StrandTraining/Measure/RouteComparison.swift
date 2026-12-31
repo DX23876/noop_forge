@@ -110,7 +110,7 @@ public enum RouteMatch {
 
     /// Metres between two points on a flat map around them; over the few hundred metres between fixes the error is far
     /// below GPS noise.
-    static func distance(_ a: RouteFix, _ b: RouteFix) -> Double {
+    public static func distance(_ a: RouteFix, _ b: RouteFix) -> Double {
         let (x, y) = flat(b, around: a)
         return (x * x + y * y).squareRoot()
     }
