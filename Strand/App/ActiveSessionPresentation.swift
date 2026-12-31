@@ -128,7 +128,7 @@ private struct ActiveSessionScreen: View {
             LiveWorkoutView(onClose: { session.minimize() })
                 .environmentObject(app.live)
         } else if strap.ready != nil {
-            WorkoutStartReadyView()
+            WorkoutStartReadyView().noopTint(StrandPalette.trainingTint)
         } else {
             Color.clear.onAppear { session.minimize() }
         }

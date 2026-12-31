@@ -177,11 +177,13 @@ struct WorkoutSelectionScreen: View {
                             .frame(width: 34, height: 34)
                             .contentShape(Circle())
                     }
-                    .nativeLiquidGlassWorkoutSelectionControl()
+                    // The bar draws the round control itself; a second one here showed as a double ring.
                     .accessibilityLabel(Text("Close"))
                 }
             }
         }
+        // The page's own colour for every button and sheet on it: opened from the menu it had the app's blue.
+        .noopTint(StrandPalette.trainingTint)
         #if os(macOS)
         .frame(minWidth: 480, minHeight: 640)
         #endif
@@ -594,7 +596,7 @@ struct WorkoutSelectionCard: View {
     var body: some View {
         Button(action: onSelect) {
             HStack(alignment: .center, spacing: NoopMetrics.space4) {
-                WorkoutTypeIcon(workoutType: sport.name, size: 42, weight: .medium, color: accent)
+                WorkoutTypeIcon(workoutType: sport.name, size: 30, weight: .medium, color: accent)
                     .frame(width: 52, height: 52)
                     .background(accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
 

@@ -28,7 +28,7 @@ struct SelectionSheetPicker<Value: Hashable>: View {
                     .accessibilityHidden(true)
             }
             .font(StrandFont.body)
-            .foregroundStyle(StrandPalette.accent)
+            .foregroundStyle(StrandPalette.trainingTint)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
@@ -82,7 +82,7 @@ struct SelectionSheetPicker<Value: Hashable>: View {
             if option.value == selection {
                 Image(systemName: "checkmark")
                     .font(StrandFont.body.weight(.semibold))
-                    .foregroundStyle(StrandPalette.accent)
+                    .foregroundStyle(StrandPalette.trainingTint)
                     .accessibilityHidden(true)
             }
         }

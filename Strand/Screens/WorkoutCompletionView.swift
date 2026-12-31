@@ -40,7 +40,7 @@ struct WorkoutCompletionView: View {
                 VStack(alignment: .leading, spacing: NoopMetrics.space4) {
                     WorkoutDoneHero(photo: WearerPicture.after(sport: row.sport, strength: false, startTs: row.startTs),
                                     title: WorkoutSource.localizedDisplaySport(row.sport), takeaway: takeaway, figures: headFigures)
-                    HStack(alignment: .bottom, spacing: NoopMetrics.space4) {
+                    HStack(spacing: NoopMetrics.space4) {
                         saveStatus.frame(maxWidth: .infinity, alignment: .leading)
                         #if os(iOS)
                         if celebrates, completion.status == .saved { FigureCompanion(spot: .workout) }
