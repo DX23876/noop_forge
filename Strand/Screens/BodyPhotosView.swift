@@ -54,18 +54,18 @@ struct BodyPhotosView: View {
             }
         }
         #endif
-        .confirmationDialog(
+        .alert(
             pendingDeletion.map { String(localized: "Delete the \($0.pose.label.lowercased()) photo from \($0.day)?") } ?? "",
             isPresented: Binding(get: { pendingDeletion != nil },
                                  set: { if !$0 { pendingDeletion = nil } }),
-            titleVisibility: .visible) {
+            presenting: pendingDeletion) { photo in
                 Button("Delete", role: .destructive) {
-                    if let photo = pendingDeletion { ProgressPhotoStore.delete(photo) }
+                    ProgressPhotoStore.delete(photo)
                     pendingDeletion = nil
                     reload()
                 }
                 Button("Cancel", role: .cancel) { pendingDeletion = nil }
-            } message: {
+            } message: { _ in
                 Text("The file is removed from this device. There is no copy anywhere else.")
             }
     }

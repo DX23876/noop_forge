@@ -80,8 +80,9 @@ struct PrivatePlaceSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) { Button("Save", action: save).disabled(!isChosen || middle == nil || isBusy) }
             }
-            .confirmationDialog("Delete this place?", isPresented: $asksDelete, titleVisibility: .visible) {
+            .alert("Delete this place?", isPresented: $asksDelete) {
                 Button("Delete", role: .destructive, action: delete)
+                Button("Cancel", role: .cancel) {}
             } message: {
                 Text("Pictures you share after this show the routes around it.")
             }

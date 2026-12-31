@@ -207,8 +207,8 @@ extension SettingsPageContent {
                         }
                     }
                 }
-                .confirmationDialog("Use this max heart rate for the last 21 days?",
-                                    isPresented: $confirmingMaxHeartRateHistory, titleVisibility: .visible) {
+                .alert("Use this max heart rate for the last 21 days?",
+                                    isPresented: $confirmingMaxHeartRateHistory) {
                     Button("Recalculate") {
                         Task { _ = await model.intelligence.applyMaxHeartRateToRecentDays() }
                     }

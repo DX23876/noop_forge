@@ -43,16 +43,16 @@ struct RawDonationView: View {
             service = await ProjectPageStore(directory: RoadmapModel.cacheDirectory).forWriting().service
         }
         .asksForProjectSharing()
-        .confirmationDialog("Delete this recording?",
+        .alert("Delete this recording?",
                             isPresented: Binding(get: { deleting != nil },
                                                  set: { if !$0 { deleting = nil } }),
-                            titleVisibility: .visible) {
+                            presenting: deleting) { donation in
             Button("Delete", role: .destructive) {
-                if let donation = deleting { recorder.forget(donation) }
+                recorder.forget(donation)
                 deleting = nil
             }
             Button("Keep it", role: .cancel) { deleting = nil }
-        } message: {
+        } message: { _ in
             Text("The motion in it is gone, and that workout cannot be recorded again.")
         }
     }

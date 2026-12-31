@@ -117,8 +117,9 @@ private struct MedicationEditor: View {
                 }
             }
         }
-        .confirmationDialog("Delete this medicine?", isPresented: $asksDelete, titleVisibility: .visible) {
+        .alert("Delete this medicine?", isPresented: $asksDelete) {
             Button("Delete", role: .destructive) { if let medication { run { await model.delete(medication.id, repo) } } }
+            Button("Cancel", role: .cancel) {}
         } message: { Text("Its times and ticks are gone for good. What it wrote in your journal stays there.") }
     }
 

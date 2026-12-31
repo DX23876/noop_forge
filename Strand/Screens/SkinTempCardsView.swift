@@ -512,9 +512,8 @@ struct CycleTrackerView: View {
                 }
             }
             .task(id: repo.cycleTrackingSeq) { starts = await repo.periodStarts() }
-            .confirmationDialog("Delete all logged period starts?",
-                                isPresented: $confirmDeleteAll,
-                                titleVisibility: .visible) {
+            .alert("Delete all logged period starts?",
+                                isPresented: $confirmDeleteAll) {
                 Button("Delete all period history", role: .destructive) {
                     Task {
                         await repo.deleteAllPeriodStarts()

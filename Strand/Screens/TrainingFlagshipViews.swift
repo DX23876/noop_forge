@@ -264,8 +264,9 @@ struct TrainingLadderSetupSheet: View {
                 }
             }
             .navigationTitle(existing == nil ? TrainingFlagshipText.planName(kind) : TrainingFlagshipText.planSettings)
-            .confirmationDialog(TrainingFlagshipText.endPlanQuestion, isPresented: $confirmEnd, titleVisibility: .visible) {
+            .alert(TrainingFlagshipText.endPlanQuestion, isPresented: $confirmEnd) {
                 Button(TrainingFlagshipText.endPlan, role: .destructive) { endPlan() }
+                Button("Cancel", role: .cancel) {}
             } message: {
                 Text(TrainingFlagshipText.endPlanDetail)
             }

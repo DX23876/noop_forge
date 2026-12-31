@@ -95,20 +95,14 @@ struct CoachGoalJourneyView: View {
         }
         // Literal titles + stored bindings — see the `showSetAsideConfirm` declaration for why the
         // previous single computed-Binding dialog froze this screen.
-        .confirmationDialog("Set this goal aside?", isPresented: $showSetAsideConfirm,
-                            titleVisibility: .visible) {
-            if let id = setAsideGoalId {
-                Button("Injury or health") { goalStore.setAside(id, reason: "injury or health"); refreshTracking() }
-                Button("Life got busy") { goalStore.setAside(id, reason: "life got busy"); refreshTracking() }
-                Button("Priorities changed") { goalStore.setAside(id, reason: "priorities changed"); refreshTracking() }
-                Button("No particular reason") { goalStore.setAside(id, reason: ""); refreshTracking() }
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("It stays in your history — nothing is lost, and there's nothing to justify.")
+        .choiceSheet(Text("Set this goal aside?"), isPresented: $showSetAsideConfirm,
+                     message: Text("It stays in your history — nothing is lost, and there's nothing to justify.")) {
+            [SheetChoice(Text("Injury or health")) { setAside("injury or health") },
+             SheetChoice(Text("Life got busy")) { setAside("life got busy") },
+             SheetChoice(Text("Priorities changed")) { setAside("priorities changed") },
+             SheetChoice(Text("No particular reason")) { setAside("") }]
         }
-        .confirmationDialog("Delete this goal?", isPresented: $showDeleteConfirm,
-                            titleVisibility: .visible) {
+        .alert("Delete this goal?", isPresented: $showDeleteConfirm) {
             if let id = deleteGoalId {
                 Button("Delete goal", role: .destructive) {
                     goalStore.remove(id)
@@ -121,19 +115,15 @@ struct CoachGoalJourneyView: View {
         } message: {
             Text("This removes the goal and its history from the device. There is no undo.")
         }
-        .confirmationDialog("Pause this goal?", isPresented: $showPauseConfirm,
-                            titleVisibility: .visible) {
-            if let id = pauseGoalId {
-                ForEach(CoachGoal.PauseReason.allCases) { reason in
-                    Button(reason.label.localizedCatalogValue) {
-                        goalStore.pause(id, reason: reason)
-                        refreshTracking()
-                    }
+        .choiceSheet(Text("Pause this goal?"), isPresented: $showPauseConfirm,
+                     message: Text("Goal monitoring and flexible streaks freeze. Existing planned sessions stay in Your plan.")) {
+            CoachGoal.PauseReason.allCases.map { reason in
+                SheetChoice(Text(reason.label.localizedCatalogValue)) {
+                    guard let id = pauseGoalId else { return }
+                    goalStore.pause(id, reason: reason)
+                    refreshTracking()
                 }
             }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Goal monitoring and flexible streaks freeze. Existing planned sessions stay in Your plan.")
         }
     }
 
@@ -144,6 +134,12 @@ struct CoachGoalJourneyView: View {
     private func confirmSetAside(_ id: UUID) {
         setAsideGoalId = id
         showSetAsideConfirm = true
+    }
+
+    private func setAside(_ reason: String) {
+        guard let id = setAsideGoalId else { return }
+        goalStore.setAside(id, reason: reason)
+        refreshTracking()
     }
 
     /// Arm the "delete this goal" dialog for one goal. Same pairing as `confirmSetAside`.

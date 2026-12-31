@@ -219,15 +219,15 @@ struct TestCentreView: View {
         .sheet(item: $report.pending) { _ in
             ReportReviewSheet(report: report)
         }
-        .confirmationDialog("Recalibrate your Charge baseline?",
-                            isPresented: $showRecalibrateConfirm, titleVisibility: .visible) {
+        .alert("Recalibrate your Charge baseline?",
+                            isPresented: $showRecalibrateConfirm) {
             Button("Recalibrate") { recalibrateCharge() }
             Button("Cancel", role: .cancel) { }
         } message: {
             Text("This restarts the roughly 4-night build-up for Charge and your HRV baseline. Your history stays.")
         }
-        .confirmationDialog("Clear scheduled exports?",
-                            isPresented: $showClearExportsConfirm, titleVisibility: .visible) {
+        .alert("Clear scheduled exports?",
+                            isPresented: $showClearExportsConfirm) {
             Button("Clear", role: .destructive) { clearScheduledExports() }
             Button("Cancel", role: .cancel) { }
         } message: {

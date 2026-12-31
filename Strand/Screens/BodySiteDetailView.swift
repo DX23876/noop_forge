@@ -69,18 +69,21 @@ struct BodySiteDetailView: View {
                                                  value: value, takenAt: date)
                 await model.load(repo: repo)
             }
+            #if os(iOS)
+            .noopSheetPresentation(largeFirst: false)
+            #endif
         }
         // A confirmation, because a deleted measurement cannot be re-measured — the day it belonged to
         // is gone. The dialog names the value and the date so nobody removes the wrong row.
-        .confirmationDialog(
+        .alert(
             pendingDeletion.map {
                 String(localized: "Delete the \(($0.value * scale).formatted(.number.precision(.fractionLength(1)))) \(unit) reading from \(dayText($0.day))?")
             } ?? "",
             isPresented: Binding(get: { pendingDeletion != nil },
                                  set: { if !$0 { pendingDeletion = nil } }),
-            titleVisibility: .visible) {
+            presenting: pendingDeletion) { reading in
                 Button("Delete", role: .destructive) {
-                    guard let id = pendingDeletion?.id else { return }
+                    guard let id = reading.id else { return }
                     Task {
                         await repo.deleteBodyMeasurement(id: id)
                         await model.load(repo: repo)
@@ -88,7 +91,7 @@ struct BodySiteDetailView: View {
                     }
                 }
                 Button("Cancel", role: .cancel) { pendingDeletion = nil }
-            } message: {
+            } message: { _ in
                 Text("This measurement cannot be taken again — the day it belongs to has passed.")
             }
         .task { await scrollToDemoBottom(proxy) }

@@ -61,8 +61,9 @@ struct StretchPage: View {
             Button("Cancel", role: .cancel) {}
             Button("Save") { change { _ = try await RouteBook.name(stretch, name, store: $0, now: WaysClock.now) } }
         }
-        .confirmationDialog("Remove this stretch?", isPresented: $asksForget, titleVisibility: .visible) {
+        .alert("Remove this stretch?", isPresented: $asksForget) {
             Button("Remove", role: .destructive) { change { try await RouteBook.forget(stretch.id, store: $0) } }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("Your workouts stay. Only the name and the comparison go.")
         }

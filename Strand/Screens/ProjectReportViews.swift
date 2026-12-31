@@ -753,8 +753,7 @@ struct ProjectThreadView: View {
             loaded = false
             Task { await reload() }
         }
-        .confirmationDialog("Withdraw this report?", isPresented: $showingWithdraw,
-                            titleVisibility: .visible) {
+        .alert("Withdraw this report?", isPresented: $showingWithdraw) {
             Button("Withdraw", role: .destructive) {
                 Task {
                     if await model.withdraw(code: entry.code) { dismiss() } else { withdrawFailed = true }

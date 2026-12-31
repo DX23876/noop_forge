@@ -158,8 +158,9 @@ struct RecentMarkedMoments: View {
             moments = await model.lines(from: Date(timeIntervalSince1970: 0), to: Date(), limit: 10, repo: repo)
         }
         .onDisappear { undo.commitNow() }
-        .confirmationDialog("Delete all marked moments?", isPresented: $askingToClear, titleVisibility: .visible) {
+        .alert("Delete all marked moments?", isPresented: $askingToClear) {
             Button("Delete all", role: .destructive) { Task { await model.deleteAll(repo: repo) } }
+            Button("Cancel", role: .cancel) {}
         } message: {
             Text("Their notes go with them. They also leave the timeline and the full day.")
         }

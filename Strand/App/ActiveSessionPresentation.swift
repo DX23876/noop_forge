@@ -50,11 +50,10 @@ struct ActiveSessionPresentation: ViewModifier {
                 summary(workout).noopTint(StrandPalette.trainingTint)
                 #endif
             }
-            .confirmationDialog(
+            .alert(
                 Text("A workout is already running"),
                 isPresented: Binding(get: { session.pendingStart != nil },
                                      set: { if !$0 { session.pendingStart = nil } }),
-                titleVisibility: .visible,
                 presenting: session.pendingStart
             ) { pending in
                 Button("Return to \(pending.runningTitle)") {

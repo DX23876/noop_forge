@@ -275,8 +275,8 @@ struct DataSourcesView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .confirmationDialog(String(localized: "Remove every synced Hevy session?"),
-                            isPresented: $confirmHevyForget, titleVisibility: .visible) {
+        .alert(String(localized: "Remove every synced Hevy session?"),
+                            isPresented: $confirmHevyForget) {
             Button(String(localized: "Remove everything"), role: .destructive) {
                 hevy.disconnectAndForget(repo: repo)
             }
