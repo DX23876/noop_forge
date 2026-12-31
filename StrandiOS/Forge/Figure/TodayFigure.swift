@@ -158,6 +158,8 @@ final class TodayFigure: ObservableObject {
     func readFacts(_ repo: Repository, again: Bool) async {
         guard PageReady.figure, let store = await repo.storeHandle() else { return }
         if !again, person != nil, facts != nil, Date().timeIntervalSince(factsAt) < 600 { return }
+        // Opened before Today was read (a notification, a widget): without the day's advice nobody would stand there.
+        if repo.trainingGuidance == nil { await repo.refreshTrainingGuidance() }
         _ = await learn(repo, store, now: Int(Date().timeIntervalSince1970))
     }
 
