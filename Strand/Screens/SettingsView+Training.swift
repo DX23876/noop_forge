@@ -54,7 +54,7 @@ extension SettingsPageContent {
     var trainingSessionRatingRow: some View {
         SettingsChoiceRow(icon: SettingsIcon("star.fill"), title: "Session rating",
                           info: Text("A session rating improves load estimates when heart rate misses muscular effort. “When useful” asks after strength, swimming and other demanding sessions. You can always rate a session later."),
-                          caption: Text("Asks after a workout how hard it was."), options: [
+                          caption: Text("Asks after a workout how hard it was. With rated sets the answer is already filled in."), options: [
             (SessionRatingPrompt.off.rawValue, Text("Off")),
             (SessionRatingPrompt.whenUseful.rawValue, Text("When useful")),
             (SessionRatingPrompt.always.rawValue, Text("Always"))],

@@ -9,6 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -157,23 +158,12 @@ fun StudioCompletionView(session: JSONObject, seconds: Int, recap: JSONObject?, 
                     sessionHaptic(view, SessionHaptic.Selection)
                 }
             }
-            // How did it feel?
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(StudioText.t("How did it feel?"), style = Forge.type.headline, color = Forge.colors.text)
-                val words = mapOf(-2 to StudioText.t("studio.feeling.rough"), -1 to StudioText.t("studio.feeling.meh"),
-                                  0 to StudioText.t("studio.feeling.okay"), 1 to StudioText.t("studio.feeling.good"),
-                                  2 to StudioText.t("studio.feeling.great"))
-                val values = (0 until (p?.optJSONArray("feelings")?.length() ?: 0)).map { p!!.optJSONArray("feelings")!!.optInt(it) }
-                SessionAdaptiveGrid(values, minimum = 96.dp) { value, m ->
-                    CompletionChip(words[value].orEmpty(), feeling == value, tint, m) {
-                        feeling = if (feeling == value) null else value
-                        sessionHaptic(view, SessionHaptic.Selection)
-                    }
-                }
-            }
+            // After the logger the session is rated already: the feeling waits under "Tell me more".
+            if (asksEffort) CompletionFeeling(p, feeling, tint) { feeling = it }
             // "Tell me more": the length and a sore spot, folded away until asked for.
             AnimatedVisibility(tellingMore, enter = fadeIn(), exit = fadeOut()) {
                 Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    if (!asksEffort) CompletionFeeling(p, feeling, tint) { feeling = it }
                     val exercises = p?.optJSONArray("exercises").objects()
                     if (exercises.isNotEmpty()) {
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -247,6 +237,37 @@ fun StudioCompletionView(session: JSONObject, seconds: Int, recap: JSONObject?, 
                  modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(role = Role.Button, onClick = onNotNow)
                      .padding(vertical = 12.dp),
                  textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        }
+    }
+}
+
+/** From rough to great, one tap; a second tap takes it back. */
+@Composable
+private fun CompletionFeeling(page: JSONObject?, feeling: Int?, tint: Color, onPick: (Int?) -> Unit) {
+    val view = LocalView.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(StudioText.t("How did it feel?"), style = Forge.type.headline, color = Forge.colors.text)
+        val words = mapOf(-2 to StudioText.t("studio.feeling.rough"), -1 to StudioText.t("studio.feeling.meh"),
+                          0 to StudioText.t("studio.feeling.okay"), 1 to StudioText.t("studio.feeling.good"),
+                          2 to StudioText.t("studio.feeling.great"))
+        val list = page?.optJSONArray("feelings")
+        val values = (0 until (list?.length() ?: 0)).map { list!!.optInt(it) }
+        // The scale in one line; words too long for that wrap into a grid.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val oneLine = maxWidth >= 320.dp && values.sumOf { words[it].orEmpty().length } <= 26
+            if (oneLine) Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                values.forEach { value ->
+                    CompletionChip(words[value].orEmpty(), feeling == value, tint, Modifier.weight(1f)) {
+                        onPick(if (feeling == value) null else value)
+                        sessionHaptic(view, SessionHaptic.Selection)
+                    }
+                }
+            } else SessionAdaptiveGrid(values, minimum = 96.dp) { value, m ->
+                CompletionChip(words[value].orEmpty(), feeling == value, tint, m) {
+                    onPick(if (feeling == value) null else value)
+                    sessionHaptic(view, SessionHaptic.Selection)
+                }
+            }
         }
     }
 }

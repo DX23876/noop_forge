@@ -1182,7 +1182,7 @@ internal fun SessionRatingRow() {
         stringResource(R.string.forge_rating_reminder_useful), stringResource(R.string.forge_rating_reminder_always))
     SettingsChoiceRow(stringResource(R.string.forge_st_rating), Icons.Rounded.Star, ratingIds, rating,
                       label = { ratingLabels[ratingIds.indexOf(it).coerceAtLeast(0)] }, tint = MenuHue.yellow.color(),
-                      caption = StudioText.t("Asks after a workout how hard it was."),
+                      caption = StudioText.t("Asks after a workout how hard it was. With rated sets the answer is already filled in."),
                       info = stringResource(R.string.forge_st_rating_note)) { choice ->
         rating = choice
         NoopPrefs.of(context).edit().putString(CoreTrainingReminders.PREFERENCE, choice).apply()

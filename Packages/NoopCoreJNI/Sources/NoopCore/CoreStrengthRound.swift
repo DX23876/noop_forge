@@ -154,10 +154,19 @@ enum CoreStrengthRound {
             // The rest a just-ticked set starts, zero when none is due: Android's timer runs on the page.
             guard let draft = (try? await store.workoutDraft()) ?? nil, let exercise = uuid("exercise"), let set = uuid("set"),
                   let e = draft.exercises.firstIndex(where: { $0.id == exercise }),
-                  let i = draft.exercises[e].sets.firstIndex(where: { $0.id == set }) else { return CoreRead.json(Rest(seconds: 0)) }
+                  let i = draft.exercises[e].sets.firstIndex(where: { $0.id == set }) else { return CoreRead.json(Rest(seconds: 0, next: nil)) }
             let timer = NativeWorkoutEngine.restTimer(afterSet: i, ofExercise: e, in: draft, restPauseSeconds: int("restPauseSeconds") ?? 20,
                                                    rules: TrainingPreferences.restRules, now: now)
-            return CoreRead.json(Rest(seconds: timer.map { $0.endsAtTs - $0.startedAtTs } ?? 0))
+            let known = (try? await store.trainingExercises()) ?? []
+            let next = StrengthNextSet.resolve(in: draft,
+                titles: Dictionary(known.map { ($0.id, ExerciseTitles.title($0)) }, uniquingKeysWith: { a, _ in a }),
+                modes: Dictionary(known.map { ($0.id, $0.mode) }, uniquingKeysWith: { a, _ in a }),
+                unit: TrainingPreferences.weightUnit)
+            return CoreRead.json(Rest(seconds: timer.map { $0.endsAtTs - $0.startedAtTs } ?? 0, next: next?.line))
+        case "training.round.suggestedRating":
+            // What the finish page opens with when the sets were rated (`SessionRatingSuggestion`).
+            guard let draft = (try? await store.workoutDraft()) ?? nil else { return CoreRead.json(Suggested(rpe: nil)) }
+            return CoreRead.json(Suggested(rpe: SessionRatingSuggestion.rpe(for: draft)))
         case "training.round.clock":
             return CoreRead.json(await clock(store: store, now: int("now") ?? now))
         default:
@@ -250,7 +259,9 @@ enum CoreStrengthRound {
         let rules: RestTimerRules
     }
 
-    private struct Rest: Encodable { let seconds: Int }
+    /// `next` is the set after the rest, for the notification at its end.
+    private struct Rest: Encodable { let seconds: Int; let next: String? }
+    private struct Suggested: Encodable { let rpe: Double? }
 
     static func clock(store: WhoopStore, now: Int) async -> Clock? {
         guard let draft = (try? await store.workoutDraft()) ?? nil else { return nil }

@@ -224,10 +224,15 @@ object CoreStrengthRound {
 
     // MARK: The session's clocks
 
-    /** The rest a just-ticked set starts, in seconds; zero when none is due (`NativeWorkoutEngine.restTimer`). */
-    fun restSeconds(exercise: String, set: String, restPauseSeconds: Int): Int =
+    /** The rest a just-ticked set starts, zero seconds when none is due, and the set after it in words ("Bench Press · Set 2"). */
+    data class Rest(val seconds: Int, val next: String?)
+
+    fun rest(exercise: String, set: String, restPauseSeconds: Int): Rest =
         obj("rest", JSONObject().put("exercise", exercise).put("set", set).put("restPauseSeconds", restPauseSeconds))
-            ?.optInt("seconds") ?: 0
+            ?.let { Rest(it.optInt("seconds"), it.optString("next").ifEmpty { null }) } ?: Rest(0, null)
+
+    /** The session's rating as its rated sets tell it, null when too few are rated (`SessionRatingSuggestion`). */
+    fun suggestedRating(): Double? = obj("suggestedRating")?.takeIf { it.has("rpe") && !it.isNull("rpe") }?.optDouble("rpe")
 
     data class CircuitMoment(val elapsed: Int, val remaining: Int?, val round: Int, val station: Int?, val isResting: Boolean,
                              val stretchRemaining: Int?, val isOver: Boolean) {

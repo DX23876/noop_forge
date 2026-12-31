@@ -266,6 +266,8 @@ internal object RestNotification {
     private const val PENDING_TIMED_SET = "pendingTimedSet"
     /** The chosen sound, for an alarm that starts the app and cannot wait for the core. */
     private const val PENDING_TONE = "pendingTone"
+    /** The set after the rest, in words, for a notification that is read without opening the app. */
+    private const val PENDING_NEXT = "pendingNext"
 
     internal fun alertTime(endMs: Long, early: Boolean) = if (early) endMs - 5_000L else endMs
 
@@ -295,6 +297,9 @@ internal object RestNotification {
         state(context).edit().remove(PENDING_END).remove(PENDING_TIMED_SET).apply()
         (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending(context, 0L))
     }
+
+    /** What the end of the coming rest names; null says only that the next set is ready. */
+    fun announce(context: Context, next: String?) = state(context).edit().putString(PENDING_NEXT, next).apply()
 
     /** The end of a timed set, on time and never early: the set is held until then (iOS `TrainingRestNotification`). */
     fun scheduleTimedSet(context: Context, endMs: Long) = schedule(context, endMs, endMs, timedSet = true)
@@ -371,7 +376,9 @@ internal object RestNotification {
             .setContentTitle(context.getString(if (timedSet) R.string.strength_timed_done_title
                 else if (early) R.string.forge_rest_channel else R.string.forge_rest_done_title))
             .setContentText(context.getString(if (timedSet) R.string.strength_timed_done_body
-                else if (early) R.string.forge_rest_ending else R.string.forge_rest_done_body))
+                else if (early) R.string.forge_rest_ending else R.string.forge_rest_done_body).let { said ->
+                    if (timedSet) said else state(context).getString(PENDING_NEXT, null) ?: said
+                })
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(PendingIntent.getActivity(context, NOTIFICATION_ID, com.noop.ui.appLaunchIntent(context),

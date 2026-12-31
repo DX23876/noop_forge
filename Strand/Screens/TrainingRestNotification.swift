@@ -26,7 +26,7 @@ enum TrainingRestNotification {
             content.title = String(localized: kind == .timedSet ? "Set complete" : "Rest complete")
             content.body = String(localized: kind == .timedSet ? "Your timed set is ready to finish." : "Your next set is ready.")
             // What comes next, so a glance at the wrist or the Lock Screen is enough.
-            if let next { content.body = [next.exercise, next.label, next.target].compactMap { $0 }.joined(separator: " · ") }
+            if let next { content.body = next.line }
             if sound { content.sound = self.sound(TrainingPreferences.restRules.sound) }
             let seconds = max(1, date.timeIntervalSinceNow)
             NotificationQueue.add(UNNotificationRequest(identifier: id(workoutId), content: content,

@@ -48,7 +48,8 @@ struct StudioCompletionView: View {
                     if let next = recap?.next { nextLine(next) }
                     if asksEffort { StudioEffortPicker(value: $effort, tint: tint) }
                     if StudioCompletionLogic.asksRunWalk(session) { RunWalkAnswers(chosen: runWalk, tint: tint) { runWalk = runWalk == $0 ? nil : $0 } }
-                    feelingPicker
+                    // After the logger the session is rated already: the feeling waits under "Tell me more".
+                    if asksEffort { feelingPicker }
                     tellMore
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -183,6 +184,7 @@ struct StudioCompletionView: View {
     @ViewBuilder private var tellMore: some View {
         if tellingMore {
             VStack(alignment: .leading, spacing: 20) {
+                if !asksEffort { feelingPicker }
                 if case .strength(let strength) = session.content, !strength.exercises.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(String(localized: "The exercises"))

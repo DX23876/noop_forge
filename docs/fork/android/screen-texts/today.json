@@ -135,5 +135,7 @@
   {"text": "Syncing strap history, {} parts", "file": "LiquidTodayView.swift", "why": "words: Android says it on the Devices page card, in the sentence read aloud (StrapSyncSection.kt)"},
   {"text": "How Charge is calculated. The method behind the score.", "file": "LiquidTodayView.swift", "why": "words: the same row, spoken as its two lines (ForgeChargeBreakdown.kt)"},
   {"text": "Should you push today?", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
-  {"text": "A training read, separate from your Charge score.", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"}
+  {"text": "A training read, separate from your Charge score.", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},
+  {"text": "Daily step goal", "file": "OverviewDashboardView.swift", "why": "words: Android sets the step goal under Settings, Goals and training (forge_sg_step_goal, forge_sg_not_set)"},
+  {"text": "Not set", "file": "OverviewDashboardView.swift", "why": "words: Android sets the step goal under Settings, Goals and training (forge_sg_step_goal, forge_sg_not_set)"}
 ]}

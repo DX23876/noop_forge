@@ -1108941,6 +1108941,64 @@
         }
       }
     },
+    "%@ stopped after %lld min. It waits paused where you left it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wurde nach %lld min unterbrochen. Sie wartet pausiert an der Stelle, an der du warst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se detuvo tras %lld min. Espera en pausa donde la dejaste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ s'est arrêtée après %lld min. Elle attend en pause là où tu l'as laissée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ si è fermata dopo %lld min. Aspetta in pausa dove l'hai lasciata."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: przerwano po %lld min. Czeka wstrzymana w miejscu, w którym ją zostawiono."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ parou após %lld min. Está em pausa no ponto em que a deixaste."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: прервано через %lld мин. Тренировка ждёт на паузе там, где вы остановились."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@在 %lld 分钟后中断。它已暂停在你离开的位置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@在 %lld 分鐘後中斷。它已暫停在你離開的位置。"
+          }
+        }
+      }
+    },
     "%@ under" : {
       "localizations" : {
         "de" : {
@@ -1109053,6 +1109111,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 用時低於 %@"
+          }
+        }
+      }
+    },
+    "%@ was left after %lld min. Saving ends it at its last minute." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wurde nach %lld min verlassen. Beim Sichern endet sie mit ihrer letzten Minute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se dejó tras %lld min. Al guardar termina en su último minuto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a été quittée après %lld min. Enregistrer la termine à sa dernière minute."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ è stata lasciata dopo %lld min. Salvando finisce al suo ultimo minuto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: przerwano po %lld min. Zapis zakończy ją na ostatniej minucie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ foi deixada após %lld min. Ao guardar termina no último minuto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: оставлено через %lld мин. При сохранении она закончится на последней минуте."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@在 %lld 分钟后被中止。保存后会以最后一分钟作为结束。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@在 %lld 分鐘後被中止。儲存後會以最後一分鐘作為結束。"
           }
         }
       }
@@ -1126613,6 +1126729,64 @@
         }
       }
     },
+    "It is paused. Saving keeps the minutes you did." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie ist pausiert. Beim Sichern bleiben die Minuten, die du gemacht hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está en pausa. Al guardar se conservan los minutos que has hecho."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle est en pause. Enregistrer garde les minutes que tu as faites."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È in pausa. Salvando restano i minuti che hai fatto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jest wstrzymana. Zapis zachowa minuty, które masz za sobą."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Está em pausa. Ao guardar ficam os minutos que fizeste."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Она на паузе. При сохранении останутся уже пройденные минуты."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "训练已暂停。保存会保留你已完成的分钟数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訓練已暫停。儲存會保留你已完成的分鐘數。"
+          }
+        }
+      }
+    },
     "It looks at your performance, your nights and how you feel. Training a lot is no reason on its own." : {
       "localizations" : {
         "de" : {
@@ -1141059,6 +1141233,64 @@
         }
       }
     },
+    "Save what was done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bisheriges sichern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar lo hecho"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer ce qui est fait"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salva ciò che hai fatto"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz to, co zrobione"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guardar o que foi feito"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранить сделанное"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存已完成的部分"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "儲存已完成的部分"
+          }
+        }
+      }
+    },
     "Save without answers" : {
       "localizations" : {
         "de" : {
@@ -1152783,6 +1153015,64 @@
         }
       }
     },
+    "Asks after a workout how hard it was. With rated sets the answer is already filled in." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragt nach dem Training, wie anstrengend es war. Sind deine Sätze bewertet, ist die Antwort schon eingetragen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregunta tras el entrenamiento lo duro que fue. Si valoraste las series, la respuesta ya está puesta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande après l’entraînement s’il était dur. Si tes séries sont notées, la réponse est déjà remplie."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiede dopo l’allenamento quanto è stato duro. Se hai valutato le serie, la risposta è già inserita."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pyta po treningu, jak ciężki był. Gdy serie są ocenione, odpowiedź jest już wpisana."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pergunta após o treino se foi duro. Com as séries avaliadas, a resposta já vem preenchida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спрашивает после тренировки, насколько она была тяжёлой. Если подходы оценены, ответ уже заполнен."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "训练后询问强度。如果各组已评分，答案会自动填好。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "訓練後詢問強度。如果各組已評分，答案會自動填好。"
+          }
+        }
+      }
+    },
     "At home" : {
       "localizations" : {
         "de" : {
@@ -1157565,6 +1157855,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "結束斷食"
+          }
+        }
+      }
+    },
+    "End this session?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Einheit beenden?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Terminar esta sesión?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer cette séance ?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminare questa sessione?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończyć tę sesję?"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar esta sessão?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить эту тренировку?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束这次训练？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束這次訓練？"
           }
         }
       }
@@ -1162505,6 +1162853,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "去程側風，回程順風。"
+          }
+        }
+      }
+    },
+    "From your sets. Tap another number if the whole session felt different." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus deinen Sätzen. Tippe eine andere Zahl an, wenn sich das ganze Training anders angefühlt hat."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según tus series. Toca otro número si la sesión entera se sintió distinta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D’après tes séries. Touche un autre chiffre si la séance entière t’a paru différente."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalle tue serie. Tocca un altro numero se l’intera sessione è sembrata diversa."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na podstawie twoich serii. Stuknij inną liczbę, jeśli cały trening odczuwasz inaczej."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir das tuas séries. Toca noutro número se a sessão inteira te pareceu diferente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "По вашим подходам. Нажмите другое число, если вся тренировка ощущалась иначе."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据你的各组得出。如果整场训练感觉不同，请点选其他数字。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根據你的各組得出。如果整場訓練感覺不同，請點選其他數字。"
           }
         }
       }
@@ -1174799,6 +1175205,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未完成的功能。每一項都可以隨時開啟或關閉。"
+          }
+        }
+      }
+    },
+    "Unfinished session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offene Einheit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sesión sin terminar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance inachevée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessione non terminata"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niedokończona sesja"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessão por terminar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Незавершённая тренировка"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完成的训练"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未完成的訓練"
           }
         }
       }

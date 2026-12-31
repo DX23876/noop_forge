@@ -317,7 +317,9 @@ struct NativeWorkoutLoggerView: View {
             .alert("Workout", isPresented: Binding(get: { model.errorMessage != nil }, set: { if !$0 { model.errorMessage = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: { Text(model.errorMessage ?? "") }
-            .sheet(isPresented: $finishing) { finishSheet }
+            .sheet(isPresented: $finishing) {
+                finishSheet.onAppear { if sessionRpe == nil { sessionRpe = SessionRatingSuggestion.rpe(for: model.draft) } }
+            }
             // Alerts, not confirmation dialogs: on a phone with iOS 26 a dialog on this long view became a
             // popover pointing at whatever row sat near the top, nowhere near the button that asked.
             .alert("Incomplete sets", isPresented: $confirmingPartialFinish) {
@@ -2221,6 +2223,11 @@ struct NativeWorkoutLoggerView: View {
                     VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                         Text("How hard was the whole session? (1–10)").strandOverline()
                         SessionEffortPicker(value: $sessionRpe)
+                        if let suggested = SessionRatingSuggestion.rpe(for: model.draft), sessionRpe == suggested {
+                            Text("From your sets. Tap another number if the whole session felt different.")
+                                .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
                 GoalSessionPreviewNote(

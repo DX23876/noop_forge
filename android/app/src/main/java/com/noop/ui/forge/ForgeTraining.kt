@@ -1570,8 +1570,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     fun startRest(exercise: String, set: String) = scope.launch {
         val ticked = System.currentTimeMillis()
         val pause = TrainingStepPrefs.restPauseSeconds(context)
-        val seconds = core(context) { CoreStrengthRound.restSeconds(exercise, set, pause) }
-        rest = if (seconds > 0) RunningRest(set, ticked + seconds * 1000L, ticked) else null
+        val due = core(context) { CoreStrengthRound.rest(exercise, set, pause) }
+        RestNotification.announce(context, due.next)
+        rest = if (due.seconds > 0) RunningRest(set, ticked + due.seconds * 1000L, ticked) else null
     }
     // The circuits and the timed set of the session, read once a second only while one of them runs.
     var clock by remember { mutableStateOf<CoreStrengthRound.Clock?>(null) }
@@ -2303,7 +2304,13 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         // the number is FOR, what saving adds to the week's goals, and one way to save. Two buttons is
         // what iOS removed on purpose, because Skip saved exactly the same way and read as a second
         // choice; an empty field is simply no rating.
+        // Rated sets already tell how hard it was: the page opens with that, to be confirmed or changed.
         var rpe by remember { mutableStateOf<Double?>(null) }
+        var suggested by remember { mutableStateOf<Double?>(null) }
+        LaunchedEffect(Unit) {
+            suggested = core(context) { CoreStrengthRound.suggestedRating() }
+            if (rpe == null) rpe = suggested
+        }
         val preview by produceState(emptyList<CoreGoals.Preview>()) {
             value = withContext(Dispatchers.IO) {
                 CoreGoals.lines(context, dismissedTrainingWorkouts(context), draft = true)?.preview.orEmpty()
@@ -2323,6 +2330,10 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         Text(stringResource(R.string.forge_fin_question), style = Forge.type.overline,
                              color = Forge.colors.textSecondary)
                         SessionEffortPicker(rpe) { rpe = it }
+                        if (suggested != null && rpe == suggested) {
+                            Text(StudioText.t("From your sets. Tap another number if the whole session felt different."),
+                                 style = Forge.type.footnote, color = Forge.colors.textSecondary)
+                        }
                     }
                 }
                 preview.forEach { line ->
