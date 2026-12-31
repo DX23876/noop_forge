@@ -815,65 +815,7 @@ final class AppModel: ObservableObject {
             // both a real launch cost and enough noise to invalidate every phase measurement after it.
             // `WhoopStore.diagHrPartitions()` is kept so the census can be taken on demand when a
             // multi-source install needs explaining; it just isn't in the launch path.
-            #if DEBUG
-            // DEBUG-only: when launched with `--demo-seed`, populate a deterministic synthetic
-            // dataset so an empty simulator/dev build can walk every screen (verification + marketing
-            // screenshots). No-op in Release (whole seeder is #if DEBUG) and once data already exists.
-            if AppleDemoSeeder.requested, let store = await self.repo.storeHandle() {
-                await AppleDemoSeeder.seedIfRequested(into: store)
-                // Give the demo a plausible strap battery so the Today header badge renders (the live
-                // battery is runtime-only and nil without a connected strap).
-                self.live.batteryPct = 68
-                // `--demo-charging`: a strap on its charger, for the bolt in the header.
-                if CommandLine.arguments.contains("--demo-charging") {
-                    self.live.connected = true
-                    self.live.charging = true
-                }
-                // `--demo-strap well` or `noPulse`: the Strap page says connected too, as Strap Health does.
-                if let kind = StrapHealthDemo.asked, StrapHealthDemo.link(kind).connected { self.live.connected = true }
-            }
-            #endif
-            // First paint is bounded by recent display data, never the user's complete archive. Full
-            // history remains queryable through the range APIs used by history/Coach surfaces.
-            await self.repo.refresh(days: 120)
-            await self.wireSourceCoordinator()                 // dormant unless a generic strap is active
-            #if DEBUG
-            DemoSyncHarness.showCatchUpIfAsked(self.live)
-            #endif
-            await self.refreshWhoopFoldOffer()
-            // Give SwiftUI an uncontested render turn before optional plan/goal consumers begin.
-            try? await Task.sleep(nanoseconds: 1_000_000_000)
-            await PlanReconciliationCoordinator.reconcile(repo: self.repo)
-            await GoalTrackingStore.shared.refresh(repo: self.repo)
-            await self.recordAppVersionChangeIfNeeded()        // #1410: stamp an update transition once
-            // Move GPS points out of the preferences file into their own files. A no-op once done.
-            _ = await Task.detached(priority: .utility) { RoutePointStore.migrateFromDefaults() }.value
-            // Retire the undated body scalars into dated readings. Runs after the first refresh so
-            // `days` is populated — the migration stamps the readings at the wearer's earliest
-            // recorded day, which is what makes it behaviour-preserving. Latched, so this is a single
-            // UserDefaults read on every later launch.
-            await self.repo.migrateProfileBodyScalarsIfNeeded(
-                weightKg: self.profile.weightKg, heightCm: self.profile.heightCm,
-                waistCm: self.profile.waistCm)
-            // Then pull the profile scalar onto the newest weigh-in the store holds. On macOS this is
-            // the only place it happens at all; on iOS it covers the launch where the last sync
-            // predates this run. Ordered AFTER the migration above so a first launch retires the old
-            // scalar at its own date before this moves it.
-            await self.repo.reconcileProfileWeight(self.profile)
-            self.observeProfileWeight()
-            // Analytics migrations are keyed to their own persisted recipe, never to the app/build
-            // version. On an ordinary Xcode reinstall this is a one-row read and no historical work.
-            // One-shot repair of stored inputs, before the recipe rebuild reads them: WHOOP rows imported
-            // before `skinTempC` was filled carry the export's absolute °C in the deviation column.
-            if let store = await self.repo.storeHandle(),
-               await WhoopImporter.repairAbsoluteSkinTempIfNeeded(store: store, deviceId: self.deviceId) {
-                await self.repo.refresh()
-            }
-            await self.adoptJournalStoresOnce()
-            await self.intelligence.prepareAnalysisRecipe()
-            try? await Task.sleep(nanoseconds: 6_000_000_000)  // give the first offload a moment
-            // The ways of the workouts, once per start: best times, ways and heat read them.
-            if let store = await self.repo.storeHandle() { RouteRefresh.start(store: store) }
+            await self.runStoreSteps()
             // FIX 2(a): DEFER the heavy one-shot 4000-day heal/rescore while an import is in flight. A
             // large Apple Health import is the worst-case launch overlap , running a 4000-iteration heal
             // + rescore concurrently with the import's parse+writes is what produced the ~1-minute app-wide
@@ -899,6 +841,8 @@ final class AppModel: ObservableObject {
             // the complete sleep pipeline for 4000 days; the resumable maintenance path owns it instead.
             var effortMaintenanceStarted = false
             while !Task.isCancelled {
+                // A store that opened since, also with no page in front, gets what the launch owed it.
+                await self.runStoreSteps()
                 // #547 RE-POLLUTION: a sync since the last tick may have armed a re-heal (its ingest gate
                 // dropped bad-clock records). `runTimestampHealIfNeeded` honours the pending flag even after
                 // the one-shot done flag is set, purges any pollution, and rescores the affected days , so a
@@ -931,6 +875,122 @@ final class AppModel: ObservableObject {
                 // 30-minute current-day backstop. Recovery/sleep remain data-driven by completed syncs.
                 try? await Task.sleep(nanoseconds: 1_800_000_000_000)  // 30 min backstop (#836 battery)
             }
+        }
+    }
+
+    // MARK: - The launch steps that need the store
+
+    /// Whether the steps ran with the store open. Until then every caller of `runStoreSteps` tries again.
+    private var storeStepsRan = false
+    /// The steps were due while the store was closed.
+    private var storeWasMissing = false
+    private var storeSteps: Task<Void, Never>?
+    /// Counts the openings that came after the launch steps had met a closed store; the pages are drawn anew then.
+    let lateStore = LateStoreOpening()
+    /// The iPhone's own parts that read the store at launch or on opening the app (widgets, the watch, planned
+    /// reminders), run again after such an opening. Set by `StrandiOSApp`.
+    var onLateStore: (() async -> Void)?
+
+    /// Runs the launch steps that read the store, once in this process with the store open. A launch can meet a
+    /// closed one (the phone still locked, or a file that has to be rebuilt first), so the 30-minute loop and the page
+    /// about the store ask again. One run at a time.
+    func runStoreSteps() async {
+        while let running = storeSteps { await running.value }
+        guard !storeStepsRan else { return }
+        let steps = Task(priority: .utility) {
+            await storeLaunchSteps()
+            // Cleared here and not by the caller: one that waits must never find a finished run again.
+            storeSteps = nil
+        }
+        storeSteps = steps
+        await steps.value
+    }
+
+    private func storeLaunchSteps() async {
+        let open = await repo.storeHandle() != nil
+        let late = open && storeWasMissing
+        storeWasMissing = !open
+        storeStepsRan = open
+        #if DEBUG
+        // DEBUG-only: when launched with `--demo-seed`, populate a deterministic synthetic
+        // dataset so an empty simulator/dev build can walk every screen (verification + marketing
+        // screenshots). No-op in Release (whole seeder is #if DEBUG) and once data already exists.
+        if AppleDemoSeeder.requested, let store = await repo.storeHandle() {
+            await AppleDemoSeeder.seedIfRequested(into: store)
+            // Give the demo a plausible strap battery so the Today header badge renders (the live
+            // battery is runtime-only and nil without a connected strap).
+            live.batteryPct = 68
+            // `--demo-charging`: a strap on its charger, for the bolt in the header.
+            if CommandLine.arguments.contains("--demo-charging") {
+                live.connected = true
+                live.charging = true
+            }
+            // `--demo-strap well` or `noPulse`: the Strap page says connected too, as Strap Health does.
+            if let kind = StrapHealthDemo.asked, StrapHealthDemo.link(kind).connected { live.connected = true }
+        }
+        #endif
+        // First paint is bounded by recent display data, never the user's complete archive. Full
+        // history remains queryable through the range APIs used by history/Coach surfaces.
+        await repo.refresh(days: 120)
+        await wireSourceCoordinator()                 // dormant unless a generic strap is active
+        #if DEBUG
+        DemoSyncHarness.showCatchUpIfAsked(live)
+        #endif
+        await refreshWhoopFoldOffer()
+        guard open else { return }
+        if late { catchUpWithLateStore() }
+        // Give SwiftUI an uncontested render turn before optional plan/goal consumers begin.
+        try? await Task.sleep(nanoseconds: 1_000_000_000)
+        await PlanReconciliationCoordinator.reconcile(repo: repo)
+        await GoalTrackingStore.shared.refresh(repo: repo)
+        await recordAppVersionChangeIfNeeded()        // #1410: stamp an update transition once
+        // Move GPS points out of the preferences file into their own files. A no-op once done.
+        _ = await Task.detached(priority: .utility) { RoutePointStore.migrateFromDefaults() }.value
+        // Retire the undated body scalars into dated readings. Runs after the first refresh so
+        // `days` is populated — the migration stamps the readings at the wearer's earliest
+        // recorded day, which is what makes it behaviour-preserving. Latched, so this is a single
+        // UserDefaults read on every later launch.
+        await repo.migrateProfileBodyScalarsIfNeeded(
+            weightKg: profile.weightKg, heightCm: profile.heightCm,
+            waistCm: profile.waistCm)
+        // Then pull the profile scalar onto the newest weigh-in the store holds. On macOS this is
+        // the only place it happens at all; on iOS it covers the launch where the last sync
+        // predates this run. Ordered AFTER the migration above so a first launch retires the old
+        // scalar at its own date before this moves it.
+        await repo.reconcileProfileWeight(profile)
+        observeProfileWeight()
+        // Analytics migrations are keyed to their own persisted recipe, never to the app/build
+        // version. On an ordinary Xcode reinstall this is a one-row read and no historical work.
+        // One-shot repair of stored inputs, before the recipe rebuild reads them: WHOOP rows imported
+        // before `skinTempC` was filled carry the export's absolute °C in the deviation column.
+        if let store = await repo.storeHandle(),
+           await WhoopImporter.repairAbsoluteSkinTempIfNeeded(store: store, deviceId: deviceId) {
+            await repo.refresh()
+        }
+        await adoptJournalStoresOnce()
+        await intelligence.prepareAnalysisRecipe()
+        try? await Task.sleep(nanoseconds: 6_000_000_000)  // give the first offload a moment
+        // The ways of the workouts, once per start: best times, ways and heat read them.
+        if let store = await repo.storeHandle() { RouteRefresh.start(store: store) }
+        guard late else { return }
+        // The loop's work, which found nothing at its last turn and is up to half an hour from the next.
+        await intelligence.runTimestampHealIfNeeded(historyDays: 21)
+        await refreshCurrentDayActivity()
+        await refreshV5Signals()
+    }
+
+    /// The store opened after the launch had found it closed: the strap gets its place to store to, open pages read
+    /// again, and the reminders are planned from what is there now.
+    private func catchUpWithLateStore() {
+        Task {
+            await ble.bootstrapStore()
+            ble.requestSync(.foreground)
+        }
+        lateStore.noteOpened()
+        Task {
+            await VoiceGate.refresh()
+            await CoachCheckIn.refreshDynamicScheduleIfNeeded(repo: repo)
+            await onLateStore?()
         }
     }
 

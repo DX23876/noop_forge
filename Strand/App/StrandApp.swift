@@ -80,7 +80,7 @@ struct StrandApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RedrawsForLateStore(opening: model.lateStore) { ContentView() }
                 .environmentObject(model)
                 .environmentObject(model.liveHR)
                 .environmentObject(model.ble)   // #334: Today pull-to-sync reads BLEManager (no HR churn)

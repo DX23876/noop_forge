@@ -1,5 +1,6 @@
 import SwiftUI
 import StrandDesign
+import WhoopStore
 
 /// #590 — on-device storage diagnostics. iOS users saw "Documents & Data" balloon to ~19 GB after an
 /// Apple Health import: the document picker's `asCopy:true` duplicate sat in `Documents/Inbox/` forever
@@ -16,6 +17,8 @@ struct StorageView: View {
     @State private var loading = true
     @State private var cleaning = false
     @State private var lastCleanedSummary: String?
+    /// Old store files a rebuild set aside.
+    @State private var keptFiles: [KeptStoreFile] = []
 
     var body: some View {
         ScreenScaffold(title: "Storage",
@@ -33,6 +36,7 @@ struct StorageView: View {
                                     symbol: "internaldrive")
                         .staggeredAppear(index: 0)
                 }
+                if !keptFiles.isEmpty { SettingsKeptFiles(files: $keptFiles) }
                 explainerCard.staggeredAppear(index: 2)
             }
         }
@@ -185,6 +189,7 @@ struct StorageView: View {
 
     private func load() async {
         loading = true
+        keptFiles = await SettingsKeptFiles.read()
         let r = await model.storageReport()
         report = r
         loading = false

@@ -281,6 +281,72 @@ final class StoreRescueTests: XCTestCase {
         XCTAssertEqual(try count("hrSample", at: dir.appendingPathComponent(report.keptFile).path), 100)
     }
 
+    // MARK: - The kept files
+
+    private func put(_ name: String, bytes: Int = 10) throws {
+        try Data(repeating: 7, count: bytes).write(to: dir.appendingPathComponent(name))
+    }
+
+    func testOnlyFilesARebuildKeptAreListed() throws {
+        let store = (path as NSString).lastPathComponent
+        try put(store)
+        try put(store + "-wal")
+        let kept = store + ".kept-1790000000"
+        try put(kept, bytes: 1_000)
+        try put(kept + "-wal", bytes: 200)
+        try put(kept + "-shm", bytes: 30)
+        try put(store + ".kept-1790000000-2")
+        try put(store + ".kept-1790000100")
+        let others = [".kept-", ".kept-abc", ".kept-12x", ".kept-1-2-3", ".kept--5", ".kept-5-", ".rescued-x", ".rescue-new", ".bak"]
+        for other in others { try put(store + other) }
+        try put("other.sqlite.kept-1790000000")
+        try put("x" + kept)
+        try FileManager.default.createDirectory(at: dir.appendingPathComponent(store + ".kept-77"), withIntermediateDirectories: true)
+
+        let list = StoreRescue.keptFiles(path: path)
+        XCTAssertEqual(list.map(\.name), [store + ".kept-1790000100", kept + "-2", kept])
+        XCTAssertEqual(list.last, KeptStoreFile(name: kept, keptAt: Date(timeIntervalSince1970: 1_790_000_000), bytes: 1_230))
+
+        let before = names
+        let wrong = others.map { store + $0 } + [store, store + "-wal", kept + "-wal", store + ".kept-77", store + ".kept-1",
+                                                 "other.sqlite.kept-1790000000", "../" + kept, "", dir.appendingPathComponent(kept).path]
+        for name in wrong {
+            XCTAssertThrowsError(try StoreRescue.deleteKept(named: name, path: path), name) {
+                XCTAssertEqual($0 as? StoreRescueError, .notNow)
+            }
+        }
+        XCTAssertEqual(names, before)
+
+        try StoreRescue.deleteKept(named: kept, path: path)
+        XCTAssertEqual(Set(before).subtracting(names), [kept, kept + "-wal", kept + "-shm"])
+    }
+
+    func testAKeptFileStaysWhileARescueIsUnfinishedAndWithoutAStore() async throws {
+        try await makeStore(seconds: 100)
+        let earlier = (path as NSString).lastPathComponent + ".kept-1790000000"
+        try put(earlier)
+        try edit("DELETE FROM grdb_migrations WHERE identifier = 'v145-day-plan'")
+        await openFails()
+        let report = try StoreRescue.run(path: path, allowEmpty: false, stopBeforeSwap: true)
+        XCTAssertThrowsError(try StoreRescue.deleteKept(named: earlier, path: path), "a new store waits for its place")
+
+        StoreOpenStatus.forget(path: path)
+        _ = try await WhoopStore(path: path)
+        XCTAssertEqual(Set(StoreRescue.keptFiles(path: path).map(\.name)), [earlier, report.keptFile])
+        #if canImport(Darwin)
+        let values = try dir.appendingPathComponent(report.keptFile).resourceValues(forKeys: [.isExcludedFromBackupKey])
+        XCTAssertEqual(values.isExcludedFromBackup, true)
+        let live = try URL(fileURLWithPath: path).resourceValues(forKeys: [.isExcludedFromBackupKey])
+        XCTAssertNotEqual(live.isExcludedFromBackup, true, "the store itself stays in the device's backup")
+        #endif
+        try StoreRescue.deleteKept(named: report.keptFile, path: path)
+        XCTAssertEqual(try count("hrSample", at: path), 100)
+
+        try FileManager.default.removeItem(atPath: path)
+        XCTAssertThrowsError(try StoreRescue.deleteKept(named: earlier, path: path), "it may be all there is")
+        XCTAssertTrue(names.contains(earlier))
+    }
+
     func testNoRescueWithoutRoomOrWithoutALastingProblem() async throws {
         try await makeStore(seconds: 100)
         XCTAssertThrowsError(try StoreRescue.run(path: path, allowEmpty: false)) {

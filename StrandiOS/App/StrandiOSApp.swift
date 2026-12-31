@@ -379,6 +379,22 @@ struct StrandiOSApp: App {
             return FoodBlockInbox.put(text) ? .accepted : .deferred
         }
         SelfHostedPushBackgroundScheduler.register()
+        // A store that opened only after the launch (locked, or rebuilt): what the launch and the first look at the
+        // app planned or published without it is done again.
+        model.onLateStore = { [weak model, weak services] in
+            guard let model else { return }
+            let repo = model.repo
+            await QuickLogWidgetBridge.refresh(repo: repo)
+            await RepCounterWidgetBridge.refresh(repo: repo)
+            await WeightWidgetPublisher.refresh(repo: repo)
+            await FoodReminders.replan(repo: repo, profile: Repository.analyticsProfile(model.profile), refreshQuietHours: true)
+            await StudioReminderScheduler.replan(repo: repo)
+            await MedicationReminder.refresh()
+            await DayPlanReminder.refresh()
+            await model.checkMissingNight()
+            await WidgetSnapshot.publish(from: model)
+            await services?.watch.pushLatest(from: model)
+        }
         model.healthWriteBack = { [weak bridge, weak model] in
             _ = await bridge?.writeBackAfterNewData()
             await SelfHostedPushRunner.shared.runIfReady()
@@ -395,7 +411,7 @@ struct StrandiOSApp: App {
 
     var body: some Scene {
         WindowGroup {
-            iOSRootView(model: model)
+            RedrawsForLateStore(opening: model.lateStore) { iOSRootView(model: model) }
                 .environmentObject(model)
                 .environmentObject(model.liveHR)
                 .environmentObject(model.ble)   // #334: Today pull-to-sync reads BLEManager (no HR churn)

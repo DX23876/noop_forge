@@ -11,6 +11,8 @@ import WhoopStore
 /// - `storage.copy` `{path, dest}`: the files as they are, as one ZIP.
 /// - `storage.rebuild` `{path, allowEmpty}`: runs to its end; `storage.rebuildProgress` `{path}` tells how far it is.
 /// - `storage.rebuildSeen` `{path}`: the wearer has read the result.
+/// - `storage.kept` `{path}`: the old files earlier rebuilds set aside, for the Storage page.
+/// - `storage.keptCopy` `{path, name, dest}` and `storage.keptDelete` `{path, name}`: one of them as a ZIP, or gone.
 ///
 /// Analysis migration required: no. Rows move unchanged.
 enum CoreStoreRescue {
@@ -32,6 +34,16 @@ enum CoreStoreRescue {
         var log: String?
     }
 
+    struct Kept: Encodable {
+        struct File: Encodable {
+            let name: String
+            /// Milliseconds since 1970.
+            let at: Int64
+            let bytes: Int64
+        }
+        let files: [File]
+    }
+
     static func run(_ op: String, _ args: [String: Any]) async -> String? {
         guard let path = args["path"] as? String, !path.isEmpty else { return nil }
         switch op {
@@ -42,13 +54,7 @@ enum CoreStoreRescue {
             StoreOpenStatus.allowRetry(path: path)
             return #"{"ok":true}"#
         case "storage.copy":
-            guard let dest = args["dest"] as? String else { return nil }
-            do {
-                try StoreFileCopy.write(storeAt: path, to: URL(fileURLWithPath: dest))
-                return #"{"ok":true}"#
-            } catch {
-                return CoreRead.json(Rebuilt(error: "copy", message: BackupProblemText.message(code: BackupProblemText.code(writing: error), restoring: false)))
-            }
+            return copy(path, args)
         case "storage.rebuild":
             return CoreRead.json(await rebuild(path: path, allowEmpty: args["allowEmpty"] as? Bool ?? false))
         case "storage.rebuildProgress":
@@ -57,8 +63,34 @@ enum CoreStoreRescue {
         case "storage.rebuildSeen":
             StoreRescue.acknowledge(path: path)
             return #"{"ok":true}"#
+        case "storage.kept":
+            return CoreRead.json(Kept(files: StoreRescue.keptFiles(path: path).map { file in
+                Kept.File(name: file.name, at: Int64(file.keptAt.timeIntervalSince1970) * 1_000, bytes: file.bytes)
+            }))
+        case "storage.keptCopy":
+            guard let name = args["name"] as? String, let kept = StoreRescue.keptFile(named: name, path: path) else { return nil }
+            return copy(kept, args)
+        case "storage.keptDelete":
+            guard let name = args["name"] as? String else { return nil }
+            do {
+                try StoreRescue.deleteKept(named: name, path: path)
+                return #"{"ok":true}"#
+            } catch {
+                return CoreRead.json(Rebuilt(error: "keptDelete"))
+            }
         default:
             return nil
+        }
+    }
+
+    private static func copy(_ path: String, _ args: [String: Any]) -> String? {
+        guard let dest = args["dest"] as? String else { return nil }
+        do {
+            try StoreFileCopy.write(storeAt: path, to: URL(fileURLWithPath: dest))
+            return #"{"ok":true}"#
+        } catch {
+            let code = BackupProblemText.code(writing: error)
+            return CoreRead.json(Rebuilt(error: "copy", message: BackupProblemText.message(code: code, restoring: false)))
         }
     }
 
