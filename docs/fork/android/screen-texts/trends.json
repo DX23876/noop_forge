@@ -1,11 +1,4 @@
-{"open_at_most": 14, "texts": [
-  {"text": "No real change. Steady is good when the level is where you want it.", "file": "TrendsChangeSummary.swift", "why": "open"},
-  {"text": "Strong stretch", "file": "TrendsChangeSummary.swift", "why": "open"},
-  {"text": "{} improved the most.", "file": "TrendsChangeSummary.swift", "why": "open"},
-  {"text": "Tougher stretch", "file": "TrendsChangeSummary.swift", "why": "open"},
-  {"text": "{} needs the most attention.", "file": "TrendsChangeSummary.swift", "why": "open"},
-  {"text": "Mixed picture", "file": "TrendsChangeSummary.swift", "why": "open"},
-  {"text": "{} moved the most.", "file": "TrendsChangeSummary.swift", "why": "open"},
+{"open_at_most": 0, "texts": [
   {"text": "Dashboard sections", "file": "TrendsDashboardView.swift", "why": "unshown: no iPhone page opens TrendsDashboardView"},
   {"text": "More workouts", "file": "TrendsDashboardView.swift", "why": "unshown: no iPhone page opens TrendsDashboardView"},
   {"text": "Quick actions", "file": "TrendsDashboardView.swift", "why": "unshown: no iPhone page opens TrendsDashboardView"},
@@ -16,16 +9,13 @@
   {"text": "Basal", "file": "TrendsDashboardView.swift", "why": "unshown: no iPhone page opens TrendsDashboardView"},
   {"text": "Menstrual cycle", "file": "TrendsDashboardView.swift", "why": "unshown: no iPhone page opens TrendsDashboardView"},
   {"text": "%lld min · %.1f effort", "file": "TrendsDashboardView.swift", "why": "unshown: no iPhone page opens TrendsDashboardView"},
-  {"text": "Preview", "file": "TrendsReportView.swift", "why": "open"},
-  {"text": "Preparing…", "file": "TrendsReportView.swift", "why": "open"},
   {"text": "The thread of you over time.", "file": "TrendsView.swift", "why": "unshown: no iPhone page opens TrendsView"},
-  {"text": "Trends need history to draw. Import your WHOOP export in Data Sources to see weeks, months and years instantly.", "file": "TrendsView.swift", "why": "open"},
-  {"text": "Loading your history…", "file": "TrendsView.swift", "why": "open"},
+  {"text": "Trends need history to draw. Import your WHOOP export in Data Sources to see weeks, months and years instantly.", "file": "TrendsView.swift", "why": "words: Not enough days yet."},
+  {"text": "Loading your history…", "file": "TrendsView.swift", "why": "iphone: a loading note; Android draws loading tiles"},
   {"text": "{} of 7 days had data", "file": "TrendsView.swift", "why": "unshown: no iPhone page opens TrendsView"},
   {"text": "A shareable one-page PDF of recovery, sleep, HRV, resting HR and strain over a range, saved on your {}.", "file": "TrendsView.swift", "why": "unshown: no iPhone page opens TrendsView"},
   {"text": "Charge scale, depleted to peaked", "file": "TrendsView.swift", "why": "unshown: no iPhone page opens TrendsView"},
   {"text": "Not enough days in this range yet. Choose a longer range, or keep wearing the strap.", "file": "TrendsView.swift", "why": "unshown: no iPhone page opens TrendsView"},
-  {"text": "Charge calendar", "file": "ForgeTrendsView.swift", "why": "open"},
-  {"text": "{} days with a Charge", "file": "ForgeTrendsView.swift", "why": "open"},
-  {"text": "Reading your days…", "file": "ForgeTrendsView.swift", "why": "open"}
+  {"text": "Charge calendar", "file": "ForgeTrendsView.swift", "why": "words: Recovery (past year)"},
+  {"text": "Reading your days…", "file": "ForgeTrendsView.swift", "why": "iphone: said while the worn view loads; Android offers that view only once it is read (ForgeTrends.kt)"}
 ]}

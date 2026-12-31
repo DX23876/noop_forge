@@ -258,7 +258,8 @@ fun ForgeTrendsScreen(padding: PaddingValues, width: ForgeWidth, viewModel: com.
                            .padding(horizontal = ForgeMetrics.screenPadding),
                        verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                     PageTitle(StudioText.t("Export trends report"), onBack = { reportOpen = false })
-                    ForgeExportReportCard(viewModel)
+                    // The one export card: range, the own records to add, a preview and the file (iOS `TrendsReportSheet`).
+                    com.noop.ui.TrendsReportExportSection(viewModel)
                 }
             }
         }
@@ -980,7 +981,7 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
         Column {
             Text(stringResource(R.string.forge_tr_calendar), style = Forge.type.overline, color = colors.textSecondary)
             Text(title, style = Forge.type.headline, color = colors.text, maxLines = 1)
-            Text(if (worn && wc != null) wc.caption else stringResource(R.string.forge_tr_n_days, scored),
+            Text(if (worn && wc != null) wc.caption else com.noop.core.StudioText.t("%lld days with a Charge", scored),
                  style = Forge.type.footnote, color = colors.textTertiary)
         }
         if (wc != null) {
@@ -1069,39 +1070,6 @@ private fun YearCalendarCard(charge: List<CoreRead.Point>, range: TrendRange, to
         }
         tapped?.let { day -> ForgeCalendarDayRow(day, byDay[day]) { onOpen(day) } }
             ?: ForgeScoreDayHint()
-    }
-}
-
-/** The PDF report export in the Forge card: a short blurb, the range, and one accent capsule (iOS `exportReportRow`). */
-@Composable
-private fun ForgeExportReportCard(vm: com.noop.ui.AppViewModel) {
-    val context = LocalContext.current
-    val colors = Forge.colors
-    val days by vm.recentDays.collectAsStateWithLifecycle()
-    var range by rememberSaveable { mutableStateOf(com.noop.ui.ReportRange.Days90) }
-    var stressByDay by remember { mutableStateOf<Map<String, Double>>(emptyMap()) }
-    LaunchedEffect(Unit) {
-        val rows = runCatching { vm.repo.metricSeries("my-whoop", "stress", "0000-01-01", "9999-12-31") }.getOrDefault(emptyList())
-        stressByDay = rows.associate { it.day to it.value }
-    }
-    val ranges = com.noop.ui.ReportRange.entries.toList()
-    ForgeCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.l10n_trends_report_trends_report_pdf_481e8a5f), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.text)
-        Spacer(Modifier.height(ForgeMetrics.space1))
-        Text(stringResource(R.string.l10n_trends_report_a_clean_shareable_one_page_pdf_a3c4f889), style = Forge.type.subhead, color = colors.textSecondary)
-        Spacer(Modifier.height(ForgeMetrics.space3))
-        ForgeSegmented(ranges.map { it.label }, ranges.indexOf(range), Modifier.fillMaxWidth()) { range = ranges[it] }
-        Spacer(Modifier.height(ForgeMetrics.space3))
-        Box(Modifier.fillMaxWidth().height(48.dp).background(colors.accentFill, CircleShape)
-                .clickable(role = androidx.compose.ui.semantics.Role.Button) {
-                    com.noop.ui.TrendsReportShare.export(context, days, range, stressByDay)
-                }, contentAlignment = Alignment.Center) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                androidx.compose.material3.Icon(Icons.Rounded.IosShare, contentDescription = null, tint = colors.onAccentFixed, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.l10n_trends_report_export_pdf_3dd7d56a), style = Forge.type.headline, color = colors.onAccentFixed)
-            }
-        }
     }
 }
 

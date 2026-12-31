@@ -52,7 +52,7 @@
     },
     "health": {
       "ios": ["StrandiOS/Forge/ForgeHealthView.swift", "StrandiOS/Forge/ForgeHealthTiles.swift", "StrandiOS/Forge/ForgeHealthEveryday.swift", "StrandiOS/Forge/ForgeWeekInRingsCard.swift", "Strand/Screens/HealthView.swift", "Strand/Screens/VitalSignsSummary.swift", "Strand/Screens/HRVWeekCard.swift", "Strand/Screens/HRVSnapshotView.swift", "Strand/Screens/SkinTempCardsView.swift", "StrandiOS/Forge/ForgeVitalBands.swift", "StrandiOS/Forge/ForgeWearCalendar.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeHealth*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeHrvWeekCard.kt", "android/app/src/main/java/com/noop/ui/HealthScreen.kt", "android/app/src/main/java/com/noop/ui/HealthVital*.kt", "android/app/src/main/java/com/noop/ui/HrvSnapshotScreen.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeVitalBands.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeVitalsPage.kt", "android/app/src/main/java/com/noop/ui/StrapSyncSection.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeAgeLess*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeCycle*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeToday.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeHealth*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeHrvWeekCard.kt", "android/app/src/main/java/com/noop/ui/HealthScreen.kt", "android/app/src/main/java/com/noop/ui/HealthVital*.kt", "android/app/src/main/java/com/noop/ui/HrvSnapshotScreen.kt", "android/app/src/main/java/com/noop/ui/CycleTrackerDialog.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeVitalBands.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeVitalsPage.kt", "android/app/src/main/java/com/noop/ui/StrapSyncSection.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeAgeLess*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeCycle*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeToday.kt"]
     },
     "training": {
       "ios": ["StrandiOS/Forge/ForgeTraining*.swift", "StrandiOS/Forge/ForgeExercisesPage.swift", "StrandiOS/Forge/ForgePageSwipe.swift", "StrandiOS/Forge/ForgeStrengthView.swift", "StrandiOS/Forge/ForgeWorkout*.swift", "StrandiOS/Forge/Workout/*.swift", "StrandiOS/Forge/ForgeLoadCalendar.swift", "StrandiOS/Forge/ForgeFitnessProgress.swift", "StrandiOS/Forge/ForgeWeekPlanView.swift", "Strand/Screens/Training*.swift", "Strand/Screens/NativeWorkout*.swift", "Strand/Screens/Strength*.swift", "Strand/Screens/MuscleAnalytics*.swift", "Strand/Screens/WorkoutsView.swift", "Strand/Screens/WorkoutsView+Sessions.swift", "Strand/Screens/WorkoutRecoveryTrendChart.swift", "Strand/Screens/WorkoutDetailView.swift", "Strand/Screens/ActivityUsualLine.swift", "Strand/Screens/SessionEchoCardView.swift", "Strand/Screens/ExerciseLibrary/**", "Strand/Screens/Exercise3DView.swift", "Strand/Screens/WorkoutLogger/GymCoachViews.swift", "Strand/Screens/WorkoutLogger/GuidedLogViews.swift", "Strand/Screens/WorkoutDetailText.swift", "Strand/Screens/WorkoutLogger/WorkoutCircuitViews.swift", "Strand/Screens/Strength/**", "StrandiOS/Forge/Strength/**", "Strand/Screens/PlanTodayCard.swift", "Strand/Screens/GenericStrengthDetailsSheet.swift", "Strand/Screens/ExerciseMediaView.swift", "Strand/Screens/SessionRPECard.swift", "Strand/Screens/SessionTakeawayText.swift", "Strand/Screens/SessionFileOffers.swift", "Strand/Screens/WorkoutElevationCard.swift", "Strand/Screens/WorkoutElevationStat.swift", "Strand/Screens/ElevationProfileGraph.swift", "Strand/Screens/HevyRoutineReviewView.swift", "Strand/Screens/HevyWorkoutReviewView.swift", "Strand/Screens/WorkoutPersonalBestView.swift", "Strand/Screens/ManualWorkoutSheet.swift", "Strand/Screens/WorkoutSpanPicker.swift", "Strand/Screens/CardioView.swift", "Strand/Screens/CardioModel.swift", "Strand/Screens/IntervalText.swift"],
@@ -84,7 +84,7 @@
     },
     "trends": {
       "ios": ["StrandiOS/Forge/ForgeImportedHistoryEndNote.swift", "StrandiOS/Forge/ForgeTrendsView.swift", "Strand/Screens/Trends*.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeImportedHistoryEnd.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeTrends*.kt", "android/app/src/main/java/com/noop/ui/Trends*.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeImportedHistoryEnd.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeTrends*.kt", "android/app/src/main/java/com/noop/ui/Trends*.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeChangeSummary.kt"]
     },
     "ageless": {
       "ios": ["StrandiOS/Forge/ForgeAge*.swift", "StrandiOS/Forge/ForgeAgingSpeed.swift", "Strand/Screens/AgeLess*.swift", "Strand/Screens/Healthspan*.swift", "StrandiOS/Forge/ForgeDriver*.swift", "Strand/Data/HealthspanText.swift"],
@@ -100,7 +100,7 @@
     },
     "navigation": {
       "ios": ["StrandiOS/Forge/ForgeNavigation.swift", "StrandiOS/Forge/ForgeSearchView.swift", "StrandiOS/Forge/ForgeHeader.swift", "StrandiOS/Forge/ForgeSyncLight.swift", "StrandiOS/Forge/ForgeShellChrome.swift", "StrandiOS/Forge/ForgePageLists.swift", "StrandiOS/Forge/ForgePermissions.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeAllIn.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeShell.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeRoot.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeCovers.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeMoreIndex.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeSearch.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeSearchResults.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeHeader.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePageLists.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePermissions.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeAllIn.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeShell.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeRoot.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeCovers.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeMoreIndex.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeSearch.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeSearchResults.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeHeader.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePageLists.kt", "android/app/src/main/java/com/noop/ui/forge/ForgePermissions.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeLabNotes.kt"]
     },
     "you": {
       "ios": ["StrandiOS/Forge/ForgeYouView.swift"],
@@ -124,7 +124,7 @@
     },
     "weekly-report": {
       "ios": ["StrandiOS/Forge/ForgeWeeklyReportView.swift", "Strand/Screens/WeeklyDigestView.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeWeeklyReport.kt", "android/app/src/main/java/com/noop/ui/WeeklyDigestCard.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeWeekPicture.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeWeeklyReport.kt", "android/app/src/main/java/com/noop/ui/WeeklyDigestCard.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeWeekPicture.kt", "android/app/src/main/java/com/noop/ui/forge/ForgeScoreDay.kt"]
     },
     "journal": {
       "ios": ["Strand/Screens/Journal*.swift", "Strand/Screens/Journal/**", "Strand/Screens/YesterdayCheckSheetHost.swift", "Strand/Screens/InsightsView.swift", "StrandiOS/Forge/ForgeJournalView.swift", "StrandiOS/Forge/ForgeMorningSheet.swift"],
@@ -308,7 +308,7 @@
     },
     "insights": {
       "ios": ["Strand/Screens/InsightsHubView.swift", "Strand/Screens/V5PillarHosts.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/InsightsHubScreen.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/InsightsHubScreen.kt", "android/app/src/main/java/com/noop/ui/ShellShared.kt"]
     },
     "how-forge-works": {
       "ios": ["Strand/Screens/HowNoopWorksView.swift", "Strand/Screens/IntelligenceView.swift", "Strand/Screens/ScoringGuideView.swift", "Strand/Screens/NoopLimitationsView.swift"],
@@ -320,7 +320,7 @@
     },
     "stress": {
       "ios": ["Strand/Screens/StressView.swift", "Strand/Screens/StressCheckInCard.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/StressScreen.kt", "android/app/src/main/java/com/noop/ui/StressNudgeCenter.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/StressScreen.kt", "android/app/src/main/java/com/noop/ui/StressNudgeCenter.kt", "android/app/src/main/java/com/noop/ui/BreatheScreen.kt"]
     },
     "apple-watch": {
       "ios": ["Strand/Screens/AppleWatchAboutView.swift", "Strand/Screens/AppleWatchSetupView.swift", "StrandiOS/Forge/ForgeWatchSettingsView.swift", "StrandiOS/Forge/ForgeWatchMediaToggle.swift", "StrandiOS/Health/AppleWatchAvailabilityReader.swift"],
