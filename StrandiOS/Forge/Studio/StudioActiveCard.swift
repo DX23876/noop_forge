@@ -250,7 +250,7 @@ struct StudioActiveCard: View {
 
     private func todayRow(_ session: StudioSession) -> some View {
         HStack(spacing: 12) {
-            StudioSessionCard(session: session, exerciseName: studio.exerciseName, compact: true)
+            StudioSessionCard(session: session, exerciseName: studio.exerciseName, compact: true, isDone: isDone(session))
             if let start = startAction(session) {
                 Button(action: start) {
                     Image(systemName: "play.fill")
@@ -265,7 +265,10 @@ struct StudioActiveCard: View {
         }
     }
 
+    private func isDone(_ session: StudioSession) -> Bool { studio.isDone(session, of: plan, week: current) }
+
     private func startAction(_ session: StudioSession) -> (() -> Void)? {
+        if isDone(session) { return nil }
         switch session.content {
         case .endurance: return { guided = session }
         case .strength:

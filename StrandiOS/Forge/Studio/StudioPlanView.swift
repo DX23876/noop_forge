@@ -90,6 +90,7 @@ struct StudioPlanView: View {
                                     onMove: { session, day in move(session, to: day) },
                                     exerciseName: studio.exerciseName,
                                     today: studio.today,
+                                    isDone: { studio.isDone($0, of: plan, week: selected) },
                                     onHoldDay: PageReady.moveSession ? { day in
                                         if studio.canMoveDay(plan, day) { movingDay = StudioMoveDaySheet.Item(plan: plan, from: day) }
                                     } : nil)

@@ -355,6 +355,10 @@ fun StudioSessionCard(card: JSONObject, modifier: Modifier = Modifier, compact: 
                     }
                 }
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    if (card.optBoolean("isDone")) {
+                        Icon(studioSymbol("checkmark.circle.fill"), null, tint = studioOnPhoto,
+                             modifier = Modifier.padding(end = 6.dp, bottom = 3.dp).size(if (compact) 18.dp else 22.dp))
+                    }
                     Text(StudioText.t("%lld", card.optInt("minutes")), color = studioOnPhoto,
                         style = (if (compact) Forge.type.title2 else Forge.type.title1).copy(fontWeight = FontWeight.Bold))
                     Text(StudioText.t("min"), color = studioOnPhotoSecondary,

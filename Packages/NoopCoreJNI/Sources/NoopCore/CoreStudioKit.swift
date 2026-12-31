@@ -20,11 +20,11 @@ enum CoreStudioKit {
     }
 
     /// `StudioSessionCard(session:exerciseName:compact:)`: everything the card shows, exercise names resolved.
-    static func sessionCard(_ session: StudioSession, studio: StudioController) -> [String: Any] {
+    static func sessionCard(_ session: StudioSession, studio: StudioController, isDone: Bool = false) -> [String: Any] {
         var out: [String: Any] = [
             "id": session.id, "family": session.family.rawValue, "tint": StudioKind.tint(session.family).token,
             "symbol": StudioKind.symbol(session.family), "title": StudioSessionText.title(session),
-            "minutes": session.minutes, "isKey": session.isKey,
+            "minutes": session.minutes, "isKey": session.isKey, "isDone": isDone,
         ]
         var subtitle = String(localized: "\(session.minutes) min")
         switch session.content {
@@ -52,6 +52,7 @@ enum CoreStudioKit {
         var parts = [StudioKind.name(session.family), StudioSessionText.title(session), subtitle]
         if let follows = StudioSessionText.follows(session) { parts.append(follows) }
         if session.isKey { parts.append(String(localized: "studio.session.key", defaultValue: "Matters most this week")) }
+        if isDone { parts.append(String(localized: "Completed")) }
         out["accessibility"] = parts.joined(separator: ", ")
         return out
     }

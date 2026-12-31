@@ -64,6 +64,7 @@ struct StudioSessionCard: View {
     /// Exercise names by catalogue id, for the strength preview.
     var exerciseName: (String) -> String = { $0 }
     var compact = false
+    var isDone = false
 
     private var tint: Color { StudioKind.tint(session.family).color }
 
@@ -97,6 +98,11 @@ struct StudioSessionCard: View {
                 Spacer(minLength: 4)
                 // The minutes as the card's one figure: bold and large, the unit small beside it.
                 HStack(alignment: .firstTextBaseline, spacing: 2) {
+                    if isDone {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(compact ? .body : .title3, weight: .bold))
+                            .padding(.trailing, 6)
+                    }
                     Text(session.minutes, format: .number)
                         .font(.system(compact ? .title3 : .title2, design: .rounded, weight: .bold))
                         .monospacedDigit()
@@ -218,6 +224,7 @@ struct StudioSessionCard: View {
         var parts = [StudioKind.name(session.family), StudioSessionText.title(session), subtitle]
         if let follows = StudioSessionText.follows(session) { parts.append(follows) }
         if session.isKey { parts.append(String(localized: "studio.session.key", defaultValue: "Matters most this week")) }
+        if isDone { parts.append(String(localized: "Completed")) }
         return parts.joined(separator: ", ")
     }
 }

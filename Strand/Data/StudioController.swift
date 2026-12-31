@@ -30,6 +30,8 @@ final class StudioController: ObservableObject {
     /// Today's open strength routines of the active plan (`StudioPlanSync.todayRoutines`), which its starts look their
     /// own session up in: the followed programme's open routines never hold them, because the carrier rests.
     @Published private(set) var todayRoutines: [TrainingRoutine] = []
+    /// The followed plan's sessions already done, by week.
+    @Published private(set) var doneSessions: [Int: Set<String>] = [:]
     @Published private(set) var profile = AthleteProfile(computedFor: "")
     @Published private(set) var exercises: [TrainingExercise] = []
     /// The catalogue name of each lift the profile keys by `ExerciseIdentity` key, resolved once per load.
@@ -101,11 +103,33 @@ final class StudioController: ObservableObject {
         }
     }
 
+    /// Whether a session of `plan` is done in its week, for the mark on its card.
+    func isDone(_ session: StudioSession, of plan: StudioPlan, week: Int?) -> Bool {
+        guard plan.id == active?.id, let week else { return false }
+        return doneSessions[week]?.contains(session.id) == true
+    }
+
+    /// The plan's done sessions by week, from its stored rows; through the plan's end, so one done ahead counts as well.
+    private static func done(_ plan: StudioPlan, store: WhoopStore, through today: String) async -> [Int: Set<String>] {
+        let rows = (try? await store.plannedDays(from: plan.startDay, to: max(today, plan.weekStart(plan.totalWeeks)), source: .studio)) ?? []
+        var out: [Int: Set<String>] = [:]
+        for row in rows where row.status == .done && StudioMaterialize.belongs(row, to: plan.id) {
+            guard let week = StudioMaterialize.week(ofRow: row, planId: plan.id) else { continue }
+            out[week, default: []].insert(String(row.id.dropFirst("studio:\(plan.id):\(week):".count)))
+        }
+        return out
+    }
+
     /// Reads today's open strength routines of the active plan again (after a logged or skipped session too).
     func loadTodayRoutines(repo: any StudioRepository) async {
         guard active != nil, let store = await repo.studioStore() else {
             if !todayRoutines.isEmpty { todayRoutines = [] }
+            if !doneSessions.isEmpty { doneSessions = [:] }
             return
+        }
+        if let active {
+            let done = await Self.done(active, store: store, through: today)
+            if done != doneSessions { doneSessions = done }
         }
         let open = StudioSessionText.routines(await StudioPlanSync.todayRoutines(store: store, today: today), of: active)
         if open != todayRoutines { todayRoutines = open }
@@ -359,27 +383,19 @@ final class StudioController: ObservableObject {
             entry.completionEvidence = "wearer"
             try? await store.upsertPlannedDays([entry])
         }
+        // The plan's cards show it as done at once, and its start goes.
+        await loadTodayRoutines(repo: repo)
     }
 
     /// What the screen after a guided session says: this week's done sessions and the plan's done count come from the
     /// plan's stored rows, the rest from the plan and the player (`StudioSessionRecap`).
     func recap(_ session: StudioSession, plan: StudioPlan, week sessionWeek: Int? = nil, player: GuidedPlayer?,
                repo: any StudioRepository) async -> StudioSessionRecap {
-        var doneThisWeek = Set<String>()
-        var doneBefore = 0
         let week = sessionWeek ?? plan.weekIndex(of: today)
-        // Through the plan's end, so a later week's sessions done ahead count as well.
-        let end = plan.weekStart(plan.totalWeeks)
-        if let store = await repo.studioStore(),
-           let rows = try? await store.plannedDays(from: plan.startDay, to: max(today, end), source: .studio) {
-            for row in rows where StudioMaterialize.belongs(row, to: plan.id) && row.status == .done {
-                doneBefore += 1
-                let rowWeek = StudioMaterialize.week(ofRow: row, planId: plan.id)
-                if let rowWeek, rowWeek == week {
-                    doneThisWeek.insert(String(row.id.dropFirst("studio:\(plan.id):\(rowWeek):".count)))
-                }
-            }
-        }
+        var done: [Int: Set<String>] = [:]
+        if let store = await repo.studioStore() { done = await Self.done(plan, store: store, through: today) }
+        let doneThisWeek = week.flatMap { done[$0] } ?? []
+        let doneBefore = done.values.reduce(0) { $0 + $1.count }
         return StudioSessionRecap.make(plan: plan, session: session, day: today, week: week,
                                        seconds: player?.totalSeconds ?? 0,
                                        player: player, doneThisWeek: doneThisWeek, doneBefore: doneBefore)

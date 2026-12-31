@@ -218,7 +218,7 @@ enum CoreStudioPlan {
              "numericDay": StudioDateText.numericDay(entry.day), "movable": entry.day >= studio.today, "movesWhole": studio.canMoveDay(plan, entry.day),
              "sessions": entry.sessions.map { session -> [String: Any] in
                  var s: [String: Any] = ["id": session.id, "title": StudioSessionText.title(session),
-                                         "card": CoreStudioKit.sessionCard(session, studio: studio)]
+                                         "card": CoreStudioKit.sessionCard(session, studio: studio, isDone: studio.isDone(session, of: plan, week: week))]
                  s["session"] = CoreStudio.encode(session)
                  return s
              }]

@@ -21,6 +21,7 @@ struct StudioWeekBoard: View {
     var onMove: (StudioSession, String) -> Void = { _, _ in }
     var exerciseName: (String) -> String = { $0 }
     var today: String? = nil
+    var isDone: (StudioSession) -> Bool = { _ in false }
     /// Holding a day's date moves the whole day; the sessions beside it are dragged on their own.
     var onHoldDay: ((String) -> Void)? = nil
 
@@ -117,7 +118,7 @@ struct StudioWeekBoard: View {
     @ViewBuilder private func cards(_ sessions: [StudioSession]) -> some View {
         ForEach(sessions) { session in
             Button { onOpen(session) } label: {
-                StudioSessionCard(session: session, exerciseName: exerciseName)
+                StudioSessionCard(session: session, exerciseName: exerciseName, isDone: isDone(session))
             }
             .buttonStyle(.plain)
             .draggable(session.id) {

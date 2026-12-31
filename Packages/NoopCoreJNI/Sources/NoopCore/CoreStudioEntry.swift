@@ -96,10 +96,12 @@ enum CoreStudioEntry {
         out["seasonWeeks"] = CoreStudioKit.seasonWeeks(seasonWeeks)
         out["eventWeek"] = plan.goals.anchorEvent(today: studio.today)?.dueDay.flatMap(plan.weekIndex(of:))
         out["today"] = today.map { session -> [String: Any] in
-            var row: [String: Any] = ["card": CoreStudioKit.sessionCard(session, studio: studio),
+            let isDone = studio.isDone(session, of: plan, week: current)
+            var row: [String: Any] = ["card": CoreStudioKit.sessionCard(session, studio: studio, isDone: isDone),
                                       "session": CoreStudio.encode(session) as Any,
                                       "tint": StudioKind.tint(session.family).token,
                                       "startLabel": String(localized: "Start \(StudioSessionText.title(session))")]
+            if isDone { return row }
             switch session.content {
             case .endurance: row["start"] = "guided"
             case .strength:

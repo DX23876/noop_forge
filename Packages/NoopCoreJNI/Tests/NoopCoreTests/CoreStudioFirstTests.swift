@@ -71,6 +71,39 @@ final class CoreStudioFirstTests: XCTestCase {
         XCTAssertEqual(builder["canAdvance"] as? Bool, true, "nothing is left to answer")
     }
 
+    /// A trained session stands marked on today's card and in the plan's week, and offers no second start.
+    func testATrainedSessionIsMarkedAndNotOfferedAgain() async throws {
+        let r = try await reader()
+        let found = try await call("studio.first.workout", ["wish": "strength", "minutes": 30, "place": "gym"], r)
+        _ = try await call("studio.first.start", ["plan": try XCTUnwrap(found["plan"], "\(found)")], r)
+        let followed = try await active(r)
+        let plan = try XCTUnwrap(followed)
+
+        func marks() async throws -> (card: Bool?, start: String?, board: [Bool]) {
+            let entry = try await call("studio.entry.activeCard", [:], r)
+            let row = try XCTUnwrap((entry["today"] as? [[String: Any]])?.first, "\(entry)")
+            let page = try await call("studio.plan.page", ["plan": try XCTUnwrap(CoreStudio.encode(plan)), "week": 0], r)
+            let days = try XCTUnwrap((page["week"] as? [String: Any])?["days"] as? [[String: Any]], "\(page)")
+            let cards = days.flatMap { $0["sessions"] as? [[String: Any]] ?? [] }.compactMap { $0["card"] as? [String: Any] }
+            return ((row["card"] as? [String: Any])?["isDone"] as? Bool, row["start"] as? String,
+                    cards.compactMap { $0["isDone"] as? Bool })
+        }
+
+        let open = try await marks()
+        XCTAssertEqual(open.card, false)
+        XCTAssertEqual(open.start, "routine")
+        XCTAssertEqual(open.board.contains(true), false)
+
+        let rows = try await r.store.plannedDays(source: .studio)
+        var row = try XCTUnwrap(rows.first { StudioMaterialize.belongs($0, to: plan.id) })
+        row.status = .done
+        try await r.store.upsertPlannedDays([row])
+        let trained = try await marks()
+        XCTAssertEqual(trained.card, true)
+        XCTAssertNil(trained.start)
+        XCTAssertEqual(trained.board.filter { $0 }.count, 1)
+    }
+
     /// The plan after the four weeks stands on the weekdays the wearer picked and keeps how they lift.
     func testGoingOnKeepsTheDaysAndTheMachines() async throws {
         let r = try await reader()
