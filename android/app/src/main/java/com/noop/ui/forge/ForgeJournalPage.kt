@@ -125,7 +125,7 @@ internal fun ForgeJournalPage(
                 JournalCard(Modifier.clip(RoundedCornerShape(ForgeMetrics.xlRadius)).clickable(onClick = open)) {
                     HealthLinkRow(Icons.Rounded.Science, MenuTopic.coach.symbol(),
                                   stringResource(R.string.f_journal_experiments), stringResource(R.string.f_journal_experiments_sub),
-                                  open)
+                                  onClick = open)
                 }
             }
         }
