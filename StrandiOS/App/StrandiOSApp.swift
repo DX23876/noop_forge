@@ -68,6 +68,9 @@ struct StrandiOSApp: App {
     init() {
         // Cold start to Today's first values, for Instruments' Points of Interest (`NoopSignposts`, W2-7).
         NoopSignposts.launchBegan()
+        #if DEBUG
+        DemoScrollSteps.start()
+        #endif
         // "Delete everything" (package E) erases here, before anything below opens a file or reads a setting.
         FullErase.runPendingIfPresent()
         // Units, clock and the like: a change reaches every open page, also one that reads them through a helper.
