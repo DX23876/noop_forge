@@ -3948,7 +3948,7 @@
     <string name="forge_sec_mind">Mente</string>
     <string name="forge_session_body_response">Cosa ha fatto il tuo corpo</string>
     <string name="forge_session_bodyweight">peso corporeo</string>
-    <string name="forge_session_bodyweight_unpriced">Le serie a corpo libero %1$d non riportano cifre relative al volume: non è previsto alcun peso in prossimità di questa sessione per prezzarle.</string>
+    <string name="forge_session_bodyweight_unpriced">%1$d serie a corpo libero non riportano un volume: non c\'è alcuna pesata vicina a questa sessione con cui calcolarlo.</string>
     <string name="forge_session_duration_missing">Valutazione salvata · durata non disponibile</string>
     <string name="forge_session_e1rm">≈ %1$s 1RM stimato</string>
     <string name="forge_session_estimate_note">Il massimale stimato è una proiezione dalle tue serie registrate, non un\'alzata che hai eseguito.</string>

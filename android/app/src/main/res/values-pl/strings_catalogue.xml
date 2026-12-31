@@ -3972,7 +3972,7 @@
     <string name="forge_sec_mind">Umysł</string>
     <string name="forge_session_body_response">Co zrobiło twoje ciało</string>
     <string name="forge_session_bodyweight">masa ciała</string>
-    <string name="forge_session_bodyweight_unpriced">Zestawy z masą ciała %1$d nie mają określonej objętości — w pobliżu tej sesji nie ma ważenia, na podstawie którego można by je wycenić.</string>
+    <string name="forge_session_bodyweight_unpriced">%1$d serii z masą ciała nie ma objętości — w pobliżu tej sesji nie ma ważenia, na podstawie którego można by je policzyć.</string>
     <string name="forge_session_duration_missing">Ocena zapisana · brak czasu trwania</string>
     <string name="forge_session_e1rm">≈ %1$s szacowane 1RM</string>
     <string name="forge_session_estimate_note">Szacowany ciężar maksymalny to prognoza z zapisanych serii, a nie wykonane podniesienie.</string>
@@ -4567,8 +4567,8 @@
     <string name="forge_tl_caveat_lower_bound">Tylko %1$d z %2$d sesji jest kompletnych; zmierzona suma jest dolną granicą</string>
     <string name="forge_tl_caveat_no_trace">W tym okresie nie ma użytecznego zapisu tętna, dlatego obciążenie sercowo-naczyniowe nie jest szacowane</string>
     <string name="forge_tl_caveat_rpe">Tylko %1$d z %2$d serii ma RPE, więc większość opiera się na domyślnej wadze</string>
-    <string name="forge_tl_cov_all_cardio">Wszystkie %1$d sesje mają wystarczające dane tętna</string>
-    <string name="forge_tl_cov_all_sets">Wszystkie %1$d serie robocze z ostatnich 7 dni mają RPE</string>
+    <string name="forge_tl_cov_all_cardio">Wszystkie %1$d sesji ma wystarczające dane tętna</string>
+    <string name="forge_tl_cov_all_sets">Wszystkie %1$d serii roboczych z ostatnich 7 dni ma RPE</string>
     <string name="forge_tl_cov_few_sets">Tylko %1$d z %2$d serii roboczych z ostatnich 7 dni ma RPE, więc większość ważenia jest szacowana</string>
     <string name="forge_tl_cov_no_cardio">Brak sesji sercowo-naczyniowych</string>
     <string name="forge_tl_cov_no_sets">Brak serii roboczych w ciągu ostatnich 7 dni</string>
@@ -5968,7 +5968,7 @@
     <string name="l10n_breathe_screen_a_relaxation_rhythm_not_cardiac_control_5c2f10a8">Rytm relaksacji, a nie kontrola serca. Tempo nigdy nie spada poniżej bezpiecznego poziomu i możesz zatrzymać się w dowolnym momencie. Jeśli Twoje tętno nie ustabilizuje się, powiemy to wyraźnie.</string>
     <string name="l10n_breathe_screen_about_pace_o3p4q5r6">O tym tempie</string>
     <string name="l10n_breathe_screen_audio_cues_74430aec">Wskazówki dźwiękowe</string>
-    <string name="l10n_breathe_screen_breathcount_breaths_ce036831">%1$s oddycha</string>
+    <string name="l10n_breathe_screen_breathcount_breaths_ce036831">%1$s oddechów</string>
     <string name="l10n_breathe_screen_breathe_282be568">Oddychaj</string>
     <string name="l10n_breathe_screen_breathe_in_a5b6c7d8">Wdychać…</string>
     <string name="l10n_breathe_screen_breathe_now_98d6c341">Oddychaj teraz</string>

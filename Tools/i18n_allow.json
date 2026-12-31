@@ -213,6 +213,7 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%@ · n = %lld", "lang": "*", "kind": "term", "reason": "statistical notation: the sample size n"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%@%lld vs base", "lang": ["it"], "kind": "cognate", "reason": "same in Italian"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%@, %lld routines", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%@, %lld routines", "lang": ["it"], "kind": "cognate", "reason": "same in Italian"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%@, zone %lld", "lang": ["fr"], "kind": "cognate", "reason": "same word in French"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld AU", "lang": ["de"], "kind": "unit", "reason": "unit/format"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld AU", "lang": ["zh-Hans"], "kind": "unit", "reason": "arbitrary units"},

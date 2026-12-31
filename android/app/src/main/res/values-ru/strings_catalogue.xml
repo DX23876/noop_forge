@@ -661,7 +661,7 @@
     <string name="diet_prot_fish">Рыба</string>
     <string name="diet_prot_goal">Твой план: %1$d г в день</string>
     <string name="diet_prot_legumes">Бобовые и орехи</string>
-    <string name="diet_prot_many">Примерно %1$d порции из этого списка в день закроют её.</string>
+    <string name="diet_prot_many">Примерно %1$d порций из этого списка в день закроют её.</string>
     <string name="diet_prot_mean">На прошлой неделе в среднем %1$d г, примерно на %2$d г меньше.</string>
     <string name="diet_prot_meat">Красное мясо</string>
     <string name="diet_prot_note">Белок в обычной порции, округлён по распространённым таблицам продуктов.</string>
@@ -3972,7 +3972,7 @@
     <string name="forge_sec_mind">Разум</string>
     <string name="forge_session_body_response">Что сделало твое тело</string>
     <string name="forge_session_bodyweight">вес тела</string>
-    <string name="forge_session_bodyweight_unpriced">Наборы веса %1$d не имеют значения объема — вблизи этой сессии не будет взвешивания, на котором можно было бы оценить их.</string>
+    <string name="forge_session_bodyweight_unpriced">%1$d подходов с весом тела не имеют объёма — рядом с этой сессией нет взвешивания, по которому их можно посчитать.</string>
     <string name="forge_session_duration_missing">Оценка сохранена · длительность недоступна</string>
     <string name="forge_session_e1rm">≈ %1$s расчётный 1ПМ</string>
     <string name="forge_session_estimate_note">Расчётный одноповторный максимум — прогноз по вашим записанным подходам, а не выполненный подъём.</string>
@@ -4568,7 +4568,7 @@
     <string name="forge_tl_caveat_no_trace">В этом периоде нет пригодной записи пульса, поэтому сердечно-сосудистая нагрузка не оценивается</string>
     <string name="forge_tl_caveat_rpe">Только %1$d из %2$d подходов имеют RPE, поэтому большая часть опирается на вес по умолчанию</string>
     <string name="forge_tl_cov_all_cardio">Для всех %1$d тренировок достаточно данных о пульсе</string>
-    <string name="forge_tl_cov_all_sets">Все %1$d рабочих подхода за последние 7 дней имеют RPE</string>
+    <string name="forge_tl_cov_all_sets">Все %1$d рабочих подходов за последние 7 дней имеют RPE</string>
     <string name="forge_tl_cov_few_sets">Только %1$d из %2$d рабочих подходов за последние 7 дней имеют RPE, поэтому большая часть взвешивания является оценочной</string>
     <string name="forge_tl_cov_no_cardio">Сердечно-сосудистых тренировок пока нет</string>
     <string name="forge_tl_cov_no_sets">Нет рабочих подходов за последние 7 дней</string>
