@@ -271,12 +271,18 @@ public enum OwnRoutes {
                 for i in 1...n { let f = Double(i) / Double(n); add(RouteFix(lat: a.lat + f * (b.lat - a.lat), lon: a.lon + f * (b.lon - a.lon))) }
             }
             ground = g; meters = total
-            // Points spaced by way, not by index: the recording keeps more of them where it is slow.
+            // Points spaced by way, not by index: the recording keeps more of them where it is slow, and a simplified
+            // line has none along a straight.
             var points: [RouteFix] = [], next = 0.0, at = 0.0
             let step = max(1, total / 100)
             for (a, b) in zip(line, line.dropFirst()) {
-                if at >= next { points.append(a); next += step }
-                at += RouteMatch.distance(a, b)
+                let d = RouteMatch.distance(a, b)
+                while next < at + d {
+                    let f = (next - at) / d
+                    points.append(RouteFix(lat: a.lat + f * (b.lat - a.lat), lon: a.lon + f * (b.lon - a.lon)))
+                    next += step
+                }
+                at += d
             }
             samples = points
             let n = Double(max(1, points.count))
