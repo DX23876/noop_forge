@@ -1259,7 +1259,12 @@ public final class BLEManager: NSObject, ObservableObject {
     /// re-issues ONLY this case, so a user who turned the alarm off while disconnected still gets the
     /// strap disarmed — without making every connect emit a DISABLE_ALARM for the majority who never
     /// armed one. Cleared once a disarm actually reaches the strap.
-    private(set) var disarmPending = false
+    ///
+    /// Kept over a restart, under the strap it is owed to: held in memory it was lost when the app was closed before
+    /// the strap came back, and the alarm the wearer had switched off still rang (seen on an MG, 2026-12-31: an app
+    /// started with the alarm off left the armed one in the strap).
+    var disarmPending: Bool { UserDefaults.standard.string(forKey: Self.disarmOwedKey) == deviceId }
+    static let disarmOwedKey = "alarm.disarmOwedDeviceId"
     /// The WHOOP 4.0 arm this link last sent and how often it was sent again. nil once disarmed or unlinked;
     /// every new arm replaces it, so a repeat that is still waiting never writes an outdated time.
     private struct SentArm: Equatable { let id = UUID(); let epoch: UInt32; var repeats = 0 }
@@ -6912,7 +6917,11 @@ public final class BLEManager: NSObject, ObservableObject {
         let willReach = commandChannelReady
         // Latch a dropped disarm so the connect-settle hook can re-issue exactly this case, WITHOUT
         // making every connect send a DISABLE_ALARM for the many users who never armed one.
-        disarmPending = !willReach
+        if !willReach {
+            UserDefaults.standard.set(deviceId, forKey: Self.disarmOwedKey)
+        } else if disarmPending {
+            UserDefaults.standard.removeObject(forKey: Self.disarmOwedKey)
+        }
         if selectedModel.deviceFamily == .whoop5 {
             // 5/MG DISABLE_ALARM is REVISION_2 [0x02, 0xFF]; the rev-1 [0x01] form below is WHOOP4.
             send(.disableAlarm, payload: AlarmPayload.disableRev2())
