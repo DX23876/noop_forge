@@ -150,23 +150,32 @@ struct StudioCompletionView: View {
             Text(String(localized: "How did it feel?"))
                 .font(ForgeFont.roundedText(.headline))
                 .foregroundStyle(ForgeColor.text)
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], alignment: .leading, spacing: 8) {
-                ForEach(Self.feelings, id: \.value) { option in
-                    let selected = feeling == option.value
-                    Button {
-                        feeling = selected ? nil : option.value
-                    } label: {
-                        Text(option.word)
-                            .font(ForgeFont.text(.callout, selected ? .semibold : .regular))
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .foregroundStyle(selected ? tint.solidInk(ForgeColor.onAccent) : ForgeColor.text)
-                            .background(Capsule().fill(selected ? tint.solidFill(under: tint.solidInk(ForgeColor.onAccent)) : ForgeColor.raised))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                }
+            // From rough to great in one line, as the scale it is; words too long for that wrap into a grid.
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) { feelingButtons }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], alignment: .leading, spacing: 8) { feelingButtons }
             }
             .strandHaptic(.selection, trigger: feeling)
+        }
+    }
+
+    private var feelingButtons: some View {
+        ForEach(Self.feelings, id: \.value) { option in
+            let selected = feeling == option.value
+            let ink = tint.solidInk(ForgeColor.onAccent)
+            Button {
+                feeling = selected ? nil : option.value
+            } label: {
+                Text(option.word)
+                    .font(ForgeFont.text(.callout, selected ? .semibold : .regular))
+                    .lineLimit(1).fixedSize()
+                    .padding(.horizontal, 6)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .foregroundStyle(selected ? ink : ForgeColor.text)
+                    .background(Capsule().fill(selected ? tint.solidFill(under: ink) : ForgeColor.raised))
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(selected ? .isSelected : [])
         }
     }
 

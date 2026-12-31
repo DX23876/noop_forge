@@ -48,9 +48,11 @@ enum GoalContextLines {
             let before = snapshot.result.current
             let after = before + added
             let target = snapshot.result.target
+            // A goal that is already behind the wearer has nothing to win from this session: "17/10" is no news.
+            guard before < target else { return nil }
             let name = GoalFormat.shortName(goal)
             let progress = "\(GoalFormat.number(after, goal.metric))/\(GoalFormat.number(target, goal.metric))"
-            let reaches = before < target && after >= target
+            let reaches = after >= target
             return Preview(id: goal.id, text: reaches ? String(localized: "This session reaches \(name): \(progress)")
                                                       : String(localized: "With this session: \(name) \(progress)"),
                            reaches: reaches)
