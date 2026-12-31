@@ -7,6 +7,15 @@ Last updated: 2026-12-31 (**13.3.0 is on main, build 339, not released: the runn
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
+**2026-12-31, forenoon, same branch.** Four packages the owner asked for on top of the morning's state. (1) Every notification planned
+ahead goes through one place (`NoticePlan` in the core, `NoticeDesk`), because iOS keeps only 64: alarms and medication always have
+theirs, the rest waits and follows. (2) A long sync says how far it is in percent (`HistoryCatchUp`); it only listens, no command to the
+strap changed. (3) Everyday actions for Siri, the Action button, Control Center (iOS 18) and Android's quick settings. (4) A page when
+the store does not open, with a rebuild on the wearer's word that keeps the old file (`StoreRescue`); the silent quarantine is gone.
+In work: a way to delete that kept file, and whether every part takes the new store without a restart. Checked: StrandTraining,
+WhoopProtocol, Android's unit tests and the Kotlin compile without package 4; Android's changed pages of the morning seen on the
+emulator. **Not checked:** the rest is being compiled; no page of the four was looked at; no strap, no phone.
+
 **2026-12-31, morning, branch `feature/next-release` (local, not pushed).** Everything of the night is merged: Android's last gaps, the
 new pictures, the whole route planner, Grist and Marv in 3D. Svea stays painted until her model looks like her picture. New since: the
 figure and the ladders work on a fresh install, Today says when a 5.0 or MG alarm was never set on the strap (#202), a 5.0 or MG is asked
