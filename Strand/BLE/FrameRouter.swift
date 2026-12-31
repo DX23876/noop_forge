@@ -464,6 +464,10 @@ public final class FrameRouter {
                let pay = Self.commandResponsePayload(in: frame, family: family) {
                 state.append(log: HelloIdentityProbe.report(payload: pay) + " — locate the strap serial (#1303)")
             }
+            // What a 5/MG says it has stored, asked after every alarm sent to it. Always on: it comes once per alarm.
+            if family == .whoop5, let cmd = parsed.cmdName, cmd.hasPrefix("GET_ALARM_TIME") {
+                noteWhoop5Alarm(frame: frame)
+            }
             // The 5/MG battery pack (cmd 151). `BatteryPackInfo` has decoded this reply since its offsets
             // were captured, and until now nothing sent the command — so the decoder had no caller and the
             // offsets have never been seen against a live strap.
@@ -681,6 +685,28 @@ public final class FrameRouter {
         return idx < frame.count ? Int(frame[idx]) : nil
     }
 
+    /// Writes down which alarm a 5/MG holds. A time that is not the one sent is kept, so the screens say so. A zero is
+    /// not held against the strap, which may answer it when its own read failed, and nothing here counts as a refusal
+    /// or sends the alarm again: the record's layout is documented and not yet seen from a strap.
+    private func noteWhoop5Alarm(frame: [UInt8]) {
+        let raw = Self.commandResponsePayloadHex(in: frame, family: .whoop5) ?? "empty"
+        let d = UserDefaults.standard
+        d.set(false, forKey: Self.alarmReadbackOwedKey)
+        switch Self.commandResponsePayload(in: frame, family: .whoop5).flatMap({ AlarmPayload.stored(in: $0) }) {
+        case .time(let epoch):
+            d.set(epoch, forKey: "alarm.lastReportedEpoch")
+            d.set(deviceId, forKey: "alarm.lastReportedDeviceId")
+            d.set(raw, forKey: "alarm.lastReportedRaw")
+            d.set(Date().timeIntervalSince1970, forKey: "alarm.lastReportedAt")
+            state.append(log: "Alarm: 5/MG reports armed for \(Self.alarmLocalTime(epoch: UInt32(epoch))) (epoch \(epoch)) [raw \(raw)]")
+        case .zero:
+            state.append(log: "Alarm: 5/MG names no alarm time (cleared, or its own read failed) [raw \(raw)]")
+        case nil:
+            let r = Self.commandResultByte(in: frame, family: .whoop5).map(String.init) ?? "none"
+            state.append(log: "Alarm: 5/MG answered the alarm readback in an unknown form (result \(r), raw \(raw))")
+        }
+    }
+
     // MARK: - Alarm-readback decode (WHOOP 4.0, GET_ALARM_TIME cmd 67 - #401 close-out)
 
     /// The payload of a COMMAND_RESPONSE: the bytes after [type,seq,cmd,origin_seq,result] (payload
@@ -694,7 +720,11 @@ public final class FrameRouter {
     nonisolated static func commandResponsePayload(in frame: [UInt8],
                                                    family: DeviceFamily = .whoop4) -> [UInt8]? {
         guard frame.count > 2 else { return nil }
-        let length = Int(frame[1]) | (Int(frame[2]) << 8)        // crc32 starts here
+        // Where the crc32 starts. A 5/MG declares its length at 2, not at 1 (`verifyFrame`), and counts from its own
+        // inner block; read at the 4.0's place it came out too long for every frame, and every answer was dropped.
+        guard family != .whoop5 || frame.count > 3 else { return nil }
+        let length = (family == .whoop5) ? (Int(frame[2]) | (Int(frame[3]) << 8)) + 4
+                                         : Int(frame[1]) | (Int(frame[2]) << 8)
         let inner = (family == .whoop5) ? 8 : whoop4InnerOffset
         let start = inner + 5                                    // skip type,seq,cmd,origin_seq,result
         guard length <= frame.count, start < length else { return nil }

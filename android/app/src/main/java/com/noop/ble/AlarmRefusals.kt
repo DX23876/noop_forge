@@ -43,7 +43,7 @@ internal object AlarmRefusals {
 
     /**
      * An alarm goes out to [deviceId]. Call before `alarm.lastArmDeviceId` is rewritten: a count belongs to one strap,
-     * and a 5/MG is never read back, so a count carried over from a 4.0 could not end. [answerExpected] is false where
+     * and a 5/MG's answers are not counted, so a count carried over from a 4.0 could not end. [answerExpected] is false where
      * no readback will answer this alarm.
      */
     fun onArm(prefs: SharedPreferences, editor: SharedPreferences.Editor, deviceId: String, answerExpected: Boolean) {

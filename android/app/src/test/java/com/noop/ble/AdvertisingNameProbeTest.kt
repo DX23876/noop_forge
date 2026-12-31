@@ -17,14 +17,15 @@ import org.junit.Test
  */
 class AdvertisingNameProbeTest {
 
-    /** SOF, len(LE u16), crc8, then the 5/MG inner block; payload starts at 13. */
+    /** SOF, format, declared length at 2 (payload block plus crc32), then the inner block at 8; payload at 13. */
     private fun whoop5Response(payload: ByteArray): ByteArray {
         val head = ByteArray(13)
-        val length = 13 + payload.size
+        val declared = 5 + payload.size + 4
         head[0] = 0xAA.toByte()
-        head[1] = (length and 0xFF).toByte()
-        head[2] = ((length shr 8) and 0xFF).toByte()
-        return head + payload
+        head[1] = 1
+        head[2] = (declared and 0xFF).toByte()
+        head[3] = ((declared shr 8) and 0xFF).toByte()
+        return head + payload + ByteArray(4)
     }
 
     @Test fun decodesAPrintableNameFromTheFiveMgEnvelope() {
@@ -49,7 +50,7 @@ class AdvertisingNameProbeTest {
         assertNull(advertisingNameFromWhoop5Response(byteArrayOf()))
         assertNull(advertisingNameFromWhoop5Response(byteArrayOf(0xAA.toByte(), 2)))
         // Length pointing at or before the payload start carries nothing.
-        assertNull(advertisingNameFromWhoop5Response(byteArrayOf(0xAA.toByte(), 13, 0) + ByteArray(20)))
+        assertNull(advertisingNameFromWhoop5Response(byteArrayOf(0xAA.toByte(), 1, 9, 0) + ByteArray(20)))
     }
 
     /**
@@ -64,7 +65,7 @@ class AdvertisingNameProbeTest {
         frame[9] = 'X'.code.toByte(); frame[10] = 'X'.code.toByte()
         frame[11] = 'X'.code.toByte(); frame[12] = 'X'.code.toByte()
         assertEquals("NAME", advertisingNameFromWhoop5Response(frame))
-        assertEquals("XXXXNAME", String(whoop4CommandResponsePayload(frame)!!, Charsets.UTF_8))
+        assertNull("the 4.0 helper reads the length elsewhere", whoop4CommandResponsePayload(frame))
     }
 
     @Test fun theReadOpcodeIsKnownAndLabelled() {

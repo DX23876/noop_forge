@@ -69,4 +69,18 @@ object AlarmPayload {
 
     /** DISABLE_ALARM (cmd 69) REVISION_2 body `[0x02, 0xFF]` (the 5/MG form). */
     fun disableRev2(): ByteArray = byteArrayOf(0x02, 0xFF.toByte())
+
+    /** GET_ALARM_TIME (cmd 67) body for a 5/MG, `[0x04, alarmId]` (docs/PROTOCOL_ALARMS.md). Changes nothing. */
+    fun getRev4(alarmId: Int = 1): ByteArray = byteArrayOf(0x04, alarmId.toByte())
+
+    /**
+     * The alarm time in a 5/MG GET_ALARM_TIME answer, in epoch seconds; 0 when the time reads zero (cleared, never
+     * set, or the strap's own read failed), null when the answer is not the documented record. Twin of Swift
+     * `AlarmPayload.stored(in:)`, which says more.
+     */
+    fun stored(payload: ByteArray, alarmId: Int = 1): Long? {
+        if (payload.size !in 20..24 || payload[0] != 0x04.toByte() || payload[1] != alarmId.toByte()) return null
+        val epoch = (0..3).fold(0L) { sum, i -> sum or ((payload[2 + i].toLong() and 0xFF) shl (8 * i)) }
+        return epoch.takeIf { it == 0L || it in 1_500_000_000L..4_102_444_800L }
+    }
 }

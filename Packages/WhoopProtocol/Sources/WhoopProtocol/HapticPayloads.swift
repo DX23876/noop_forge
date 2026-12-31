@@ -95,4 +95,25 @@ public enum AlarmPayload {
 
     /// RUN_ALARM (cmd 68) REVISION_2 body `[0x02, alarmId]` — fire the stored alarm now.
     public static func runAlarmRev2(alarmId: UInt8 = 1) -> [UInt8] { [0x02, alarmId] }
+
+    /// GET_ALARM_TIME (cmd 67) body for a 5/MG, `[0x04, alarmId]` (docs/PROTOCOL_ALARMS.md). Reads, changes nothing.
+    public static func getAlarmRev4(alarmId: UInt8 = 1) -> [UInt8] { [0x04, alarmId] }
+
+    /// What a 5/MG says it has stored.
+    public enum Stored: Equatable, Sendable {
+        /// It holds an alarm for this time, in epoch seconds.
+        case time(Int)
+        /// The time reads zero: cleared, never set, or its own read failed. It does not say which.
+        case zero
+    }
+
+    /// The stored alarm in a 5/MG GET_ALARM_TIME answer, `payload` being what follows the result byte: the record
+    /// SET sends, back again (21 bytes, at most three of padding behind it). Documented, never captured from a strap,
+    /// so anything that does not fit it exactly is nil and claims nothing. Twin of Kotlin `AlarmPayload.stored`.
+    public static func stored(in payload: [UInt8], alarmId: UInt8 = 1) -> Stored? {
+        guard (20...24).contains(payload.count), payload[0] == 0x04, payload[1] == alarmId else { return nil }
+        let epoch = Int(payload[2]) | Int(payload[3]) << 8 | Int(payload[4]) << 16 | Int(payload[5]) << 24
+        if epoch == 0 { return .zero }
+        return (1_500_000_000...4_102_444_800).contains(epoch) ? .time(epoch) : nil
+    }
 }

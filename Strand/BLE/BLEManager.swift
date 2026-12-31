@@ -6764,6 +6764,7 @@ public final class BLEManager: NSObject, ObservableObject {
             log(commandChannelReady   // #613: reflect whether send() actually reached the strap, not just a non-nil uuid
                 ? "Alarm: sent 5/MG rev4 for \(localFmt.string(from: date)) — your local wake time; the strap's own readback follows"
                 : "Alarm: queued 5/MG rev4 for \(localFmt.string(from: date)) — strap not connected; will send on next connect")
+            if commandChannelReady { send(.getAlarmTime, payload: AlarmPayload.getAlarmRev4()) }
             return
         }
         // Clamp rather than trap: an out-of-range alarm date (pre-1970 / post-2106) must not crash.
@@ -6784,8 +6785,7 @@ public final class BLEManager: NSObject, ObservableObject {
         }
         // Arm READBACK (#401 close-out): ask the strap what it now has armed (GET_ALARM_TIME, cmd 67) so
         // the strap log carries armed + strap-reports + fired as one decidable sequence in any future
-        // "didn't buzz" report. WHOOP 4.0 ONLY: cmd 67 is allowlisted for 5/MG but its puffin readback
-        // semantics are unverified, and this lands unacknowledged in the arm burst (trivial airtime).
+        // "didn't buzz" report. A 5/MG is asked in its own form above. This lands unacknowledged in the arm burst (trivial airtime).
         // Log-only: FrameRouter parses the cmd-67 COMMAND_RESPONSE defensively and NEVER gates behaviour
         // on it (the 4.0 response layout is undocumented; unparseable replies log raw hex).
         send(.getAlarmTime, payload: [0x01])
@@ -6840,8 +6840,8 @@ public final class BLEManager: NSObject, ObservableObject {
     /// strap was connected when we sent it), so a "didn't buzz" report shows sent-vs-strap-reports at a glance.
     private func recordAlarmArm(sentEpoch: Int) {
         let d = UserDefaults.standard
-        // A count of refusals belongs to one strap. A 5.0/MG is never read back, so a count carried over from a 4.0
-        // could not end (Android: `AlarmRefusals.onArm`).
+        // A count of refusals belongs to one strap. A 5.0/MG's answers are not counted, so a count carried over from a
+        // 4.0 could not end (Android: `AlarmRefusals.onArm`).
         if d.string(forKey: "alarm.lastArmDeviceId") != deviceId { d.set(0, forKey: "alarm.rejectStreak") }
         d.set(sentEpoch, forKey: "alarm.lastArmSentEpoch")
         // #1706: WHICH strap this arm went to. Without it the export, and the reject streak, compare
@@ -6904,7 +6904,7 @@ public final class BLEManager: NSObject, ObservableObject {
     /// Request the currently-armed alarm time from the strap (response arrives on cmd-notify char).
     /// Parsing the reply is optional/bonus — the raw bytes will appear in the BLE log.
     func getStrapAlarm() {
-        send(.getAlarmTime, payload: [0x01])
+        send(.getAlarmTime, payload: selectedModel.deviceFamily == .whoop5 ? AlarmPayload.getAlarmRev4() : [0x01])
         log("Alarm: requested current alarm time")
     }
 
@@ -8641,9 +8641,8 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.requestConnectSync() }
                 startBackfillTimer()            // re-offload the type-47 store every backfillIntervalSeconds
                 // #34: signal settled directly (skip the cmd-notify gate `maybeSignalConnectSettled()`
-                // uses) — armStrapAlarm's 5/MG branch never sends GET_ALARM_TIME (log-only readback is
-                // WHOOP4-only, and the 5/MG alarm itself stays behind Protocol probes), so there's
-                // no reply-channel race to wait out here; this just keeps the re-arm-on-bond signal firing
+                // uses) — a 5/MG's answer to the alarm readback only informs, and one missed here repeats
+                // with the next alarm sent, so there's no reply-channel race to wait out here; this just keeps the re-arm-on-bond signal firing
                 // for 5/MG the way it did before `connectSettled` replaced raw `bonded`.
                 if !connectSettledSignaled {
                     connectSettledSignaled = true

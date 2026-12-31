@@ -97,4 +97,18 @@ class AlarmPayloadTest {
     fun disableAlarm_rev2_isSentinelFF() {
         assertArrayEquals(bytes(0x02, 0xFF), AlarmPayload.disableRev2())
     }
+
+    /** The same cases as Swift `AlarmStoredTests`. */
+    @Test
+    fun theStoredAlarmIsReadBackOnlyFromTheDocumentedRecord() {
+        val sent = AlarmPayload.build(1_800_000_000_000L)
+        assertEquals(1_800_000_000L, AlarmPayload.stored(sent + bytes(0)))
+        assertEquals(1_800_000_000L, AlarmPayload.stored(sent + bytes(0, 0, 0)))
+        assertEquals(0L, AlarmPayload.stored(bytes(4, 1) + ByteArray(19)))
+        assertEquals(null, AlarmPayload.stored(bytes(4, 2) + ByteArray(19)))
+        assertEquals(null, AlarmPayload.stored(bytes(1) + sent))
+        assertEquals(null, AlarmPayload.stored(bytes(4, 10)))
+        assertEquals(null, AlarmPayload.stored(bytes(4, 1, 1, 0, 0, 0) + ByteArray(15)))
+        assertArrayEquals(bytes(4, 1), AlarmPayload.getRev4())
+    }
 }

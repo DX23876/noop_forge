@@ -7193,13 +7193,11 @@ class WhoopBleClient(
      * was the sole trigger.
      *
      * Not family-gated, unlike [armStrapAlarm] — but that is defensive, not a feature. [send] already
-     * no-ops when nothing is connected, and only the 4.0 branch decodes the reply, so an errant call
-     * costs one ignored write. The single caller today is the 4.0 side of the strap-alarm card, so the
-     * 5/MG frame is NOT currently captured by anything; a caller could be added there if that layout
-     * ever needs recording, and this method would not have to change.
+     * no-ops when nothing is connected, and a 5/MG is asked in its own form ([AlarmPayload.getRev4]).
      */
     fun getStrapAlarm() {
-        send(CommandNumber.GET_ALARM_TIME, byteArrayOf(0x01))
+        send(CommandNumber.GET_ALARM_TIME,
+             if (connectedFamily == DeviceFamily.WHOOP5) AlarmPayload.getRev4() else byteArrayOf(0x01))
         log("Alarm: requested current alarm time")
     }
 
@@ -7231,6 +7229,7 @@ class WhoopBleClient(
             // `BLEManager.armStrapAlarm` (#2893).
             log(if (_state.value.connected) "Alarm: sent 5/MG rev4 EXPERIMENTAL (epoch $epochSec)"
                 else "Alarm: queued 5/MG rev4 EXPERIMENTAL (epoch $epochSec) — strap not connected")
+            if (commandChannelReady) send(CommandNumber.GET_ALARM_TIME, AlarmPayload.getRev4())
             return
         }
         sendSetClockBothForms()
@@ -7245,8 +7244,7 @@ class WhoopBleClient(
         else log("Alarm: queued (epoch $epochSec) — strap not connected; will send on next connect")
         // Arm READBACK (#401 close-out): ask the strap what it now has armed (GET_ALARM_TIME, cmd 67) so
         // the strap log carries armed + strap-reports + fired as one decidable sequence in any future
-        // "didn't buzz" report. WHOOP 4.0 ONLY (this branch): the 5/MG puffin readback semantics are
-        // unverified. Log-only: handleFrame parses the cmd-67 COMMAND_RESPONSE defensively
+        // "didn't buzz" report. A 5/MG is asked in its own form above. Log-only: handleFrame parses the cmd-67 COMMAND_RESPONSE defensively
         // ([whoop4ArmedAlarmEpoch]) and NEVER gates behaviour on it (the 4.0 response layout is
         // undocumented; unparseable replies log raw hex). Twin of macOS armStrapAlarm.
         send(CommandNumber.GET_ALARM_TIME, byteArrayOf(0x01))
@@ -7304,7 +7302,7 @@ class WhoopBleClient(
         runCatching {
             val prefs = NoopPrefs.of(context)
             val editor = prefs.edit()
-            // Only a 4.0's readback is decoded, and only an alarm that went out can be answered.
+            // Only a 4.0's answer counts for or against it, and only an alarm that went out can be answered.
             AlarmRefusals.onArm(prefs, editor, deviceId,
                 answerExpected = connectedFamily == DeviceFamily.WHOOP4 && commandChannelReady)
             editor.putLong("alarm.lastArmSentEpoch", sentEpoch)
@@ -9950,6 +9948,27 @@ class WhoopBleClient(
                         log("  raw frame (#900 — [seq][result] provenance): " +
                             frame.joinToString("") { "%02x".format(it) })
                     }
+                }
+                // What a 5/MG says it has stored. Twin of the Swift `FrameRouter.noteWhoop5Alarm`: another time than
+                // the one sent is kept, a zero is not held against the strap, and nothing counts as a refusal.
+                if (connectedFamily == DeviceFamily.WHOOP5 && respCmd?.startsWith("GET_ALARM_TIME") == true) {
+                    val payload = whoop5CommandResponsePayload(frame)
+                    val raw = payload?.joinToString(" ") { "%02x".format(it) } ?: "empty"
+                    val epoch = payload?.let { AlarmPayload.stored(it) }
+                    val edit = NoopPrefs.of(context).edit().putBoolean("alarm.readbackOwed", false)
+                    if (epoch != null && epoch > 0L) {
+                        edit.putLong("alarm.lastReportedEpoch", epoch)
+                            .putString("alarm.lastReportedDeviceId", deviceId)
+                            .putString("alarm.lastReportedRaw", raw)
+                            .putLong("alarm.lastReportedAt", System.currentTimeMillis())
+                    }
+                    edit.apply()
+                    log(when (epoch) {
+                        null -> "Alarm: 5/MG answered the alarm readback in an unknown form " +
+                            "(result ${frame.getOrNull(12)?.toInt()?.and(0xFF) ?: "none"}, raw $raw)"
+                        0L -> "Alarm: 5/MG names no alarm time (cleared, or its own read failed) [raw $raw]"
+                        else -> "Alarm: 5/MG reports armed for ${alarmReadbackLocalTime(epoch)} (epoch $epoch) [raw $raw]"
+                    })
                 }
                 // Arm-readback diagnostic (#401 close-out): armStrapAlarm follows every WHOOP 4.0 arm
                 // with GET_ALARM_TIME (67) so the log proves what the STRAP believes is armed, not just
@@ -14539,14 +14558,16 @@ internal fun whoop4CommandResponsePayload(frame: ByteArray): ByteArray? {
  * The 5/MG COMMAND_RESPONSE payload. Twin of Swift `commandResponsePayload(in:family: .whoop5)`.
  *
  * The 5/MG inner block starts at 8 rather than the 4.0's 4 (the "+4 shift"), so the payload begins at
- * 13: SOF(1) + len(2) + crc8(1) + the shift, then [type,seq,cmd,origin_seq,result](5). Kept as its own
+ * 13: SOF, format, len(2) at 2, header(2), crc16(2), then [type,seq,cmd,origin_seq,result](5). Kept as its own
  * function rather than a flag on the 4.0 one because reading a 5/MG frame with the 4.0 helper does not
  * fail — it returns four bytes of envelope dressed as payload, which is the failure mode that made
  * bhelm/noop#4 print REJECTED on a successful reboot.
  */
 internal fun whoop5CommandResponsePayload(frame: ByteArray): ByteArray? {
-    if (frame.size < 3) return null
-    val length = (frame[1].toInt() and 0xFF) or ((frame[2].toInt() and 0xFF) shl 8)
+    if (frame.size < 4) return null
+    // Where the crc32 starts. The length stands at 2, not at the 4.0's 1: read there it came out too long for every
+    // frame, and every answer was dropped.
+    val length = ((frame[2].toInt() and 0xFF) or ((frame[3].toInt() and 0xFF) shl 8)) + 4
     val start = 13
     if (length > frame.size || start >= length) return null
     return frame.copyOfRange(start, length)
