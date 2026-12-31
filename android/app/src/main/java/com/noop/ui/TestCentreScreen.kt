@@ -679,7 +679,7 @@ private fun EcgVerdictDialog(report: String, onDismiss: () -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp),
                    modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
                 Text(StudioText.t("Unvalidated instrumentation, not a medical measurement and not a diagnosis."),
-                     style = NoopType.caption, color = Palette.statusWarning)
+                     style = NoopType.caption, color = Palette.statusWarningForeground)
                 androidx.compose.foundation.text.selection.SelectionContainer {
                     Text(report, style = NoopType.mono, color = Palette.textSecondary)
                 }
@@ -790,7 +790,7 @@ private fun TestCentreLiveReadoutPanel(
             }
         }
         TestCentreLiveReadouts.clockWarning(mode, snapshot)?.let {
-            Text(it, style = NoopType.caption, color = Palette.statusWarning)
+            Text(it, style = NoopType.caption, color = Palette.statusWarningForeground)
         }
     }
 }
