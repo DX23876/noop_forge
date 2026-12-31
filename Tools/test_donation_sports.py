@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "Packages/StrandCore/Sources/StrandCore/WorkoutCatalog.swift"
-PAGE = ROOT / "Strand/Screens/RawDonationView.swift"
+PAGE = ROOT / "Packages/StrandCore/Sources/StrandCore/RawDonation.swift"
 
 
 def catalogue_sports() -> set[str]:
