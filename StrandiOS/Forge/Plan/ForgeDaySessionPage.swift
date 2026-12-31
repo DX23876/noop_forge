@@ -141,6 +141,7 @@ struct ForgeDaySessionPage: View {
                 session(chosen)
                 instead(gentle.filter { $0 != chosen }, rest: DaySessionText.day(day)?.words)
             } else {
+                ForgePagePhoto(name: Self.restPhoto)
                 sentence(day, symbol: "moon.zzz")
                 instead(gentle, rest: nil)
             }
@@ -151,7 +152,9 @@ struct ForgeDaySessionPage: View {
                 ForEach(items) { plannedSession($0) }
                 link(way)
             case .done: sentence(DaySessionText.day(.done)?.words, symbol: "checkmark.circle", way: way)
-            case .rest(let words): sentence(words, symbol: "moon.zzz", way: way)
+            case .rest(let words):
+                ForgePagePhoto(name: Self.restPhoto)
+                sentence(words, symbol: "moon.zzz", way: way)
             case nil: sentence(day, symbol: "calendar", way: way)
             }
         case .paused(let kind):
@@ -252,6 +255,8 @@ struct ForgeDaySessionPage: View {
             Text(verbatim: rest).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
+
+    private static let restPhoto = "msg_rest_shoes"
 
     private func sentence(_ day: StudioDaySession.Day, symbol: String, way: (label: String, route: ForgeRoute)? = nil) -> some View {
         sentence(DaySessionText.day(day)?.words, symbol: symbol, way: way)

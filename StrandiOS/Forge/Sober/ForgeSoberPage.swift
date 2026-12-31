@@ -40,6 +40,7 @@ struct ForgeSoberPage: View {
     // MARK: Nothing counted yet
 
     @ViewBuilder private var choices: some View {
+        ForgePagePhoto(name: "msg_counter_boat")
         Text("Count the days without something, or have a little less of it. You choose what, and only you see it.")
             .font(ForgeFont.text(.body)).foregroundStyle(ForgeColor.text)
             .fixedSize(horizontal: false, vertical: true)

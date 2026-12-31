@@ -174,14 +174,14 @@ internal fun ForgeDaySessionPage(viewModel: AppViewModel, onBack: () -> Unit, on
                         ForgeTextAction(way.first, Forge.colors.trainingAccent, way.second)
                     }
                     "done" -> Sentence(day, studioSymbol("checkmark.circle"), way)
-                    "rest" -> Sentence(day, studioSymbol("moon.zzz"), way)
+                    "rest" -> { RestPhoto(); Sentence(day, studioSymbol("moon.zzz"), way) }
                     else -> Sentence(day, studioSymbol("calendar"), way)
                 }
             }
             "stop" -> Sentence(day, Icons.Rounded.HealthAndSafety)
             "waiting" -> Sentence(day, studioSymbol("bed.double"))
             "done" -> Sentence(day, studioSymbol("checkmark.circle"))
-            else -> Sentence(day, studioSymbol("moon.zzz"))
+            else -> { RestPhoto(); Sentence(day, studioSymbol("moon.zzz")) }
         }
         val others = all.filter { it !== shown }
         if (others.isNotEmpty()) Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -250,6 +250,10 @@ private fun Fact(icon: ImageVector, text: String) {
         Text(text, style = Forge.type.body, color = Forge.colors.text)
     }
 }
+
+/** A day off has a picture too: the shoes that stay by the door. */
+@Composable
+private fun RestPhoto() = ForgePagePhoto(com.noop.R.drawable.msg_rest_shoes, height = 150.dp)
 
 @Composable
 private fun Sentence(day: JSONObject, icon: ImageVector, way: Pair<String, () -> Unit>? = null) {
