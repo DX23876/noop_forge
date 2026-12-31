@@ -38,8 +38,11 @@ enum FitnessWidgetPublisher {
 
         // The usual range of a vital is the one the app's own pages give the newest night.
         let month = FitnessWidgetMath.dayKeys(endingAt: anchor, count: 30, calendar: calendar).map { byDay[$0] }
-        // Blood oxygen from the source that has the night, the strap's own reading included (`NightVitals`).
-        let oxygen = Dictionary((await repo.nightVitals(days: 31)["spo2"] ?? []).map { ($0.day, $0.value) },
+        // Blood oxygen from the source that has the night, the strap's own reading included (`NightVitals`), but not a
+        // WHOOP 4.0's: a widget has no room to say that it is experimental.
+        let older = WhoopModel.persisted.deviceFamily == .whoop4
+        let nights = (await repo.nightVitals(days: 31)["spo2"] ?? []).filter { !StrapOxygen.isUnconfirmed($0.origin, activeIsWhoop4: older) }
+        let oxygen = Dictionary(nights.map { ($0.day, $0.value) },
                                 uniquingKeysWith: { a, _ in a })
         let hrvUsual = vitalUsual("hrv", repo.days) { $0.avgHrv }
         let rhrUsual = vitalUsual("rhr", repo.days) { $0.restingHr.map(Double.init) }

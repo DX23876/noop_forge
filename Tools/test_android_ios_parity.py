@@ -126,11 +126,12 @@ ROUTE_WITNESS = {
     "whatIsComing": "ForgeWhatIsComingPage",
     "programmes": "ForgeProgrammesPage", "programme": "ProgrammePage", "movementCheck": "ForgeMovementCheckPage",
     "extras": "ForgeExtrasPage", "daySession": "ForgeDaySessionPage", "runWalk": "ForgeRunWalkPage", "planPause": "ForgePlanPausePage",
-    "speed": "ForgeSpeedPage", "heat": "ForgeHeatPage", "strengthTest": "ForgeStrengthTestPage", "ways": "ForgeWaysPage",
+    "speed": "ForgeSpeedPage", "heat": "ForgeHeatPage", "strengthTest": "ForgeStrengthTestPage", "ways": "ForgeWaysPage", "planRoute": "ForgePlanRoutePage",
     "privatePlaces": "ForgePrivatePlacesPage", "newRoutes": "ForgeNewRoutesPage", "yearInSport": "ForgeYearInSportPage",
     "mealPlan": "ForgeMealPlanPage", "shoppingList": "ForgeShoppingListPage", "labReport": "ForgeLabReportPage",
     "ageSliders": "ForgeAgeSlidersPage", "strapHelp": "ForgeStrapHelpPage", "forgecore": "ForgeDayBatteryPage",
     "sober": "ForgeSoberPage", "medication": "ForgeMedicationPage", "bodyScan": "ForgeBodyScanPage",
+    "recordDay": "ForgeRecordDayPage", "skillLadders": "ForgeSkillLaddersPage", "repCounter": "ForgeRepCounterPage",
 }
 
 # iOS `SettingsPage` (Strand/Screens/SettingsSearchCatalog.swift).

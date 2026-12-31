@@ -45,18 +45,23 @@ object CoreCharts {
         return gaps(SwiftCore.call("chart.gaps", JSONObject().put("key", key).put("times", JSONArray(times)).toString()))
     }
 
-    /** The blood oxygen readings of a 5.0 or MG in a window, and whether the strap [ever] sent one (core `StrapOxygen`). */
-    data class Oxygen(val points: List<com.noop.ui.TimelinePoint>, val ever: Boolean)
+    /**
+     * The blood oxygen readings of a strap in a window, whether it [ever] sent one, and when the [last] was, if asked for
+     * (core `StrapOxygen`).
+     */
+    data class Oxygen(val points: List<com.noop.ui.TimelinePoint>, val ever: Boolean, val last: Long?)
 
-    /** Blocking: never on the main thread. Null when the core cannot be read. */
-    fun strapOxygen(deviceId: String, from: Long, to: Long): Oxygen? {
+    /** [whoop4]: a 4.0's experimental readings instead of a 5.0's or MG's. Blocking: never on the main thread. Null when
+     *  the core cannot be read. */
+    fun strapOxygen(deviceId: String, from: Long, to: Long, whoop4: Boolean = false, last: Boolean = false): Oxygen? {
         if (!SwiftCore.available) return null
-        val json = SwiftCore.call("timeline.oxygen", JSONObject().put("deviceId", deviceId).put("from", from).put("to", to).toString())
+        val json = SwiftCore.call("timeline.oxygen", JSONObject().put("deviceId", deviceId).put("from", from).put("to", to)
+            .put("whoop4", whoop4).put("last", last).toString())
         return runCatching {
             val o = JSONObject(json ?: return null)
             val points = o.getJSONArray("points")
             Oxygen((0 until points.length()).map { i -> points.getJSONObject(i).let { com.noop.ui.TimelinePoint(it.getLong("ts"), it.getDouble("percent")) } },
-                   o.getBoolean("ever"))
+                   o.getBoolean("ever"), if (o.has("last") && !o.isNull("last")) o.getLong("last") else null)
         }.getOrNull()
     }
 

@@ -16,8 +16,8 @@ final class WaysModel {
     private(set) var mapFailed = false
     private(set) var ownFailed = false
 
-    /// Nothing was ever recorded with a route, and no race has a course.
-    var isEmpty: Bool { page?.years.isEmpty == true && own?.routes.isEmpty == true && own?.courses.isEmpty == true }
+    /// Nothing was ever recorded with a route or planned, and no race has a course.
+    var isEmpty: Bool { page?.years.isEmpty == true && own?.routes.isEmpty == true && own?.courses.isEmpty == true && own?.planned.isEmpty == true }
 
     /// One line in twenty metres is enough for a card; the large map asks for more as it is zoomed in.
     static let cardDetailM = 20.0

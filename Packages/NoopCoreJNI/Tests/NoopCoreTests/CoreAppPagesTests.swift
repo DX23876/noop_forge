@@ -93,10 +93,11 @@ final class CoreAppPagesTests: XCTestCase {
     func testAPageWithoutContentIsFoundNowhere() {
         let ready: [AppPages.ID: Bool] = [
             .programmes: PageReady.programmes, .movementCheck: PageReady.programmes, .daySession: PageReady.daySession, .runWalk: PageReady.runWalk, .planPause: PageReady.planPause, .speed: PageReady.speed,
-            .heat: PageReady.heat, .strengthTest: PageReady.strengthTest, .ways: PageReady.ways, .privatePlaces: PageReady.privatePlaces,
+            .heat: PageReady.heat, .strengthTest: PageReady.strengthTest, .ways: PageReady.ways, .planRoute: PageReady.planRoute, .privatePlaces: PageReady.privatePlaces,
             .newRoutes: PageReady.newRoutes, .yearInSport: PageReady.yearInSport, .mealPlan: PageReady.mealPlan,
             .shoppingList: PageReady.shoppingList, .labReport: PageReady.labReport, .sober: PageReady.sober, .medication: PageReady.medication,
-            .ageSliders: PageReady.ageSliders, .strapHelp: PageReady.strapHelp, .forgecore: PageReady.forgecore, .bodyScan: PageReady.bodyScan]
+            .ageSliders: PageReady.ageSliders, .strapHelp: PageReady.strapHelp, .forgecore: PageReady.forgecore, .bodyScan: PageReady.bodyScan,
+            .recordDay: PageReady.recordDay, .skillLadders: PageReady.skillLadders, .repCounter: PageReady.repCounter]
         let found = Set(AppPages.searchable(everything))
         let listed = Set(AppPages.Tab.allCases.flatMap { AppPages.list($0, everything) }.flatMap(\.rows).map(\.id))
         for (id, isReady) in ready {

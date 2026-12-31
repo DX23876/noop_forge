@@ -1797,6 +1797,7 @@ enum StudioDateText {
     }
 
     static func weekday(_ day: String) -> String { format(day, "EEE") }
+    static func fullWeekday(_ day: String) -> String { format(day, "EEEE") }
     static func dayOfMonth(_ day: String) -> String { format(day, "d MMM") }
     /// Day and month in digits ("14.12." in German), for the board's narrow day column.
     static func numericDay(_ day: String) -> String { format(day, "dM") }

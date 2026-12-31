@@ -303,7 +303,7 @@ struct LoadRatioChart: View {
     var body: some View {
         let days = days
         let samples = days.compactMap { $0 }
-        let spots = spots(samples)
+        let spots = self.spots(samples)
         return VStack(alignment: .leading, spacing: NoopMetrics.space3) {
             Text("Load against your usual")
                 .font(StrandFont.subhead.weight(.semibold))

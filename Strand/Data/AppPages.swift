@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 
 /// The app's pages, once for both phones: what each is called, the words it is found by, and the "All in <tab>" lists
 /// they stand in, in order and with their explaining lines. The iPhone reads it here, Android through `pages.all`.
@@ -33,8 +34,10 @@ enum AppPages {
         // Things to do rather than pages: the search carries them out (`HelpTarget`)
         case startWorkout, status, addDevice
         // Round B (`PageReady`): in no list and in no search until the page has its content
-        case programmes, movementCheck, daySession, runWalk, planPause, speed, heat, strengthTest, ways, privatePlaces, newRoutes, yearInSport
+        case programmes, movementCheck, daySession, runWalk, planPause, speed, heat, strengthTest, ways, planRoute, privatePlaces, newRoutes, yearInSport
         case mealPlan, shoppingList, labReport, sober, medication, ageSliders, strapHelp, forgecore, bodyScan
+        // The record in reach today, skills step by step, repetitions in between
+        case recordDay, skillLadders, repCounter
         // What a person has to want first, behind one row in You
         case extras
 
@@ -123,6 +126,7 @@ enum AppPages {
             case .heat: return PageReady.heat
             case .strengthTest: return PageReady.strengthTest
             case .ways: return PageReady.ways
+            case .planRoute: return PageReady.planRoute
             case .privatePlaces: return PageReady.privatePlaces
             case .newRoutes: return PageReady.newRoutes
             case .yearInSport: return PageReady.yearInSport
@@ -132,6 +136,9 @@ enum AppPages {
             case .ageSliders: return PageReady.ageSliders && ageless
             case .strapHelp: return PageReady.strapHelp && beatToBeat
             case .bodyScan: return PageReady.bodyScan
+            case .recordDay: return PageReady.recordDay
+            case .skillLadders: return PageReady.skillLadders
+            case .repCounter: return PageReady.repCounter
             default: return true
             }
         }
@@ -234,7 +241,8 @@ enum AppPages {
         case .speed: return String(localized: "Speed and best times")
         case .heat: return String(localized: "Used to heat")
         case .strengthTest: return String(localized: "Find your weights")
-        case .ways: return String(localized: "Your ways")
+        case .ways: return String(localized: "Routes")
+        case .planRoute: return String(localized: "Plan a route")
         case .privatePlaces: return String(localized: "Private places")
         case .newRoutes: return String(localized: "New routes")
         case .yearInSport: return String(localized: "Your year in sport")
@@ -248,6 +256,9 @@ enum AppPages {
         // One name in every language.
         case .forgecore: return "Core Battery"
         case .bodyScan: return String(localized: "Body scan")
+        case .recordDay: return RecordDayText.title.words
+        case .skillLadders: return SkillLadderText.title.words
+        case .repCounter: return RepCounterText.title.words
         }
     }
 
@@ -257,8 +268,8 @@ enum AppPages {
         case .food where !nutritionTab: return String(localized: "You")
         case .charge, .momentum, .messages, .arrangeToday, .status, .forgecore: return String(localized: "Today")
         case .trainingStudio, .race, .exercises, .weekPlan, .routines, .goals, .workouts, .strength, .muscles, .endurance, .trainingLoad, .fitness,
-             .trainingSettings, .startWorkout, .programmes, .movementCheck, .daySession, .runWalk, .planPause, .speed, .heat, .strengthTest, .ways, .privatePlaces,
-             .newRoutes, .yearInSport:
+             .trainingSettings, .startWorkout, .programmes, .movementCheck, .daySession, .runWalk, .planPause, .speed, .heat, .strengthTest, .ways, .planRoute, .privatePlaces,
+             .newRoutes, .yearInSport, .recordDay, .skillLadders, .repCounter:
             return String(localized: "Training")
         case .energyDay, .energyPlan, .water, .foodData, .food, .mealPlan, .shoppingList: return String(localized: "Nutrition")
         case .alarms, .addSleep, .jetLag: return String(localized: "Sleep")
@@ -383,7 +394,8 @@ enum AppPages {
         case .speed: return ["best times", "personal best", "5k", "10k", "marathon time", "am I getting fitter", "segments"]
         case .heat: return ["heat", "hot", "acclimatisation"]
         case .strengthTest: return ["test week", "one rep max", "find weights"]
-        case .ways: return ["map", "routes", "heatmap", "where I ran"]
+        case .ways: return ["map", "ways", "heatmap", "where I ran", "GPX"]
+        case .planRoute: return ["route planner", "draw a route", "GPX", "run", "ride", "walk"]
         case .privatePlaces: return ["private place", "home", "hide"]
         case .newRoutes: return ["new route", "loop"]
         case .yearInSport: return ["year", "wrapped", "year in review"]
@@ -396,6 +408,9 @@ enum AppPages {
         case .strapHelp: return ["not connecting", "connection", "troubleshooting", "strap not found"]
         case .forgecore: return ["energy today", "how much is left", "forgecore"]
         case .bodyScan: return ["scan", "3D"]
+        case .recordDay: return ["record today", "personal best", "best day", "new record"]
+        case .skillLadders: return ["first pull-up", "push-up", "dip", "pistol squat", "handstand", "calisthenics", "skills"]
+        case .repCounter: return ["push-ups", "counter", "squats", "daily target", "in between"]
         case .trainingSettings, .foodData: return []
         }
     }
@@ -439,6 +454,9 @@ enum AppPages {
                 Row(id: .routines, subtitle: String(localized: "Schedule, routines, imports, past sessions"), topic: .training, hue: .brown),
                 Row(id: .goals, subtitle: String(localized: "Week, month and long term"), topic: .goals),
                 Row(id: .ways, subtitle: String(localized: "Map, routes and private places"), topic: .training, hue: .teal),
+                Row(id: .recordDay, subtitle: RecordDayText.subtitle.words, topic: .training, hue: .red),
+                Row(id: .skillLadders, subtitle: SkillLadderText.subtitle.words, topic: .training, hue: .purple),
+                Row(id: .repCounter, subtitle: RepCounterText.subtitle.words, topic: .training, hue: .pink),
             ]), Group(title: String(localized: "Understand"), rows: [
                 Row(id: .workouts, subtitle: String(localized: "Thirteen weeks at a glance"), topic: .training, hue: .green),
                 Row(id: .strength, subtitle: String(localized: "Volume, sessions and muscles"), topic: .training, hue: .indigo),

@@ -5167,7 +5167,7 @@
   "fsp6_help_tc_blurb": "Turn on a test for the thing that's wrong, wear the strap, then tap “Report a bug with my log”. Your strap log, recalibrate, scheduled export and experimental probes all live here too.",
   "fsp6_how_explained": "Explained",
   "fsp6_how_model": "Your model",
-  "fsp6_lab_blurb": "Unfinished features. Off by default; turn one off again any time.",
+  "fsp6_lab_blurb": "Unfinished features. You can turn each one on or off at any time.",
   "fsp6_ss_motion": "Motion",
   "fsp6_ss_style": "Style",
   "fsp6_ss_today_cards": "Today cards",

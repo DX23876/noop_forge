@@ -35,6 +35,7 @@ enum SettingsSectionID: String, CaseIterable, Hashable, Sendable {
     case motion
     #if os(iOS)
     case vibration
+    case figure
     #endif
     case calculation
     case scoreRepair
@@ -192,7 +193,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable, Sendable, Codab
         case .siri: return [.siri]
         case .languageUnits: return [.language, .units]
         #if os(iOS)
-        case .appearance: return [.design, .background, .charts, .motion, .vibration]
+        case .appearance: return [.design, .background, .charts, .motion, .vibration, .figure]
         #else
         case .appearance: return [.design, .background, .charts, .motion]
         #endif
@@ -274,6 +275,11 @@ enum SettingsSearchCatalog {
             id: .vibration,
             title: "Vibration",
             keywords: ["haptics", "haptic feedback", "vibrate", "buzz", "touch", "feel", "tick", "phone vibration", "tap"]
+        ),
+        SettingsSearchEntry(
+            id: .figure,
+            title: "The figure",
+            keywords: ["figure", "Svea", "Grist", "Marv", "character", "companion", "mascot", "avatar", "person", "turn off the figure", "extras"]
         ),
     ]
     #else
@@ -446,7 +452,7 @@ enum SettingsSearchCatalog {
         SettingsSearchEntry(
             id: .testCentre,
             title: "Test Centre",
-            keywords: ["diagnostics", "bug report", "strap log", "scheduled export", "experimental probes"]
+            keywords: ["diagnostics", "bug report", "shake", "strap log", "scheduled export", "experimental probes"]
         ),
         SettingsSearchEntry(
             id: .diagnostics,

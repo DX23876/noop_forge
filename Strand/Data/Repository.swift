@@ -128,6 +128,24 @@ enum SleepEditFailure: Error, Equatable {
     case writeFailed
     /// A backup restore replaced the database file and the app has not been relaunched; nothing was written.
     case storeReplaced
+    /// The night has minutes per stage and no times for them, so there is no stretch to change.
+    case noStages
+    /// The stages set by hand would leave no sleep in the night.
+    case allAwake
+
+    /// `noBlocks` cannot reach a caller that passes the displayed night's own blocks, and reads to the wearer as the
+    /// same thing as a row that could not be found.
+    init(_ why: SleepNightEdit.Failure) {
+        switch why {
+        case .invalidWindow: self = .invalidWindow
+        case .noOverlap: self = .noOverlap
+        case .writeFailed: self = .writeFailed
+        case .storeReplaced: self = .storeReplaced
+        case .noStages: self = .noStages
+        case .allAwake: self = .allAwake
+        case .noBlocks, .ownerUnresolved: self = .ownerUnresolved
+        }
+    }
 }
 
 /// Read model over the on-device WhoopStore. Opens its own handle (WAL + busy-timeout makes the
@@ -2154,15 +2172,7 @@ final class Repository: ObservableObject {
             logSleepChange("Sleep edit", blocks: group.count,
                            window: (start: newStartTs, end: newEndTs),
                            outcome: "refused: \(why.rawValue)" + (refusalDetail.map { " (\($0))" } ?? ""))
-            // `noBlocks` cannot reach a caller that passes the displayed night's own blocks, and reads to
-            // the wearer as the same thing as a row that could not be found.
-            switch why {
-            case .invalidWindow: return .failure(.invalidWindow)
-            case .noOverlap: return .failure(.noOverlap)
-            case .writeFailed: return .failure(.writeFailed)
-            case .storeReplaced: return .failure(.storeReplaced)
-            case .noBlocks, .ownerUnresolved: return .failure(.ownerUnresolved)
-            }
+            return .failure(SleepEditFailure(why))
         case .success(let done):
             logSleepChange("Sleep edit", blocks: group.count,
                            window: (start: newStartTs, end: newEndTs),
@@ -2174,6 +2184,45 @@ final class Repository: ObservableObject {
                 retired: done.retired.map(SleepDeletionSnapshot.init(retired:)),
                 affectedWakeDays: done.affectedWakeDays,
                 requiresLocalRescore: done.requiresLocalRescore))
+        }
+    }
+
+    /// The night `group` for the stage editor, read from the store as it is now: measured stages and what was set by hand.
+    /// Nil for a night whose stages have no times.
+    func sleepStagePicture(_ group: [CachedSleepSession]) async -> SleepStageEdit.Picture? {
+        guard let store = await ensureStore() else { return nil }
+        return SleepStageEdit.picture(await SleepNightEdit.rows(store: store, ownerIds: sleepOwnerIds,
+                                                                keys: Self.blockKeys(group)))
+    }
+
+    private static func blockKeys(_ group: [CachedSleepSession]) -> [SleepNightEdit.BlockKey] {
+        group.map { row in
+            let drawn = row.effectiveStartTs < row.endTs ? row.effectiveStartTs..<row.endTs : nil
+            return SleepNightEdit.BlockKey(deviceId: row.deviceId, startTs: row.startTs, window: drawn)
+        }
+    }
+
+    /// Give the night the stages the wearer set by hand; an empty list gives it back to the measured ones. The core's
+    /// `SleepStageEdit`, which Android calls too.
+    func saveSleepStages(_ group: [CachedSleepSession],
+                         stretches: [SleepStageEdit.Stretch]) async -> Result<SleepGroupEditResult, SleepEditFailure> {
+        guard let store = await ensureStore() else { return .failure(.storeUnavailable) }
+        let ends = group.map(\.endTs)
+        let scoresBefore = await SleepCorrectionEcho.capture(
+            reader: storeReader(store), days: SleepCorrectionEcho.days(blockEnds: ends, newEndTs: ends.max() ?? 0))
+        let result = await SleepStageEdit.save(store: store, ownerIds: sleepOwnerIds, group: group, stretches: stretches)
+        switch result {
+        case .failure(let why):
+            logSleepChange("Sleep stages", blocks: group.count, window: nil, outcome: "refused: \(why.rawValue)")
+            return .failure(SleepEditFailure(why))
+        case .success(let done):
+            logSleepChange("Sleep stages", blocks: group.count, window: nil,
+                           outcome: stretches.isEmpty ? "back to measured" : "saved, \(stretches.count) stretch(es) by hand")
+            await SleepCorrectionEcho.hold(scoresBefore, store: store, now: Int(Date().timeIntervalSince1970))
+            sleepPresentationRevision &+= 1
+            await refresh()
+            return .success(SleepGroupEditResult(retired: [], affectedWakeDays: done.affectedWakeDays,
+                                                 requiresLocalRescore: done.requiresLocalRescore))
         }
     }
 
@@ -2654,6 +2703,13 @@ final class Repository: ObservableObject {
         return spo2SingleChannelPlausible.contains(v) ? v : nil
     }
 
+    /// Midnight of the last day the active WHOOP 4.0 has an experimental reading on (`StrapOxygen`). Nil without any.
+    func latestSpo2CandidateDay() async -> Date? {
+        guard let store = await ensureStore() else { return nil }
+        let last = (try? await StrapOxygen.latestCandidate(store: store, deviceId: deviceId)) ?? nil
+        return last.map { Calendar.current.startOfDay(for: Date(timeIntervalSince1970: TimeInterval($0))) }
+    }
+
     /// Deep-Timeline read facade. Returns ~`targetPoints` points for `metric` over `[from, to]` from
     /// `source` (defaults to the user's own strap), choosing raw seconds vs coarse buckets adaptively so
     /// the chart never draws ~86k points (the #575 day-scale risk). HR rides the existing COALESCE reads
@@ -2809,17 +2865,25 @@ final class Repository: ObservableObject {
             // rather than a noisy spike. The `to - from` span chooses the window width: a 2-min rMSSD for a
             // zoomed-in look, widening with the visible span so a day-scale view stays readable. The thinning
             // stride keeps a 1 Hz R-R stream from emitting a point per beat.
+            // The first points need the beats before `from`: without them a close zoom had too few and drew nothing.
             let activeWhoop5 = (try? await store.isWhoop5RRSource(deviceId: deviceId)) ?? false
-            let rr = (try? await store.rrIntervals(deviceId: source, from: from, to: to, limit: Int.max,
-                unlabelledAliasOfWhoop5: activeWhoop5 && source == Self.whoopSource)) ?? []
             let window = Self.hrvRollingWindowSec(spanSeconds: to - from)
+            let rr = (try? await store.rrIntervals(deviceId: source, from: from - window, to: to, limit: Int.max,
+                unlabelledAliasOfWhoop5: activeWhoop5 && source == Self.whoopSource)) ?? []
             // rollingRmssd + the map over its output run OFF the main actor (mirrors the HR branch's
             // Task.detached in `timelineSeries`): only the already-read Sendable `rr` rows cross in.
             return await Task.detached(priority: .utility) {
                 HRVAnalyzer.rollingRmssd(rr: rr, windowSec: window, stepSec: max(1, window / 8))
+                    .filter { $0.ts >= from }
                     .map { Self.timelinePoint($0.ts, $0.rmssd) }
             }.value
         case .spo2:
+            // A WHOOP 4.0: its unconfirmed candidate byte (#2945), behind the same Lab switch as the tile.
+            if family == .whoop4 {
+                guard PuffinExperiment.whoop4Spo2CandidateEnabled else { return [] }
+                let read = (try? await StrapOxygen.candidates(store: store, deviceId: source, from: from, to: to)) ?? []
+                return read.map { Self.timelinePoint($0.ts, Double($0.percent)) }
+            }
             // Single-channel (Oura) → the reading itself; a WHOOP 4.0's rows are left out. See
             // `spo2TimelineValue(red:ir:)` for why, and for the range gate.
             // A 5.0 or MG sends percentages of its own (`StrapOxygen`); what a 4.0 keeps in their place is not proven to be oxygen.

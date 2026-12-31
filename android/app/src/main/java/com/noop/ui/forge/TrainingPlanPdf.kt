@@ -13,7 +13,7 @@ import java.time.LocalDate
 
 /**
  * The training plan on A4 pages, after iOS `TrainingPlanPDFPage`: the week, then every routine. The words come from the
- * core; a plan longer than a page goes on the next one, and an exercise is never cut in two.
+ * core; a plan longer than a page goes on the next one, and an exercise is cut in two only where its note alone fills a page.
  */
 internal object TrainingPlanPdf {
     private const val W = 595
@@ -41,6 +41,14 @@ internal object TrainingPlanPdf {
         file
     }.getOrNull()
 
+    /** How many lines from [first] on fit into [room]; [bottom] is where a line ends, in the block's own height. */
+    fun linesThatFit(first: Int, count: Int, room: Float, bottom: (Int) -> Int): Int {
+        val top = if (first == 0) 0 else bottom(first - 1)
+        var end = first
+        while (end < count && bottom(end) - top <= room) end++
+        return end - first
+    }
+
     private class Pages(private val doc: PdfDocument) {
         private var number = 1
         private var page = start()
@@ -62,19 +70,40 @@ internal object TrainingPlanPdf {
             save(); translate(x, y); layout.draw(this); restore()
         }
 
-        /** A new page unless [height] still fits; what is taller than a page simply starts one. */
+        /** A new page unless [height] still fits; what is taller than a page starts one and runs on ([flow]). */
         private fun room(height: Float) {
             if (y + height <= H - MARGIN || y <= MARGIN) return
+            turn()
+        }
+
+        private fun turn() {
             doc.finishPage(page)
             page = start()
             y = MARGIN
         }
 
+        /** Draws [block] from here down, line by line over as many pages as it takes. */
+        private fun flow(block: StaticLayout, x: Float) {
+            var line = 0
+            while (line < block.lineCount) {
+                val fits = linesThatFit(line, block.lineCount, H - MARGIN - y, block::getLineBottom)
+                if (fits == 0 && y > MARGIN) { turn(); continue }
+                val end = line + maxOf(fits, 1)
+                val top = block.getLineTop(line)
+                val height = block.getLineTop(end) - top
+                with(page.canvas) {
+                    save(); clipRect(x, y, x + block.width, y + height); translate(x, y - top); block.draw(this); restore()
+                }
+                y += height
+                line = end
+            }
+        }
+
         fun text(text: String, size: Float, color: Int = Color.BLACK, bold: Boolean = false) {
             val block = layout(text, size, color, bold, W - 2 * MARGIN)
             room(block.height.toFloat())
-            draw(block, MARGIN)
-            y += block.height + 4
+            flow(block, MARGIN)
+            y += 4
         }
 
         fun pair(label: String, value: String) {
@@ -106,7 +135,7 @@ internal object TrainingPlanPdf {
             room(lines.sumOf { it.height + 2 }.toFloat())
             draw(layout("$number", 11f, GREY, true, 22f), MARGIN)
             draw(layout(exercise.rest, 9f, GREY, false, 100f, Layout.Alignment.ALIGN_OPPOSITE), W - MARGIN - 100)
-            lines.forEach { draw(it, x); y += it.height + 2 }
+            lines.forEach { flow(it, x); y += 2 }
             y += 7
         }
     }

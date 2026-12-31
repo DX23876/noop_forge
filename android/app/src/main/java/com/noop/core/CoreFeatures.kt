@@ -32,7 +32,7 @@ object CoreFeatures {
 
     /** Rated strength sessions add to Effort (`PuffinExperiment.effortStrengthBonusKey`), read by the core's pass. */
     fun effortStrengthBonus(context: Context): Boolean =
-        NoopPrefs.of(context).getBoolean(EFFORT_STRENGTH_BONUS_KEY, false)
+        NoopPrefs.of(context).getBoolean(EFFORT_STRENGTH_BONUS_KEY, true)
 
     fun setEffortStrengthBonus(context: Context, on: Boolean) =
         NoopPrefs.of(context).edit().putBoolean(EFFORT_STRENGTH_BONUS_KEY, on).apply()

@@ -72,8 +72,10 @@ enum ForgeRoute: Hashable, Codable {
     case programmes, movementCheck
     /// One ready programme, by its id.
     case programme(String)
-    case daySession, runWalk, planPause, speed, heat, strengthTest, ways, privatePlaces, newRoutes, yearInSport
+    case daySession, runWalk, planPause, speed, heat, strengthTest, ways, planRoute, privatePlaces, newRoutes, yearInSport
     case mealPlan, shoppingList, labReport, ageSliders, strapHelp, forgecore
+    /// The record in reach today, skills step by step, repetitions in between.
+    case recordDay, skillLadders, repCounter
     /// The private pages. They open behind their switch and their lock.
     case sober, medication, bodyScan
 }
@@ -137,6 +139,7 @@ extension View {
             case .heat: ForgeHeatPage()
             case .strengthTest: StrengthTestWeekPage()
             case .ways: ForgeWaysPage()
+            case .planRoute: PlanRoutePage()
             case .privatePlaces: ForgePrivatePlacesPage()
             case .newRoutes: ForgeNewRoutesPage()
             case .yearInSport: ForgeYearInSportPage()
@@ -148,6 +151,9 @@ extension View {
             case .ageSliders: ForgeAgeSlidersPage()
             case .forgecore: ForgeDayBatteryPage()
             case .bodyScan: ForgeSwitchedPage(area: .bodyScan) { ForgeBodyScanPage() }
+            case .recordDay: ForgeRecordDayPage()
+            case .skillLadders: ForgeSkillLaddersPage()
+            case .repCounter: ForgeRepCounterPage()
             case .strapHelp: ForgePlainPage(title: AppPages.title(.strapHelp), tab: .today) { StrapHelpList() }
             }
         }

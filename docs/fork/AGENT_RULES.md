@@ -209,6 +209,9 @@ changed an iOS screen without its Android side. So:
   the next time a block of it is added, removed or reordered. The first is the diet plan page.
 - Trying something on the iPhone alone is fine in commits with `Android-follow-up:`. `.githooks/pre-push` refuses `main`
   and `fork-release.yml` refuses a release while one is open.
+- What the release notes advertise is shown to exist on both phones. Every bold bullet of `docs/fork/releases/v<version>.md` has its
+  iPhone and its Android file in `v<version>.promises.json`, or names the one phone that has it. `Tools/check_promises.py` stops
+  the release otherwise. It proves that the code is there, not that it works: look at both phones as well.
 - A new iOS screen gets its map entry in the same commit; the commit hook refuses a new screen file in no group
   (`--unmapped` lists the older ones).
 - Every page follows the theme, sub-pages and older pages too. `Tools/check_theme_tokens.py` runs in the commit-msg hook

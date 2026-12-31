@@ -35,6 +35,33 @@ Flensburg takes 15 seconds, with 19 MB of loaded ways and six height tiles. A bo
 
 The list names the sources of the heights **for Europe**. A region elsewhere needs the sentences of its own sources first (`ATTRIBUTION` in `region_list.py`, `RouteCredits.sources` in the app).
 
+### The first regions to publish
+
+`example/first.json` is a plan of twelve boxes around the largest cities of Germany, each about 60 by 60 km, the size that was measured. A box holds the
+city and the day trips around it, stays a small download, and one that turns out wrong is replaced alone. Neighbouring boxes may overlap.
+
+| Measured | Box | File | Zipped |
+|---|---|---|---|
+| Heidelberg | 58 by 61 km | 4.5 MB | 3.3 MB |
+| Bremen | 67 by 61 km | 2.5 MB | 1.8 MB |
+
+So the twelve come to roughly 30 to 70 MB together (an estimate from those two; the finished `regions.json` has the exact bytes). All of Germany would be
+about 220 to 450 MB.
+
+### Publishing, once the owner has said yes
+
+1. `python3 -I scripts/make_regions.py example/first.json ~/regions-work ~/regions`, and read the output for `NO WAY AT ALL`.
+2. Check one region with `routeregions-cli plan` and `scripts/check_loops.py` (see "Measuring").
+3. Upload **the whole output folder** to one public folder with HTTPS: `regions.json` and every `<id>.ways` it names, side by side. Beside them a `LICENSE.txt` with:
+
+   > Map data © OpenStreetMap contributors, Overture Maps Foundation. These region files are made from it and are available under the Open Database License (ODbL) 1.0,
+   > https://opendatacommons.org/licenses/odbl/1-0/. Heights: the sources named in `attribution` in `regions.json`.
+
+4. Set `RouteRegionHost.list` (StrandCore) to the address of that `regions.json`. Nothing else changes: both phones then show the regions, ask before each download and check
+   size and SHA-256. The route planner uses the same files, so its line follows paths without asking anybody.
+
+A new release of the map data means new files and a new `regions.json` in the same folder; the app says when map data is older than a year.
+
 ### Without map data
 
 ```bash

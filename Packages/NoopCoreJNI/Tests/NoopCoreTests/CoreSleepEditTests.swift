@@ -53,6 +53,43 @@ final class CoreSleepEditTests: XCTestCase {
         XCTAssertEqual(row?.effectiveStartTs, bed + 1_800)
     }
 
+    /// The stage editor's three operations: read the night, draw a stroke over it, save it, and give it back.
+    func testSettingStagesByHandAndGivingThemBack() async throws {
+        let (store, reader) = try await store()
+        func run(_ op: String, _ args: [String: Any]) async throws -> [String: Any] {
+            let raw = await CoreSleepEdit.run(op, args, store: store, reader: reader)
+            let data = Data(try XCTUnwrap(raw).utf8)
+            return try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        }
+        func night() async throws -> CoreRead.Night {
+            let nights = await CoreRead.nights(from: bed - 86_400, to: wake + 86_400, reader: reader, offsetSec: 0)
+            return try XCTUnwrap(nights.first)
+        }
+        let blocks: [[String: Any]] = [["deviceId": computed, "startTs": bed, "effectiveStartTs": bed, "endTs": wake]]
+        let strokes: [[String: Any]] = [["start": bed + 3_600, "end": bed + 7_200, "stage": "rem"]]
+        let picture = try await run("sleep.stagePicture", ["blocks": blocks])
+        XCTAssertEqual(picture["start"] as? Int, bed)
+        XCTAssertEqual(picture["end"] as? Int, wake)
+        let measured = try XCTUnwrap(picture["measured"] as? [[String: Any]])
+        let painted = try await run("sleep.paintStages", ["measured": measured, "strokes": strokes])
+        XCTAssertEqual(painted["rem"] as? Double, 60)
+        XCTAssertEqual(painted["light"] as? Double, 420)
+        XCTAssertEqual((painted["stages"] as? [[String: Any]])?.count, 3)
+
+        let saved = try await run("sleep.saveStages", ["blocks": blocks, "strokes": strokes])
+        XCTAssertEqual(saved["outcome"] as? String, "saved")
+        XCTAssertEqual(saved["rescore"] as? Bool, true)
+        let corrected = try await night()
+        XCTAssertTrue(corrected.stagesEdited)
+        XCTAssertTrue(corrected.edited)
+
+        let back = try await run("sleep.saveStages", ["blocks": blocks, "strokes": [[String: Any]]()])
+        XCTAssertEqual(back["outcome"] as? String, "saved")
+        let given = try await night()
+        XCTAssertFalse(given.stagesEdited)
+        XCTAssertFalse(given.edited)
+    }
+
     func testAnEmptyBlockListIsRefusedByName() async throws {
         let (store, reader) = try await store()
         let answer = await CoreSleepEdit.run("sleep.editTimes",

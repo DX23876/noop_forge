@@ -264,6 +264,7 @@ extension SettingsPageContent {
                 SettingsFold(icon: SettingsIcon("circle.circle", hue: .green), title: "Score rings", value: ringValue) { scoreRingTiles }
                 AppIconPart()
             }
+            if PageReady.figure { ForgeGroup { FigureExtraRow() } }
             SettingsList {
                 SettingsFold(icon: SettingsIcon("photo.on.rectangle", hue: .teal), title: "Background", value: backgroundValue) { backgroundRows }
                 SettingsFold(icon: SettingsIcon("chart.xyaxis.line", hue: .orange), title: "Charts",

@@ -144,7 +144,11 @@ fun StudioFirstWorkoutSheet(onStart: (JSONObject) -> Unit, onClose: () -> Unit) 
     var found by remember { mutableStateOf<JSONObject?>(null) }
     var nothing by remember { mutableStateOf<String?>(null) }
     var searching by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { q = first(context, "questions") }
+    LaunchedEffect(Unit) {
+        q = first(context, "questions")
+        // Where the setup said they train.
+        q?.optString("place")?.takeIf { it.isNotEmpty() }?.let { place = it }
+    }
     Column(Modifier.fillMaxSize().background(Forge.colors.canvas).statusBarsPadding().navigationBarsPadding()) {
         Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             BarButton(StudioText.t("Cancel"), bold = false, onClick = onClose)

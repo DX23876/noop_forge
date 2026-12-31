@@ -146,9 +146,12 @@
   "v142-supplements",
   "v143-food-plan",
   "v144-rebuild-day-scan",
-  "v145-day-plan"
+  "v145-day-plan",
+  "v146-quick-sets",
+  "v147-sleep-stage-correction"
  ],
  "divergenceReasons": {
+  "sleep-stage-correction-core-only": "`sleepSession.stageCorrection` came after Android left Room (2026-11-01): both phones store it in the core's GRDB database, the last exported Room schema never had it.",
   "android-orphan-synced-column": "REAL COLUMN DRIFT: `synced` exists on Android only. GRDB's v10 note is explicit that stepSample gets no `synced` column ('unused; see StreamStore'), and v12's ppgHrSample never had one either; the Room entities copied the flag from the older per-second entities. Nothing reads it on Android — the per-row upload flag belongs to an upload path that does not exist there — so it is dead width, not divergent data. Removing it needs a Room table rebuild.",
   "battery-alter-append-order": "REAL COLUMN-ORDER DRIFT (CLAUDE.md: 'column order in a Room CREATE TABLE must match the entity field order'). GRDB appended `synced` (v5) then `charging` (v6) with ALTER TABLE, which can only append; the Room entity declares `charging` before `synced`. Same columns, same types, different positions — so any positional copy (INSERT INTO battery SELECT * FROM …) swaps them. Fixing it means reordering the Room entity's fields, which changes Room's identity hash and therefore needs a version bump plus a no-op migration.",
   "daily-energy-coverage-ios-only": "REAL COLUMN DRIFT, deliberate until Android ports the corrected energy summary: `dailyMetric.energyCoverageSeconds` stores the distinct HR seconds that fed iOS's whole-day calorie estimate. The Android tree is not present in this checkout and its calorie persistence has no matching denominator yet. Nullable iOS rows preserve old/imported data; closing the divergence requires adding the Room column and writing the same distinct-second count beside Android's estimate.",
@@ -2678,6 +2681,14 @@
      "affinity": "INTEGER",
      "notNull": false,
      "default": null
+    },
+    {
+     "name": "stageCorrection",
+     "affinity": "TEXT",
+     "notNull": false,
+     "default": null,
+     "androidAbsent": true,
+     "divergence": "sleep-stage-correction-core-only"
     }
    ],
    "primaryKey": [
@@ -9205,6 +9216,54 @@
    "indices": [
     {
      "name": "idx_dayPlanTick_day",
+     "unique": false,
+     "columns": [
+      "day"
+     ]
+    }
+   ]
+  },
+  "quickSet": {
+   "platform": "ios_only",
+   "reason": "Taps of the quick counter (GRDB v146, 2026-12-31); Android reads and writes them through the shared core, Room has no twin.",
+   "columns": [
+    {
+     "name": "id",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "day",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "ts",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "move",
+     "affinity": "TEXT",
+     "notNull": true,
+     "default": null
+    },
+    {
+     "name": "reps",
+     "affinity": "INTEGER",
+     "notNull": true,
+     "default": null
+    }
+   ],
+   "primaryKey": [
+    "id"
+   ],
+   "indices": [
+    {
+     "name": "idx_quickSet_day",
      "unique": false,
      "columns": [
       "day"

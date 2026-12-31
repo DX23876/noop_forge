@@ -37,6 +37,8 @@ biometric streams, and none of it needs an account:
   wishes, problem reports and the raw-motion donation (§1.1g).
 - **Food data** (§1.1h): Open Food Facts lookups and country food packs, only if you choose them.
 - **Weather** (§1.1j): off until you say yes once; a place rounded to about 10 km and dates, to Open-Meteo.
+- **Ways between the points of a planned route** (§1.1k, iPhone): off until you say yes once; the points you set, to
+  Apple Maps.
 - **Exercise media pack and ExerciseDB source** (§1.1e): only when you start them.
 - **Hevy** (§1.1d): reads with your own key; writes a routine or workout only after you press a send button
   on a draft.
@@ -68,6 +70,7 @@ Coach, press a send button (a report, a wish, a donation, a Hevy draft), export 
 | Votes, wishes, problem reports, raw-motion donation (§1.1g; master switch on by default) | HTTPS POST to the service address the roadmap feed names | Only what you wrote or pressed send on; nothing without a press; no address in the feed means no request |
 | Open Food Facts and food packs (opt-in, §1.1h) | HTTPS GET to `world.openfoodfacts.org`, `search.openfoodfacts.org` or the fork's `food-packs` GitHub release | Barcode or country pack request; nothing about you |
 | Weather (opt-in, §1.1j) | HTTPS GET to `api.open-meteo.com` and `archive-api.open-meteo.com` | A place rounded to about 10 km and dates; nothing about you |
+| Ways of a planned route (iPhone, opt-in, §1.1k) | Apple's MapKit directions | The points of the route you plan and whether you ride or go on foot; nothing about you |
 | Hevy (opt-in, §1.1d) | HTTPS REST, `api.hevyapp.com` | Your own Hevy workouts, exercises and routines in; a routine or workout draft out only after you press send on it |
 | Self-hosted push (Android and iPhone, Experimental, §1.1i, §1.5) | HTTPS (or HTTP inside your network or tailnet) to an endpoint you configure | One-way export of the record kinds the receiver accepts, the food diary included; with the inbox switch on, food blocks back from the same endpoint into the preview only |
 | Health Connect (Android, §1.3) | On-device | Android's Health Connect store ↔ NOOP, on the phone only |
@@ -339,6 +342,24 @@ the request comes from. The rounded place comes from the race's GPX file, or fro
 "Near where I train". The answer is kept in the local database. The addresses are built and the consent is checked in
 the shared core (`OpenMeteo`, `RaceWeatherKeeper`); only the request itself is each phone's
 (`StrandiOS/Forge/Race/RaceWeatherClient.swift`, `com.noop.core.CoreRace`). Not on the Mac.
+
+### 1.1k Planning a route (Apple Maps, iPhone, optional, off by default)
+
+On **Plan a route** the wearer sets points and Forge draws the line between them. Where map data on the phone holds the
+place, the way comes from there. Otherwise the iPhone asks once, before anything is sent: with a yes each pair of
+neighbouring points goes to Apple's directions service (`MKDirections`) with the kind of travel (on foot, or by bicycle
+from iOS 26 on); with a no the points are joined by straight lines. The switch **Follow paths with Apple Maps** under the map
+changes the answer. The line that comes back is
+held in memory and never stored or exported: a saved route, a file, a picture and a backup hold the wearer's own points and how far the way was, and
+the line is asked for again when the route is opened or followed. No name, workout or health value is sent; Apple sees the IP address, as any website does. The code is
+`StrandiOS/Forge/Ways/AppleWays.swift`. Android asks nobody: map data on the phone, else straight lines. The maps the
+iPhone and the Mac draw are Apple's own (MapKit), which loads the pictures of the area in view from Apple.
+
+**Private places and files.** A GPX or FIT file of a workout, and an upload to intervals.icu, leave out the places marked under
+**Private places**, unless the wearer switches that off there. Without a marked place the file holds the whole route, and the
+page says so before the file is made. When the places cannot be read, no file with a route is made. A planned route is exported whole or without
+its start, its end and the private places, as the wearer chooses each time. A backup holds everything, as before, and so do the workouts of the
+self-hosted push (§1.1i) to the wearer's own endpoint; the readable export holds no routes at all.
 
 ### 1.2 The macOS sandbox (and what it means for the controlled network paths)
 

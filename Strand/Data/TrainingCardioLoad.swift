@@ -125,10 +125,11 @@ extension Repository {
     }
 
     /// Keeps an answer or the switch of the Training Load scale and reads the guidance again.
-    func changeLoadBook(_ edit: @escaping @Sendable (inout LoadBook) -> Void) async {
-        guard let store = await storeHandle() else { return }
-        _ = try? await LoadBook.change(store, edit)
+    /// Answers whether it was kept, so that a page can say when it was not.
+    func changeLoadBook(_ edit: @escaping @Sendable (inout LoadBook) -> Void) async -> Bool {
+        guard let store = await storeHandle(), (try? await LoadBook.change(store, edit)) != nil else { return false }
         await refreshTrainingGuidance()
+        return true
     }
 
     /// Reads the guidance and publishes it. `precomputed` is the lanes' own read, when the caller just made it.

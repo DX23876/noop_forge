@@ -73,7 +73,7 @@ public struct DataRevisions: Hashable, Sendable {
         if table.hasPrefix("food") { return .food }
         if table.hasPrefix("hevy") || table.hasPrefix("lift") || table.hasPrefix("training")
             || table == "strengthExerciseMapping" || table == "intervalTemplate" || table == "studioFeedback"
-            || table == "plannedDay" { return .strength }
+            || table == "plannedDay" || table == "quickSet" { return .strength }
         if table.hasPrefix("workout") { return .workouts }
         if table.hasPrefix("journal") { return .journal }
         if table.hasPrefix("whoopEnergy") || table == "whoopDailyEnergy" || table == "healthEnergyBucket"

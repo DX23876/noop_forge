@@ -43,10 +43,10 @@ object ForgeDemoStart {
         private set
     @Volatile
     private var messagesKind: String? = null
-    /** The page of the setup walk (1 to 11 for a strap) a demo start opens on: iOS `--onboarding-step`. Never stored. */
+    /** The page of the setup a demo start opens on, by its name (`SetupStep`) or its number: iOS `--onboarding-step`. */
     const val EXTRA_SETUP = "demo_setup"
     @Volatile
-    var setupPage: Int? = null
+    var setupPage: String? = null
         private set
     /** Boolean extra, iOS `--demo-locked`: the private pages show their lock, which demo data otherwise leaves open. */
     const val EXTRA_LOCKED = "demo_locked"
@@ -86,7 +86,7 @@ object ForgeDemoStart {
         strapKind = intent?.getStringExtra(EXTRA_STRAP)
         finishSetup = intent?.getStringExtra(EXTRA_ROUTE) == "finishsetup"
         messagesKind = intent?.getStringExtra(EXTRA_MESSAGES)
-        setupPage = intent?.getStringExtra(EXTRA_SETUP)?.toIntOrNull()
+        setupPage = intent?.getStringExtra(EXTRA_SETUP)
         figure = intent?.getStringExtra(EXTRA_FIGURE)
         locked = intent?.getBooleanExtra(EXTRA_LOCKED, false) == true
         mealPlan = intent?.getStringExtra(EXTRA_MEAL_PLAN)
@@ -197,9 +197,10 @@ object ForgeDemoStart {
         // Round B: opened by name before they have their content, so that a package sees its page while it builds it.
         "extras" to MoreDest.Extras, "programmes" to MoreDest.Programmes, "movementcheck" to MoreDest.MovementCheck, "daysession" to MoreDest.DaySession, "runwalk" to MoreDest.RunWalk, "planpause" to MoreDest.PlanPause,
         "speed" to MoreDest.Speed, "heat" to MoreDest.Heat, "strengthtest" to MoreDest.StrengthTest, "ways" to MoreDest.Ways,
-        "privateplaces" to MoreDest.PrivatePlaces, "newroutes" to MoreDest.NewRoutes, "yearinsport" to MoreDest.YearInSport, "mealplan" to MoreDest.MealPlan,
+        "planroute" to MoreDest.PlanRoute, "privateplaces" to MoreDest.PrivatePlaces, "newroutes" to MoreDest.NewRoutes, "yearinsport" to MoreDest.YearInSport, "mealplan" to MoreDest.MealPlan,
         "shoppinglist" to MoreDest.ShoppingList, "labreport" to MoreDest.LabReport, "sober" to MoreDest.Sober, "medication" to MoreDest.Medication,
         "agesliders" to MoreDest.AgeSliders, "straphelp" to MoreDest.StrapHelp, "forgecore" to MoreDest.Forgecore, "bodyscan" to MoreDest.BodyScan,
+        "recordday" to MoreDest.RecordDay, "skills" to MoreDest.SkillLadders, "counter" to MoreDest.RepCounter,
     )
 
 

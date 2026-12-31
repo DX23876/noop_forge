@@ -72,7 +72,8 @@ public enum SleepGroupEdit {
                 stagingSparse: fragment.stagingSparse,
                 // Carried, so the writer can tell which namespace each planned row belongs to without
                 // matching it back to the group by onset (which two lanes can share).
-                deviceId: fragment.deviceId
+                deviceId: fragment.deviceId,
+                stageCorrection: fragment.stageCorrection
             )
         }
         return Plan(clipped: clipped, dropped: dropped)
@@ -132,7 +133,8 @@ public enum SleepGroupEdit {
             userEdited: true,
             startTsAdjusted: newStartTs,
             stagingSparse: carrier.stagingSparse,
-            deviceId: carrier.deviceId
+            deviceId: carrier.deviceId,
+            stageCorrection: carrier.stageCorrection
         )
         return Plan(clipped: [moved], dropped: ordered.filter { RowKey($0) != RowKey(carrier) })
     }

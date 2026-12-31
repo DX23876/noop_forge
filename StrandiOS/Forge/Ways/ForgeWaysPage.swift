@@ -2,17 +2,19 @@
 import SwiftUI
 import StrandCore
 
-/// Every way the wearer took on one map, their routes, new ones, and the places no picture shows (`WayBook`, `OwnRouteBook`).
+/// Planning a route, every way the wearer took on one map, their routes, new ones, and the places no picture shows (`WayBook`, `OwnRouteBook`).
 ///
 /// Analysis migration required: no. Reads what `RouteRefresh` left behind; it is never started from here.
 struct ForgeWaysPage: View {
     @State private var model = WaysModel()
+    private let changes = PlannedRouteChanges.shared
     @EnvironmentObject private var repo: Repository
 
     var body: some View {
         ForgePlainPage(title: AppPages.title(.ways), tab: .training, refresh: load) {
+            PlanRouteEntry(family: model.own?.routes.first?.family)
             if model.isEmpty {
-                ForgeStateLine(.empty(WayText.empty.words)).forgeCard(radius: ForgeRadius.card, padding: 16)
+                FigureBesideEmpty { ForgeStateLine(.empty(WayText.empty.words)) }.forgeCard(radius: ForgeRadius.card, padding: 16)
             } else {
                 if model.page?.years.isEmpty != true { WaysMapCard(model: model, retry: again) }
                 OwnRoutesSection(own: model.own, failed: model.ownFailed, retry: again)
@@ -30,7 +32,7 @@ struct ForgeWaysPage: View {
             }
         }
         .task(id: model.choice) { await model.loadMap(repo) }
-        .task { await model.loadOwn(repo) }
+        .task(id: changes.count) { await model.loadOwn(repo) }
     }
 
     /// Straight to the page: a workout opened in a sheet leads here too, and its stack knows no routes.

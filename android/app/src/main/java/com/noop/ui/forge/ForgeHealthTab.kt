@@ -276,7 +276,7 @@ fun ForgeHealthTab(padding: PaddingValues, width: ForgeWidth, viewModel: AppView
                             }
                         }
                         // The way back to the Lab switch behind a WHOOP 4.0's blood oxygen (iOS `ForgeSpo2LabNote`).
-                        if (!editingTiles) ForgeSpo2LabNote(viewModel)
+                        if (!editingTiles && vitals.any { it.unconfirmed }) ForgeSpo2LabNote(viewModel)
                         if (!editingTiles) {
                             Box(Modifier.fillMaxWidth().heightIn(min = ForgeTokens.NoopMetrics.controlHeight.dp)
                                 .clickable(role = Role.Button, onClickLabel = editLabel) { editingTiles = true },
@@ -428,14 +428,14 @@ private fun vitalMeasureKey(key: String): String =
 
 /**
  * The judgement under a vital tile, as iOS's `ForgeBadge`: in the wearer's range or the typical one, off it,
- * or "unconfirmed" for a WHOOP 4.0's blood oxygen. Nothing for an empty tile.
+ * or "Experimental, not confirmed" for a WHOOP 4.0's blood oxygen. Nothing for an empty tile.
  */
 @Composable
 private fun VitalBadge(v: Vital) {
-    if (v.banding.band == VitalBands.Band.NO_DATA) return
+    if (v.banding.band == VitalBands.Band.NO_DATA && !v.unconfirmed) return
     val colors = Forge.colors
     val (text, tint) = when {
-        v.unconfirmed -> StudioText.t("unconfirmed") to colors.textSecondary
+        v.unconfirmed -> v.stateText to colors.textSecondary
         v.banding.band == VitalBands.Band.IN_RANGE -> v.stateText to colors.goodInk
         else -> v.stateText to forgeWarning(Palette.statusWarningForeground)
     }

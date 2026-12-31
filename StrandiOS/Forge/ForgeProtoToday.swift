@@ -258,6 +258,7 @@ struct ProtoCardValues: View {
 
     /// One plain sentence per measure: what today's figure means, not how it is computed.
     static func sentence(_ r: BodyVitalReading) -> String {
+        if r.banding.band == .noData, r.value != nil { return r.stateText }
         let off = r.banding.band == .outOfRange
         switch (r.key, off) {
         case ("hrv", true): return String(localized: "Below your usual. Your body is still under load.")

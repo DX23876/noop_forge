@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 
 /// The tour on Today (owner 2026-11-28, onboarding round 7): four things to do once, by hand, rather than slides to
 /// read. A step is done when the wearer has done it, wherever they did it from. The words are the help topics' own
@@ -12,16 +13,25 @@ enum HelpTour {
 
     static let activeKey = "help.tour.active"
     static let doneKey = "help.tour.done"
+    static let startedKey = "help.tour.startedAt"
 
     /// Starts (or restarts) the tour: from the end of the onboarding, or from the guide page.
-    static func start(defaults: UserDefaults = .standard) {
+    static func start(now: Date = Date(), defaults: UserDefaults = .standard) {
         defaults.set(true, forKey: activeKey)
+        defaults.set(now.timeIntervalSince1970, forKey: startedKey)
         defaults.set("", forKey: doneKey)
     }
 
     static func skip(defaults: UserDefaults = .standard) { defaults.set(false, forKey: activeKey) }
 
     static func isActive(defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: activeKey) }
+
+    /// The hints wait while the tour is being done, but not for good: one that was left alone holds them back two days.
+    static func holdsHintsBack(now: Date, defaults: UserDefaults = .standard) -> Bool {
+        guard isActive(defaults: defaults) else { return false }
+        let started = defaults.double(forKey: startedKey)
+        return started > 0 && now.timeIntervalSince1970 - started < Double(FirstTwoWeeks.tourHoldsBackDays) * 86_400
+    }
 
     /// The step to show now, or nil when the tour is off or finished. Without a coach the coach step is left out.
     static func current(coachAvailable: Bool, defaults: UserDefaults = .standard) -> HelpTopic? {
@@ -64,8 +74,8 @@ enum HelpTour {
     }
 }
 
-/// First-time tips with a brake (onboarding round 7): never the same one twice, never while the tour runs, and all of
-/// them can be switched off. Since 2026-12-12 they go to the inbox (`inboxTip`), not onto Today.
+/// First-time tips with a brake (onboarding round 7): never the same one twice, not in the first days of the tour, and
+/// all of them can be switched off. Since 2026-12-12 they go to the inbox (`inboxTip`), not onto Today.
 enum HelpTips {
     static let offKey = "help.tips.off"
     static let seenKey = "help.tips.seen"
@@ -108,9 +118,9 @@ enum HelpTips {
     /// same twice. Writes its own marks, so a second call on the same day answers nil. Off with the tips switch.
     static func inboxTip(now: Date = Date(), dayKey: String, defaults: UserDefaults = .standard)
         -> (topic: HelpTopic, kind: AppMessageKind)? {
-        guard isEnabled(defaults: defaults), !HelpTour.isActive(defaults: defaults) else { return nil }
+        guard isEnabled(defaults: defaults), !HelpTour.holdsHintsBack(now: now, defaults: defaults) else { return nil }
         let seen = seenSet(defaults)
-        let candidates = HelpTopic.allCases.filter { !seen.contains($0) && !HelpTour.steps.contains($0) && $0.target != nil }
+        let candidates = ordered(defaults).filter { !seen.contains($0) && !HelpTour.steps.contains($0) && $0.target != nil }
         guard let topic = candidates.first else { return nil }
         if withinWindow(now: now, defaults: defaults) {
             guard defaults.string(forKey: inboxDayKey) != dayKey else { return nil }
@@ -123,6 +133,15 @@ enum HelpTips {
         defaults.set(now.timeIntervalSince1970, forKey: didYouKnowWeekKey)
         dismiss(topic, defaults: defaults)
         return (topic, .didYouKnow)
+    }
+
+    /// The topics as this wearer needs them (`FirstTwoWeeks`), then every other one that says something to them.
+    static func ordered(_ defaults: UserDefaults = .standard) -> [HelpTopic] {
+        let answers = SetupAnswers.load(defaults)
+        let goals = OnboardingPriorities.load(defaults: defaults).map(\.rawValue)
+        let plan = FirstTwoWeeks.plan(goals: goals, answers: answers).compactMap(HelpTopic.init(rawValue:))
+        let leftOut = FirstTwoWeeks.leftOut(answers.device)
+        return plan + HelpTopic.allCases.filter { !plan.contains($0) && !leftOut.contains($0.rawValue) }
     }
 
     /// The topic a tip message is about (`help-tip:<topic>` or `did-you-know:<topic>`), nil for other messages.

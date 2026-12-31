@@ -36,15 +36,20 @@ object ReportPicture {
             BitmapFactory.decodeStream(it, null, options)
         } ?: return null
 
+        encoded(decoded)
+    }.getOrNull()
+
+    /** Shrunk to the long edge and written as JPEG. */
+    fun encoded(decoded: Bitmap): ByteArray {
         val longest = maxOf(decoded.width, decoded.height)
         val bitmap = if (longest <= LONG_EDGE) decoded else {
             val scale = LONG_EDGE.toFloat() / longest
             Bitmap.createScaledBitmap(decoded, (decoded.width * scale).toInt(),
                                       (decoded.height * scale).toInt(), true)
         }
-        ByteArrayOutputStream().use { out ->
+        return ByteArrayOutputStream().use { out ->
             bitmap.compress(Bitmap.CompressFormat.JPEG, QUALITY, out)
             out.toByteArray()
         }
-    }.getOrNull()
+    }
 }

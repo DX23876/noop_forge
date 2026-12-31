@@ -263,6 +263,12 @@ public enum ReadableExport {
                  about: """
                  The days you ticked a plan off (done) or took it out of one day of a series (removed).
                  """),
+        FileSpec("quick_sets.csv", table: "quickSet",
+                 sql: "SELECT day, ts, move, reps FROM quickSet ORDER BY ts, id",
+                 about: """
+                 What you tapped into the quick counter: the movement and how many repetitions. A set you logged in a \
+                 workout is in the workout files and not here.
+                 """),
         FileSpec("meal_plan.csv", table: "mealPlanItem",
                  sql: "SELECT id, day, slot, source, sourceId, name, servings, plannedTs, entryIds <> '' AS eaten FROM mealPlanItem ORDER BY day, plannedTs, id",
                  about: """

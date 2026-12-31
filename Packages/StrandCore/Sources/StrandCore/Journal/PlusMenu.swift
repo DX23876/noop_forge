@@ -13,12 +13,13 @@ public enum PlusMenu {
     /// What the sheet can open. `mood` and `medication` are logged in the sheet itself and in the journal.
     public enum Entry: String, Codable, CaseIterable, Sendable {
         case startWorkout, food, drink, journal
-        case addWorkout, sleep, fasting, status, healthRecords, breathe, liveHeartRate
+        case addWorkout, counter, sleep, fasting, status, healthRecords, breathe, liveHeartRate
     }
 
-    /// One part of the sheet. `quickLog` holds the mood faces and the medications, `frequent` the large entries.
+    /// One part of the sheet. `quickLog` holds the mood faces and the medications, `frequent` the large entries, `counter`
+    /// the repetitions in between, for somebody who counts them.
     public enum Block: String, Codable, CaseIterable, Sendable {
-        case workout, quickLog, fast, weight, journal, frequent, water
+        case workout, quickLog, fast, weight, journal, frequent, water, counter
     }
 
     /// The large entries, always in the same places, so a hand finds them without reading.
@@ -58,6 +59,8 @@ public enum PlusMenu {
         public var journalDays = 0
         public var journalToday = false
         public var tracksWater = false
+        /// The quick counter has a target or was used in the last seven days.
+        public var countsReps = false
         public var minuteOfDay = 0
         /// 1 = Sunday to 7 = Saturday.
         public var weekday = 1
@@ -100,7 +103,7 @@ public enum PlusMenu {
         if weighInIsDue(facts) { due.append(Due(block: .weight, daysSince: facts.weighInDaysAgo.first)) }
         if !facts.journalToday, facts.journalDays >= usualDays, facts.minuteOfDay >= eveningMinute { due.append(Due(block: .journal)) }
         let shown = Set(due.map(\.block))
-        let rest: [Block] = [.frequent, .weight] + (facts.tracksWater ? [.water] : []) + [.quickLog]
+        let rest: [Block] = [.frequent, .weight] + (facts.countsReps ? [.counter] : []) + (facts.tracksWater ? [.water] : []) + [.quickLog]
         return Menu(due: due, blocks: rest.filter { !shown.contains($0) })
     }
 
@@ -135,6 +138,7 @@ public enum PlusMenu {
         facts.minuteOfDay = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now)
         facts.weekday = calendar.component(.weekday, from: now)
         facts.tracksWater = board.items.contains { $0.id == QuickLog.water }
+        facts.countsReps = await RepCounterBook.inUse(store, today: day)
         if let fast = try? await store.runningFast() {
             facts.fastReached = FastingTimer.status(fast, now: Int(now.timeIntervalSince1970)).targetReached
         }

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sys
+import re
 import unittest
 from pathlib import Path
 
@@ -68,7 +69,7 @@ class LookTest(unittest.TestCase):
     def test_setup_page_and_message_stack(self):
         look = looks.Look(state="setup-4")
         self.assertEqual(look.ios_page_args(["--demo-data"]), ["--demo-data", "--onboarding-step", "bluetooth"])
-        self.assertEqual(look.android_extras(), ["--es", "demo_setup", "4"])
+        self.assertEqual(look.android_extras(), ["--es", "demo_setup", "bluetooth"])
         self.assertEqual(looks.Look(state="messages-5").android_extras(), ["--es", "demo_messages", "5"])
         with self.assertRaises(looks.LookError):
             looks.Look(state="messages-5").ios_page_args([])
@@ -82,11 +83,11 @@ class LookTest(unittest.TestCase):
                  for k in line.strip()[5:].split(",")]
         self.assertEqual(list(looks.MEAL_PLANS), kinds)
 
-    def test_setup_steps_are_the_ios_strap_flow(self):
-        text = (Path(__file__).resolve().parents[1] / "Strand/Onboarding/OnboardingWizard.swift").read_text(encoding="utf-8")
-        for step in looks.SETUP_STEPS:
-            self.assertRegex(text, rf"\b{step}\b")
-        self.assertEqual(len(looks.SETUP_STEPS), 11)
+    def test_setup_steps_are_the_strap_walk_of_the_core(self):
+        """The walk itself is written out in the core's own test, so the two lists are held against each other."""
+        text = (Path(__file__).resolve().parents[1] / "Packages/StrandCore/Tests/StrandCoreTests/SetupFlowTests.swift").read_text(encoding="utf-8")
+        walk = re.search(r"XCTAssertEqual\(SetupFlow\(\)\.pages, \[(.*?)\]\)", text, re.S)[1]
+        self.assertEqual(list(looks.SETUP_STEPS), re.findall(r"\.(\w+)", walk))
 
     def test_unknown_values_are_refused(self):
         for kwargs in ({"theme": "neon"}, {"text": "huge"}, {"units": "stone"}, {"state": "asleep"}):

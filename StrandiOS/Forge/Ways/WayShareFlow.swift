@@ -9,7 +9,7 @@ import WhoopStore
 struct WayShareFlow: View {
     enum Subject {
         case map(WaysChoice)
-        case line([RouteFix], credit: String?)
+        case line([RouteFix], credit: String?, note: String? = nil)
     }
 
     private enum Phase {
@@ -31,7 +31,7 @@ struct WayShareFlow: View {
     var body: some View {
         if case .ready(let picture) = phase {
             ForgeShareSheet(fileName: "forge-way", options: [ForgePictureOption(id: "figure", label: picture.option, startsOn: true)],
-                            note: String(localized: "Start, end and private places are hidden. Streets are left out.")) { on, _ in
+                            note: note) { on, _ in
                 WayPictureView(picture: picture, showsFigure: on.contains("figure"))
             }
         } else {
@@ -62,6 +62,12 @@ struct WayShareFlow: View {
         }
     }
 
+    private var note: String {
+        let hidden = String(localized: "Start, end and private places are hidden. Streets are left out.")
+        guard case .line(_, _, let more?) = subject else { return hidden }
+        return "\(hidden) \(more)"
+    }
+
     private func again() { Task { await read() } }
 
     private func read() async {
@@ -72,7 +78,7 @@ struct WayShareFlow: View {
             case .map(let choice):
                 let page = try await WayBook.page(store: store, families: choice.families, year: choice.year, detailM: 20, forSharing: true, now: WaysClock.now, timeZone: .current)
                 phase = page.map.lines.isEmpty ? .nothing : .ready(WayPicture(page.map, choice: choice))
-            case .line(let line, let credit):
+            case .line(let line, let credit, _):
                 let shown = try await WayBook.shared(line, store: store, now: WaysClock.now, timeZone: .current)
                 phase = shown.isEmpty ? .nothing : .ready(WayPicture(shown, credit: credit))
             }
@@ -84,7 +90,7 @@ struct WayShareFlow: View {
     }
 
     private var asked: ShareBook.Subject {
-        if case .line(let line, _) = subject { return .line(line) }
+        if case .line(let line, _, _) = subject { return .line(line) }
         return .map
     }
 }

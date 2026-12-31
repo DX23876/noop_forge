@@ -26,7 +26,7 @@ public enum RouteRegionHost {
 /// The words around loading. The question before a file is `RouteRegionText.ask`.
 public enum RouteRegionHostText {
     public static let notYet = CatalogPhrase("regions.notYet", "Forge has no map data to load yet. Until there is some, no new routes can be worked out here.")
-    public static let notYetNext = CatalogPhrase("regions.notYet.next", "Your own routes need none. Those that fit stand in every planned run and ride.")
+    public static let notYetNext = CatalogPhrase("regions.notYet.next", "Your own routes need none. Those that fit stand in every planned run and ride. You can also set a route yourself, point by point.")
     /// Beside the question before the list and before a file.
     public static func servedBy(_ host: String) -> CatalogPhrase { CatalogPhrase("regions.servedBy", "It comes from %@.", [.text(host)]) }
     /// Before the list itself is loaded.

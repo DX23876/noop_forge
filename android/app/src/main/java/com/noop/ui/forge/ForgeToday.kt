@@ -554,6 +554,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
             }
             if (shown == today) {
                 ForgeActivityPrompt()
+                ForgeRecordDaySlot(viewModel) { more.push(MoreRoute.Dest(MoreDest.RecordDay)) }
                 // One quiet goals line (decision 2 of 2026-12-17), as iOS's `goalsLine`.
                 ForgeTodayGoalsLine { more.push(MoreRoute.Dest(MoreDest.Goals)) }
             }
@@ -623,6 +624,7 @@ fun ForgeTodayScreen(padding: PaddingValues, width: ForgeWidth, viewModel: AppVi
                 else -> more.push(MoreRoute.Dest(dest))
             }
         }
+        if (ForgeDesign.preview && shown == today) FigureAtPageEnd()
         Spacer(Modifier.height(ForgeMetrics.space2))
     }
     }

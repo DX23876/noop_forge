@@ -51,6 +51,13 @@ class PageBlockTests(unittest.TestCase):
         self.assertEqual(len(g.problems("TryPageBlock", {"a": swift.replace("case nil", "default")},
                                         {"b": kotlin.replace("null ->", "else ->")})), 2)
 
+    def test_a_switch_called_by_hand_for_single_blocks_is_refused(self):
+        swift = SWIFT.replace("ForEach(TryPageBlock.allCases, id: \\.self) { block($0) }", "block(.header); block(.week)")
+        kotlin = KOTLIN.replace("TryPageBlock.entries.forEach { block ->", "Block(TryPageBlock.Header); Block(TryPageBlock.Week)\nfun Block(block: TryPageBlock) {")
+        self.assertNotEqual(swift, SWIFT)
+        self.assertEqual(len(g.problems("TryPageBlock", {"a": swift}, {"b": KOTLIN})), 1)
+        self.assertGreater(len(g.problems("TryPageBlock", {"a": SWIFT}, {"b": kotlin})), 0)
+
     def test_a_page_nobody_walks_is_named(self):
         self.assertEqual(len(g.problems("TryPageBlock", {"a": SWIFT}, {})), 1)
 

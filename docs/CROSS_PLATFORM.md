@@ -8,7 +8,7 @@ on 2026-10-25. The upstream Kotlin parity contract (a byte-identical Kotlin twin
 retired here (2026-07-23): there is no Kotlin twin. See [`fork/AGENT_RULES.md`](fork/AGENT_RULES.md).
 
 Design: the new design is the only iPhone and iPad design since 2026-11-20; the Mac keeps the classic
-screens; Android has the new design by default with a **Classic screens** row in About. The iPhone tabs are
+screens; Android has only the new design since 2026-12-09. The iPhone tabs are
 Today, Training, Nutrition, Sleep and Health.
 
 ## Current targets

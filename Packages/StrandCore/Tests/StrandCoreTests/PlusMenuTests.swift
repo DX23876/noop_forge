@@ -18,6 +18,7 @@ final class PlusMenuTests: XCTestCase {
         XCTAssertEqual(plain.due, [])
         XCTAssertEqual(plain.blocks, [.frequent, .weight, .quickLog])
         XCTAssertEqual(PlusMenu.menu(facts { $0.tracksWater = true }).blocks, [.frequent, .weight, .water, .quickLog])
+        XCTAssertEqual(PlusMenu.menu(facts { $0.countsReps = true; $0.tracksWater = true }).blocks, [.frequent, .weight, .counter, .water, .quickLog])
     }
 
     func testWhatIsDueComesFirstAndIsNotRepeatedBelow() {

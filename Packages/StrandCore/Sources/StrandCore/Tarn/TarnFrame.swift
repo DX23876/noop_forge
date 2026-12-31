@@ -123,10 +123,10 @@ public extension TarnPlace {
             let a = marks[max(0, i - 1)], b = marks[i], c = marks[i + 1], d = marks[min(marks.count - 1, i + 2)]
             for k in 0..<8 {
                 let t = Double(k) / 8
-                out.append((0...1).map { n in
-                    let line = 2 * b[n] + (c[n] - a[n]) * t
-                    let bend = (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t
-                    let turn = (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t * t * t
+                out.append((0...1).map { (n: Int) -> Double in
+                    let line: Double = 2 * b[n] + (c[n] - a[n]) * t
+                    let bent: Double = 2 * a[n] - 5 * b[n] + 4 * c[n] - d[n], turned: Double = 3 * b[n] - a[n] - 3 * c[n] + d[n]
+                    let bend: Double = bent * t * t, turn: Double = turned * t * t * t
                     return 0.5 * (line + bend + turn)
                 })
             }

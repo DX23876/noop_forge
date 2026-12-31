@@ -542,9 +542,12 @@ private struct ForgeMessageStackView: View {
     private func face(_ card: TodayMessages.Card, first: Bool, depth: CGFloat) -> some View {
         let behind: CGFloat = max(0, 1 - depth * 2)
         // The figure or a picture, and the figure or a ring: one speaker.
-        return ForgeMessageFace(card: card, remark: remark(card), front: first, ring: beside ? nil : rings.ring(card.speaker), beside: beside, speaker: beside && speaks && figure.place != .leaving && first, warningWord: centre.words.warning,
-                                undo: first && centre.undoing != nil ? centre.words.undo : nil,
-                                tip: first ? max(0, 1 - progress * 2) : behind, shown: first ? 1 : behind, depth: depth,
+        let ring: ForgeMessageRings.Ring? = beside ? nil : rings.ring(card.speaker)
+        let speaker: Bool = first && beside && speaks && figure.place != .leaving
+        let undo: String? = first && centre.undoing != nil ? centre.words.undo : nil
+        let tip: CGFloat = first ? max(0, 1 - progress * 2) : behind, shown: CGFloat = first ? 1 : behind
+        return ForgeMessageFace(card: card, remark: remark(card), front: first, ring: ring, beside: beside, speaker: speaker,
+                                warningWord: centre.words.warning, undo: undo, tip: tip, shown: shown, depth: depth,
                                 onUndo: { withAnimation(motion) { centre.undo() } }, onAct: { act(card); acted(card) })
     }
 

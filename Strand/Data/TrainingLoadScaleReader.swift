@@ -139,6 +139,8 @@ enum TrainingLoadScaleReader {
             let start = WeeklyDigestEngine.addDays(running, -7 * back)
             guard let first, first <= start else { return nil }
             let keys = (0..<7).map { WeeklyDigestEngine.addDays(start, $0) }
+            // Judged once and for all: a week whose last day the strap has not handed over yet waits up to two days.
+            if gaps.contains(keys[6]), WeeklyDigestEngine.addDays(keys[6], 2) >= input.today { return nil }
             let amount = keys.reduce(0) { sum, key in
                 guard let day = days[key] else { return sum }
                 return sum + (kind == .strength ? (day.isStrengthDay ? 1 : 0) : day.amount)

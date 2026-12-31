@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The quick counter's widget (RepCounterWidget.kt), in the words of the iPhone widget. -->
+<resources>
+    <string name="rc_widget_name">Contatore rapido</string>
+    <string name="rc_widget_desc">20 piegamenti nei momenti liberi, con un tocco.</string>
+    <string name="rc_choose_text">Scegli l’esercizio che questo widget conta per primo. Senza scelta segue l’app.</string>
+    <string name="rc_as_in_app">Come nell’app</string>
+</resources>

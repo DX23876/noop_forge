@@ -63,6 +63,12 @@ final class ProjectReportModel: ObservableObject {
     /// A picture the wearer chose, already scaled and compressed. Most of what gets reported is seen
     /// rather than described, and a log says nothing about a wrong label or a chart drawn badly.
     @Published var picture: Data?
+    /// Whether the version and the system stand under the text. Shown as its own switch, like everything that goes.
+    @Published var namesVersion = true
+    /// The bundle under review goes to the share sheet instead of the service.
+    @Published var sharesStaged = false
+    /// The screenshot a shake took, kept until the form opens and takes it as its picture.
+    var handedPicture: Data?
 
     private let store = ProjectReportStore.standard
     private var service: ProjectService?
@@ -87,6 +93,23 @@ final class ProjectReportModel: ObservableObject {
         mine = store.all()
     }
 
+    /// The text as it leaves, with the version under it when the wearer left that on.
+    var reportText: String { ShakeReport.text(draft, version: namesVersion ? Self.versionLine : nil) }
+
+    /// The app and system in one line, as the form shows it.
+    static var versionLine: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        let system = ProcessInfo.processInfo.operatingSystemVersion
+        #if os(iOS)
+        let name = "iOS"
+        #else
+        let name = "macOS"
+        #endif
+        return "NOOP Forge \(version) (\(build)), \(name) \(system.majorVersion).\(system.minorVersion)"
+    }
+
     var canSend: Bool {
         !isSending && !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             && draft.count <= ProjectService.maximumReport
@@ -100,7 +123,7 @@ final class ProjectReportModel: ObservableObject {
         isSending = true
         failure = nil
         logFailed = false
-        let result = await service.report(text: draft, wantsThread: wantsThread,
+        let result = await service.report(text: reportText, wantsThread: wantsThread,
                                           language: ProjectReportModel.language())
         switch result {
         case .sent(let code):
@@ -132,7 +155,10 @@ final class ProjectReportModel: ObservableObject {
         sentWithoutThread = false
         failure = nil
         logFailed = false
-        picture = nil
+        picture = handedPicture
+        handedPicture = nil
+        namesVersion = true
+        sharesStaged = false
         staged = nil
         builder.reset()
     }
@@ -234,19 +260,21 @@ struct ReportProblemView: View {
                             .foregroundStyle(StrandPalette.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                } else if !sharing.isOn {
-                    ProjectSharingOffCard()
                 } else {
+                    // With sending off the form stays: what is written can still be shared by hand.
+                    ProjectSharingOffCard()
                     form
                 }
             }
         }
         // Driven off the model, so the sheet cannot be lost when this screen is rebuilt.
         .task {
+            // First, so that a picture handed over or chosen while the feed is read is not cleared after it.
+            if !opened {
+                opened = true
+                model.startFresh()
+            }
             await model.refreshCanWrite()
-            guard !opened else { return }
-            opened = true
-            model.startFresh()
         }
         .onChangeCompat(of: sharing.isOn) { _ in Task { await model.refreshCanWrite() } }
         .onChangeCompat(of: model.wantsThread) { wants in
@@ -258,11 +286,16 @@ struct ReportProblemView: View {
         .sheet(isPresented: Binding(get: { model.staged != nil },
                                     set: { if !$0 { model.staged = nil } })) {
             if let gate = model.staged {
-                ReportLogReviewSheet(gate: gate) { confirmed in
+                ReportLogReviewSheet(gate: gate, shares: model.sharesStaged) { confirmed in
                     let entries = gate.entries
+                    let shares = model.sharesStaged
                     model.staged = nil
-                    // "Without the log" leaves the log behind, not the picture.
-                    let kept = confirmed ? entries : entries.filter { $0.name == "picture.jpg" }
+                    // "Without the log" leaves the log behind, not the picture or the text.
+                    let kept = confirmed ? entries : entries.filter { Self.ownNames.contains($0.name) }
+                    if shares {
+                        share(kept, afterReview: true)
+                        return
+                    }
                     Task {
                         let bundle = kept.isEmpty ? nil : await ReportProblemView.zipOffMain(kept)
                         await model.send(log: bundle)
@@ -288,13 +321,17 @@ struct ReportProblemView: View {
             // A log and a picture are both filed under the code, and without questions back there is
             // no code. So they are not offered then: the earlier screen took them, showed the whole
             // bundle, and dropped it on send, which is the one thing this file promises not to do.
-            if model.wantsThread { pictureCard }
+            if carriesFiles { pictureCard }
 
             ForgeListGroup("How it is sent") {
-                ForgeToggleRow(title: "Allow questions back",
-                               subtitle: "You get a code, and a notification when there is an answer",
-                               isOn: $model.wantsThread)
-                if model.wantsThread {
+                if sharing.isOn {
+                    ForgeToggleRow(title: "Allow questions back",
+                                   subtitle: "You get a code, and a notification when there is an answer",
+                                   isOn: $model.wantsThread)
+                    Divider().overlay(StrandPalette.hairline)
+                }
+                ForgeToggleRow(title: "Name the version", subtitle: versionSubtitle, isOn: $model.namesVersion)
+                if carriesFiles {
                     Divider().overlay(StrandPalette.hairline)
                     ForgeToggleRow(title: "Attach my log",
                                    subtitle: "You see exactly what it contains before anything is sent",
@@ -302,7 +339,7 @@ struct ReportProblemView: View {
                 }
             }
 
-            if !model.wantsThread {
+            if !carriesFiles {
                 ForgeListGroup {
                     Text("Without questions back nothing is stored about this report, so no log and no picture can travel with it, and nobody can ask you for the detail that would have made it fixable. Say as much as you can in the text.")
                         .font(StrandFont.subhead)
@@ -312,10 +349,16 @@ struct ReportProblemView: View {
             }
 
             ForgeListGroup {
-                ForgeActionRow(title: sendTitle) { startSending() }
-                    .disabled(!model.canSend || builder.isBuilding)
+                if sharing.isOn {
+                    ForgeActionRow(title: sendTitle) { startSending() }
+                        .disabled(!model.canSend || builder.isBuilding)
+                    Divider().overlay(StrandPalette.hairline)
+                }
+                ForgeActionRow(title: "Share it yourself",
+                               subtitle: "As a file, to wherever you choose") { startSharing() }
+                    .disabled(!canShare)
                 LogBuildStatus(builder: builder)
-                if builder.failure != nil {
+                if builder.failure != nil, sharing.isOn {
                     ForgeActionRow(title: "Send without the log") { sendWithoutLog() }
                         .disabled(!model.canSend)
                 }
@@ -327,6 +370,21 @@ struct ReportProblemView: View {
                 }
             }
         }
+    }
+
+    /// A log and a picture need either the thread they are filed under or the wearer's own share sheet.
+    private var carriesFiles: Bool { model.wantsThread || !sharing.isOn }
+
+    /// The line itself, and that the log repeats it: a switch that is off must not claim more than it does.
+    private var versionSubtitle: LocalizedStringKey {
+        let line = ProjectReportModel.versionLine
+        if carriesFiles, model.attachLog { return "\(line). The log names it too." }
+        return LocalizedStringKey(line)
+    }
+
+    private var canShare: Bool {
+        !model.isSending && !builder.isBuilding && model.draft.count <= ProjectService.maximumReport
+            && !model.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     /// Says which of the three things is happening, never the wrong one: preparing the log is not
@@ -347,9 +405,14 @@ struct ReportProblemView: View {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit()
-                    .frame(maxHeight: 180)
+                    .frame(maxHeight: 320)
                     .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius,
                                                 style: .continuous))
+                    .accessibilityLabel(Text("The picture that goes with your report"))
+                Text("Look at it first: a picture of the app can show your health values.")
+                    .font(StrandFont.caption)
+                    .foregroundStyle(StrandPalette.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 ForgeActionRow(title: "Remove the picture", role: .destructive) {
                     model.picture = nil
                     picked = nil
@@ -425,7 +488,41 @@ struct ReportProblemView: View {
             if let picture = model.picture {
                 entries.append(FileExport.BundleEntry(name: "picture.jpg", data: picture))
             }
+            model.sharesStaged = false
             model.staged = ReportReviewGate(entries: entries)
+        }
+    }
+
+    /// What the wearer wrote and chose, apart from the log.
+    private static let ownNames: Set<String> = ["what-happened.txt", "picture.jpg"]
+
+    private var ownEntries: [FileExport.BundleEntry] {
+        var entries = [FileExport.BundleEntry(name: "what-happened.txt", data: Data(model.reportText.utf8))]
+        if carriesFiles, let picture = model.picture {
+            entries.append(FileExport.BundleEntry(name: "picture.jpg", data: picture))
+        }
+        return entries
+    }
+
+    /// The same report as one file for the system's share sheet: the way that needs no service and no switch.
+    private func startSharing() {
+        let own = ownEntries
+        guard carriesFiles, model.attachLog else {
+            share(own)
+            return
+        }
+        builder.buildReport(profile: .master, live: live, repo: app.repo) { entries in
+            model.sharesStaged = true
+            model.staged = ReportReviewGate(entries: own + entries)
+        }
+    }
+
+    private func share(_ entries: [FileExport.BundleEntry], afterReview: Bool = false) {
+        let name = FileExport.timestampedName("noop-report", ext: "zip")
+        Task {
+            // The review sheet is still closing; a share sheet opened on it would close with it.
+            if afterReview { try? await Task.sleep(nanoseconds: 700_000_000) }
+            _ = await FileExport.exportBundle(entries: entries, suggestedName: name)
         }
     }
 
@@ -467,6 +564,8 @@ struct ReportProblemView: View {
 /// to read in a PNG, and the name is the honest statement about it.
 private struct ReportLogReviewSheet: View {
     let gate: ReportReviewGate
+    /// The bundle goes to the share sheet, so no button says "Send".
+    var shares = false
     let finish: (Bool) -> Void
 
     var body: some View {
@@ -479,7 +578,7 @@ private struct ReportLogReviewSheet: View {
                         Button("Without the log") { finish(false) }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Send with the log") { finish(true) }
+                        Button(shares ? "Share with the log" : "Send with the log") { finish(true) }
                     }
                 }
         }

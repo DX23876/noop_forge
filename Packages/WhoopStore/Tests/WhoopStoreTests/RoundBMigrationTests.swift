@@ -6,12 +6,13 @@ import XCTest
 final class RoundBMigrationTests: XCTestCase {
     private let round = ["v134-sober-counter", "v135-medications", "v136-meal-plan", "v137-medals", "v138-route-digests",
                          "v139-removed-entries", "v140-food-recipe-cooked-weight", "v141-food-choice", "v142-supplements", "v143-food-plan",
-                         "v144-rebuild-day-scan", "v145-day-plan"]
+                         "v144-rebuild-day-scan", "v145-day-plan", "v146-quick-sets", "v147-sleep-stage-correction"]
 
     func testTheyStandOnceAndInOrderAfterV133() {
         let all = WhoopStore.makeMigrator().migrations
         XCTAssertEqual(all.firstIndex(of: "v133-spo2-pct-durable").map { Array(all[($0 + 1)...]) }, round)
         XCTAssertEqual(Set(all).count, all.count)
+        XCTAssertEqual(all.filter { $0.hasPrefix("v147-") }.count, 1)
         for n in 134...145 { XCTAssertEqual(all.filter { $0.hasPrefix("v\(n)-") }.count, 1, "v\(n)") }
     }
 
@@ -56,7 +57,7 @@ final class RoundBMigrationTests: XCTestCase {
         let after = try await counts(old)
         for (table, n) in before { XCTAssertEqual(after[table], n, table) }
         let new = Set(after.keys).subtracting(before.keys)
-        XCTAssertTrue(new.isSuperset(of: ["soberHabit", "soberStretch", "soberEntry", "routeDigest", "removedEntry", "foodChoice", "supplement", "supplementIntake", "foodPlan"]), "\(new)")
+        XCTAssertTrue(new.isSuperset(of: ["soberHabit", "soberStretch", "soberEntry", "routeDigest", "removedEntry", "foodChoice", "supplement", "supplementIntake", "foodPlan", "quickSet"]), "\(new)")
         XCTAssertTrue(new.allSatisfy { after[$0] == 0 })
         // The same store as one that never knew v133.
         try WhoopStore.makeMigrator().migrate(fresh)

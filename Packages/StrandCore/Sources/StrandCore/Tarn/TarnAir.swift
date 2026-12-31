@@ -35,25 +35,45 @@ public struct TarnAir: Sendable {
     private static let far: [V] = (0..<64).flatMap { j -> [V] in let h = powf(Float(j) / 63, 2) * 99.9; return (0..<256).map { i in
         let q = Float(i) / 255 * 2 - 1, c = q * abs(q); return depth(V(0, ground + h, 0), V(0, c, sqrtf(max(0, 1 - c * c))), 8) } }
     private static func farDepth(_ h: Float, _ c: Float) -> V {
-        let y = sqrtf(min(1, max(0, h / 99.9))) * 63, x = ((c < 0 ? -sqrtf(-c) : sqrtf(c)) * 0.5 + 0.5) * 255, i = min(254, Int(x)), j = min(62, Int(y)), a = x - Float(i), b = y - Float(j)
-        return far.withUnsafeBufferPointer { f in Self.mix(Self.mix(f[j * 256 + i], f[j * 256 + i + 1], V(repeating: a)), Self.mix(f[j * 256 + i + 256], f[j * 256 + i + 257], V(repeating: a)), V(repeating: b)) }
+        // Typed and in steps, here and below: the older compiler that builds the release gives up on such sums as one expression.
+        let y: Float = sqrtf(min(1, max(0, h / 99.9))) * 63
+        let root: Float = c < 0 ? -sqrtf(-c) : sqrtf(c)
+        let x: Float = (root * 0.5 + 0.5) * 255
+        let i = min(254, Int(x)), j = min(62, Int(y))
+        let a = V(repeating: x - Float(i)), b = V(repeating: y - Float(j)), at = j * 256 + i
+        return far.withUnsafeBufferPointer { (f: UnsafeBufferPointer<V>) -> V in
+            let low = Self.mix(f[at], f[at + 1], a), high = Self.mix(f[at + 256], f[at + 257], a)
+            return Self.mix(low, high, b)
+        }
     }
     private static let steps: [(t: Float, dt: Float)] = { var o: [(Float, Float)] = [], t0: Float = 0; for i in 0..<28 { let t1 = powf(Float(i + 1) / 28, 2.2); o.append(((t0 + t1) / 2, t1 - t0)); t0 = t1 }; return o }()
 
     public static func colour(_ look: SIMD3<Float>, _ sd: SIMD3<Float>) -> SIMD3<Float> {
         let ro = V(0, ground + 0.5, 0), rd = Self.normalize(V(look.x, max(look.y, 0.001), look.z)), tm = out(ro, rd, top), mu = Self.dot(rd, sd), g: Float = 0.78
-        let pr = 3 / (16 * Float.pi) * (1 + mu * mu), pm = 3 / (8 * Float.pi) * ((1 - g * g) * (1 + mu * mu)) / ((2 + g * g) * powf(1 + g * g - 2 * g * mu, 1.5))
+        let gg: Float = g * g, round: Float = 1 + mu * mu
+        let pr: Float = 3 / (16 * Float.pi) * round
+        let ahead: Float = (1 - gg) * round, spread: Float = powf(1 + gg - 2 * g * mu, 1.5)
+        let pm: Float = 3 / (8 * Float.pi) * ahead / ((2 + gg) * spread)
         var od = V(), lr = V(), lm = V(), ms = V(); let high = 0.30 + 0.70 * soft(-0.02, 0.22, sd.y)
         for s in steps {
             let p = ro + rd * (s.t * tm), r = Self.length(p), h = r - ground, d = dense(h) * (s.dt * tm); od += d
             let c = Self.dot(p, sd) / r, q = ground / r, hc = -sqrtf(max(0, 1 - q * q)), T = through(od), vis = soft(-0.012, 0.012, c - hc)
             if vis > 0 { let L = vis * through(farDepth(h, c)) * T; lr += L * d.x; lm += L * d.y }
-            let vs = soft(-0.16, 0.10, c - hc); if vs > 0 { ms += T * (d.x * vs * high) * e(-(oz * (180 * (1 - vs)))) * V(0.052, 0.060, 0.066) }
+            let vs = soft(-0.16, 0.10, c - hc); if vs > 0 {
+                let share: Float = d.x * vs * high, ozone: V = e(-(oz * (180 * (1 - vs))))
+                let lifted: V = T * share * ozone
+                ms += lifted * V(0.052, 0.060, 0.066)
+            }
         }
-        let low = 1 - soft(0, 0.20, abs(sd.y)), glow = 1 + 2.6 * low, r = 22 * (lr * ray * (pr * (1 - 0.18 * low)) + lm * (mie * pm * glow) + ms * ray * 1.4)
+        let low: Float = 1 - soft(0, 0.20, abs(sd.y)), glow: Float = 1 + 2.6 * low
+        let fine: V = lr * ray * (pr * (1 - 0.18 * low)), haze: V = lm * (mie * pm * glow), many: V = ms * ray * 1.4
+        let r: V = 22 * (fine + haze + many)
         let az = Self.dot(Self.normalize(SIMD2(rd.x, rd.z)), Self.normalize(SIMD2(sd.x, sd.z) + 1e-4))
-        let band = soft(-0.18, -0.03, sd.y) * (1 - soft(0, 0.10, sd.y)) * expf(-max(rd.y, 0) * 6.5) * (0.35 + 0.65 * soft(0.6, 1, az)), dim = expf(-max(-sd.y, 0) * 34)
-        return r + V(1, 0.40, 0.13) * (band * dim * 0.30) + V(0.9, 0.32, 0.30) * (band * dim * 0.10 * expf(-max(rd.y - 0.1, 0) * 4))
+        let dusk: Float = soft(-0.18, -0.03, sd.y) * (1 - soft(0, 0.10, sd.y)), near: Float = 0.35 + 0.65 * soft(0.6, 1, az)
+        let band: Float = dusk * expf(-max(rd.y, 0) * 6.5) * near, dim: Float = expf(-max(-sd.y, 0) * 34)
+        let orange: V = V(1, 0.40, 0.13) * (band * dim * 0.30), fade: Float = expf(-max(rd.y - 0.1, 0) * 4)
+        let rose: V = V(0.9, 0.32, 0.30) * (band * dim * 0.10 * fade)
+        return r + orange + rose
     }
 
     /// `size` and `horizon` in points of the place, `k` the tangent of one point.
@@ -64,14 +84,32 @@ public struct TarnAir: Sendable {
         let count = Self.wide * Self.high * 4
         _ = Self.far; let rows = UnsafeMutableBufferPointer<Float>.allocate(capacity: count); rows.initialize(repeating: 1); defer { rows.deallocate() }      // every row is worked out by itself, on as many cores as there are
         DispatchQueue.concurrentPerform(iterations: Self.high) { y in for x in 0..<Self.wide {
-            let d = Self.normalize(V(((Float(x) + 0.5) / Float(Self.wide) - 0.5) * width * k, (1 - (Float(y) + 0.5) / Float(Self.high)) * horizon * k, 1)), c = both(d) + night * (1 + 1.1 * powf(1 - min(1, max(0, d.y)), 6)), i = (y * Self.wide + x) * 4
+            let across: Float = ((Float(x) + 0.5) / Float(Self.wide) - 0.5) * width * k
+            let up: Float = (1 - (Float(y) + 0.5) / Float(Self.high)) * horizon * k
+            let d = Self.normalize(V(across, up, 1)), rim: Float = powf(1 - min(1, max(0, d.y)), 6)
+            let c: V = both(d) + night * (1 + 1.1 * rim), i = (y * Self.wide + x) * 4
             rows[i] = c.x; rows[i + 1] = c.y; rows[i + 2] = c.z } }
         sky = Array(rows)
-        let n = { (a: Float, b: Float, c: Float) in Self.normalize(V(a, b, c)) }, none = V()
-        let z = both(n(0.25, 1, 0.1)) + night
-        let h = (day ? (Self.colour(n(0.9, 0.25, 0.4), sun) + Self.colour(n(-0.9, 0.25, 0.4), sun) + Self.colour(n(0.3, 0.25, -0.9), sun) * 2) * 0.25 : none) + (lit ? Self.colour(n(0.3, 0.3, -0.9), moon) * mt : none) + night * 1.4
-        let mo = Self.arrive(0.5, moonAlt) * (22 * 0.30 * power) * V(0.72, 0.88, 1.12)
-        let L = Self.lum(z * 1.4 + h * 1.2) + 0.10 * Self.lum(Self.arrive(0.8, sunAlt) * 6.6) + 0.12 * Self.lum(Self.arrive(0.5, moonAlt) * (6.6 * power)), ev = min(24, 0.44 * powf(L, -0.80)) * (1 - 0.34 * Self.soft(0.10, 0.22, -sunAlt))      // a night stays darker than a dusk
-        light = [Self.arrive(0.3, sunAlt) * 6.6, Self.arrive(2.2, sunAlt) * 6.6, z, h, mo, Self.arrive(7, sunAlt) * 6.6, V(ev, L, 0), Self.arrive(0.5, sun.y), Self.arrive(0.5, moonAlt), Self.arrive(0.3, sun.y) * 6.6].map { SIMD4($0, 1) }
+        let n: (Float, Float, Float) -> V = { Self.normalize(V($0, $1, $2)) }
+        let z: V = both(n(0.25, 1, 0.1)) + night
+        var byDay = V(), byNight = V()
+        if day {
+            let right: V = Self.colour(n(0.9, 0.25, 0.4), sun), left: V = Self.colour(n(-0.9, 0.25, 0.4), sun)
+            let behind: V = Self.colour(n(0.3, 0.25, -0.9), sun) * 2
+            byDay = (right + left + behind) * 0.25
+        }
+        if lit { byNight = Self.colour(n(0.3, 0.3, -0.9), moon) * mt }
+        let h: V = byDay + byNight + night * 1.4
+        let moonFactor: Float = 22 * 0.30 * power
+        let mo: V = Self.arrive(0.5, moonAlt) * moonFactor * V(0.72, 0.88, 1.12)
+        let ofSky: Float = Self.lum(z * 1.4 + h * 1.2), ofSun: Float = Self.lum(Self.arrive(0.8, sunAlt) * 6.6)
+        let ofMoon: Float = Self.lum(Self.arrive(0.5, moonAlt) * (6.6 * power))
+        let L: Float = ofSky + 0.10 * ofSun + 0.12 * ofMoon
+        let darker: Float = 1 - 0.34 * Self.soft(0.10, 0.22, -sunAlt)      // a night stays darker than a dusk
+        let ev: Float = min(24, 0.44 * powf(L, -0.80)) * darker
+        let low: V = Self.arrive(0.3, sunAlt) * 6.6, heights: V = Self.arrive(2.2, sunAlt) * 6.6, cloud: V = Self.arrive(7, sunAlt) * 6.6
+        let disc: V = Self.arrive(0.5, sun.y), moonDisc: V = Self.arrive(0.5, moonAlt), water: V = Self.arrive(0.3, sun.y) * 6.6
+        let all: [V] = [low, heights, z, h, mo, cloud, V(ev, L, 0), disc, moonDisc, water]
+        light = all.map { SIMD4<Float>($0, 1) }
     }
 }

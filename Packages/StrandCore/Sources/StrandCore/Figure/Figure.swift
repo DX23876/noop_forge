@@ -6,9 +6,10 @@ import WhoopStore
 
 // Figure.swift: a small figure on Today that says at most one sentence a day, and often none.
 //
-// It exists only after the wearer said yes. What it may talk about is the list of facts below and nothing else, so it cannot speak about
-// weight, food, the sober counter, medication or the cycle: it never learns of them. It never says what somebody did not do. While the app
-// holds celebrations back (an illness, a warning sign) and during a pause it only rests and says nothing.
+// It exists only after the wearer said yes: `Figure.person` is the one switch. What it may talk about is the list of facts below and nothing
+// else, so it cannot speak about weight, food, the sober counter, medication or the cycle: it never learns of them. It never says what
+// somebody did not do. While the app holds celebrations back (an illness, a warning sign) and during a pause it only rests and says nothing.
+// What it does is in `FigureScene.swift`, how each of the three talks in `FigureVoice.swift`.
 //
 // Its sentence is one voice of the conversation ledger like any other: the dial "How much should Forge say?", a pause of the voices and the
 // day's budget hold it, and what another card already said today it does not say again.
@@ -274,13 +275,20 @@ public enum Figure {
     public static func answer(_ store: WhoopStore) async throws -> Answer? { try await store.conversationPreferences()[answerKey].flatMap(Answer.init(rawValue:)) }
     public static func setAnswer(_ a: Answer?, store: WhoopStore) async throws { try await store.setConversationPreference(answerKey, a?.rawValue) }
 
-    /// Who was chosen; nil for nobody, which is how it starts.
+    /// The one answer to "which figure, or none", for every page of both phones: who was chosen, or nil for nobody, which is how it starts and
+    /// how it stays without an answer. Whatever shows a figure asks here, so off is off everywhere.
     public static func person(_ store: WhoopStore) async throws -> Person? {
-        let p = try await store.conversationPreferences()
-        return p[answerKey] == Answer.yes.rawValue ? p[personKey].flatMap(Person.init(rawValue:)) ?? Person.allCases[0] : nil
+        guard try await answer(store) == .yes else { return nil }
+        return try await lastPerson(store)
     }
 
-    /// nil is a no: nobody stands there, and nobody asks again.
+    /// Who comes back when it is turned on again: the last one chosen, else the first of the three.
+    public static func lastPerson(_ store: WhoopStore) async throws -> Person {
+        try await store.conversationPreferences()[personKey].flatMap(Person.init(rawValue:)) ?? Person.allCases[0]
+    }
+
+    /// The only place that keeps a choice (Settings, Extras, the offer on Today, the first start). nil is a no: nobody stands there, nobody asks
+    /// again, and who it was is remembered.
     public static func choose(_ p: Person?, store: WhoopStore) async throws {
         if let p { try await store.setConversationPreference(personKey, p.rawValue) }
         try await setAnswer(p == nil ? .no : .yes, store: store)

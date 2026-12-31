@@ -156,7 +156,7 @@ def check_commit_msg(msg_file: str, screen_map: dict) -> int:
     if missing:
         print(failure_text(missing, screen_map, "this commit"), file=sys.stderr)
         return 1
-    new = [f for f in git("diff", "--cached", "--name-only", "--diff-filter=A").splitlines() if f]
+    new = [f for f in git("diff", "--cached", "--name-only", "--no-renames", "--diff-filter=A").splitlines() if f]
     homeless = unmapped_ios(screen_map, new)
     if homeless:
         print(homeless_text(homeless), file=sys.stderr)
@@ -210,11 +210,13 @@ def check_range(rev_range: str, screen_map: dict) -> int:
     tip = rev_range.rpartition("..")[2] or "HEAD"
     commits = commits_in(rev_range)
     late = late_answers([sha for sha, _when, _parents in commits])
+    born = []
     for sha, when, parents in commits:
         if parents > 1 or when < since:
             continue
         checked += 1
         files = [f for f in git("diff-tree", "--no-commit-id", "--name-only", "-r", sha).splitlines() if f]
+        born += git("diff-tree", "--no-commit-id", "--name-only", "-r", "--no-renames", "--diff-filter=A", sha).splitlines()
         message = git("log", "-1", "--format=%B", sha)
         missing = evaluate(files, message, screen_map)
         if missing:
@@ -225,8 +227,15 @@ def check_range(rev_range: str, screen_map: dict) -> int:
             bad += 1
             print(failure_text(missing, screen_map, f"commit {sha[:10]}"), file=sys.stderr)
             print("", file=sys.stderr)
-    print(f"platform parity: checked {checked} commit(s) in {rev_range}, {bad} without their Android side")
-    return 1 if bad else 0
+    # What the commit hook asks of a new screen, for a clone without the hooks. A file that got its group later in the
+    # range, or is gone again at its end, is settled.
+    alive = set(git("ls-tree", "-r", "--name-only", tip).splitlines()) if born else set()
+    homeless = unmapped_ios(screen_map, sorted(alive.intersection(born)))
+    if homeless:
+        print(homeless_text(homeless), file=sys.stderr)
+    print(f"platform parity: checked {checked} commit(s) in {rev_range}, {bad} without their Android side, "
+          f"{len(homeless)} new screen(s) in no group")
+    return 1 if bad or homeless else 0
 
 
 def last_release_tag() -> str | None:

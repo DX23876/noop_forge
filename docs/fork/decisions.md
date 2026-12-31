@@ -13,6 +13,10 @@ hold).
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-31 | **Shaking the phone offers a problem report, on by default** (`ShakeReport`, `ShakeReportWatch`, `ForgeShakeReport.kt`). It asks first and sends nothing by itself: picture, version and log each stand on the form and can be left out, and the log is reviewed as before. Not during a workout, a strength session or while typing (iPhone). The switch sits in the Test Centre beside the other report settings; Help has a row for the same form. The form gained "Share it yourself", one file through the system's share sheet, so a report no longer depends on sending being switched on. Android has no system shake event: the core judges the last second of the accelerometer, which runs only while the app is in front, and five strokes a second keep running apart from shaking. No analysis change. |
+| 2026-12-31 | **Stages set by hand lie over the measured ones and never replace them** (`SleepStageCorrection`, `SleepStageEdit`, column `sleepSession.stageCorrection`, v147). The row stores the wearer's stretches; `stagesJSON` holds the result, so every score follows, and the row counts as `userEdited`, which keeps syncs, imports and rebuilds away. A later staging goes under the stretches; changed bed and wake times keep the stretches inside them; "Back to measured" restores stages, window and flag. Refused: a night of minutes without times, and a night left without sleep | The wearer's word has to survive a late sync and still be taken back. Kept as stretches, both hold; a finished night stored once would freeze the measuring under it |
+| 2026-12-31 | **Strength in Effort is on by default** (`noopEffortStrengthBonus`, #2438); whoever set the Lab switch keeps their choice. Only a session the wearer rated adds something (rating x minutes, before the curve); sets and kilograms never do | Owner's decision. The scale still rests on an assumed RPE 7. It changes the Effort of past days with a rated strength session; the rebuild rides on AI-43 |
+| 2026-12-31 | **Blood oxygen on a WHOOP 4.0 is on by default** (`noopWhoop4Spo2Candidate`); whoever set the Lab switch keeps their choice. Only 77 to 100 counts (`StrapOxygen.candidateRange`). Everywhere it reads "Experimental, not confirmed": no verdict against a range, not in the vitals' headline, not on widgets, in no score, no alert and in no write to Apple Health or Health Connect. The strap comparison keeps the cross for the 4.0 | Owner's decision. The byte rests on one community decode with few reference readings (#2945), so it is shown and never claimed |
 | 2026-12-27 | **A page names every setting it shows** (after #194): `@AppStorage` is `StoredSetting`, which rebuilds a view only for its own keys. A setting read through a helper is named with `@FollowsSettings(key)`; units, clock, week start and the like stand once in `AppWideSettings` and reach every view that names any setting. `Tools/test_settings_followed.py` finds a page that reads one and names it nowhere | Before, any save rebuilt every open page, which was slow and hid that about 130 views depended on it by accident |
 | 2026-12-22 | **Smart trainer control (FTMS) lives in one core state machine** (`FTMSTrainerControl`): control begins only with a fresh press on Start, watts stay in the range the trainer states, stop works in every phase and ends with a reset or, unanswered, with a disconnect; a lost connection never resumes by itself. Only six commands can be encoded; wheel size and spin-down calibration cannot | It moves hardware under a rider. Both platforms carry bytes only, so neither can add a way to start or skip a stop. Unchecked on a real trainer (G9, G32, G39) |
 | 2026-12-22 | **Strava data never reaches the coach** (G8), as a type: `CoachDataReading` answers `CoachWorkouts`, which can only be made through the filter. Held back: rows filed under Strava and Apple Health workouts Strava's app wrote; if the writers cannot be read, every Apple Health workout. Matching the plan on the device keeps all workouts (`planMatchingWorkouts`) | Strava's API agreement bars AI use. Open: Health Connect stores no writer app, and totals (training load, goals) still count such workouts |
@@ -4232,3 +4236,22 @@ Analysis migration required: yes, on AI-43, which has not shipped.
   author's words, and it writes to the strap.
 
 Analysis migration required: no.
+
+## 2026-12-31: The first setup asks what changes the app, and one order holds for both phones
+
+- **One question a page, every page can be passed.** An unanswered page's button says "Skip for now", "Skip setup" leads to the
+  end. The old limit of eleven pages is gone: the pages ask instead of telling, and each answer changes something.
+- **No new stores beside the app's own.** Goals are the priorities, the look is the theme, the figure its own setting, equipment
+  the selection of the settings. Only experience, days and place are kept anew (`onboarding.answers`), because the training
+  profile is read from a log that is empty on the first day. They are the starting values of the Studio's first questions; for
+  experience the higher of the answer and the log counts.
+- **An equipment selection the wearer made themselves is never replaced.** The setup only changes the one it wrote itself.
+- **One first weekly goal, offered and switchable,** only where none of its kind exists. Step days and sleep nights use the
+  thresholds the goals already have.
+- **The values say when they first appear, from the engines' own numbers:** Sleep after one night, Recovery and Core Battery after
+  as many nights as the baseline needs, Training Load after its minimum of days.
+- **The hints of the first two weeks are the help topics,** ordered by the answers and at most one a day. A tour left unfinished
+  holds them back for two days, not for good.
+- **The Mac keeps its own pages.** It has no figure and no training pages.
+
+Analysis migration required: no. The answer about experience only presets questions and plans, no score reads it.

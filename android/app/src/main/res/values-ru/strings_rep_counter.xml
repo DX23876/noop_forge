@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The quick counter's widget (RepCounterWidget.kt), in the words of the iPhone widget. -->
+<resources>
+    <string name="rc_widget_name">Быстрый счётчик</string>
+    <string name="rc_widget_desc">20 отжиманий между делом одним касанием.</string>
+    <string name="rc_choose_text">Выбери упражнение, которое этот виджет считает первым. Без выбора он следует приложению.</string>
+    <string name="rc_as_in_app">Как в приложении</string>
+</resources>

@@ -1,0 +1,142 @@
+import Foundation
+import StrandCore
+import StrandImport
+import StrandTraining
+import WhoopStore
+
+/// The route planner on Android: `wayplan.*` over `RoutePlan`, `RoutePaths` and `PlannedRouteBook`, and what files of a workout leave out.
+///
+/// The plan travels as it is: the host hands back the one it got, and keeps older ones for undo. `folder` is the folder of the regions (`CoreLoops`).
+/// Nothing here goes online.
+@MainActor
+enum CoreWayPlan {
+    struct Choice: Encodable { var id: String, text: String }
+    struct Point: Encodable { var lat: Double, lon: Double }
+    /// One stretch between two points; a straight one follows no path.
+    struct Piece: Encodable { var polyline: String, isStraight: Bool }
+    struct PlanWire: Encodable {
+        var plan: RoutePlan
+        var points: [Point], pieces: [Piece], polyline: String
+        var shapes = RoutePlan.Shape.allCases.map { Choice(id: $0.rawValue, text: CorePhrase.text(RoutePlanText.shape($0))) }
+        var shape: String, family: String
+        var meters: Double
+        /// Metres, rounded; nil when they are not known. `climbText` says the same in words for that case and for none at all.
+        var climbAboutM: Int?, climbText: String
+        /// At the wearer's own pace; nil when it is not known (`paceText`).
+        var seconds: Double?, paceText: String
+        var noteTexts: [String]
+        var isReady: Bool, canBeFollowed: Bool, isFull: Bool
+        /// Beside a line out of map data.
+        var creditText: String?, creditUrl = RouteCredits.copyright
+        /// Map data on the phone holds the last point: ways can be found.
+        var hasMapData: Bool
+    }
+    struct OpenWire: Encodable { var id: String, name: String, state: PlanWire }
+    struct FilesWire: Encodable { var hides: Bool, titleText = CorePhrase.text(RouteFiles.title), detailText = CorePhrase.text(RouteFiles.detail), noteText: String }
+    struct FileWire: Encodable { var path: String, ok = true }
+    struct GroundWire: Encodable { var roads: [String], ways: [String], creditText = CorePhrase.text(RouteCredits.line) }
+
+    static func run(_ op: String, _ args: [String: Any], store: WhoopStore) async -> String {
+        let badArgs = #"{"error":"args"}"#
+        let clock = CoreClock(args)
+        func number(_ key: String) -> Double? { (args[key] as? NSNumber)?.doubleValue }
+        func path(_ key: String) -> URL? { (args[key] as? String).flatMap { $0.hasPrefix("/") ? URL(fileURLWithPath: $0) : nil } }
+        let folder = path("folder"), pace = number("metersPerSecond")
+        do {
+            switch op {
+            case "wayplan.families":
+                return CoreRead.json(RoutePlan.families.map(CoreOwnRoutes.FamilyWire.init))
+            case "wayplan.pace":
+                guard let family = (args["family"] as? String).flatMap(PlannedDay.Family.init(rawValue:)) else { return badArgs }
+                var out: [String: Double] = [:]
+                out["metersPerSecond"] = try await RouteSuggestions.easySpeed(family, store: store, now: clock.now, timeZone: clock.timeZone)
+                return CoreRead.json(out)
+            case "wayplan.edit":
+                var plan = RoutePlan()
+                if let raw = args["plan"] {
+                    guard let read: RoutePlan = CoreMeasures.decode(raw) else { return badArgs }
+                    plan = read
+                }
+                if let action = args["action"] as? String {
+                    guard let edit = edit(action, args, number) else { return badArgs }
+                    plan = plan.applying(edit)
+                }
+                if let folder, args["straight"] as? Bool != true { plan = await RoutePaths.fill(plan, folder: folder) }
+                plan.fillStraight()
+                return CoreRead.json(wire(plan, pace: pace, folder: folder))
+            case "wayplan.open":
+                guard let id = args["id"] as? String else { return badArgs }
+                guard let r = try await PlannedRouteBook.route(id, store: store) else { throw PlannedRouteBook.Refusal.notFound }
+                return CoreRead.json(OpenWire(id: r.id, name: r.name, state: wire(r.plan, pace: pace, folder: folder)))
+            case "wayplan.save":
+                guard let plan: RoutePlan = CoreMeasures.decode(args["plan"]) else { return badArgs }
+                let r = try await PlannedRouteBook.save(plan, name: args["name"] as? String ?? "", id: args["id"] as? String, store: store, now: clock.now)
+                return CoreRead.json(["id": r.id])
+            case "wayplan.delete":
+                guard let id = args["id"] as? String else { return badArgs }
+                try await PlannedRouteBook.delete(id, store: store)
+                return #"{"ok":true}"#
+            case "wayplan.bring":
+                guard let file = path("file"), let family = PlannedDay.Family(rawValue: args["family"] as? String ?? "running") else { return badArgs }
+                guard let data = try? Data(contentsOf: file) else { throw PlannedRouteBook.Refusal.file }
+                let r = try await PlannedRouteBook.bring(data, fileName: args["name"] as? String ?? "", family: family, store: store, now: clock.now)
+                return CoreRead.json(["id": r.id])
+            case "wayplan.file":
+                guard let id = args["id"] as? String else { return badArgs }
+                let title = args["title"] as? String ?? ""
+                guard let out = path("path") ?? path("directory")?.appendingPathComponent(PlannedRouteBook.fileName(title)) else { return badArgs }
+                guard let data = try await PlannedRouteBook.gpx(id, whole: args["whole"] as? Bool ?? false, title: title, store: store, now: clock.now, timeZone: clock.timeZone) else {
+                    return CoreRead.json(["error": "nothing", "text": CorePhrase.text(WayText.nothingToShare)])
+                }
+                try data.write(to: out)
+                return CoreRead.json(FileWire(path: out.path))
+            case "wayplan.ground":
+                guard let folder, let lat = number("lat"), let lon = number("lon"), abs(lat) <= 90, abs(lon) <= 180 else { return badArgs }
+                let g = await RoutePaths.ground(around: RouteFix(lat: lat, lon: lon), reach: number("reachM") ?? 2_000, folder: folder)
+                return CoreRead.json(GroundWire(roads: g.roads.map(RouteMatch.encode), ways: g.ways.map(RouteMatch.encode)))
+            case "wayplan.files":
+                if let on = args["hides"] as? Bool { try await RouteFiles.setHides(on, store: store, now: clock.now) }
+                return CoreRead.json(FilesWire(hides: try await RouteFiles.hides(store: store), noteText: CorePhrase.text(await RouteFiles.note(store: store))))
+            default: return #"{"error":"unknownOp"}"#
+            }
+        } catch let r as PlannedRouteBook.Refusal {
+            return CoreRead.json(["error": r.rawValue, "text": CorePhrase.text(RoutePlanText.refusal(r))])
+        } catch let r as WayBook.PlaceRefusal {
+            return CoreRead.json(["error": r.rawValue, "text": CorePhrase.text(WayText.refusal(r))])
+        } catch {
+            return ["wayplan.pace", "wayplan.open"].contains(op) ? #"{"error":"read"}"# : #"{"error":"write"}"#
+        }
+    }
+
+    private static func wire(_ p: RoutePlan, pace: Double?, folder: URL?) -> PlanWire {
+        let climb = RoutePlanText.climb(p.climb)
+        let seconds = p.seconds(metersPerSecond: pace)
+        let hasMap = folder.map { f in p.points.last.map { RoutePaths.covers($0, folder: f) } ?? false } ?? false
+        let pieces = p.legs.map { Piece(polyline: RouteMatch.encode($0.line), isStraight: $0.isStraight) }
+        return PlanWire(plan: p, points: p.points.map { Point(lat: $0.lat, lon: $0.lon) }, pieces: pieces, polyline: RouteMatch.encode(p.line), shape: p.shape.rawValue, family: p.family.rawValue,
+                        meters: p.meters, climbAboutM: RoutePlanText.climbAboutM(p.climb), climbText: CorePhrase.text(climb), seconds: seconds,
+                        paceText: CorePhrase.text(pace == nil ? RoutePlanText.paceUnknown : RoutePlanText.paceMethod),
+                        noteTexts: RoutePlanText.notes(p).map(CorePhrase.text), isReady: p.isReady, canBeFollowed: p.canBeFollowed, isFull: p.isFull,
+                        creditText: p.usesMapData ? CorePhrase.text(RouteCredits.line) : nil, hasMapData: hasMap)
+    }
+
+    private static func edit(_ action: String, _ args: [String: Any], _ number: (String) -> Double?) -> RoutePlan.Edit? {
+        let index = (args["index"] as? NSNumber)?.intValue
+        var at: RouteFix?
+        if let lat = number("lat"), let lon = number("lon") { at = RouteFix(lat: lat, lon: lon) }
+        switch action {
+        case "add": return at.map(RoutePlan.Edit.add)
+        case "insert":
+            guard let at, let index else { return nil }
+            return .insert(at, after: index)
+        case "move":
+            guard let at, let index else { return nil }
+            return .move(index, to: at)
+        case "remove": return index.map(RoutePlan.Edit.remove)
+        case "shape": return (args["shape"] as? String).flatMap(RoutePlan.Shape.init(rawValue:)).map(RoutePlan.Edit.shape)
+        case "family": return (args["family"] as? String).flatMap(PlannedDay.Family.init(rawValue:)).map(RoutePlan.Edit.family)
+        case "reopen": return .reopen
+        default: return nil
+        }
+    }
+}

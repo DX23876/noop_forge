@@ -121,7 +121,7 @@ internal fun ForgeDayBatteryPage(viewModel: AppViewModel, onBack: () -> Unit, on
             a == null -> ForgecoreCard { ForgeStateLine(ForgeShown.Loading(5)) }
             reading == null -> ForgecoreCard {
                 Text(a.str("title").orEmpty(), Modifier.semantics { heading() }, style = Forge.type.headline, color = Forge.colors.text)
-                ForgeStateLine(ForgeShown.Empty(a.str("text").orEmpty()))
+                FigureBesideEmpty { ForgeStateLine(ForgeShown.Empty(a.str("text").orEmpty())) }
             }
             else -> {
                 ForgecoreNow(a, reading)
@@ -152,6 +152,7 @@ private fun ForgecoreNow(a: JSONObject, reading: JSONObject) = ForgecoreCard {
         Column(Modifier.weight(1f)) {
             ForgeFigureText(a.str("valueText").orEmpty(), forgeFigureStyle(38f), Forge.colors.text)
             Text(a.str("morningText").orEmpty(), style = Forge.type.body, color = Forge.colors.textSecondary)
+            FigureCompanion("battery", Modifier.align(Alignment.End).padding(top = ForgeMetrics.space2))
         }
     }
     ForgecoreCurve(reading)

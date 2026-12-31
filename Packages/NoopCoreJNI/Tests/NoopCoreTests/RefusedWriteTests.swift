@@ -1,6 +1,7 @@
 import Foundation
 import XCTest
 import StrandCore
+import WhoopProtocol
 import WhoopStore
 @testable import NoopCore
 
@@ -52,6 +53,34 @@ final class RefusedWriteTests: XCTestCase {
         let store = try await refusingStore()
         let merged = await CoreTrainingLoad.decidePair(store: store, ids: ["a|1", "b|2"], merge: true)
         XCTAssertFalse(merged, "the two records are still two")
+    }
+
+    /// A good file the phone could not store is not called a bad file.
+    func testAPlanTheStoreRefusedIsNotCalledUnreadable() async throws {
+        let text = try await CoreTrainingExchange.planFile(store: WhoopStore.inMemory(), weekStartsOn: .monday)
+        let refused = await CoreTrainingExchange.importPlan(store: try await refusingStore(), data: Data(text.utf8))
+        XCTAssertEqual(refused, "notSaved")
+    }
+
+    func testACardioHistoryTheStoreRefusedIsNotAnsweredWithTrue() async throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("refused-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        let path = dir.appendingPathComponent("s.sqlite").path
+        let now = Int(Date().timeIntervalSince1970), start = now - 10 * 86_400
+        let writable = try await WhoopStore(path: path)
+        _ = try await writable.upsertWorkouts([WorkoutRow(startTs: start, endTs: start + 1_800, sport: "Running", source: "manual",
+            durationS: 1_800, energyKcal: nil, avgHr: 150, maxHr: 165, strain: nil, distanceM: 5_000, zonesJSON: nil,
+            notes: nil, steps: nil)], deviceId: "strap-a")
+        _ = try await writable.insert(Streams(hr: (0..<1_800).map { HRSample(ts: start + $0, bpm: 150) }), deviceId: "strap-a")
+        func recompute(_ store: WhoopStore) async -> Bool {
+            let reader = StoreReader(store: store, activeDeviceId: "strap-a", registeredWhoopIds: [])
+            return await CoreTrainingLoad.recomputeCardioHistory(reader: reader, maxHR: 180, sex: "male", dismissedWorkoutSpans: [], now: now)
+        }
+        let kept = await recompute(writable)
+        XCTAssertTrue(kept)
+        let refused = await recompute(try WhoopStore.readOnly(path: path))
+        XCTAssertFalse(refused, "the loads on the page are not the ones in the store")
     }
 
     /// The same question asked the other way round: with a store that accepts writes, every one of them

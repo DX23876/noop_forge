@@ -3,6 +3,7 @@ package com.noop.ui.forge
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
 import android.util.Base64
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -42,7 +43,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.noop.BuildConfig
 import com.noop.R
+import com.noop.core.StudioText
 import com.noop.core.SwiftCore
 import com.noop.ui.LogExport
 import com.noop.ui.MASTER_REPORT_MODE
@@ -227,7 +230,8 @@ internal object ProjectReportWording {
 
 /** What happened, whether questions may come back, and whether the log rides along. */
 @Composable
-internal fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String) -> Unit, onDone: () -> Unit) {
+internal fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String) -> Unit, onDone: () -> Unit,
+                       startPicture: ByteArray? = null) {
     val context = LocalContext.current
     var wantsThread by rememberSaveable { mutableStateOf(true) }
     var attachLog by rememberSaveable { mutableStateOf(true) }
@@ -240,7 +244,10 @@ internal fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String
     // The report arrived, what was attached to it did not. The Apple twin has the same name.
     var logFailed by rememberSaveable { mutableStateOf(false) }
     var staged by remember { mutableStateOf<com.noop.ui.PendingReport?>(null) }
-    var picture by remember { mutableStateOf<ByteArray?>(null) }
+    var picture by remember { mutableStateOf(startPicture) }
+    var namesVersion by rememberSaveable { mutableStateOf(true) }
+    // The bundle under review goes to the share sheet instead of the service.
+    var sharesStaged by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val builder = remember { LogBuilder(scope) }
     val preparing = builder.isBuilding
@@ -258,6 +265,7 @@ internal fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String
         failure = null
         val answer = withContext(Dispatchers.IO) {
             SwiftCore.call("project.report", JSONObject().put("text", draft)
+                .put("version", if (namesVersion) versionLine else "")
                 .put("thread", wantsThread).toString())
         }
         val root = runCatching { JSONObject(answer ?: "") }.getOrNull()
@@ -331,9 +339,18 @@ internal fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String
         return
     }
 
-    if (!ProjectSharingState.isOn) {
-        ProjectSharingOffCard()
-        return
+    // With sending off the form stays: what is written can still be shared by hand.
+    ProjectSharingOffCard()
+    val sendingOn = ProjectSharingState.isOn
+    // A log and a picture need either the thread they are filed under or the wearer's own share sheet.
+    val carriesFiles = wantsThread || !sendingOn
+
+    /** The same report as one file for the system's share sheet: the way that needs no service and no switch. */
+    fun share(log: List<Pair<String, ByteArray>>) {
+        val text = if (namesVersion) draft.trim() + "\n\n" + versionLine else draft.trim()
+        val entries = listOf("what-happened.txt" to text.toByteArray()) +
+            listOfNotNull(picture?.takeIf { carriesFiles }?.let { "picture.jpg" to it }) + log
+        scope.launch { LogExport.exportBundle(context, entries, "noop-report-${LogExport.timestamp()}.zip") }
     }
 
     SectionHeader(stringResource(R.string.project_report_what))
@@ -350,7 +367,7 @@ internal fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String
 
     // A log and a picture are both filed under the code, and without questions back there is no
     // code. So neither is offered then, rather than being taken and dropped at the end.
-    if (wantsThread) {
+    if (carriesFiles) {
         SectionHeader(stringResource(R.string.project_report_picture))
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
             val shot = picture
@@ -358,11 +375,14 @@ internal fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String
                 val bitmap = remember(shot) { BitmapFactory.decodeByteArray(shot, 0, shot.size) }
                 if (bitmap != null) {
                     Image(
-                        bitmap = bitmap.asImageBitmap(), contentDescription = null,
+                        bitmap = bitmap.asImageBitmap(),
+                        contentDescription = StudioText.t("The picture that goes with your report"),
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxWidth().height(180.dp),
+                        modifier = Modifier.fillMaxWidth().height(320.dp),
                     )
                 }
+                Text(StudioText.t("Look at it first: a picture of the app can show your health values."),
+                     style = Forge.type.caption, color = Forge.colors.textSecondary)
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
                         .clickable(role = Role.Button) { picture = null },
@@ -394,18 +414,24 @@ internal fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String
 
     SectionHeader(stringResource(R.string.project_report_how))
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-        ToggleRow(stringResource(R.string.project_report_thread),
-                  stringResource(R.string.project_report_thread_detail), wantsThread) {
-            wantsThread = it
-            attachLog = it
-            if (!it) picture = null
+        if (sendingOn) {
+            ToggleRow(stringResource(R.string.project_report_thread),
+                      stringResource(R.string.project_report_thread_detail), wantsThread) {
+                wantsThread = it
+                attachLog = it
+                if (!it) picture = null
+            }
         }
-        if (wantsThread) {
+        // The line itself, and that the log repeats it: a switch that is off must not claim more than it does.
+        ToggleRow(StudioText.t("Name the version"),
+                  if (carriesFiles && attachLog) StudioText.t("%@. The log names it too.", versionLine) else versionLine,
+                  namesVersion) { namesVersion = it }
+        if (carriesFiles) {
             ToggleRow(stringResource(R.string.project_report_log),
                       stringResource(R.string.project_report_log_detail), attachLog) { attachLog = it }
         }
     }
-    if (!wantsThread) {
+    if (!carriesFiles) {
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
             Text(stringResource(R.string.project_report_no_thread_note), style = Forge.type.body,
                  color = Forge.colors.textSecondary)
@@ -413,15 +439,17 @@ internal fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String
     }
 
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-        Row(
+        val ready = draft.isNotBlank() && !sending && !preparing
+        if (sendingOn) Row(
             Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
-                .clickable(enabled = draft.isNotBlank() && !sending && !preparing,
+                .clickable(enabled = ready,
                            role = Role.Button) {
                     if (!attachLog) {
                         sendWithoutLog()
                     } else {
                         // With a log: build it, show it, and send only on an explicit press.
                         failure = null
+                        sharesStaged = false
                         builder.buildReport(context, MASTER_REPORT_MODE,
                                             { viewModel.ble.exportLogText() }) { staged = it }
                     }
@@ -434,8 +462,27 @@ internal fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String
                      else -> R.string.project_report_send
                  }),
                  style = Forge.type.body,
-                 color = if (draft.isNotBlank() && !sending && !preparing) Forge.colors.accent
-                         else Forge.colors.textTertiary)
+                 color = if (ready) Forge.colors.accent else Forge.colors.textTertiary)
+        }
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
+                .clickable(enabled = ready, role = Role.Button) {
+                    if (!carriesFiles || !attachLog) {
+                        share(emptyList())
+                    } else {
+                        sharesStaged = true
+                        builder.buildReport(context, MASTER_REPORT_MODE,
+                                            { viewModel.ble.exportLogText() }) { staged = it }
+                    }
+                },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(StudioText.t("Share it yourself"), style = Forge.type.body,
+                     color = if (ready) Forge.colors.accent else Forge.colors.textTertiary)
+                Text(StudioText.t("As a file, to wherever you choose"), style = Forge.type.caption,
+                     color = Forge.colors.textSecondary)
+            }
         }
         val why = failure
         if (why != null) {
@@ -443,7 +490,7 @@ internal fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String
                  color = Forge.colors.textSecondary)
         }
         LogBuildStatus(builder)
-        if (builder.failure != null) {
+        if (builder.failure != null && sendingOn) {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
                     .clickable(enabled = draft.isNotBlank() && !sending, role = Role.Button) { sendWithoutLog() },
@@ -468,16 +515,23 @@ internal fun ReportForm(viewModel: AppViewModel, draft: String, onDraft: (String
             confirmButton = {
                 TextButton(onClick = {
                     staged = null
-                    scope.launch {
+                    if (sharesStaged) share(pending.entries)
+                    else scope.launch {
                         sendWith(pending.entries + listOfNotNull(picture?.let { "picture.jpg" to it }))
                     }
-                }) { Text(stringResource(R.string.project_report_review_with)) }
+                }) {
+                    Text(if (sharesStaged) StudioText.t("Share with the log")
+                         else stringResource(R.string.project_report_review_with))
+                }
             },
             dismissButton = {
                 TextButton(onClick = { staged = null }) {
                     Text(stringResource(R.string.l10n_test_centre_screen_cancel_77dfd213))
                 }
-                TextButton(onClick = { staged = null; sendWithoutLog() }) {
+                TextButton(onClick = {
+                    staged = null
+                    if (sharesStaged) share(emptyList()) else sendWithoutLog()
+                }) {
                     Text(stringResource(R.string.project_report_review_without))
                 }
             },
@@ -665,4 +719,8 @@ private fun ThreadScreen(code: String, seen: String?, onBack: () -> Unit, onGone
 }
 
 private const val MAX_REPORT = 2000
+
+/** The app and system in one line, as the form shows it and the report carries it. */
+private val versionLine: String
+    get() = "NOOP Forge ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), Android ${Build.VERSION.RELEASE}"
 private const val MAX_REPLY = 1000

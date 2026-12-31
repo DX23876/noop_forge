@@ -1,4 +1,4 @@
-{"open_at_most": 165, "texts": [
+{"open_at_most": 164, "texts": [
   {"text": "Your first badge comes with your first 10,000-step day or your first reached weekly goal.", "file": "MyGoalsComponents.swift", "why": "unshown: Mac only, the phones show the growing medals here"},
   {"text": "This activity supports none of these", "file": "GoalActionsView.swift", "why": "open"},
   {"text": "Link activity", "file": "GoalActionsView.swift", "why": "open"},
@@ -87,7 +87,6 @@
   {"text": "“{}” already measures this.", "file": "LongTermStartPacks.swift", "why": "open"},
   {"text": "Measures the goal", "file": "LongTermStartPacks.swift", "why": "open"},
   {"text": "Every week", "file": "LongTermStartPacks.swift", "why": "open"},
-  {"text": "You have reached your limit of {} weekly and monthly goals.", "file": "LongTermStartPacks.swift", "why": "open"},
   {"text": "Add the workout", "file": "MissedGoalsBlock.swift", "why": "open"},
   {"text": "of {} steps", "file": "MyGoalsComponents.swift", "why": "open"},
   {"text": "of {} h, last night", "file": "MyGoalsComponents.swift", "why": "open"},

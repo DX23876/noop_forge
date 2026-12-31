@@ -45,10 +45,18 @@ public enum RaceRecordKind: String, CaseIterable, Sendable {
     case noPrivatePlace
     /// What the Training Load scale remembers (`LoadBook` in StrandCore): one row.
     case loadBook
+    /// A way the wearer set on the map or brought from a file (`PlannedRoute` in StrandCore).
+    case plannedRoute
+    /// Whether files of a workout leave out the private places (`RouteFiles` in StrandCore): one row, and none means they do.
+    case filePrivacy
     /// One movement check, the id being its day (`MovementBook` in StrandCore).
     case movementCheck
     /// The weekdays the wearer keeps for ready programmes (`MovementBook` in StrandCore): one row.
     case movementWeek
+    /// One call of the record day and what became of it (`RecordCall` in StrandTraining), the id being its day.
+    case recordCall
+    /// The quick counter's movement, amounts and targets (`RepCounterSettings`): one row.
+    case repCounter
 }
 
 public struct RaceRecord: Equatable, Sendable {

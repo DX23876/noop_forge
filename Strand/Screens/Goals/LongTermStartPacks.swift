@@ -198,8 +198,9 @@ struct LongTermStartPackSheet: View {
                                              set: { if $0 { chosen.insert(goal.id) } else { chosen.remove(goal.id) } })) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(GoalFormat.title(goal))
-                                if periodStore.canAdd(goal) != nil {
-                                    Text("Already a goal").font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                                if let refused = periodStore.canAdd(goal) {
+                                    Text(verbatim: refused.words).font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                         }

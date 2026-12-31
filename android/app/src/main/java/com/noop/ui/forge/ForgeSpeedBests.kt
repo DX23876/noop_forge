@@ -68,7 +68,7 @@ internal fun SpeedBests(b: JSONObject?, vm: AppViewModel) {
     SpeedHeading(StudioText.t("Best times"))
     if (b == null) { ForgeCard(Modifier.fillMaxWidth()) { ForgeStateLine(ForgeShown.Loading(4)) }; return }
     val boards = remember(b) { b.optJSONArray("boards").objects() }
-    if (boards.isEmpty()) ForgeCard(Modifier.fillMaxWidth()) { ForgeStateLine(ForgeShown.Empty(b.optString("emptyText"))) }
+    if (boards.isEmpty()) ForgeCard(Modifier.fillMaxWidth()) { FigureBesideEmpty { ForgeStateLine(ForgeShown.Empty(b.optString("emptyText"))) } }
     else ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
         var open by rememberSaveable { mutableStateOf<String?>(null) }
         val openWorkout = rememberSessionOpener(vm)

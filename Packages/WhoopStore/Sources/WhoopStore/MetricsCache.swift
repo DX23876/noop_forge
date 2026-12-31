@@ -84,10 +84,14 @@ public struct CachedSleepSession: Equatable, Codable, Sendable {
     /// setting this on a session being stored cannot route the row into another device's namespace,
     /// and a row always reads back stamped with the id it was actually written under.
     public let deviceId: String?
+    /// The stages the wearer set by hand and the measured ones they lie over (`SleepStageCorrection`, stored form), nil
+    /// for a night whose stages are as measured. `stagesJSON` already holds the result, so a reader that only wants the
+    /// night's stages never needs this.
+    public let stageCorrection: String?
     public init(startTs: Int, endTs: Int, efficiency: Double?, restingHr: Int?,
                 avgHrv: Double?, stagesJSON: String?, userEdited: Bool = false,
                 startTsAdjusted: Int? = nil, stagingSparse: Bool? = nil,
-                deviceId: String? = nil) {
+                deviceId: String? = nil, stageCorrection: String? = nil) {
         self.startTs = startTs; self.endTs = endTs
         self.efficiency = efficiency; self.restingHr = restingHr
         self.avgHrv = avgHrv; self.stagesJSON = stagesJSON
@@ -95,6 +99,7 @@ public struct CachedSleepSession: Equatable, Codable, Sendable {
         self.startTsAdjusted = startTsAdjusted
         self.deviceId = deviceId
         self.stagingSparse = stagingSparse
+        self.stageCorrection = stageCorrection
     }
 
     /// A copy re-keyed to `newStartTs`, every other field (including the stage segments) unchanged. Used by
@@ -106,7 +111,7 @@ public struct CachedSleepSession: Equatable, Codable, Sendable {
                            startTsAdjusted: startTsAdjusted, stagingSparse: stagingSparse,
                            // Carried: a re-keyed session is the same row from the same device, and
                            // dropping it here would turn a known provenance back into a store probe.
-                           deviceId: deviceId)
+                           deviceId: deviceId, stageCorrection: stageCorrection)
     }
 }
 
@@ -117,14 +122,17 @@ public struct SleepSessionEditMutation {
     public let newStartTs: Int
     public let newEndTs: Int
     public let stagesJSON: String?
+    /// The stages set by hand that go on inside the new window, nil for none: the write replaces what was stored.
+    public let stageCorrection: String?
 
     public init(deviceId: String, detectedStartTs: Int, newStartTs: Int, newEndTs: Int,
-                stagesJSON: String?) {
+                stagesJSON: String?, stageCorrection: String? = nil) {
         self.deviceId = deviceId
         self.detectedStartTs = detectedStartTs
         self.newStartTs = newStartTs
         self.newEndTs = newEndTs
         self.stagesJSON = stagesJSON
+        self.stageCorrection = stageCorrection
     }
 }
 
@@ -312,7 +320,7 @@ extension WhoopStore {
             func stored(_ startTs: Int) throws -> CachedSleepSession? {
                 guard let row = try Row.fetchOne(db, sql: """
                     SELECT startTs, endTs, efficiency, restingHr, avgHrv, stagesJSON, userEdited,
-                           startTsAdjusted, stagingSparse
+                           startTsAdjusted, stagingSparse, stageCorrection
                     FROM sleepSession WHERE deviceId = ? AND startTs = ?
                     """, arguments: [deviceId, startTs]) else { return nil }
                 return CachedSleepSession(startTs: row["startTs"], endTs: row["endTs"],
@@ -320,7 +328,8 @@ extension WhoopStore {
                                           avgHrv: row["avgHrv"], stagesJSON: row["stagesJSON"],
                                           userEdited: row["userEdited"],
                                           startTsAdjusted: row["startTsAdjusted"],
-                                          stagingSparse: row["stagingSparse"])
+                                          stagingSparse: row["stagingSparse"],
+                                          stageCorrection: row["stageCorrection"])
             }
             for s in sessions {
                 // A hand-edited session remains a scoring INPUT even though it is stored beside the
@@ -344,8 +353,8 @@ extension WhoopStore {
                 try db.execute(sql: """
                     INSERT INTO sleepSession
                         (deviceId, startTs, endTs, efficiency, restingHr, avgHrv, stagesJSON,
-                         userEdited, startTsAdjusted, stagingSparse)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                         userEdited, startTsAdjusted, stagingSparse, stageCorrection)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(deviceId, startTs) DO UPDATE SET
                         -- A user-corrected night keeps its hand-set bed/wake times and stage breakdown;
                         -- a recompute/import refresh (this path) updates only the derived vitals. The
@@ -358,11 +367,13 @@ extension WhoopStore {
                         stagesJSON = CASE WHEN sleepSession.userEdited THEN sleepSession.stagesJSON ELSE excluded.stagesJSON END,
                         startTsAdjusted = CASE WHEN sleepSession.userEdited THEN sleepSession.startTsAdjusted ELSE excluded.startTsAdjusted END,
                         userEdited = sleepSession.userEdited,
+                        -- Stages set by hand stand like the times; no import or pass brings any.
+                        stageCorrection = CASE WHEN sleepSession.userEdited THEN sleepSession.stageCorrection ELSE excluded.stageCorrection END,
                         -- Derived from the day's motion coverage, so a recompute always refreshes it.
                         stagingSparse = excluded.stagingSparse
                     """, arguments: [deviceId, s.startTs, s.endTs, s.efficiency,
                                      s.restingHr, s.avgHrv, s.stagesJSON, s.userEdited, s.startTsAdjusted,
-                                     s.stagingSparse])
+                                     s.stagingSparse, s.stageCorrection])
                 n += db.changesCount
                 if tracksAnalysisInput, let after = try stored(s.startTs), before != after {
                     changedInputTimestamps.formUnion([
@@ -433,7 +444,8 @@ extension WhoopStore {
                 """, arguments: [deviceId, detectedStartTs])
             try db.execute(sql: """
                 UPDATE sleepSession
-                SET startTsAdjusted = ?, endTs = ?, stagesJSON = COALESCE(?, stagesJSON), userEdited = 1
+                SET startTsAdjusted = ?, endTs = ?, stagesJSON = COALESCE(?, stagesJSON), userEdited = 1,
+                    stageCorrection = NULL
                 WHERE deviceId = ? AND startTs = ?
                 """, arguments: [newStartTs, newEndTs, stagesJSON, deviceId, detectedStartTs])
             let changed = db.changesCount
@@ -492,9 +504,10 @@ extension WhoopStore {
                 let oldEnd: Int = prior["endTs"]
                 try db.execute(sql: """
                     UPDATE sleepSession
-                    SET startTsAdjusted = ?, endTs = ?, stagesJSON = COALESCE(?, stagesJSON), userEdited = 1
+                    SET startTsAdjusted = ?, endTs = ?, stagesJSON = COALESCE(?, stagesJSON), userEdited = 1,
+                        stageCorrection = ?
                     WHERE deviceId = ? AND startTs = ?
-                    """, arguments: [edit.newStartTs, edit.newEndTs, edit.stagesJSON,
+                    """, arguments: [edit.newStartTs, edit.newEndTs, edit.stagesJSON, edit.stageCorrection,
                                       edit.deviceId, edit.detectedStartTs])
                 guard db.changesCount == 1 else {
                     throw SleepGroupEditError.rowMissing(step: .edit, deviceId: edit.deviceId,
@@ -654,15 +667,69 @@ extension WhoopStore {
     /// later sync. This swaps in the real re-derived stages without disturbing the user's bound correction.
     /// Scoped to `userEdited = 1` rows so it can never rewrite an un-edited (freely re-derivable) night.
     /// Returns rows changed (0 when no such edited session exists).
+    ///
+    /// A night with stages set by hand hands in both the correction it was read with (`was`) and the one with the new
+    /// measured stages (`now`). A row whose correction is another one by now is left alone: the wearer saved while the
+    /// heal was staging, and their word stands.
     @discardableResult
-    public func updateSleepStages(deviceId: String, detectedStartTs: Int, stagesJSON: String) async throws -> Int {
+    public func updateSleepStages(deviceId: String, detectedStartTs: Int, stagesJSON: String,
+                                  correction: (was: String?, now: String?) = (nil, nil)) async throws -> Int {
         try syncWrite { db in
             try db.execute(sql: """
                 UPDATE sleepSession
-                SET stagesJSON = ?
-                WHERE deviceId = ? AND startTs = ? AND userEdited = 1
-                """, arguments: [stagesJSON, deviceId, detectedStartTs])
+                SET stagesJSON = ?, stageCorrection = ?
+                WHERE deviceId = ? AND startTs = ? AND userEdited = 1 AND stageCorrection IS ?
+                """, arguments: [stagesJSON, correction.now, deviceId, detectedStartTs, correction.was])
             return db.changesCount
+        }
+    }
+
+    /// One row whose stages the wearer set by hand, or gave back to the measured ones.
+    public struct SleepStageMutation: Equatable, Sendable {
+        public let deviceId: String
+        public let detectedStartTs: Int
+        public let startTsAdjusted: Int?
+        public let endTs: Int
+        public let userEdited: Bool
+        public let stagesJSON: String
+        public let stageCorrection: String?
+
+        public init(deviceId: String, detectedStartTs: Int, startTsAdjusted: Int?, endTs: Int, userEdited: Bool,
+                    stagesJSON: String, stageCorrection: String?) {
+            self.deviceId = deviceId
+            self.detectedStartTs = detectedStartTs
+            self.startTsAdjusted = startTsAdjusted
+            self.endTs = endTs
+            self.userEdited = userEdited
+            self.stagesJSON = stagesJSON
+            self.stageCorrection = stageCorrection
+        }
+    }
+
+    /// Write the stages of one night's rows in one transaction, so no reader ever sees half of a correction. Throws, and
+    /// writes nothing, when a row has gone or a restore swapped the file under the open store.
+    public func applySleepStages(_ rows: [SleepStageMutation]) async throws {
+        try syncWrite { db in
+            if Self.databaseFileHasMoved(db) { throw SleepGroupEditError.storeFileReplaced }
+            for row in rows {
+                guard let prior = try Row.fetchOne(db, sql: """
+                    SELECT startTs, endTs, startTsAdjusted FROM sleepSession WHERE deviceId = ? AND startTs = ?
+                    """, arguments: [row.deviceId, row.detectedStartTs]) else {
+                    throw SleepGroupEditError.rowMissing(step: .edit, deviceId: row.deviceId,
+                                                         detectedStartTs: row.detectedStartTs)
+                }
+                let oldStart: Int = prior["startTsAdjusted"] ?? prior["startTs"]
+                let oldEnd: Int = prior["endTs"]
+                try db.execute(sql: """
+                    UPDATE sleepSession
+                    SET startTsAdjusted = ?, endTs = ?, userEdited = ?, stagesJSON = ?, stageCorrection = ?
+                    WHERE deviceId = ? AND startTs = ?
+                    """, arguments: [row.startTsAdjusted, row.endTs, row.userEdited, row.stagesJSON, row.stageCorrection,
+                                     row.deviceId, row.detectedStartTs])
+                let newStart = row.startTsAdjusted ?? row.detectedStartTs
+                try Self.markAnalysisInputsChanged(db, deviceId: row.deviceId,
+                                                   timestamps: [oldStart, oldEnd, newStart, row.endTs])
+            }
         }
     }
 
@@ -964,7 +1031,7 @@ extension WhoopStore {
                               position: \.startTs) { db in
             let rows = try Row.decodeAll(db, sql: """
                 SELECT startTs, endTs, efficiency, restingHr, avgHrv, stagesJSON, userEdited,
-                       startTsAdjusted, stagingSparse FROM sleepSession
+                       startTsAdjusted, stagingSparse, stageCorrection FROM sleepSession
                 WHERE deviceId = ? AND startTs >= ? AND startTs <= ?
                 ORDER BY startTs ASC LIMIT ?
                 """, arguments: [deviceId, from, to, limit]) {
@@ -975,7 +1042,8 @@ extension WhoopStore {
                                        stagingSparse: $0["stagingSparse"],
                                        // The read knows the device it queried, so every block it hands
                                        // back carries it and no caller has to ask the store again.
-                                       deviceId: deviceId)
+                                       deviceId: deviceId,
+                                       stageCorrection: $0["stageCorrection"])
                 }
             return .init(rows: rows, complete: limit < 0 || rows.count < limit)
         }

@@ -1,4 +1,4 @@
-"""Both apps carry a still picture for every pose the core can ask for (`Figure.Person.still`), and no clip is in the repository."""
+"""Both apps carry a still picture for every pose and gesture the core can ask for (`Figure.Person.still`, `scene`), and no clip is in the repository."""
 import re
 import subprocess
 import unittest
@@ -12,7 +12,7 @@ KOTLIN = ROOT / "android/app/src/main/java/com/noop/ui/forge/ForgeTodayFigure.kt
 class FigurePictures(unittest.TestCase):
     def test_both_apps_carry_every_still(self):
         names = set(re.findall(r'"(figure_[a-z_0-9]+)"', CORE.read_text()))
-        self.assertEqual(len(names), 50)
+        self.assertEqual(len(names), 80)
         for name in names:
             self.assertTrue((ROOT / f"StrandiOS/Resources/Assets.xcassets/{name}.imageset/{name}.heic").exists(), f"iPhone: {name}")
             self.assertIn(f'"{name}" -> R.drawable.{name}\n', KOTLIN.read_text() + '"figure_grist" -> R.drawable.figure_grist\n')

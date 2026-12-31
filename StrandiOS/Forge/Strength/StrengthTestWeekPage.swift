@@ -52,7 +52,7 @@ struct StrengthTestWeekPage: View {
                 refusal
                 GuidedButton(title: offer.begin) { model.start(days: chosen(offer), place: offer.places.isEmpty ? nil : place, repo: repo) }
                     .disabled(model.busy || missing(offer) != nil)
-                if let missing = missing(offer) { quiet(missing) }
+                if let missing = self.missing(offer) { quiet(missing) }
             }
         }
     }

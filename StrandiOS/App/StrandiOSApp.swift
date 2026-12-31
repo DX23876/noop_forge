@@ -174,6 +174,7 @@ struct StrandiOSApp: App {
         ControlCenterBridge.install(model: model)
         // The Log widget's taps as well.
         QuickLogWidgetBridge.install(repo: model.repo)
+        RepCounterWidgetBridge.install(repo: model.repo)
         SemanticMemoryBackgroundTask.attach(coach: model.coach)
         // The scheduled morning brief's BGTask handler, registered before launch finishes for the same
         // reason as the three above: iOS only delivers a task whose identifier was registered at launch
@@ -364,6 +365,7 @@ struct StrandiOSApp: App {
         // scenePhase pass below starts the offload and wrote to Health in parallel with it, so a night
         // synced on open only reached Health at the next launch. Weak so the scene owns the bridge's
         // lifetime; the bridge no-ops unless Health was authorized.
+        ShakeReportWatch.shared.start(app: model)
         // Self-hosted push (Experimental, off by default): reads the same store, runs after an offload, on open
         // and from its own best-effort background refresh. It does nothing while push is not set up.
         SelfHostedPushRunner.shared.storeProvider = { [weak model] in await model?.repo.storeHandle() }
@@ -575,6 +577,8 @@ struct StrandiOSApp: App {
                         model.handleHealthImportURL(url)
                     } else if url.scheme == "noop", url.host == "energy" {
                         router.openEnergy()
+                    } else if url.scheme == "noop", url.host == "counter" {
+                        router.messagePage = "counter"
                     } else if url.scheme == "noop", url.host == "food" {
                         router.openFood()
                     } else if url.scheme == "noop", url.host == "coach" {
@@ -630,6 +634,7 @@ struct StrandiOSApp: App {
             if phase == .background { model.saveStressState() }
             // An entry made in the app shows on the Log widget too, and a new medication in its choices.
             if phase != .background { Task { @MainActor in await QuickLogWidgetBridge.refresh(repo: model.repo) } }
+            if phase != .background { Task { @MainActor in await RepCounterWidgetBridge.refresh(repo: model.repo) } }
             if phase == .active {
                 model.traceAppState("foreground")
                 // The weight widgets' dates count down and a weigh-in may have arrived from Apple Health.
@@ -822,6 +827,7 @@ private struct ShortcutHealthImportAlertHost: View {
 private struct iOSRootView: View {
     let model: AppModel
     @AppStorage("noop.onboarded") private var onboarded = false
+    @AppStorage(OnboardingWizard.againKey) private var setupAgain = false
     @AppStorage("noop.lastSeenChangelogVersion") private var lastSeenChangelog = ""
     @AppStorage("noop.acceptedTermsVersion") private var acceptedTerms = ""
     @State private var showWhatsNew = false
@@ -866,6 +872,12 @@ private struct iOSRootView: View {
                 .transition(.opacity)
                 .zIndex(1)
             }
+            // The setup opened again from Help. At the root, because a look tried in it draws the whole app again.
+            if setupAgain, onboarded || demoBypass {
+                OnboardingWizard(again: true, onFinished: { setupAgain = false })
+                    .transition(.opacity)
+                    .zIndex(1)
+            }
             // Terms acknowledgment gate — over EVERYTHING (before onboarding/pairing/Bluetooth) until
             // the current terms version is accepted; re-appears if the terms materially change.
             if acceptedTerms != Terms.currentVersion && !demoBypass {
@@ -880,6 +892,7 @@ private struct iOSRootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.35), value: onboarded)
+        .animation(.easeInOut(duration: 0.35), value: setupAgain)
         .animation(.easeInOut(duration: 0.35), value: acceptedTerms)
         .sheet(isPresented: $showWhatsNew, onDismiss: { automaticLaunchSheetResolved = true }) {
             WhatsNewView(onClose: {

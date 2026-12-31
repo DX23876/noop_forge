@@ -9,6 +9,9 @@ struct LiveWorkoutMetricsPage: View {
         ScrollView {
             VStack(spacing: NoopMetrics.space4) {
                 if let workout = model.activeWorkout { LiveWorkoutClock(workout: workout) }
+                #if os(iOS)
+                if let workout = model.activeWorkout { LiveRecordCard(recorder: model.gpsRecorder, workout: workout) }
+                #endif
                 LiveWorkoutExtraLine()
                 LiveWorkoutGuidanceView()
                 LiveWorkoutPacerView()

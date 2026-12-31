@@ -15,13 +15,13 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
     // Strap
     case strapWearCharge, strapNotConnecting, whoopApp
     // Values
-    case firstDays, fixNight, setAlarm, hrvRestingHR
+    case firstDays, fixNight, setAlarm, hrvRestingHR, coreBattery
     // Training
-    case startWorkout, logSet, importWorkouts
+    case startWorkout, logSet, importWorkouts, trainingLoad
     // Goals and coach
     case setGoal, coach
     // Data and help
-    case backup, importHistory, reportProblem
+    case backup, importHistory, designs, reportProblem
 
     enum Section: String, CaseIterable, Sendable {
         case today, strap, values, training, goalsCoach, data
@@ -42,10 +42,10 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         switch self {
         case .editTiles, .arrangePages, .rings, .todayAdvice, .momentum, .bell, .status, .logEntry, .logFood, .logWeight: return .today
         case .strapWearCharge, .strapNotConnecting, .whoopApp: return .strap
-        case .firstDays, .fixNight, .setAlarm, .hrvRestingHR: return .values
-        case .startWorkout, .logSet, .importWorkouts: return .training
+        case .firstDays, .fixNight, .setAlarm, .hrvRestingHR, .coreBattery: return .values
+        case .startWorkout, .logSet, .importWorkouts, .trainingLoad: return .training
         case .setGoal, .coach: return .goalsCoach
-        case .backup, .importHistory, .reportProblem: return .data
+        case .backup, .importHistory, .designs, .reportProblem: return .data
         }
     }
 
@@ -68,13 +68,16 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .fixNight: return String(localized: "Correct a night")
         case .setAlarm: return String(localized: "Set an alarm")
         case .hrvRestingHR: return String(localized: "HRV and resting heart rate, simply put")
+        case .coreBattery: return String(localized: "What the Core Battery shows")
         case .startWorkout: return String(localized: "Start and record a workout")
         case .logSet: return String(localized: "Log a set")
         case .importWorkouts: return String(localized: "Bring in workouts from Apple Health or Hevy")
+        case .trainingLoad: return String(localized: "What Training Load tells you")
         case .setGoal: return String(localized: "Set a goal")
         case .coach: return String(localized: "Connect the coach and ask it")
         case .backup: return String(localized: "Set up a backup and restore it")
         case .importHistory: return String(localized: "Import your history")
+        case .designs: return String(localized: "Change how Forge looks")
         case .reportProblem: return String(localized: "Report a problem")
         }
     }
@@ -116,12 +119,16 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
             return String(localized: "Open Sleep and tap Alarms in the list at the bottom. Set your wake time and turn the alarm on. Your strap then wakes you with a buzz on your wrist.")
         case .hrvRestingHR:
             return String(localized: "HRV, short for heart rate variability, is how much your heartbeat varies at rest; higher than your usual means you are well recovered. Resting heart rate is your lowest calm pulse at night; lower than usual is a good sign.")
+        case .coreBattery:
+            return String(localized: "The Core Battery is your energy for the rest of the day. It starts with your night and sinks with training, stress and time awake. It is an estimate, how you feel counts more.")
         case .startWorkout:
             return String(localized: "Tap the plus at the top of a main page and pick Start workout. Your strap records your heart rate while you train.")
         case .logSet:
             return String(localized: "Start a strength workout. Enter weight and repetitions in the row of the set, then tap its check mark.")
         case .importWorkouts:
             return String(localized: "Tap the person at the top of a page, then Data and Data sources. Connect Apple Health or Hevy there. Workouts recorded there then show up in Forge by themselves.")
+        case .trainingLoad:
+            return String(localized: "Training Load compares what you did in the last days with what you are used to. In the good range you get fitter, far above it you need more rest. You find it on Training after about two weeks.")
         case .setGoal:
             return String(localized: "Tap the person at the top of a page, then My goals. Choose what you want to reach, such as a weight, more strength days or better sleep. Forge shows each day how close you are.")
         case .coach:
@@ -130,6 +137,8 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
             return String(localized: "Everything Forge stores stays on this phone. Tap the person at the top of a page, then Data and Backup. Choose a folder there, so a lost or new phone does not mean lost data.")
         case .importHistory:
             return String(localized: "Tap the person at the top of a page, then Data and Data sources. There you bring in your past from WHOOP, Apple Health, Fitbit, Garmin, Oura and other apps.")
+        case .designs:
+            return String(localized: "Tap the person at the top of a page, then the gear and Appearance. There are seven looks, and you can make one of your own.")
         case .reportProblem:
             return String(localized: "Tap the person at the top of a page, then Help. There you share the strap log and report what went wrong. The log helps find the cause quickly.")
         }
@@ -155,13 +164,16 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .fixNight: return "bed.double"
         case .setAlarm: return "alarm"
         case .hrvRestingHR: return "heart"
+        case .coreBattery: return "circle.dotted.circle"
         case .startWorkout: return "figure.run"
         case .logSet: return "dumbbell"
         case .importWorkouts: return "arrow.down.circle"
+        case .trainingLoad: return "chart.bar"
         case .setGoal: return "flag"
         case .coach: return "sparkles"
         case .backup: return "externaldrive"
         case .importHistory: return "clock.arrow.circlepath"
+        case .designs: return "paintpalette"
         case .reportProblem: return "ladybug"
         }
     }
@@ -170,7 +182,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
     var target: HelpTarget? {
         switch self {
         case .editTiles: return .todayEdit
-        case .rings, .todayAdvice, .firstDays: return .today
+        case .rings, .todayAdvice, .firstDays, .coreBattery, .trainingLoad: return .today
         case .momentum: return .momentum
         case .bell: return .updates
         case .status: return .status
@@ -185,6 +197,7 @@ enum HelpTopic: String, CaseIterable, Codable, Sendable {
         case .setGoal: return .goals
         case .coach: return .coachSettings
         case .backup: return .backupSync
+        case .designs: return .appearance
         case .reportProblem: return .settingsHelp
         }
     }

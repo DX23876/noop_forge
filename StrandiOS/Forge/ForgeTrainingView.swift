@@ -138,8 +138,10 @@ struct ForgeTrainingView: View {
                             // The week, then the one action, then the rest. A wearer who hid "Your week" keeps it hidden.
                             if layoutStore.layout.isVisible("week") { weekHead } else { ForgePlaceRoom(state: place, tab: .training, height: 200) }
                             startHero
+                            ForgeRecordDaySlot()
                             if !programmes.isEmpty { MovementTodayRows(rows: programmes) }
                             exercisesRow
+                            routesRow
                             if let morning { morningRow(morning) }
                             // The wearer's order and choice of sections (#96), arranged by holding one (package 9); the
                             // start button stays on top.
@@ -208,6 +210,7 @@ struct ForgeTrainingView: View {
             guard PageReady.programmes, let book = await MovementReading.book(repo) else { return }
             programmes = MovementShown.today(book, today: MovementReading.today)
         }
+        .modifier(RecordDayLoader())
         .sheet(isPresented: $addingWorkout) { ForgeWorkoutEditor() }
         .alert(item: $importSummary) { summary in
             Alert(title: Text(summary.title), message: Text(summary.message), dismissButton: .default(Text("OK")))
@@ -222,8 +225,8 @@ struct ForgeTrainingView: View {
     /// The pages this tab already opens above its list. A section the wearer hid takes its door with it, so that page
     /// comes back as a row. Android keeps the same list (`trainingPagesAbove`).
     private var pagesAbove: Set<AppPages.ID> {
-        // The card under the start button, "All" on History, the tiles on Analysis.
-        var above: Set<AppPages.ID> = [.exercises, .programmes, .workouts, .strength, .endurance, .trainingLoad, .fitness]
+        // The two cards under the start button, "All" on History, the tiles on Analysis.
+        var above: Set<AppPages.ID> = [.exercises, .ways, .programmes, .workouts, .strength, .endurance, .trainingLoad, .fitness]
         let visible = layoutStore.layout.visible
         if visible.contains("plans") { above.insert(.weekPlan) }
         if visible.contains("week") { above.insert(.goals) }
@@ -286,7 +289,7 @@ struct ForgeTrainingView: View {
                     .accessibilityElement()
                     .accessibilityLabel(Text("loading"))
             } else if workouts.isEmpty {
-                Text("No workouts yet").font(ForgeFont.section).foregroundStyle(ForgeColor.text)
+                FigureBesideEmpty { Text("No workouts yet").font(ForgeFont.section).foregroundStyle(ForgeColor.text) }
             } else {
                 Text.forgeFigure(Self.duration(minutes(workouts)), 48).foregroundStyle(ForgeColor.text)
                     .lineLimit(1).minimumScaleFactor(0.6)
@@ -422,6 +425,16 @@ struct ForgeTrainingView: View {
     private func libraryRow(_ page: AppPages.ID, to route: ForgeRoute, line: String) -> some View {
         NavigationLink(value: route) {
             ForgeRow(systemImage: page.symbol, tint: ForgeColor.trainingData, title: AppPages.title(page), subtitle: line, plainMark: true)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The way to the routes, for the run, the walk and the ride: planning one, the own ones, files.
+    private var routesRow: some View {
+        NavigationLink(value: ForgeRoute.ways) {
+            rowCard(symbol: AppPages.ID.ways.symbol, title: AppPages.title(.ways),
+                    line: String(localized: "Plan a route or take one of yours"))
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)

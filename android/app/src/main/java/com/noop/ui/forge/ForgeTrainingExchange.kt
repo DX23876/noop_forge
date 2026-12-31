@@ -63,6 +63,7 @@ internal fun TrainingExchangeCard(onHistory: (CoreTrainingExchange.History) -> U
             when (core(context) { CoreTrainingExchange.importPlan(text) }) {
                 "ok" -> { onPlanImported(); StudioText.t("The training plan was imported.") }
                 "openGym" -> { onOpenGym(text); "" }
+                "notSaved" -> StudioText.t("Not saved. Try again.")
                 else -> StudioText.t("The training plan could not be imported.")
             }
         }

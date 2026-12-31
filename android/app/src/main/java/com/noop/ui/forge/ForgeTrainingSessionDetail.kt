@@ -112,8 +112,11 @@ internal fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = fal
             TextButton(onClick = { revision++ }) { Text(stringResource(R.string.forge_report_retry)) }
             return@SettingsColumn
         }
-        ReportNote(sessionDate(s.startTs) + " – " + sessionTime(s.endTs))
         val asks = justSaved && after?.optJSONObject("stop")?.optJSONObject("suggestion") != null
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space4), verticalAlignment = Alignment.Bottom) {
+            Box(Modifier.weight(1f)) { ReportNote(sessionDate(s.startTs) + " – " + sessionTime(s.endTs)) }
+            if (justSaved && afterRead && !asks) FigureCompanion("workout")
+        }
         if (!justSaved) row?.let { WorkoutStopSlot(vm, it, changed) }
         if (justSaved && !asks && s.summary != null) StrengthCompleteCard(s, showsTakeaway = true)
         else if (!asks) s.takeaway?.let { Text(it, style = Forge.type.headline, color = Forge.sceneInk.text) }

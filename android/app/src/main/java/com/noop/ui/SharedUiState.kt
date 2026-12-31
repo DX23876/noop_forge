@@ -18,6 +18,7 @@ import com.noop.ui.forge.MomentumDoneToday
 import com.noop.ui.forge.MomentumRequest
 import com.noop.ui.forge.MomentumSwipeHintState
 import com.noop.ui.forge.ProjectSharingState
+import com.noop.ui.forge.ShakeReportSwitch
 import com.noop.ui.forge.SleepArrival
 import com.noop.ui.forge.TabBarHabits
 import com.noop.ui.forge.ThemeRegistry
@@ -28,11 +29,14 @@ import com.noop.ui.forge.UserThemeStore
 import com.noop.ui.forge.ForgeExtras
 import com.noop.ui.forge.ProgrammeAsked
 import com.noop.ui.forge.ForgeOffers
+import com.noop.ui.forge.PlannedRoutes
 import com.noop.ui.forge.PrivateLock
 import com.noop.ui.forge.RegionShelf
 import com.noop.ui.forge.WeekStartPrefs
 import com.noop.ui.forge.ForgecoreReading
 import com.noop.ui.forge.TodayFigure
+import com.noop.ui.forge.RecordDayState
+import com.noop.core.RecordAttempts
 
 /**
  * Creates the Compose state that whole-app objects hold, once, before anything is drawn.
@@ -56,9 +60,10 @@ object SharedUiState {
             BottomBarStyleStore, ChartStylePrefs, AppearancePrefs, AccentPrefs, OnboardingAmbience, CardAppearance,
             ProfileAvatarStore, Palette, PowerSaveMonitor, QuietMotionMonitor, CoachTodayPrefs, BackgroundImageStore,
             ForgeCorePrefs, ForgeTabCache, WeekStartPrefs, CoachBreathPrefs, MomentumRequest, ForgeDesign, ForgeAccent,
-            SleepArrival, ForgeIconColors, ProjectSharingState, ForgeLogRequest, ForgeHelpRequest, ForgeBackground,
+            SleepArrival, ForgeIconColors, ProjectSharingState, ShakeReportSwitch, ForgeLogRequest, ForgeHelpRequest, ForgeBackground,
             CoreTile, CoreSportName, ThemeRegistry, UserThemeStore, UserFontStore, TodayHeaderPref, TodayScoreOrderPref, FreeTab, TabBarHabits,
-            ArrangementReset, ForgeExtras, ForgeOffers, ProgrammeAsked, PrivateLock, RegionShelf, ForgecoreReading, TodayFigure,
+            ArrangementReset, ForgeExtras, ForgeOffers, ProgrammeAsked, PrivateLock, RegionShelf, PlannedRoutes, ForgecoreReading, TodayFigure,
+            RecordDayState, RecordAttempts,
             MomentumDoneToday.state(app), MomentumSwipeHintState.state(app),
         )
         UpdateStore.prepare(app)

@@ -44,9 +44,9 @@ class LookError(ValueError):
     """The requested look cannot be made on that platform."""
 
 
-# The setup walk of a strap, page 1 to 11, as iOS names its steps (`--onboarding-step`, OnboardingWizard.Step.flow(.strap)).
-SETUP_STEPS = ("welcome", "what", "device", "bluetooth", "scan", "bonded", "profile", "priorities", "importData",
-               "notifications", "done")
+# The setup of a strap, page 1 to 16, by the names both phones take (`SetupStep` in the core, `SetupFlow().pages`).
+SETUP_STEPS = ("welcome", "figure", "device", "bluetooth", "scan", "bonded", "profile", "goal", "experience", "trainingDays",
+               "equipment", "design", "values", "importData", "notifications", "done")
 # How many messages Today's card is given (Android `demo_messages`; "warning" puts an illness warning in front of two).
 MESSAGE_COUNTS = ("0", "1", "2", "5", "warning")
 
@@ -152,7 +152,7 @@ class Look:
         if self.strap_kind:
             return ["--es", "demo_strap", self.strap_kind]
         if self.setup_page:
-            return ["--es", "demo_setup", str(self.setup_page)]
+            return ["--es", "demo_setup", SETUP_STEPS[self.setup_page - 1]]
         if self.messages is not None:
             return ["--es", "demo_messages", self.messages]
         if self.meals:

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -109,12 +110,22 @@ internal fun WayOverlay(way: ShownWay, onDismiss: () -> Unit) = ForgeOverlayPage
 }
 
 @Composable
-private fun WayPage(way: ShownWay, onBack: () -> Unit) {
+private fun WayPage(opened: ShownWay, onBack: () -> Unit) {
     val vm = activityViewModel()
+    val context = LocalContext.current
+    var way by remember(opened) { mutableStateOf(opened) }
+    // A planned route is read again after it was changed; once it is deleted its page closes.
+    if (opened.plannedId != null) LaunchedEffect(opened.plannedId, PlannedRoutes.changes) {
+        when (val read = PlannedRoutes.read(context, opened.plannedId)) {
+            is PlannedRoutes.Read.Here -> way = read.way
+            PlannedRoutes.Read.Gone -> onBack()
+            PlannedRoutes.Read.Failed -> Unit
+        }
+    }
     var shares by rememberSaveable { mutableStateOf(false) }
     ForgePlainPage(way.title, onBack) {
         ForgeWayMap(listOf(ForgeWay(listOf(way.line))), StudioText.t("Map of the route: %@", way.title), height = 320.dp, credit = way.credit)
-        FollowRouteButton(way.id, way.title)
+        if (way.canBeFollowed) FollowRouteButton(way.id, way.title, way.family)
         way.notes.forEach { ForgeQuietText(it) }
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             way.facts.forEachIndexed { i, fact ->
@@ -127,11 +138,13 @@ private fun WayPage(way: ShownWay, onBack: () -> Unit) {
             }
         }
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-            if (vm != null && way.workout != null) LastWorkoutRow(vm, way.workout)
+            val last = way.workout
+            if (vm != null && last != null) LastWorkoutRow(vm, last)
             HubRow(Icons.Rounded.Share, Forge.colors.trainingAccent, StudioText.t("Share a picture"), "") { shares = true }
         }
+        way.plannedId?.let { PlannedWayActions(it, way.title, way.exportNote) }
     }
-    if (shares) WayShareFlow(ShareSubject.Line(way.polyline, way.credit)) { shares = false }
+    if (shares) WayShareFlow(ShareSubject.Line(way.polyline, way.credit, way.exportNote)) { shares = false }
 }
 
 /** Nothing when the workout is not among the ones the app holds any more. */

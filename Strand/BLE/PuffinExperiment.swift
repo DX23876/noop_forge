@@ -93,10 +93,12 @@ enum PuffinExperiment {
     /// stored a choice are simply overruled, not migrated.
     static var spo2CandidateDisplayEnabled: Bool { true }
 
-    /// Lab "Blood oxygen on a WHOOP 4.0 (unconfirmed)": lets the 4.0's `spo2_candidate_86` (#2945) reach the
-    /// Blood Oxygen tile. Default OFF: the byte is read from one community decode with three Apple Watch
-    /// comparisons. Its windows are logged on every offload either way; it is never written to Apple Health
-    /// or Health Connect and never feeds a score. Mirrors the Android `PuffinExperiment.KEY_WHOOP4_SPO2`.
+    /// Lab "Blood oxygen on a WHOOP 4.0": lets the 4.0's `spo2_candidate_86` (#2945) reach the Blood Oxygen tile and the
+    /// day's timeline. ON by default since 2026-12-31 (owner's decision, docs/fork/decisions.md); whoever set the switch
+    /// keeps their choice. The byte is read from one community decode with three Apple Watch comparisons, so it is always
+    /// marked as not confirmed, never judged against a range, never written to Apple Health or Health Connect, and feeds
+    /// no score and no alert. Read it only through `whoop4Spo2CandidateEnabled` or an `@AppStorage` that defaults to
+    /// true. Mirrors the Android `NoopPrefs.whoop4Spo2Candidate`.
     static let whoop4Spo2CandidateKey = "noopWhoop4Spo2Candidate"
 
     /// Lab "Score the watch alongside": the Apple Watch's own days are scored into their own rows after
@@ -108,7 +110,7 @@ enum PuffinExperiment {
     static let watchEffortFillKey = "noopWatchEffortFill"
     static var watchEffortFillEnabled: Bool { UserDefaults.standard.bool(forKey: watchEffortFillKey) }
 
-    static var whoop4Spo2CandidateEnabled: Bool { UserDefaults.standard.bool(forKey: whoop4Spo2CandidateKey) }
+    static var whoop4Spo2CandidateEnabled: Bool { UserDefaults.standard.object(forKey: whoop4Spo2CandidateKey) as? Bool ?? true }
 
     /// The caption beside a shown SpO2 candidate, from ONE place: the 5.0 and MG measure it themselves, a
     /// 4.0's value is unconfirmed. Every candidate caption reads this.
@@ -137,9 +139,10 @@ enum PuffinExperiment {
 
     static var exerciseVO2maxEnabled: Bool { UserDefaults.standard.bool(forKey: exerciseVO2maxKey) }
 
-    /// Opt-in strength share of Effort (#2438, `StrengthEffort`): a rated strength session adds session RPE ×
-    /// minutes to its day's load before the curve. Default OFF: the scale rests on an assumed RPE 7 in the WHOOP
-    /// exports it was fitted on.
+    /// Strength share of Effort (#2438, `StrengthEffort`): a rated strength session adds session RPE ×
+    /// minutes to its day's load before the curve. ON by default since 2026-12-31 (owner's decision,
+    /// docs/fork/decisions.md); whoever set the switch keeps their choice. The scale still rests on an assumed RPE 7.
+    /// Read it only through `effortStrengthBonusEnabled` or an `@AppStorage` that defaults to true.
     static let effortStrengthBonusKey = "noopEffortStrengthBonus"
 
     /// Lab "Experimental devices" (decision 13, 2026-12-17): the add-device assistant offers the experimental brands
@@ -147,7 +150,7 @@ enum PuffinExperiment {
     /// working whatever this says; it gates only the offer. Mirrors the Android `NoopPrefs.KEY_LAB_EXPERIMENTAL_DEVICES`.
     static let experimentalDevicesKey = "noopLabExperimentalDevices"
 
-    static var effortStrengthBonusEnabled: Bool { UserDefaults.standard.bool(forKey: effortStrengthBonusKey) }
+    static var effortStrengthBonusEnabled: Bool { UserDefaults.standard.object(forKey: effortStrengthBonusKey) as? Bool ?? true }
 
     /// Opt-in "Continuous HRV capture": hold the dense realtime HR stream armed even with no Live screen
     /// open, so the strap banks beat-to-beat R-R intervals 24/7 for far better overnight HRV/recovery/

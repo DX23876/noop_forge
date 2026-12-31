@@ -180,7 +180,7 @@ extension TrainingGuidanceReader {
 
 /// The minutes inside finished sessions, kept between launches: reading them anew means loading every heartbeat of
 /// months of training. A value is only ever a shortcut and is worked out again when it is missing.
-private actor SpanMinutes {
+actor SpanMinutes {
     static let shared = SpanMinutes()
     /// With the recipe's version: a changed count of the active minutes must not be paired with sums of the one before.
     static let key = "training.spanMinutes.\(AnalysisRecipe.currentVersion)", limit = 600
@@ -207,6 +207,14 @@ private actor SpanMinutes {
             passing[key] = Passing(value: value, store: store, until: now.addingTimeInterval(Self.passingSeconds))
         }
         return value
+    }
+
+    /// For a test, which must not be answered from what an earlier run left on this machine.
+    func forget() {
+        UserDefaults.standard.removeObject(forKey: Self.key)
+        values = nil
+        passing = [:]
+        changed = false
     }
 
     private func load() -> [String: Int] {

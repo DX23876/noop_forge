@@ -113,7 +113,7 @@ enum CoreStudioBuilder {
         }
         b.open(experience: studio.profile.experience, motivationTags: tags, today: studio.today,
                priorities: OnboardingPriorities.load(),
-               after: args["afterFirst"] as? Bool == true ? studio.active : nil)
+               after: args["afterFirst"] as? Bool == true ? studio.active : nil, said: SetupAnswers.load())
         b.hasEatingPlan = DietPlan.decode(dietPlan(args)) != nil
         b.hasWeight = await host.studioLatestWeightKg() != nil
         let id = UUID().uuidString

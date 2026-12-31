@@ -3,7 +3,7 @@ import StrandAnalytics
 import WhoopStore
 
 /// The load rated strength sessions add to Effort beyond their heart rate (#2438, Lab switch
-/// `AnalysisSettings.effortStrengthBonus`, off by default).
+/// `AnalysisSettings.effortStrengthBonus`, on by default in both apps).
 ///
 /// A session counts when its fused activity is strength (`TrainingActivityKind.strength`; yoga and pilates are
 /// mobility) and the wearer rated it. The rating is the one Training Load reads: the latest answer per canonical

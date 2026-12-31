@@ -362,6 +362,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         if (showW && ForgeDesign.preview && !s.hasDraft && runningSport == null) {
             TrainingStartHero(daySession, onStart = { showAll = true }, onAdd = { addingWorkout = true },
                               onImported = { viewModel.loadWorkouts() })
+            ForgeRecordDaySlot(viewModel)
         }
         if (showW && ForgeDesign.preview) MovementTodayRows()
         // The way to every ready programme and every exercise, right under the start button, as iOS's `exercisesRow` (owner 2026-12-26).
@@ -371,6 +372,11 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                                                      com.noop.core.StudioText.t("Mobility, stretching, core and strength plans"), false) { programmes(MoreDest.Programmes) }
             TrainingGroupRow(Icons.Rounded.SportsGymnastics, Forge.colors.effort, stringResource(R.string.forge_library_title),
                              stringResource(R.string.forge_library_subtitle), programmes != null) { page = TrainingPage.Library }
+        }
+        // The way to the routes, for the run, the walk and the ride (iOS `routesRow`).
+        if (showW && ForgeDesign.preview) ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+            TrainingGroupRow(MoreDest.Ways.icon, Forge.colors.effort, MoreDest.Ways.pageTitle(),
+                             com.noop.core.StudioText.t("Plan a route or take one of yours"), false) { more.push(MoreRoute.Dest(MoreDest.Ways)) }
         }
         // The morning after a workout: how the night went, one row that opens it (iOS `morningRow`).
         val morning by androidx.compose.runtime.produceState<com.noop.core.CoreSessionEcho.Morning?>(null, coreRevision, workouts) {

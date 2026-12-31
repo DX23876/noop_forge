@@ -63,7 +63,9 @@ public enum SleepMarkBounds {
     /// left alone, and a tap that happened to fall on a whole minute is left alone too: the repair only ever
     /// errs towards keeping a correction.
     public static func isMarkLocked(_ row: CachedSleepSession, bedtimes: Set<Int>, wakes: Set<Int>) -> Bool {
-        guard row.userEdited, let start = row.startTsAdjusted, bedtimes.contains(start) else { return false }
+        // Stages set by hand mark a row as edited too, and they are the wearer's.
+        guard row.userEdited, row.stageCorrection == nil,
+              let start = row.startTsAdjusted, bedtimes.contains(start) else { return false }
         return start % 60 != 0 && row.endTs % 60 != 0 && !wakes.contains(row.endTs)
     }
 

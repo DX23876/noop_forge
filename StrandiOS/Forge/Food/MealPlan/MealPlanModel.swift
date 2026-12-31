@@ -49,6 +49,8 @@ final class MealPlanModel {
     var dayKey: String { when == .today ? today : tomorrow }
     var day: MealPlanBook.Day? { days[dayKey] }
     var isToday: Bool { when == .today }
+    /// The day has changed since the plan was read: what is held is of yesterday.
+    var isOfAnotherDay: Bool { phase == .ready && days[today] == nil }
 
     /// The meal to eat next: the first one still open that can be logged as it stands.
     var nextId: String? { isToday ? day?.items.first { !$0.eaten && $0.dish != nil && $0.conflict != .holds }?.id : nil }

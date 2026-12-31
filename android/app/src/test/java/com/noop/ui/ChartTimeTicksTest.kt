@@ -46,22 +46,31 @@ class ChartTimeTicksTest {
         assertEquals(listOf("14:15", "14:30", "14:45", "15:00"), ticks.map { it.second })
     }
 
-    @Test fun thirtyMinutesTicksEveryFiveMinutes() {
+    /** Labels with minutes in them are wide: six or more run into each other on a phone. Twin of the Swift test. */
+    @Test fun deepZoomNeverHasMoreThanFiveTicks() {
+        for (minutes in 1L until 120L) {
+            val start = at(2026, 7, 10, 14, 0)
+            val count = chartTimeTicks(start, start + minutes * 60, kyiv, deepZoom = true).size
+            assertTrue("$minutes min: $count ticks", count in 2..5)
+        }
+    }
+
+    @Test fun thirtyMinutesTicksEveryTenMinutes() {
         val ticks = chartTimeTicks(at(2026, 7, 10, 14, 2), at(2026, 7, 10, 14, 32), kyiv, deepZoom = true)
-        assertEquals(listOf("14:05", "14:10", "14:15", "14:20", "14:25", "14:30"), ticks.map { it.second })
+        assertEquals(listOf("14:10", "14:20", "14:30"), ticks.map { it.second })
     }
 
-    @Test fun tenMinutesTicksEveryTwoMinutes() {
+    @Test fun tenMinutesTicksEveryFiveMinutes() {
         val ticks = chartTimeTicks(at(2026, 7, 10, 14, 1), at(2026, 7, 10, 14, 11), kyiv, deepZoom = true)
-        assertEquals(listOf("14:02", "14:04", "14:06", "14:08", "14:10"), ticks.map { it.second })
+        assertEquals(listOf("14:05", "14:10"), ticks.map { it.second })
     }
 
-    @Test fun fiveMinutesTicksEveryMinute() {
+    @Test fun fiveMinutesTicksEveryTwoMinutes() {
         // 5-minute window from 14:00:30 to 14:05:30 — use epoch math since at() has no seconds param.
         val start = at(2026, 7, 10, 14, 0) + 30
         val end = at(2026, 7, 10, 14, 5) + 30
         val ticks = chartTimeTicks(start, end, kyiv, deepZoom = true)
-        assertEquals(listOf("14:01", "14:02", "14:03", "14:04", "14:05"), ticks.map { it.second })
+        assertEquals(listOf("14:02", "14:04"), ticks.map { it.second })
     }
 
     /**

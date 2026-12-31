@@ -17,8 +17,9 @@ enum PageReady {
         ("followRoute", followRoute), ("stepBeat", stepBeat), ("trackMode", trackMode), ("mealPlan", mealPlan), ("shoppingList", shoppingList),
         ("programmes", programmes), ("daySession", daySession), ("runWalk", runWalk), ("moveSession", moveSession), ("planPause", planPause), ("sober", sober),
         ("medication", medication), ("ageSliders", ageSliders), ("speed", speed), ("heat", heat), ("reserve", reserve),
-        ("strengthTest", strengthTest), ("ways", ways), ("privatePlaces", privatePlaces), ("newRoutes", newRoutes),
+        ("strengthTest", strengthTest), ("ways", ways), ("planRoute", planRoute), ("privatePlaces", privatePlaces), ("newRoutes", newRoutes),
         ("restoreWorkout", restoreWorkout), ("sharePicture", sharePicture), ("yearInSport", yearInSport), ("medals", medals),
-        ("weekSuggestion", weekSuggestion)
+        ("weekSuggestion", weekSuggestion),
+        ("recordDay", recordDay), ("skillLadders", skillLadders), ("repCounter", repCounter)
     ]
 }

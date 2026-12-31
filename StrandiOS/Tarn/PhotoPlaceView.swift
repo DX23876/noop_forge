@@ -33,9 +33,11 @@ struct PhotoPlaceView: View {
             }
             .task(id: [light.from, light.to]) { await load([light.from, light.to]) }
         }
-        .onAppear {
-            shown = true
-            marks = marks ?? UIImage(contentsOfFile: folder.appendingPathComponent("motion.png").path)
+        .onAppear { shown = true }
+        .task {
+            guard marks == nil else { return }
+            let file = folder.appendingPathComponent("motion.png").path
+            marks = await Task.detached(priority: .userInitiated) { UIImage(contentsOfFile: file)?.preparingForDisplay() }.value
         }
         // A page that is covered or left keeps its picture and stops drawing.
         .onDisappear { shown = false }
@@ -117,6 +119,9 @@ enum PlacePictures {
         cache.countLimit = 4
         return cache
     }()
+
+    /// The picture when it is unpacked already.
+    static func known(_ path: String) -> UIImage? { kept.object(forKey: path as NSString) }
 
     static func picture(_ path: String) -> UIImage? {
         if let known = kept.object(forKey: path as NSString) { return known }

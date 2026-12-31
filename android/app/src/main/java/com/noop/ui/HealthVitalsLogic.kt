@@ -37,7 +37,8 @@ internal data class Vital(
         get() {
             val personal = banding.basis == VitalBands.Basis.PERSONAL
             return when (banding.band) {
-                VitalBands.Band.NO_DATA -> StudioText.t("No data")
+                // A value nobody judges is a WHOOP 4.0's blood oxygen.
+                VitalBands.Band.NO_DATA -> if (value == null) StudioText.t("No data") else StudioText.t("Experimental, not confirmed")
                 VitalBands.Band.IN_RANGE -> if (personal) StudioText.t("In your range") else StudioText.t("In the typical range")
                 VitalBands.Band.OUT_OF_RANGE -> if (personal) StudioText.t("Outside your range") else StudioText.t("Outside the typical range")
             }
@@ -175,6 +176,7 @@ internal fun vitalsFor(
     val perMinute = uiString(R.string.forge_sl_per_min)
     // No raw SpO₂ reading: `spo2Red` / `spo2Ir` are the v24 words @68 / @70, the long-term averages of the strap's
     // capacitive wear sensor (docs/BLE_REVERSE_ENGINEERING.md), not red and infrared light.
+    val oxygenUnconfirmed = d != null && d.day in strapOxygenDays && Spo2CandidateCaption.activeIsWhoop4
     return listOf(
         Vital(
             key = "resp", label = uiString(R.string.today_driver_respiratory), unit = perMinute,
@@ -191,10 +193,12 @@ internal fun vitalsFor(
             readingDay = todayKey,
             // Population-only on purpose: an absolute <95% floor is meaningful regardless
             // of personal baseline (no "spo2" MetricCfg exists).
-            banding = VitalBands.band(d?.spo2Pct, emptyList(), 95.0..100.0, null),
+            // A WHOOP 4.0's figure is not confirmed, so it is neither called good nor low (as on iOS).
+            banding = VitalBands.band(if (oxygenUnconfirmed) null else d?.spo2Pct,
+                                      emptyList(), 95.0..100.0, null),
             sparkline = trail(d?.spo2Pct) { it.spo2Pct },
             // On a 5.0/MG the strap's own figure is real saturation, on a 4.0 it is not confirmed.
-            unconfirmed = d != null && d.day in strapOxygenDays && Spo2CandidateCaption.activeIsWhoop4,
+            unconfirmed = oxygenUnconfirmed,
         ),
         Vital(
             key = "rhr", label = uiString(R.string.l10n_health_screen_resting_hr_26677094), unit = "bpm",

@@ -28,6 +28,7 @@ import com.noop.ui.NoopPrefs
 internal object ForgeExtras {
     const val SOBER = "extras.sober"
     const val MEDICATION = "extras.medication"
+    /** Read by nobody: whether the figure stands anywhere is the core's choice ([com.noop.core.CoreFigure]). Older backups carry the key. */
     const val FIGURE = "extras.figure"
     /** Forgecore stands under Experiments, not under Extras, and is on until the wearer turns it off. */
     const val FORGECORE = "experiments.forgecore"

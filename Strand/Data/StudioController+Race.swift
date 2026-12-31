@@ -238,8 +238,9 @@ extension StudioController {
     private static let outdoor: Set<PlannedDay.Family> = [.running, .cycling, .walking, .hiking]
 
     private func trainingWish(repo: any StudioRepository) async -> WeatherWish? {
-        guard let active, active.sessions(on: today).contains(where: { Self.outdoor.contains($0.family) }),
-              let p = await repo.studioTrainingPlace() else { return nil }
+        // An outdoor session of the plan, or a running record in reach today.
+        let outside = active?.sessions(on: today).contains { Self.outdoor.contains($0.family) } ?? false
+        guard outside || recordRunDay == today, let p = await repo.studioTrainingPlace() else { return nil }
         return WeatherWish(id: WeatherWish.trainingId, lat: p.lat, lon: p.lon, day: today)
     }
 

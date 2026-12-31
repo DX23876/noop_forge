@@ -54,6 +54,7 @@ enum PlusSheet {
         case .drink: return String(localized: "Drink")
         case .journal: return String(localized: "Journal")
         case .addWorkout: return String(localized: "Add workout")
+        case .counter: return AppPages.title(.repCounter)
         case .sleep: return AppPages.title(.addSleep)
         case .fasting: return fasting ? String(localized: "End fast") : String(localized: "Start fast")
         case .status: return String(localized: "Sick, injured or a break")
@@ -75,7 +76,7 @@ enum PlusSheet {
             case let days?: return String(localized: "Last weigh-in \(days) days ago")
             }
         case .journal: return String(localized: "Nothing in your journal today")
-        case .frequent, .water: return ""
+        case .frequent, .water, .counter: return ""
         }
     }
 }

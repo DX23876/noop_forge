@@ -62,6 +62,11 @@ struct FullDayChartView: View {
     @State private var metricUnsupported = false
     /// The active device is a WHOOP, which leaves out the tracks only a ring fills.
     @State private var isWhoop = true
+    /// The SpO₂ track of a WHOOP 4.0: the unconfirmed candidate byte, drawn only while its Lab switch is on.
+    @State private var spo2Experimental = false
+    @AppStorage(PuffinExperiment.whoop4Spo2CandidateKey) private var spo2LabOn = true
+    /// The last day with candidate values, offered where the shown one has none.
+    @State private var spo2LastDay: Date?
 
     @State private var series: Repository.TimelineSeries = .empty { didSet { drawn.key = nil } }
     /// The series as it is drawn, kept while the wearer zooms and pans: every step of the gesture runs the body, and
@@ -78,6 +83,9 @@ struct FullDayChartView: View {
     @State private var workoutSpans: [OverviewHRChart.WorkoutSpan] = []
     /// The visible window the chart's gestures mutate. nil → full day (the chart falls back to `dayBounds`).
     @State private var zoomDomain: ClosedRange<Date>? = nil
+    /// The value axis of the last window that held readings, and the metric it was for: a zoom or drag onto a gap
+    /// keeps the axis it came from.
+    @State private var lastRange: (metric: Repository.TimelineMetric, range: ClosedRange<Double>)?
     @State private var loading = true
     /// The silences of the drawn series, with their reasons.
     @State private var gaps: [ChartGapMark] = []
@@ -142,6 +150,7 @@ struct FullDayChartView: View {
                 chartCard
                 MarkedMomentsCard(moments: shownMoments, undo: undo)
             }
+            if spo2Experimental, spo2LabOn, !series.points.isEmpty { spo2Note }
             zoomHint
         }
         .forgeUndoBar(undo)
@@ -155,11 +164,17 @@ struct FullDayChartView: View {
             zoomDomain = nil
             zone = .current
         }
+        // Another signal opens on the whole day again (as on Android), and never draws the last one's readings as its own.
+        .onChangeCompat(of: metric) { _ in
+            zoomDomain = nil
+            series = .empty
+            loading = true
+        }
         .task(id: taskKey) { await reload() }
         .task(id: annotationKey) { await reloadAnnotations() }
         .task(id: "\(annotationKey)|\(metric.rawValue)") { await loadCompanions() }
         .task { await landOnLatestDayIfNeeded() }
-        .task(id: "\(metric.rawValue)|\(repo.deviceId)") { await resolveMetricUnsupported() }   // #623
+        .task(id: "\(metric.rawValue)|\(repo.deviceId)|\(repo.refreshSeq)") { await resolveMetricUnsupported() }   // #623
         // Again once the store has loaded: opened by a cold launch, the page is here before the device registry is.
         .task(id: "\(repo.deviceId)|\(repo.loaded)") {
             sourceName = repo.activeDeviceDisplayName()
@@ -177,6 +192,8 @@ struct FullDayChartView: View {
     /// every WHOOP: a 4.0's stored `@80` is an optical control word, not breathing (#2945), and its copy
     /// points at the Health screen, where any WHOOP's R-R estimate runs. A non-WHOOP device is never told so.
     private func resolveMetricUnsupported() async {
+        spo2Experimental = metric == .spo2 && repo.activeStrapIsWhoop() && !repo.activeStrapIsWhoop5()
+        spo2LastDay = spo2Experimental ? await repo.latestSpo2CandidateDay() : nil
         switch metric {
         case .spo2:
             metricUnsupported = repo.activeStrapIsWhoop5() ? !(await repo.strapHasEverProduced(metric)) : repo.activeStrapIsWhoop()
@@ -199,7 +216,7 @@ struct FullDayChartView: View {
     private var taskKey: String {
         let lo = Int(visibleWindow.lowerBound.timeIntervalSince1970)
         let hi = Int(visibleWindow.upperBound.timeIntervalSince1970)
-        return "\(metric.rawValue)|\(Int(dayStart.timeIntervalSince1970))|\(ownedOnly)|\(lo)|\(hi)|\(repo.refreshSeq)"
+        return "\(metric.rawValue)|\(Int(dayStart.timeIntervalSince1970))|\(ownedOnly)|\(lo)|\(hi)|\(repo.refreshSeq)|\(spo2LabOn)"
     }
 
     // MARK: Controls
@@ -273,12 +290,14 @@ struct FullDayChartView: View {
         }
     }
 
-    private var dayLabel: String {
+    private var dayLabel: String { dayLabel(dayStart) }
+
+    private func dayLabel(_ day: Date) -> String {
         let today = Repository.logicalDayStart(Date())
-        if Calendar.current.isDate(dayStart, inSameDayAs: today) { return String(localized: "Today") }
-        if Calendar.current.isDate(dayStart, inSameDayAs: TimelineDay.start(today, offset: -1)) { return String(localized: "Yesterday") }
+        if Calendar.current.isDate(day, inSameDayAs: today) { return String(localized: "Today") }
+        if Calendar.current.isDate(day, inSameDayAs: TimelineDay.start(today, offset: -1)) { return String(localized: "Yesterday") }
         Self.dayFmt.timeZone = .current   // a static formatter keeps the zone it was made in, also after a flight
-        return Self.dayFmt.string(from: dayStart)
+        return Self.dayFmt.string(from: day)
     }
 
     private static let dayFmt: DateFormatter = {
@@ -329,26 +348,21 @@ struct FullDayChartView: View {
     @ViewBuilder private var chartCard: some View {
         ChartCard(
             title: LocalizedStringKey(metric.title),
-            subtitle: resolutionSubtitle,
+            subtitle: [draggedToDays, resolutionSubtitle].compactMap { $0 }.joined(separator: " · "),
             trailing: latestReadout,
             height: 280,
             tint: StrandPalette.metricRose
         ) {
-            if loading && series.points.isEmpty {
+            // Zoomed in, the chart stays even over a gap: taking it away would end the pinch or drag that
+            // led there and leave nothing to drag back with.
+            if !series.points.isEmpty || zoomDomain != nil {
+                zoomableChart.overlay {
+                    if series.points.isEmpty && !loading { emptyState.allowsHitTesting(false) }
+                }
+            } else if loading {
                 loadingState
-            } else if series.points.isEmpty {
-                emptyState
             } else {
-                chart(height: 280, looked: dayBounds, zoom: $zoomDomain)
-                    #if os(macOS)
-                    // macOS has no pinch here, so wheel/trackpad scroll zooms about the cursor-agnostic centre.
-                    // (DeepTimeline owns the scroll handler; the chart's own gesture covers drag-pan.)
-                    .modifier(ScrollToZoomModifier(
-                        current: { visibleWindow },
-                        bounds: panBounds,   // #986: match the widened pan clamp
-                        apply: { zoomDomain = $0 }
-                    ))
-                    #endif
+                emptyState
             }
         } footer: {
             if !series.points.isEmpty {
@@ -362,6 +376,19 @@ struct FullDayChartView: View {
                 statsFooter
             }
         }
+    }
+
+    private var zoomableChart: some View {
+        chart(height: 280, looked: dayBounds, zoom: $zoomDomain)
+            #if os(macOS)
+            // macOS has no pinch here, so wheel/trackpad scroll zooms about the cursor-agnostic centre.
+            // (DeepTimeline owns the scroll handler; the chart's own gesture covers drag-pan.)
+            .modifier(ScrollToZoomModifier(
+                current: { visibleWindow },
+                bounds: panBounds,   // #986: match the widened pan clamp
+                apply: { zoomDomain = $0 }
+            ))
+            #endif
     }
 
     /// `series.points` in the DISPLAYED unit (#101) — for every metric but skin temp this is just the raw
@@ -412,7 +439,7 @@ struct FullDayChartView: View {
             zoomDomain: zoom,
             zoomBounds: panBounds,   // #986: pan/scroll clamp is the rolling 3-day window, not one day
             valueFormat: { "\(format($0))\(unitSuffix)" },
-            dateFormat: { Self.timeFmt.string(from: $0) },
+            dateFormat: { (series.isRaw ? Self.secondFmt : Self.timeFmt).string(from: $0) },
             gaps: gaps,
             companion: companions.chosen == Self.kind(of: metric) ? nil : companions.shown
         )
@@ -440,13 +467,42 @@ struct FullDayChartView: View {
             Text("No \(metric.title.lowercased()) here")
                 .font(StrandFont.body)
                 .foregroundStyle(StrandPalette.textSecondary)
-            Text(emptyReason)
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .multilineTextAlignment(.center)
+            // A gap inside a zoomed-in day is off the wrist or not measured, not something still to be synced.
+            if zoomDomain == nil || metricUnsupported {
+                Text(emptyReason)
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .multilineTextAlignment(.center)
+            }
+            if ownedOnly, spo2Experimental, zoomDomain == nil {
+                // Only where the strap has sent any: switched on, the page would else be as empty as before.
+                if !spo2LabOn, spo2LastDay != nil {
+                    Button("Show experimental values") { Task { await showSpo2Candidate() } }
+                        .buttonStyle(NoopButtonStyle(.secondary))
+                } else if spo2LabOn, let spo2LastDay, spo2LastDay != dayStart {
+                    Button("Last readings: \(dayLabel(spo2LastDay))") { showDay(spo2LastDay) }
+                        .buttonStyle(NoopButtonStyle(.secondary))
+                }
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .padding(.horizontal, NoopMetrics.space6)
+    }
+
+    /// Switches the Lab's "Blood oxygen on a WHOOP 4.0" on, and goes to the last day with values if this one has none.
+    private func showSpo2Candidate() async {
+        spo2LabOn = true
+        let shown = await repo.timelineSeries(metric: .spo2, from: Int(dayBounds.lowerBound.timeIntervalSince1970),
+                                              to: Int(dayBounds.upperBound.timeIntervalSince1970))
+        if shown.points.isEmpty, let spo2LastDay { showDay(spo2LastDay) }
+        await AppModel.shared?.whoop4Spo2CandidateChanged()
+    }
+
+    private func showDay(_ day: Date) {
+        withAnimation(StrandMotion.interactive) {
+            dayStart = day
+            zoomDomain = nil
+        }
     }
 
     /// #623: on a 5.0/MG the SpO2 track, and on any WHOOP the respiration track, is PERMANENTLY empty, so
@@ -454,6 +510,11 @@ struct FullDayChartView: View {
     /// the Health screen where the R-R/RSA estimate surfaces. Strap view only (ownedOnly). Twin of Android
     /// FullDayChartScreen.EmptyTimelineState.
     private var emptyReason: String {
+        if ownedOnly, spo2Experimental {
+            return spo2LabOn
+                ? String(localized: "Experimental and not confirmed: a WHOOP 4.0 seems to measure blood oxygen in short windows while you sleep.")
+                : String(localized: "Experimental and not confirmed yet: a WHOOP 4.0 seems to measure blood oxygen while you sleep. The values stay off until you turn them on.")
+        }
         if ownedOnly, metricUnsupported, metric == .spo2 {
             return repo.activeStrapIsWhoop5()
                 ? String(localized: "The WHOOP 5.0 and MG measure blood oxygen while you sleep. The readings appear here once a night has been synced.")
@@ -467,6 +528,16 @@ struct FullDayChartView: View {
             : String(localized: "Other sources don’t offload raw per-second data on-device.")
     }
 
+    /// Under drawn blood oxygen of a WHOOP 4.0: what the values are worth, and where they are switched off.
+    private var spo2Note: some View {
+        Text("These values are experimental and not confirmed. They can be wrong, so don’t use them for health decisions. You can turn them off in the Lab in Settings.")
+            .font(StrandFont.footnote)
+            .foregroundStyle(StrandPalette.textSecondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, NoopMetrics.space1)
+    }
+
     @ViewBuilder private var zoomHint: some View {
         HStack(spacing: NoopMetrics.space2) {
             Image(systemName: zoomDomain == nil ? "arrow.up.left.and.arrow.down.right" : "arrow.down.right.and.arrow.up.left")
@@ -474,7 +545,7 @@ struct FullDayChartView: View {
             #if os(macOS)
             Text(zoomDomain == nil ? "Scroll to zoom · drag to pan" : "Zoomed in. Drag to pan")
             #else
-            // #979 spin-off: name the hold-to-scrub affordance — a hidden gesture nobody tries is a
+            // #979 spin-off: name the read-out — a hidden gesture nobody tries is a
             // feature that doesn't exist. (On the Mac the pointer hover is self-discovering.)
             Text(zoomDomain == nil ? "Pinch to zoom · drag to pan · hold to read" : "Zoomed in. Drag to pan · hold to read")
             #endif
@@ -526,7 +597,8 @@ struct FullDayChartView: View {
             metric: metric,
             from: Int(window.lowerBound.timeIntervalSince1970),
             to: Int(window.upperBound.timeIntervalSince1970),
-            targetPoints: 600
+            // One per minute of a day (also one of 25 hours), so the read-out names what was measured in that minute.
+            targetPoints: 1_500
         )
         // Guard against a stale task landing after the user moved on.
         guard !Task.isCancelled else { return }
@@ -537,6 +609,7 @@ struct FullDayChartView: View {
                                spacing: max(result.bucketSeconds, 60), facts: facts)
         series = result
         readFor = wanted
+        if !result.points.isEmpty { lastRange = (metric, valueRange(display)) }
         loading = false
     }
 
@@ -578,8 +651,18 @@ struct FullDayChartView: View {
 
     // MARK: Presentation helpers
 
+    /// The day or days on screen once a drag has left the day the page is on: the axis has only the times.
+    private var draggedToDays: String? {
+        guard let window = zoomDomain, window.lowerBound < dayBounds.lowerBound else { return nil }
+        // A window that ends at midnight has nothing of the next day.
+        let last = max(window.lowerBound, window.upperBound.addingTimeInterval(-1))
+        return (window.lowerBound..<last).formatted(
+            .interval.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguage.activeLocale))
+    }
+
     private var resolutionSubtitle: String {
         guard !series.points.isEmpty else { return "—" }
+        if spo2Experimental { return String(localized: "Experimental, not confirmed") }
         if series.isRaw { return String(localized: "Raw · per second") }
         let m = series.bucketSeconds / 60
         return m >= 1 ? String(localized: "\(m)-minute average")
@@ -601,7 +684,7 @@ struct FullDayChartView: View {
         case .respiration: return " br/min"   // only breathing rates reach this track (`OuraRespScale`)
         case .hrv: return " ms"
         // Gravity-vector magnitude (#102): tag it "g" so the readout doesn't read as a bare, unexplained
-        // number — spo2/bandSleepState stay unitless (unitless ratio / a named state, not a magnitude).
+        // number — bandSleepState stays unitless (a named state, not a magnitude).
         case .motion: return " g"
         // Seconds of movement per ~30 s window (the ring's OWN 0x47 activity), so tag it "s".
         case .ouraMovement: return " s"
@@ -638,6 +721,7 @@ struct FullDayChartView: View {
     /// Padded value range so the line never sits flush against an edge (mirrors MetricExplorer/TodayView).
     private func valueRange(_ shown: DrawnSeries.Value) -> ClosedRange<Double> {
         guard let lo = shown.low, let hi = shown.high else {
+            if let lastRange, lastRange.metric == metric { return lastRange.range }
             return metric == .hr ? 40...120 : 0...1
         }
         if hi <= lo { return (lo - 1)...(hi + 1) }
@@ -661,8 +745,12 @@ struct FullDayChartView: View {
         }
     }
 
+    private static let secondFmt: DateFormatter = {
+        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("jmmss"); return f
+    }()
+
     private static let timeFmt: DateFormatter = {
-        let f = DateFormatter(); f.dateFormat = "HH:mm"; f.locale = Locale(identifier: "en_US_POSIX"); return f
+        let f = DateFormatter(); f.setLocalizedDateFormatFromTemplate("jmm"); return f
     }()
 }
 
@@ -831,5 +919,13 @@ struct WholeDayLanes: View {
                 }
             }
         }
+    }
+}
+
+extension AppModel {
+    /// The Lab's "Blood oxygen on a WHOOP 4.0" was switched: the nights are read again with or without the candidate.
+    func whoop4Spo2CandidateChanged() async {
+        await intelligence.reanalyzeHistoryReusingUnchangedDays(triggerLabel: "whoop4-spo2")
+        await repo.refresh()
     }
 }
