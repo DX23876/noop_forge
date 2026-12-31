@@ -396,6 +396,20 @@ final class BackupArchiveTests: XCTestCase {
         XCTAssertEqual(new, [61])
     }
 
+    /// The page that tells of a damaged store offers a restore, so it has to work over a file SQLite cannot even read.
+    func testAStoreThatIsNoDatabaseAnyMoreCanStillBeReplacedAndIsKept() async throws {
+        let (dir, backup, live) = try await backupAndLiveStore()
+        let junk = Data(repeating: 0x5A, count: 9_000)
+        try junk.write(to: live)
+        for suffix in ["-wal", "-shm"] { try? FileManager.default.removeItem(atPath: live.path + suffix) }
+        let result = BackupArchive.restore(from: backup, toDatabaseAt: live.path, scratchRoot: dir,
+                                           applySettings: { _ in })
+        guard case .imported(let sidecar) = result else { return XCTFail("\(result)") }
+        XCTAssertEqual(try Data(contentsOf: sidecar), junk, "the old file is kept as it stood")
+        let new = try await bpms(live)
+        XCTAssertEqual(new, [61])
+    }
+
     /// A killed restore leaves its staged copy, as large as a database. The next restore removes it, but neither
     /// the picked file, should it be one, nor anything else that merely has a similar name.
     func testTheNextRestoreRemovesOnlyLeftoverStages() async throws {

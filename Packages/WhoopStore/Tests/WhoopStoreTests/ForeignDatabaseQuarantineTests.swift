@@ -4,8 +4,8 @@ import GRDB
 
 /// #222: a foreign (Android/Room) database dropped over ours by a bad cross-platform restore has our
 /// table names but NO `grdb_migrations` bookkeeping, so the migrator re-runs v1 and crashes forever
-/// with `table "device" already exists`. WhoopStore.init must quarantine such a file and open fresh,
-/// while leaving a valid GRDB backup untouched.
+/// with `table "device" already exists`. WhoopStore.init must refuse such a file, say why and leave it exactly
+/// where it is (the wearer decides, `StoreRescue`), while opening a valid GRDB backup as always.
 final class ForeignDatabaseQuarantineTests: XCTestCase {
 
     private func tempPath() -> String {
@@ -29,7 +29,7 @@ final class ForeignDatabaseQuarantineTests: XCTestCase {
         }
     }
 
-    func testForeignDatabaseIsQuarantinedAndStoreOpensFresh() async throws {
+    func testForeignDatabaseIsRefusedAndLeftWhereItIs() async throws {
         let path = tempPath()
         defer { cleanup(path) }
 
@@ -45,17 +45,16 @@ final class ForeignDatabaseQuarantineTests: XCTestCase {
         XCTAssertFalse(try tableNames(at: path).contains("grdb_migrations"),
                        "precondition: a foreign DB has no grdb_migrations")
 
-        // Opening must NOT throw `table "device" already exists` — it quarantines + starts fresh.
-        let store = try await WhoopStore(path: path)
-        let tables = try await store.tableNames()
-        XCTAssertTrue(tables.contains("grdb_migrations"), "fresh store ran its migrations")
-        XCTAssertTrue(tables.contains("device"))
-
+        do {
+            _ = try await WhoopStore(path: path)
+            XCTFail("a foreign file must not open as a store")
+        } catch {}
+        XCTAssertEqual(StoreOpenStatus.state(path: path).problem?.kind, .foreign)
+        XCTAssertEqual(try tableNames(at: path), ["device", "hrSample"], "the file is as it was")
         let dir = (path as NSString).deletingLastPathComponent
         let base = (path as NSString).lastPathComponent
         let siblings = try FileManager.default.contentsOfDirectory(atPath: dir)
-        XCTAssertTrue(siblings.contains { $0.hasPrefix(base + ".incompatible-") },
-                      "the foreign DB was quarantined to a .incompatible sidecar")
+        XCTAssertFalse(siblings.contains { $0.hasPrefix(base + ".") }, "nothing was moved aside silently")
     }
 
     func testValidGrdbBackupIsNotQuarantined() async throws {
