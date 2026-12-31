@@ -1,7 +1,7 @@
 import SwiftUI
 import StrandDesign
 
-/// The one line under the clock for whatever matters most right now: off the route, the last lap, what is left for hard
+/// The one line under the clock for whatever matters most right now: off the route, a turn close ahead, the last lap, what is left for hard
 /// riding, the beat. Which of them it is, the core decides.
 ///
 /// Analysis migration required: no.
@@ -41,6 +41,7 @@ struct LiveWorkoutExtraLine: View {
     private func symbol(_ line: LiveWorkoutExtras.Line) -> String {
         switch line.kind {
         case .offRoute: return "arrow.triangle.turn.up.right.diamond"
+        case .turn: return line.ahead.map(LiveFollowText.symbol) ?? "arrow.turn.up.right"
         case .cue: return "figure.walk"
         case .lap: return "flag.fill"
         case .reserve: return "bolt.fill"

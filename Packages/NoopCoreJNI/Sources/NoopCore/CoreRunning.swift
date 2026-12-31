@@ -9,13 +9,13 @@ import WhoopStore
 /// Ops, each with `distanceUnit`? ("metric" or "imperial", kept once sent): `outlook` ; `fitness` {weather?, usedToHeat?} with `needs` for the weather
 /// addresses as in `heat.read`; `answer`, the sentence on the page Endurance; `paces` {manualVO2max?, manualVO2maxDay?}; `cadence` {counted?, oneFoot?, aim?}; `beat` {target, running | role, paused, secondsInStep,
 /// cadence?, voice?, everySecondStep?}; `follow.open` {line | session | courseId, reversed?}, `follow.fix` {token, fixes},
-/// `follow.tick` {token, now}, `follow.close`; `track.open` {lane, lapM?, start?}, `track.fix`, `track.tap` {ts},
+/// `follow.tick` {token, now}, `follow.race` {token, family}, `follow.back` {token, family, lat, lon, folder}, `follow.close`; `track.open` {lane, lapM?, start?}, `track.fix`, `track.tap` {ts},
 /// `track.finish` {ts}, `track.undo`, `track.close`.
 ///
 /// Analysis migration required: no.
 @MainActor
 enum CoreRunning {
-    private static var followers: [String: RouteFollower] = [:]
+    private static var followers: [String: RouteGuide] = [:]
     private static var tracks: [String: TrackLaps] = [:]
 
     static func run(_ op: String, _ args: [String: Any], studio: StudioController, host: CoreStudio.Host) async -> String? {
@@ -77,18 +77,33 @@ enum CoreRunning {
             else if let key = CoreMeasures.key(args) { route = await RunningBook.route(session: key, store: store, timeZone: clock.timeZone) }
             guard let r = route else { return CoreStudio.error("route") }
             let id = UUID().uuidString, used = flag("reversed") ? r.reversed : r
-            followers[id] = RouteFollower(used)
+            followers[id] = RouteGuide(used)
             return follow(id, nil, miles: miles, extra: ["line": RouteMatch.encode(used.fixes), "meters": used.meters, "isLoop": used.isLoop, "safety": CorePhrase.text(RunningText.Follow.safety)])
         case "studio.running.follow.fix":
             guard var f = followers[token], let fixes: [TimedFix] = CoreMeasures.decode(args["fixes"]) else { return CoreStudio.error("token") }
-            let events = fixes.compactMap { f.step($0) }
+            let events = fixes.flatMap { f.step($0) }
             followers[token] = f
             return follow(token, events, miles: miles)
         case "studio.running.follow.tick":
             guard var f = followers[token] else { return CoreStudio.error("token") }
             let e = f.tick(now: double("now") ?? Double(clock.now))
             followers[token] = f
-            return follow(token, e.map { [$0] }, miles: miles)
+            return follow(token, e, miles: miles)
+        case "studio.running.follow.race":
+            // Beside the opening, because it reads every recorded way of the sport.
+            guard let route = followers[token]?.route, let family = (args["family"] as? String).flatMap(PlannedDay.Family.init(rawValue:)) else { return CoreStudio.error("token") }
+            let ghost = await RunningBook.ghost(on: route, family: family, store: store, timeZone: clock.timeZone)
+            guard var f = followers[token] else { return CoreStudio.error("token") }
+            if let ghost { f.begin(ghost) }
+            followers[token] = f
+            return follow(token, nil, miles: miles)
+        case "studio.running.follow.back":
+            guard let f = followers[token], let family = (args["family"] as? String).flatMap(PlannedDay.Family.init(rawValue:)), let lat = double("lat"), let lon = double("lon"),
+                  let folder = (args["folder"] as? String).map({ URL(fileURLWithPath: $0) }) else { return CoreStudio.error("token") }
+            let ways = await RunningBook.waysBack(f, here: RouteFix(lat: lat, lon: lon), family: family, folder: folder)
+            var out: [String: Any] = ["ways": ways.map { ["kind": $0.kind.rawValue, "text": CorePhrase.text(RunningText.Follow.back($0.kind)), "meters": $0.meters, "line": RouteMatch.encode($0.line)] as [String: Any] }]
+            if ways.isEmpty { out["text"] = CorePhrase.text(RunningText.Follow.noWayBack) }
+            return CoreStudio.object(out)
         case "studio.running.follow.close": followers[token] = nil; return CoreStudio.object(["closed": true])
 
         case "studio.running.track.open":
@@ -175,13 +190,17 @@ enum CoreRunning {
         return CoreStudio.object(out)
     }
 
-    private static func follow(_ token: String, _ events: [RouteFollower.Event]?, miles: Bool, extra: [String: Any] = [:]) -> String {
+    private static func follow(_ token: String, _ events: [RouteGuide.News]?, miles: Bool, extra: [String: Any] = [:]) -> String {
         guard let f = followers[token] else { return CoreStudio.error("token") }
         var out = extra
         out["token"] = token
         out["reading"] = CoreStudio.encode(f.reading)
         out["text"] = CorePhrase.text(RunningText.Follow.state(f.state))
-        out["events"] = (events ?? []).map { ["key": RunningText.Follow.event($0, miles: miles).id, "say": CorePhrase.text(RunningText.Follow.event($0, miles: miles))] }
+        if let next = f.next {
+            out["next"] = ["kind": next.turn.kind.rawValue, "inM": next.inM, "text": CorePhrase.text(RunningText.Follow.turn(next.turn.kind)), "isNear": f.isTurnNear] as [String: Any]
+        }
+        if let ahead = f.race?.aheadS { out["raceText"] = CorePhrase.text(RunningText.Follow.race(aheadS: ahead)); out["aheadS"] = ahead }
+        out["events"] = (events ?? []).map { ["key": RunningText.Follow.say($0, miles: miles).id, "say": CorePhrase.text(RunningText.Follow.say($0, miles: miles))] }
         return CoreStudio.object(out)
     }
 

@@ -21,6 +21,8 @@ struct LiveWorkoutFollowCard: View {
         if let f = extras.follow {
             VStack(alignment: .leading, spacing: NoopMetrics.space3) {
                 status(f)
+                if let next = f.next { turn(next) }
+                if let race = f.race { self.race(race) }
                 LiveFollowMap(follow: f, showsAll: showsAll)
                 HStack {
                     Button { showsAll.toggle() } label: { Text(showsAll ? "Show me close up" : "Show the whole route") }
@@ -28,6 +30,7 @@ struct LiveWorkoutFollowCard: View {
                     Button("Stop following") { extras.stopFollowing() }
                 }
                 .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.accent)
+                if f.state != .finished, f.state != .toStart { LiveWaysBack() }
                 Text(verbatim: RunningText.Follow.safety.words)
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary).fixedSize(horizontal: false, vertical: true)
             }
@@ -35,6 +38,27 @@ struct LiveWorkoutFollowCard: View {
                 isLowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
             }
         }
+    }
+
+    private func turn(_ next: RouteTurnCaller.Call) -> some View {
+        HStack(spacing: NoopMetrics.space3) {
+            Image(systemName: LiveFollowText.symbol(next.turn.kind)).font(StrandFont.headline).foregroundStyle(StrandPalette.accent)
+                .frame(width: 28).accessibilityHidden(true)
+            Text(verbatim: RunningText.Follow.turn(next.turn.kind).words).foregroundStyle(StrandPalette.textPrimary)
+            Spacer(minLength: NoopMetrics.space2)
+            Text(verbatim: LiveFollowText.far(next)).monospacedDigit().foregroundStyle(StrandPalette.textPrimary)
+        }
+        .font(StrandFont.headline)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func race(_ text: String) -> some View {
+        HStack(spacing: NoopMetrics.space3) {
+            Image(systemName: "stopwatch").foregroundStyle(StrandPalette.accent).frame(width: 28).accessibilityHidden(true)
+            Text(verbatim: text).monospacedDigit().foregroundStyle(StrandPalette.textPrimary).fixedSize(horizontal: false, vertical: true)
+        }
+        .font(StrandFont.subhead)
+        .accessibilityElement(children: .combine)
     }
 
     private func status(_ f: LiveWorkoutExtras.FollowShown) -> some View {
@@ -73,6 +97,41 @@ struct LiveWorkoutFollowCard: View {
 
     private func note(_ text: Text) -> some View {
         text.font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// The way back to the start before the end, asked for with one tap: each choice with its length, or that going on is shorter.
+private struct LiveWaysBack: View {
+    @State private var isAsking = false
+    @State private var shows = false
+    @State private var ways: [RouteReturn.Option] = []
+
+    var body: some View {
+        Button {
+            guard !isAsking else { return }
+            isAsking = true
+            Task {
+                ways = await LiveWorkoutExtras.shared.waysBack() ?? []
+                isAsking = false
+                shows = true
+            }
+        } label: {
+            HStack(spacing: NoopMetrics.space2) {
+                Label("Back to the start", systemImage: "arrow.uturn.backward")
+                if isAsking { ProgressView().controlSize(.small) }
+            }
+        }
+        .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.accent)
+        .confirmationDialog("Back to the start", isPresented: $shows, titleVisibility: .visible) {
+            ForEach(ways, id: \.kind) { way in
+                Button { LiveWorkoutExtras.shared.goBack(way) } label: {
+                    Text(verbatim: "\(RunningText.Follow.back(way.kind).words) · \(RaceUnits.distance(way.meters))")
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            if ways.isEmpty { Text(verbatim: RunningText.Follow.noWayBack.words) }
+        }
     }
 }
 

@@ -53,6 +53,12 @@ object CoreRunning {
         suspend fun fix(context: Context, token: String, fixes: List<CoreFix>): CoreAnswer = CoreAsk.ask(context, "studio.running.follow.fix", args("token" to token, "fixes" to fixes.wire()))
         /** For when no position comes. */
         suspend fun tick(context: Context, token: String): CoreAnswer = CoreAsk.ask(context, "studio.running.follow.tick", args("token" to token))
+        /** Races the wearer's best time over this route, where there is one. Reads every recorded way of the sport. */
+        suspend fun race(context: Context, token: String, family: String): CoreAnswer =
+            CoreAsk.ask(context, "studio.running.follow.race", args("token" to token, "family" to family))
+        /** The ways back to the start (`ways`), or `text` when going on is shorter. Only map data on the phone is asked. */
+        suspend fun back(context: Context, token: String, family: String, lat: Double, lon: Double): CoreAnswer =
+            CoreAsk.ask(context, "studio.running.follow.back", args("token" to token, "family" to family, "lat" to lat, "lon" to lon, "folder" to CoreLoops.folder(context)))
         suspend fun close(context: Context, token: String): CoreAnswer = CoreAsk.ask(context, "studio.running.follow.close", args("token" to token))
     }
 
@@ -79,10 +85,10 @@ object CoreRunning {
 object CoreLiveLine {
     /** Once a second, all but [at] optional: how long off the way, seconds to and since a cue, since a lap, the reserve, whether a beat plays. */
     data class Now(val at: Double, val offRouteFor: Double? = null, val cueIn: Double? = null, val cueSince: Double? = null, val lapSince: Double? = null,
-                   val reserve: Double? = null, val beat: Boolean = false)
+                   val reserve: Double? = null, val beat: Boolean = false, val turn: Boolean = false)
 
     /** [before] is the last answer's `shown`; [Now.at] a clock that only runs forward. */
     suspend fun pick(context: Context, now: Now, before: JSONObject? = null): CoreAnswer = CoreAsk.ask(context, "liveLine.pick",
         args("at" to now.at, "offRouteFor" to now.offRouteFor, "cueIn" to now.cueIn, "cueSince" to now.cueSince, "lapSince" to now.lapSince,
-             "reserve" to now.reserve, "beat" to now.beat, "before" to before))
+             "reserve" to now.reserve, "beat" to now.beat, "turn" to now.turn, "before" to before))
 }

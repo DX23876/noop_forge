@@ -157,6 +157,21 @@ public enum RunningBook {
         return nil
     }
 
+    /// The wearer's best time over a route in this direction, to race against. nil when they have not taken all of it before.
+    public static func ghost(on route: RouteToFollow, family: PlannedDay.Family, store: WhoopStore, timeZone: TimeZone) async -> RouteGhost? {
+        guard let past = try? await RouteDigests.sessions(store: store, tracks: true, families: [family], timeZone: timeZone) else { return nil }
+        let tracks = past.compactMap { s in s.track.map { (id: s.id, day: s.day, track: $0) } }
+        return await Task.detached(priority: .utility) { RouteGhost.best(on: route, of: tracks) }.value
+    }
+
+    /// The ways back to the start from the middle of a route. Only map data on the phone is asked, nobody else.
+    public static func waysBack(_ guide: RouteGuide, here: RouteFix, family: PlannedDay.Family, folder: URL) async -> [RouteReturn.Option] {
+        guard let done = guide.follower.done, let start = guide.route.fixes.first else { return [] }
+        var plan = [here, start].reduce(RoutePlan(family: family)) { $0.applying(.add($1)) }
+        plan = await RoutePaths.fill(plan, folder: folder)
+        return RouteReturn.options(guide.route, doneM: done, here: here, path: plan.usesMapData && plan.gaps.isEmpty ? plan.line : nil)
+    }
+
     public static func route(course id: String, store: WhoopStore) async -> RouteToFollow? {
         await RaceLibrary.course(id, store: store)?.route.flatMap { RouteToFollow($0.samples.map { RouteFix(lat: $0.lat, lon: $0.lon) }) }
     }
