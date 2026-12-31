@@ -127,7 +127,7 @@ struct PlanRouteFigures: View {
 
     private var more: some View {
         VStack(alignment: .leading, spacing: 2) {
-            if let seconds = model.plan.seconds(metersPerSecond: model.pace) {
+            if let seconds = model.plan.pacing(model.pace)?.seconds {
                 Text("About \(DurationText.words(seconds / 60))").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
             }
             Text(verbatim: ShownWay.climbWords(aboutM: RoutePlanText.climbAboutM(model.plan.climb))).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)

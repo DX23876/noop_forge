@@ -30,6 +30,10 @@ object CoreWayPlan {
     suspend fun file(context: Context, id: String, whole: Boolean, title: String, directory: File): CoreAnswer =
         CoreAsk.ask(context, "wayplan.file", args("id" to id, "whole" to whole, "title" to title, "directory" to directory.path))
 
+    /** How a way goes: heights, sections, pace (`WayPace`). [way] as pages name it (`session:`, `course:`, `plan:`); null where nothing is known. */
+    suspend fun look(context: Context, way: String, family: String?): JSONObject? =
+        CoreAsk.ask(context, "wayplan.look", args("way" to way, "family" to family)).json?.takeIf { it.length() > 0 }
+
     /** The streets and paths around a place, out of the map data on the phone. */
     suspend fun ground(context: Context, lat: Double, lon: Double, reachM: Double): CoreAnswer =
         CoreAsk.ask(context, "wayplan.ground", args("lat" to lat, "lon" to lon, "reachM" to reachM, "folder" to CoreLoops.folder(context)))

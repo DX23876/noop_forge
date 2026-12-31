@@ -225,6 +225,13 @@ final class LoopFinderTests: XCTestCase {
         let way = try XCTUnwrap(LoopFinder(hill, sport: .running).way(from: Self.point(31, 40), to: Self.point(39, 40)))
         let up = Double(Self.point(39, 40).lon - Self.point(31, 40).lon) / 40
         XCTAssertEqual(CourseRoute.climb(way.heights), up, accuracy: up * 0.3)
+        // Each height has its place along the way, and the even ones run from the same start to the same end.
+        XCTAssertEqual(way.heightsAtM.count, way.heights.count); XCTAssertEqual(way.heightsAtM, way.heightsAtM.sorted())
+        let length = RouteMatch.length(way.line), even = way.evenHeights
+        XCTAssertEqual(try XCTUnwrap(way.heightsAtM.last), length, accuracy: 0.02 * length)
+        XCTAssertEqual(even.first, way.heights.first); XCTAssertEqual(try XCTUnwrap(even.last), try XCTUnwrap(way.heights.last), accuracy: 0.5)
+        XCTAssertEqual(even.count, Int((try XCTUnwrap(way.heightsAtM.last) / 25).rounded()) + 1)
+        XCTAssertEqual(even[even.count / 2], (even[0] + even[even.count - 1]) / 2, accuracy: 4, "an even slope is half way up in the middle")
     }
 
     func testTheGroundUnderAPlanIsLimited() {

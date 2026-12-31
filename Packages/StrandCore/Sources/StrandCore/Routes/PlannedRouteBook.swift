@@ -161,7 +161,7 @@ public enum RoutePaths {
                 for gap in group where open.contains(gap) {
                     if Task.isCancelled { return out }
                     guard let way = finder.way(from: WayPoint(gap.from.lat, gap.from.lon), to: WayPoint(gap.to.lat, gap.to.lon)) else { continue }
-                    out.fill(gap, path: way.line, heights: way.heights, source: .region)
+                    out.fill(gap, path: way.line, heights: way.evenHeights, source: .region)
                 }
                 if out.gaps.isEmpty { return out }
             }

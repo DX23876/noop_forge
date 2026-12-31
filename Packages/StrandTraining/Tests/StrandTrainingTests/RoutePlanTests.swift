@@ -83,8 +83,8 @@ final class RoutePlanTests: XCTestCase {
     func testTheTimeComesFromThePaceInWholeMinutes() {
         var p = plan([at(0, 0), at(3_000, 0)])
         p.fillStraight()
-        XCTAssertEqual(p.seconds(metersPerSecond: 3), 1_020)
-        XCTAssertNil(p.seconds(metersPerSecond: nil)); XCTAssertNil(p.seconds(metersPerSecond: 0)); XCTAssertNil(RoutePlan().seconds(metersPerSecond: 3))
+        XCTAssertEqual(p.pacing(RoutePacer(metersPerSecond: 3))?.seconds, 1_020)
+        XCTAssertNil(p.pacing(nil)?.seconds); XCTAssertNil(p.pacing(RoutePacer(metersPerSecond: 0))?.seconds); XCTAssertNil(RoutePlan().pacing(RoutePacer(metersPerSecond: 3)))
     }
 
     func testARideLooksForItsOwnWays() {

@@ -30,7 +30,7 @@ public struct RoutePlan: Codable, Equatable, Sendable {
     public struct Leg: Codable, Equatable, Sendable {
         public var from: RouteFix, to: RouteFix
         public var line: [RouteFix]
-        /// Heights along the way in order, not one for each point. nil when they are not known.
+        /// Heights at even steps along the way, not one for each point. nil when they are not known.
         public var heights: [Double]?
         public var source: Source
         /// Metres of it that follow no path.
@@ -250,10 +250,38 @@ public struct RoutePlan: Codable, Equatable, Sendable {
     /// Long enough to be followed in a workout.
     public var canBeFollowed: Bool { isReady && RouteToFollow(line) != nil }
 
-    /// At the wearer's own pace, whole minutes.
-    public func seconds(metersPerSecond: Double?) -> Double? {
-        guard isReady, let v = metersPerSecond, v.isFinite, v > 0.1 else { return nil }
-        return max(60, (meters / v / 60).rounded() * 60)
+    /// The line with its heights, evenly spaced. Without heights where a leg does not know its own. Empty before there is a way.
+    public var profile: [CoursePoint] {
+        guard isReady else { return [] }
+        let knows = legs.allSatisfy { !($0.heights ?? []).isEmpty }
+        var out: [CoursePoint] = []
+        for l in legs {
+            let total = RouteMatch.length(l.line)
+            var at = 0.0
+            for (i, f) in l.line.enumerated() {
+                if i > 0 { at += RouteMatch.distance(l.line[i - 1], f) }
+                guard knows, let h = l.heights else { out.append(CoursePoint(lat: f.lat, lon: f.lon)); continue }
+                // Points of a line lie far apart where it is straight: the heights in between come along.
+                if i > 0, total > 0 {
+                    let a = l.line[i - 1], from = at - RouteMatch.distance(a, f), step = total / Double(max(1, h.count - 1))
+                    var k = Int(from / step) + 1
+                    while Double(k) * step < at - 0.5, k < h.count - 1 {
+                        let t = (Double(k) * step - from) / max(0.001, at - from)
+                        if t > 0 { out.append(CoursePoint(lat: a.lat + (f.lat - a.lat) * t, lon: a.lon + (f.lon - a.lon) * t, elevationM: h[k])) }
+                        k += 1
+                    }
+                }
+                let place = total > 0 ? at / total * Double(h.count - 1) : 0, j = min(h.count - 1, Int(place)), next = min(h.count - 1, j + 1)
+                out.append(CoursePoint(lat: f.lat, lon: f.lon, elevationM: h[j] + (h[next] - h[j]) * (place - Double(j))))
+            }
+        }
+        return shape == .outAndBack ? out + out.reversed().dropFirst() : out
+    }
+
+    /// How it goes at the wearer's own pace, section by section where the heights are known.
+    public func pacing(_ pacer: RoutePacer?) -> RoutePacing? {
+        guard isReady else { return nil }
+        return RoutePacing(profile, meters: meters, pacer: pacer, family: family)
     }
 
     // MARK: From a file

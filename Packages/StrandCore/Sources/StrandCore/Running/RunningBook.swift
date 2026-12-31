@@ -149,12 +149,16 @@ public enum RunningBook {
 
     /// The way of a past session or of a stored course.
     public static func route(session key: WorkoutKey, store: WhoopStore, timeZone: TimeZone) async -> RouteToFollow? {
-        // Its own row, else the one of a copy of the same session: no need to unpack the ways of three years.
-        let near = SessionMeasures.group(await SessionMeasures.rows(store: store, from: key.startTs - 86_400, to: key.startTs + 86_400))
-        for k in [key] + (near.first { $0.contains { $0.key == key } } ?? []).map(\.key).filter({ $0 != key }) {
+        for k in await copies(of: key, store: store) {
             if let row = try? await store.routeDigest(k), let track = RouteDigests.packed(row), let route = RouteToFollow(track.fixes) { return route }
         }
         return nil
+    }
+
+    /// The session's own key first, then those of copies of it: no need to unpack the ways of three years.
+    static func copies(of key: WorkoutKey, store: WhoopStore) async -> [WorkoutKey] {
+        let near = SessionMeasures.group(await SessionMeasures.rows(store: store, from: key.startTs - 86_400, to: key.startTs + 86_400))
+        return [key] + (near.first { $0.contains { $0.key == key } } ?? []).map(\.key).filter { $0 != key }
     }
 
     /// The wearer's best time over a route in this direction, to race against. nil when they have not taken all of it before.

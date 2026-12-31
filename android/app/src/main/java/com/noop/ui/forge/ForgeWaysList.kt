@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.noop.core.CoreWayPlan
 import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
 
@@ -123,12 +124,16 @@ private fun WayPage(opened: ShownWay, onBack: () -> Unit) {
         }
     }
     var shares by rememberSaveable { mutableStateOf(false) }
+    var pacing by remember(opened) { mutableStateOf<WayPacing?>(null) }
+    LaunchedEffect(way) { pacing = CoreWayPlan.look(context, way.ref, way.family)?.let { WayPacing(it, it.optDouble("meters", 0.0)) } }
+    // The time of the sections and the time among the figures are one.
+    val facts = way.facts(pacing?.seconds)
     ForgePlainPage(way.title, onBack) {
         ForgeWayMap(listOf(ForgeWay(listOf(way.line))), StudioText.t("Map of the route: %@", way.title), height = 320.dp, credit = way.credit)
         if (way.canBeFollowed) FollowRouteButton(way.id, way.title, way.family)
         way.notes.forEach { ForgeQuietText(it) }
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-            way.facts.forEachIndexed { i, fact ->
+            facts.forEachIndexed { i, fact ->
                 if (i > 0) HubDivider(ForgeMetrics.space4)
                 Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {}.padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
                     horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3), verticalAlignment = Alignment.CenterVertically) {
@@ -137,6 +142,7 @@ private fun WayPage(opened: ShownWay, onBack: () -> Unit) {
                 }
             }
         }
+        pacing?.let { WayPaceCard(it, way.family, way.title) }
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             val last = way.workout
             if (vm != null && last != null) LastWorkoutRow(vm, last)

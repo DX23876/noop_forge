@@ -38,7 +38,7 @@ final class PlanRouteModel {
     /// Map data on the phone holds the route: nobody has to be asked.
     private(set) var hasMapData = false
     /// Metres a second, the wearer's own; nil when it is not known.
-    private(set) var pace: Double?
+    private(set) var pace: RoutePacer?
     /// The question about Apple Maps is to be shown.
     var asks = false
     private(set) var usesApple = AppleWays.allowed == true
@@ -207,7 +207,7 @@ final class PlanRouteModel {
     func readPace(_ repo: Repository) async {
         let family = plan.family
         guard let store = await repo.storeHandle() else { return }
-        let read = try? await RouteSuggestions.easySpeed(family, store: store, now: WaysClock.now, timeZone: .current)
+        let read = try? await WayPace.pacer(family, store: store, now: WaysClock.now, timeZone: .current)
         guard family == plan.family, !Task.isCancelled else { return }
         pace = read
     }
