@@ -86,7 +86,7 @@ struct ForgeLastNightHeader: View {
                     .labelStyle(TrailingIconLabel())
                     .foregroundStyle(StrandPalette.metricAmber)
             }
-            .font(ForgeFont.roundedText(.headline))
+            .font(ForgeFont.headlineWord())
             Capsule()
                 .fill(LinearGradient(colors: [StrandPalette.sleepLight, StrandPalette.metricAmber],
                                      startPoint: .leading, endPoint: .trailing))

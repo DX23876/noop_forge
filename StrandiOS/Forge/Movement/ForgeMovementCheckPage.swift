@@ -145,7 +145,7 @@ struct MovementBigButton: View {
                 if isBusy { ProgressView().tint(ForgeColor.onTrainingAccent) }
                 Text(verbatim: title)
             }
-            .font(ForgeFont.roundedText(.headline, .bold)).foregroundStyle(ForgeColor.onTrainingAccent)
+            .font(ForgeFont.headlineWord(.bold)).foregroundStyle(ForgeColor.onTrainingAccent)
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(Capsule().fill(ForgeColor.trainingFill)).contentShape(Capsule())
         }

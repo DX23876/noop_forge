@@ -218,7 +218,7 @@ struct ForgeRecordDayCard: View {
                         if starting { ProgressView().tint(ForgeColor.onTrainingAccent) } else { Image(systemName: "play.fill").accessibilityHidden(true) }
                         Text(verbatim: page.startText)
                     }
-                    .font(ForgeFont.roundedText(.headline, .bold)).foregroundStyle(ForgeColor.onTrainingAccent)
+                    .font(ForgeFont.headlineWord(.bold)).foregroundStyle(ForgeColor.onTrainingAccent)
                     .frame(maxWidth: .infinity, minHeight: 52)
                     .background(Capsule().fill(ForgeColor.trainingFill)).contentShape(Capsule())
                 }

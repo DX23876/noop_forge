@@ -17,7 +17,7 @@ struct RunWalkAnswers: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: RunWalkText.askHow.words).font(ForgeFont.roundedText(.headline)).foregroundStyle(ForgeColor.text)
+            Text(verbatim: RunWalkText.askHow.words).font(ForgeFont.headlineWord()).foregroundStyle(ForgeColor.text)
                 .accessibilityAddTraits(.isHeader)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) { chips }

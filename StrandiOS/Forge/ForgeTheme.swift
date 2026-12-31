@@ -229,6 +229,7 @@ enum ForgeFont {
         ThemeFonts.text(style, weight: weight)
     }
     /// SF Rounded text at `style`: a title from `.title3` up, a figure below (a value, a count, a score word).
+    /// Words at headline size take `headlineWord`.
     static func roundedText(_ style: Font.TextStyle, _ weight: Font.Weight? = nil) -> Font {
         ThemeFonts.text(style, weight: weight, design: .rounded)
     }
@@ -251,6 +252,12 @@ enum ForgeFont {
     static var microStrong: Font { text(.caption2, .semibold) }
     /// A card's headline figure or short title in SF Rounded: headline at bold.
     static var headlineFigure: Font { roundedText(.headline, .bold) }
+
+    /// Words at headline size (a filled button, a question): SF Rounded at `weight`, in the theme's headline face. Never
+    /// `roundedText(.headline)`, which is the figure face, and some designs draw that so thin that "Start" fades.
+    static func headlineWord(_ weight: Font.Weight = .semibold) -> Font {
+        ThemeFonts.font(.headline, style: .headline, defaultWeight: weight, defaultDesign: .rounded)
+    }
 
     /// A figure's unit (ms, bpm, h) beside a figure of `size` points (as passed to `figure(_:)`): half its size in
     /// every theme (`ThemeTypography.unitSize`).

@@ -252,7 +252,7 @@ struct RaceStepBar: View {
                 .accessibilityLabel(Text(String(localized: "Back")))
             }
             Button(action: onNext) {
-                Text(title).font(ForgeFont.roundedText(.headline, .bold)).foregroundStyle(ForgeColor.onTrainingAccent)
+                Text(title).font(ForgeFont.headlineWord(.bold)).foregroundStyle(ForgeColor.onTrainingAccent)
                     .frame(maxWidth: .infinity, minHeight: 50).background(Capsule().fill(ForgeColor.trainingFill))
                     .contentShape(Capsule())
             }

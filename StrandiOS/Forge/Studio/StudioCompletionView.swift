@@ -149,7 +149,7 @@ struct StudioCompletionView: View {
     private var feelingPicker: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(String(localized: "How did it feel?"))
-                .font(ForgeFont.roundedText(.headline))
+                .font(ForgeFont.headlineWord())
                 .foregroundStyle(ForgeColor.text)
             // From rough to great in one line, as the scale it is; words too long for that wrap into a grid.
             ViewThatFits(in: .horizontal) {
@@ -188,7 +188,7 @@ struct StudioCompletionView: View {
                 if case .strength(let strength) = session.content, !strength.exercises.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(String(localized: "The exercises"))
-                            .font(ForgeFont.roundedText(.headline))
+                            .font(ForgeFont.headlineWord())
                             .foregroundStyle(ForgeColor.text)
                         ForEach(strength.exercises, id: \.id) { ex in
                             VStack(alignment: .leading, spacing: 8) {
@@ -207,7 +207,7 @@ struct StudioCompletionView: View {
                 }
                 VStack(alignment: .leading, spacing: 12) {
                     Text(String(localized: "Length"))
-                        .font(ForgeFont.roundedText(.headline))
+                        .font(ForgeFont.headlineWord())
                         .foregroundStyle(ForgeColor.text)
                     HStack(spacing: 8) {
                         chip(String(localized: "Too short"), selected: length == -1) { length = length == -1 ? nil : -1 }
@@ -216,7 +216,7 @@ struct StudioCompletionView: View {
                 }
                 VStack(alignment: .leading, spacing: 12) {
                     Text(String(localized: "Something hurt?"))
-                        .font(ForgeFont.roundedText(.headline))
+                        .font(ForgeFont.headlineWord())
                         .foregroundStyle(ForgeColor.text)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 8)], alignment: .leading, spacing: 8) {
                         ForEach(BodyCare.Part.allCases, id: \.self) { part in
@@ -265,7 +265,7 @@ struct StudioCompletionView: View {
                 onSave(StudioCompletionAnswers(effort: effort, feeling: feeling, length: length, sore: sore, liked: liked, runWalk: runWalk))
             } label: {
                 Text(String(localized: "Save session"))
-                    .font(ForgeFont.roundedText(.headline, .bold))
+                    .font(ForgeFont.headlineWord(.bold))
                     .foregroundStyle(ForgeColor.onTrainingAccent)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 20)
@@ -298,7 +298,7 @@ struct StudioEffortPicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(String(localized: "How hard was it?"))
-                .font(ForgeFont.roundedText(.headline))
+                .font(ForgeFont.headlineWord())
                 .foregroundStyle(ForgeColor.text)
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                 ForEach([1, 6], id: \.self) { start in

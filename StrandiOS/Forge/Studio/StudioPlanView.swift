@@ -129,7 +129,7 @@ struct StudioPlanView: View {
             ToolbarItem(placement: .principal) {
                 // The name stands on the photo; once the photo is gone it moves into the bar.
                 Text(heroGone ? StudioPlanText.title(plan) : "")
-                    .font(ForgeFont.roundedText(.headline, .bold))
+                    .font(ForgeFont.headlineWord(.bold))
                     .lineLimit(1)
                     .accessibilityHidden(!heroGone)
             }
@@ -261,7 +261,7 @@ struct StudioPlanView: View {
         let next = min(StudioBalanceLevel.levels.upperBound, StudioBalanceLevel.clamped(plan.setup.balanceLevel) + 1)
         return VStack(alignment: .leading, spacing: 10) {
             Label(String(localized: "Ready for the next level?"), systemImage: "figure.stand")
-                .font(ForgeFont.roundedText(.headline)).foregroundStyle(ForgeColor.text)
+                .font(ForgeFont.headlineWord()).foregroundStyle(ForgeColor.text)
             Text(StudioBalanceText.level(next))
                 .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)

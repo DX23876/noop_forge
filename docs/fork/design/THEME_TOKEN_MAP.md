@@ -42,6 +42,7 @@ weight.
 | `.system(.S, weight: .W)` | `ForgeFont.text(.S, .W)` |
 | `.system(.S, design: .rounded)` | `ForgeFont.roundedText(.S)` |
 | `.system(.S, design: .rounded, weight: .W)` | `ForgeFont.roundedText(.S, .W)` |
+| words in `.system(.headline, design: .rounded, weight: .W)` (a filled button, a question) | `ForgeFont.headlineWord(.W)` |
 | `.system(size: N)`, `.system(size: N, weight: .W)`, `.system(size: N, weight: .W, design: .D)` on text | `ForgeFont.fixed(N)`, `ForgeFont.fixed(N, .W)`, `ForgeFont.fixed(N, .W, design: .D)` |
 
 `ForgeFont.fixed` does not follow Dynamic Type, as `.system(size:)` does not. `ForgeFont.rounded(N, .W)` does

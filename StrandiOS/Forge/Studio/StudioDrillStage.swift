@@ -47,7 +47,7 @@ struct StudioDrillStage<Controls: View>: View {
         HStack(spacing: 12) {
             round("xmark", String(localized: "End"), onClose)
             VStack(spacing: 4) {
-                Text(title).font(ForgeFont.roundedText(.headline, .bold)).foregroundStyle(.white).lineLimit(1)
+                Text(title).font(ForgeFont.headlineWord(.bold)).foregroundStyle(.white).lineLimit(1)
                 if let drill = player.drill {
                     Text(MovementText.number(drill.number, of: drill.count).words)
                         .font(ForgeFont.caption).monospacedDigit().foregroundStyle(.white.opacity(0.7))

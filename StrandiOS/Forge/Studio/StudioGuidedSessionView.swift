@@ -432,7 +432,7 @@ struct StudioGuidedSessionView: View {
             .buttonBorderShape(.capsule)
             .tint(.white)
         }
-        .font(ForgeFont.roundedText(.headline, .bold))
+        .font(ForgeFont.headlineWord(.bold))
         .disabled(player.isFinished)
         .opacity(player.isFinished ? 0 : 1)
     }

@@ -239,7 +239,7 @@ struct StudioSessionSheet: View {
                 .accessibilityLabel(Text(String(localized: "Remove")))
                 Button(action: start.run) {
                     Label(start.title, systemImage: "play.fill")
-                        .font(ForgeFont.roundedText(.headline, .bold))
+                        .font(ForgeFont.headlineWord(.bold))
                         .foregroundStyle(ForgeColor.onTrainingAccent)
                         .frame(maxWidth: .infinity, minHeight: 52)
                         // The one colour to press on every Studio page; the kind's colour stays with the data.
