@@ -105,7 +105,7 @@ struct WorkoutFeedbackSettingsView: View {
                     }
                 }
             }
-            .tint(StrandPalette.accent)
+            .tint(StrandPalette.trainingTint)
             .forgeListBackground()
             .navigationTitle("Workout settings")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

@@ -2259,7 +2259,6 @@
     <string name="forge_experimental_section">Sperimentale</string>
     <string name="forge_fin_allout">Al massimo</string>
     <string name="forge_fin_easy">Facile</string>
-    <string name="forge_fin_note">Questo è l\'RPE della sessione. Moltiplicato per la durata dà il carico della sessione: l\'unico numero confrontabile fra allenamenti completamente diversi.</string>
     <string name="forge_fin_question">Quanto è stata dura l\'intera sessione? (1–10)</string>
     <string name="forge_fin_save">Salva sessione</string>
     <string name="forge_fin_sub">Un solo numero per tutta la sessione, così un giorno gambe si confronta con una corsa.</string>

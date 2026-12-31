@@ -2268,7 +2268,6 @@
     <string name="forge_experimental_section">Экспериментальный</string>
     <string name="forge_fin_allout">На максимум</string>
     <string name="forge_fin_easy">Легко</string>
-    <string name="forge_fin_note">Это RPE сессии. Умноженный на её длительность, он даёт нагрузку сессии — единственную величину, сравнимую между совершенно разными тренировками.</string>
     <string name="forge_fin_question">Насколько тяжёлой была вся сессия? (1–10)</string>
     <string name="forge_fin_save">Сохранить сессию</string>
     <string name="forge_fin_sub">Одно число на всю тренировку, чтобы день ног можно было сравнить с пробежкой.</string>

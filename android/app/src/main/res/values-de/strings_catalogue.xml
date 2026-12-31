@@ -2250,7 +2250,6 @@
     <string name="forge_experimental_section">Experimentell</string>
     <string name="forge_fin_allout">Volle Kraft</string>
     <string name="forge_fin_easy">Locker</string>
-    <string name="forge_fin_note">Mal der Dauer ergibt diese Zahl die Last des Trainings. So lassen sich ganz verschiedene Trainings miteinander vergleichen.</string>
     <string name="forge_fin_question">Wie anstrengend war das ganze Training? (1–10)</string>
     <string name="forge_fin_save">Training speichern</string>
     <string name="forge_fin_sub">Eine Zahl für das ganze Training, damit sich ein Beintag mit einem Lauf vergleichen lässt.</string>

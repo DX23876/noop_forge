@@ -106,7 +106,7 @@ extension StrengthView {
                             if let record = records.bestByRepBand[band] {
                                 recordChip(String(localized: "Best \(band.label) reps"),
                                            value: TrainingPreferences.formattedWeight(record.value, unit: trainingWeightUnit),
-                                           day: record.day, tint: StrandPalette.accent)
+                                           day: record.day, tint: StrandPalette.trainingTint)
                             }
                         }
                         if let volume = records.bestSessionVolume {

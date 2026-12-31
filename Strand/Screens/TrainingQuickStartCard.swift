@@ -110,9 +110,9 @@ struct TrainingQuickStartCard: View {
     private func symbolIcon(_ name: String) -> some View {
         Image(systemName: name)
             .font(StrandFont.subhead.weight(.semibold))
-            .foregroundStyle(StrandPalette.accent)
+            .foregroundStyle(StrandPalette.trainingTint)
             .frame(width: Self.iconSize, height: Self.iconSize)
-            .background(StrandPalette.accent.opacity(0.12), in: Circle())
+            .background(StrandPalette.trainingTint.opacity(0.12), in: Circle())
     }
 
     /// "Route · Zone 2", "No route · No zone coach", or only the zone part for an activity without a route.
@@ -181,7 +181,7 @@ private struct QuickStartRow<Icon: View>: View {
                     .font(StrandFont.footnote.weight(.bold))
                     .foregroundStyle(NoopVisualStyle.skin == .forge ? StrandPalette.forgeOnTrainingAccent : StrandPalette.goldDeepText)
                     .frame(width: 32, height: 32)
-                    .background(NoopVisualStyle.skin == .forge ? StrandPalette.forgeTrainingFill : StrandPalette.accentFill, in: Circle())
+                    .background(StrandPalette.trainingTintFill, in: Circle())
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
             }

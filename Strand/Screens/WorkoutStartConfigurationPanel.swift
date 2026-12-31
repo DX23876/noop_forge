@@ -54,7 +54,7 @@ struct WorkoutStartConfigurationPanel: View {
                     }
                 }
                 .toggleStyle(.switch)
-                .tint(StrandPalette.accent)
+                .tint(StrandPalette.trainingTint)
             }
 
             // Strength sessions run their own logger and do not speak, so they get no switch for it.
@@ -72,7 +72,7 @@ struct WorkoutStartConfigurationPanel: View {
                     }
                 }
                 .toggleStyle(.switch)
-                .tint(StrandPalette.accent)
+                .tint(StrandPalette.trainingTint)
                 // Intervals for endurance sports and HIIT (owner 2026-12-12), picked here for this one workout.
                 if IntervalTemplate.offered(forSport: sport.name) {
                     Divider()
@@ -85,7 +85,7 @@ struct WorkoutStartConfigurationPanel: View {
                         Button("Pacer", systemImage: "gauge.with.needle") { showsPlan = true }
                     }
                 }
-                .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.accent)
+                .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.trainingTint)
                 WorkoutStartExtras(sport: sport, gpsEnabled: gpsEnabled)
             }
 

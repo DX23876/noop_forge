@@ -29,7 +29,7 @@ struct LiveWorkoutFollowCard: View {
                     Spacer(minLength: NoopMetrics.space2)
                     Button("Stop following") { extras.stopFollowing() }
                 }
-                .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.accent)
+                .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.trainingTint)
                 if f.state != .finished, f.state != .toStart { LiveWaysBack() }
                 Text(verbatim: RunningText.Follow.safety.words)
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary).fixedSize(horizontal: false, vertical: true)
@@ -42,7 +42,7 @@ struct LiveWorkoutFollowCard: View {
 
     private func turn(_ next: RouteTurnCaller.Call) -> some View {
         HStack(spacing: NoopMetrics.space3) {
-            Image(systemName: LiveFollowText.symbol(next.turn.kind)).font(StrandFont.headline).foregroundStyle(StrandPalette.accent)
+            Image(systemName: LiveFollowText.symbol(next.turn.kind)).font(StrandFont.headline).foregroundStyle(StrandPalette.trainingTint)
                 .frame(width: 28).accessibilityHidden(true)
             Text(verbatim: RunningText.Follow.turn(next.turn.kind).words).foregroundStyle(StrandPalette.textPrimary)
             Spacer(minLength: NoopMetrics.space2)
@@ -54,7 +54,7 @@ struct LiveWorkoutFollowCard: View {
 
     private func race(_ text: String) -> some View {
         HStack(spacing: NoopMetrics.space3) {
-            Image(systemName: "stopwatch").foregroundStyle(StrandPalette.accent).frame(width: 28).accessibilityHidden(true)
+            Image(systemName: "stopwatch").foregroundStyle(StrandPalette.trainingTint).frame(width: 28).accessibilityHidden(true)
             Text(verbatim: text).monospacedDigit().foregroundStyle(StrandPalette.textPrimary).fixedSize(horizontal: false, vertical: true)
         }
         .font(StrandFont.subhead)
@@ -79,7 +79,7 @@ struct LiveWorkoutFollowCard: View {
             if recorder.state == .denied {
                 note(Text("Following needs your location."))
                 Button("Open Settings") { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } }
-                    .font(StrandFont.footnote.weight(.semibold)).frame(minHeight: 44).tint(StrandPalette.accent)
+                    .font(StrandFont.footnote.weight(.semibold)).frame(minHeight: 44).tint(StrandPalette.trainingTint)
             } else {
                 if f.state == .noSignal { note(Text("The workout goes on. Look at the map or the signs until the position is back.")) }
                 if f.isRough { note(Text("The position is only rough right now. The arrow can be wrong.")) }
@@ -90,7 +90,7 @@ struct LiveWorkoutFollowCard: View {
                     turned.isReversed.toggle()
                     extras.startFollowing(turned)
                 }
-                .font(StrandFont.footnote.weight(.semibold)).frame(minHeight: 44).tint(StrandPalette.accent)
+                .font(StrandFont.footnote.weight(.semibold)).frame(minHeight: 44).tint(StrandPalette.trainingTint)
             }
         }
     }
@@ -122,7 +122,7 @@ private struct LiveWaysBack: View {
                 if isAsking { ProgressView().controlSize(.small) }
             }
         }
-        .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.accent)
+        .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.trainingTint)
         .confirmationDialog("Back to the start", isPresented: $shows, titleVisibility: .visible) {
             ForEach(answer?.ways ?? [], id: \.kind) { way in
                 Button { LiveWorkoutExtras.shared.goBack(way) } label: {
@@ -149,7 +149,7 @@ private struct LiveFollowMap: View {
 
     var body: some View {
         Map(position: $camera) {
-            MapPolyline(coordinates: follow.line.map(\.coordinate)).stroke(StrandPalette.accent, lineWidth: 5)
+            MapPolyline(coordinates: follow.line.map(\.coordinate)).stroke(StrandPalette.trainingTint, lineWidth: 5)
             if let start = follow.line.first { Marker("Start", systemImage: "flag.fill", coordinate: start.coordinate) }
             if let here = follow.here {
                 Annotation(coordinate: here.coordinate) {

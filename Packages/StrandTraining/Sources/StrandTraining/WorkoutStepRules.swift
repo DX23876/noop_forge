@@ -56,10 +56,11 @@ extension NativeWorkoutEngine {
     public static func shouldRest(after set: NativeWorkoutSet, exerciseIndex: Int, in draft: WorkoutDraft) -> Bool {
         guard draft.exercises.indices.contains(exerciseIndex) else { return false }
         guard let group = draft.exercises[exerciseIndex].supersetId else { return true }
-        let ordinal = draft.exercises[exerciseIndex].sets.filter { $0.phase == .work && $0.index <= set.index }.count
+        // Warm-ups go round like the work does: one each, then the rest.
+        let ordinal = draft.exercises[exerciseIndex].sets.filter { $0.phase == set.phase && $0.index <= set.index }.count
         let groupExercises = draft.exercises.filter { $0.supersetId == group }
         return groupExercises.allSatisfy { exercise in
-            exercise.sets.filter { $0.phase == .work }.prefix(ordinal).allSatisfy(\.isCompleted)
+            exercise.sets.filter { $0.phase == set.phase }.prefix(ordinal).allSatisfy(\.isCompleted)
         }
     }
 

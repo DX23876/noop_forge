@@ -15,7 +15,7 @@ struct WorkoutUndoBar: View {
                 Text(removed.wasSkipped ? "Skipped" : "Removed").font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
             }
             Spacer(minLength: 0)
-            Button("Undo", action: undo).buttonStyle(.noopBordered).noopTint(StrandPalette.accent)
+            Button("Undo", action: undo).buttonStyle(.noopBordered).noopTint(StrandPalette.trainingTint)
         }
         .workoutBottomBar()
         .accessibilityElement(children: .contain)

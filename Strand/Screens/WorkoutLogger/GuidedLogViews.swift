@@ -41,7 +41,7 @@ struct GuidedValueRow<Editor: View>: View {
         .background(StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
-                .strokeBorder(focused ? StrandPalette.accent : .clear, lineWidth: 1.5)
+                .strokeBorder(focused ? StrandPalette.trainingTint : .clear, lineWidth: 1.5)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(title))

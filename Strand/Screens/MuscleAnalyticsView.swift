@@ -203,7 +203,7 @@ struct MuscleAnalyticsSurface: View {
 
     /// Turn the figure (front or back), said in a word, and choose it, in the map's corner.
     private var figureControls: some View {
-        let tint = NoopVisualStyle.skin == .forge ? StrandPalette.forgeTrainingAccent : StrandPalette.accent
+        let tint = StrandPalette.trainingTint
         return VStack(alignment: .trailing, spacing: NoopMetrics.space2) {
             Button {
                 side = side == .front ? .back : .front

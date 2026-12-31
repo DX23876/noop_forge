@@ -137,11 +137,11 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
                            @Composable { MiniBars(values.map { it ?: 0.0 }, Forge.colors.effort) }
                        }) } }
             pace?.let { (label, values) ->
-                add { m -> MetricTile(Icons.Rounded.DirectionsRun, Forge.colors.accent, stringResource(label),
+                add { m -> MetricTile(Icons.Rounded.DirectionsRun, Forge.colors.trainingAccent, stringResource(label),
                            com.noop.ui.UnitFormatter.paceFromSecPerKm(values.last(), distanceSystem), null, noData,
                            m.clickable(onClick = onCardio),
                            // Faster reads higher, as iOS draws the negated paces.
-                           below = values.takeIf { it.size > 1 }?.let { v -> @Composable { KeyTileSpark(v.map { -it }, Forge.colors.accent) } }) }
+                           below = values.takeIf { it.size > 1 }?.let { v -> @Composable { KeyTileSpark(v.map { -it }, Forge.colors.trainingAccent) } }) }
             }
             add { m -> LoadingTile(!vo2Read) { MetricTile(Icons.Rounded.Air, Forge.colors.charge, stringResource(R.string.forge_th_vo2max),
                        vo2max.reading?.value?.let { decimal.format(it) }, null,
@@ -149,10 +149,10 @@ internal fun TrainingKeyMetrics(week: List<CoreTraining.PlannedDay>, viewModel: 
                        below = vo2max.values.takeLast(30).takeIf { it.size > 1 }?.let { values ->
                            @Composable { KeyTileSpark(values, Forge.colors.charge) }
                        }) } }
-            add { m -> LoadingTile(!workoutsRead) { MetricTile(Icons.Rounded.History, Forge.colors.accent, stringResource(R.string.forge_th_last30),
+            add { m -> LoadingTile(!workoutsRead) { MetricTile(Icons.Rounded.History, Forge.colors.trainingAccent, stringResource(R.string.forge_th_last30),
                        recent.size.toString().takeIf { workoutsRead && weeks != null }, stringResource(R.string.forge_th_workouts_unit), noData,
                        m.clickable(onClick = onWorkouts),
-                       below = if (workoutsRead) { @Composable { MiniBars(perWeek, Forge.colors.accent) } } else null) } }
+                       below = if (workoutsRead) { @Composable { MiniBars(perWeek, Forge.colors.trainingAccent) } } else null) } }
         }
         tiles.chunked(2).forEach { pair ->
             // One height per row and never below iOS's `ForgeMetricTile` minimum: a tile without a value or a line

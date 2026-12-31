@@ -235,7 +235,7 @@ internal fun NoteDialog(title: String, note: String, onSave: (String) -> Unit, o
         title = { Text(title, style = Forge.type.headline, color = Forge.colors.text) },
         text = {
             BasicTextField(text, { text = it }, textStyle = Forge.type.body.copy(color = Forge.colors.text),
-                           cursorBrush = SolidColor(Forge.colors.accent),
+                           cursorBrush = SolidColor(Forge.colors.trainingAccent),
                            modifier = Modifier.fillMaxWidth().heightIn(min = 96.dp)
                                .background(Forge.colors.inset, RoundedCornerShape(ForgeMetrics.groupedRadius)).padding(12.dp))
         },
@@ -249,7 +249,7 @@ internal fun LoggerExerciseHeader(title: String, muscle: String?, picture: @Comp
     Row(verticalAlignment = Alignment.CenterVertically) {
         picture()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = Forge.type.headline, color = Forge.colors.accent)
+            Text(title, style = Forge.type.headline, color = Forge.colors.trainingAccent)
             if (!muscle.isNullOrEmpty()) Text(muscle, style = Forge.type.caption, color = Forge.colors.textTertiary)
         }
         trailing()
@@ -357,7 +357,7 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
             Text(setBadge(set, number), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = when {
                      set.warmup -> Palette.metricAmber
-                     set.intensifier != "none" -> Forge.colors.accent
+                     set.intensifier != "none" -> Forge.colors.trainingAccent
                      else -> Forge.colors.text
                  }, maxLines = 1)
             DropdownMenu(menu, onDismissRequest = { menu = false }) {
@@ -437,7 +437,7 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
             val label = StudioText.t("Start timed set")
             Box(Modifier.size(40.dp).clickable { focusManager.clearFocus(); start() }.semantics { contentDescription = label },
                 contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Timer, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(22.dp))
+                Icon(Icons.Rounded.Timer, contentDescription = null, tint = Forge.colors.trainingAccent, modifier = Modifier.size(22.dp))
             }
         }
         if (effortScale != "off") {
@@ -532,13 +532,13 @@ internal fun ValuePill(value: String, decimal: Boolean, modifier: Modifier, onCh
             if (next.text != value) onChange(next.text)
         }, singleLine = true,
         textStyle = style.copy(color = Forge.colors.text, textAlign = TextAlign.Center, fontFeatureSettings = "tnum"),
-        cursorBrush = SolidColor(Forge.colors.accent),
+        cursorBrush = SolidColor(Forge.colors.trainingAccent),
         keyboardOptions = KeyboardOptions(keyboardType = if (decimal) KeyboardType.Decimal else KeyboardType.Number, imeAction = if (hasNext) ImeAction.Next else ImeAction.Done),
         // Done closes the pad, Next goes on to the set's next value; losing focus commits the value below.
         keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }, onNext = { focusManager.moveFocus(FocusDirection.Next) }),
         modifier = modifier.then(if (name == null) Modifier else Modifier.semantics { contentDescription = name })
             .height(height).background(Forge.colors.inset, shape)
-            .border(1.5.dp, if (focused) Forge.colors.accent else Color.Transparent, shape)
+            .border(1.5.dp, if (focused) Forge.colors.trainingAccent else Color.Transparent, shape)
             .onFocusEdge { now ->
                 if (now && !focused) {
                     field = field.copy(selection = TextRange(0, field.text.length))
@@ -579,7 +579,7 @@ private fun previousEffortText(p: CoreTraining.PreviousSet, effortScale: String)
 /** Full-width "Add exercise" in the accent's tint, as iOS's bordered button. */
 @Composable
 internal fun LoggerAddExerciseButton(onClick: () -> Unit) {
-    val accent = Forge.colors.accent
+    val accent = Forge.colors.trainingAccent
     Row(Modifier.fillMaxWidth().background(accent.copy(alpha = 0.16f), RoundedCornerShape(ForgeMetrics.groupedRadius + 6.dp))
             .clickable(onClick = onClick).padding(vertical = 14.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -595,7 +595,7 @@ internal fun LoggerNotesCard(note: String?, onSave: (String) -> Unit) {
     var text by remember(note) { mutableStateOf(note.orEmpty()) }
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
         BasicTextField(text, { text = it }, textStyle = Forge.type.body.copy(color = Forge.colors.text),
-            cursorBrush = SolidColor(Forge.colors.accent),
+            cursorBrush = SolidColor(Forge.colors.trainingAccent),
             modifier = Modifier.fillMaxWidth().onFocusEdge { focused -> if (!focused && text != note.orEmpty()) onSave(text) },
             decorationBox = { inner ->
                 Box {

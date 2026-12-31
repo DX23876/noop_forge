@@ -2268,7 +2268,6 @@
     <string name="forge_experimental_section">Eksperymentalny</string>
     <string name="forge_fin_allout">Na maksa</string>
     <string name="forge_fin_easy">Lekko</string>
-    <string name="forge_fin_note">To jest RPE sesji. Pomnożone przez czas trwania daje obciążenie sesji – jedyną liczbę porównywalną między zupełnie różnymi treningami.</string>
     <string name="forge_fin_question">Jak ciężka była cała sesja? (1–10)</string>
     <string name="forge_fin_save">Zapisz sesję</string>
     <string name="forge_fin_sub">Jedna liczba dla całej sesji, żeby dzień nóg dało się porównać z biegiem.</string>

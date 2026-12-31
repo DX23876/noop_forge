@@ -25,7 +25,7 @@ struct StudioStrategyHero: View {
                               title: StudioStrategyLogic.heroTitle(candidate, goals: goals, recommended: recommended),
                               figures: [(StudioStrategyText.duration(candidate.weeklyMinutes),
                                          String(localized: "studio.hero.perWeek", defaultValue: "per week")),
-                                        ("\(candidate.plan.week(0).count)",
+                                        ("\(StudioStrategyLogic.sessionCount(candidate))",
                                          String(localized: "studio.hero.sessions", defaultValue: "sessions"))],
                               height: 200)
                 .contentTransition(.numericText())

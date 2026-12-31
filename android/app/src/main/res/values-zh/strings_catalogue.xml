@@ -2241,7 +2241,6 @@
     <string name="forge_experimental_section">实验性</string>
     <string name="forge_fin_allout">全力</string>
     <string name="forge_fin_easy">轻松</string>
-    <string name="forge_fin_note">这是整场 RPE。乘以训练时长就得到训练负荷——唯一能在完全不同的训练之间比较的数字。</string>
     <string name="forge_fin_question">整场训练有多吃力？（1–10）</string>
     <string name="forge_fin_save">保存训练</string>
     <string name="forge_fin_sub">整场训练一个数字，这样练腿日就能和跑步比较。</string>

@@ -63,7 +63,7 @@ struct HeartRateZoneRail: View {
                     )
                     .overlay(
                         RoundedRectangle(cornerRadius: compact ? 5 : 8, style: .continuous)
-                            .strokeBorder(z == targetZone ? StrandPalette.accent : .clear, lineWidth: 3)
+                            .strokeBorder(z == targetZone ? StrandPalette.trainingTint : .clear, lineWidth: 3)
                     )
                     .overlay {
                         if !compact {

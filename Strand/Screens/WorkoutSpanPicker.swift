@@ -112,7 +112,7 @@ struct WorkoutSpanPicker: View {
                     xStart: .value("Start", Date(timeIntervalSince1970: TimeInterval(s.start))),
                     xEnd: .value("End", Date(timeIntervalSince1970: TimeInterval(s.end))),
                     yStart: .value("Low", lo), yEnd: .value("High", hi))
-                .foregroundStyle(StrandPalette.accent.opacity(Self.bandOpacity))
+                .foregroundStyle(StrandPalette.trainingTint.opacity(Self.bandOpacity))
             }
             RectangleMark(
                 xStart: .value("Start", clamp(start)), xEnd: .value("End", clamp(end)),

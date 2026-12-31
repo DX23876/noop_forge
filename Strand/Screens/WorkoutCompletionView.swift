@@ -130,7 +130,7 @@ struct WorkoutCompletionView: View {
                 Text("Your recording is kept on this device. Try saving again.")
                     .foregroundStyle(StrandPalette.textSecondary)
                 Button("Try saving again") { app.retryWorkoutCompletion() }
-                    .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
+                    .buttonStyle(.noopProminent).noopTint(StrandPalette.trainingTint)
             }
             .font(StrandFont.footnote)
         }

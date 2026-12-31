@@ -2259,7 +2259,6 @@
     <string name="forge_experimental_section">Expérimental</string>
     <string name="forge_fin_allout">À fond</string>
     <string name="forge_fin_easy">Facile</string>
-    <string name="forge_fin_note">C\'est le RPE de séance. Multiplié par la durée, il donne la charge de séance — le seul chiffre comparable entre des entraînements totalement différents.</string>
     <string name="forge_fin_question">Quelle a été la difficulté de la séance ? (1–10)</string>
     <string name="forge_fin_save">Enregistrer la séance</string>
     <string name="forge_fin_sub">Un seul chiffre pour toute la séance, pour comparer un jour de jambes à une course.</string>

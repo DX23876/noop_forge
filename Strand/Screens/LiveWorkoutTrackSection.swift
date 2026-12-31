@@ -43,7 +43,7 @@ struct LiveWorkoutTrackSection: View {
                 Spacer(minLength: 0)
                 Button("End track laps") { extras.stopTrack() }
             }
-            .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.accent)
+            .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.trainingTint)
         }
     }
 
@@ -102,7 +102,7 @@ struct TrackLaneMenu: View {
         } label: {
             Label("Lane \(lane)", systemImage: "chevron.up.chevron.down").font(StrandFont.subhead).frame(minHeight: 44)
         }
-        .tint(StrandPalette.accent)
+        .tint(StrandPalette.trainingTint)
     }
 }
 

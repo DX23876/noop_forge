@@ -79,7 +79,7 @@ struct WorkoutCircuitCard: View {
             Button { model.logCircuitRound(group) } label: {
                 Text("Round done").font(StrandFont.headline).frame(maxWidth: .infinity, minHeight: 60)
             }
-            .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
+            .buttonStyle(.noopProminent).noopTint(StrandPalette.trainingTint)
             HStack {
                 if run.roundsDone > 0 { undoButton }
                 Spacer()
@@ -216,7 +216,7 @@ struct SupersetPickerSheet: View {
                                 Text(entry.title).foregroundStyle(StrandPalette.textPrimary)
                                 Spacer()
                                 Image(systemName: chosen.contains(entry.id) ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(chosen.contains(entry.id) ? StrandPalette.accent : StrandPalette.textTertiary)
+                                    .foregroundStyle(chosen.contains(entry.id) ? StrandPalette.trainingTint : StrandPalette.textTertiary)
                             }
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())

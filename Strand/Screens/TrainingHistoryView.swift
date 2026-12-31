@@ -56,7 +56,7 @@ struct TrainingHistoryView: View {
     private var readingGuide: some View {
         TrainingReadingGuide(
             symbol: "chart.xyaxis.line",
-            tint: StrandPalette.accent,
+            tint: StrandPalette.trainingTint,
             title: "How to read the charts",
             text: "Bars show the training completed in each period. The dashed line shows what was normal for you then; hatched gaps mean missing data, not rest."
         )

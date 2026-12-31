@@ -18,7 +18,7 @@ struct LiveWorkoutZoneBar: View {
         VStack(spacing: NoopMetrics.space1) {
             Image(systemName: "arrowtriangle.down.fill")
                 .font(StrandFont.caption)
-                .foregroundStyle(StrandPalette.accent)
+                .foregroundStyle(StrandPalette.trainingTint)
                 .opacity(isTarget ? 1 : 0)
                 .accessibilityHidden(true)
             Capsule()

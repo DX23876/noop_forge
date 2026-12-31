@@ -168,7 +168,7 @@ struct StrengthStartSheet: View {
                                     Spacer()
                                     if todayIds.contains(routine.id) {
                                         Text("Today").font(StrandFont.caption.weight(.semibold))
-                                            .foregroundStyle(StrandPalette.accent)
+                                            .foregroundStyle(StrandPalette.trainingTint)
                                     }
                                 }
                             }
@@ -213,7 +213,7 @@ struct ActiveSessionMiniBar: View {
                     Spacer()
                     Image(systemName: "chevron.right")
                 }
-                .foregroundStyle(StrandPalette.accent)
+                .foregroundStyle(StrandPalette.trainingTint)
                 .padding(NoopMetrics.space3)
                 .frame(minHeight: 44)
             }
@@ -242,7 +242,7 @@ private struct StrengthMiniBarContent: View {
             HStack(spacing: NoopMetrics.space2) {
                 Button(action: onOpen) {
                     HStack(spacing: NoopMetrics.space2) {
-                        Image(systemName: "dumbbell.fill").foregroundStyle(StrandPalette.accent)
+                        Image(systemName: "dumbbell.fill").foregroundStyle(StrandPalette.trainingTint)
                         if let timer = runningRest(now: now) {
                             let remaining = WorkoutTimerCoordinator.remaining(timer, now: now)
                             VStack(alignment: .leading, spacing: NoopMetrics.space1) {
@@ -282,7 +282,7 @@ private struct StrengthMiniBarContent: View {
 
                 if runningRest(now: now) != nil {
                     Button("Skip") { model.skipRest() }
-                        .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
+                        .buttonStyle(.noopProminent).noopTint(StrandPalette.trainingTint)
                 }
             }
             .padding(.horizontal, NoopMetrics.space3)
@@ -313,7 +313,7 @@ private struct CardioMiniBarContent: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             HStack(spacing: NoopMetrics.space2) {
                 Image(systemName: sportSymbol(app.activeWorkout?.sport ?? ""))
-                    .foregroundStyle(StrandPalette.accent)
+                    .foregroundStyle(StrandPalette.trainingTint)
                 Text(WorkoutSource.localizedDisplaySport(app.activeWorkout?.sport ?? "")).font(StrandFont.subhead.weight(.semibold)).lineLimit(1)
                 Spacer()
                 if app.activeWorkout?.isPaused == true {

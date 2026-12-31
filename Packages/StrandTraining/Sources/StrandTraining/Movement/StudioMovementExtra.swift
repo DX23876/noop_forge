@@ -62,7 +62,7 @@ public struct StudioMovementExtra: Codable, Equatable, Hashable, Sendable {
             let drills = MovementProgrammes.block(kind, minutes: room, after: host.family, spared: spared)
             // After the day's last session, never between two.
             guard !drills.isEmpty, let last = out.lastIndex(where: { $0.weekday == host.weekday }) else { continue }
-            let block = StudioSession(id: "\(host.id)-extra", family: .mobility, effort: .recovery,
+            let block = StudioSession(id: host.id + StudioSession.extraSuffix, family: .mobility, effort: .recovery,
                                       title: MovementProgrammes.extraTitle(kind), weekday: host.weekday,
                                       startMinute: out[last].startMinute.map { $0 + out[last].minutes },
                                       minutes: MovementProgrammes.minutes(drills), content: .mobility(drills), reasons: [.wantedByWearer])
@@ -85,4 +85,10 @@ public struct StudioMovementExtra: Codable, Equatable, Hashable, Sendable {
         }
         return out
     }
+}
+
+public extension StudioSession {
+    internal static let extraSuffix = "-extra"
+    /// The few minutes right after another session: part of that one where sessions are counted.
+    var isMovementExtra: Bool { family == .mobility && id.hasSuffix(Self.extraSuffix) }
 }

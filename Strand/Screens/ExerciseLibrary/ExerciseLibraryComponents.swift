@@ -11,7 +11,7 @@ struct ExerciseFilterChip: View {
     let action: () -> Void
 
     /// The Training tab's own colour in the new design, as every other choice on it.
-    static var chosen: Color { NoopVisualStyle.skin == .forge ? StrandPalette.forgeTrainingAccent : StrandPalette.accent }
+    static var chosen: Color { StrandPalette.trainingTint }
 
     var body: some View {
         Button(action: action) {
@@ -83,8 +83,8 @@ struct ExerciseLibraryRow: View {
                         .labelStyle(.titleAndIcon)
                         .font(StrandFont.caption.weight(.semibold))
                         .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background(StrandPalette.accent.opacity(0.14), in: Capsule())
-                        .foregroundStyle(StrandPalette.accent)
+                        .background(StrandPalette.trainingTint.opacity(0.14), in: Capsule())
+                        .foregroundStyle(StrandPalette.trainingTint)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("\(title) \(ExerciseNameText.title(exercise))"))

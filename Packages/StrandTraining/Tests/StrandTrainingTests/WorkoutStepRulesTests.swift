@@ -99,6 +99,34 @@ final class WorkoutStepRulesTests: XCTestCase {
         XCTAssertNotNil(NativeWorkoutEngine.restTimer(afterSet: 0, ofExercise: 1, in: d, restPauseSeconds: 20, now: 0))
     }
 
+    func testASupersetsWarmupsGoRoundWithoutARestInBetween() {
+        let group = UUID()
+        let member = { (id: String) in
+            NativeWorkoutExercise(exerciseId: id, sets: [NativeWorkoutSet(index: 0, phase: .warmup), NativeWorkoutSet(index: 1)],
+                                  supersetId: group)
+        }
+        var d = draft([member("press"), member("row")])
+        d.exercises[0].sets[0].isCompleted = true
+        XCTAssertNil(NativeWorkoutEngine.restTimer(afterSet: 0, ofExercise: 0, in: d, restPauseSeconds: 20, now: 0))
+        d.exercises[1].sets[0].isCompleted = true
+        XCTAssertNotNil(NativeWorkoutEngine.restTimer(afterSet: 0, ofExercise: 1, in: d, restPauseSeconds: 20, now: 0))
+    }
+
+    func testAPlannedWarmupTakesItsWeightFromTheWorkingSet() {
+        func filled(_ sets: [NativeWorkoutSet], mode: TrainingMeasurementMode = .weightReps) -> [Double?] {
+            var d = draft([NativeWorkoutExercise(exerciseId: "row", sets: sets)])
+            NativeWorkoutEngine.fillWarmupWeights(of: 0, mode: mode, incrementKg: 2.5, in: &d)
+            return d.exercises[0].sets.map(\.weightKg)
+        }
+        let work = NativeWorkoutSet(index: 9, weightKg: 65, reps: 6)
+        XCTAssertEqual(filled([NativeWorkoutSet(index: 0, phase: .warmup, reps: 8), work]), [32.5, 65])
+        XCTAssertEqual(filled([NativeWorkoutSet(index: 0, phase: .warmup), NativeWorkoutSet(index: 1, phase: .warmup), work]), [22.5, 50, 65])
+        // What is there stays, and without a working weight nothing is invented.
+        XCTAssertEqual(filled([NativeWorkoutSet(index: 0, phase: .warmup, weightKg: 20), work]), [20, 65])
+        XCTAssertEqual(filled([NativeWorkoutSet(index: 0, phase: .warmup), NativeWorkoutSet(index: 1)]), [nil, nil])
+        XCTAssertEqual(filled([NativeWorkoutSet(index: 0, phase: .warmup), work], mode: .assistedBodyweight), [nil, 65])
+    }
+
     func testZeroRestStartsNoTimer() {
         let ex = NativeWorkoutExercise(exerciseId: "curl", sets: [NativeWorkoutSet(index: 0, isCompleted: true), NativeWorkoutSet(index: 1)],
                                        restSeconds: 0)

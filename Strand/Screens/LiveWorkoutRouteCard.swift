@@ -64,7 +64,7 @@ struct LiveWorkoutRouteCard: View {
                 if recorder.state == .denied {
                     Button("Open Settings", action: openSettings)
                         .font(StrandFont.footnote.weight(.semibold))
-                        .tint(StrandPalette.accent)
+                        .tint(StrandPalette.trainingTint)
                         .padding(.top, NoopMetrics.space1)
                 }
                 #endif
@@ -91,9 +91,9 @@ struct LiveWorkoutRouteCard: View {
         case .idle:
             ("location", "Route ready", "GPS starts with the workout.", StrandPalette.textSecondary)
         case .requestingPermission:
-            ("location.circle", "Allow location access", "Grant access to record this route.", StrandPalette.accent)
+            ("location.circle", "Allow location access", "Grant access to record this route.", StrandPalette.trainingTint)
         case .acquiring:
-            ("location.circle.fill", "Finding GPS", "Workout time is already recording.", StrandPalette.accent)
+            ("location.circle.fill", "Finding GPS", "Workout time is already recording.", StrandPalette.trainingTint)
         case .recording:
             ("location.fill", "Route recording", "Distance and pace update as you move.", StrandPalette.statusPositive)
         case .paused:

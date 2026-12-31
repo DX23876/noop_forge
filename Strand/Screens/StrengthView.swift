@@ -572,7 +572,7 @@ struct StrengthView: View {
                                 Text(group.label).foregroundStyle(StrandPalette.textPrimary)
                                 Spacer()
                                 if mappingSecondary.contains(group) {
-                                    Image(systemName: "checkmark").foregroundStyle(StrandPalette.accent)
+                                    Image(systemName: "checkmark").foregroundStyle(StrandPalette.trainingTint)
                                 }
                             }
                         }
@@ -844,7 +844,7 @@ struct StrengthView: View {
                 Spacer(minLength: 8)
                 Button(String(localized: "Show all")) { showingAllSessions = true }
                     .font(StrandFont.footnote)
-                    .foregroundStyle(StrandPalette.accent)
+                    .foregroundStyle(StrandPalette.trainingTint)
                     .buttonStyle(.plain)
             }
             VStack(spacing: 8) {
@@ -1009,7 +1009,7 @@ struct StrengthView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Image(systemName: icon)
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(StrandPalette.accent)
+                        .foregroundStyle(StrandPalette.trainingTint)
                         .accessibilityHidden(true)
                     Text(title).font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textPrimary)

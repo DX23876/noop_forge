@@ -201,8 +201,8 @@ struct StrengthMuscleRow: View {
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(isChosen ? StrandPalette.accent.opacity(0.22) : StrandPalette.surfaceInset))
-                .foregroundStyle(isChosen ? StrandPalette.accent : StrandPalette.textPrimary)
+                    .fill(isChosen ? StrandPalette.trainingTint.opacity(0.22) : StrandPalette.surfaceInset))
+                .foregroundStyle(isChosen ? StrandPalette.trainingTint : StrandPalette.textPrimary)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("\(muscle.title): \(StrengthRoundText.load(load))"))

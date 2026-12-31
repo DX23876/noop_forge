@@ -32,7 +32,7 @@ struct WorkoutPacerView: View {
                     Text("Compares measured GPS distance with your goal time. Separate from interval plans; pauses do not count.")
                 }
             }
-            .tint(StrandPalette.accent)
+            .tint(StrandPalette.trainingTint)
             .forgeListBackground()
             .navigationTitle("Pacer")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }

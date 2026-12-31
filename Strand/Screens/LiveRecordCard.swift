@@ -72,7 +72,7 @@ struct LiveRecordCard: View {
             Button { store.begin(distanceM: recorder.distanceM, movingS: workout.elapsed()) } label: {
                 Text(verbatim: p.button).font(StrandFont.headline).frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
+            .buttonStyle(.noopProminent).noopTint(StrandPalette.trainingTint)
             .disabled(recorder.state != .recording)
         }
         HStack(spacing: NoopMetrics.space4) {
@@ -80,7 +80,7 @@ struct LiveRecordCard: View {
             Spacer(minLength: 0)
             if p.phase != .finished { Button { store.set(nil) } label: { Text(verbatim: p.stop) } }
         }
-        .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.accent)
+        .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.trainingTint)
     }
 }
 #endif

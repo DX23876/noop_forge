@@ -54,12 +54,12 @@ private struct WorkoutReadyGPSLine: View {
                     .foregroundStyle(StrandPalette.statusWarningForeground)
             case .requestingPermission:
                 Label("Grant access to record this route.", systemImage: "location.circle")
-                    .foregroundStyle(StrandPalette.accent)
+                    .foregroundStyle(StrandPalette.trainingTint)
             default:
                 if recorder.standByHasFix {
                     Label("GPS is ready", systemImage: "location.fill").foregroundStyle(StrandPalette.statusPositive)
                 } else {
-                    Label("Finding GPS", systemImage: "location.circle.fill").foregroundStyle(StrandPalette.accent)
+                    Label("Finding GPS", systemImage: "location.circle.fill").foregroundStyle(StrandPalette.trainingTint)
                 }
             }
         }

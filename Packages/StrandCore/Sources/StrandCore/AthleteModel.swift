@@ -742,6 +742,23 @@ public enum AthleteModel {
         return seconds.isEmpty ? nil : seconds.mapValues { Int(($0 / 60 / (Double(recentRunDays) / 7)).rounded()) }
     }
 
+    /// How much of each sport the wearer does, read from the sessions there are now where the stored profile does not
+    /// know it: the profile is computed once a day, so on the day of the setup or of an import a plan would start a
+    /// runner as a beginner. Values the profile holds are kept.
+    public static func withRecentAmounts(_ profile: AthleteProfile, workouts: [AthleteModelInputs.Workout],
+                                         today: String) -> AthleteProfile {
+        var p = profile
+        if p.recentRunMinutesPerWeek == nil {
+            p.recentRunMinutesPerWeek = recentRunMinutesPerWeek(runs: workouts.filter { $0.family == .running }, today: today)
+        }
+        if let recent = recentMinutesPerWeek(workouts, today: today) {
+            p.recentMinutesPerWeek = recent.merging(p.recentMinutesPerWeek ?? [:]) { _, stored in stored }
+        }
+        p.longestRecentMinutes = longestRecentMinutes(workouts, today: today)
+            .merging(p.longestRecentMinutes) { _, stored in stored }
+        return p
+    }
+
     /// The longest session per family over the last `longestDays`, minutes.
     static func longestRecentMinutes(_ workouts: [AthleteModelInputs.Workout], today: String)
         -> [PlannedDay.Family: Int] {

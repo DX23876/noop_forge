@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.noop.core.CoreTraining
+import com.noop.core.StudioText
 import com.noop.ui.legibleText
 import kotlinx.coroutines.delay
 
@@ -25,8 +26,8 @@ import kotlinx.coroutines.delay
 internal data class WorkoutRemoval(val title: String, val skipped: Boolean, val undo: String)
 
 /** Every set is ticked and nothing runs: the logger offers the way out (iOS `isReadyToFinish`). */
-internal fun readyToFinish(draft: CoreTraining.Draft): Boolean =
-    draft.exercises.isNotEmpty() && draft.timedSetId == null && draft.circuits.none { it.isRunning } &&
+internal fun readyToFinish(draft: CoreTraining.Draft, circuitRuns: Boolean): Boolean =
+    draft.exercises.isNotEmpty() && draft.timedSetId == null && !circuitRuns &&
         draft.exercises.any { e -> e.sets.any { it.done } } && draft.exercises.all { e -> e.sets.all { it.done } }
 
 /** The way back after an exercise was removed or cut short; it leaves by itself. */

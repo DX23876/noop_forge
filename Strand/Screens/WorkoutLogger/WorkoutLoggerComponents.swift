@@ -467,7 +467,7 @@ struct EffortPickerSheet: View {
                                     .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                                 Spacer()
                                 if request.current?.value == choice.value {
-                                    Image(systemName: "checkmark").foregroundStyle(StrandPalette.accent)
+                                    Image(systemName: "checkmark").foregroundStyle(StrandPalette.trainingTint)
                                 }
                             }
                         }
@@ -535,7 +535,7 @@ struct WorkoutRestDock: View {
                 HStack(alignment: .center, spacing: NoopMetrics.space3) {
                     VStack(alignment: .leading, spacing: 0) {
                         if let hold = holdText(now: now) {
-                            Text(hold).font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.accent)
+                            Text(hold).font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.trainingTint)
                         } else {
                             caption
                         }
@@ -557,11 +557,11 @@ struct WorkoutRestDock: View {
                     Button(timer.kind == .timedSet ? "Finish" : "Skip") {
                         if timer.kind == .timedSet { model.finishTimedSet() } else { model.skipRest() }
                     }
-                    .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
+                    .buttonStyle(.noopProminent).noopTint(StrandPalette.trainingTint)
                 }
                 .font(StrandFont.subhead.weight(.semibold))
                 ProgressView(value: Double(total - remaining), total: Double(total))
-                    .tint(StrandPalette.accent)
+                    .tint(StrandPalette.trainingTint)
                     .accessibilityHidden(true)
             }
             .padding()
@@ -606,7 +606,7 @@ struct WorkoutRestDock: View {
                         .foregroundStyle(StrandPalette.textPrimary)
                         .accessibilityLabel(Text(timer.kind == .timedSet ? "Time remaining" : "Rest remaining"))
                     if let hold {
-                        Text(hold).font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.accent)
+                        Text(hold).font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.trainingTint)
                     } else {
                         caption
                     }
@@ -643,10 +643,10 @@ struct WorkoutRestDock: View {
                 Text(timer.kind == .timedSet ? "Finish" : "Skip")
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
-                    .foregroundStyle(StrandPalette.forgeOnAccent)
+                    .foregroundStyle(StrandPalette.forgeOnTrainingAccent)
                     .padding(.horizontal, NoopMetrics.space3)
                     .frame(minHeight: 44)
-                    .background(StrandPalette.accentFill, in: Capsule())
+                    .background(StrandPalette.trainingTintFill, in: Capsule())
             }
             .buttonStyle(.plain)
         }
@@ -656,7 +656,7 @@ struct WorkoutRestDock: View {
         .background(alignment: .bottom) {
             GeometryReader { proxy in
                 Capsule()
-                    .fill(StrandPalette.accent)
+                    .fill(StrandPalette.trainingTint)
                     .frame(width: proxy.size.width * Double(total - remaining) / Double(total), height: 3)
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .accessibilityHidden(true)
@@ -788,9 +788,9 @@ struct ForgeRestPage: View {
                         .font(StrandFont.subhead.weight(.semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .foregroundStyle(StrandPalette.forgeOnAccent)
+                        .foregroundStyle(StrandPalette.forgeOnTrainingAccent)
                         .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(StrandPalette.accentFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .background(StrandPalette.trainingTintFill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 .buttonStyle(.plain)
             }

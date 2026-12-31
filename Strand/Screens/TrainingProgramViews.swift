@@ -393,7 +393,7 @@ struct TrainingProgramDetailView: View {
                     if current.isActive {
                         Label("Being followed", systemImage: "checkmark.circle.fill")
                             .font(StrandFont.caption.weight(.semibold))
-                            .foregroundStyle(StrandPalette.accent)
+                            .foregroundStyle(StrandPalette.trainingTint)
                     }
                 }
                 Text(current.isActive
@@ -412,7 +412,7 @@ struct TrainingProgramDetailView: View {
                         Label("Follow this plan", systemImage: "play.fill")
                             .frame(maxWidth: .infinity).padding(.vertical, NoopMetrics.space3)
                     }
-                    .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
+                    .buttonStyle(.noopProminent).noopTint(StrandPalette.trainingTint)
                     if let replaced = model.programs.first(where: {
                         $0.isActive && $0.kind == current.kind && $0.id != current.id
                     }) {

@@ -43,7 +43,7 @@ struct LiveWorkoutZoneSection: View {
                     Image(systemName: "scope")
                 }
                 .font(StrandFont.captionNumber)
-                .foregroundStyle(StrandPalette.accent)
+                .foregroundStyle(StrandPalette.trainingTint)
             }
             if let band = zoneSet.zones.first(where: { $0.number == zone }) {
                 Text("Zone \(zone): \(Int(band.lower))-\(Int(band.upper)) bpm (\(Int(band.lowerPct * 100))-\(Int(band.upperPct * 100))% max HR)")

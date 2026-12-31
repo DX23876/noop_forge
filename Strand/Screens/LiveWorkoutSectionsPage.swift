@@ -23,7 +23,7 @@ struct LiveWorkoutSectionsPage: View {
                     // On a track the lap button above counts; two buttons for one thing would leave the laps apart.
                     if extras.track == nil { Button("Mark lap", systemImage: "flag.fill", action: model.markWorkoutLapNow)
                         .font(StrandFont.headline).frame(maxWidth: .infinity, minHeight: 44)
-                        .buttonStyle(.noopBordered).noopTint(StrandPalette.accent).disabled(workout.isPaused) }
+                        .buttonStyle(.noopBordered).noopTint(StrandPalette.trainingTint).disabled(workout.isPaused) }
                 }
             }
             .screenPadding().padding(.vertical, NoopMetrics.space4)

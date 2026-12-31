@@ -72,7 +72,7 @@ extension WorkoutsView {
             } label: {
                 Text(selectionMode ? String(localized: "Done") : String(localized: "Select"))
                     .font(StrandFont.footnote)
-                    .foregroundStyle(selectionMode ? StrandPalette.effortColor : StrandPalette.accent)
+                    .foregroundStyle(selectionMode ? StrandPalette.effortColor : StrandPalette.trainingTint)
                     .padding(.horizontal, 12).padding(.vertical, 6)
                     .background(
                         (selectionMode ? StrandPalette.effortColor.opacity(0.14)
@@ -524,7 +524,7 @@ extension WorkoutsView {
     func sourceBadge(_ source: String) -> some View {
         let (label, tint, a11y): (String, Color, String) = {
             switch WorkoutSource.classify(source) {
-            case .whoop:    return (String(localized: "Whoop"), StrandPalette.accent, String(localized: "Source Whoop"))
+            case .whoop:    return (String(localized: "Whoop"), StrandPalette.trainingTint, String(localized: "Source Whoop"))
             case .apple:    return (String(localized: "Apple"), StrandPalette.metricCyan, String(localized: "Source Apple Health"))
             case .detected, .confirmed:
                 return (String(localized: "Detected"), StrandPalette.metricPurple, String(localized: "Source on-device detected"))

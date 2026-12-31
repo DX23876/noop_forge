@@ -564,9 +564,8 @@ struct StudioBuilderState {
 
     /// The quick path's one sentence over the reveal.
     var revealLine: String {
-        // The weeks and sessions stand on the photo above; the line says what they are for.
-        let goal = goals.goals.first.map { StudioGoalText.title($0) } ?? ""
-        return String(localized: "Your way to \(goal), fitted to the time you have.")
+        // The goal, the weeks and the sessions stand on the photo above.
+        String(localized: "Fitted to your goals and the time you have.")
     }
 
     /// The plan as it is stored: from a system a template, with the reasons and the wearer's own words.
@@ -873,7 +872,7 @@ enum StudioStrategyLogic {
     }
 
     /// Sessions in the plan's first full week.
-    static func sessionCount(_ candidate: StudioCandidate) -> Int { candidate.plan.week(0).count }
+    static func sessionCount(_ candidate: StudioCandidate) -> Int { candidate.plan.week(0).filter { !$0.isMovementExtra }.count }
 
     /// The goals this way gives clearly less than the best of the three does: what choosing it costs. A goal every
     /// way holds back (a short week) is not a cost of one of them, and the conflict line under the grid says so.

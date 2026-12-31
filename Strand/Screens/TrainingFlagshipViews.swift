@@ -228,9 +228,9 @@ struct TrainingLadderSetupSheet: View {
                             } label: {
                                 Text(Self.weekdayName(day).prefix(2))
                                     .font(.system(.subheadline, weight: .semibold))
-                                    .foregroundStyle(on ? StrandPalette.forgeOnAccent : StrandPalette.textPrimary)
+                                    .foregroundStyle(on ? StrandPalette.forgeOnTrainingAccent : StrandPalette.textPrimary)
                                     .frame(maxWidth: .infinity, minHeight: 44)
-                                    .background(Circle().fill(on ? StrandPalette.accentFill : StrandPalette.textSecondary.opacity(0.12)))
+                                    .background(Circle().fill(on ? StrandPalette.trainingTintFill : StrandPalette.textSecondary.opacity(0.12)))
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(Text(Self.weekdayName(day)))
@@ -346,7 +346,7 @@ struct YesterdayCheckCard: View {
             ForEach(all, id: \.self) { value in
                 Button(label(value)) { pick(value) }
                     .buttonStyle(.noopBordered)
-                    .noopTint(selected == value ? StrandPalette.accent : StrandPalette.textSecondary)
+                    .noopTint(selected == value ? StrandPalette.trainingTint : StrandPalette.textSecondary)
             }
         }
     }

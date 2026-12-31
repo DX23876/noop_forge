@@ -523,7 +523,7 @@ private struct TrainingExerciseDetailView: View {
                                         Text("\(index + 1)")
                                             .font(StrandFont.caption.weight(.bold))
                                             .frame(width: 24, height: 24)
-                                            .background(StrandPalette.accent.opacity(0.12), in: Circle())
+                                            .background(StrandPalette.trainingTint.opacity(0.12), in: Circle())
                                         Text(instruction).font(StrandFont.subhead)
                                     }
                                 }
@@ -557,7 +557,7 @@ private struct TrainingExerciseDetailView: View {
                     Label(actionTitle, systemImage: "plus.circle.fill")
                         .frame(maxWidth: .infinity).padding(.vertical, 11)
                 }
-                .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
+                .buttonStyle(.noopProminent).noopTint(StrandPalette.trainingTint)
                 .padding(NoopMetrics.screenPadding)
                 .background(.ultraThinMaterial)
                 .footBar()

@@ -2259,7 +2259,6 @@
     <string name="forge_experimental_section">Experimental</string>
     <string name="forge_fin_allout">A tope</string>
     <string name="forge_fin_easy">Suave</string>
-    <string name="forge_fin_note">Esto es el RPE de sesión. Multiplicado por la duración da la carga de sesión: la única cifra comparable entre entrenamientos completamente distintos.</string>
     <string name="forge_fin_question">¿Cómo de dura fue toda la sesión? (1–10)</string>
     <string name="forge_fin_save">Guardar sesión</string>
     <string name="forge_fin_sub">Un número para toda la sesión, para poder comparar un día de piernas con una carrera.</string>

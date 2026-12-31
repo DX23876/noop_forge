@@ -2250,7 +2250,6 @@
     <string name="forge_experimental_section">Experimental</string>
     <string name="forge_fin_allout">All out</string>
     <string name="forge_fin_easy">Easy</string>
-    <string name="forge_fin_note">This is session RPE. Multiplied by the session\'s length it gives session load, the one figure that compares across completely different training.</string>
     <string name="forge_fin_question">How hard was the whole session? (1–10)</string>
     <string name="forge_fin_save">Save session</string>
     <string name="forge_fin_sub">One number for the whole session, so a leg day can be compared with a run.</string>

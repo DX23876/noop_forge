@@ -125,7 +125,7 @@ internal fun ForgeExerciseMusclePicker(catalog: CoreTrainingLibrary.Catalog, onC
                         ForgeSectionLabel(stringResource(R.string.forge_library_exercises_for, group.title), Forge.type.title2,
                                           colors.text, Modifier.weight(1f))
                         Text(stringResource(R.string.forge_provider_clear_selection),
-                             style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
+                             style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold), color = colors.trainingAccent,
                              modifier = Modifier.clickable(role = Role.Button) { selection = null })
                     }
                 }

@@ -12,6 +12,26 @@ final class AthleteModelTests: XCTestCase {
     let today = "2026-12-10"
     let maxHR = 190.0
 
+    // MARK: - Amounts before the day's profile exists
+
+    func testTheAmountsComeFromTheSessionsWhileNoProfileIsStored() {
+        func done(_ day: String, _ family: PlannedDay.Family, minutes: Double) -> AthleteModelInputs.Workout {
+            AthleteModelInputs.Workout(startTs: 0, day: day, startMinute: 0, family: family, durationS: minutes * 60)
+        }
+        let workouts = [done("2026-12-08", .running, minutes: 80), done("2026-12-01", .running, minutes: 80),
+                        done("2026-12-05", .cycling, minutes: 120), done("2026-09-01", .running, minutes: 300)]
+        let fresh = AthleteModel.withRecentAmounts(AthleteProfile(computedFor: today), workouts: workouts, today: today)
+        XCTAssertEqual(fresh.weeklyMinutes(.running), 40)
+        XCTAssertEqual(fresh.weeklyMinutes(.cycling), 30)
+        XCTAssertEqual(fresh.longestRecentMinutes[.running], 80)
+        // What the daily pass stored stays.
+        var stored = AthleteProfile(computedFor: today, recentRunMinutesPerWeek: 55, longestRecentMinutes: [.running: 70])
+        stored = AthleteModel.withRecentAmounts(stored, workouts: workouts, today: today)
+        XCTAssertEqual(stored.weeklyMinutes(.running), 55)
+        XCTAssertEqual(stored.longestRecentMinutes, [.running: 70, .cycling: 120])
+        XCTAssertNil(AthleteModel.withRecentAmounts(AthleteProfile(computedFor: today), workouts: [], today: today).recentRunMinutesPerWeek)
+    }
+
     // MARK: - Synthetic runs
 
     /// A deterministic noise source in [-1, 1].

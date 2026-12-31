@@ -278,7 +278,7 @@ struct StrengthSessionDetailView: View {
             StatTile(label: "Duration",
                      value: durationText,
                      caption: densityCaption,
-                     accent: StrandPalette.accent)
+                     accent: StrandPalette.trainingTint)
             if let rpe = breakdown.summary.meanRpe {
                 StatTile(label: "Mean RPE",
                          value: UnitFormatter.localizedMark(String(format: "%.1f", rpe)),
@@ -487,7 +487,7 @@ struct StrengthSessionDetailView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "arrow.triangle.2.circlepath")
                         .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(StrandPalette.accent)
+                        .foregroundStyle(StrandPalette.trainingTint)
                         .accessibilityHidden(true)
                     Text("Superset").strandOverline()
                 }
@@ -608,7 +608,7 @@ struct StrengthSessionDetailView: View {
             if line.type == .dropset || line.type == .failure {
                 Text(setTypeLabel(line.type))
                     .font(StrandFont.caption)
-                    .foregroundStyle(StrandPalette.accent)
+                    .foregroundStyle(StrandPalette.trainingTint)
             }
         }
         .padding(.vertical, 2)

@@ -88,7 +88,7 @@ struct TrainingAdviceCard: View {
     private func color(_ stance: AdviceStance) -> Color {
         switch stance {
         case .push: return StrandPalette.statusPositive
-        case .steady: return StrandPalette.accent
+        case .steady: return StrandPalette.accent // training-colour-ok: a state beside two others
         case .easy: return StrandPalette.statusWarning
         case .rest: return StrandPalette.statusCritical
         }
@@ -120,7 +120,7 @@ struct TrainingEnoughCard: View {
                         .accessibilityLabel(Text("What this means"))
                     }
                     ProgressView(value: min(1, Double(week.equivalentMinutes) / Double(max(1, week.target.minutesLow))))
-                        .tint(StrandPalette.accent)
+                        .tint(StrandPalette.trainingTint)
                         .accessibilityHidden(true)
                     Text(TrainingGuidanceText.minutesLine(week)).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                     Text(TrainingGuidanceText.strengthLine(week)).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)

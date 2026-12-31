@@ -321,7 +321,7 @@ struct TrainingHubView: View {
                         Label("Resume workout", systemImage: "play.fill")
                             .frame(maxWidth: .infinity).padding(.vertical, NoopMetrics.space3)
                     }
-                    .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
+                    .buttonStyle(.noopProminent).noopTint(StrandPalette.trainingTint)
                 }
             }
         } else {
@@ -353,12 +353,12 @@ struct TrainingHubView: View {
                                     .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                                 Text(date.formatted(.dateTime.day()))
                                     .font(StrandFont.subhead.weight(.semibold)).foregroundStyle(StrandPalette.textPrimary)
-                                Circle().fill(routines.isEmpty ? StrandPalette.hairline : StrandPalette.accent)
+                                Circle().fill(routines.isEmpty ? StrandPalette.hairline : StrandPalette.trainingTint)
                                     .frame(width: 6, height: 6)
                             }
                             .frame(maxWidth: .infinity).padding(.vertical, 8)
                             .background(Calendar.current.isDateInToday(date)
-                                ? StrandPalette.accent.opacity(0.10) : Color.clear,
+                                ? StrandPalette.trainingTint.opacity(0.10) : Color.clear,
                                 in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
                         .buttonStyle(.plain)
@@ -426,7 +426,7 @@ struct TrainingHubView: View {
             Spacer(minLength: 8)
             if program.isActive {
                 Text("Following").font(StrandFont.caption.weight(.semibold))
-                    .foregroundStyle(StrandPalette.accent)
+                    .foregroundStyle(StrandPalette.trainingTint)
             }
             Image(systemName: "chevron.right").font(.footnote.bold())
                 .foregroundStyle(StrandPalette.textTertiary)
@@ -473,11 +473,11 @@ struct TrainingHubView: View {
                             .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                         HStack(spacing: NoopMetrics.space2) {
                             Button("Build a plan") { showingPlanBuilder = true }
-                                .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
+                                .buttonStyle(.noopProminent).noopTint(StrandPalette.trainingTint)
                             Button("New routine") {
                                 editingRoutine = .new(in: model.activeStrengthProgram?.id)
                             }
-                            .buttonStyle(.noopBordered).noopTint(StrandPalette.accent)
+                            .buttonStyle(.noopBordered).noopTint(StrandPalette.trainingTint)
                         }
                     }
                 }
@@ -498,7 +498,7 @@ struct TrainingHubView: View {
                                 routine, exercises: model.exerciseById)
                             if muscles.isEmpty {
                                 Image(systemName: "list.bullet.rectangle.fill")
-                                    .foregroundStyle(StrandPalette.accent).font(.title3)
+                                    .foregroundStyle(StrandPalette.trainingTint).font(.title3)
                                     .frame(width: 72)
                             } else {
                                 TrainingMiniMusclePreview(values: muscles)
@@ -511,7 +511,7 @@ struct TrainingHubView: View {
                             Spacer()
                             Button { start([routine]) } label: {
                                 Image(systemName: "play.fill")
-                            }.buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
+                            }.buttonStyle(.noopProminent).noopTint(StrandPalette.trainingTint)
                             .accessibilityLabel(Text("Start \(routine.title)"))
                             Button { routineActionsFor = routine } label: {
                                 Image(systemName: "ellipsis.circle")
@@ -603,7 +603,7 @@ struct TrainingHubView: View {
             if forgeHubSkin {
                 Image(systemName: icon)
                     .font(StrandFont.subhead.weight(.semibold))
-                    .foregroundStyle(StrandPalette.forgeOnAccent)
+                    .foregroundStyle(StrandPalette.forgeOnTrainingAccent)
                     .frame(width: 40, height: 40)
                     .background(StrandPalette.effortColor, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
             } else {
@@ -810,7 +810,7 @@ struct TrainingRoutineImportPreviewView: View {
                                 }
                             }
                         }
-                        .tint(StrandPalette.accent)
+                        .tint(StrandPalette.trainingTint)
                     }
                 } header: {
                     Text("Routines from \(sourceName)")
@@ -818,7 +818,7 @@ struct TrainingRoutineImportPreviewView: View {
                 if !preview.result.schedule.isEmpty {
                     Section {
                         Toggle("Add to my weekly schedule", isOn: $includeSchedule)
-                            .tint(StrandPalette.accent)
+                            .tint(StrandPalette.trainingTint)
                             .disabled(scheduledDays.isEmpty)
                         if !scheduledDays.isEmpty {
                             Text(scheduledDays.map(Self.dayName).formatted(.list(type: .and)))

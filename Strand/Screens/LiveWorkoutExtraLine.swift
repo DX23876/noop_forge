@@ -27,7 +27,7 @@ struct LiveWorkoutExtraLine: View {
     }
 
     @ViewBuilder private func mark(_ line: LiveWorkoutExtras.Line) -> some View {
-        let tint = line.kind == .offRoute && line.isNews ? StrandPalette.statusWarningForeground : StrandPalette.accent
+        let tint = line.kind == .offRoute && line.isNews ? StrandPalette.statusWarningForeground : StrandPalette.trainingTint
         Group {
             if let turn = line.turn {
                 Image(systemName: "arrow.up").rotationEffect(.degrees(turn))

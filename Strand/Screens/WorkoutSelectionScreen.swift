@@ -369,7 +369,7 @@ private struct StrengthStartSection: View {
                         Spacer(minLength: NoopMetrics.space2)
                         Image(systemName: "play.fill")
                             .font(StrandFont.subhead)
-                            .foregroundStyle(StrandPalette.accent)
+                            .foregroundStyle(StrandPalette.trainingTint)
                             .accessibilityHidden(true)
                     }
                     .padding(.horizontal, NoopMetrics.space4)
@@ -392,7 +392,7 @@ private struct StrengthStartSection: View {
                         Image(systemName: "chevron.down").accessibilityHidden(true)
                     }
                     .font(StrandFont.subhead.weight(.semibold))
-                    .foregroundStyle(StrandPalette.accent)
+                    .foregroundStyle(StrandPalette.trainingTint)
                     .padding(.horizontal, NoopMetrics.space4)
                     .padding(.vertical, NoopMetrics.space3)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -430,7 +430,7 @@ private struct StrengthStartCard: View {
     var highlighted = false
     let action: () -> Void
 
-    private var accent: Color { StrandPalette.accent }
+    private var accent: Color { StrandPalette.trainingTint }
 
     var body: some View {
         Button(action: action) {
@@ -507,7 +507,7 @@ struct ZoneTrainingTargetPicker: View {
             if let selection, let range = displayRange(for: selection) {
                 Text("Zone \(selection) · \(range.lower)–\(range.upper) BPM")
                     .font(StrandFont.captionNumber)
-                    .foregroundStyle(StrandPalette.accent)
+                    .foregroundStyle(StrandPalette.trainingTint)
             } else {
                 Text("No training buzzes will be sent.")
                     .font(StrandFont.footnote)
@@ -616,7 +616,7 @@ struct WorkoutSelectionCard: View {
                     .font(StrandFont.headline)
                     .foregroundStyle(isSelected ? StrandPalette.goldDeepText : StrandPalette.textTertiary)
                     .frame(width: 44, height: 44)
-                    .background(isSelected ? StrandPalette.accent : StrandPalette.surfaceRaised, in: Circle())
+                    .background(isSelected ? StrandPalette.trainingTint : StrandPalette.surfaceRaised, in: Circle())
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, NoopMetrics.space4)

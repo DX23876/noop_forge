@@ -72,7 +72,8 @@ final class StudioController: ObservableObject {
         async let profile = AthleteModelPass.latest(store: store)
         let rows = (try? await store.studioPlans()) ?? []
         self.exercises = await exercises
-        self.profile = await profile ?? AthleteProfile(computedFor: today)
+        self.profile = AthleteModel.withRecentAmounts(await profile ?? AthleteProfile(computedFor: today),
+                                                      workouts: await recentWorkouts(repo: repo), today: today)
         liftNames = [:]
         for key in self.profile.oneRepMax.keys where !self.exercises.contains(where: { $0.id == key }) {
             if let exercise = ExerciseIdentity.exercise(forKey: key, in: self.exercises) {
@@ -88,6 +89,16 @@ final class StudioController: ObservableObject {
         history = await repo.studioCardioLaneDailyLoads()
         if let active { await loadRaceTimes(active, repo: repo) }
         loaded = true
+    }
+
+    /// The sessions of the last month, as the athlete model counts them.
+    private func recentWorkouts(repo: any StudioRepository) async -> [AthleteModelInputs.Workout] {
+        await repo.studioWorkoutRows(days: AthleteModel.longestDays).map { row in
+            AthleteModelInputs.Workout(startTs: row.startTs,
+                                       day: StoreReader.localDayKey(Date(timeIntervalSince1970: TimeInterval(row.startTs))),
+                                       startMinute: 0, family: AthleteModelPass.family(sport: row.sport, kind: .other),
+                                       durationS: row.durationS ?? Double(row.endTs - row.startTs))
+        }
     }
 
     /// Reads today's open strength routines of the active plan again (after a logged or skipped session too).

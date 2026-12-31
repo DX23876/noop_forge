@@ -187,7 +187,7 @@ private fun ClassicTrainingLoad(o: CoreTrainingLoad.Output, onOpenAll: () -> Uni
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.forge_tl_title), style = Forge.type.overline,
                  color = Forge.sceneInk.secondary, modifier = Modifier.weight(1f))
-            Text(stringResource(R.string.forge_momentum_all), style = Forge.type.caption, color = Forge.colors.accent,
+            Text(stringResource(R.string.forge_momentum_all), style = Forge.type.caption, color = Forge.colors.trainingAccent,
                  modifier = Modifier.clickable(role = Role.Button, onClick = onOpenAll))
         }
         HeroLanes(o)

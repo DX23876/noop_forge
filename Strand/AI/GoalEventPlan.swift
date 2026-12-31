@@ -165,7 +165,7 @@ enum GoalEventPlan {
                                                window: window)
             if step.fresh > 0 {
                 newMarks += step.fresh
-                fresh.append(String(localized: "\(snapshot.displayTitle): \(LongTermFormat.value(window.values[step.high - 1], metric))"))
+                fresh.append(waypointLine(LongTermFormat.value(window.values[step.high - 1], metric), goal: snapshot.displayTitle))
             }
             state.milestoneCounts[key] = step.high
             state.milestoneRoutes[key] = MilestoneLedger.route(window)
@@ -182,6 +182,11 @@ enum GoalEventPlan {
                               body: fresh.prefix(2).joined(separator: " · "))
         state.sent += 1
         return (message, state)
+    }
+
+    /// What was reached and on the way to which goal. "Ride 700 km: 300 km" read like two targets.
+    private static func waypointLine(_ value: String, goal: String) -> String {
+        String(localized: "\(value) done, on the way to: \(goal)")
     }
 
     // MARK: - The messages page (plan B4)
@@ -212,7 +217,7 @@ enum GoalEventPlan {
                 // Its measure at the end of the id (`TodayMessages.subject`): some pictures never stand beside a goal about
                 // the body or about eating.
                 marks.append(PageMark(id: "goal-milestone:\(key):\(route):\(step.high):\(metric.rawValue)",
-                                      line: String(localized: "\(snapshot.displayTitle): \(LongTermFormat.value(window.values[step.high - 1], metric))")))
+                                      line: waypointLine(LongTermFormat.value(window.values[step.high - 1], metric), goal: snapshot.displayTitle)))
             }
             ledger.counts[key] = step.high
             ledger.routes[key] = route

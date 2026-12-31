@@ -98,9 +98,9 @@ private struct ForgeWeekdayChip: View {
         Button(action: action) {
             Text(verbatim: short)
                 .font(StrandFont.caption.weight(.semibold))
-                .foregroundStyle(isOn ? StrandPalette.forgeOnAccent : StrandPalette.textSecondary)
+                .foregroundStyle(isOn ? StrandPalette.forgeOnTrainingAccent : StrandPalette.textSecondary)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .background(Circle().fill(isOn ? StrandPalette.accentFill : StrandPalette.surfaceInset))
+                .background(Circle().fill(isOn ? StrandPalette.trainingTintFill : StrandPalette.surfaceInset))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(title))
@@ -460,7 +460,7 @@ struct TrainingRoutinePreviewView: View {
                 Label("Start workout", systemImage: "play.fill")
                     .frame(maxWidth: .infinity).padding(.vertical, 11)
             }
-            .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
+            .buttonStyle(.noopProminent).noopTint(StrandPalette.trainingTint)
             .padding(NoopMetrics.screenPadding)
             .background(.ultraThinMaterial)
         }

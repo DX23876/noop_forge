@@ -91,6 +91,23 @@ enum StrengthDraftBuilder {
                 TrainingPreferences.ownedLoads(for: definitions[exercise.exerciseId]?.equipmentIds ?? [])
             })
         }
+        // A Studio plan names one rest per exercise. After a light warm-up nobody rests two and a half minutes, so the
+        // session takes the wearer's warm-up rest; the plan's own time estimate stays as it is.
+        let studio = Set(prescribed.filter { $0.defaultProgression.equipmentStep == true }.map(\.id))
+        let warmupRest = UserDefaults.standard.object(forKey: TrainingPreferences.warmupRestKey) as? Int
+            ?? TrainingPreferences.defaultWarmupRestSeconds
+        for index in draft.exercises.indices where draft.exercises[index].warmupRestSeconds == nil {
+            guard let routineId = draft.exercises[index].routineId, studio.contains(routineId) else { continue }
+            draft.exercises[index].warmupRestSeconds = min(draft.exercises[index].restSeconds, warmupRest)
+        }
+        // Last, so a warm-up leads to the weight that is really lifted today.
+        for index in draft.exercises.indices {
+            guard let definition = definitions[draft.exercises[index].exerciseId] else { continue }
+            NativeWorkoutEngine.fillWarmupWeights(
+                of: index, mode: definition.mode,
+                incrementKg: TrainingPreferences.weightStep(for: definition.equipmentIds),
+                loads: TrainingPreferences.ownedLoads(for: definition.equipmentIds), in: &draft)
+        }
         return draft
     }
 

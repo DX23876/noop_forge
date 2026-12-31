@@ -270,6 +270,10 @@ public enum StrandPalette {
     public static var accentFill: Color { forgeChrome ? forgeAccent.solidFill(under: forgeOnAccent) : accent }
     /// The same for Training's orange, under `forgeOnTrainingAccent`.
     public static var forgeTrainingFill: Color { forgeTrainingAccent.solidFill(under: forgeOnTrainingAccent) }
+    /// The colour of every button, link and symbol on a Training page: Training's own, whichever tab the page was opened
+    /// from; the classic design keeps its one accent. Training pages never take `accent` (`Tools/test_training_colour.py`).
+    public static var trainingTint: Color { forgeChrome ? forgeTrainingAccent : accent }
+    public static var trainingTintFill: Color { forgeChrome ? forgeTrainingFill : accent }
     /// Text and icons on the wearer's own accent (`accentChoice`), for a theme without an accent of its own. Mint
     /// turns light in Dark, where white would not read on it.
     public static var wearerOnAccent: Color {

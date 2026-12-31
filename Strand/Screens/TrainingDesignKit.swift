@@ -935,7 +935,7 @@ struct TrainingWeekControl<Range: Hashable & Identifiable>: View {
                 .background(StrandPalette.surfaceInset, in: Circle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(enabled ? StrandPalette.accent : StrandPalette.textTertiary)
+        .foregroundStyle(enabled ? StrandPalette.trainingTint : StrandPalette.textTertiary)
         .disabled(!enabled)
         .accessibilityLabel(Text(label))
     }

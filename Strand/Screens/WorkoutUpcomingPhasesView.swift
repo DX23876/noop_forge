@@ -30,7 +30,7 @@ struct WorkoutUpcomingPhasesView: View {
             }
             .forgeListBackground()
             .navigationTitle("Upcoming phases")
-            .tint(StrandPalette.accent)
+            .tint(StrandPalette.trainingTint)
             .toolbar { ToolbarItem(placement: .confirmationAction) {
                 Button("Apply plan", action: apply).disabled(expectedCurrentID == nil)
             } }

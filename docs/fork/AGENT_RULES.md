@@ -178,6 +178,10 @@ gives the commands.
   takes about an hour and is for a release. Whether a page can be reached needs no photo (`Tools/page_doors.py`).
 - **Photo rounds:** every page is photographed on iOS and Android side by side before it counts as done;
   one difference list, fixed in one pass, one APK, then one more round.
+  Every picture is used several times: function, design, wording, parity and whether it suits the website or
+  the release notes. All findings go on the same list.
+- **Structural or single?** Every fault found is searched for in the rest of the app before it is fixed. When the same
+  cause sits in more than one place, fix it once at its source and add a check that fails when it comes back.
 
 **Many packages at once (lessons of 2026-12-31).** When several agents write in worktrees of their own:
 

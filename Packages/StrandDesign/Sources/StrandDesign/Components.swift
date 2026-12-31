@@ -776,19 +776,24 @@ public extension View {
 
 /// Primary call-to-action: gold-gradient fill, dark gold-deep ink (700), rounded 13.
 public struct NoopPrimaryButtonStyle: ButtonStyle {
+    @Environment(\.noopButtonTint) private var tint
+
     public init() {}
     public func makeBody(configuration: Configuration) -> some View {
         let pressed = configuration.isPressed
         // Under the redesign's chrome the call to action is its own solid accent, as on its tabs.
+        // It takes the page's `noopTint(_:)` and the capsule its neighbour `noopProminent` has.
         let forge = NoopVisualStyle.skin == .forge
+        let colour = tint ?? StrandPalette.forgeAccent
+        let ink = colour.solidInk(StrandPalette.forgeOnAccent)
         return configuration.label
             .font(StrandFont.body.weight(.bold))
-            .foregroundStyle(forge ? StrandPalette.forgeOnAccent : StrandPalette.goldDeepText)
-            .padding(.vertical, 11).padding(.horizontal, 18)
+            .foregroundStyle(forge ? ink : StrandPalette.goldDeepText)
+            .padding(.vertical, forge ? 14 : 11).padding(.horizontal, 18)
             .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .fill(forge ? AnyShapeStyle(StrandPalette.forgeAccent)
+                RoundedRectangle(cornerRadius: forge ? 100 : 13, style: .continuous)
+                    .fill(forge ? AnyShapeStyle(colour.solidFill(under: ink))
                                 : AnyShapeStyle(LinearGradient(gradient: StrandPalette.goldGradient,
                                                                startPoint: .topLeading, endPoint: .bottomTrailing)))
             )

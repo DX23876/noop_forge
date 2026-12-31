@@ -308,7 +308,7 @@ struct WorkoutsView: View {
         // The new design's Training area: its controls in the theme's training colour.
         .environment(\.appleInspiredControlColor,
                      NoopVisualStyle.skin == .forge ? Self.trainingControl : nil)
-        .noopTint(NoopVisualStyle.skin == .forge ? Self.trainingControl : StrandPalette.accent)
+        .noopTint(NoopVisualStyle.skin == .forge ? Self.trainingControl : StrandPalette.trainingTint)
         // Keyed on the energy revision too: a correction of stored session energy (recipes AI-13 to AI-15)
         // or a re-priced day changes the rows and the heatmap without a strap refresh, and the list kept
         // showing the old figure until the next one. Likewise heart rate filled into Apple Health rows.
@@ -1383,7 +1383,7 @@ struct WorkoutsView: View {
                 HStack(spacing: 10) {
                     Image(systemName: icon)
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(tint ?? StrandPalette.accent)
+                        .foregroundStyle(tint ?? StrandPalette.trainingTint)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title).font(StrandFont.subhead)

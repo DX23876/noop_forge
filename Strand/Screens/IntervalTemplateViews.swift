@@ -106,7 +106,7 @@ struct IntervalStartPicker: View {
                     Spacer(minLength: NoopMetrics.space2)
                     Text(selected.map(IntervalText.name) ?? IntervalText.none)
                         .font(StrandFont.subhead)
-                        .foregroundStyle(StrandPalette.accent)
+                        .foregroundStyle(StrandPalette.trainingTint)
                         .lineLimit(1)
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.system(size: 12, weight: .semibold))
@@ -184,7 +184,7 @@ struct IntervalTemplatesView: View {
                     Text(IntervalText.copyToEdit)
                 }
             }
-            .tint(StrandPalette.accent)
+            .tint(StrandPalette.trainingTint)
             .forgeListBackground()
             .navigationTitle(IntervalText.templatesTitle)
             .task { await model.load(repo: repo) }
@@ -267,7 +267,7 @@ struct IntervalTemplateEditorView: View {
                     Text(IntervalText.summary(template))
                 }
             }
-            .tint(StrandPalette.accent)
+            .tint(StrandPalette.trainingTint)
             .forgeListBackground()
             .navigationTitle(IntervalText.name(template))
             .toolbar {

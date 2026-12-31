@@ -73,7 +73,7 @@ struct GymRestCaption: View {
             Label(GymCoachText.ready, systemImage: "checkmark")
                 .labelStyle(.titleAndIcon)
                 .font(StrandFont.caption.weight(.semibold))
-                .foregroundStyle(StrandPalette.accent)
+                .foregroundStyle(StrandPalette.trainingTint)
                 .accessibilityLabel(Text(GymCoachText.ready))
         } else {
             Text(fallback).font(StrandFont.caption).foregroundStyle(StrandPalette.textSecondary)
@@ -91,7 +91,7 @@ struct GymRestReadyLine: View {
                 if readiness.cue.state == .ready {
                     Label(GymCoachText.ready, systemImage: "checkmark")
                         .font(StrandFont.subhead.weight(.semibold))
-                        .foregroundStyle(StrandPalette.accent)
+                        .foregroundStyle(StrandPalette.trainingTint)
                 }
                 Text(line).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -113,10 +113,10 @@ struct GymLighterDayCard: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        NoopCard(tint: StrandPalette.accent) {
+        NoopCard(tint: StrandPalette.trainingTint) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "arrow.down.circle.fill").foregroundStyle(StrandPalette.accent)
+                    Image(systemName: "arrow.down.circle.fill").foregroundStyle(StrandPalette.trainingTint)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(GymCoachText.lighterTitle).font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
                         Text(GymCoachText.lighterReason(day, chargeName: DomainTheme.charge.productName) + " "

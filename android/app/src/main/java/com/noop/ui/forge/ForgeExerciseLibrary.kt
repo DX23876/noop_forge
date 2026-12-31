@@ -221,17 +221,17 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
             PageTitle(stringResource(R.string.forge_library_title), ::leave) {
                 if (multiple && picked.isNotEmpty()) {
                     TextButton(onClick = { onPicked?.invoke(picked.toList()) }) {
-                        Text(stringResource(R.string.forge_training_selected, picked.size), color = Forge.colors.accent)
+                        Text(stringResource(R.string.forge_training_selected, picked.size), color = Forge.colors.trainingAccent)
                     }
                 }
                 IconButton(onClick = { filtersOpen = true }, enabled = c != null) {
                     Icon(if (filtersActive) Icons.Rounded.FilterAlt else Icons.Rounded.FilterList,
-                         stringResource(R.string.forge_library_filter), tint = Forge.colors.accent)
+                         stringResource(R.string.forge_library_filter), tint = Forge.colors.trainingAccent)
                 }
                 Box {
                     var more by remember { mutableStateOf(false) }
                     IconButton(onClick = { more = true }) {
-                        Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.forge_library_more), tint = Forge.colors.accent)
+                        Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.forge_library_more), tint = Forge.colors.trainingAccent)
                     }
                     DropdownMenu(more, { more = false }) {
                         if (onPicked == null) {
@@ -305,7 +305,7 @@ fun ForgeExerciseLibrary(onClose: () -> Unit, multiple: Boolean = false,
                     Text(stringResource(R.string.forge_library_try_another), style = Forge.type.caption, color = Forge.colors.textSecondary,
                          textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     if (onPicked == null) TextButton(onClick = { creating = true }) {
-                        Text(stringResource(R.string.forge_library_create_own), color = Forge.colors.accent)
+                        Text(stringResource(R.string.forge_library_create_own), color = Forge.colors.trainingAccent)
                     }
                 }
             }
@@ -365,7 +365,7 @@ private fun EquipmentMenu(chosen: String?, equipment: List<String>, hasOwn: Bool
             val choices: List<Pair<String?, String>> = listOf(null to any) + (if (hasOwn) listOf("available" to own) else emptyList()) + equipment.map { it to (labels[it] ?: it) }
             choices.forEach { (id, name) ->
                 DropdownMenuItem({ Text(name) }, { open = false; onPick(id) },
-                    trailingIcon = if (chosen == id) ({ Icon(Icons.Rounded.Check, null, tint = colors.accent) }) else null)
+                    trailingIcon = if (chosen == id) ({ Icon(Icons.Rounded.Check, null, tint = colors.trainingAccent) }) else null)
             }
         }
     }
@@ -398,8 +398,8 @@ private fun GroupedRow(icon: ImageVector, title: String, onClick: () -> Unit) {
             .heightIn(min = ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        Icon(icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(22.dp))
-        Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
+        Icon(icon, contentDescription = null, tint = colors.trainingAccent, modifier = Modifier.size(22.dp))
+        Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.trainingAccent)
     }
 }
 
@@ -446,13 +446,13 @@ internal fun LibraryRow(row: CoreTrainingLibrary.Row, subtitle: String, favorite
                      tint = if (favorite) ForgeTokens.Color.systemYellow.resolve() else colors.textTertiary, modifier = Modifier.size(20.dp))
             }
             if (onPick != null) {
-                Row(Modifier.clip(CircleShape).background(colors.accent.copy(alpha = 0.14f)).clickable(role = Role.Button, onClick = onPick)
+                Row(Modifier.clip(CircleShape).background(colors.trainingAccent.copy(alpha = 0.14f)).clickable(role = Role.Button, onClick = onPick)
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Icon(if (picked) Icons.Rounded.Check else Icons.Rounded.AddCircle, contentDescription = null,
-                         tint = colors.accent.legibleOnWash(0.14f), modifier = Modifier.size(14.dp))
+                         tint = colors.trainingAccent.legibleOnWash(0.14f), modifier = Modifier.size(14.dp))
                     Text(stringResource(R.string.forge_library_add), style = Forge.type.caption.copy(fontWeight = FontWeight.SemiBold),
-                         color = colors.accent.legibleOnWash(0.14f))
+                         color = colors.trainingAccent.legibleOnWash(0.14f))
                 }
             } else {
                 Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(16.dp))
@@ -476,7 +476,7 @@ private fun ExerciseMediaCard(dismissible: Boolean = true, onOpen: () -> Unit) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.groupedRadius)).background(colors.surface).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Rounded.Dumbbell, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Dumbbell, contentDescription = null, tint = colors.trainingAccent, modifier = Modifier.size(18.dp))
             Text(stringResource(R.string.forge_library_animations), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                  color = colors.text, modifier = Modifier.weight(1f))
             if (dismissible) Icon(Icons.Rounded.Close, stringResource(R.string.forge_library_hide), tint = colors.textTertiary,
@@ -490,10 +490,10 @@ private fun ExerciseMediaCard(dismissible: Boolean = true, onOpen: () -> Unit) {
         }
         Row(Modifier.clickable(role = Role.Button, onClick = onOpen), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(Icons.Rounded.Download, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
+            Icon(Icons.Rounded.Download, contentDescription = null, tint = colors.trainingAccent, modifier = Modifier.size(18.dp))
             Text(stringResource(R.string.forge_media_download) + " · " +
                      android.text.format.Formatter.formatShortFileSize(context, i.provider.approximateBytes),
-                 style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent)
+                 style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.trainingAccent)
         }
     }
 }
@@ -509,17 +509,17 @@ private fun FilterRow(label: String, value: String?, any: String, choices: List<
         Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget).clickable(role = Role.Button) { open = true }
                 .padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
-            Text(value ?: any, style = Forge.type.body, color = if (value != null) Forge.colors.accent else Forge.colors.textSecondary,
+            Text(value ?: any, style = Forge.type.body, color = if (value != null) Forge.colors.trainingAccent else Forge.colors.textSecondary,
                  maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 200.dp))
             Spacer(Modifier.width(4.dp))
             Icon(Icons.Rounded.UnfoldMore, contentDescription = null, tint = Forge.colors.textTertiary, modifier = Modifier.size(16.dp))
         }
         DropdownMenu(open, { open = false }, Modifier.heightIn(max = 420.dp)) {
             DropdownMenuItem({ Text(any) }, { open = false; onPick(null) },
-                trailingIcon = if (value == null) ({ Icon(Icons.Rounded.Check, null, tint = Forge.colors.accent) }) else null)
+                trailingIcon = if (value == null) ({ Icon(Icons.Rounded.Check, null, tint = Forge.colors.trainingAccent) }) else null)
             choices.forEach { (id, name) ->
                 DropdownMenuItem({ Text(name) }, { open = false; onPick(id) },
-                    trailingIcon = if (value == name) ({ Icon(Icons.Rounded.Check, null, tint = Forge.colors.accent) }) else null)
+                    trailingIcon = if (value == name) ({ Icon(Icons.Rounded.Check, null, tint = Forge.colors.trainingAccent) }) else null)
             }
         }
     }
@@ -551,7 +551,7 @@ private fun LibraryFilterSheet(c: CoreTrainingLibrary.Catalog, region: String?, 
                 ForgeLinkRow(stringResource(R.string.forge_library_available_equipment), null, onClick = onAvailableEquipment)
             }
             if (active) TextButton(onClick = { onClear(); onDismiss() }) {
-                Text(stringResource(R.string.forge_library_clear_filters), color = Forge.colors.accent)
+                Text(stringResource(R.string.forge_library_clear_filters), color = Forge.colors.trainingAccent)
             }
         }
     }

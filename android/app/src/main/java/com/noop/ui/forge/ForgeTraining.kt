@@ -543,8 +543,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                          color = Forge.colors.textSecondary)
                     Spacer(Modifier.height(ForgeMetrics.space2))
                     Text(stringResource(R.string.forge_th_browse_starters), style = Forge.type.subhead,
-                         color = Forge.colors.accent,
-                         modifier = Modifier.background(Forge.colors.accent.copy(alpha = 0.15f), RoundedCornerShape(ForgeMetrics.mRadius))
+                         color = Forge.colors.trainingAccent,
+                         modifier = Modifier.background(Forge.colors.trainingAccent.copy(alpha = 0.15f), RoundedCornerShape(ForgeMetrics.mRadius))
                              .clickable(role = Role.Button) { page = TrainingPage.Starters }.padding(horizontal = 12.dp, vertical = 7.dp))
                 }
             } else {
@@ -1124,9 +1124,9 @@ private fun QuickStartDivider() {
 
 @Composable
 private fun SymbolIcon(icon: ImageVector) {
-    Box(Modifier.size(ICON_SIZE).background(Forge.colors.accent.copy(alpha = 0.12f), CircleShape),
+    Box(Modifier.size(ICON_SIZE).background(Forge.colors.trainingAccent.copy(alpha = 0.12f), CircleShape),
         contentAlignment = Alignment.Center) {
-        Icon(icon, contentDescription = null, tint = Forge.colors.accent.legibleOnWash(0.12f), modifier = Modifier.size(20.dp))
+        Icon(icon, contentDescription = null, tint = Forge.colors.trainingAccent.legibleOnWash(0.12f), modifier = Modifier.size(20.dp))
     }
 }
 
@@ -1173,7 +1173,7 @@ private fun WeekStrip(week: List<CoreTraining.PlannedDay>, onDay: (CoreTraining.
                     StudioText.t("%lld routines", d.routineIds.size)
                 Column(
                     Modifier.weight(1f)
-                        .background(if (d.isToday) Forge.colors.accent.copy(alpha = 0.10f) else Color.Transparent,
+                        .background(if (d.isToday) Forge.colors.trainingAccent.copy(alpha = 0.10f) else Color.Transparent,
                                     RoundedCornerShape(12.dp))
                         .clickable(role = Role.Button) { onDay(d) }.clearAndSetSemantics {
                             contentDescription = spoken; role = Role.Button; onClick(action = { onDay(d); true })
@@ -1186,7 +1186,7 @@ private fun WeekStrip(week: List<CoreTraining.PlannedDay>, onDay: (CoreTraining.
                     Text(date.dayOfMonth.toString(), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
                          color = Forge.colors.text)
                     Box(Modifier.size(6.dp).background(
-                        if (d.routineIds.isEmpty()) Forge.colors.border else Forge.colors.accent, CircleShape))
+                        if (d.routineIds.isEmpty()) Forge.colors.border else Forge.colors.trainingAccent, CircleShape))
                 }
             }
         }
@@ -1203,7 +1203,7 @@ private fun RoutineCard(routine: CoreTraining.Routine, onStart: () -> Unit, onEd
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (routine.muscles.isEmpty()) {
                 Box(Modifier.width(72.dp), contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Rounded.ListAlt, contentDescription = null, tint = Forge.colors.accent)
+                    Icon(Icons.AutoMirrored.Rounded.ListAlt, contentDescription = null, tint = Forge.colors.trainingAccent)
                 }
             } else {
                 MiniMusclePreview(routine.muscles)
@@ -1265,7 +1265,7 @@ private fun longDate(ts: Long): String = Instant.ofEpochSecond(ts).atZone(ZoneId
 @Composable
 internal fun ActivityHeatmap(days: List<CoreTraining.ActivityDay>) {
     val columns = maxOf(1, (days.size + 6) / 7)
-    val accent = Forge.colors.accent
+    val accent = Forge.colors.trainingAccent
     val empty = Forge.colors.border.copy(alpha = Forge.colors.border.alpha * 0.55f)
     val trained = days.count { it.minutes > 0 }
     val minutes = days.sumOf { it.minutes }.toInt()
@@ -1934,7 +1934,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     } else Box {
                         var menu by remember { mutableStateOf(false) }
                         IconButton(onClick = { menu = true }) {
-                            Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.forge_lg_exercise_options), tint = Forge.colors.accent)
+                            Icon(Icons.Rounded.MoreHoriz, stringResource(R.string.forge_lg_exercise_options), tint = Forge.colors.trainingAccent)
                         }
                         DropdownMenu(menu, onDismissRequest = { menu = false }) {
                             // First in the menu: the one entry the wearer needs in a hurry.
@@ -1999,9 +1999,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 if (!compact) {
                     // A superset partner is marked, as the iPhone's "Superset" label (Q29).
                     if (exercise.supersetId != null) Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Link, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(14.dp))
+                        Icon(Icons.Rounded.Link, contentDescription = null, tint = Forge.colors.trainingAccent, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(4.dp))
-                        Text(stringResource(R.string.forge_session_superset), style = Forge.type.caption, color = Forge.colors.accent)
+                        Text(stringResource(R.string.forge_session_superset), style = Forge.type.caption, color = Forge.colors.trainingAccent)
                     }
                     // One figure at a time, behind the small picture beside the name: each is a page of its own to draw.
                     ForgeWorkoutFigure(exercise.exerciseId, title, open = openFigure == exercise.id)
@@ -2015,11 +2015,11 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                                 })
                     // Why today's target is what it is (`forgeGuidance` on the iPhone).
                     progressionLine(exercise.progressionReason)?.let {
-                        Text(it, style = Forge.type.caption, color = Forge.colors.accent)
+                        Text(it, style = Forge.type.caption, color = Forge.colors.trainingAccent)
                     }
                     firstTimeLines[exercise.id]?.let { line ->
                         Row(verticalAlignment = Alignment.Top) {
-                            Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(16.dp))
+                            Icon(Icons.Rounded.Lightbulb, contentDescription = null, tint = Forge.colors.trainingAccent, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(line, style = Forge.type.caption, color = Forge.colors.text)
                         }
@@ -2228,7 +2228,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         val gone = removal
         if (gone != null) WorkoutUndoBar(gone, onUndo = { removal = null; change { CoreTraining.restoreExercise(gone.undo) } },
                                          onGone = { removal = null }, modifier = bottom)
-        else if (rest == null && !guides && draft?.let(::readyToFinish) == true) WorkoutFinishBar({ requestFinish() }, bottom)
+        else if (rest == null && !guides && draft?.let { readyToFinish(it, clock?.circuits?.any { c -> c.isRunning } == true) } == true) WorkoutFinishBar({ requestFinish() }, bottom)
     }
     strengthSheet?.let { sheet ->
         val open = d
@@ -2325,14 +2325,12 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         Text(stringResource(R.string.forge_fin_question), style = Forge.type.overline,
                              color = Forge.colors.textSecondary)
                         SessionEffortPicker(rpe) { rpe = it }
-                        if (level != CoreWorkoutDetail.GUIDED) Text(stringResource(R.string.forge_fin_note), style = Forge.type.footnote,
-                             color = Forge.colors.textTertiary)
                     }
                 }
                 preview.forEach { line ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(if (line.reaches) Icons.Rounded.Star else Icons.Rounded.TrackChanges, contentDescription = null,
-                             tint = if (line.reaches) ForgeTokens.StrandPalette.statusWarningForeground.resolve() else Forge.colors.accent,
+                             tint = if (line.reaches) ForgeTokens.StrandPalette.statusWarningForeground.resolve() else Forge.colors.trainingAccent,
                              modifier = Modifier.size(14.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(line.text, style = Forge.type.footnote, color = Forge.colors.textSecondary)

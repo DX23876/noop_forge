@@ -50,7 +50,7 @@ enum TrainingMuscleMapAppearance {
             ? HeatmapColorScale(colors: [StrandPalette.hairline, forgeStrength.opacity(0.45), forgeStrength],
                                 interpolation: .easeInOut)
             : HeatmapColorScale(colors: [StrandPalette.hairline, StrandPalette.metricCyan,
-                                         StrandPalette.accent, StrandPalette.effortColor],
+                                         StrandPalette.trainingTint, StrandPalette.effortColor],
                                 interpolation: .easeInOut)
     }
 
@@ -58,8 +58,8 @@ enum TrainingMuscleMapAppearance {
         BodyViewStyle(
             defaultFillColor: StrandPalette.hairline.opacity(0.65),
             strokeColor: StrandPalette.textTertiary.opacity(0.22), strokeWidth: 0.5,
-            selectionColor: forge ? forgeStrength : StrandPalette.accent,
-            selectionStrokeColor: forge ? StrandPalette.textPrimary : StrandPalette.accent, selectionStrokeWidth: 1.5,
+            selectionColor: forge ? forgeStrength : StrandPalette.trainingTint,
+            selectionStrokeColor: forge ? StrandPalette.textPrimary : StrandPalette.trainingTint, selectionStrokeWidth: 1.5,
             headColor: StrandPalette.hairline.opacity(0.75),
             hairColor: StrandPalette.textTertiary.opacity(0.45))
     }
@@ -174,7 +174,7 @@ struct TrainingActivityHeatmap: View {
     private func color(minutes: Double) -> Color {
         guard minutes > 0 else { return StrandPalette.hairline.opacity(0.55) }
         let fraction = min(1, max(0.18, minutes / 90))
-        return StrandPalette.accent.opacity(0.25 + fraction * 0.75)
+        return StrandPalette.trainingTint.opacity(0.25 + fraction * 0.75)
     }
 
 }

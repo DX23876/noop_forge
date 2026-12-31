@@ -147,7 +147,7 @@ struct NativeWorkoutLoggerView: View {
                         Button { showingExercises = true } label: {
                             Label("Add exercise", systemImage: "plus.circle.fill")
                                 .frame(maxWidth: .infinity).padding(.vertical, 10)
-                        }.buttonStyle(.noopBordered).noopTint(StrandPalette.accent)
+                        }.buttonStyle(.noopBordered).noopTint(StrandPalette.trainingTint)
                         noteCard
                     }
                     if forgeSkin, !guides {
@@ -473,7 +473,7 @@ struct NativeWorkoutLoggerView: View {
                             Text(layout.title).tag(layout.rawValue)
                         }
                     }
-                    .labelsHidden().pickerStyle(.menu).tint(StrandPalette.accent)
+                    .labelsHidden().pickerStyle(.menu).tint(StrandPalette.trainingTint)
                 }
                 if media.isAvailable {
                     Divider().overlay(StrandPalette.hairline)
@@ -485,7 +485,7 @@ struct NativeWorkoutLoggerView: View {
                             Text("Small").tag(TrainingMediaPresentation.small.rawValue)
                             Text("Hidden").tag(TrainingMediaPresentation.hidden.rawValue)
                         }
-                        .labelsHidden().pickerStyle(.menu).tint(StrandPalette.accent)
+                        .labelsHidden().pickerStyle(.menu).tint(StrandPalette.trainingTint)
                     }
                 }
             }
@@ -687,7 +687,7 @@ struct NativeWorkoutLoggerView: View {
         HStack(spacing: 6) {
             ForEach(Array(model.draft.exercises.enumerated()), id: \.element.id) { index, _ in
                 Capsule()
-                    .fill(index == model.activeExerciseIndex ? StrandPalette.accent : StrandPalette.hairlineStrong)
+                    .fill(index == model.activeExerciseIndex ? StrandPalette.trainingTint : StrandPalette.hairlineStrong)
                     .frame(width: index == model.activeExerciseIndex ? 22 : 7, height: 7)
             }
         }
@@ -909,7 +909,7 @@ struct NativeWorkoutLoggerView: View {
                     Button { detailExercise = definition } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(definition.map { ExerciseNameText.title($0) } ?? exercise.exerciseId).font(forgeSkin ? StrandFont.title2 : StrandFont.headline)
-                                .foregroundStyle(definition == nil || forgeSkin ? StrandPalette.textPrimary : StrandPalette.accent)
+                                .foregroundStyle(definition == nil || forgeSkin ? StrandPalette.textPrimary : StrandPalette.trainingTint)
                                 .multilineTextAlignment(.leading)
                             Text(definition?.primaryMuscleId.map(TrainingDisplayNames.muscle) ?? "")
                                 .font(StrandFont.caption).foregroundStyle(forgeSkin ? StrandPalette.textSecondary : StrandPalette.textTertiary)
@@ -999,7 +999,7 @@ struct NativeWorkoutLoggerView: View {
                     }
                          label: {
                              Image(systemName: "ellipsis").accessibilityLabel(Text("Exercise options"))
-                                 .foregroundStyle(forgeSkin ? StrandPalette.textSecondary : StrandPalette.accent)
+                                 .foregroundStyle(forgeSkin ? StrandPalette.textSecondary : StrandPalette.trainingTint)
                                  .frame(minWidth: 44, minHeight: 44)
                          }
                 }
@@ -1717,7 +1717,7 @@ struct NativeWorkoutLoggerView: View {
                                                               in: model.draft.exercises[exerciseIndex].sets)
             Text(setLabel(set, number: number)).font(StrandFont.subhead.weight(.semibold))
                 .foregroundStyle(set.phase == .warmup ? StrandPalette.metricAmber
-                                 : set.intensifier == .none ? StrandPalette.textPrimary : StrandPalette.accent)
+                                 : set.intensifier == .none ? StrandPalette.textPrimary : StrandPalette.trainingTint)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .frame(width: SetColumns.set, height: SetColumns.set)
                 .background(forgeSkin ? Color.clear : StrandPalette.surfaceInset, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -1764,7 +1764,7 @@ struct NativeWorkoutLoggerView: View {
                 }
                 .overlay {
                     RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
-                        .strokeBorder(focused ? StrandPalette.accent : .clear, lineWidth: 1.5)
+                        .strokeBorder(focused ? StrandPalette.trainingTint : .clear, lineWidth: 1.5)
                 }
                 .padding(.vertical, 2)
                 .contentShape(Rectangle())
@@ -1882,7 +1882,7 @@ struct NativeWorkoutLoggerView: View {
            let s = exercise.sets.firstIndex(where: { !$0.isCompleted && $0.phase == .work }),
            let hold = exercise.sets[s].holdPerRepS {
             Button { model.startTimedSet(exerciseIndex: e, setIndex: s) } label: {
-                chipLabel(String(localized: "Hold \(hold) s"), symbol: "play.fill", tint: StrandPalette.accent)
+                chipLabel(String(localized: "Hold \(hold) s"), symbol: "play.fill", tint: StrandPalette.trainingTint)
             }
             .buttonStyle(.plain)
             .accessibilityHint(Text("Starts the set and counts each repetition"))
@@ -2157,11 +2157,11 @@ struct NativeWorkoutLoggerView: View {
     /// The one offer for the next set (`GymCoach.nextSet`, worded by `GymCoachText` as on Android): the load, why,
     /// what the history's offer rests on, and one tap to take it.
     private func loadOfferCard(_ offer: NativeWorkoutSessionModel.LoadOffer) -> some View {
-        NoopCard(tint: StrandPalette.accent) {
+        NoopCard(tint: StrandPalette.trainingTint) {
             HStack(alignment: .center, spacing: 8) {
                 Image(systemName: offer.next.move == .keep ? "equal.circle.fill"
                                   : offer.next.move == .up ? "arrow.up.circle.fill" : "arrow.down.circle.fill")
-                    .foregroundStyle(StrandPalette.accent)
+                    .foregroundStyle(StrandPalette.trainingTint)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(GymCoachText.nextSetTitle(offer.next, unit: weightUnit))
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
@@ -2177,7 +2177,7 @@ struct NativeWorkoutLoggerView: View {
                 }
                 Spacer(minLength: 8)
                 Button("Use it") { model.acceptLoadOffer() }
-                    .buttonStyle(.noopProminent).noopTint(StrandPalette.accent)
+                    .buttonStyle(.noopProminent).noopTint(StrandPalette.trainingTint)
                 Button { model.dismissLoadOffer() } label: {
                     Image(systemName: "xmark").foregroundStyle(StrandPalette.textSecondary)
                 }
@@ -2221,12 +2221,6 @@ struct NativeWorkoutLoggerView: View {
                     VStack(alignment: .leading, spacing: NoopMetrics.gap) {
                         Text("How hard was the whole session? (1–10)").strandOverline()
                         SessionEffortPicker(value: $sessionRpe)
-                        if detail != .guided {
-                            Text("This is session RPE. Multiplied by the session's length it gives session load: the one figure that compares across completely different training.")
-                                .font(StrandFont.footnote)
-                                .foregroundStyle(StrandPalette.textTertiary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
                     }
                 }
                 GoalSessionPreviewNote(
@@ -2242,7 +2236,7 @@ struct NativeWorkoutLoggerView: View {
                     finishing = false
                     finishNow()
                 }
-                .buttonStyle(.noopPrimary)
+                .buttonStyle(.noopPrimary).noopTint(StrandPalette.trainingTint)
             }
         }
     }
@@ -2773,7 +2767,7 @@ private struct TrainingPlateCalculatorView: View {
                             }
                             Spacer()
                             if activeSelectedProfileId == profile.id.uuidString {
-                                Image(systemName: "checkmark").foregroundStyle(StrandPalette.accent)
+                                Image(systemName: "checkmark").foregroundStyle(StrandPalette.trainingTint)
                             }
                         }
                     }
@@ -2828,7 +2822,7 @@ private struct TrainingPlateCalculatorView: View {
                                         .font(StrandFont.subhead.weight(.bold)).foregroundStyle(.white)
                                         .frame(width: plate >= 20 ? 58 : plate >= 10 ? 50 : 42,
                                                height: plate >= 20 ? 72 : plate >= 10 ? 62 : 52)
-                                        .background(StrandPalette.accent, in: RoundedRectangle(cornerRadius: 8))
+                                        .background(StrandPalette.trainingTint, in: RoundedRectangle(cornerRadius: 8))
                                 }
                             }.padding(.vertical, 4)
                         }

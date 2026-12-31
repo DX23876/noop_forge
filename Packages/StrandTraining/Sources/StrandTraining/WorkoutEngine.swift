@@ -426,6 +426,26 @@ public enum NativeWorkoutEngine {
         return sets.count
     }
 
+    /// Gives a planned warm-up set its weight once the working weight is known. A plan writes its warm-ups without one
+    /// (nobody checked what the wearer lifts), and a first session after an import has no earlier warm-up to repeat.
+    /// A weight that is already there stays.
+    public static func fillWarmupWeights(of index: Int, mode: TrainingMeasurementMode, incrementKg: Double,
+                                         loads: [Double]? = nil, in draft: inout WorkoutDraft) {
+        guard draft.exercises.indices.contains(index) else { return }
+        let sets = draft.exercises[index].sets
+        let warmups = sets.indices.filter { sets[$0].phase == .warmup }
+        guard warmups.contains(where: { sets[$0].weightKg == nil && !sets[$0].isCompleted }) else { return }
+        let shares: [WarmupStep] = warmups.count == 1 ? [WarmupStep(share: 0.5, reps: 8)] : warmups.indices.map {
+            WarmupStep(share: 0.35 + 0.45 * Double($0) / Double(warmups.count - 1), reps: 6)
+        }
+        for (position, setIndex) in warmups.enumerated() where sets[setIndex].weightKg == nil && !sets[setIndex].isCompleted {
+            let work = sets.first { $0.phase == .work }?.weightKg
+            draft.exercises[index].sets[setIndex].weightKg = WarmupPlanner.suggestedSets(
+                firstWorkSetKg: work, mode: mode, incrementKg: incrementKg, steps: [shares[position]], loads: loads)
+                .first?.targetWeightKg.flatMap { $0 > 0 ? $0 : nil }
+        }
+    }
+
     /// Swaps an exercise in a session (Training Load plan Q29, the same on both platforms). An entry with nothing
     /// logged yet takes the replacement in place; once a set was recorded, the entry stays as what happened and the
     /// replacement goes in right after it with one set to fill.

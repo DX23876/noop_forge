@@ -99,13 +99,17 @@ enum CoreStudioKit {
             let line = String(localized: "Week \(currentWeek + 1) of \(plan.totalWeeks)")
             subtitle = plan.phase(ofWeek: currentWeek).map { "\(line) · \(StudioPhaseText.name($0.phase))" } ?? line
         } else {
-            subtitle = String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))")
+            // Begun in the middle of a week, the plan's first day is the Monday before.
+            subtitle = plan.startDay <= StoreReader.localDayKey(Date()) ? String(localized: "Starts today")
+                : String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))")
         }
-        let sessions = plan.week(week).filter { $0.minutes > 0 }
-        let minutes = sessions.map(\.minutes).reduce(0, +)
+        let planned = plan.week(week).filter { $0.minutes > 0 }
+        let minutes = planned.map(\.minutes).reduce(0, +)
+        // The few minutes right after a session belong to it.
+        let sessions = planned.filter { !$0.isMovementExtra }
         var figures: [[String: Any]] = []
         if showsWeekTime {
-            figures.append(["value": StudioStrategyText.duration(minutes), "label": String(localized: "this week")])
+            figures.append(["value": StudioStrategyText.duration(minutes), "label": currentWeek == nil ? String(localized: "first week") : String(localized: "this week")])
         }
         figures.append(["value": "\(sessions.count)",
                         "label": String(localized: "studio.hero.sessions", defaultValue: "sessions")])

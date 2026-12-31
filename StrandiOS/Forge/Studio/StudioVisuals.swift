@@ -1,5 +1,6 @@
 #if os(iOS)
 import SwiftUI
+import StrandCore
 import StrandDesign
 import StrandTraining
 
@@ -100,16 +101,20 @@ struct StudioPlanHero: View {
 
     private var subtitle: String {
         guard let currentWeek else {
-            return String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))")
+            // Begun in the middle of a week, the plan's first day is the Monday before.
+            return plan.startDay <= StoreReader.localDayKey(Date()) ? String(localized: "Starts today")
+                : String(localized: "Starts \(StudioDateText.dayOfMonth(plan.startDay))")
         }
         let line = String(localized: "Week \(currentWeek + 1) of \(plan.totalWeeks)")
         return plan.phase(ofWeek: currentWeek).map { "\(line) · \(StudioPhaseText.name($0.phase))" } ?? line
     }
 
     @ViewBuilder private var figures: some View {
-        let sessions = plan.week(week).filter { $0.minutes > 0 }
-        let minutes = sessions.map(\.minutes).reduce(0, +)
-        if showsWeekTime { figure(StudioStrategyText.duration(minutes), String(localized: "this week")) }
+        let planned = plan.week(week).filter { $0.minutes > 0 }
+        let minutes = planned.map(\.minutes).reduce(0, +)
+        // The few minutes right after a session belong to it.
+        let sessions = planned.filter { !$0.isMovementExtra }
+        if showsWeekTime { figure(StudioStrategyText.duration(minutes), currentWeek == nil ? String(localized: "first week") : String(localized: "this week")) }
         figure("\(sessions.count)", String(localized: "studio.hero.sessions", defaultValue: "sessions"))
         figure("\(max(plan.totalWeeks - week - (currentWeek == nil ? 0 : 1), 0))",
                String(localized: "studio.hero.weeksLeft", defaultValue: "weeks left"))

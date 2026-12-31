@@ -44,7 +44,7 @@ struct WorkoutStartExtras: View {
             if extras.pending.follow != nil {
                 Toggle("The other way round", isOn: Binding(get: { extras.pending.follow?.isReversed ?? false },
                                                             set: { extras.pending.follow?.isReversed = $0 }))
-                    .font(StrandFont.subhead).tint(StrandPalette.accent)
+                    .font(StrandFont.subhead).tint(StrandPalette.trainingTint)
                 Text(verbatim: RunningText.Follow.safety.words)
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary).fixedSize(horizontal: false, vertical: true)
             }
@@ -59,7 +59,7 @@ struct WorkoutStartExtras: View {
             DisclosureGroup(isExpanded: $showsMore) {
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     Toggle("On a running track", isOn: Binding(get: { extras.pending.lane != nil }, set: { extras.pending.lane = $0 ? 1 : nil }))
-                        .font(StrandFont.subhead).tint(StrandPalette.accent)
+                        .font(StrandFont.subhead).tint(StrandPalette.trainingTint)
                     if let lane = extras.pending.lane {
                         TrackLaneMenu(lane: lane) { extras.pending.lane = $0 }
                         Text(verbatim: "\(RunningText.Track.lane(TrackLane(lane: lane)).words) \(RunningText.Track.how.words)")
@@ -70,7 +70,7 @@ struct WorkoutStartExtras: View {
             } label: {
                 Text("More").font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary).frame(minHeight: 44)
             }
-            .tint(StrandPalette.accent)
+            .tint(StrandPalette.trainingTint)
         }
     }
 }
@@ -162,7 +162,7 @@ struct FollowRoutePicker: View {
                     if let detail, !detail.isEmpty { Text(verbatim: detail).font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary) }
                 }
                 Spacer(minLength: 0)
-                if isChosen { Image(systemName: "checkmark").foregroundStyle(StrandPalette.accent).accessibilityHidden(true) }
+                if isChosen { Image(systemName: "checkmark").foregroundStyle(StrandPalette.trainingTint).accessibilityHidden(true) }
             }
             .frame(minHeight: 44).contentShape(Rectangle())
         }
