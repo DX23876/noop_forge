@@ -20,7 +20,7 @@ import Glibc
 /// 4. The old file gets the second name `<store>.kept-<stamp>`, its WAL moves along, and the new file takes the path.
 ///    Stopped in here, the next open does the rest (`finishPendingSwap`).
 ///
-/// The old file is never deleted.
+/// The old file stays until the wearer deletes it (`deleteKept`).
 ///
 /// Analysis migration required: no. Stored rows move unchanged, with their cursors.
 public enum StoreRescue {
@@ -146,7 +146,70 @@ public enum StoreRescue {
         for suffix in ["-wal", "-shm"] where files.fileExists(atPath: path + suffix) {
             try move(path + suffix, to: kept + suffix)
         }
+        leaveOutOfDeviceBackup(kept)
         try move(path + rescuedMark + stamp, to: path)
+    }
+
+    /// The kept file can be gigabytes, and iCloud, Finder and Time Machine would copy it on top of the store.
+    private static func leaveOutOfDeviceBackup(_ kept: String) {
+        #if canImport(Darwin)
+        for suffix in sidecars where files.fileExists(atPath: kept + suffix) {
+            var url = URL(fileURLWithPath: kept + suffix)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            try? url.setResourceValues(values)
+        }
+        #endif
+    }
+
+    // MARK: - The kept files
+
+    /// The files earlier rebuilds left beside the store at `path`, newest first. Only names a rebuild gives count.
+    public static func keptFiles(path: String) -> [KeptStoreFile] {
+        siblings(path).compactMap { name -> KeptStoreFile? in
+            guard let kept = keptFile(named: name, path: path), let at = keptAt(name, path: path) else { return nil }
+            let bytes = sidecars.reduce(Int64(0)) { $0 + size(kept + $1) }
+            return KeptStoreFile(name: name, keptAt: at, bytes: bytes)
+        }
+        .sorted { ($0.keptAt, $0.name) > ($1.keptAt, $1.name) }
+    }
+
+    /// Where the kept file called `name` lies, or nil when that is not the name of one beside the store at `path`.
+    public static func keptFile(named name: String, path: String) -> String? {
+        guard keptAt(name, path: path) != nil else { return nil }
+        let folder = (path as NSString).deletingLastPathComponent
+        let kept = (folder as NSString).appendingPathComponent(name)
+        // A folder or a link of that name is none of ours.
+        let type = (try? files.attributesOfItem(atPath: kept))?[.type] as? FileAttributeType
+        return type == .typeRegular ? kept : nil
+    }
+
+    /// Deletes one kept file for good, with its log. Only after the wearer confirmed it. Refuses any other name, while
+    /// a rescue runs or waits to be finished, and when no store is at the path: the kept file may then be all there is.
+    public static func deleteKept(named name: String, path: String) throws {
+        // Held to the end, so no rescue starts meanwhile.
+        lock.lock(); defer { lock.unlock() }
+        guard running == nil, pending(path) == nil, files.fileExists(atPath: path),
+              let kept = keptFile(named: name, path: path) else { throw StoreRescueError.notNow }
+        do {
+            try files.removeItem(atPath: kept)
+            for suffix in sidecars.dropFirst() where files.fileExists(atPath: kept + suffix) {
+                try files.removeItem(atPath: kept + suffix)
+            }
+        } catch {
+            throw StoreRescueError.failed(cause(error))
+        }
+    }
+
+    /// When the file called `name` was set aside, read from its stamp (`freeStamp`: seconds, and `-2` for a second
+    /// one in the same second); nil for any other name.
+    private static func keptAt(_ name: String, path: String) -> Date? {
+        let prefix = (keptPath(path, "") as NSString).lastPathComponent
+        guard name.hasPrefix(prefix) else { return nil }
+        let parts = name.dropFirst(prefix.count).split(separator: "-", omittingEmptySubsequences: false)
+        let digitsOnly = parts.allSatisfy { part in !part.isEmpty && part.allSatisfy { $0.isASCII && $0.isNumber } }
+        guard digitsOnly, parts.count <= 2, let seconds = Int(parts[0]) else { return nil }
+        return Date(timeIntervalSince1970: TimeInterval(seconds))
     }
 
     /// The stamp of a finished new store that is not in place yet.
@@ -234,5 +297,20 @@ public enum StoreRescue {
         let folder = (path as NSString).deletingLastPathComponent
         let attributes = try? files.attributesOfFileSystem(forPath: folder)
         return (attributes?[.systemFreeSize] as? NSNumber)?.int64Value
+    }
+}
+
+/// An old store file a rebuild set aside.
+public struct KeptStoreFile: Equatable, Sendable, Identifiable {
+    public let name: String
+    public let keptAt: Date
+    /// With its log.
+    public let bytes: Int64
+    public var id: String { name }
+
+    public init(name: String, keptAt: Date, bytes: Int64) {
+        self.name = name
+        self.keptAt = keptAt
+        self.bytes = bytes
     }
 }
