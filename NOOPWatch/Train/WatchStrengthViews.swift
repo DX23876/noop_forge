@@ -322,7 +322,7 @@ struct WatchRestView: View {
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let remaining = WorkoutTimerCoordinator.remaining(timer, now: Int(context.date.timeIntervalSince1970))
-            let total = max(1, timer.endsAtTs - timer.startedAtTs)
+            let total = WorkoutTimerCoordinator.total(timer)
             VStack(spacing: 10) {
                 WatchDial(fraction: Double(remaining) / Double(total), color: ForgeWatchPalette.rest) { diameter in
                     VStack(spacing: 0) {

@@ -15,6 +15,12 @@ public enum WorkoutTimerCoordinator {
         return max(0, timer.endsAtTs - now)
     }
 
+    /// The whole length in seconds, for a bar: what ran before a pause or a change of time counts too, since both start
+    /// the stretch anew. It does not grow while a rest runs on past its end.
+    public static func total(_ timer: WorkoutTimerState) -> Int {
+        max(1, (timer.carriedSeconds ?? 0) + (timer.pausedRemainingSeconds ?? timer.endsAtTs - timer.startedAtTs))
+    }
+
     public static func isFinished(_ timer: WorkoutTimerState, now: Int) -> Bool {
         timer.pausedRemainingSeconds == nil && remaining(timer, now: now) == 0
     }

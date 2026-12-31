@@ -527,7 +527,7 @@ struct WorkoutRestDock: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let now = Int(context.date.timeIntervalSince1970)
             let remaining = WorkoutTimerCoordinator.remaining(timer, now: now)
-            let total = max(1, timer.endsAtTs - timer.startedAtTs)
+            let total = WorkoutTimerCoordinator.total(timer)
             if NoopVisualStyle.skin == .forge {
                 forgeDock(clock: clock(now: now), hold: holdText(now: now), remaining: remaining, total: total)
             } else {
@@ -726,7 +726,7 @@ struct ForgeRestPage: View {
 
     private func content(_ timer: WorkoutTimerState, now: Int) -> some View {
         let remaining = WorkoutTimerCoordinator.remaining(timer, now: now)
-        let total = max(1, timer.endsAtTs - timer.startedAtTs)
+        let total = WorkoutTimerCoordinator.total(timer)
         return ScrollView {
             VStack(spacing: NoopMetrics.gap) {
                 Text(WorkoutRestDock.clock(timer, now: now))
