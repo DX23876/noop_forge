@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.automirrored.rounded.DirectionsWalk
+import androidx.compose.material.icons.automirrored.rounded.FormatListBulleted
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.ShowChart
 import androidx.compose.material.icons.automirrored.rounded.Undo
@@ -189,6 +190,7 @@ fun studioSymbol(name: String?): ImageVector = when (name) {
     "metronome" -> Icons.Rounded.Speed
     "doc.richtext", "doc.text" -> Icons.Rounded.Description
     "doc.viewfinder" -> Icons.Rounded.DocumentScanner
+    "list.bullet" -> Icons.AutoMirrored.Rounded.FormatListBulleted
     "dumbbell.fill", "figure.strengthtraining.traditional", "figure.strengthtraining.functional", "strength" ->
         Icons.Rounded.Dumbbell
     "ellipsis" -> Icons.Rounded.MoreHoriz
