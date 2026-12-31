@@ -45,7 +45,7 @@ struct FigureClips {
         return FigureClips(book: book, folder: folder)
     }
 
-    /// The app's own folder `figure/<who>` once clips are final. A debug build looks first where `--figure-clips <folder>`
+    /// The app's own folder `figure/<who>` (`FigureClips/figure`). A debug build looks first where `--figure-clips <folder>`
     /// says, with one folder per figure in it, so clips can be seen in the simulator without being part of the app.
     private static func folder(_ person: Figure.Person) -> URL? {
         #if DEBUG

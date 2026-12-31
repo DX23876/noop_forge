@@ -63,7 +63,7 @@ internal class FigureClips private constructor(val pixelsPerPoint: Float, val fr
     }
 
     companion object {
-        /** The app's own folder `figure/<who>` once clips are final. A debug build looks first in the app's outer files folder
+        /** The app's own assets `figure/<who>`. A debug build looks first in the app's outer files folder
          *  (`Android/data/<app>/files/figure/<who>`), so clips can be seen without being part of the app. Blocking. */
         fun load(context: Context, person: String): FigureClips? {
             if (BuildConfig.DEBUG) {

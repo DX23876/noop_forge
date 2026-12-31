@@ -1,8 +1,8 @@
 import Foundation
 
-// FigureScene.swift: what the figure does. A gesture is a few pictures one after another with a small movement of the whole body, a hop or a
-// lean, so a painted miniature seems to move and no video is needed. Which gestures fit follows from the facts of the day and from the place;
-// the phones play what they are handed and decide nothing.
+// FigureScene.swift: what the figure does. A gesture is a clip of its name (`Tools/figure_clips.py`), from standing at rest back to standing
+// at rest. For a phone without the clip it is also a few pictures one after another with a small movement of the whole body, a hop or a lean.
+// Which gestures fit follows from the facts of the day and from the place; the phones play what they are handed and decide nothing.
 //
 // The rules: it reacts to good news, never to a bad value. With somebody ill or on a break it rests, whatever else is true. Nobody sees the
 // same gesture twice in a row.
@@ -17,6 +17,9 @@ public extension Figure {
         case morning, training, after, restDay, night
     }
 
+    /// The clips somebody needs before any of them is played: the ways in and out and every gesture.
+    static let clips: [String] = ["walkL", "halt", "start", "walkR"] + Gesture.allCases.map(\.rawValue)
+
     /// One picture and how the body stands in it. Lengths are for a figure 164 points high and grow and shrink with it.
     struct Step: Equatable, Codable, Sendable {
         public var picture: String
@@ -29,9 +32,14 @@ public extension Figure {
     struct Scene: Equatable, Codable, Sendable {
         public var gesture: Gesture
         public var steps: [Step]
-        /// The picture it stays in afterwards, and the only one shown where nothing may move.
+        /// The picture it stays in after the pictures, and the only one shown where nothing may move.
         public var end: String
-        public init(gesture: Gesture, steps: [Step], end: String) { self.gesture = gesture; self.steps = steps; self.end = end }
+        /// The picture the clip begins and ends in; nil for somebody without clips.
+        public var stand: String?
+        public init(gesture: Gesture, steps: [Step], end: String, stand: String? = nil) { self.gesture = gesture; self.steps = steps; self.end = end; self.stand = stand }
+
+        /// The picture it stands in before and after, where the phone plays the clip (`moving`) and where it does not.
+        public func rests(moving: Bool) -> String { moving ? stand ?? end : end }
     }
 
     /// Where it may stand. A new place is a new case, so the switch in one core function covers all of them.
@@ -95,7 +103,30 @@ public extension Figure {
     static func next(_ names: [String], last: String?) -> Int? { names.isEmpty ? nil : ((names.firstIndex { $0 == last } ?? -1) + 1) % names.count }
 }
 
+public extension Figure.Gesture {
+    /// The clothes it is played in; nil for the usual ones.
+    var outfit: Figure.Outfit? {
+        switch self {
+        case .morning: return .morning
+        case .training: return .training
+        case .after: return .after
+        case .restDay: return .rest
+        case .night: return .night
+        default: return nil
+        }
+    }
+}
+
 public extension Figure.Person {
+    /// Whether the apps carry clips of this one.
+    var hasClips: Bool { self == .grist }
+
+    /// Standing at rest in those clothes, as every clip begins and ends.
+    func standing(_ outfit: Figure.Outfit?) -> String? {
+        guard hasClips else { return nil }
+        return "figure_\(rawValue)" + (outfit.map { "_\($0.rawValue)0" } ?? "")
+    }
+
     func scene(_ g: Figure.Gesture) -> Figure.Scene {
         func p(_ look: String) -> String { "figure_\(rawValue)_\(look)" }
         func s(_ look: String, _ ms: Int, lift: Double = 0, lean: Double = 0) -> Figure.Step { Figure.Step(picture: p(look), ms: ms, lift: lift, lean: lean) }
@@ -124,6 +155,6 @@ public extension Figure.Person {
         case .restDay: steps = sway("rest", 1) + [s("rest2", 700)]
         case .night: steps = sway("night", 1) + [s("night2", 700)]
         }
-        return Figure.Scene(gesture: g, steps: steps, end: steps[steps.count - 1].picture)
+        return Figure.Scene(gesture: g, steps: steps, end: steps[steps.count - 1].picture, stand: standing(g.outfit))
     }
 }

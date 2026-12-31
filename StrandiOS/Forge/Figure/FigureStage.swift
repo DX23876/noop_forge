@@ -13,15 +13,14 @@ struct FigureAct: Equatable {
 }
 
 /// Where the figure stands: its soles on the lower edge, its body in the middle. It walks out over the edges, takes no
-/// touch and says nothing to a screen reader. Videos carry it in and out where it has them; a gesture is a few pictures with
-/// a small movement (`Figure.Scene`). Then the still picture stands there and nothing runs.
+/// touch and says nothing to a screen reader. Videos carry it in and out and show its gestures where it has them; without one a gesture
+/// is a few pictures with a small movement (`Figure.Scene`). Then the still picture stands there and nothing runs.
 struct FigureStage: UIViewRepresentable {
     static let height: CGFloat = 164
 
     let person: Figure.Person
-    let pose: Figure.Pose
     let outfit: Figure.Outfit?
-    /// The picture it stands in (`Figure.Person.still`, or the end of the last scene).
+    /// The picture it stands in (`Figure.Person.still`, or that of the last scene).
     let still: String
     let act: FigureAct
     /// False with Reduce Motion, in Low Power Mode and out of sight: it only changes its picture.
@@ -36,7 +35,7 @@ struct FigureStage: UIViewRepresentable {
     func updateUIView(_ view: FigureStageView, context: Context) {
         view.onDone = onDone
         view.tall = tall
-        view.show(person, pose, outfit, still, act, moves: moves)
+        view.show(person, outfit, still, act, moves: moves)
     }
 }
 
@@ -66,7 +65,7 @@ final class FigureStageView: UIView {
         func end() { player.pause(); layer.removeFromSuperlayer() }
     }
 
-    var tall: CGFloat = FigureStage.height { didSet { if tall != oldValue { layStill() } } }
+    var tall: CGFloat = FigureStage.height { didSet { if tall != oldValue { layStill(); place() } } }
 
     private let still = UIImageView()
     /// The scene that runs, and one that waits until the view is on the screen.
@@ -119,13 +118,15 @@ final class FigureStageView: UIView {
         play(scene)
     }
 
-    func show(_ person: Figure.Person, _ pose: Figure.Pose, _ outfit: Figure.Outfit?, _ picture: String, _ act: FigureAct, moves: Bool) {
+    func show(_ person: Figure.Person, _ outfit: Figure.Outfit?, _ picture: String, _ act: FigureAct, moves: Bool) {
         if person != self.person {
             self.person = person
             clips = FigureClips.load(person)
         }
         rest = picture
         if playing == nil { set(picture) } else if !moves { settle() }
+        // Out of sight a gesture stops; a way in or out ends by itself.
+        if !moves, act == self.act, act.what == .gesture, now != nil || upcoming != nil { finish(animated: false) }
         guard act != self.act else { return }
         self.act = act
         switch act.what {
@@ -133,15 +134,15 @@ final class FigureStageView: UIView {
             settle()
             if now == nil { fade(to: 1, animated: true) }
         case .enter:
-            let way = person.entering(pose, outfit)
-            run(way, arrives: true, moves: moves, needs: Array(way.prefix(2)))
+            let way = person.entering(outfit)
+            run(way, arrives: true, moves: moves, needs: way)
         case .gesture:
             stop()
             fade(to: 1, animated: still.alpha == 0)
             guard moves, let scene = act.scene else { onDone(act); return }
             if window == nil { waiting = scene } else { play(scene) }
         case .leave:
-            let way = person.leaving(pose, outfit)
+            let way = person.leaving(outfit)
             run(way, arrives: false, moves: moves, needs: way)
         }
     }
@@ -160,6 +161,8 @@ final class FigureStageView: UIView {
 
     private func play(_ scene: Figure.Scene) {
         playing?.cancel()
+        let clip = [scene.gesture.rawValue]
+        if clips?.has(clip) == true { return run(clip, arrives: false, moves: true, needs: clip) }
         playing = Task { @MainActor [weak self] in
             for step in scene.steps {
                 guard let self, !Task.isCancelled else { return }
@@ -274,8 +277,11 @@ final class FigureStageView: UIView {
 
     private func place() {
         guard let now, let clips else { return }
-        let scale = clips.book.pixelsPerPoint, c = now.clip
-        let x = Double(bounds.midX) + from + c.moved(played(now)) - Double(c.anchor) / scale
+        let c = now.clip
+        // The clips are drawn for a figure 164 points high; at the other places it is smaller.
+        let size = Double(tall / FigureStage.height), scale = clips.book.pixelsPerPoint / size
+        let moved = (from + c.moved(played(now))) * size
+        let x = Double(bounds.midX) + moved - Double(c.anchor) / scale
         let y = Double(bounds.maxY) - Double(c.floor) / scale
         CATransaction.begin()
         CATransaction.setDisableActions(true)

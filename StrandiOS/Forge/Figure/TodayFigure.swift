@@ -49,7 +49,9 @@ final class TodayFigure: ObservableObject {
         #if DEBUG
         if let word = Self.demoLook, Self.demoGesture == nil { return "figure_\(person.rawValue)_\(word)" }
         #endif
-        return scene?.end ?? person.still(shown.pose, shown.outfit, turn: Figure.turn(on: today))
+        if let scene { return rests(scene) }
+        let standing = moves && clips != nil ? person.standing(shown.outfit) : nil
+        return standing ?? person.still(shown.pose, shown.outfit, turn: Figure.turn(on: today))
     }
 
     /// A few words of its own under a message it says.
@@ -83,8 +85,11 @@ final class TodayFigure: ObservableObject {
         return Figure.scenes(facts, at: spot, by: person, turn: Figure.turn(on: today))
     }
 
+    /// The picture before and after a gesture: standing at rest where its clip is played.
+    func rests(_ scene: Figure.Scene) -> String { scene.rests(moving: moves && clips?.has([scene.gesture.rawValue]) == true) }
+
     /// The picture it waits in until it is seen.
-    func first(at spot: Figure.Spot) -> String? { scenes(at: spot).first?.end }
+    func first(at spot: Figure.Spot) -> String? { scenes(at: spot).first.map(rests) }
 
     /// What it does when it is seen, or after a tap, there. Remembered as the last one.
     func act(at spot: Figure.Spot, tapped: Bool) -> Figure.Scene? {
@@ -276,7 +281,7 @@ struct TodayFigureView: View {
 
     var body: some View {
         if figure.place != .away, let person = figure.person, let shown = figure.shown, let still = figure.still {
-            FigureStage(person: person, pose: shown.pose, outfit: shown.outfit, still: still, act: figure.act, moves: figure.moves && onScreen, onDone: figure.done)
+            FigureStage(person: person, outfit: shown.outfit, still: still, act: figure.act, moves: figure.moves && onScreen, onDone: figure.done)
                 .frame(width: Self.width, height: FigureStage.height)
                 .contentShape(Rectangle())
                 .onTapGesture { figure.tapped() }

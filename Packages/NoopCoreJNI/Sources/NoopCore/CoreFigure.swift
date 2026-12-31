@@ -13,12 +13,14 @@ enum CoreFigure {
         /// "yes", "no" or null while nobody was asked. Only with a yes there is a figure.
         var answer: String?
         var person: String?
-        /// The picture for the pose or the outfit, and the clip that belongs to the pose; an outfit has none.
-        var still: String?, gesture: String?
+        /// The picture for the pose or the outfit.
+        var still: String?
         /// The pictures a tap goes through, today's first.
         var stills: [String]?
         /// A few words of its own under a message it says, by the kind of the message (`Figure.remark`).
         var remarks: [String: String]?
+        /// Standing at rest in the clothes of the hour, where a figure has clips (`Figure.Person.standing`).
+        var standing: String?
         /// The clips of the way in and out, where a figure has them (`Figure.Person.entering`, `leaving`).
         var enter: [String]?, leave: [String]?
         var pose: String?
@@ -77,9 +79,10 @@ enum CoreFigure {
                     spots[spot.rawValue] = wanted.map { [person.scene($0)] } ?? Figure.scenes(facts, at: spot, by: person, turn: turn)
                 }
                 let stills = shown.map { s in person.stills(s.pose, s.outfit).indices.map { person.still(s.pose, s.outfit, turn: turn + $0) } }
-                return CoreRead.json(Wire(answer: "yes", person: person.rawValue, still: stills?.first, gesture: shown.flatMap { $0.outfit == nil ? $0.pose.gesture : nil },
-                                          stills: stills, remarks: shown.flatMap { $0.quiet ? nil : Figure.remarks(by: person, on: today).mapValues(CorePhrase.text) },
-                                          enter: shown.map { person.entering($0.pose, $0.outfit) }, leave: shown.map { person.leaving($0.pose, $0.outfit) },
+                return CoreRead.json(Wire(answer: "yes", person: person.rawValue, still: stills?.first, stills: stills,
+                                          remarks: shown.flatMap { $0.quiet ? nil : Figure.remarks(by: person, on: today).mapValues(CorePhrase.text) },
+                                          standing: shown.flatMap { person.standing($0.outfit) },
+                                          enter: shown.map { person.entering($0.outfit) }, leave: shown.map { person.leaving($0.outfit) },
                                           pose: shown?.pose.rawValue, spots: spots, text: shown?.sentence.map(CorePhrase.text), entryId: shown?.entryId))
             default: return #"{"error":"unknownOp"}"#
             }

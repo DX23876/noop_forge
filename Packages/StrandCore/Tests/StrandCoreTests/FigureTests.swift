@@ -118,6 +118,19 @@ final class FigureTests: XCTestCase {
         } }
     }
 
+    /// What the clips begin and end in, beside the pictures above.
+    func testAClipBeginsAndEndsInAPicture() {
+        let standing = Set(Figure.Gesture.allCases.compactMap { Figure.Person.grist.scene($0).stand })
+        XCTAssertEqual(standing, ["figure_grist", "figure_grist_morning0", "figure_grist_training0", "figure_grist_after0", "figure_grist_rest0", "figure_grist_night0"])
+        for p in Figure.Person.allCases {
+            let scene = p.scene(.training)
+            XCTAssertEqual(scene.rests(moving: false), scene.end)
+            XCTAssertEqual(scene.rests(moving: true), p.hasClips ? "figure_\(p.rawValue)_training0" : scene.end)
+            XCTAssertEqual(p.standing(nil) != nil, p.hasClips)
+        }
+        XCTAssertEqual(Set(Figure.clips).count, 4 + Figure.Gesture.allCases.count)
+    }
+
     func testItReactsToTheDay() {
         func first(_ f: Figure.Facts) -> Figure.Gesture? { Figure.gestures(f).first }
         XCTAssertEqual(first(facts { $0.newMedal = true; $0.nightDelta = -90 }), .cheer)
@@ -283,12 +296,9 @@ final class FigureTests: XCTestCase {
         let ill = try await read(advice()); XCTAssertTrue(ill.quiet)
     }
 
-    func testWhoSitsLeavesWithoutAWalk() {
-        XCTAssertEqual(Figure.Person.grist.entering(.resting), ["walkL", "halt", "rest"])
-        XCTAssertEqual(Figure.Person.grist.leaving(.resting), [])
-        // Svea and Marv have no seat: their resting picture stands.
-        XCTAssertEqual(Figure.Person.svea.leaving(.resting), ["start", "walkR"])
-        XCTAssertEqual(Figure.Person.grist.leaving(.calm), ["start", "walkR"])
+    func testItWalksInAndOutInItsUsualClothes() {
+        XCTAssertEqual(Figure.Person.grist.entering(nil), ["walkL", "halt"])
+        XCTAssertEqual(Figure.Person.grist.leaving(nil), ["start", "walkR"])
     }
 
     /// After a session and in the evening nobody is sent to a hard one, and a race that was run is not wished well.
@@ -323,7 +333,7 @@ final class FigureTests: XCTestCase {
     /// The clips show the usual clothes.
     func testAnOutfitHasNoWalk() {
         for p in Figure.Person.allCases { for o in Figure.Outfit.allCases {
-            XCTAssertEqual(p.entering(.calm, o), []); XCTAssertEqual(p.leaving(.calm, o), [])
+            XCTAssertEqual(p.entering(o), []); XCTAssertEqual(p.leaving(o), [])
         } }
     }
 

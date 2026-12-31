@@ -87,8 +87,7 @@ final class CoreSharingTests: XCTestCase {
         XCTAssertTrue((yes["still"] as? String)?.hasPrefix("figure_marv") == true); XCTAssertNotNil(yes["enter"])
         let stills = yes["stills"] as? [String]; XCTAssertEqual(stills?.first, yes["still"] as? String); XCTAssertEqual(stills?.count, stills.map { Set($0).count })
         XCTAssertNotNil((yes["remarks"] as? [String: String])?["workoutMoment"], "\(yes)")
-        // Clips show the usual clothes, so an outfit names none.
-        XCTAssertEqual(yes["gesture"] == nil, (yes["enter"] as? [String])?.isEmpty == true)
+        XCTAssertEqual(yes["standing"] as? String != nil, Figure.Person.marv.hasClips)
         let spots = yes["spots"] as? [String: [[String: Any]]]
         XCTAssertEqual(Set((spots ?? [:]).keys), ["today", "pageEnd", "medal", "workout", "battery", "empty"])
         let step = (spots?["medal"]?.first?["steps"] as? [[String: Any]])?.first

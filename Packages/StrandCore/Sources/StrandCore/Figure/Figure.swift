@@ -20,20 +20,10 @@ public enum Figure {
     /// How it is drawn. A word, no picture.
     public enum Pose: String, Codable, CaseIterable, Sendable {
         case calm, resting, sleepy, ready, proud, waving
-        /// The clip that belongs to it once the figure stands beside the card. One a figure does not have is left out.
-        public var gesture: String {
-            switch self {
-            case .calm, .waving: return "speak"
-            case .sleepy: return "idle"
-            case .ready: return "ready"
-            case .proud: return "record"
-            case .resting: return "rest"
-            }
-        }
     }
 
-    /// What it wears and holds at a moment of the day. Without one it stands there as it always does, in the picture of its pose. An outfit
-    /// is a still picture: the clips show the usual clothes, so who wears one appears and goes without a walk.
+    /// What it wears and holds at a moment of the day. Without one it stands there as it always does, in the picture of its pose. The walks
+    /// show the usual clothes, so who wears one appears and goes without a walk.
     public enum Outfit: String, Codable, CaseIterable, Sendable { case morning, training, after, rest, night }
 
     /// Who stands there. The names are names and are never translated; the raw value is stored, so never change one.
@@ -59,10 +49,10 @@ public enum Figure {
             return all[turn % all.count]
         }
 
-        /// The clips of the way in, one after another: the walk, the halt, then what belongs to the pose. After them stands the still.
-        public func entering(_ pose: Pose, _ outfit: Outfit? = nil) -> [String] { outfit == nil ? ["walkL", "halt", pose.gesture] : [] }
-        /// The clips of the way out. Nobody gets up from a seat for it: who sits goes without a walk.
-        public func leaving(_ pose: Pose, _ outfit: Outfit? = nil) -> [String] { outfit != nil || still(pose).hasSuffix("_rest") ? [] : ["start", "walkR"] }
+        /// The clips of the way in, one after another. After them it plays its first gesture.
+        public func entering(_ outfit: Outfit?) -> [String] { outfit == nil ? ["walkL", "halt"] : [] }
+        /// The clips of the way out.
+        public func leaving(_ outfit: Outfit?) -> [String] { outfit == nil ? ["start", "walkR"] : [] }
     }
 
     /// What it may talk about, the most important first.

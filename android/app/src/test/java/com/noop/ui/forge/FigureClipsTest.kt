@@ -39,6 +39,20 @@ class FigureClipsTest {
         assertEquals(5f, stage.below, 0.001f)
     }
 
+    @Test fun aGestureIsItsClipOrItsPictures() {
+        val clips = FigureClips.parse("""{"pixelsPerPoint": 3, "framesPerSecond": 30, "clips": [
+            {"name": "cheer", "frames": 1, "width": 200, "height": 340, "anchor": 100, "floor": 330, "way": [0, 0]}]}""", null, null)
+        val cheer = FigureScene("cheer", emptyList(), end = "peak", stand = "rest")
+        assertEquals("cheer", clips.gesture(cheer, moves = true)!!.clips.single().name)
+        assertEquals(0f, clips.gesture(cheer, moves = true)!!.start, 0f)
+        assertNull("nothing may move", clips.gesture(cheer, moves = false))
+        assertNull("no such clip", clips.gesture(FigureScene("yawn", emptyList(), "peak"), moves = true))
+        assertNull("nobody has clips", (null as FigureClips?).gesture(cheer, moves = true))
+        assertEquals("rest", cheer.rests(moving = true))
+        assertEquals("peak", cheer.rests(moving = false))
+        assertEquals("without clips it stays in its last picture", "peak", FigureScene("cheer", emptyList(), "peak").rests(moving = true))
+    }
+
     @Test fun aBrokenDescriptionIsNoFigureWithClips() {
         assertNull(FigureClips.parse("{}", null, null))
         assertNull(FigureClips.parse("""{"pixelsPerPoint": 2, "framesPerSecond": 24, "clips": []}""", null, null))

@@ -19,8 +19,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.EmojiPeople
@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.noop.R
@@ -77,7 +78,7 @@ internal object TodayFigure {
     enum class Place { Away, Coming, Standing, Leaving }
 
     /** How it stands today, as the core said it. */
-    data class Shown(val person: String, val stills: List<String>, val remarks: Map<String, String>, val enter: List<String>, val leave: List<String>,
+    data class Shown(val person: String, val stills: List<String>, val standing: String?, val remarks: Map<String, String>, val enter: List<String>, val leave: List<String>,
                      val text: String?, val entryId: String?) {
         /** The names are names and are never translated. */
         val name: String get() = person.replaceFirstChar { it.uppercase() }
@@ -150,6 +151,13 @@ internal object TodayFigure {
         val a = CoreFigure.read(context, poseOnly, look?.takeIf { it.startsWith(PLAY) }?.removePrefix(PLAY)).json ?: return null
         if (mine != asked) return null
         val who = a.str("person")
+        // Its clips are known before it is, or a place would show the wrong picture for a moment.
+        if (who != null && clipsOf != who) {
+            val found = withContext(Dispatchers.IO) { FigureClips.load(context, who) }
+            if (mine != asked) return null
+            clips = found
+            clipsOf = who
+        }
         if (person != who) { turn = null; person = who }
         val all = a.optJSONObject("spots")
         spots = all?.keys()?.asSequence()?.associateWith { FigureScene.list(all.optJSONArray(it)) }.orEmpty()
@@ -178,17 +186,13 @@ internal object TodayFigure {
             ask = a.str("askTitle")?.let { Ask(it, a.str("askText").orEmpty(), a.str("askNo").orEmpty()) }
             return
         }
-        if (clipsOf != person) {
-            clips = withContext(Dispatchers.IO) { FigureClips.load(context, person) }
-            clipsOf = person
-        }
         // Without a pose the core could not tell whether to keep quiet: then nobody stands there.
         // A photo's picture (`demo_figure` "marv:night2").
         val look = demoLook()?.takeUnless { it.startsWith(PLAY) }
         val stills = look?.let { listOf("figure_${person}_$it") } ?: a.optJSONArray("stills").words().ifEmpty { return }
         val remarks = a.optJSONObject("remarks")?.let { r -> r.keys().asSequence().associateWith { r.getString(it) } }.orEmpty()
         val other = shown?.stills != stills
-        shown = Shown(person, stills, remarks, a.optJSONArray("enter").words(), a.optJSONArray("leave").words(), a.str("text"), a.str("entryId"))
+        shown = Shown(person, stills, if (look == null) a.str("standing") else null, remarks, a.optJSONArray("enter").words(), a.optJSONArray("leave").words(), a.str("text"), a.str("entryId"))
         // Something happened while it stood there: it reacts. Another hour only changes its clothes.
         if (place == Place.Standing && before != null && spots["today"]?.firstOrNull()?.gesture != before) perform(context)
         else if (other) turn = null
@@ -286,6 +290,11 @@ internal object TodayFigure {
         "figure_svea_after" -> R.drawable.figure_svea_after
         "figure_svea_rest" -> R.drawable.figure_svea_rest
         "figure_svea_night" -> R.drawable.figure_svea_night
+        "figure_grist_morning0" -> R.drawable.figure_grist_morning0
+        "figure_grist_training0" -> R.drawable.figure_grist_training0
+        "figure_grist_after0" -> R.drawable.figure_grist_after0
+        "figure_grist_rest0" -> R.drawable.figure_grist_rest0
+        "figure_grist_night0" -> R.drawable.figure_grist_night0
         "figure_grist_morning" -> R.drawable.figure_grist_morning
         "figure_grist_training" -> R.drawable.figure_grist_training
         "figure_grist_after" -> R.drawable.figure_grist_after
@@ -400,15 +409,15 @@ internal fun TodayFigureView(modifier: Modifier, reduceMotion: Boolean) {
 
     LaunchedEffect(place, shown.person) {
         val moves = TodayFigure.moves(context, reduce)
-        fun plays(names: List<String>, needs: List<String>, from: Boolean) =
-            clips?.takeIf { moves && it.has(needs) }?.let { FigureWay(it, it.clips(names), arrives = from) }
+        fun plays(names: List<String>, from: Boolean) =
+            clips?.takeIf { moves && it.has(names) }?.let { FigureWay(it, it.clips(names), arrives = from) }
         when (place) {
             TodayFigure.Place.Coming -> {
-                run = plays(shown.enter, shown.enter.take(2), from = true)
+                run = plays(shown.enter, from = true)
                 if (run == null) { seen.animateTo(1f, tween(250)); scope.launch { TodayFigure.done(context, place) } }
             }
             TodayFigure.Place.Leaving -> {
-                run = plays(shown.leave, shown.leave, from = false)
+                run = plays(shown.leave, from = false)
                 if (run == null) { seen.animateTo(0f, tween(250)); scope.launch { TodayFigure.done(context, place) } }
             }
             else -> {
@@ -422,10 +431,12 @@ internal fun TodayFigureView(modifier: Modifier, reduceMotion: Boolean) {
             .onFigureScreen { onScreen = it }
             .pointerInput(Unit) { detectTapGestures { scope.launch { TodayFigure.tapped(context) } } }, contentAlignment = Alignment.BottomCenter) {
         val turn = TodayFigure.turn
-        FigureStage(turn?.scene?.end ?: shown.stills.first(), turn, moves = !reduce && onScreen, tall = FIGURE_HEIGHT, seen = { seen.value })
+        val standing = shown.standing?.takeIf { !reduce && clips != null } ?: shown.stills.first()
+        FigureStage(turn?.scene?.let { it.rests(clips.gesture(it, !reduce) != null) } ?: standing, turn, moves = !reduce && onScreen, tall = FIGURE_HEIGHT, clips = clips,
+                    seen = { seen.value })
         run?.let { r ->
             androidx.compose.runtime.key(r) {
-                FigurePlayer(r, onFirst = { scope.launch { seen.snapTo(0f) } }) {
+                FigurePlayer(r, FIGURE_HEIGHT, onFirst = { scope.launch { seen.snapTo(0f) } }) {
                     scope.launch {
                         seen.snapTo(if (now == TodayFigure.Place.Leaving) 0f else 1f)
                         if (run === r) run = null
@@ -437,9 +448,9 @@ internal fun TodayFigureView(modifier: Modifier, reduceMotion: Boolean) {
     }
 }
 
-/** The clips of one way, one after another, moved over the page as far as each says (`way`). */
+/** The clips of one way, one after another, moved over the page as far as each says (`way`), for a figure [tall] from the soles to the hair. */
 @Composable
-private fun FigurePlayer(run: FigureWay, onFirst: () -> Unit, onEnd: () -> Unit) {
+internal fun FigurePlayer(run: FigureWay, tall: Dp, onFirst: () -> Unit, onEnd: () -> Unit) {
     val density = LocalDensity.current.density
     var turn by remember { mutableIntStateOf(-1) }
     val moved = remember { mutableFloatStateOf(run.start) }
@@ -455,10 +466,12 @@ private fun FigurePlayer(run: FigureWay, onFirst: () -> Unit, onEnd: () -> Unit)
         }
     }
     val stage = run.book.stage
+    val size = tall / FIGURE_HEIGHT
     AndroidView(
         factory = { FigureClipView(it, run, onClip = { i -> turn = i; if (i == 0) first() }, onEnd = { end() }) },
         onRelease = { it.release() },
-        modifier = Modifier.requiredSize(stage.width.dp, stage.height.dp).offset(y = stage.below.dp).graphicsLayer { translationX = moved.floatValue * density })
+        modifier = Modifier.wrapContentSize(Alignment.BottomCenter, unbounded = true).offset(y = (stage.below * size).dp)
+            .graphicsLayer { translationX = moved.floatValue * size * density }.size((stage.width * size).dp, (stage.height * size).dp))
 }
 
 // MARK: - Choosing

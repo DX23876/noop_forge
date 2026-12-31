@@ -305,6 +305,10 @@ targets:
       - path: Exercise3D
         type: folder
         buildPhase: resources
+      # The figure's clips (HEVC with alpha), written by Tools/figure_clips.py.
+      - path: FigureClips/figure
+        type: folder
+        buildPhase: resources
       # The Tarn theme's place (maps, stills, numbers) and its painter, built ahead of time from Scenery/scene.metal.
       - path: Scenery/tarn
         type: folder
