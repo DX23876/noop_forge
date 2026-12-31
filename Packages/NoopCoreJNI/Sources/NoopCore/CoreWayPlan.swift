@@ -33,7 +33,7 @@ enum CoreWayPlan {
     }
     struct OpenWire: Encodable { var id: String, name: String, state: PlanWire }
     struct FilesWire: Encodable { var hides: Bool, titleText = CorePhrase.text(RouteFiles.title), detailText = CorePhrase.text(RouteFiles.detail), noteText: String }
-    struct FileWire: Encodable { var ok = true, path: String }
+    struct FileWire: Encodable { var path: String, ok = true }
     struct GroundWire: Encodable { var roads: [String], ways: [String], creditText = CorePhrase.text(RouteCredits.line) }
 
     static func run(_ op: String, _ args: [String: Any], store: WhoopStore) async -> String {
