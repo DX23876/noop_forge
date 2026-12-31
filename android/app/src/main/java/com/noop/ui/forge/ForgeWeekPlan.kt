@@ -250,7 +250,7 @@ internal fun ForgeWeekPlanPage(viewModel: AppViewModel, onBack: () -> Unit, onSc
         }
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             TrainingGroupRow(Icons.Rounded.CalendarMonth, colors.effort, stringResource(R.string.forge_wp_schedule),
-                             stringResource(R.string.forge_wp_schedule_sub), false, onSchedule)
+                             stringResource(R.string.forge_wp_schedule_sub), false, onClick = onSchedule)
         }
         if (onAsk != null) {
             val prompt = stringResource(R.string.forge_wp_coach_prompt)

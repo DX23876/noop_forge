@@ -105,7 +105,7 @@ internal fun ForgeAllInGroups(groups: List<CorePages.Group>, actions: Map<String
                     val icon = ACTION_ICONS[row.id] ?: dest?.icon
                     if (open != null && icon != null) {
                         val hue = row.hue?.let(MenuHue::valueOf) ?: MenuTopic.valueOf(row.topic).hue
-                        HealthLinkRow(icon, hue.symbol(), row.title, row.subtitle, open)
+                        HealthLinkRow(icon, hue.symbol(), row.title, row.subtitle, onClick = open)
                     }
                 }
             }
