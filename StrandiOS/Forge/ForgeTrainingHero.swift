@@ -111,7 +111,8 @@ struct ForgeTrainingHero: View {
                     }
                     .buttonStyle(.plain)
                 }
-                Button(action: onChoose) { startLabel(TrainingFlagshipText.startTraining) }.buttonStyle(LiquidPressStyle())
+                // On a day that says rest the start steps back.
+                Button(action: onChoose) { startLabel(TrainingFlagshipText.startTraining, quiet: hero.words != nil) }.buttonStyle(LiquidPressStyle())
             }
             if starter.notStarted {
                 Text("This could not be started. Please try again.").font(ForgeFont.caption).foregroundStyle(ForgeColor.onDarkPhoto)
@@ -154,14 +155,17 @@ struct ForgeTrainingHero: View {
         }
     }
 
-    private func startLabel(_ title: String) -> some View {
+    private func startLabel(_ title: String, quiet: Bool = false) -> some View {
         HStack(spacing: 8) {
             if starter.starting { ProgressView().tint(ForgeColor.onTrainingAccent) } else { Image(systemName: "play.fill").accessibilityHidden(true) }
             Text(verbatim: title)
         }
-        .font(ForgeFont.roundedText(.headline, .bold)).foregroundStyle(ForgeColor.onTrainingAccent)
+        .font(ForgeFont.roundedText(.headline, .bold)).foregroundStyle(quiet ? ForgeColor.onDarkPhoto : ForgeColor.onTrainingAccent)
         .frame(maxWidth: .infinity, minHeight: 50)
-        .background(Capsule().fill(ForgeColor.trainingFill)).contentShape(Capsule())
+        .background {
+            if quiet { Capsule().fill(.ultraThinMaterial).environment(\.colorScheme, .dark) } else { Capsule().fill(ForgeColor.trainingFill) }
+        }
+        .contentShape(Capsule())
     }
 
     /// Today's sessions as chips when there is more than one, and always the way to every other workout.

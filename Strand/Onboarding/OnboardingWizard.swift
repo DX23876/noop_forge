@@ -110,7 +110,8 @@ public struct OnboardingWizard: View {
                 topBar
                     #if os(iOS)
                     .padding(.horizontal, Self.margin)
-                    .padding(.top, 16)
+                    // Higher on the first page, clear of the heads on the photo.
+                    .padding(.top, step == .welcome ? 0 : 16)
                     #else
                     .padding(.horizontal, 36)
                     .padding(.top, 42)
@@ -279,7 +280,7 @@ public struct OnboardingWizard: View {
                 } else {
                     #if os(iOS)
                     // Small in the corner, so the people on the photo have the page (owner 2026-12-31).
-                    ForgeWelcomeMark(size: 48)
+                    ForgeWelcomeMark(size: 40)
                     #else
                     Color.clear.frame(width: 64, height: 44)
                     #endif
@@ -308,7 +309,7 @@ public struct OnboardingWizard: View {
                 Button { ambience.toggle(); ambience.follow(progress: progress) } label: {
                     Image(systemName: ambience.enabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
                         .font(StrandFont.subhead)
-                        .foregroundStyle(ambience.enabled ? StrandPalette.forgeEmber : StrandPalette.textTertiary)
+                        .foregroundStyle(step == .welcome ? StrandPalette.textPrimary : ambience.enabled ? StrandPalette.forgeEmber : StrandPalette.textTertiary)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -592,19 +593,20 @@ private struct WelcomeStep: View {
     var body: some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 10) {
-                Text(verbatim: SetupText.slogan.uppercased())
-                    .font(.system(size: 76, weight: .black).width(.compressed))  // theme-ok: the slogan as a mark
-                    .lineSpacing(-14)
-                    .minimumScaleFactor(0.6)
-                    .foregroundStyle(ForgeColor.onDarkPhoto)
-                    .accessibilityLabel(Text(verbatim: SetupText.slogan))
-                    .accessibilityAddTraits(.isHeader)
+                // One word under the other, closer than two lines of a text stand.
+                VStack(alignment: .leading, spacing: -22) {
+                    ForEach(SetupText.slogan.uppercased().split(separator: " "), id: \.self) { word in
+                        Text(verbatim: String(word)).font(.system(size: 76, weight: .black).width(.compressed))  // theme-ok: the slogan as a mark
+                    }
+                }
+                .foregroundStyle(ForgeColor.onDarkPhoto)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: SetupText.slogan))
+                .accessibilityAddTraits(.isHeader)
                 Text(verbatim: SetupText.promise)
                     .font(StrandFont.headline)
                     .foregroundStyle(ForgeColor.onDarkPhoto)
             }
-            // One word under the other.
-            .frame(maxWidth: 330, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.bottom, 12)
         }

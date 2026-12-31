@@ -10,6 +10,7 @@ enum PlanDemoStates {
     static func day(_ name: String?) -> StudioDaySession.Day? {
         switch name {
         case "rest": return .rest([])
+        case "session": return StudioDaySession.day(.init(today: "2026-12-31", advice: .steady), profile: AthleteProfile())
         case "waiting": return .waiting
         case "planned": return .planned
         case "paused": return .paused(.away)

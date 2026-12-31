@@ -562,7 +562,8 @@ struct ForgeLadderPlanPage: View {
         .navigationTitle(TrainingFlagshipText.planName(kind))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: repo.refreshSeq) { await load() }
-        .confirmationDialog(TrainingFlagshipText.endPlanQuestion, isPresented: $confirmEnd, titleVisibility: .visible) {
+        .alert(TrainingFlagshipText.endPlanQuestion, isPresented: $confirmEnd) {
+            Button("Cancel", role: .cancel) {}
             Button(TrainingFlagshipText.endPlan, role: .destructive) { end() }
         } message: {
             Text(TrainingFlagshipText.endPlanDetail)
@@ -1375,7 +1376,7 @@ struct ForgeSelfTestsSection: View {
             }
         }
         .onAppear { results = SelfTests.stored() }
-        .sheet(item: $counting) { kind in countSheet(kind) }
+        .sheet(item: $counting) { kind in countSheet(kind).presentationDetents([.medium, .large]) }
     }
 
     private func symbol(_ k: SelfTests.Kind) -> String {

@@ -384,7 +384,8 @@ fun OnboardingScreen(viewModel: AppViewModel, again: Boolean = false, onFinished
                 .statusBarsPadding()
                 .navigationBarsPadding()
                 .padding(horizontal = Metrics.screenPadding)
-                .padding(top = 16.dp, bottom = 16.dp),
+                // Higher on the first page, clear of the heads on the photo.
+                .padding(top = if (page.id == "welcome") 0.dp else 16.dp, bottom = 16.dp),
         ) {
             OnboardingTopBar(
                 welcome = page.id == "welcome",
@@ -505,7 +506,7 @@ private fun OnboardingTopBar(welcome: Boolean, progress: Float, skip: String?, o
             // The brand in its own ember, as the mark the flow opens with (iOS shows no word here).
             if (close != null) TopBarWord(close, onClose)
             // Small in the corner on the first page, so the people on the photo have the page (iOS).
-            else if (welcome) ForgeWelcomeMark(48.dp)
+            else if (welcome) ForgeWelcomeMark(40.dp)
             else Overline(com.noop.ui.forge.BRAND, color = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard())
             Spacer(Modifier.weight(1f))
             // The calm sound, always one tap away (onboarding round 7, iOS's speaker button).
@@ -523,8 +524,8 @@ private fun OnboardingTopBar(welcome: Boolean, progress: Float, skip: String?, o
             ) {
                 Icon(if (OnboardingAmbience.enabled) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
                      contentDescription = null,
-                     tint = if (OnboardingAmbience.enabled) com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard()
-                            else if (welcome) Color.White.copy(alpha = 0.82f)  // theme-ok: on a photo
+                     tint = if (welcome) Color.White  // theme-ok: on a photo
+                            else if (OnboardingAmbience.enabled) com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard()
                             else Palette.textTertiary,
                      modifier = Modifier.size(20.dp))
             }

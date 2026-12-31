@@ -43,9 +43,7 @@ ON_THEIR_CONTROL = {
 }
 
 # Still on the page and wrong. This list may only shrink.
-TO_REPAIR = {
-    ("StrandiOS/Forge/ForgeTrainingFlagship.swift", "TrainingFlagshipText.endPlanQuestion"),
-}
+TO_REPAIR = set()
 
 DIALOG = re.compile(r"\.confirmationDialog\(\s*")
 

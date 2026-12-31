@@ -39,8 +39,8 @@ struct TrainingHero {
     var options: [Option] = []
     /// What the day says instead of a session. A tap on them opens the day's page: what is gentle enough on a rest day, the pause.
     var words: String?
-    /// The photo of a day without a session.
-    var photo: String { options.first?.photo ?? WearerPicture.training(.strength) }
+    /// The photo of a day without a session: the shoes that stay by the door where the day says so, else somebody training.
+    var photo: String { options.first?.photo ?? (words == nil ? WearerPicture.training(.strength) : "msg_rest_shoes") }
 
     static func read(_ day: StudioDaySession.Day?, planned: PlannedDaySession.Answer?) -> TrainingHero {
         switch day {

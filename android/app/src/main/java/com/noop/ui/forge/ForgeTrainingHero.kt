@@ -128,7 +128,14 @@ internal fun ForgeTrainingHero(viewModel: AppViewModel, day: JSONObject?, onOpen
                             Icon(studioSymbol("chevron.right"), null, tint = Color.White, modifier = Modifier.size(18.dp))  // theme-ok: on a photo
                         }
                     }
-                    PlanSolidButton(StudioText.t("Start training"), "play.fill", onClick = onChoose)
+                    // On a day that says rest the start steps back.
+                    if (hero?.str("words") == null) PlanSolidButton(StudioText.t("Start training"), "play.fill", onClick = onChoose)
+                    else Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f))  // theme-ok: on a photo
+                                 .clickable(role = Role.Button, onClick = onChoose), verticalAlignment = Alignment.CenterVertically,
+                             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+                        Icon(studioSymbol("play.fill"), null, tint = Color.White, modifier = Modifier.size(20.dp))  // theme-ok: on a photo
+                        Text(StudioText.t("Start training"), style = Forge.type.headline, color = Color.White)  // theme-ok: on a photo
+                    }
                 }
                 if (notStarted) Text(StudioText.t("This could not be started. Please try again."), style = Forge.type.caption, color = Color.White)  // theme-ok: on a photo
             }
