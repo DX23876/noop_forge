@@ -137,7 +137,8 @@ struct ForgeTrainingView: View {
                         switch page {
                         case .workouts:
                             // Today first, on a photo; then the week in one line, then everything else (owner 2026-12-31).
-                            ForgePlaceRoom(state: place, tab: .training, height: 150)
+                            // The photo is the picture of this page: an empty stretch above it read as something missing (owner 2026-12-31).
+                            ForgePlaceRoom(state: place, tab: .training, height: 1)
                             ForgeTrainingHero(model: daySession, starter: starter, repo: repo, onChoose: onStartWorkout)
                             // A wearer who hid "Your week" keeps it hidden.
                             if layoutStore.layout.isVisible("week") { weekStrip }

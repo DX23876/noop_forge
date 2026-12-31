@@ -83,8 +83,8 @@ struct ForgeTrainingHero: View {
         let shown = hero.options.first { $0.id == chosen } ?? hero.options.first
         VStack(alignment: .leading, spacing: 12) {
             card(hero, shown)
-            // Without a session to start the card's button already is the free choice.
-            if hero.options.count > 1 || shown?.needsChoice == false || loading { choices(hero.options, shown: shown) }
+            if hero.options.count > 1 { choices(hero.options, shown: shown) }
+            ways
         }
     }
 
@@ -111,8 +111,8 @@ struct ForgeTrainingHero: View {
                     }
                     .buttonStyle(.plain)
                 }
-                // On a day that says rest the start steps back.
-                Button(action: onChoose) { startLabel(TrainingFlagshipText.startTraining, quiet: hero.words != nil) }.buttonStyle(LiquidPressStyle())
+                // A day that says rest has no start of its own; the two ways under the card stay open.
+                if hero.words == nil { Button(action: onChoose) { startLabel(TrainingFlagshipText.startTraining) }.buttonStyle(LiquidPressStyle()) }
             }
             if starter.notStarted {
                 Text("This could not be started. Please try again.").font(ForgeFont.caption).foregroundStyle(ForgeColor.onDarkPhoto)
@@ -155,39 +155,55 @@ struct ForgeTrainingHero: View {
         }
     }
 
-    private func startLabel(_ title: String, quiet: Bool = false) -> some View {
+    private func startLabel(_ title: String) -> some View {
         HStack(spacing: 8) {
             if starter.starting { ProgressView().tint(ForgeColor.onTrainingAccent) } else { Image(systemName: "play.fill").accessibilityHidden(true) }
             Text(verbatim: title)
         }
-        .font(ForgeFont.roundedText(.headline, .bold)).foregroundStyle(quiet ? ForgeColor.onDarkPhoto : ForgeColor.onTrainingAccent)
+        .font(ForgeFont.roundedText(.headline, .bold)).foregroundStyle(ForgeColor.onTrainingAccent)
         .frame(maxWidth: .infinity, minHeight: 50)
-        .background {
-            if quiet { Capsule().fill(.ultraThinMaterial).environment(\.colorScheme, .dark) } else { Capsule().fill(ForgeColor.trainingFill) }
-        }
+        .background { Capsule().fill(ForgeColor.trainingFill) }
         .contentShape(Capsule())
     }
 
-    /// Today's sessions as chips when there is more than one, and always the way to every other workout.
+    /// Whatever the day says: a free workout with one tap, and every activity and routine to choose from (owner 2026-12-31).
+    private var ways: some View {
+        HStack(spacing: 8) {
+            way(String(localized: "Freestyle workout"), symbol: "dumbbell.fill") { active.requestStrength(routines: []) }
+            way(String(localized: "Choose a workout"), symbol: "list.bullet", action: onChoose)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func way(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: symbol).foregroundStyle(ForgeColor.trainingAccent).accessibilityHidden(true)
+                Text(verbatim: title).foregroundStyle(ForgeColor.text).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(ForgeFont.rowLabel)
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
+            .background { ForgeCardSurface(radius: ForgeRadius.card) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(LiquidPressStyle())
+    }
+
+    /// Today's sessions as chips.
     private func choices(_ options: [TrainingHero.Option], shown: TrainingHero.Option?) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
-                // First, so it stays in sight however many sessions follow.
-                Button(action: onChoose) {
-                    chip(String(localized: "Another workout"), symbol: "list.bullet", ink: ForgeColor.text) { ForgeCardSurface(radius: 22) }
-                }
-                .buttonStyle(LiquidPressStyle())
-                if options.count > 1 {
-                    ForEach(options) { option in
-                        let on = option.id == shown?.id
-                        Button { withAnimation(.snappy) { chosen = option.id } } label: {
-                            chip(option.title, ink: on ? ForgeColor.onTrainingAccent : ForgeColor.text) {
-                                if on { Capsule().fill(ForgeColor.trainingFill) } else { ForgeCardSurface(radius: 22) }
-                            }
+                ForEach(options) { option in
+                    let on = option.id == shown?.id
+                    Button { withAnimation(.snappy) { chosen = option.id } } label: {
+                        chip(option.title, ink: on ? ForgeColor.onTrainingAccent : ForgeColor.text) {
+                            if on { Capsule().fill(ForgeColor.trainingFill) } else { ForgeCardSurface(radius: 22) }
                         }
-                        .buttonStyle(LiquidPressStyle())
-                        .accessibilityAddTraits(on ? .isSelected : [])
                     }
+                    .buttonStyle(LiquidPressStyle())
+                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
         }
@@ -196,9 +212,8 @@ struct ForgeTrainingHero: View {
         .forgeKeepsSideSwipe()
     }
 
-    private func chip(_ title: String, symbol: String? = nil, ink: Color, @ViewBuilder surface: () -> some View) -> some View {
+    private func chip(_ title: String, ink: Color, @ViewBuilder surface: () -> some View) -> some View {
         HStack(spacing: 6) {
-            if let symbol { Image(systemName: symbol).accessibilityHidden(true) }
             Text(verbatim: title).lineLimit(1)
         }
         .font(ForgeFont.rowLabel).foregroundStyle(ink)

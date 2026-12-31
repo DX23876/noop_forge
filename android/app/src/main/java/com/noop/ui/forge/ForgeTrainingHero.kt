@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -128,25 +131,21 @@ internal fun ForgeTrainingHero(viewModel: AppViewModel, day: JSONObject?, onOpen
                             Icon(studioSymbol("chevron.right"), null, tint = Color.White, modifier = Modifier.size(18.dp))  // theme-ok: on a photo
                         }
                     }
-                    // On a day that says rest the start steps back.
+                    // A day that says rest has no start of its own; the two ways under the card stay open.
                     if (hero?.str("words") == null) PlanSolidButton(StudioText.t("Start training"), "play.fill", onClick = onChoose)
-                    else Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f))  // theme-ok: on a photo
-                                 .clickable(role = Role.Button, onClick = onChoose), verticalAlignment = Alignment.CenterVertically,
-                             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
-                        Icon(studioSymbol("play.fill"), null, tint = Color.White, modifier = Modifier.size(20.dp))  // theme-ok: on a photo
-                        Text(StudioText.t("Start training"), style = Forge.type.headline, color = Color.White)  // theme-ok: on a photo
-                    }
                 }
                 if (notStarted) Text(StudioText.t("This could not be started. Please try again."), style = Forge.type.caption, color = Color.White)  // theme-ok: on a photo
             }
         }
-        // Without a session to start the card's button already is the free choice.
-        if (options.size > 1 || shown != null && !needsChoice || day == null) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            // First, so it stays in sight however many sessions follow (iOS).
-            Chip(StudioText.t("Another workout"), symbol = "list.bullet", onClick = onChoose)
-            if (options.size > 1) options.forEach { option ->
-                Chip(option.optString("title"), on = option === shown) { chosen = option.str("id") }
+        if (options.size > 1) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            options.forEach { option -> Chip(option.optString("title"), on = option === shown) { chosen = option.str("id") } }
+        }
+        // Whatever the day says: a free workout with one tap, and every activity and routine to choose from (iOS).
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Way(StudioText.t("Freestyle workout"), "dumbbell.fill", Modifier.weight(1f)) {
+                if (!starting) scope.launch { starting = true; notStarted = !StrengthStarts.start(context, emptyList()) { onOpenLogger() }; starting = false }
             }
+            Way(StudioText.t("Choose a workout"), "list.bullet", Modifier.weight(1f), onChoose)
         }
     }
     // Without a plan the core saves it as an ordinary workout; the followed plan's own session counts in it.
@@ -166,12 +165,21 @@ internal fun ForgeTrainingHero(viewModel: AppViewModel, day: JSONObject?, onOpen
 private val ON_PHOTO_QUIET = Color.White.copy(alpha = 0.82f)  // theme-ok: on a photo
 
 @Composable
-private fun Chip(label: String, symbol: String? = null, on: Boolean = false, onClick: () -> Unit) {
+private fun Way(label: String, symbol: String, modifier: Modifier, onClick: () -> Unit) {
+    Row(modifier.fillMaxHeight().heightIn(min = 52.dp).clip(RoundedCornerShape(ForgeMetrics.cardRadius)).background(Forge.colors.surface)
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+        Icon(studioSymbol(symbol), null, tint = Forge.colors.trainingAccent, modifier = Modifier.size(20.dp))
+        Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
+    }
+}
+
+@Composable
+private fun Chip(label: String, on: Boolean, onClick: () -> Unit) {
     val ink = if (on) Forge.colors.onTrainingAccent else Forge.colors.text
     Row(Modifier.heightIn(min = ForgeMetrics.minHitTarget).clip(CircleShape).background(if (on) Forge.colors.trainingFill else Forge.colors.surface)
             .clickable(role = Role.Button, onClick = onClick).semantics { selected = on }.padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        symbol?.let { Icon(studioSymbol(it), null, tint = ink, modifier = Modifier.size(18.dp)) }
         Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -368,7 +368,8 @@ private fun TrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         val showA = ForgeDesign.preview && tab == 1
         val showH = ForgeDesign.preview && tab == 2
         // Today first, on a photo; then the week in one line, then everything else (owner 2026-12-31), as iOS's Training tab.
-        if (showW) ForgePlaceRoom(if (ForgeDesign.preview) 150.dp else 200.dp) else ForgePlaceDark()
+        // The photo is the picture of this page: an empty stretch above it read as something missing (iOS).
+        if (showW) ForgePlaceRoom(if (ForgeDesign.preview) 1.dp else 200.dp) else ForgePlaceDark()
         if (showW && ForgeDesign.preview) {
             if (!s.hasDraft && runningSport == null) ForgeTrainingHero(viewModel, daySession, onOpenLogger = { page = TrainingPage.Session },
                                                                        onSaved = { viewModel.loadWorkouts(); reload() }) { showAll = true }
