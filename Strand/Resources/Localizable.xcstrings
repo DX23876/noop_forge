@@ -1174287,6 +1174287,64 @@
         }
       }
     },
+    "Your phone has no room for another reminder in the next 24 hours, so one of these may not come. Turn off reminders you do not need." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Handy hat für die nächsten 24 Stunden keinen Platz für weitere Erinnerungen, deshalb kommt eine davon vielleicht nicht. Schalte Erinnerungen aus, die du nicht brauchst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu teléfono no tiene sitio para otro recordatorio en las próximas 24 horas, así que puede que uno de estos no llegue. Desactiva los recordatorios que no necesites."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton téléphone n’a plus de place pour un autre rappel dans les prochaines 24 heures, l’un de ceux-ci risque donc de ne pas arriver. Désactive les rappels dont tu n’as pas besoin."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il telefono non ha spazio per un altro promemoria nelle prossime 24 ore, quindi uno di questi potrebbe non arrivare. Disattiva i promemoria che non ti servono."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W telefonie nie ma miejsca na kolejne przypomnienie w ciągu najbliższych 24 godzin, więc jedno z nich może się nie pojawić. Wyłącz przypomnienia, których nie potrzebujesz."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu telemóvel não tem espaço para mais um lembrete nas próximas 24 horas, por isso um destes pode não chegar. Desliga os lembretes de que não precisas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На телефоне нет места для ещё одного напоминания в ближайшие 24 часа, поэтому одно из них может не прийти. Отключите ненужные напоминания."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未来 24 小时内，手机已没有空间安排更多提醒，因此其中一条可能不会出现。请关闭不需要的提醒。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未來 24 小時內，手機已沒有空間安排更多提醒，因此其中一則可能不會出現。請關閉不需要的提醒。"
+          }
+        }
+      }
+    },
     "Your sets on %@ point to it." : {
       "localizations" : {
         "de" : {

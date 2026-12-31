@@ -43,9 +43,10 @@ final class NoticeDesk: @unchecked Sendable {
         defer { if waited { save() } }
         // One without a trigger comes now and takes no place.
         guard request.trigger != nil else { return register(request) }
-        let held = registered ?? Set((pendingRequests() ?? []).map(\.identifier))
-        registered = held
-        if waiting.isEmpty, held.union([id]).count <= NoticePlan.places {
+        if registered == nil { registered = pendingRequests().map { Set($0.map(\.identifier)) } }
+        // Without an answer from the phone it goes out as before, and the next one asks again.
+        let taken = registered.map { $0.union([id]).count } ?? 0
+        if waiting.isEmpty, taken <= NoticePlan.places {
             register(request)
         } else {
             hold(request)
