@@ -239,6 +239,14 @@ final class CoreRunningTests: XCTestCase {
             let session = try XCTUnwrap(CoreStudio.decode(StudioSession.self, c["session"]))
             if case .strength(let s) = session.content { XCTAssertFalse(s.exercises.isEmpty, "a strength session comes with its exercises") }
         }
+        // The Training tab's head offers the same sessions, each by its own id, so a chosen one never means another later.
+        let options = try XCTUnwrap((day["hero"] as? [String: Any])?["options"] as? [[String: Any]])
+        if state == "session" {
+            let all = [day["session"]].compactMap { $0 as? [String: Any] } + (day["others"] as? [[String: Any]] ?? [])
+            XCTAssertEqual(options.map { $0["title"] as? String }, all.map { $0["what"] as? String })
+            XCTAssertEqual(Set(options.compactMap { $0["id"] as? String }).count, all.count)
+            XCTAssertTrue(options.allSatisfy { $0["start"] as? String == "suggested" && $0["session"] != nil })
+        } else { XCTAssertTrue(options.isEmpty) }
         let bad = try await call("studio.day.start", ["session": ["x": 1]], r)
         XCTAssertEqual(bad["error"] as? String, "session")
         // A strength session becomes a routine that no list shows.
@@ -265,5 +273,29 @@ final class CoreRunningTests: XCTestCase {
         XCTAssertEqual((planned["title"] as? String)?.isEmpty, false)
         XCTAssertNotNil(planned["howLong"])
         XCTAssertEqual(planned["start"] as? String, "guided")
+        // The Training tab's head leads with it and starts the same row.
+        let hero = try XCTUnwrap(day["hero"] as? [String: Any])
+        let lead = try XCTUnwrap((hero["options"] as? [[String: Any]])?.first)
+        XCTAssertEqual(lead["id"] as? String, planned["id"] as? String)
+        XCTAssertEqual(lead["start"] as? String, "planned")
+        XCTAssertEqual(hero["source"] as? String, "Today in your plan")
+    }
+
+    func testTheHeadOfTheTrainingTab() async throws {
+        let session = StudioSession(id: "s", family: .running, effort: .easy, title: "", weekday: .thursday, minutes: 30,
+                                    content: .endurance(StudioEndurance(steps: [])))
+        // In the plan what can be started leads, and a practice without a start of its own asks for the free choice.
+        let practice = PlannedDaySession.Item(id: "a", title: "Football", minutes: 60, family: .other, start: .none)
+        let run = PlannedDaySession.Item(id: "b", title: "Easy run", minutes: 30, family: .running, start: .guided(session))
+        let plan = TrainingHero.read(.planned, planned: .sessions([practice, run]))
+        XCTAssertEqual(plan.options.map(\.id), ["b", "a"])
+        XCTAssertEqual(plan.options.map(\.needsChoice), [false, true])
+        // A day off says so and offers nothing by name.
+        for day in [StudioDaySession.Day.rest([]), .paused(.away), .waiting, .done, .stop] {
+            let hero = TrainingHero.read(day, planned: nil)
+            XCTAssertTrue(hero.options.isEmpty)
+            XCTAssertEqual(hero.words?.isEmpty, false, "\(day)")
+        }
+        XCTAssertNil(TrainingHero.read(nil, planned: nil).words)
     }
 }
