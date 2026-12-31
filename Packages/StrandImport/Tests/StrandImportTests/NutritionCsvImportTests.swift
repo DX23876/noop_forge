@@ -191,6 +191,13 @@ final class NutritionCsvImportTests: XCTestCase {
 
     // MARK: - Date canonicalisation details
 
+    func testOneDayFirstDateSettlesTheWholeFile() {
+        let result = NutritionCsvImporter.parse(text: "Date,Calories\n12/06/2026,2000\n13/06/2026,2100\n")
+        XCTAssertEqual(result.rows.map(\.day), ["2026-06-12", "2026-06-13"])
+        let monthFirst = NutritionCsvImporter.parse(text: "Date,Calories\n06/12/2026,2000\n06/13/2026,2100\n")
+        XCTAssertEqual(monthFirst.rows.map(\.day), ["2026-06-12", "2026-06-13"])
+    }
+
     func testDateTimeSuffixTolerated() {
         XCTAssertEqual(NutritionCsvImporter.canonicalDay("2024-08-01"), "2024-08-01")
         XCTAssertEqual(NutritionCsvImporter.canonicalDay("2024-08-01 07:30"), "2024-08-01")
@@ -199,6 +206,7 @@ final class NutritionCsvImportTests: XCTestCase {
         XCTAssertEqual(NutritionCsvImporter.canonicalDay("2026/6/5"), "2026-06-05")
         XCTAssertEqual(NutritionCsvImporter.canonicalDay("06/02/2026"), "2026-06-02")   // month first
         XCTAssertEqual(NutritionCsvImporter.canonicalDay("13/02/2026"), "2026-02-13")   // 13 can only be a day
+        XCTAssertEqual(NutritionCsvImporter.canonicalDay("05.06.2026"), "2026-06-05")   // dots: day first
         XCTAssertNil(NutritionCsvImporter.canonicalDay("31/31/2026"))
         XCTAssertNil(NutritionCsvImporter.canonicalDay("foo"))
         XCTAssertNil(NutritionCsvImporter.canonicalDay(""))
