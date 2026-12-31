@@ -240,6 +240,23 @@ public enum QuietHours {
         return true
     }
 
+    /// When the quiet hours around `at` end (unix seconds), nil when `at` is not quiet (`isAlertQuiet`): the instant a
+    /// notice of the app that would come inside them waits for (`NoticePlan`).
+    public static func alertQuietEnd(at: Int, settings: Settings, sleep: SleepWindow, wake: WakeEvents = WakeEvents(),
+                                     calendar: Calendar = .current) -> Int? {
+        guard isAlertQuiet(at: at, settings: settings, sleep: sleep, wake: wake, calendar: calendar),
+              let window = alertWindow(settings, sleep: sleep) else { return nil }
+        let date = Date(timeIntervalSince1970: TimeInterval(at))
+        let today = calendar.startOfDay(for: date)
+        for offset in 0...1 {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: today),
+                  let end = calendar.date(bySettingHour: window.end / 60, minute: window.end % 60, second: 0, of: day),
+                  end > date else { continue }
+            return Int(end.timeIntervalSince1970)
+        }
+        return nil
+    }
+
     /// The wake the strap's data confirms for a quiet window that began at `windowStart`, as unix seconds: the end of
     /// the latest main night, once it lies inside the window, at least `wakeConfirmSeconds` ago, with a pulse both in
     /// the first five minutes after it and from `wakeConfirmSeconds` after it on. A sync can stop at the last sleeping

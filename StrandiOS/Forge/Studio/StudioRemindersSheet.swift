@@ -69,6 +69,7 @@ struct StudioRemindersSheet: View {
                         Text(PlanIntentText.ifThenNote)
                             .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+                        NoticeWaitingLine(.training)
                     }
                     .forgeCard()
                 }

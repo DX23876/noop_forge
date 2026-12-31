@@ -680,6 +680,7 @@ struct BodyView: View {
                         .font(StrandFont.caption).foregroundStyle(StrandPalette.statusWarningForeground)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                NoticeWaitingLine(.weight)
             }
         }
     }

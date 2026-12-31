@@ -233,13 +233,12 @@ enum SessionRPEReminder {
     }
 
     static func synchronize(_ candidates: [SessionRatingReminders.Candidate], now: Int) async {
-        let centre = UNUserNotificationCenter.current()
-        let pending = await centre.pendingNotificationRequests()
+        let pending = await NotificationQueue.pending()
         let allowed = Set(candidates.map(\.id))
-        centre.removePendingNotificationRequests(withIdentifiers: pending.filter {
+        NotificationQueue.removePending(pending.filter {
             $0.identifier.hasPrefix(idPrefix) && !allowed.contains($0.identifier)
         }.map(\.identifier))
-        let settings = await centre.notificationSettings()
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
         guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
         await registerCategory()
         let book = await VoiceGate.book()
@@ -255,8 +254,9 @@ enum SessionRPEReminder {
             } else {
                 may = VoiceGate.mayPlan(.workoutRating, at: fire)
             }
-            guard may else {
-                centre.removePendingNotificationRequests(withIdentifiers: [candidate.id])
+            // Not in the quiet hours either: "How was yesterday?" asks about the session in the morning.
+            guard may, !QuietHoursReader.isQuiet(fire) else {
+                NotificationQueue.removePending([candidate.id])
                 continue
             }
             let content = UNMutableNotificationContent()
@@ -268,34 +268,33 @@ enum SessionRPEReminder {
                                 durationKey: candidate.endTs - candidate.startTs]
             VoiceGate.dress(content, .workoutRating, id: entry, planned: true)
             let trigger = UNTimeIntervalNotificationTrigger(timeInterval: Double(max(1, candidate.fireTs - now)), repeats: false)
-            try? await centre.add(UNNotificationRequest(identifier: candidate.id, content: content, trigger: trigger))
+            NotificationQueue.add(UNNotificationRequest(identifier: candidate.id, content: content, trigger: trigger))
         }
     }
 
     static func cancel(startTs: Int) {
         Task {
             let centre = UNUserNotificationCenter.current()
-            let pending = await centre.pendingNotificationRequests()
+            let pending = await NotificationQueue.pending()
             let ids = pending.filter {
                 ($0.content.userInfo[startKey] as? Int) == startTs || $0.identifier == "\(idPrefix)\(startTs)"
             }.map(\.identifier)
-            centre.removePendingNotificationRequests(withIdentifiers: ids)
+            NotificationQueue.removePending(ids)
             let delivered = await centre.deliveredNotifications().filter {
                 ($0.request.content.userInfo[startKey] as? Int) == startTs
             }.map(\.request.identifier)
-            centre.removeDeliveredNotifications(withIdentifiers: delivered)
+            NotificationQueue.removeDelivered(delivered)
         }
     }
 
     /// Takes back every pending reminder whose session got its rating since it was planned, wherever it was given
     /// (the card, the moment after a workout, "How was yesterday?", the watch, a shortcut).
     static func dropAnswered(store: WhoopStore) async {
-        let centre = UNUserNotificationCenter.current()
-        for request in await centre.pendingNotificationRequests() where request.identifier.hasPrefix(idPrefix) {
+        for request in await NotificationQueue.pending() where request.identifier.hasPrefix(idPrefix) {
             guard let start = request.content.userInfo[startKey] as? Int else { continue }
             let rows = (try? await store.trainingSessionRatings(from: start, to: start)) ?? []
             if rows.contains(where: { $0.workoutStartTs == start }) {
-                centre.removePendingNotificationRequests(withIdentifiers: [request.identifier])
+                NotificationQueue.removePending([request.identifier])
             }
         }
     }

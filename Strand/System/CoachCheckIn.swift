@@ -221,7 +221,7 @@ enum CoachCheckIn {
 
         let trigger = UNTimeIntervalNotificationTrigger(
             timeInterval: TimeInterval(Action.snoozeMinutes * 60), repeats: false)
-        UNUserNotificationCenter.current().add(
+        NotificationQueue.addBeforeReturning(
             UNNotificationRequest(identifier: "\(requestId)-snoozed", content: content, trigger: trigger))
     }
 

@@ -29,6 +29,7 @@ struct JournalReminderRow: View {
             .onAppear(perform: read)
         if isOn { timePicker }
         if denied { deniedNote }
+        NoticeWaitingLine(.journal)
     }
 
     private var reminder: Binding<Bool> {
@@ -92,6 +93,7 @@ struct JournalReminderRow: View {
                     .font(StrandFont.caption)
                     .foregroundStyle(StrandPalette.textSecondary)
             }
+            NoticeWaitingLine(.journal)
         }
         .onAppear(perform: read)
     }

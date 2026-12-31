@@ -118,6 +118,13 @@ enum QuietHoursReader {
         QuietHours.isAlertQuiet(at: Int(date.timeIntervalSince1970), settings: settings(defaults),
                                 sleep: SleepWindowProvider.current, wake: wakeEvents(defaults), calendar: calendar)
     }
+
+    /// When the quiet hours around `at` (epoch seconds) end, nil outside them: a suggestion of the app waits for it
+    /// (`NoticePlan.place`).
+    static func quietEnd(at: Int, calendar: Calendar = .autoupdatingCurrent, defaults: UserDefaults = .standard) -> Int? {
+        QuietHours.alertQuietEnd(at: at, settings: settings(defaults), sleep: SleepWindowProvider.current,
+                                 wake: wakeEvents(defaults), calendar: calendar)
+    }
 }
 
 /// The training notifications' one budget: every notifier asks before it posts and notes what it sent.

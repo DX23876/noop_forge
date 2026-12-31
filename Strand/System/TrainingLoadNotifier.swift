@@ -40,7 +40,7 @@ enum TrainingLoadNotifier {
                 content.body = body
                 content.userInfo = [TrainingNotificationGate.userInfoKey: id]
                 VoiceGate.dress(content, .trainingLoad)
-                center.add(UNNotificationRequest(identifier: requestId, content: content, trigger: nil))
+                NotificationQueue.add(UNNotificationRequest(identifier: requestId, content: content, trigger: nil))
             }
         }
     }

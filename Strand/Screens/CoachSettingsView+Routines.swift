@@ -350,6 +350,7 @@ extension CoachSettingsView {
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.recovery000)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                NoticeWaitingLine(.coachCheckIn)
             }
         }
     }
@@ -405,6 +406,7 @@ extension CoachSettingsView {
                         .font(StrandFont.footnote).foregroundStyle(StrandPalette.recovery000)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                NoticeWaitingLine(.training)
             }
         }
     }

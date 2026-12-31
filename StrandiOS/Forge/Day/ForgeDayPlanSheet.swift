@@ -85,6 +85,8 @@ struct ForgeDayPlanSheet: View {
                             }
                             .font(ForgeFont.captionStrong)
                         }
+                    } else {
+                        NoticeWaitingLine(.dayPlan)
                     }
                 }
                 if let problem { Text(verbatim: problem).foregroundStyle(StrandPalette.statusCritical) }

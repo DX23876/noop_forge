@@ -38,6 +38,11 @@ public enum CoreCall {
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
             return CoreWrist.run(op, args) ?? #"{"error":"unknownOp"}"#
         }
+        // When one of the app's own suggestions comes (`NoticePlan`): pure as well.
+        if op == "notices.place" {
+            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
+            return CoreNotices.place(args)
+        }
         // The strap's clock exchange steps on every reply while a link comes up: pure as well.
         if op == "strap.clock" {
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]

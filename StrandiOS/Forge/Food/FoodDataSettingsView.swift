@@ -103,7 +103,10 @@ struct FoodDataSettingsView: View {
                 } header: {
                     Text("Reminders")
                 } footer: {
-                    Text("Each morning a look back on yesterday's note and goal, on Mondays on the week. In the evening only when one meal can still close a gap. The warning appears while you log, only when you are losing weight and an entry takes the day more than a fifth over your goal.")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Each morning a look back on yesterday's note and goal, on Mondays on the week. In the evening only when one meal can still close a gap. The warning appears while you log, only when you are losing weight and an entry takes the day more than a fifth over your goal.")
+                        NoticeWaitingLine(.food)
+                    }
                 }
                 if let openSetup {
                     Section {

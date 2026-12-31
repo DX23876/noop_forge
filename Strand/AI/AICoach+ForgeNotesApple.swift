@@ -69,8 +69,8 @@ extension AICoachEngine {
             content.title = words.title
             content.body = words.body
             VoiceGate.dress(content, .coachNote, id: words.id)
-            try? await center.add(UNNotificationRequest(identifier: "forge-coach-note-\(message.id.uuidString)",
-                                                       content: content, trigger: nil))
+            NotificationQueue.add(UNNotificationRequest(identifier: "forge-coach-note-\(message.id.uuidString)",
+                                                        content: content, trigger: nil))
         }
     }
 }

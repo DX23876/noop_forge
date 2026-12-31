@@ -7,8 +7,8 @@ import WhoopStore
 /// The reminders of what the wearer planned for a day (`DayPlan`), in their own words at the time they chose. No voice
 /// (`NotificationExemption.dayPlanReminder`): the dial never silences it.
 ///
-/// iOS keeps 64 planned notifications for the whole app, so only the next `ahead` are planned; every change, launch and
-/// background wake plans them again.
+/// Only the next `ahead` are planned (`NoticePlan` gives the phone's 64 places away); every change, launch and background
+/// wake plans them again.
 ///
 /// Analysis migration required: no.
 @MainActor

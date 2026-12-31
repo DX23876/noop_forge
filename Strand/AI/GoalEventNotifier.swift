@@ -168,7 +168,7 @@ enum GoalEventNotifier {
             let minute = Calendar.autoupdatingCurrent.component(.hour, from: fire) * 60
                 + Calendar.autoupdatingCurrent.component(.minute, from: fire)
             guard minute < latestMinute, !GoalNotifier.isQuiet(fire) else { return }
-            UNUserNotificationCenter.current().add(UNNotificationRequest(
+            NotificationQueue.addBeforeReturning(UNNotificationRequest(
                 identifier: "goal-snoozed-\(Int(fire.timeIntervalSince1970))", content: again,
                 trigger: UNTimeIntervalNotificationTrigger(timeInterval: 3_600, repeats: false)))
         default:
@@ -215,8 +215,7 @@ enum GoalEventNotifier {
         Task { @MainActor in
             // One voice among the others (decision 3): the dial, a pause, the goals' own switch and the day's budget.
             guard await VoiceGate.ask(.goals, id: "goal.\(message.id)") else { return }
-            try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: message.id,
-                                                                                   content: content, trigger: nil))
+            NotificationQueue.add(UNNotificationRequest(identifier: message.id, content: content, trigger: nil))
         }
     }
 

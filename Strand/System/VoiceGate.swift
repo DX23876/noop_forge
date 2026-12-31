@@ -139,6 +139,8 @@ enum VoiceGate {
     /// app comes to the front or goes to the back, and from the background refresh.
     @MainActor
     static func refresh(now: Date = Date()) async {
+        // What waits for a place gets a free one, whatever is planned again below.
+        defer { NotificationQueue.refresh() }
         guard let book = await book() else { return }
         let stored = (try? await book.store.conversationPreferences()) ?? [:]
         UserDefaults.standard.set(stored, forKey: preferencesKey)

@@ -116,7 +116,7 @@ enum ProjectReportWatcher {
             VoiceGate.dress(content, .reportAnswers)
             let request = UNNotificationRequest(identifier: "project.report.\(change.code)",
                                                 content: content, trigger: nil)
-            try? await centre.add(request)
+            NotificationQueue.add(request)
         }
     }
     #endif

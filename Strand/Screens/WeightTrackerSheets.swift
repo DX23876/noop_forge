@@ -165,10 +165,13 @@ struct WeightSettingsSheet: View {
                 } header: {
                     Text("Reminder")
                 } footer: {
-                    if reminderDenied {
-                        Text("Notifications are off for NOOP Forge. Turn them on in the system settings.")
-                    } else {
-                        Text("It stays quiet on a day you already weighed in.")
+                    VStack(alignment: .leading, spacing: 4) {
+                        if reminderDenied {
+                            Text("Notifications are off for NOOP Forge. Turn them on in the system settings.")
+                        } else {
+                            Text("It stays quiet on a day you already weighed in.")
+                        }
+                        NoticeWaitingLine(.weight)
                     }
                 }
             }
