@@ -89,7 +89,7 @@ final class NutritionCsvImportTests: XCTestCase {
         let csv = """
         Date,Calories,Protein,Carbs,Fat
         2024-05-01,2000,140,210,68
-        15/05/2024,1900,135,200,65
+        May 15 2024,1900,135,200,65
         not a date,1800,130,190,60
         2024-13-40,1700,125,180,55
         2024-05-02,,,,
@@ -145,9 +145,9 @@ final class NutritionCsvImportTests: XCTestCase {
         XCTAssertEqual(NutritionCsvImporter.sourceId, "nutrition-csv")
     }
 
-    // MARK: - Duplicate days: latest value wins (mirrors store upsert)
+    // MARK: - Several rows of one day
 
-    func testDuplicateDayLatestWins() {
+    func testTheMealsOfADayAddUp() {
         let csv = """
         Date,Calories,Protein,Carbs,Fat
         2024-07-01,2000,140,210,68
@@ -156,10 +156,37 @@ final class NutritionCsvImportTests: XCTestCase {
         let result = NutritionCsvImporter.parse(text: csv)
         XCTAssertEqual(result.importedDays, 1)
         let row = result.rows[0]
-        XCTAssertEqual(row.caloriesIn, 2100)   // overwritten by the later row
-        XCTAssertEqual(row.proteinG, 140)      // later nil keeps the earlier value
-        XCTAssertEqual(row.carbsG, 215)
+        XCTAssertEqual(row.caloriesIn, 4100)
+        XCTAssertEqual(row.proteinG, 140)      // a blank cell adds nothing
+        XCTAssertEqual(row.carbsG, 425)
         XCTAssertEqual(row.fatG, 68)
+    }
+
+    func testTheLastWeightOfTheDayCountsAndNegativesDoNot() {
+        let row = NutritionCsvImporter.parse(text: "date,weight,calories_in\n2026-06-01,82.0,-5\n2026-06-01,81.2,\n").rows[0]
+        XCTAssertEqual(row.weight, 81.2)
+        XCTAssertNil(row.caloriesIn)
+    }
+
+    func testPoundsBecomeKilogramsUnderLooseHeaders() throws {
+        let csv = """
+        Log Date,Total Energy (kcal),Protein (grams),Net Carbs,Total Fat (g),Body Weight (lbs)
+        2026-06-03,1990,150,180,60,180
+        """
+        let row = NutritionCsvImporter.parse(text: csv).rows[0]
+        XCTAssertEqual(row.caloriesIn, 1990)
+        XCTAssertEqual(row.proteinG, 150)
+        XCTAssertEqual(row.carbsG, 180)
+        XCTAssertEqual(row.fatG, 60)
+        XCTAssertEqual(try XCTUnwrap(row.weight), 180 * 0.45359237, accuracy: 1e-6)
+    }
+
+    func testBodyFatBurnedEnergyAndTargetsAreNotIntake() {
+        let csv = "Date,Saturated Fat (g),Body Fat %,Energy burned (cal),Protein goal,Calories\n2026-06-01,12,20,500,150,2000\n"
+        let row = NutritionCsvImporter.parse(text: csv).rows[0]
+        XCTAssertEqual(row.caloriesIn, 2000)
+        XCTAssertNil(row.fatG)
+        XCTAssertNil(row.proteinG)
     }
 
     // MARK: - Date canonicalisation details
@@ -169,7 +196,11 @@ final class NutritionCsvImportTests: XCTestCase {
         XCTAssertEqual(NutritionCsvImporter.canonicalDay("2024-08-01 07:30"), "2024-08-01")
         XCTAssertEqual(NutritionCsvImporter.canonicalDay("2024-08-01T07:30:00"), "2024-08-01")
         XCTAssertNil(NutritionCsvImporter.canonicalDay("2024-08-015"))
-        XCTAssertNil(NutritionCsvImporter.canonicalDay("01-08-2024"))
+        XCTAssertEqual(NutritionCsvImporter.canonicalDay("2026/6/5"), "2026-06-05")
+        XCTAssertEqual(NutritionCsvImporter.canonicalDay("06/02/2026"), "2026-06-02")   // month first
+        XCTAssertEqual(NutritionCsvImporter.canonicalDay("13/02/2026"), "2026-02-13")   // 13 can only be a day
+        XCTAssertNil(NutritionCsvImporter.canonicalDay("31/31/2026"))
+        XCTAssertNil(NutritionCsvImporter.canonicalDay("foo"))
         XCTAssertNil(NutritionCsvImporter.canonicalDay(""))
     }
 }

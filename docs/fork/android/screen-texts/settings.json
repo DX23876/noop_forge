@@ -1,6 +1,4 @@
 {"open_at_most": 50, "texts": [
-  {"text": "Calculations updated", "file": "AnalysisUpdateBanner.swift", "why": "words: Last completed %1$s (ForgeSettingsScoreRepair.kt; the card goes away once it is done)"},
-  {"text": "The recalculation stopped", "file": "AnalysisUpdateBanner.swift", "why": "gap: a note when a recalculation stops before its end; small"},
   {"text": "Import stopped. The days read until then are kept: Forge has Apple Health data for {} days of that time. Start it again to read the rest; nothing is read twice.", "file": "AppleHealthView.swift", "why": "iphone: Apple Health; Android reads and writes Health Connect (DataSourcesScreen.kt, HealthConnectWriteSwitches.kt)"},
   {"text": "Import stopped. The days read until then are kept. Start it again to read the rest; nothing is read twice.", "file": "AppleHealthView.swift", "why": "iphone: Apple Health; Android reads and writes Health Connect (DataSourcesScreen.kt, HealthConnectWriteSwitches.kt)"},
   {"text": "Nothing here yet. This sideloaded install can't read Apple Health directly. Import a Health export .zip in Data Sources, or turn on Shortcuts Export to bring your strap data into Health.", "file": "AppleHealthView.swift", "why": "words: Nothing imported yet. On an iPhone: Health app, tap your photo, Export All Health Data, then import the .zip here in Data Sources."},
@@ -105,7 +103,6 @@
   {"text": "Forget Oura access", "file": "DataSourcesView.swift", "why": "gap: the import of the wearer's own Oura history over the Oura API; the iPhone offers it only in builds with Oura credentials; medium"},
   {"text": "Import your Oura history", "file": "DataSourcesView.swift", "why": "gap: the import of the wearer's own Oura history over the Oura API; the iPhone offers it only in builds with Oura credentials; medium"},
   {"text": "Add your Oura app credentials to OuraSecrets.xcconfig to enable this.", "file": "DataSourcesView.swift", "why": "gap: the import of the wearer's own Oura history over the Oura API; the iPhone offers it only in builds with Oura credentials; medium"},
-  {"text": "1 row skipped", "file": "DataSourcesView.swift", "why": "gap: how many rows a nutrition or lifting file held that could not be read; small"},
   {"text": "total volume", "file": "DataSourcesView.swift", "why": "words: volume load shown per session"},
   {"text": "Needs the full encrypted bond: close the official WHOOP app and pair the strap to Forge first (a live-HR-only link can't carry a config write).", "file": "FiveMGSettingsCard.swift", "why": "words: WHOOP MG ECG raw-data gate; MG-only protocol research. This is instrumentation, not a medical ECG feature."},
   {"text": "Waiting for your strap to identify itself as an MG. Only a WHOOP MG has ECG electrodes, so Forge won't write this key to anything else.", "file": "FiveMGSettingsCard.swift", "why": "words: WHOOP MG ECG raw-data gate; MG-only protocol research. This is instrumentation, not a medical ECG feature."},

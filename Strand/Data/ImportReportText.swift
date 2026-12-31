@@ -24,6 +24,18 @@ enum ImportReportText {
         return lines.joined(separator: "\n")
     }
 
+    // MARK: a nutrition file
+
+    static func nutrition(_ result: NutritionImportResult) -> String {
+        var parts = [String(localized: "Imported \(result.importedDays) days (\(result.metricPoints.count) values)")]
+        if let first = result.earliestDay, let last = result.latestDay, first != last { parts.append("\(first)-\(last)") }
+        if result.skippedRows > 0 {
+            parts.append(result.skippedRows == 1 ? String(localized: "1 row skipped")
+                                                 : String(localized: "\(result.skippedRows) rows skipped"))
+        }
+        return parts.joined(separator: " · ")
+    }
+
     // MARK: a fork's backup
 
     static func forkBackup(_ report: ForkBackupReport) -> String {

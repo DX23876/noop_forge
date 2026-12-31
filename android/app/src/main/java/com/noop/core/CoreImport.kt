@@ -71,13 +71,16 @@ object CoreImport {
         WHOOP(ImportFailures.Source.WHOOP), APPLE_HEALTH(ImportFailures.Source.APPLE_HEALTH),
         XIAOMI(ImportFailures.Source.XIAOMI), WEARABLE(ImportFailures.Source.WEARABLE),
 
+        /** A nutrition tracker's daily totals (`NutritionCsvImporter`). */
+        NUTRITION(ImportFailures.Source.NUTRITION),
+
         /** A fork's backup: the core adds what this store lacks and changes nothing that is here (`ForkBackupFile`). */
         FORK_BACKUP(ImportFailures.Source.FORK_BACKUP);
 
         val wire: String get() = source.wire
 
-        /** The core answers with a whole report, one line per kind, which stands on its own card (`ImportReportText`). */
-        val reports: Boolean get() = this == WEARABLE || this == FORK_BACKUP
+        /** The core answers with a whole report, which stands on its own card (`ImportReportText`). */
+        val reports: Boolean get() = this == WEARABLE || this == FORK_BACKUP || this == NUTRITION
     }
 
     /**
