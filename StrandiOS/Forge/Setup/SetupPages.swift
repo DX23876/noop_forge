@@ -71,7 +71,8 @@ struct SetupGuideLine: View {
         let scene = who.scene(gesture)
         HStack(alignment: .bottom, spacing: 8) {
             if !typeSize.isAccessibilitySize {
-                FigureStage(person: who, pose: .calm, outfit: nil, still: scene.end, act: FigureAct(what: .gesture, turn: turn, scene: scene),
+                FigureStage(person: who, outfit: nil, still: scene.rests(moving: TodayFigure.shared.moves && who.hasClips),
+                            act: FigureAct(what: .gesture, turn: turn, scene: scene),
                             moves: TodayFigure.shared.moves && onScreen, tall: tall, onDone: { _ in })
                     .frame(width: wide, height: tall)
                     .contentShape(Rectangle())
