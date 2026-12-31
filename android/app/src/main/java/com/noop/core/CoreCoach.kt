@@ -714,6 +714,19 @@ object CoreCoach {
         return call(if (op == null) "coach.plan" else "coach.plan.$op", args.toString())?.let(::parsePlan)
     }
 
+    /** One line of the inbox about the plan: the state it stands for, its title and text. */
+    data class PlanNotice(val key: String, val title: String, val text: String)
+
+    /**
+     * What the inbox says about the plan (`CorePlan.notices`): the sessions that need the wearer's word as they stand
+     * now, then the ones a recorded workout ticked off, each handed out once. Null without the core. Blocking.
+     */
+    fun planNotices(settingsJson: String): Pair<List<PlanNotice>, List<PlanNotice>>? {
+        val o = call("coach.plan.notices", settingsJson)?.takeIf { it.has("checks") } ?: return null
+        fun rows(key: String) = o.optJSONArray(key).jsonObjects().map { PlanNotice(it.getString("key"), it.getString("title"), it.getString("text")) }
+        return rows("checks") to rows("completed")
+    }
+
     /**
      * What the wearer's own history says about swapping proposal [id] for [sport] (`PlanSwapSheet.comparison`): the
      * card's title and the shared sentence, null while [sport] is empty.

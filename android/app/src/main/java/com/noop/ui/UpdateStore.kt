@@ -201,7 +201,7 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
     fun post(item: UpdateItem) {
         val dup = if (isInformational(item.kind)) {
             items.indexOfFirst {
-                it.kind == item.kind && it.deepLink == item.deepLink &&
+                it.kind == item.kind && it.deepLink == item.deepLink && it.alertKey == item.alertKey &&
                     (item.date - it.date) in 0 until DEDUP_WINDOW_MS
             }
         } else -1
@@ -221,8 +221,8 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
      * Keeps the rows under [prefix] at exactly [live] (key, title, text): a new state gets one row, a row already there
      * keeps its read mark, and one whose state ended leaves. Mirrors the Swift `CoachNotifier.syncGoalMonitoring`.
      */
-    fun syncAlerts(prefix: String, live: List<Triple<String, String, String>>) {
-        val (gone, fresh) = alertChanges(items.toList(), prefix, live)
+    fun syncAlerts(prefix: String, live: List<Triple<String, String, String>>, deepLink: String? = null) {
+        val (gone, fresh) = alertChanges(items.toList(), prefix, live, deepLink)
         if (gone.isEmpty() && fresh.isEmpty()) return
         items.removeAll { it.id in gone }
         items.addAll(fresh)
@@ -495,13 +495,14 @@ class UpdateStore private constructor(private val prefs: SharedPreferences) {
             item.deepLink ?: WHATS_NEW_DEEP_LINK.takeIf { item.kind == UpdateKind.WHATS_NEW }
 
         /** The ids that leave and the rows that join so that [items] under [prefix] match [live] (key, title, text). */
-        internal fun alertChanges(items: List<UpdateItem>, prefix: String, live: List<Triple<String, String, String>>)
+        internal fun alertChanges(items: List<UpdateItem>, prefix: String, live: List<Triple<String, String, String>>,
+                                  deepLink: String? = null)
             : Pair<Set<String>, List<UpdateItem>> {
             val keys = live.map { it.first }.toSet()
             val held = items.mapNotNull { it.alertKey }.toSet()
             val gone = items.filter { it.alertKey?.startsWith(prefix) == true && it.alertKey !in keys }.map { it.id }.toSet()
             val fresh = live.filter { it.first !in held }.map { (key, title, text) ->
-                UpdateItem(kind = UpdateKind.STRAP_ALERT, title = title, message = text, alertKey = key)
+                UpdateItem(kind = UpdateKind.STRAP_ALERT, title = title, message = text, deepLink = deepLink, alertKey = key)
             }
             return gone to fresh
         }

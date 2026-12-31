@@ -100,6 +100,7 @@ enum CoreCoach {
         }
         // The plan book needs no engine: it is the shared store the coach's tools write into.
         if op == "coach.plan.reminders" { return CorePlan.run(op, args: args) }
+        if op == "coach.plan.notices" { return CoreRead.json(await CorePlan.notices(reader: reader, settings: hostSettings(args))) }
         if op.hasPrefix("coach.plan") { return await CorePlan.book(op, args: args, reader: reader, settings: hostSettings(args)) }
         // The daily check-in needs no engine either: the learned wake time and its words.
         if op == "coach.today" { return CoreRead.json(await TodayCoachCard(reader: reader)) }
