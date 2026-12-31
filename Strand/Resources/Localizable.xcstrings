@@ -138389,19 +138389,19 @@
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld–%lld бипс в минуту"
+            "value" : "%lld–%lld уд/мин"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld–%lld 步/分钟"
+            "value" : "%lld–%lld bpm"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld–%lld 拍動次數"
+            "value" : "%lld–%lld bpm"
           }
         }
       }
@@ -139271,13 +139271,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hace %1$lldd"
+            "value" : "hace %lldd"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lldd il y a"
+            "value" : "il y a %lldj"
           }
         },
         "it" : {
@@ -139295,7 +139295,7 @@
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lldd atrás"
+            "value" : "há %lldd"
           }
         },
         "ru" : {
@@ -139307,13 +139307,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld刚才"
+            "value" : "%lld 天前"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld剛才"
+            "value" : "%lld 天前"
           }
         }
       }
@@ -139689,13 +139689,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "hace %1$lldm"
+            "value" : "hace %lldm"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lldm il y a"
+            "value" : "il y a %lldm"
           }
         },
         "it" : {
@@ -139725,13 +139725,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld刚才"
+            "value" : "%lld 分钟前"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld剛才"
+            "value" : "%lld 分鐘前"
           }
         }
       }
@@ -313708,7 +313708,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ein"
+            "value" : "in"
           }
         },
         "es" : {
@@ -313732,7 +313732,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W"
+            "value" : "in"
           }
         },
         "pt-PT" : {
@@ -393086,13 +393086,13 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "milisegundos"
+            "value" : "ms"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "minutes"
+            "value" : "ms"
           }
         },
         "it" : {
@@ -393104,31 +393104,31 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nie trenowany"
+            "value" : "ms"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "minutos"
+            "value" : "ms"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "мис"
+            "value" : "мс"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "分钟"
+            "value" : "毫秒"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "分鐘"
+            "value" : "毫秒"
           }
         }
       }

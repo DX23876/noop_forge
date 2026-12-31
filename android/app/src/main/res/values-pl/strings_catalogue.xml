@@ -4879,7 +4879,7 @@
     <string name="forge_unit_breaths">/min</string>
     <string name="forge_unit_kcal">kcal</string>
     <string name="forge_unit_min">min</string>
-    <string name="forge_unit_ms">nie trenowany</string>
+    <string name="forge_unit_ms">ms</string>
     <string name="forge_value_unit">%1$d %2$s</string>
     <string name="forge_vb_foot_personal">Punkt w zacieniowanym pasmie oznacza, że nie ma nic niezwykłego. Pasmo to zakres, w którym zwykle mieszczą się Twoje noce.</string>
     <string name="forge_vb_foot_typical">Punkt w zacieniowanym pasmie oznacza, że nie ma nic niezwykłego. Dopóki nie ma dość nocy, pasmo pokazuje typowy zakres dorosłych.</string>
@@ -7888,7 +7888,7 @@
     <string name="today_steps_headline_manual">Skalibrowano ręcznie</string>
     <string name="today_training_read_explanation">Odczyt treningowy, niezależny od Twojego wyniku Recovery.</string>
     <string name="today_unit_bpm">bpm</string>
-    <string name="today_unit_ms">nie trenowany</string>
+    <string name="today_unit_ms">ms</string>
     <string name="today_weight_from_profile">z profilu</string>
     <string name="today_weight_latest">najnowszy</string>
     <string name="today_what_shaped_it">Co to ukształtowało</string>

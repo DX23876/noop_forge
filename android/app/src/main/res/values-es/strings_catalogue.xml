@@ -4851,7 +4851,7 @@
     <string name="forge_unit_breaths">/min</string>
     <string name="forge_unit_kcal">kcal</string>
     <string name="forge_unit_min">min</string>
-    <string name="forge_unit_ms">milisegundos</string>
+    <string name="forge_unit_ms">ms</string>
     <string name="forge_value_unit">%1$d %2$s</string>
     <string name="forge_vb_foot_personal">Un punto dentro de la banda sombreada significa que no hay nada fuera de lo normal. La banda es donde suelen caer tus propias noches.</string>
     <string name="forge_vb_foot_typical">Un punto dentro de la banda sombreada significa que no hay nada fuera de lo normal. Hasta que haya suficientes noches, la banda muestra el rango típico de un adulto.</string>
@@ -7843,7 +7843,7 @@
     <string name="today_steps_headline_manual">Calibrado a mano</string>
     <string name="today_training_read_explanation">Una lectura de entrenamiento, independiente de tu puntuación de Recovery.</string>
     <string name="today_unit_bpm">ppm</string>
-    <string name="today_unit_ms">milisegundos</string>
+    <string name="today_unit_ms">ms</string>
     <string name="today_weight_from_profile">del perfil</string>
     <string name="today_weight_latest">más reciente</string>
     <string name="today_what_shaped_it">Qué lo determinó</string>

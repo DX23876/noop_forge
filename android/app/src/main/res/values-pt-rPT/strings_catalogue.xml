@@ -4851,7 +4851,7 @@
     <string name="forge_unit_breaths">/min</string>
     <string name="forge_unit_kcal">kcal</string>
     <string name="forge_unit_min">min</string>
-    <string name="forge_unit_ms">minutos</string>
+    <string name="forge_unit_ms">ms</string>
     <string name="forge_value_unit">%1$d %2$s</string>
     <string name="forge_vb_foot_personal">Um ponto dentro da faixa sombreada significa que nada é invulgar. A faixa é onde as tuas noites costumam ficar.</string>
     <string name="forge_vb_foot_typical">Um ponto dentro da faixa sombreada significa que nada é invulgar. Até haver noites suficientes, a faixa mostra o intervalo típico de um adulto.</string>
@@ -7843,7 +7843,7 @@
     <string name="today_steps_headline_manual">Calibrado à mão</string>
     <string name="today_training_read_explanation">Uma leitura de treino, separada da tua pontuação de Recovery.</string>
     <string name="today_unit_bpm">bpm</string>
-    <string name="today_unit_ms">minutos</string>
+    <string name="today_unit_ms">ms</string>
     <string name="today_weight_from_profile">do perfil</string>
     <string name="today_weight_latest">último</string>
     <string name="today_what_shaped_it">O que moldou este</string>
@@ -7919,7 +7919,7 @@
     <string name="w2_accuracy_onboarding_link">Quão preciso é isto? Lê mais aqui</string>
     <string name="w2_accuracy_settings_detail">O que foi verificado num laboratório do sono e o que não foi.</string>
     <string name="w2_accuracy_title">Quão preciso é o Forge?</string>
-    <string name="w2_age_days">%1$dd atrás</string>
+    <string name="w2_age_days">há %1$dd</string>
     <string name="w2_age_hours">há %1$d h</string>
     <string name="w2_age_just_now">agora mesmo</string>
     <string name="w2_age_minutes">há %1$d min</string>

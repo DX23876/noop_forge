@@ -4879,7 +4879,7 @@
     <string name="forge_unit_breaths">/мин</string>
     <string name="forge_unit_kcal">ккал</string>
     <string name="forge_unit_min">мин</string>
-    <string name="forge_unit_ms">мис</string>
+    <string name="forge_unit_ms">мс</string>
     <string name="forge_value_unit">%1$d %2$s</string>
     <string name="forge_vb_foot_personal">Точка внутри затенённой полосы означает, что ничего необычного нет. Полоса показывает, где обычно лежат ваши ночи.</string>
     <string name="forge_vb_foot_typical">Точка внутри затенённой полосы означает, что ничего необычного нет. Пока ночей недостаточно, полоса показывает типичный диапазон взрослого.</string>
@@ -5090,7 +5090,7 @@
     <string name="fsp1_hz_blurb_auto" formatted="false">Обычные 50/60/70/80/90 % от максимального пульса.</string>
     <string name="fsp1_hz_blurb_bpm">Вы задаёте сам пульс — то, что даёт тест на порог или лактат. Значения не смещаются при изменении максимума.</string>
     <string name="fsp1_hz_blurb_percent">Вы задаёте проценты. Они привязаны к максимальному пульсу, поэтому его пересчёт сдвигает все диапазоны.</string>
-    <string name="fsp1_hz_bpm_range">%1$d–%2$d бипс в минуту</string>
+    <string name="fsp1_hz_bpm_range">%1$d–%2$d уд/мин</string>
     <string name="fsp1_hz_bpm_unit">уд/мин</string>
     <string name="fsp1_hz_changes">На что это влияет</string>
     <string name="fsp1_hz_changes_body">Ваши диапазоны определяют зону в реальном времени, разбивку тренировки по зонам и зоны, в которых планирует тренер.</string>
@@ -7888,7 +7888,7 @@
     <string name="today_steps_headline_manual">Откалибровано вручную</string>
     <string name="today_training_read_explanation">Тренировочный показатель, отдельный от вашего показателя Recovery.</string>
     <string name="today_unit_bpm">уд/мин</string>
-    <string name="today_unit_ms">мис</string>
+    <string name="today_unit_ms">мс</string>
     <string name="today_weight_from_profile">из профиля</string>
     <string name="today_weight_latest">последнее</string>
     <string name="today_what_shaped_it">Что на это повлияло</string>

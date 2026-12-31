@@ -4795,7 +4795,7 @@
     <string name="forge_unit_breaths">/分钟</string>
     <string name="forge_unit_kcal">千卡</string>
     <string name="forge_unit_min">分钟</string>
-    <string name="forge_unit_ms">分钟</string>
+    <string name="forge_unit_ms">毫秒</string>
     <string name="forge_value_unit">%1$d %2$s</string>
     <string name="forge_vb_foot_personal">点落在阴影带内表示没有异常。阴影带是你自己的夜晚通常所处的范围。</string>
     <string name="forge_vb_foot_typical">点落在阴影带内表示没有异常。夜晚记录不足时，阴影带显示成年人的典型范围。</string>
@@ -5003,7 +5003,7 @@
     <string name="fsp1_hz_blurb_auto" formatted="false">最大心率的 50/60/70/80/90 %，即通常的设定。</string>
     <string name="fsp1_hz_blurb_bpm">由你直接设定心率——阈值或乳酸测试给出的数值。最大心率变化时它们保持不变。</string>
     <string name="fsp1_hz_blurb_percent">由你设定百分比。它们随最大心率变化，因此重新估算最大心率会移动所有区间。</string>
-    <string name="fsp1_hz_bpm_range">%1$d–%2$d 步/分钟</string>
+    <string name="fsp1_hz_bpm_range">%1$d–%2$d bpm</string>
     <string name="fsp1_hz_bpm_unit">bpm</string>
     <string name="fsp1_hz_changes">这会改变什么</string>
     <string name="fsp1_hz_changes_body">你的区间决定实时区间显示、训练的区间分布，以及教练给你安排的区间。</string>
@@ -7753,7 +7753,7 @@
     <string name="today_steps_headline_manual">手动校准</string>
     <string name="today_training_read_explanation">训练参考，与你的 Recovery 分数无关。</string>
     <string name="today_unit_bpm">bpm</string>
-    <string name="today_unit_ms">分钟</string>
+    <string name="today_unit_ms">毫秒</string>
     <string name="today_weight_from_profile">来自个人资料</string>
     <string name="today_weight_latest">最新</string>
     <string name="today_what_shaped_it">是什么塑造了它</string>
@@ -7827,10 +7827,10 @@
     <string name="w2_accuracy_onboarding_link">这有多准确？在这里了解更多</string>
     <string name="w2_accuracy_settings_detail">哪些内容经过睡眠实验室核对，哪些没有。</string>
     <string name="w2_accuracy_title">Forge 有多准确？</string>
-    <string name="w2_age_days">%1$d刚才</string>
+    <string name="w2_age_days">%1$d 天前</string>
     <string name="w2_age_hours">%1$d 小时前</string>
     <string name="w2_age_just_now">刚刚</string>
-    <string name="w2_age_minutes">%1$d刚才</string>
+    <string name="w2_age_minutes">%1$d 分钟前</string>
     <string name="w2_age_today">今天</string>
     <string name="w2_age_yesterday">昨天</string>
     <string name="w2_hc_import_done">导入完成。</string>
