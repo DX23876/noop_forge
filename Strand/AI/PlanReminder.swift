@@ -94,12 +94,7 @@ enum PlanReminder {
 
     private static func cancelAll() {
         // Asked on the queue, so a reminder still waiting there is in the list.
-        NotificationQueue.run { center in
-            center.getPendingNotificationRequests { requests in
-                let ids = requests.map(\.identifier).filter { $0.hasPrefix("plan-reminder-") }
-                if !ids.isEmpty { NotificationQueue.removePending(ids) }
-            }
-        }
+        NotificationQueue.removePending(prefix: "plan-reminder-")
     }
 }
 

@@ -34,8 +34,7 @@ enum JetLagWatch {
         content.title = String(localized: "New time zone")
         content.body = String(localized: "Your phone is now \(JetLagText.shift(trip.shiftMinutes)). Forge has a plan for light and sleep to help your body clock follow.")
         VoiceGate.dress(content, .sleepNotices, id: JetLag.pushID(trip), priority: .progress)
-        try? await UNUserNotificationCenter.current().add(
-            UNNotificationRequest(identifier: JetLag.pushID(trip), content: content, trigger: nil))
+        NotificationQueue.add(UNNotificationRequest(identifier: JetLag.pushID(trip), content: content, trigger: nil))
     }
 }
 

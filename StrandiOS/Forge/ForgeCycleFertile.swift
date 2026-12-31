@@ -304,6 +304,7 @@ struct ForgeFertileReminderToggles: View {
                     .font(ForgeFont.caption).foregroundStyle(ForgeColor.effort)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            NoticeWaitingLine(.cycle)
             if enabled {
                 Toggle(isOn: Binding(get: { discreet }, set: { FertileReminder.setDiscreet($0) })) {
                     VStack(alignment: .leading, spacing: 2) {

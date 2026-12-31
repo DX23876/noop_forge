@@ -78,13 +78,9 @@ enum CoachBriefScheduler {
         centre.getDeliveredNotifications { delivered in
             let ids = delivered.map(\.request.identifier).filter { $0.hasPrefix(requestIdPrefix) }
             guard !ids.isEmpty else { return }
-            centre.removeDeliveredNotifications(withIdentifiers: ids)
+            NotificationQueue.removeDelivered(ids)
         }
-        centre.getPendingNotificationRequests { pending in
-            let ids = pending.map(\.identifier).filter { $0.hasPrefix(requestIdPrefix) }
-            guard !ids.isEmpty else { return }
-            centre.removePendingNotificationRequests(withIdentifiers: ids)
-        }
+        NotificationQueue.removePending(prefix: requestIdPrefix)
         #if os(iOS)
         publishToWidget(nil)
         #endif
@@ -341,7 +337,7 @@ enum CoachBriefScheduler {
             // pre-scheduled fixed-content trigger like `WindDownNudge`'s. One id per day, so a retry
             // replaces rather than stacks the earlier attempt's notification.
             let request = UNNotificationRequest(identifier: requestIdPrefix + day, content: content, trigger: nil)
-            try? await UNUserNotificationCenter.current().add(request)
+            NotificationQueue.add(request)
         }
     }
 

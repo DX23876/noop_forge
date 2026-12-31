@@ -14,17 +14,11 @@ enum SyncReminder {
     /// would only repeat it.
     private static var armLogged = false
 
-    /// The notification centre answers each call from another process, and a busy phone kept the main thread waiting for
-    /// it at launch. One serial queue keeps the order of the calls.
-    private nonisolated static let queue = DispatchQueue(label: "noop.sync-reminder", qos: .utility)
-
     static func rearm(enabled: Bool, lastSyncedAt: TimeInterval?, log: (String) -> Void) {
         // The dial, a pause running then and the reminder's own switch hold it too (decision 3, `VoiceGate`).
         guard let fire = SyncReminderPolicy.fireDate(enabled: enabled, lastSyncedAt: lastSyncedAt, now: Date()),
               VoiceGate.mayPlan(.syncReminder, at: fire) else {
-            queue.async {
-                UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [SyncReminderPolicy.identifier])
-            }
+            NotificationQueue.removePending([SyncReminderPolicy.identifier])
             return
         }
         let content = UNMutableNotificationContent()
@@ -34,7 +28,7 @@ enum SyncReminder {
         VoiceGate.dress(content, .syncReminder, id: "sync.\(Int(fire.timeIntervalSince1970))", planned: true)
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, fire.timeIntervalSinceNow), repeats: false)
         let request = UNNotificationRequest(identifier: SyncReminderPolicy.identifier, content: content, trigger: trigger)
-        queue.async { UNUserNotificationCenter.current().add(request) }
+        NotificationQueue.add(request)
         if !armLogged {
             armLogged = true
             let time = fire.formatted(date: .omitted, time: .shortened)
@@ -44,9 +38,7 @@ enum SyncReminder {
 
     /// NOOP is on screen: a reminder already delivered describes a gap that is over.
     static func clearDelivered() {
-        queue.async {
-            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [SyncReminderPolicy.identifier])
-        }
+        NotificationQueue.removeDelivered([SyncReminderPolicy.identifier])
     }
 }
 #endif

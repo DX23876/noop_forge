@@ -8,8 +8,8 @@ import WhoopStore
 /// (`MedicationPlan.reminders`). Its words never name a medicine, and it is no voice (`NotificationExemption.medicationReminder`):
 /// the wearer set the time, so the dial never silences it. An open dose is said once and not repeated.
 ///
-/// iOS keeps 64 planned notifications for the whole app, so only the next `ahead` are planned; every answer, change, launch and
-/// background wake plans them again. The times are times on the clock, so after a flight they come at the same local time even before
+/// Only the next `ahead` are planned, and they always have their places among the phone's 64 (`NoticePlan`); every answer,
+/// change, launch and background wake plans them again. The times are times on the clock, so after a flight they come at the same local time even before
 /// the app was opened.
 ///
 /// Analysis migration required: no.

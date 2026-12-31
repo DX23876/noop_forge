@@ -50,6 +50,7 @@ struct ForgeMedicationPage: View {
 
     @ViewBuilder private var filled: some View {
         if model.silent { silentCard }
+        NoticeWaitingLine(.medication)
         journalOffer
         week
         doses

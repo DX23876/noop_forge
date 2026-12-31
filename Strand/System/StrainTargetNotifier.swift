@@ -86,7 +86,7 @@ enum StrainTargetNotifier {
                 content.body = copy.body
                 content.userInfo = [TrainingNotificationGate.userInfoKey: id]
                 VoiceGate.dress(content, .strainTarget)
-                center.add(UNNotificationRequest(identifier: "strain-target", content: content, trigger: nil))
+                NotificationQueue.add(UNNotificationRequest(identifier: "strain-target", content: content, trigger: nil))
                 UserDefaults.standard.set(day, forKey: lastDayKey)
                 TrainingNotificationGate.recordSent(.strainTarget, id: id)
             }

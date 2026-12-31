@@ -930,6 +930,7 @@ struct AutomationsView: View {
         if fertileConsent.says(fertileReminder) {
             FertileReminderConsentRow(model: fertileConsent, enabled: fertileReminder) { fertileReminder = $0 == .scheduled }
         }
+        NoticeWaitingLine(.cycle)
         if fertileReminder {
             rowDivider
             ToggleRow(symbol: "eye.fill", label: String(localized: "Discreet on the Lock Screen"),

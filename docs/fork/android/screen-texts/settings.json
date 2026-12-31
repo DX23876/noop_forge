@@ -379,5 +379,6 @@
   {"text": "Turn on a test for the thing that's wrong, wear the strap, then tap Report. Your strap log, recalibrate, scheduled export and experimental probes all live here too.", "file": "SettingsView+Device.swift", "why": "unshown: the classic look; the Forge Help page has its own Test Centre row"},
   {"text": "This is a plain, unencrypted archive — anyone who gets the file can open it with any zip tool. Store it somewhere you trust.", "file": "SettingsView+Device.swift", "why": "unshown: the classic look's card; the Forge Backup page says it in one short line, as Android"},
   {"text": "Optional help around a workout.", "file": "SettingsView+Today.swift", "why": "unshown: forgeBlurbHidden: the Forge look leaves the line out, as Android"},
-  {"text": "Logging sets, rest timers and the workout screen.", "file": "SettingsView+Training.swift", "why": "unshown: the classic look's card; the Forge look draws trainingGroups"}
+  {"text": "Logging sets, rest timers and the workout screen.", "file": "SettingsView+Training.swift", "why": "unshown: the classic look's card; the Forge look draws trainingGroups"},
+  {"text": "Your phone has no room for another reminder in the next 24 hours, so one of these may not come. Turn off reminders you do not need.", "file": "NoticeWaitingLine.swift", "why": "iphone: iOS keeps 64 planned notifications for one app; Android keeps no such number, so nothing ever waits"}
 ]}

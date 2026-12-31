@@ -21,7 +21,7 @@ enum StudioReminderScheduler {
     static func set(on: Bool) async -> Bool {
         guard on else {
             UserDefaults.standard.set(false, forKey: key)
-            await removeAll()
+            removeAll()
             return true
         }
         let center = UNUserNotificationCenter.current()
@@ -34,7 +34,7 @@ enum StudioReminderScheduler {
 
     /// Plans the coming days' notes from the store; removes them all while the switch is off.
     static func replan(repo: Repository, now: Date = .now) async {
-        await removeAll()
+        removeAll()
         guard isOn, let store = await repo.storeHandle(),
               let plan = ((try? await store.studioPlans()) ?? []).first(where: { $0.status == .active })?.plan
         else { return }
@@ -55,7 +55,7 @@ enum StudioReminderScheduler {
             content.title = title(note)
             content.body = body(note)
             VoiceGate.dress(content, .trainingPlan, id: "plan.\(note.id)", planned: true)
-            await add(UNNotificationRequest(
+            NotificationQueue.add(UNNotificationRequest(
                 identifier: note.id, content: content,
                 trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
         }
@@ -79,16 +79,6 @@ enum StudioReminderScheduler {
         return date.formatted(date: .omitted, time: .shortened)
     }
 
-    /// Off the main actor, like `removeAll`: the centre answers from another process and may be slow.
-    private nonisolated static func add(_ request: UNNotificationRequest) async {
-        try? await UNUserNotificationCenter.current().add(request)
-    }
-
-    private nonisolated static func removeAll() async {
-        let center = UNUserNotificationCenter.current()
-        let ids = await center.pendingNotificationRequests().map(\.identifier)
-            .filter { $0.hasPrefix(StudioReminders.idPrefix) }
-        if !ids.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ids) }
-    }
+    private static func removeAll() { NotificationQueue.removePending(prefix: StudioReminders.idPrefix) }
 }
 #endif

@@ -815,6 +815,7 @@ struct SmartAlarmView: View {
                     Text("You'll be reminded around \(timeLabel(WindDownNudge.nudgeMinuteOfDay(forWake: nextWakeMinutes))).")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textSecondary)
+                    NoticeWaitingLine(.bedtime)
                     // Answers "so what actually wakes me?" where a reminder could be mistaken for it.
                     // Only shown when there IS a strap alarm to name.
                     if let next = nextStrapAlarmLabel {

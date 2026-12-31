@@ -43,7 +43,6 @@ enum MorningAdviceNotifier {
         content.body = TrainingGuidanceText.reason(guidance.advice)
         content.userInfo = [TrainingNotificationGate.userInfoKey: id]
         VoiceGate.dress(content, .morningAdvice)
-        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: identifier, content: content,
-                                                                               trigger: nil))
+        NotificationQueue.add(UNNotificationRequest(identifier: identifier, content: content, trigger: nil))
     }
 }
