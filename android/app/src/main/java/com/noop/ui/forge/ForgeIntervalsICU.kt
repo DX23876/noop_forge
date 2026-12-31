@@ -96,7 +96,7 @@ internal fun ForgeIntervalsICUPage(onBack: () -> Unit) {
     SettingsColumn {
         PageTitle(stringResource(R.string.icu_title), onBack)
         // The page's own picture above the connection. Decorative only.
-        ForgePagePhoto(R.drawable.intervals_hero)
+        ForgePagePhoto(wearerPhoto(R.drawable.intervals_hero, R.drawable.intervals_hero_f, R.drawable.intervals_hero))
         Text(stringResource(R.string.icu_intro), style = Forge.type.subhead, color = Forge.colors.textSecondary)
         val s = snapshot
         if (s == null) {

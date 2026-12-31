@@ -149,7 +149,7 @@ struct StudioAthleteProfileView: View {
     }
 
     private var endurance: some View {
-        section(String(localized: "Endurance"), photo: "trainingPlanRun", symbol: "figure.run", tint: StudioKind.tint(.running).color) {
+        section(String(localized: "Endurance"), photo: WearerPicture.name("trainingPlanRun"), symbol: "figure.run", tint: StudioKind.tint(.running).color) {
             if let cs = profile.criticalSpeed {
                 valueRow(String(localized: "Easy pace"), StudioProfileText.pace(cs, share: StudioConstants.easyCeilingFractionOfCS),
                          cs, note: String(localized: "slower than this stays easy"))

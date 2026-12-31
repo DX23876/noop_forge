@@ -4,6 +4,7 @@ import com.noop.ui.forge.ChartReading
 import com.noop.ui.forge.ForgeChart
 import com.noop.ui.forge.ReadableChart
 import com.noop.ui.forge.spokenChart
+import com.noop.ui.forge.wearerPhoto
 import com.noop.ui.forge.ForgeMetrics
 import com.noop.ui.forge.ForgeDisplaySize
 import androidx.compose.foundation.Canvas
@@ -359,7 +360,7 @@ fun StudioAthleteProfileView(profile: JSONObject, detailed: Boolean, setup: JSON
                         }
                     }
                     if (m.optBoolean("showsEndurance")) {
-                        ProfileSection(StudioText.t("Endurance"), "trainingPlanRun", "figure.run", studioTint(m.str("runningTint"))) {
+                        ProfileSection(StudioText.t("Endurance"), wearerPhoto("trainingPlanRun", "trainingPlanRunFemale"), "figure.run", studioTint(m.str("runningTint"))) {
                             m.optJSONObject("easyPace")?.let {
                                 ValueRow(StudioText.t("Easy pace"), it, StudioText.t("slower than this stays easy"))
                             }

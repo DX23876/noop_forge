@@ -129,6 +129,7 @@ private fun TestStart(offer: JSONObject, busy: Boolean, refusal: String?, onStar
     val places = offer.optJSONArray("places").objects()
     var chosen by remember { mutableStateOf(days.filter { it.optBoolean("suggested") }.map { it.optInt("weekday") }.toSet()) }
     var place by remember { mutableStateOf("gym") }
+    ForgePagePhoto(com.noop.R.drawable.msg_testweek_chalk, height = 150.dp)
     TestCard {
         TestLine(offer.optString("pitch"))
         ForgeQuietText(offer.optString("safety"))

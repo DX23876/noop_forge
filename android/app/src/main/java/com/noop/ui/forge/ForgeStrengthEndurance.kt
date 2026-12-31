@@ -66,7 +66,7 @@ internal fun ForgeStrengthEndurancePage(onClose: () -> Unit) {
     val title = StudioText.t("Strength for endurance")
     StudioPhotoPage(title, photoGone, onClose) {
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-            StudioPhotoHeader(if (ask.sport == "cycling") "goalPhoto_ride" else "goalPhoto_run", title, eyebrow = page?.race, height = 280.dp)
+            StudioPhotoHeader(if (ask.sport == "cycling") "goalPhoto_ride" else wearerPhoto("goalPhoto_run", "goalPhoto_run_f"), title, eyebrow = page?.race, height = 280.dp)
             Column(Modifier.fillMaxWidth().padding(16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 val shown = page
                 val named = words

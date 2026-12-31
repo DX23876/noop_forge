@@ -134,6 +134,7 @@ internal fun ForgeSoberPage(viewModel: AppViewModel, onBack: () -> Unit, onOpen:
             failed -> SoberCard { ForgeStateLine(ForgeShown.Failed { turn++ }) }
             all == null || choices == null -> SoberCard { ForgeStateLine(ForgeShown.Loading(3)) }
             counter == null || status == null || id == null -> {
+                ForgePagePhoto(com.noop.R.drawable.msg_counter_boat, height = 150.dp)
                 Text(StudioText.t("Count the days without something, or have a little less of it. You choose what, and only you see it."),
                      style = Forge.type.body, color = Forge.colors.text)
                 SoberKinds(choices, emptySet()) { ask = SoberAsk.Start(it) }

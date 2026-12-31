@@ -273,6 +273,13 @@ class ProfileStore(private val prefs: SharedPreferences) {
     /** Only what the wearer entered: [sex] answers a default for somebody who never said. */
     val enteredSex: String? get() = if (prefs.contains(KEY_SEX)) sex else null
 
+    /** Who stands in the pictures (iOS `WearerPicture.person`): "m", "f", or "" while the profile does not say. */
+    val picturePerson: String get() = when (enteredSex?.lowercase()) {
+        "male" -> "m"
+        "female" -> "f"
+        else -> when (bodyFormulaSex) { "male" -> "m"; "female" -> "f"; else -> "" }
+    }
+
     /** The Navy equation for the body-fat estimate: the sex when it is male or female, else the profile's own answer. */
     val bodyEquation: String get() = when (sex.lowercase()) { "male" -> "male"; "female" -> "female"; else -> bodyFormulaSex }
 

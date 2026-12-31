@@ -145,6 +145,7 @@ struct ForgePlanPausePage: View {
             } else if let state = model.state, state.phase != .over {
                 PlanPauseStanding(model: model, state: state)
             } else {
+                ForgePagePhoto(name: "msg_pause_boots_waiting")
                 Text(verbatim: model.followed ? PlanPauseText.explain.words : String(localized: "You follow no plan. During a pause the app suggests no training."))
                     .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
                 PlanPauseForm(model: model)

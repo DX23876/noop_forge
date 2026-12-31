@@ -24,7 +24,7 @@ struct GoalsIntroSheet: View {
                     introPage(title: "Your goals belong together",
                               text: "A long-term goal, the month that serves it and the week you can change today.") {
                         VStack(alignment: .leading, spacing: NoopMetrics.gap) {
-                            GoalHeroImage(name: "goalJourneyPhoto")
+                            GoalHeroImage(name: WearerPicture.name("goalJourneyPhoto"))
                                 .frame(height: NoopMetrics.tileHeight)
                                 .clipShape(RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius))
                             chainDemo

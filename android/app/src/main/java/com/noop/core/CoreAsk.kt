@@ -89,6 +89,7 @@ object CoreAsk {
             .fill("imperial", UnitPrefs.system(context) == UnitSystem.IMPERIAL)
             .fill("distanceUnit", UnitPrefs.distanceSystem(context).raw)
             .fill("age", profile.age).fill("dobMillis", profile.dateOfBirthMillis).fill("sex", profile.sex).fill("bodyFormulaSex", profile.bodyFormulaSex)
+            .fill("picturePerson", profile.picturePerson)
             .fill("maxHR", profile.hrMax).fill("heightCm", profile.heightCm)
         // Nobody's weight is guessed: without one of their own the core says what it cannot tell.
         if (profile.hasWeight) args.fill("weightKg", profile.weightKg)

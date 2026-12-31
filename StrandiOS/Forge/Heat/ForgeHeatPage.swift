@@ -23,6 +23,7 @@ struct ForgeHeatPage: View {
         ForgePlainPage(title: AppPages.title(.heat), tab: .training, refresh: load) {
             if let page {
                 if let advice, let words = HeatText.advice(advice) { adviceCard(words, strong: advice == .against) }
+                ForgePagePhoto(name: WearerPicture.name("msg_heat_fountain"))
                 stateCard(page)
                 if missing > 0, let words = HeatText.missing(missing) {
                     VStack(alignment: .leading, spacing: 4) {
