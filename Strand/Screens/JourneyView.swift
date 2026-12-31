@@ -120,6 +120,8 @@ struct JourneyView: View {
         }
     }
 
+    private func setAside(_ reason: String) { goalStore.setAside(goalId, reason: reason) }
+
     // MARK: - The route: where the plan says you should be, and when
 
     /// The route: round-number waypoints with the date the PLANNED rate reaches them, what has
@@ -128,8 +130,6 @@ struct JourneyView: View {
     /// Distinct from `milestonesCard` below, which records what has already been achieved in words.
     /// This one is the plan — forward-looking, dated, and editable.
     @ViewBuilder
-    private func setAside(_ reason: String) { goalStore.setAside(goalId, reason: reason) }
-
     private func routeCard(_ goal: CoachGoal) -> some View {
         if !goal.milestones.isEmpty {
             let snapshot = trackingStore.snapshot(for: goal.id)
