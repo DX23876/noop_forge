@@ -19,12 +19,21 @@ public enum RecordDayBook {
 
     /// "Not today": takes the card away for that day.
     public static func decline(day: String, store: WhoopStore, now: Int) async throws {
-        guard let row = try await store.raceRecord(.recordCall, id: day), var call: RecordCall = RaceLibrary.read(row) else { return }
-        call.declined = true
-        try await RaceLibrary.write(.recordCall, id: day, call, store: store, now: now)
+        _ = try await change(day, store: store, now: now) { $0.declined = true }
     }
 
-    /// Fills in what became of the open calls. `today` is a calendar day in `timeZone`, as the sessions' days are.
+    /// Changes a call as it is stored at this moment, and answers it as it stands then. nil when it is not there.
+    private static func change(_ day: String, store: WhoopStore, now: Int, _ change: @Sendable (inout RecordCall) -> Void) async throws -> RecordCall? {
+        let row = try await store.updateRaceRecord(.recordCall, id: day, now: now) { json -> String? in
+            guard var call = try? JSONDecoder().decode(RecordCall.self, from: Data(json.utf8)) else { return nil }
+            change(&call)
+            return String(decoding: try JSONEncoder().encode(call), as: UTF8.self)
+        }
+        return row.flatMap { RaceLibrary.read($0) }
+    }
+
+    /// Fills in what became of the open calls. Only that is written: a "Not today" tapped while the sessions were read
+    /// stays, and the answer holds it. `today` is a calendar day in `timeZone`, as the sessions' days are.
     @discardableResult
     public static func settle(_ calls: [RecordCall], store: WhoopStore, today: String, timeZone: TimeZone, now: Int) async -> [RecordCall] {
         var out = calls
@@ -43,7 +52,11 @@ public enum RecordDayBook {
             if outcome == .notTried, let d = StudioDay.days(from: call.day, to: today), d < 3 { continue }
             out[n].outcome = outcome
             out[n].result = result
-            try? await RaceLibrary.write(.recordCall, id: call.id, out[n], store: store, now: now)
+            let stored = try? await change(call.id, store: store, now: now) { c in
+                c.outcome = outcome
+                c.result = result
+            }
+            if let stored { out[n] = stored }
         }
         return out
     }

@@ -134,6 +134,24 @@ final class RecordsBookTests: XCTestCase {
         XCTAssertEqual(stored, kept)
     }
 
+    func testNotTodayTappedWhileTheDayIsSettledStays() async throws {
+        let store = try await WhoopStore.inMemory()
+        let call = RecordCall(day: "2027-01-15", goal: .run(meters: 5_000, under: 1_500), best: 1_507, bestDay: nil, chance: .even, why: [.recentRun], madeAt: noon)
+        try await RecordDayBook.keep(call, store: store, now: noon)
+        let read = await RecordDayBook.calls(store)
+        // Tapped after the calls were read and before their outcome is written.
+        try await RecordDayBook.decline(day: call.day, store: store, now: noon)
+        let out = await RecordDayBook.settle(read, store: store, today: "2027-01-18", timeZone: berlin, now: noon)
+        XCTAssertEqual(out.first?.outcome, .notTried); XCTAssertEqual(out.first?.declined, true)
+        let stored = await RecordDayBook.calls(store)
+        XCTAssertEqual(stored, out)
+        // A call that is gone does not come back.
+        try await store.deleteRaceRecords(.recordCall)
+        _ = await RecordDayBook.settle(read, store: store, today: "2027-01-18", timeZone: berlin, now: noon)
+        let gone = await RecordDayBook.calls(store)
+        XCTAssertEqual(gone, [])
+    }
+
     func testAnUntriedCallIsSettledQuietly() async throws {
         let store = try await WhoopStore.inMemory()
         let call = RecordCall(day: "2027-01-15", goal: .run(meters: 5_000, under: 1_500), best: 1_507, bestDay: nil, chance: .even, why: [.recentRun], madeAt: noon)
