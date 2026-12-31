@@ -114,11 +114,13 @@ private fun busyJson(busy: Map<String, List<IntRange>>): JSONObject = JSONObject
  * and the path opens on the week); [quick] the quick path (goals, time and place on one card, then the plan);
  * [fromAgeLess] opens the goal card with a health goal and the AgeLess reason picked, [fromRace] with a race;
  * [afterFirst] opens the quick path on what the first four weeks were. [onFinished] runs once the plan
- * was started or kept as a draft; the caller closes the builder. [onClose] is Cancel.
+ * was started or kept as a draft; the caller closes the builder. [onStarted] follows when it was started: the caller shows
+ * the plan. [onClose] is Cancel.
  */
 @Composable
 fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: String? = null, quick: Boolean = false,
-                      fromAgeLess: Boolean = false, fromRace: Boolean = false, afterFirst: Boolean = false) {
+                      fromAgeLess: Boolean = false, fromRace: Boolean = false, afterFirst: Boolean = false,
+                      onStarted: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val view = LocalView.current
@@ -210,7 +212,7 @@ fun StudioBuilderView(onFinished: () -> Unit, onClose: () -> Unit, system: Strin
         saving = true
         call("studio.builder.finish", JSONObject().put("activate", activate)) { answer ->
             saving = false
-            if (answer.optBoolean("finished")) { finished = true; onFinished() }
+            if (answer.optBoolean("finished")) { finished = true; onFinished(); if (activate) onStarted() }
         }
     }
 

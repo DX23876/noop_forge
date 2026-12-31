@@ -18,6 +18,8 @@ struct StudioBuilderView: View {
     /// A proven system to start from: its goals, week and model fill the cards, and the path opens on the week.
     var system: StudioSystem? = nil
     var onFinished: () -> Void = {}
+    /// The plan was started, not only kept as a draft: whoever opened the builder shows it.
+    var onStarted: () -> Void = {}
     /// The quick path (round-2 plan B.4.3): goals, time and place on one card, then the plan straight away. "Adjust"
     /// opens the full path at the week with everything filled in; nothing becomes less adjustable.
     var quick = false
@@ -819,6 +821,7 @@ struct StudioBuilderView: View {
         defer { saving = false }
         if activate { await studio.activate(plan, repo: repo) } else { await studio.saveDraft(plan, repo: repo) }
         onFinished()
+        if activate { onStarted() }
         dismiss()
     }
 }

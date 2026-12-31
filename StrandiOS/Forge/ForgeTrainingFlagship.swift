@@ -48,6 +48,9 @@ struct ForgeTrainingFlagship: View {
     /// The Studio builder to open, with the system it starts from. An item, not a flag: a flag's sheet can read the
     /// system from before it was set.
     @State private var buildingStudio: StudioBuildRequest?
+    /// A plan just started opens on its own page. The builder's sheet used to close onto the middle of this one, with the plan out of sight.
+    @State private var startedPlan = false
+    @State private var opensStarted = false
     /// The way in: three questions and one workout, then the plan it was accepted as and the walk or run it starts.
     @State private var findingFirst = false
     @State private var firstPicked: StudioPlan?
@@ -57,6 +60,12 @@ struct ForgeTrainingFlagship: View {
     @State private var demoPage: StudioDemoPage?
     #endif
     private var limits: PlanLimits { PlanSafety.limits(guidance?.safety ?? TrainingSafety.Constraints()) }
+
+    private func showStarted() {
+        guard startedPlan else { return }
+        startedPlan = false
+        opensStarted = studio.active != nil
+    }
 
     private var stopped: Bool { guidance?.safety.stop ?? false }
     private var todayRoutines: [TrainingRoutine] { hub.loaded ? hub.openRoutines(on: Date()) : [] }
@@ -142,6 +151,12 @@ struct ForgeTrainingFlagship: View {
         .task(id: "\(repo.reloadKeyWithCaches(.strength, .workouts))|\(guidance?.today ?? "")|\(guidance?.safety.noProgression ?? false)") { await load() }
         .navigationDestination(isPresented: $opensRunWalk) { ForgeRunWalkPage() }
         .navigationDestination(isPresented: $opensTestWeek) { StrengthTestWeekPage() }
+        .navigationDestination(isPresented: $opensStarted) {
+            if let plan = studio.active {
+                StudioPlanView(studio: studio, plan: plan, limits: limits, todayRoutines: studio.todayRoutines,
+                               onStartRoutine: onStartRoutineFromSheet)
+            }
+        }
         .sheet(item: $setup) { kind in
             TrainingLadderSetupSheet(kind: kind) { reload() }
         }
@@ -170,9 +185,9 @@ struct ForgeTrainingFlagship: View {
             StudioDemoPageView(page: page, studio: studio, limits: limits)
         }
         #endif
-        .sheet(item: $buildingStudio) { request in
+        .sheet(item: $buildingStudio, onDismiss: showStarted) { request in
             StudioBuilderView(studio: studio, limits: limits, system: request.system, onFinished: { reload() },
-                              quick: request.quick, after: request.after)
+                              onStarted: { startedPlan = true }, quick: request.quick, after: request.after)
                 .environmentObject(repo)
         }
         // The one workout: its sheet closes first, then the plan is taken up and the workout starts.

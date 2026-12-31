@@ -76,7 +76,7 @@ import java.time.LocalTime
  */
 @Composable
 fun StudioActiveCard(revision: Int, onStartRoutine: (String) -> Unit, onStartRoutineFromSheet: ((String) -> Unit)? = null,
-                     heartRate: () -> Int? = { null }, onChanged: () -> Unit = {}) {
+                     heartRate: () -> Int? = { null }, onChanged: () -> Unit = {}, opens: Boolean = false, onOpened: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var refresh by remember { mutableIntStateOf(0) }
@@ -105,6 +105,9 @@ fun StudioActiveCard(revision: Int, onStartRoutine: (String) -> Unit, onStartRou
     val plan = c.optJSONObject("plan") ?: return
     val current = c.int("current")
     if (selected < 0) selected = current ?: 0
+    LaunchedEffect(opens, plan.optString("id")) {
+        if (opens) { openPlan = true; onOpened() }
+    }
     fun act(op: String, args: JSONObject = JSONObject()) {
         scope.launch {
             withContext(Dispatchers.IO) { CoreStudio.call(context, op, args) }

@@ -177,6 +177,8 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
     var caring by remember { mutableStateOf(false) }
     var setup by remember { mutableStateOf<String?>(null) }
     var openPlan by remember { mutableStateOf<String?>(null) }
+    // A plan just started opens on its own page (iOS `showStarted`).
+    var startedPlan by remember { mutableStateOf(false) }
     val t = texts ?: return
     val m = t.more
     val colors = Forge.colors
@@ -241,7 +243,8 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             // The followed Studio plan on top, then its drafts (iOS `StudioActiveCard`, the draft rows).
             val studioCard: @Composable () -> Unit = {
                 StudioActiveCard(revision = reload, onStartRoutine = { onStartRoutine?.invoke(it) },
-                                 onStartRoutineFromSheet = onStartRoutine, heartRate = heartRate, onChanged = ::changed)
+                                 onStartRoutineFromSheet = onStartRoutine, heartRate = heartRate, onChanged = ::changed,
+                                 opens = startedPlan, onOpened = { startedPlan = false })
             }
             // A first workout and the four weeks after it have cards of their own (iOS `StudioFirstCard`).
             val firstFollowed = studio?.optJSONObject("active")?.has("firstSteps") == true
@@ -367,7 +370,8 @@ internal fun ForgeTrainingFlagship(guidance: CoreTrainingGuidance.Snapshot?, onC
             androidx.activity.compose.BackHandler { close() }
             StudioBuilderView(onFinished = { building = null; changed() }, onClose = close,
                               system = request.optString("system").takeIf { it.isNotEmpty() },
-                              quick = request.optBoolean("quick"), afterFirst = request.optBoolean("afterFirst"))
+                              quick = request.optBoolean("quick"), afterFirst = request.optBoolean("afterFirst"),
+                              onStarted = { startedPlan = true })
         }
     }
     if (caring) BodyCareDialog(t, onDismiss = { caring = false }) { part, days ->
