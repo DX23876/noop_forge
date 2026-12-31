@@ -1038,7 +1038,7 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel, groupStart: Boolean = t
                     msg.photoPath?.let { CoachPhotoThumbAndroid(it) }
                     msg.voicePath?.let {
                         CoachVoiceBubbleAndroid(it, chrome)
-                        Text(com.noop.core.StudioText.t(if (msg.voiceOnDevice) "Understood on this device" else "Understood by your provider"),
+                        Text(if (msg.voiceOnDevice) com.noop.core.StudioText.t("Understood on this device") else com.noop.core.StudioText.t("Understood by your provider"),
                              style = NoopType.caption, color = Palette.textTertiary)
                     }
                     coachQuotedPassage(msg.text)?.let { quote ->
@@ -1244,7 +1244,7 @@ private fun EvidenceChain(msg: ChatMsg, modifier: Modifier = Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             Modifier.clip(RoundedCornerShape(50)).clickable(role = androidx.compose.ui.semantics.Role.Button,
-                onClickLabel = com.noop.core.StudioText.t(if (open) "Hide what grounded this answer" else "Show what grounded this answer"),
+                onClickLabel = if (open) com.noop.core.StudioText.t("Hide what grounded this answer") else com.noop.core.StudioText.t("Show what grounded this answer"),
             ) { open = !open }.padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -1517,7 +1517,7 @@ private fun CoachKeyField(
         trailingIcon = if (value.isEmpty()) null else ({
             androidx.compose.material3.IconButton(onClick = { shown = !shown }) {
                 Icon(if (shown) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                     contentDescription = com.noop.core.StudioText.t(if (shown) "Hide key" else "Show key"), tint = Palette.textTertiary)
+                     contentDescription = if (shown) com.noop.core.StudioText.t("Hide key") else com.noop.core.StudioText.t("Show key"), tint = Palette.textTertiary)
             }
         }),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),

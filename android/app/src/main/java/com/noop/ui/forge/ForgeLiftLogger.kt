@@ -347,7 +347,7 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
         val holdable = onRemove != null || onCopyDown != null || onKind != null || onTechnique != null
             || onDuplicate != null
         val options = number?.let { StudioText.t("Set %lld options", it) }
-            ?: StudioText.t(if (set.warmup) "Warm-up" else "Drop set")
+            ?: if (set.warmup) StudioText.t("Warm-up") else StudioText.t("Drop set")
         Box(Modifier.size(LoggerColumns.set).background(Forge.colors.inset, RoundedCornerShape(ForgeMetrics.mRadius))
                 .then(if (!holdable) Modifier else Modifier.combinedClickable(
                     role = Role.Button, onClick = { menu = true }, onLongClick = { menu = true })

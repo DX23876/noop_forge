@@ -450,7 +450,7 @@ private fun GoalsLookBackPage(output: CoreGoals.Output?, onBack: () -> Unit, onC
                     review?.sentence?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.textSecondary) }
                     if (review != null && review.next.isNotEmpty()) {
                         RowDivider()
-                        Text(StudioText.t(if (period == "week") "Next week" else "Next month"), style = Forge.type.subhead, color = Forge.colors.text)
+                        Text(if (period == "week") StudioText.t("Next week") else StudioText.t("Next month"), style = Forge.type.subhead, color = Forge.colors.text)
                         review.next.forEach { next ->
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text(next.text, style = Forge.type.footnote, color = Forge.colors.text, modifier = Modifier.weight(1f))
@@ -854,8 +854,8 @@ private fun GoalSetupPage(initialPeriod: String, onBack: () -> Unit, onCreated: 
                           onSelect = { closeField(); period = it; target = null; level = 1; amount = null })
             }
             if (!quick && metric == null) {
-                Text(StudioText.t(if (period == "week") "Repeats every week until you change it."
-                                  else "More room: a slow week can be made up."),
+                Text(if (period == "week") StudioText.t("Repeats every week until you change it.")
+                                  else StudioText.t("More room: a slow week can be made up."),
                      style = Forge.type.caption, color = Forge.colors.textTertiary)
             }
         }
@@ -966,7 +966,7 @@ private fun GoalSetupPage(initialPeriod: String, onBack: () -> Unit, onCreated: 
                 }
             }
             ForgeCard(Modifier.fillMaxWidth()) {
-                ForgeToggleRow(StudioText.t(if (week) "Only this week" else "Only this month"), detail = null, checked = once) { once = it }
+                ForgeToggleRow(if (week) StudioText.t("Only this week") else StudioText.t("Only this month"), detail = null, checked = once) { once = it }
             }
             notes.forEach {
                 Text(it, style = Forge.type.footnote, color = ForgeTokens.StrandPalette.statusWarningForeground.resolve(),

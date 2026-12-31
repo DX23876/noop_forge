@@ -92,7 +92,7 @@ internal fun DailyGoalLine(goal: CoreGoalActions.Daily, onTick: (() -> Unit)? = 
         if (onTick != null) {
             IconButton(onClick = onTick) {
                 Icon(if (goal.isDone) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked,
-                     StudioText.t(if (goal.isDone) "Marks it not done" else "Marks it done"),
+                     if (goal.isDone) StudioText.t("Marks it not done") else StudioText.t("Marks it done"),
                      tint = if (goal.isDone) forgePositive() else colors.textTertiary)
             }
         }
@@ -195,7 +195,7 @@ internal fun OwnDailyGoalPage(id: String?, onBack: () -> Unit, onSaved: () -> Un
     val colors = Forge.colors
     val habits = journalHabits()
     SettingsColumn {
-        PageTitle(StudioText.t(if (id == null) "New daily goal" else "Edit daily goal"), onBack)
+        PageTitle(if (id == null) StudioText.t("New daily goal") else StudioText.t("Edit daily goal"), onBack)
         val loaded = editor
         val f = form
         if (loaded == null || f == null) {

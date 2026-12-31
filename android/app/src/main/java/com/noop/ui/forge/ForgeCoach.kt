@@ -227,7 +227,7 @@ internal fun ForgeCoachPlanPage(onBack: () -> Unit) {
             }
         }
         ForgeTitledCard(
-            title = StudioText.t(if (p.goals.isEmpty()) "No goal set" else "Working towards"),
+            title = if (p.goals.isEmpty()) StudioText.t("No goal set") else StudioText.t("Working towards"),
             blurb = if (p.goals.isEmpty()) StudioText.t("These sessions aren't tied to a target yet. Set a goal under Goal & Journey and the coach plans towards it.") else null,
         ) {
             p.goals.forEach { (_, title, line) ->
@@ -333,8 +333,8 @@ internal fun ForgeCoachPlanPage(onBack: () -> Unit) {
 private fun PlanCheckRows(check: CoreCoach.PlanCheck, onLink: (String) -> Unit, onNotThis: (String) -> Unit,
                           onDone: () -> Unit, onMove: () -> Unit, onSkip: () -> Unit) {
     PlanHeader(check.row)
-    Text(StudioText.t(if (check.overdue) "This date has passed, but nothing has been assumed."
-                      else "A recorded workout may belong to this plan."),
+    Text(if (check.overdue) StudioText.t("This date has passed, but nothing has been assumed.")
+                      else StudioText.t("A recorded workout may belong to this plan."),
          style = Forge.type.footnote, color = Forge.colors.textTertiary)
     if (check.overdue) {
         Row {

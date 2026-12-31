@@ -195,7 +195,7 @@ private fun FactRow(f: CoreCoach.Fact, onConfirm: () -> Unit, onPin: () -> Unit,
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!f.confirmed) TextButton(onClick = onConfirm) { Text(StudioText.t("Confirm")) }
                 if (f.details.size > 1) TextButton(onClick = { details = !details }) {
-                    Text(StudioText.t(if (details) "Hide details" else "Details"), color = Palette.textSecondary)
+                    Text(if (details) StudioText.t("Hide details") else StudioText.t("Details"), color = Palette.textSecondary)
                 }
             }
             if (!f.active) {
@@ -203,7 +203,7 @@ private fun FactRow(f: CoreCoach.Fact, onConfirm: () -> Unit, onPin: () -> Unit,
                      modifier = Modifier.clip(RoundedCornerShape(50)).background(Palette.surfaceInset).padding(horizontal = 8.dp, vertical = 2.dp))
             }
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text(StudioText.t(if (f.pinned) "Unpin" else "Pin")) }, onClick = { menu = false; onPin() })
+                DropdownMenuItem(text = { Text(if (f.pinned) StudioText.t("Unpin") else StudioText.t("Pin")) }, onClick = { menu = false; onPin() })
                 DropdownMenuItem(text = { Text(stringResource(R.string.coach_memory_edit)) }, onClick = { menu = false; onEdit() })
                 DropdownMenuItem(
                     text = { Text(stringResource(if (f.expires != null) R.string.coach_memory_unexpire else R.string.coach_memory_expire)) },

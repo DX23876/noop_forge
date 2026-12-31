@@ -136,7 +136,7 @@ private fun HeartSheet(bpm: Int?, zone: Int, tint: Color, strain: Double?, sourc
                     val color = Palette.hrZoneColor(z)
                     Box(Modifier.weight(1f).height(34.dp).background(if (on) color else color.copy(alpha = 0.18f), RoundedCornerShape(ForgeMetrics.innerRadius)),
                         contentAlignment = Alignment.Center) {
-                        Text("Z$z", style = Forge.type.caption, color = if (on) Forge.colors.canvas else Forge.colors.textTertiary)
+                        Text(StudioText.t("Z%lld", z), style = Forge.type.caption, color = if (on) Forge.colors.canvas else Forge.colors.textTertiary)
                     }
                 }
             }
