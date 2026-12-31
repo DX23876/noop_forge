@@ -2933,6 +2933,18 @@ public final class BLEManager: NSObject, ObservableObject {
         log("Raw-data session: stopped + flushed")
     }
 
+    /// Whether a raw-stream command (81, 82, 106) may go to a 5/MG. The two OFF bodies always may: the fail-safe
+    /// below runs exactly when no capture is in flight, and its stop was dropped by `send` while the log said it had
+    /// been requested (found by @brunovskyoliver, brunovskyoliver/noop 1db230ba3).
+    nonisolated static func admitsRawStream(_ command: WhoopCommand, payload: [UInt8], captureInFlight: Bool) -> Bool {
+        switch command {
+        case .startRawData: return captureInFlight
+        case .stopRawData: return captureInFlight || payload == [0x01]
+        case .toggleIMUMode: return captureInFlight || payload == [0x01, 0x00]
+        default: return false
+        }
+    }
+
     /// Stop a realtime IMU producer left armed after a crash, lost stop write, or another client.
     ///
     /// A live MG ECG record is EXEMPT (#2846). Type 43 is `REALTIME_RAW_DATA`, which is also the type an
@@ -3068,10 +3080,9 @@ public final class BLEManager: NSObject, ObservableObject {
                 // that does not know revision 3 answers with a failure and nothing changes. Only this
                 // exact body passes, so no other GET_HELLO form can be written.
                 || (command == .getHello && payload == [HelloLockState.revision])
-                // Bounded Raw Data Collector only. These writes remain impossible unless the explicit
-                // user-started capture window is in flight; normal sync never enables this gate.
-                || (rawCaptureInFlight && (command == .startRawData
-                    || command == .stopRawData || command == .toggleIMUMode))
+                // Bounded Raw Data Collector: ON only while the user-started capture window is in flight. OFF
+                // also without one, which is when the fail-safe stops a stream left running.
+                || BLEManager.admitsRawStream(command, payload: payload, captureInFlight: rawCaptureInFlight)
                 // SET_CONFIG / SET_FF_VALUE (120), ENABLE direction — the R22 deep-stream unlock. Allowed
                 // only while the deep-data experiment is opted in, and only for a KEY and a VALUE the gate
                 // recognises: one of the sixteen R22 flags carrying that key's own enable value. The clause
