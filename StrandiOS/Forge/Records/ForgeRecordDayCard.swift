@@ -143,7 +143,6 @@ struct ForgeRecordDayCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             head
-            Spacer(minLength: 148)
             if card.outcome == nil { call } else { outcome }
         }
         .padding(20)
@@ -182,9 +181,14 @@ struct ForgeRecordDayCard: View {
         .font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.onDarkPhoto)
         .frame(minHeight: 28)
         if opens {
-            NavigationLink(value: ForgeRoute.recordDay) { title.tapArea(8) }.buttonStyle(.plain)
+            // The free part of the photo opens the page as well, not only the line on it.
+            NavigationLink(value: ForgeRoute.recordDay) {
+                VStack(spacing: 0) { title; Spacer(minLength: 148) }.contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
         } else {
             title.accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 148)
         }
     }
 

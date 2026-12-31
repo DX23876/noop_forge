@@ -220,7 +220,7 @@
     },
     "record-day": {
       "ios": ["StrandiOS/Forge/Records/ForgeRecordDay*.swift", "Strand/Screens/LiveRecordCard.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeRecordDay*.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeRecordDay*.kt", "android/app/src/main/java/com/noop/ui/LiveRecordCard.kt"]
     },
     "skill-ladders": {
       "ios": ["StrandiOS/Forge/Records/ForgeSkillLadder*.swift"],

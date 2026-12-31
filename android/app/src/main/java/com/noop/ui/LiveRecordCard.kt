@@ -92,6 +92,8 @@ internal fun LiveRecordCard(workout: AppViewModel.ActiveWorkout) {
             enabled = workout.gpsEnabled && workout.track.isNotEmpty() && workout.pausedAtMs == null,
             colors = solidButtonColors(),
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(p.optString("button"), style = NoopType.headline) }
+        // Why it cannot be tapped yet: the card with the signal stands further down the page.
+        if (phase == "warmUp" && workout.gpsEnabled && workout.track.isEmpty()) Text(StudioText.t("Finding GPS"), style = NoopType.footnote, color = Palette.textSecondary)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             if (phase == "running" || phase == "gone") TextButton(onClick = { RecordAttempts.again(context, attempt) }) { Text(p.optString("button"), color = Palette.textPrimary) }
             if (phase != "finished") TextButton(onClick = { RecordAttempts.set(context, null) }) { Text(p.optString("stop"), color = Palette.textPrimary) }

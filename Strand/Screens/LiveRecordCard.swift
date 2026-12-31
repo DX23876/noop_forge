@@ -74,6 +74,10 @@ struct LiveRecordCard: View {
             }
             .buttonStyle(.noopProminent).noopTint(StrandPalette.trainingTint)
             .disabled(recorder.state != .recording)
+            // Why it cannot be tapped yet: the card with the signal stands further down the page.
+            if recorder.state != .recording {
+                Label("Finding GPS", systemImage: "location.circle.fill").font(StrandFont.footnote).foregroundStyle(StrandPalette.textSecondary)
+            }
         }
         HStack(spacing: NoopMetrics.space4) {
             if p.phase == .running || p.phase == .gone { Button { store.again() } label: { Text(verbatim: p.button) } }

@@ -196,10 +196,11 @@ private fun RecordCard(card: JSONObject, page: JSONObject, start: RecordStart, o
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(
             0f to ForgePhoto.shade.copy(alpha = 0.45f), 0.2f to ForgePhoto.shade.copy(alpha = 0f), 0.34f to ForgePhoto.shade.copy(alpha = 0.1f),
             0.6f to ForgePhoto.shade.copy(alpha = 0.72f), 1f to ForgePhoto.shade.copy(alpha = 0.94f))))
-        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp)
+        // The free part of the photo opens the page as well, not only the line on it.
+        Row(Modifier.fillMaxWidth().heightIn(min = 188.dp)
                 .then(if (onOpen == null) Modifier.semantics(mergeDescendants = true) { heading() } else Modifier.clickable(role = Role.Button, onClick = onOpen))
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                .padding(horizontal = 20.dp, vertical = 20.dp),
+            verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(Icons.Rounded.SportsScore, null, tint = studioOnPhoto, modifier = Modifier.size(22.dp))
             Text(page.optString("title"), Modifier.weight(1f), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = studioOnPhoto)
             if (onOpen != null) Icon(studioSymbol("chevron.right"), null, tint = studioOnPhoto, modifier = Modifier.size(18.dp))
