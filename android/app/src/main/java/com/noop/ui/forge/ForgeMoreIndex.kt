@@ -799,7 +799,12 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
             MoreDest.Insights -> InsightsHubScreen(viewModel)
             MoreDest.Scoring -> IntelligenceScreen(viewModel)
             MoreDest.Journal -> InsightsScreen(viewModel, onOpenInsightsHub = { onOpen(MoreDest.Insights) })
-            MoreDest.Explore -> TrendsExploreScreen(viewModel)
+            MoreDest.Explore -> {
+                val select = LocalForgeTabSelect.current
+                TrendsExploreScreen(viewModel, onCompare = { onOpen(MoreDest.Compare) }, onAskCoach = { title, summary ->
+                    com.noop.ui.CoachHandoff.pendingCard = title to summary; onBack(); select(ForgeTab.Coach)
+                })
+            }
             MoreDest.Mood -> {
                 // The metric's own page inside All metrics, as Health's mood tile opens it.
                 remember {

@@ -127,6 +127,12 @@ extension CoreCall {
             return CoreRead.json(await CoreMetricDetail.insights(reader: reader, catalogKey: string("key"),
                 catalogSource: string("source"), series: points("series"), windowed: points("windowed"),
                 isAll: (args["isAll"] as? Bool) ?? false, revision: int("revision", 0)))
+        case "metric.explorer":
+            // "All metrics" with its search and filters (`CoreMetricExplorer`), as iOS's `MetricExplorerView` lists it.
+            return CoreRead.json(await CoreMetricExplorer.page(args, reader: reader))
+        case "metric.explorerSeries":
+            // One catalogue entry's whole history, for its own page.
+            return CoreRead.json(await CoreMetricExplorer.series(key: string("key"), source: string("source"), reader: reader))
         case "read.liveEffort":
             // Today's Effort as a Today screen must show it: the live score floored at the stored row.
             return CoreRead.json(["value": await CoreRead.liveEffort(

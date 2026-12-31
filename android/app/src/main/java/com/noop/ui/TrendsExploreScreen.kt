@@ -275,8 +275,20 @@ object ExploreLaunch {
     }
 }
 
+/**
+ * "All metrics": the searchable catalogue, or one measure's chart where a page asked for it by key ([ExploreLaunch]).
+ */
 @Composable
-fun TrendsExploreScreen(vm: AppViewModel) {
+fun TrendsExploreScreen(vm: AppViewModel, onCompare: (() -> Unit)? = null,
+                        onAskCoach: ((title: String, summary: String) -> Unit)? = null) {
+    val launchedKey = remember { ExploreLaunch.pendingKey?.also { ExploreLaunch.pendingKey = null } }
+    val launchedTitle = remember { ExploreLaunch.pendingTitle?.also { ExploreLaunch.pendingTitle = null } }
+    if (launchedKey == null) com.noop.ui.forge.ForgeMetricIndex(vm, onCompare, onAskCoach)
+    else ExploreMeasureScreen(vm, launchedKey, launchedTitle)
+}
+
+@Composable
+private fun ExploreMeasureScreen(vm: AppViewModel, launchedKey: String, launchedTitle: String?) {
     // The Deep Timeline (#575) is presented INLINE from Explore , no NavHost route needed, so this stays
     // self-contained in the Explore entry-point file. System back / the in-screen reset returns here.
     var showDeepTimeline by remember { mutableStateOf(false) }
@@ -324,8 +336,6 @@ fun TrendsExploreScreen(vm: AppViewModel) {
     // The full picker: built-ins first, then any extra metricSeries keys not already covered.
     // Known import/check-in keys get their proper titles/units/categories (matching the macOS
     // MetricCatalog); anything else falls back to a prettified key under "Other".
-    val launchedKey = remember { ExploreLaunch.pendingKey?.also { ExploreLaunch.pendingKey = null } }
-    val launchedTitle = remember { ExploreLaunch.pendingTitle?.also { ExploreLaunch.pendingTitle = null } }
     val massSystem = UnitPrefs.system(LocalContext.current)
     // The units come from the core's fixed table, which can arrive after the first frame.
     val metrics = remember(extraKeys, massSystem, com.noop.core.CoreTile.units) {
@@ -348,8 +358,7 @@ fun TrendsExploreScreen(vm: AppViewModel) {
                 )
             }
         val all = builtInMetrics + extras
-        if (launchedKey == null) all
-        else if (launchedTitle == null) {
+        if (launchedTitle == null) {
             // A measure asked for by key that has no value yet ("Mood" before the first check-in) opens on itself and
             // says so, as iOS's page does; without this the list's first measure stood under its name.
             val known = knownSeriesMetrics[launchedKey]
@@ -373,7 +382,7 @@ fun TrendsExploreScreen(vm: AppViewModel) {
     val context = LocalContext.current
     val effortScale = UnitPrefs.effortScale(context)
 
-    var selectedKey by remember { mutableStateOf(launchedKey ?: builtInMetrics.first().key) }
+    var selectedKey by remember { mutableStateOf(launchedKey) }
     var range by remember { mutableStateOf(ExploreRange.Month) }
     val selected = (metrics.firstOrNull { it.key == selectedKey } ?: metrics.first())
         .copy(effortScale = effortScale)
@@ -561,7 +570,7 @@ fun TrendsExploreScreen(vm: AppViewModel) {
 
 /** The hero entry that opens the Deep Timeline , a full-bleed card above the per-metric catalog. */
 @Composable
-private fun DeepTimelineEntry(onClick: () -> Unit) {
+internal fun DeepTimelineEntry(onClick: () -> Unit) {
     NoopCard(modifier = Modifier.clickable(onClick = onClick)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -984,7 +993,7 @@ private fun rangeCaption(
     val n = windowed.size
     return when {
         !fellBack -> uiPlural(R.plurals.forge_hl_n_readings, n, n) + " · " + range.windowName
-        n == 1 -> StudioText.t("1 reading · sparse, widened to %@", effectiveRange.windowName)
-        else -> StudioText.t("%lld readings · sparse, widened to %@", n, effectiveRange.windowName)
+        n == 1 -> StudioText.t("1 reading · few, so showing %@", effectiveRange.windowName)
+        else -> StudioText.t("Few readings, so showing %@ · %lld readings", effectiveRange.windowName, n)
     }
 }
