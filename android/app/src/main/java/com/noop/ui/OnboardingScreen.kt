@@ -120,6 +120,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.core.content.ContextCompat
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
@@ -384,7 +386,7 @@ fun OnboardingScreen(viewModel: AppViewModel, again: Boolean = false, onFinished
                 .padding(top = 16.dp, bottom = 16.dp),
         ) {
             OnboardingTopBar(
-                showsSound = page.id != "welcome",
+                welcome = page.id == "welcome",
                 progress = progress,
                 skip = words?.labels?.get("skipSetup").takeIf { page.skipsAll },
                 onSkip = { pageName = "done" },
@@ -401,6 +403,8 @@ fun OnboardingScreen(viewModel: AppViewModel, again: Boolean = false, onFinished
                     .verticalScroll(androidx.compose.runtime.key(page.id) { rememberScrollState() })
                     .padding(top = 24.dp, bottom = 18.dp + FOOTER_FADE),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                // The slogan stands low on the photo.
+                verticalArrangement = if (page.id == "welcome") Arrangement.Bottom else Arrangement.Top,
             ) {
                 // The figure says each page's line from its own page on.
                 androidx.compose.runtime.CompositionLocalProvider(
@@ -485,7 +489,7 @@ private enum class OnboardingDevice(val id: String) { Strap("strap"), Watch("app
 // MARK: - Shell
 
 @Composable
-private fun OnboardingTopBar(showsSound: Boolean, progress: Float, skip: String?, onSkip: () -> Unit, close: String?, onClose: () -> Unit) {
+private fun OnboardingTopBar(welcome: Boolean, progress: Float, skip: String?, onSkip: () -> Unit, close: String?, onClose: () -> Unit) {
     val animated by animateFloatAsState(
         targetValue = progress.coerceIn(0f, 1f),
         animationSpec = tween(Motion.durationStandard),
@@ -499,6 +503,8 @@ private fun OnboardingTopBar(showsSound: Boolean, progress: Float, skip: String?
         ) {
             // The brand in its own ember, as the mark the flow opens with (iOS shows no word here).
             if (close != null) TopBarWord(close, onClose)
+            // Small in the corner on the first page, so the people on the photo have the page (iOS).
+            else if (welcome) ForgeWelcomeMark(48.dp)
             else Overline(com.noop.ui.forge.BRAND, color = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard())
             Spacer(Modifier.weight(1f))
             // The calm sound, always one tap away (onboarding round 7, iOS's speaker button).
@@ -507,8 +513,7 @@ private fun OnboardingTopBar(showsSound: Boolean, progress: Float, skip: String?
                 value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages().labels }
             }
             // A full 48 dp target that says whether the sound is on (a switch with its state, not a flipping label).
-            // The first page says it in words, so the symbol starts on the second (iOS).
-            if (showsSound) Box(
+            Box(
                 Modifier.size(48.dp).clip(CircleShape)
                     .toggleable(value = OnboardingAmbience.enabled, role = androidx.compose.ui.semantics.Role.Switch,
                                 onValueChange = { OnboardingAmbience.toggle(context) })
@@ -518,13 +523,14 @@ private fun OnboardingTopBar(showsSound: Boolean, progress: Float, skip: String?
                 Icon(if (OnboardingAmbience.enabled) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeOff,
                      contentDescription = null,
                      tint = if (OnboardingAmbience.enabled) com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard()
+                            else if (welcome) Color.White.copy(alpha = 0.82f)  // theme-ok: on a photo
                             else Palette.textTertiary,
                      modifier = Modifier.size(20.dp))
             }
             // Leads to the last page, which says what comes next.
             if (skip != null) TopBarWord(skip, onSkip)
         }
-        Box(
+        if (!welcome) Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(3.dp)
@@ -562,6 +568,13 @@ private fun OnboardingFooter(
     onBack: () -> Unit,
     onNext: () -> Unit,
 ) {
+    if (!canGoBack) {
+        // The first page: one button over the whole width, and the way in with a backup from the old phone.
+        FooterButton(cta, quiet, Modifier.fillMaxWidth().heightIn(min = 52.dp), onNext)
+        Spacer(Modifier.height(4.dp))
+        WelcomeRestore()
+        return
+    }
     if (second != null) androidx.compose.material3.TextButton(onClick = onSecond, modifier = Modifier.fillMaxWidth()) {
         Text(second, style = NoopType.subhead, color = Palette.textSecondary)
     }
@@ -574,7 +587,6 @@ private fun OnboardingFooter(
     ) {
         OutlinedButton(
             onClick = onBack,
-            enabled = canGoBack,
             colors = ButtonDefaults.outlinedButtonColors(
                 contentColor = Palette.textPrimary,
                 disabledContentColor = Palette.textTertiary,
@@ -583,18 +595,23 @@ private fun OnboardingFooter(
         ) {
             Text(uiString(R.string.l10n_onboarding_screen_back_b52b36b7), style = NoopType.subhead)
         }
-        Button(
-            onClick = onNext,
-            // The Forge ember with its own text colour, so the label holds 3:1 in both looks (iOS `PrimaryButtonStyle`).
-            colors = ButtonDefaults.buttonColors(
-                // Quiet while it only leads past a page (iOS `PrimaryButton(quiet:)`).
-                containerColor = if (quiet) Palette.surfaceRaised else com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard(),
-                contentColor = if (quiet) Palette.textPrimary else com.noop.ui.forge.ForgeTokens.StrandPalette.forgeOnEmber.onboard(),
-            ),
-            modifier = Modifier.weight(1.4f),
-        ) {
-            Text(cta, style = NoopType.headline)
-        }
+        FooterButton(cta, quiet, Modifier.weight(1.4f), onNext)
+    }
+}
+
+@Composable
+private fun FooterButton(cta: String, quiet: Boolean, modifier: Modifier, onNext: () -> Unit) {
+    Button(
+        onClick = onNext,
+        // The Forge ember with its own text colour, so the label holds 3:1 in both looks (iOS `PrimaryButtonStyle`).
+        colors = ButtonDefaults.buttonColors(
+            // Quiet while it only leads past a page (iOS `PrimaryButton(quiet:)`).
+            containerColor = if (quiet) Palette.surfaceRaised else com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard(),
+            contentColor = if (quiet) Palette.textPrimary else com.noop.ui.forge.ForgeTokens.StrandPalette.forgeOnEmber.onboard(),
+        ),
+        modifier = modifier,
+    ) {
+        Text(cta, style = NoopType.headline)
     }
 }
 
@@ -643,63 +660,26 @@ internal fun StepShell(
 
 // MARK: - Steps
 
+/** The slogan and one line under it, low on the photo of the people Forge is for (iOS `WelcomeStep`, owner 2026-12-31). */
 @Composable
 private fun WelcomeStep() {
-    StepShell {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 430.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            // The NOOP Forge mark (owner 2026-11-28), as on iOS: the app icon itself, in its light or dark form.
-            ForgeWelcomeMark(120.dp)
-            Spacer(Modifier.height(18.dp))
-            Text(
-                // The Forge line, said once and big (iOS `WelcomeStep`, owner 2026-11-28).
-                uiString(R.string.l10n_onboarding_screen_all_your_data_none_of_the_6fc6f26d),
-                style = NoopType.title1,
-                color = Palette.textPrimary,
-                textAlign = TextAlign.Center,
-                // Two even lines: across the full width only the last words went onto the second.
-                modifier = Modifier.widthIn(max = 250.dp),
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                uiString(R.string.l10n_onboarding_screen_a_private_window_into_your_recovery_b8dd2ff2),
-                style = NoopType.body,
-                color = Palette.textTertiary,
-                textAlign = TextAlign.Center,
-            )
-            // The calm sound plays from the start; this says so and turns it off with one tap.
-            val context = LocalContext.current
-            val labels by produceState(emptyMap<String, String>()) {
-                value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages().labels }
-            }
-            Spacer(Modifier.height(20.dp))
-            Row(
-                Modifier.clip(CircleShape).background(Palette.surfaceRaised)
-                    .clickable(role = androidx.compose.ui.semantics.Role.Switch) { OnboardingAmbience.toggle(context) }
-                    .heightIn(min = 48.dp).padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                val on = OnboardingAmbience.enabled
-                // The ember, as the speaker in the top bar and iOS's invite.
-                val ember = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard()
-                Icon(if (on) Icons.AutoMirrored.Filled.VolumeUp else Icons.AutoMirrored.Filled.VolumeDown, contentDescription = null,
-                     tint = if (on) ember else Palette.textSecondary, modifier = Modifier.size(18.dp))
-                Text((if (on) labels["soundIsOn"] else labels["withSound"]).orEmpty(), style = NoopType.subhead,
-                     color = if (on) ember.legibleText() else Palette.textSecondary)
-            }
-            // A new phone with a backup from the old one starts from that backup instead of from nothing (iOS
-            // `WelcomeRestore`, package E).
-            Spacer(Modifier.height(28.dp))
-            WelcomeRestore()
-        }
+    val labels by produceState(emptyMap<String, String>()) {
+        value = withContext(Dispatchers.IO) { com.noop.core.CoreOnboarding.packages().labels }
+    }
+    val slogan = labels["slogan"].orEmpty()
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // One word under the other.
+        Text(slogan.uppercase(java.util.Locale.ROOT).replace(' ', '\n'),
+             style = NoopType.title1.copy(fontSize = 68.sp, lineHeight = 62.sp, fontWeight = FontWeight.Black, fontFamily = CONDENSED),  // theme-ok: the slogan as a mark
+             color = Color.White,  // theme-ok: on a photo
+             modifier = Modifier.semantics { heading(); contentDescription = slogan })
+        Text(labels["promise"].orEmpty(), style = NoopType.headline, color = Color.White)  // theme-ok: on a photo
     }
 }
+
+/** The system's own narrow face, for the slogan. */
+private val CONDENSED = androidx.compose.ui.text.font.FontFamily(
+    android.graphics.Typeface.create("sans-serif-condensed", android.graphics.Typeface.BOLD))
 
 /**
  * "Restore from a backup" on the first page (package E): the backup file from the old phone is restored, setup is
@@ -742,9 +722,9 @@ private fun WelcomeRestore() {
         if (uri != null) run(uri, allowOversize = false)
     }
 
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Row(
-            Modifier.clip(CircleShape)
+            Modifier.heightIn(min = 48.dp).clip(CircleShape)
                 .clickable(enabled = !busy, role = androidx.compose.ui.semantics.Role.Button) { pick.launch(arrayOf("*/*")) }
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -753,12 +733,10 @@ private fun WelcomeRestore() {
             if (busy) {
                 androidx.compose.material3.CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
             } else {
-                Icon(Icons.Filled.Restore, contentDescription = null, tint = Palette.textSecondary, modifier = Modifier.size(18.dp))
+                Icon(Icons.Filled.Restore, contentDescription = null, tint = Color.White.copy(alpha = 0.82f), modifier = Modifier.size(18.dp))  // theme-ok: on a photo
             }
-            Text(uiString(R.string.e_onboarding_restore), style = NoopType.subhead, color = Palette.textSecondary)
+            Text(uiString(R.string.e_onboarding_restore), style = NoopType.subhead, color = Color.White.copy(alpha = 0.82f))  // theme-ok: on a photo
         }
-        Text(uiString(R.string.e_onboarding_restore_note), style = NoopType.footnote, color = Palette.textTertiary,
-             textAlign = TextAlign.Center)
     }
 
     problem?.let { message ->
@@ -1977,27 +1955,22 @@ private val DAY_PICTURES = listOf(R.drawable.onboarding_day1, R.drawable.onboard
 /** Six photos through a day of movement and recovery, crossfading with onboarding progress. */
 @Composable
 private fun OnboardingDayPicture(progress: Float, hero: Boolean) {
-    val index = (progress * 5).roundToInt().coerceIn(0, 5)
+    // The people Forge is for on the first page, then the day (iOS).
+    val picture = if (hero) R.drawable.onboarding_people else DAY_PICTURES[(progress * 5).roundToInt().coerceIn(0, 5)]
     val base = Palette.surfaceBase
-    // Behind the words the light veil is denser: dark grey text over the runner's jacket and trousers was 3:1.
-    val stops = if (hero && Palette.isLight) arrayOf(0f to base.copy(alpha = 0f), 0.32f to base.copy(alpha = 0.38f),
-                                  0.48f to base.copy(alpha = 0.78f), 0.82f to base.copy(alpha = 0.86f), 1f to base.copy(alpha = 0.9f))
-                else if (hero) arrayOf(0f to base.copy(alpha = 0f), 0.32f to base.copy(alpha = 0.38f),
-                                  0.55f to base.copy(alpha = 0.55f), 0.82f to base.copy(alpha = 0.8f), 1f to base.copy(alpha = 0.9f))
+    // The photo keeps its own light; only its foot goes dark, where the slogan and the button stand.
+    val black = Color.Black  // theme-ok: on a photo
+    val stops = if (hero) arrayOf(0f to black.copy(alpha = 0.35f), 0.16f to black.copy(alpha = 0f), 0.45f to black.copy(alpha = 0f),
+                                  0.68f to black.copy(alpha = 0.7f), 1f to black.copy(alpha = 0.92f))
                 else arrayOf(0f to base.copy(alpha = 0.78f), 0.2f to base.copy(alpha = 0.88f),
                              0.45f to base.copy(alpha = 0.93f), 1f to base.copy(alpha = 0.96f))
     Box(Modifier.fillMaxSize()) {
-        androidx.compose.animation.Crossfade(targetState = index, animationSpec = tween(900), label = "") { i ->
+        androidx.compose.animation.Crossfade(targetState = picture, animationSpec = tween(900), label = "") { i ->
             androidx.compose.foundation.Image(
-                painter = androidx.compose.ui.res.painterResource(DAY_PICTURES[i]), contentDescription = null,
+                painter = androidx.compose.ui.res.painterResource(i), contentDescription = null,
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopCenter,
-                // The first photo stands closer, so the runner's face is above the app icon, not behind it (iOS).
                 // Behind every page but the welcome it is a blurred mood. Before Android 12 there is no blur and the veil does it alone.
-                modifier = Modifier.fillMaxSize().then(if (hero) Modifier else Modifier.blur(24.dp)).graphicsLayer {
-                    val closer = if (i == 0 && hero) 1.14f else 1f
-                    scaleX = closer; scaleY = closer
-                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
-                },
+                modifier = Modifier.fillMaxSize().then(if (hero) Modifier else Modifier.blur(24.dp)),
             )
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(colorStops = stops)))

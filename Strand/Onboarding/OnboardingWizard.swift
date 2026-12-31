@@ -88,6 +88,9 @@ public struct OnboardingWizard: View {
         return flow.resume(UserDefaults.standard.string(forKey: Self.resumeKey))
     }
     @State private var glow = false
+    #if os(iOS)
+    @Environment(\.colorScheme) private var colorScheme
+    #endif
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Low Power Mode / "Reduce motion in NOOP" pose these looping glows still too. Onboarding is
     /// first-run only, but a `repeatForever` is a `repeatForever` wherever it lives.
@@ -135,6 +138,10 @@ public struct OnboardingWizard: View {
                     #endif
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            #if os(iOS)
+            // The first page stands on a dark photo in both looks.
+            .environment(\.colorScheme, step == .welcome ? .dark : colorScheme)
+            #endif
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(StrandPalette.surfaceBase.ignoresSafeArea())
@@ -270,7 +277,12 @@ public struct OnboardingWizard: View {
                     }
                     .buttonStyle(.plain)
                 } else {
+                    #if os(iOS)
+                    // Small in the corner, so the people on the photo have the page (owner 2026-12-31).
+                    ForgeWelcomeMark(size: 48)
+                    #else
                     Color.clear.frame(width: 64, height: 44)
+                    #endif
                 }
             } else {
                 Button(action: back) {
@@ -291,8 +303,8 @@ public struct OnboardingWizard: View {
 
             // The calm sound, always one tap away (onboarding round 7); on from the start, switching it off is
             // remembered. A full 44-point target.
-            // The first page says it in words (`WelcomeSoundInvite`), so the symbol starts on the second.
-            if step != .welcome {
+            // On the Mac the first page says it in words (`WelcomeSoundInvite`), so the symbol starts on the second there.
+            if Self.host == .phone || step != .welcome {
                 Button { ambience.toggle(); ambience.follow(progress: progress) } label: {
                     Image(systemName: ambience.enabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
                         .font(StrandFont.subhead)
@@ -328,9 +340,11 @@ public struct OnboardingWizard: View {
     @ViewBuilder
     private var bottomBar: some View {
         VStack(spacing: Self.footSpacing) {
-            ThreadProgress(progress: progress)
-                .frame(height: 3)
-                .frame(maxWidth: 620)
+            if Self.host != .phone || step != .welcome {
+                ThreadProgress(progress: progress)
+                    .frame(height: 3)
+                    .frame(maxWidth: 620)
+            }
 
             VStack(spacing: 4) {
                 PrimaryButton(title: ctaTitle, systemImage: ctaIcon, quiet: searching || unanswered, action: primaryAction)
@@ -345,6 +359,10 @@ public struct OnboardingWizard: View {
                     }
                     .buttonStyle(.plain)
                 }
+                #if os(iOS)
+                // A new phone with a backup from the old one starts from that backup instead of from nothing (package E).
+                if step == .welcome { WelcomeRestore(explains: false).frame(minHeight: 44) }
+                #endif
             }
             .frame(maxWidth: 620)
         }
@@ -568,6 +586,33 @@ struct ForgeWelcomeMark: View {
     }
 }
 
+#if os(iOS)
+/// The slogan and one line under it, low on the photo of the people Forge is for (owner 2026-12-31).
+private struct WelcomeStep: View {
+    var body: some View {
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(verbatim: SetupText.slogan.uppercased())
+                    .font(.system(size: 76, weight: .black).width(.compressed))  // theme-ok: the slogan as a mark
+                    .lineSpacing(-14)
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(ForgeColor.onDarkPhoto)
+                    .accessibilityLabel(Text(verbatim: SetupText.slogan))
+                    .accessibilityAddTraits(.isHeader)
+                Text(verbatim: SetupText.promise)
+                    .font(StrandFont.headline)
+                    .foregroundStyle(ForgeColor.onDarkPhoto)
+            }
+            // One word under the other.
+            .frame(maxWidth: 330, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 12)
+        }
+        .defaultScrollAnchor(.bottom)
+        .scrollBounceBehavior(.basedOnSize)
+    }
+}
+#else
 private struct WelcomeStep: View {
     @State private var appear = false
     private var welcomeMark: some View { ForgeWelcomeMark() }
@@ -609,11 +654,14 @@ private struct WelcomeStep: View {
         .onAppear { withAnimation(StrandMotion.hero) { appear = true } }
     }
 }
+#endif
 
 /// "Restore from a backup" on the first page (package E, decision 4 of 2026-12-17): a new phone picks the backup file
 /// from the old one, NOOP restores it and starts again, and setup is skipped because the backup brings the history
 /// and the settings. A new install has nothing to protect, so no safety copy is written first.
 private struct WelcomeRestore: View {
+    /// Whether the sentence about the old device stands under the button.
+    var explains = true
     @State private var busy = false
     @State private var restored = false
     @State private var problem: String?
@@ -632,10 +680,12 @@ private struct WelcomeRestore: View {
             .buttonStyle(.plain)
             .foregroundStyle(StrandPalette.textSecondary)
             .disabled(busy)
-            Text("Moving to a new device? Pick the backup file you made on the old one.")
-                .font(StrandFont.footnote)
-                .foregroundStyle(StrandPalette.textTertiary)
-                .multilineTextAlignment(.center)
+            if explains {
+                Text("Moving to a new device? Pick the backup file you made on the old one.")
+                    .font(StrandFont.footnote)
+                    .foregroundStyle(StrandPalette.textTertiary)
+                    .multilineTextAlignment(.center)
+            }
         }
         .alert(String(localized: "Backup restored"), isPresented: $restored) {
             Button { finish(); AppRestart.now() } label: { AppRestart.buttonTitle }
@@ -2141,6 +2191,7 @@ struct OnboardingIcon: View {
     }
 }
 
+#if !os(iOS)
 /// The calm sound on the first page: it plays from the start (owner 2026-11-28), and this turns it off or on again.
 private struct WelcomeSoundInvite: View {
     @ObservedObject private var ambience = OnboardingAmbience.shared
@@ -2159,9 +2210,11 @@ private struct WelcomeSoundInvite: View {
         .padding(.top, 8)
     }
 }
+#endif
 
 #if os(iOS)
-/// Six photos through a day of movement and recovery, chosen by onboarding progress. The images crossfade
+/// The people Forge is for on the first page, then six photos through a day of movement and recovery, chosen by onboarding
+/// progress. The images crossfade
 /// and drift slowly unless motion is reduced. A veil keeps the content legible against the photos.
 private struct OnboardingDayPicture: View {
     let progress: Double
@@ -2169,20 +2222,14 @@ private struct OnboardingDayPicture: View {
     /// Only the welcome page shows the photo itself. Behind every other page it is a blurred mood, so title and words stand on calm ground.
     let hero: Bool
     @State private var drift = false
-    @Environment(\.colorScheme) private var colorScheme
 
     private var stops: [Gradient.Stop] {
         let base = StrandPalette.surfaceBase
-        // Behind the words the light veil is denser: dark grey text over the runner's jacket and trousers was 3:1.
-        if hero, colorScheme == .light {
-            return [.init(color: base.opacity(0), location: 0), .init(color: base.opacity(0.38), location: 0.32),
-                    .init(color: base.opacity(0.78), location: 0.48), .init(color: base.opacity(0.86), location: 0.82),
-                    .init(color: base.opacity(0.9), location: 1)]
-        }
+        // The photo keeps its own light; only its foot goes dark, where the slogan and the button stand.
         return hero
-            ? [.init(color: base.opacity(0.0), location: 0), .init(color: base.opacity(0.38), location: 0.32),
-               .init(color: base.opacity(0.55), location: 0.55), .init(color: base.opacity(0.8), location: 0.82),
-               .init(color: base.opacity(0.9), location: 1)]
+            ? [.init(color: .black.opacity(0.35), location: 0), .init(color: .black.opacity(0), location: 0.16),  // theme-ok: on a photo
+               .init(color: .black.opacity(0), location: 0.45), .init(color: .black.opacity(0.7), location: 0.68),  // theme-ok: on a photo
+               .init(color: .black.opacity(0.92), location: 1)]  // theme-ok: on a photo
             : [.init(color: base.opacity(0.78), location: 0), .init(color: base.opacity(0.88), location: 0.2),
                .init(color: base.opacity(0.93), location: 0.45), .init(color: base.opacity(0.96), location: 1)]
     }
@@ -2192,17 +2239,15 @@ private struct OnboardingDayPicture: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                Image("onboarding-day\(index)")
+                Image(hero ? "onboarding-people" : "onboarding-day\(index)")
                     .resizable()
                     .scaledToFill()
                     .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
-                    // The first photo stands closer, so the runner's face is above the app icon, not behind it.
-                    .scaleEffect(index == 1 && hero ? 1.14 : 1, anchor: .bottom)
                     .blur(radius: hero ? 0 : 24, opaque: true)
                     // A blurred picture stands still: nobody sees it drift, and each frame would be blurred again.
                     .scaleEffect(drift && hero ? 1.05 : 1.0, anchor: .top)
                     .clipped()
-                    .id(index)
+                    .id(hero ? 0 : index)
                     .transition(.opacity)
                 LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
             }

@@ -1,5 +1,6 @@
 import Foundation
 import StrandCore
+import StrandTraining
 
 // Whose picture stands on a page. A picture with a person comes with a man and a woman, and the wearer gets the one that fits their
 // profile. Both phones ask here; Android names the assets in snake case (`goalPhoto_run_f`, `goal_photo_run_f`).

@@ -28,6 +28,7 @@ enum CoreOnboarding {
          "whoopWarning": String(localized: "Keep the strap away from the official WHOOP app. It can install firmware that locks the strap for Forge."),
          "soundOff": String(localized: "Sound off"),
          "sound": String(localized: "Calm sound"),
+         "slogan": SetupText.slogan, "promise": SetupText.promise,
          "soundIsOn": String(localized: "Calm sound is on"),
          "withSound": String(localized: "With a calm sound")]
     }

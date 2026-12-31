@@ -7,6 +7,10 @@ import StrandTraining
 ///
 /// Analysis migration required: no. Presentation only.
 enum SetupText {
+    /// The first page's slogan (owner 2026-12-31), English in every language as a name is.
+    static let slogan = "Forge yourself"
+    static var promise: String { String(localized: "Reach your goals with your own data.") }
+
     // MARK: Pages
 
     static func title(_ step: SetupStep) -> String? {

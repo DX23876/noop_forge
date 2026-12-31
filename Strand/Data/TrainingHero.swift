@@ -47,14 +47,14 @@ struct TrainingHero {
         case .planned?:
             switch planned {
             case .sessions(let items)?:
-                let all = items.map { Option(id: $0.id, title: $0.title, line: $0.howLong, photo: WearerPicture.training($0.family), start: .planned($0)) }
-                return TrainingHero(source: String(localized: "Today in your plan"), options: all.filter { !$0.opensPage } + all.filter(\.opensPage))
+                let all: [Option] = items.map { Option(id: $0.id, title: $0.title, line: $0.howLong, photo: WearerPicture.training($0.family), start: .planned($0)) }
+                return TrainingHero(source: String(localized: "Today in your plan"), options: all.filter { !$0.opensPage } + all.filter { $0.opensPage })
             case .done?: return TrainingHero(words: DaySessionText.day(.done)?.words)
             case .rest(let words)?: return TrainingHero(words: words)
             case nil: return TrainingHero()
             }
         case .session(let first, let others)?:
-            let all = ([first] + others).enumerated().map { index, choice in
+            let all: [Option] = ([first] + others).enumerated().map { index, choice in
                 Option(id: "day-\(index)", title: DaySessionText.what(choice).words, line: DaySessionText.howLong(choice).words,
                        photo: WearerPicture.training(choice.family), start: .suggested(choice))
             }

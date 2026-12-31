@@ -1,4 +1,5 @@
 {"open_at_most": 33, "texts": [
+  {"text": "Moving to a new device? Pick the backup file you made on the old one.", "file": "OnboardingWizard.swift", "why": "iphone: only the Mac app says it; the phones show the button alone"},
   {"text": "I understand", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "I'm wearing it", "file": "OnboardingWizard.swift", "why": "open"},
   {"text": "Backup restored", "file": "OnboardingWizard.swift", "why": "open"},
