@@ -32,6 +32,7 @@ import androidx.glance.currentState
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
+import androidx.glance.layout.ColumnScope
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
@@ -206,7 +207,7 @@ class RepCounterWidget : GlanceAppWidget() {
 
     /** One movement: the count large, its bar, the button at the whole width. */
     @Composable
-    private fun Small(row: RepCounterWidgets.Row, ink: WidgetPalette, size: DpSize) {
+    private fun ColumnScope.Small(row: RepCounterWidgets.Row, ink: WidgetPalette, size: DpSize) {
         Text(row.name, maxLines = 1, style = TextStyle(color = ColorProvider(ink.text), fontSize = 14.sp, fontWeight = FontWeight.Medium))
         Row(GlanceModifier.semantics { contentDescription = row.line }, verticalAlignment = Alignment.Bottom) {
             Text(row.total.toString(), maxLines = 1, style = TextStyle(color = ColorProvider(ink.text), fontSize = widgetFigureSp(size).sp, fontWeight = FontWeight.Bold))

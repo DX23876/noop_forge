@@ -503,8 +503,6 @@ private fun BodySitePage(b: CoreBody.Snapshot, key: String, onDelete: (String) -
     val series = b.siteSeries[key].orEmpty()
     // Settings › Units: tape readings show and are typed in inches under Imperial; the core keeps centimetres.
     val units = com.noop.ui.UnitPrefs.system(LocalContext.current)
-    val longDay: (String) -> String = { d -> runCatching { java.time.LocalDate.parse(d).format(
-        java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(Locale.getDefault())) }.getOrDefault(d) }
     var pending by remember { mutableStateOf<CoreBody.Reading?>(null) }
     var editing by remember { mutableStateOf<CoreBody.Reading?>(null) }
     Text(info?.label ?: key, style = Forge.type.title2, color = Forge.sceneInk.text)
@@ -788,3 +786,7 @@ private fun one(v: Double): String =
     NumberFormat.getNumberInstance(Locale.getDefault()).apply { minimumFractionDigits = 1; maximumFractionDigits = 1 }.format(v)
 
 private fun signed(v: Double): String = (if (v > 0) "+" else if (v < 0) "−" else "") + one(kotlin.math.abs(v))
+
+/** A day as the wearer's language writes it; one that is no date stays as it is. */
+private fun longDay(day: String): String = runCatching { java.time.LocalDate.parse(day).format(
+    java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(Locale.getDefault())) }.getOrDefault(day)

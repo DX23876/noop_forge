@@ -2323,6 +2323,7 @@ private sealed interface LoggerSheet {
 }
 
 /** The routines of the plan, one of which joins the running session. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun AddRoutineSheet(onDismiss: () -> Unit, onPick: (String) -> Unit) {
     val context = LocalContext.current

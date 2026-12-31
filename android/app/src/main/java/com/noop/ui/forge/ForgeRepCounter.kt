@@ -198,7 +198,7 @@ private fun NameAndLine(row: JSONObject, line: String, modifier: Modifier) {
 private fun TapButton(row: JSONObject, counter: Counter) {
     val view = LocalView.current
     Box(Modifier.heightIn(min = 48.dp).widthIn(min = 60.dp).clip(CircleShape).background(Forge.colors.inset)
-            .clickable(role = Role.Button) { ForgeHaptic.LIGHT.play(view); counter.tap(row) }
+            .clickable(role = Role.Button) { ForgeHaptic.COMMIT.play(view); counter.tap(row) }
             .clearAndSetSemantics { contentDescription = row.optString("spoken") }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
         Text("+" + row.optInt("amount"), style = Forge.type.body.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text)
     }
