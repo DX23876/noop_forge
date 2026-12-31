@@ -6065,7 +6065,7 @@
   "Your weight plan: %@ → %@.": "你的體重計畫：%@ → %@。",
   "minutes": "分鐘",
   "studio.session.balance": "平衡",
-  "Training's part: about %lld to %lld %% of the weekly deficit, if you don't eat it back.": "訓練的貢獻：約佔每週熱量缺口的 %lld–%lld%，前提是不把它吃回來。",
+  "Training's part: about %lld to %lld %% of the weekly deficit, if you don't eat it back.": "訓練的貢獻：約佔每週熱量缺口的 %lld–%lld%%，前提是不把它吃回來。",
   "200 m time": "200 公尺用時",
   "400 m time": "400 公尺用時",
   "25 m": "25 公尺",

@@ -828285,7 +828285,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anteil des Trainings: etwa %lld bis %lld % des wöchentlichen Defizits, wenn du es nicht wieder isst."
+            "value" : "Anteil des Trainings: etwa %lld bis %lld %% des wöchentlichen Defizits, wenn du es nicht wieder isst."
           }
         },
         "en" : {
@@ -828297,49 +828297,49 @@
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parte del entrenamiento: entre %lld y %lld % del déficit semanal, si no lo vuelves a comer."
+            "value" : "Parte del entrenamiento: entre %lld y %lld %% del déficit semanal, si no lo vuelves a comer."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Part de l'entraînement : environ %lld à %lld % du déficit hebdomadaire, si tu ne le remanges pas."
+            "value" : "Part de l'entraînement : environ %lld à %lld %% du déficit hebdomadaire, si tu ne le remanges pas."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parte dell'allenamento: circa %lld–%lld % del deficit settimanale, se non lo rimangi."
+            "value" : "Parte dell'allenamento: circa %lld–%lld %% del deficit settimanale, se non lo rimangi."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Udział treningu: około %lld–%lld % tygodniowego deficytu, jeśli go nie dojesz."
+            "value" : "Udział treningu: około %lld–%lld %% tygodniowego deficytu, jeśli go nie dojesz."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Parte do treino: cerca de %lld a %lld % do défice semanal, se não o voltares a comer."
+            "value" : "Parte do treino: cerca de %lld a %lld %% do défice semanal, se não o voltares a comer."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вклад тренировок: примерно %lld–%lld % недельного дефицита, если не съедать его обратно."
+            "value" : "Вклад тренировок: примерно %lld–%lld %% недельного дефицита, если не съедать его обратно."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "训练的贡献：约占每周热量缺口的 %lld–%lld%，前提是不把它吃回来。"
+            "value" : "训练的贡献：约占每周热量缺口的 %lld–%lld%%，前提是不把它吃回来。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "訓練的貢獻：約佔每週熱量缺口的 %lld–%lld%，前提是不把它吃回來。"
+            "value" : "訓練的貢獻：約佔每週熱量缺口的 %lld–%lld%%，前提是不把它吃回來。"
           }
         }
       }
