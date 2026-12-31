@@ -5343,7 +5343,7 @@
     <string name="fsw2_lim_no">NIE</string>
     <string name="fsw2_lim_partly">częściowo</string>
     <string name="fsw2_lim_recovery">Recovery i Strain</string>
-    <string name="fsw2_lim_sleep">Inscenizacja snu</string>
+    <string name="fsw2_lim_sleep">Rozpoznawanie faz snu</string>
     <string name="fsw2_lim_spo2">Tlen we krwi (SpO₂)</string>
     <string name="fsw2_lim_stress">Stres (na urządzeniu)</string>
     <string name="fsw2_lim_title">Co odczytuje Forge</string>
@@ -6631,7 +6631,7 @@
     <string name="l10n_sleep_screen_stages_vs_typical_28463f24">Etapy vs typowe</string>
     <string name="l10n_sleep_screen_tap_when_you_re_heading_to_1f401690">Stuknij, gdy idziesz do łóżka lub gdy się obudzisz. Każde dotknięcie jest rejestrowane z czasem. Nie zmienia to wykrytego dzisiejszego snu.</string>
     <string name="l10n_sleep_screen_this_moves_the_night_to_a_fac2fb46">Spowoduje to przeniesienie nocy do czasu, w którym nie ma zarejestrowanych danych. Nie można tam wyprowadzić etapów, więc może być wyświetlany jako pusty, dopóki nie pokryją go dane.</string>
-    <string name="l10n_sleep_screen_this_night_scored_high_efficiency_but_a11d90eb">Tej nocy uzyskano wysoką wydajność, ale bardzo małą głębokość lub fazę REM, co jest bardziej prawdopodobne, że chybiono w szacunkach inscenizacji niż rzeczywisty niedobór regenerujący. Sumy pozostają bez zmian; przeczytaj uważnie podział.</string>
+    <string name="l10n_sleep_screen_this_night_scored_high_efficiency_but_a11d90eb">Tej nocy sen był wydajny, ale snu głębokiego lub REM wyszło bardzo mało. To raczej błąd w podziale na fazy niż prawdziwy brak regeneracji. Sumy pozostają bez zmian, a na podział patrz z ostrożnością.</string>
     <string name="l10n_sleep_screen_undo_39fc7212">Cofnij</string>
     <string name="l10n_sleep_screen_undo_sleep_deletion_1774a23c">Cofnij usunięcie snu</string>
     <string name="l10n_sleep_screen_woke_cfbb59a8">Obudziłem się</string>

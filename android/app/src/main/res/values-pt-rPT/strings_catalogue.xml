@@ -5314,7 +5314,7 @@
     <string name="fsw2_lim_no">não</string>
     <string name="fsw2_lim_partly">em parte</string>
     <string name="fsw2_lim_recovery">Recovery &amp; strain</string>
-    <string name="fsw2_lim_sleep">Encenação do sono</string>
+    <string name="fsw2_lim_sleep">Deteção das fases do sono</string>
     <string name="fsw2_lim_spo2">Oxigénio no sangue (SpO₂)</string>
     <string name="fsw2_lim_stress">Stress (on-device)</string>
     <string name="fsw2_lim_title">O que o Forge lê</string>
@@ -6590,7 +6590,7 @@
     <string name="l10n_sleep_screen_stages_vs_typical_28463f24">Estágios versus típico</string>
     <string name="l10n_sleep_screen_tap_when_you_re_heading_to_1f401690">Toque quando estiver a ir para a cama ou ao acordar. Cada toque é registado com a hora. Isto não altera o sono detetado desta noite.</string>
     <string name="l10n_sleep_screen_this_moves_the_night_to_a_fac2fb46">Isto move a noite para um horário sem dados registados. Os estágios não podem ser derivados aí, pelo que podem aparecer como vazios até que os dados o cubram.</string>
-    <string name="l10n_sleep_screen_this_night_scored_high_efficiency_but_a11d90eb">Esta noite obteve alta eficiência, mas muito pouco profundo ou REM, mais provavelmente uma falha na estimativa de preparação do que um défice restaurativo real. Os totais são mantidos como estão; leia a divisão com atenção.</string>
+    <string name="l10n_sleep_screen_this_night_scored_high_efficiency_but_a11d90eb">Esta noite o sono foi eficiente, mas com muito pouco sono profundo ou REM. É mais provável ser um erro na divisão das fases do que uma verdadeira falta de recuperação. Os totais ficam como estão; lê a divisão com cuidado.</string>
     <string name="l10n_sleep_screen_undo_39fc7212">Desfazer</string>
     <string name="l10n_sleep_screen_undo_sleep_deletion_1774a23c">Desfazer exclusão do sono</string>
     <string name="l10n_sleep_screen_woke_cfbb59a8">Acordei</string>

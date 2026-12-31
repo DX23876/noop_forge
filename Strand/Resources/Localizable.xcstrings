@@ -376535,13 +376535,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inscenizacja o niskim stopniu pewności. Tej nocy uzyskano wysoką wydajność, ale bardzo małą głębokość lub fazę REM, co jest raczej błędem w szacunkach niż rzeczywistym niedoborem regenerującym."
+            "value" : "Podział na fazy jest tej nocy niepewny. Sen był wydajny, ale snu głębokiego lub REM wyszło bardzo mało. To raczej błąd oszacowania niż prawdziwy brak regeneracji."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encenação de baixa confiança. Esta noite teve alta eficiência, mas muito pouco profundo ou REM, mais provavelmente uma estimativa errada do que um défice restaurador real."
+            "value" : "A divisão em fases desta noite é pouco segura. O sono foi eficiente, mas com muito pouco sono profundo ou REM. É mais provável ser um erro de estimativa do que uma verdadeira falta de recuperação."
           }
         },
         "ru" : {
@@ -513707,13 +513707,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inscenizacja snu"
+            "value" : "Rozpoznawanie faz snu"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Encenação do sono"
+            "value" : "Deteção das fases do sono"
           }
         },
         "ru" : {
@@ -560126,13 +560126,13 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tej nocy uzyskano wysoką wydajność, ale bardzo małą głębokość lub fazę REM, co jest bardziej prawdopodobne, że chybiono w szacunkach inscenizacji niż rzeczywisty niedobór regenerujący. Sumy pozostają bez zmian; przeczytaj uważnie podział."
+            "value" : "Tej nocy sen był wydajny, ale snu głębokiego lub REM wyszło bardzo mało. To raczej błąd w podziale na fazy niż prawdziwy brak regeneracji. Sumy pozostają bez zmian, a na podział patrz z ostrożnością."
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esta noite obteve alta eficiência, mas muito pouco profundo ou REM, mais provavelmente uma falha na estimativa de preparação do que um défice restaurativo real. Os totais são mantidos como estão; leia a divisão com atenção."
+            "value" : "Esta noite o sono foi eficiente, mas com muito pouco sono profundo ou REM. É mais provável ser um erro na divisão das fases do que uma verdadeira falta de recuperação. Os totais ficam como estão; lê a divisão com cuidado."
           }
         },
         "ru" : {
