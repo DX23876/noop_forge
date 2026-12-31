@@ -561,7 +561,7 @@
  },
  "The daily backup": {
   "core": [
-   "Packages/StrandCore/Sources/StrandCore/BackupArchive.swift: FileHash.sha256Hex(of: dbURL)"
+   "Packages/StrandCore/Sources/StrandCore/BackupArchive.swift: FileHash.sha256Hex(of: dbURL, eachPiece"
   ]
  },
  "A running GPS workout on Android": {

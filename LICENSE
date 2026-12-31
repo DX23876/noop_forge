@@ -13,6 +13,9 @@ Scope and notices:
   DISCLAIMER.md and ATTRIBUTION.md.
 - Third-party components keep their own licenses and are not relicensed by this
   file. See NOTICE for the full list (GRDB.swift and ZIPFoundation are MIT).
+- Forge's own artwork (exercise movements, medals, the figures Grist, Marv and Svea, photos and
+  drawings) is not covered by this license. Using it in another app needs written permission; see
+  "Forge's own artwork" in ATTRIBUTION.md.
 - Required Notice: Copyright 2026 NoopApp
 - Required Notice: Copyright 2026 DX23876 (NOOP Forge) – https://github.com/DX23876/noop_forge
 - Required Notice: Copyright 2026 gdorgian (Aura) – https://github.com/gdorgian/aura – https://x.com/Busy__K

@@ -199,3 +199,6 @@ Required Notice: Copyright 2026 gdorgian (Aura) – https://github.com/gdorgian/
 
 Anyone who passes on any part of this code, changed or not, has to include all three lines with the
 license terms.
+
+The exercise movements, medals, figures and pictures made for NOOP Forge are not part of that license. Please ask
+before using them in another app: [Forge's own artwork](ATTRIBUTION.md#forges-own-artwork-ask-before-using-it-in-another-app).

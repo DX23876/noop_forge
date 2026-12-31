@@ -302,7 +302,7 @@ against its output.
 The figure is a modified and rigged version of the Écorché anatomy model by Charleeh
 (https://github.com/Charleeh/ecorche), CC BY-SA 4.0. It builds on BodyParts3D, © The Database Center for Life
 Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. Hands, head and feet come from MakeHuman (CC0).
-The modified figure (`figure.bin.gz`) is therefore shared under CC BY-SA 4.0 as well. The movements are NOOP Forge's own work.
+The modified figure (`figure.bin.gz`) is therefore shared under CC BY-SA 4.0 as well. The movements are NOOP Forge's own work (see "Forge's own artwork").
 Drawn with three.js (MIT, © three.js authors), including its `OrbitControls` and `RoomEnvironment`.
 
 ## The figure on Today (`FigureClips/`, the pictures `figure_*`)
@@ -310,3 +310,15 @@ Drawn with three.js (MIT, © three.js authors), including its `OrbitControls` an
 Body, face and skeleton start from the MakeHuman base mesh, its targets and its rig, taken with the Blender add-on MPFB
 (https://github.com/makehumancommunity/mpfb2). These assets are released under CC0 1.0, and the add-on's licence says that nothing is
 claimed over what is made with them. The paint, clothes, hair, props and movements are NOOP Forge's own work.
+
+## Forge's own artwork: ask before using it in another app
+
+The exercise movements (`Exercise3D/moves.bin` and the files they are made from), the medals with their pictures and
+frames, the figures Grist, Marv and Svea with their pictures and clips, and the photos and drawings made for NOOP Forge
+are © 2026 DX23876. They are part of NOOP Forge and may be passed on with it, also in a changed copy of NOOP Forge kept
+for personal use. **Using them in another app, a website or a product needs written permission first**: open an issue at
+https://github.com/DX23876/noop_forge/issues. The PolyForm licence of the code does not cover them.
+
+This leaves alone what others hold rights in: the body of the turnable figure stays CC BY-SA 4.0 as described above,
+and everything this file credits to someone else keeps its own licence. What an earlier release handed out under other
+terms keeps those terms.
