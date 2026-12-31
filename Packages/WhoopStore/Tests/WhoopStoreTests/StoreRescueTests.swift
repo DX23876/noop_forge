@@ -297,6 +297,15 @@ final class StoreRescueTests: XCTestCase {
         XCTAssertEqual(names.filter { $0.contains("rescue") || $0.contains("kept") }, [])
     }
 
+    func testALineCountsEntriesAndNotTheirParts() {
+        let report = StoreRescueReport(carried: ["workout": 3, "trainingWorkoutSet": 40, "hrSample": 9], left: ["trainingWorkoutSet": 2])
+        let workouts = report.lines.first { $0.group == .workouts }
+        let readings = report.lines.first { $0.group == .readings }
+        XCTAssertEqual(readings?.carried, 9)
+        XCTAssertEqual(workouts?.carried, 3)
+        XCTAssertEqual(workouts?.left, 0)
+    }
+
     func testEveryTableOfTheStoreHasAGroupOrIsBookkeeping() async throws {
         let store = try await WhoopStore.inMemory()
         let tables = try await store.tableNames()

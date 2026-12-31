@@ -89,6 +89,8 @@ enum ScreenIdle {
         case strapSync
         /// A smart trainer NOOP controls, so that its Stop button stays on the screen.
         case trainer
+        /// The store is being rebuilt (`StoreProblemView`): a locked phone would stop it halfway.
+        case storeRebuild
     }
 
     /// UserDefaults key for the "Keep screen on while syncing" toggle (default OFF). iOS-only behaviour;

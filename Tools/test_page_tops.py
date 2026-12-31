@@ -45,6 +45,7 @@ PARTS = {
     "LiveWorkoutZonesPage": "page of the live workout, under its header",
     "StudioCompletionView": "last step of the guided session, no bar",
     "RhythmConsentGate": "one question, no bar",
+    "StoreNoticePage": "covers the whole app while the store is closed, no bar; it ends below the status bar",
     "PlanPauseStep": "last step of the status sheet, no bar; its first line is its head",
     # Sheets whose head stands above the scroll view, so nothing scrolls under it.
     "AddDeviceWizard": "fixed head",

@@ -11,10 +11,11 @@ public struct StoreRescueReport: Sendable, Equatable, Codable {
 
     public struct Line: Sendable, Equatable {
         public let group: Group
+        /// Entries in the wearer's sense: workouts, not the sets and laps stored under them.
         public let carried: Int
-        /// Rows known to have stayed behind.
+        /// Entries known to have stayed behind.
         public let left: Int
-        /// More stayed behind than could be counted.
+        /// More stayed behind than can be named as entries: rows nobody can count, or parts of entries.
         public let incomplete: Bool
     }
 
@@ -35,6 +36,14 @@ public struct StoreRescueReport: Sendable, Equatable, Codable {
 
     public init() {}
 
+    /// A report with given counts, for a page shown without a rescue (a demo start, a test).
+    public init(carried: [String: Int], left: [String: Int] = [:], unreadable: [String] = [], startedEmpty: Bool = false) {
+        self.carried = carried
+        self.left = left
+        self.unreadable = unreadable
+        self.startedEmpty = startedEmpty
+    }
+
     public var carriedTotal: Int { carried.values.reduce(0, +) }
     public var leftTotal: Int { left.values.reduce(0, +) + unknown.values.reduce(0) { $0 + max(0, $1) } }
     /// Every row of the old file is in the new one.
@@ -47,8 +56,13 @@ public struct StoreRescueReport: Sendable, Equatable, Codable {
         var came: [Group: Int] = [:]
         var stayed: [Group: Int] = [:]
         var broken: Set<Group> = []
-        for (table, rows) in carried { if let group = Self.group(of: table) { came[group, default: 0] += rows } }
-        for (table, rows) in left { if let group = Self.group(of: table) { stayed[group, default: 0] += rows } }
+        for (table, rows) in carried where Self.isEntry(table) {
+            if let group = Self.group(of: table) { came[group, default: 0] += rows }
+        }
+        for (table, rows) in left where rows > 0 {
+            guard let group = Self.group(of: table) else { continue }
+            if Self.isEntry(table) { stayed[group, default: 0] += rows } else { broken.insert(group) }
+        }
         for table in unreadable { broken.insert(Self.group(of: table) ?? .other) }
         for rows in unknown.values {
             if rows < 0 { broken.insert(.other) } else { stayed[.other, default: 0] += rows }
@@ -75,6 +89,21 @@ public struct StoreRescueReport: Sendable, Equatable, Codable {
         for (prefix, group) in prefixes where table.hasPrefix(prefix) { return group }
         return .other
     }
+
+    /// Whether one row of `table` is one entry of its group. Of raw readings and what has no group of its own, every row is.
+    private static func isEntry(_ table: String) -> Bool {
+        switch group(of: table) {
+        case .readings, .other: return true
+        case nil: return false
+        default: return entries.contains(table)
+        }
+    }
+
+    private static let entries: Set<String> = [
+        "sleepSession", "dailyMetric", "workout", "trainingWorkoutNative", "trainingRoutineNative", "trainingProgram",
+        "dayPlan", "foodLogEntry", "bodyWeightEntry", "journal", "journalEvent", "labMarker", "medicationDose", "ecgReading",
+        "conversationEntry", "coachMessage",
+    ]
 
     private static let bookkeeping: Set<String> = [
         "rawStreamCounter", "rawStreamBucket", "cursors", "analysisInputRevision", "analysisDeviceRevision",

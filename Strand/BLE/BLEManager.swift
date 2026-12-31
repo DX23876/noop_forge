@@ -1896,6 +1896,8 @@ public final class BLEManager: NSObject, ObservableObject {
         } catch {
             let ns = error as NSError
             log("Backfill: bootstrap FAILED opening store — \(ns.domain) code=\(ns.code): \(ns.localizedDescription)")
+            // The page over the app says it too (`StoreProblemHost`); this is the same reason in the strap log.
+            if let problem = StoreOpenStatus.state(path: path).problem { log("Store: not open, \(problem.diagnosticCode)") }
             return
         }
         // Route deviceId through the device registry: use the active device's id (migration v15 seeds

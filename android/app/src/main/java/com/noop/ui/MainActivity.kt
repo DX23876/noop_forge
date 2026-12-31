@@ -1967,6 +1967,7 @@ private fun WithMigrationOverlay(content: @androidx.compose.runtime.Composable (
     androidx.compose.foundation.layout.Box {
         content()
         StoreMigrationOverlay()
+        com.noop.ui.forge.StoreProblemOverlay()
     }
 }
 

@@ -102,6 +102,8 @@ struct StrandApp: App {
                 // Keep date/number words on the same bundle language as every localized string. A pending
                 // Settings change intentionally becomes active only after the documented reopen.
                 .environment(\.locale, AppLanguage.activeLocale)
+                // The store did not open: what happened and what can be done, and the result of a rebuild.
+                .overlay { StoreProblemHost(model: model) }
                 .chartStyle(chartStyleRaw)
                 .noopAccent(accentRaw, customHex: accentCustomHex)
                 // Dynamic Type now scales the prose/label roles (StrandFont). Cap the upper end so the

@@ -50,6 +50,9 @@ object CoreShadow {
         followDevices(context, deviceId.takeIf { followActive })
     }
 
+    /** The core's store, open or not. */
+    fun storeFile(context: Context): File = File(context.filesDir, "core/noop-core.sqlite")
+
     /**
      * Opens the core's store and starts the session under [deviceId] once per process, without reading the
      * device registry: the registry itself lives in this store ([CoreDb]), so its first read opens it here under
@@ -60,7 +63,7 @@ object CoreShadow {
         if (!started) synchronized(this) {
             if (started) return@synchronized
             if (!installResources(context)) return false
-            val store = File(context.filesDir, "core/noop-core.sqlite").apply { parentFile?.mkdirs() }
+            val store = storeFile(context).apply { parentFile?.mkdirs() }
             val result = SwiftCore.shadowStart(store.path, deviceId)
             started = result == 0
             Log.i(TAG, "shadow session start=$result for $deviceId")
