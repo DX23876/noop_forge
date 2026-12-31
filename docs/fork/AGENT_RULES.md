@@ -179,6 +179,16 @@ gives the commands.
 - **Photo rounds:** every page is photographed on iOS and Android side by side before it counts as done;
   one difference list, fixed in one pass, one APK, then one more round.
 
+**Many packages at once (lessons of 2026-12-31).** When several agents write in worktrees of their own:
+
+- After each merge, compile the core with its tests (`swift build --build-tests` in `Packages/NoopCoreJNI`) before the next one
+  goes in. Tests nobody ran were wrong or did not compile.
+- Migration numbers are given out while merging, never in advance; a package's texts go into the catalog right after its merge.
+- A test for a new page starts from an empty store, and a new page is looked at once on a freshly installed app. Filling the store
+  in the test hid pages that showed exercise ids to a new user.
+- Photo rounds run behind the build lock with the other phone's simulator off: next to a render the Android emulator stops answering.
+- A long run goes to the background with a result file of its own.
+
 ## Choosing models for agents
 
 Pick the cheapest model that is safe for the task; spend tokens where a mistake is expensive.
