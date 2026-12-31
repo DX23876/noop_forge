@@ -119,7 +119,7 @@ public extension Figure.Gesture {
 
 public extension Figure.Person {
     /// Whether the apps carry clips of this one.
-    var hasClips: Bool { self == .grist }
+    var hasClips: Bool { self == .grist || self == .marv }
 
     /// Standing at rest in those clothes, as every clip begins and ends.
     func standing(_ outfit: Figure.Outfit?) -> String? {
