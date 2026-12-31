@@ -293,9 +293,13 @@ final class CoachGoalSetupProposalTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         let engine = AICoachEngine(repo: Repository(deviceId: "test-goal-catalog-\(UUID().uuidString)"))
 
+        // From the clock, because the coach refuses a date that has passed.
+        let now = Date()
+        let end = Repository.localDayKey(now.addingTimeInterval(90 * 86_400))
+        let start = Repository.localDayKey(now.addingTimeInterval(-90 * 86_400))
         let result = await engine.proposeGoalSetupTool(input: [
-            "goal": ["template": "endurance.distanceTotal", "target": 1_000, "target_date": "2026-12-31",
-                     "count_from": "2026-01-01", "sports": ["Running"]],
+            "goal": ["template": "endurance.distanceTotal", "target": 1_000, "target_date": end,
+                     "count_from": start, "sports": ["Running"]],
         ], proposalStore: proposals)
 
         XCTAssertTrue(result.contains("NOT active"), result)

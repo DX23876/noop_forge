@@ -67,8 +67,9 @@ final class HrvTimelineWindowedRmssdTests: XCTestCase {
         let dev = "my-whoop"
         try await store.upsertDevice(id: dev, mac: nil, name: "WHOOP")
         let base = 1_780_000_000
-        // Seconds with few beats, as a 4.0 stores them: one in ten.
-        try await store.insert(Streams(rr: (0..<120).map { RRInterval(ts: base + $0 * 10, rrMs: 900 + ($0 % 2) * 16) }),
+        // Few beats: two that follow each other every ten seconds. Single ones would each stand behind a hole in the
+        // recording, and no beat difference is taken across one.
+        try await store.insert(Streams(rr: (0..<240).map { RRInterval(ts: base + $0 / 2 * 10, rrMs: 900 + ($0 % 2) * 16) }),
                                deviceId: dev)
         let repo = Repository(deviceId: dev)
         repo.setStoreForTesting(store)
