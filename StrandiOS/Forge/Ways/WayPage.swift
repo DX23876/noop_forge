@@ -33,7 +33,10 @@ struct WayPage: View {
             }
             if let read { WayPaceCard(pacing: read.pacing, family: way.family, title: way.title) }
             // Without a pace nobody can say when it ends.
-            if let read, read.pacing.seconds != nil { WayBeforeCard(way: read).id(way) }
+            if let read, let seconds = read.pacing.seconds {
+                // A way that was changed keeps its name, so its time is part of who the card is.
+                WayBeforeCard(way: read).id("\(way.id)|\(seconds)")
+            }
             ForgeGroup {
                 WayFavouriteRow(way: way)
                 if let workout = way.workout {
