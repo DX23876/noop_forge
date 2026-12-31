@@ -282,7 +282,7 @@ internal fun TrainingWeekHead(planned: List<CoreTraining.PlannedDay>, viewModel:
                             else -> 4.dp
                         }
                         Box(Modifier.fillMaxWidth().height(height).drawBehind {
-                            val round = androidx.compose.ui.geometry.CornerRadius(4.dp.toPx(), 4.dp.toPx())
+                            val round = androidx.compose.ui.geometry.CornerRadius(minOf(size.width, size.height) / 2)  // a capsule, as iOS
                             if (plannedOpen) {
                                 val stroke = 1.5.dp.toPx()
                                 drawRoundRect(tint.copy(alpha = 0.7f), topLeft = androidx.compose.ui.geometry.Offset(stroke / 2, stroke / 2),

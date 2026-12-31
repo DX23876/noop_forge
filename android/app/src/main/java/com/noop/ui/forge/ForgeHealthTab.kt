@@ -593,12 +593,14 @@ private fun RemoveBadge(modifier: Modifier, onClick: () -> Unit) {
  */
 @Composable
 internal fun HealthLinkRow(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: androidx.compose.ui.graphics.Color,
-                           title: String, subtitle: String?, onClick: () -> Unit) {
+                           title: String, subtitle: String?, plain: Boolean = false, onClick: () -> Unit) {
     val colors = Forge.colors
     Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space3),
         verticalAlignment = Alignment.CenterVertically) {
-        ForgeMenuIcon(icon, tint, MenuTileSize)
+        if (plain) Box(Modifier.size(MenuTileSize), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = colors.text, modifier = Modifier.size(MenuTileSize * 0.8f))
+        } else ForgeMenuIcon(icon, tint, MenuTileSize)
         Spacer(Modifier.size(ForgeMetrics.space3))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             Text(title, style = Forge.type.body.copy(fontSize = ForgeDisplaySize.callout, fontWeight = FontWeight.SemiBold), color = colors.text)

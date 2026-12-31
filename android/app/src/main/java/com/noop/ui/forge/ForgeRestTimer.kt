@@ -186,7 +186,7 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
     val leftMs = rest.pausedLeftMs ?: (rest.endsAtMs - now)
     val over = RestRules.countsPastZero && !paused && leftMs < 0
     val totalMs = (rest.endsAtMs - rest.startedAtMs).coerceAtLeast(1)
-    val accent = Forge.colors.accent
+    val accent = Forge.colors.trainingAccent
     Column(modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.screenPadding).padding(bottom = ForgeMetrics.space2)
                // Solid: the dock lies over the sets, which showed through a theme's see-through cards.
                .background(Forge.colors.surfaceTop.compositeOver(Forge.colors.canvas.copy(alpha = 1f)), RoundedCornerShape(ForgeMetrics.sheetRadius))
@@ -201,18 +201,18 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
                      style = Forge.type.title1.copy(fontSize = ForgeDisplaySize.figureLarge, fontFeatureSettings = "tnum"),
                      modifier = Modifier.semantics { contentDescription = context.getString(R.string.forge_lg_rest_remaining) })
             }
-            if (!over) Text("−15", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = accent,
+            if (!over) Text("−15", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text,
                  modifier = Modifier.minimumInteractiveComponentSize().clickable {
                      onChange(if (paused) rest.copy(pausedLeftMs = (rest.pausedLeftMs!! - 15_000).coerceAtLeast(0))
                               else rest.copy(endsAtMs = maxOf(System.currentTimeMillis(), rest.endsAtMs - 15_000)))
                  }.semantics { contentDescription = context.getString(R.string.forge_lg_minus15) })
-            Text("+15", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = accent,
+            Text("+15", style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text,
                  modifier = Modifier.minimumInteractiveComponentSize().clickable {
                      onChange(if (paused) rest.copy(pausedLeftMs = rest.pausedLeftMs!! + 15_000, endsAtMs = rest.endsAtMs + 15_000)
                               else rest.copy(endsAtMs = maxOf(rest.endsAtMs, System.currentTimeMillis()) + 15_000))
                  }.semantics { contentDescription = context.getString(R.string.forge_lg_plus15) })
             if (!over) Icon(if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
-                 stringResource(if (paused) R.string.forge_lg_resume else R.string.forge_lg_pause), tint = accent,
+                 stringResource(if (paused) R.string.forge_lg_resume else R.string.forge_lg_pause), tint = Forge.colors.text,
                  modifier = Modifier.minimumInteractiveComponentSize().clickable {
                      val t = System.currentTimeMillis()
                      // Resuming keeps the rest's length: it ends the time left from now and started that length before.
@@ -220,8 +220,8 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
                               else rest.copy(pausedLeftMs = (rest.endsAtMs - t).coerceAtLeast(0)))
                  })
             Text(stringResource(R.string.forge_lg_skip), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                 color = Forge.colors.onDark,
-                 modifier = Modifier.minimumInteractiveComponentSize().background(accent, RoundedCornerShape(50)).clickable { onChange(null) }
+                 color = Forge.colors.onTrainingAccent,
+                 modifier = Modifier.minimumInteractiveComponentSize().background(Forge.colors.trainingFill, RoundedCornerShape(50)).clickable { onChange(null) }
                      .padding(horizontal = 14.dp, vertical = 7.dp))
         }
         LoggerBar((1f - leftMs.toFloat() / totalMs).coerceIn(0f, 1f), accent)

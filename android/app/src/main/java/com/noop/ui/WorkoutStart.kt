@@ -5,6 +5,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
@@ -57,8 +58,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-/** Strength on top of the start page, as iOS's `StrengthStartSection`: today's plan or a freestyle session. */
-data class StrengthStart(val todayTitles: List<String>, val onStart: () -> Unit,
+/** So many routines stand on the start page before "Show all" (iOS `inlineRoutineLimit`). */
+private const val INLINE_ROUTINES = 3
+
+/** Strength on top of the start page, as iOS's `StrengthStartSection`: today's plan, a freestyle session and the routines. */
+data class StrengthStart(val todayTitles: List<String>, val onStart: () -> Unit, val onFreestyle: () -> Unit,
                          val routines: List<Routine> = emptyList(), val onRoutine: (String) -> Unit = {}) {
     /** One routine card: its id, title and number of exercises. */
     data class Routine(val id: String, val title: String, val exercises: Int)
@@ -142,17 +146,25 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 Text(androidx.compose.ui.res.stringResource(R.string.ws_explainer), style = NoopType.footnote,
                      color = Palette.textSecondary)
                 if (strength != null) {
-                    val plan = strength.todayTitles.isNotEmpty()
-                    StartCard(Icons.Rounded.Dumbbell,
-                              androidx.compose.ui.res.stringResource(if (plan) R.string.forge_th_start_today else R.string.forge_th_freestyle),
-                              if (plan) strength.todayTitles.joinToString(" · ")
-                              else androidx.compose.ui.res.stringResource(R.string.forge_th_freestyle_detail),
-                              Palette.trainingTint) { onDismiss(); strength.onStart() }
-                    // Every routine as its own card, as iOS lists them under freestyle.
-                    strength.routines.forEach { r ->
+                    if (strength.todayTitles.isNotEmpty()) {
+                        StartCard(Icons.Rounded.CalendarMonth, androidx.compose.ui.res.stringResource(R.string.forge_th_start_today),
+                                  strength.todayTitles.joinToString(" · "), Palette.trainingTint) { onDismiss(); strength.onStart() }
+                    }
+                    StartCard(Icons.Rounded.Dumbbell, androidx.compose.ui.res.stringResource(R.string.forge_th_freestyle),
+                              androidx.compose.ui.res.stringResource(R.string.forge_th_freestyle_detail),
+                              Palette.trainingTint) { onDismiss(); strength.onFreestyle() }
+                    // Every other routine as its own card, three of them until "Show all", as iOS lists them under freestyle.
+                    var allRoutines by remember { mutableStateOf(false) }
+                    val shownRoutines = if (allRoutines) strength.routines else strength.routines.take(INLINE_ROUTINES)
+                    shownRoutines.forEach { r ->
                         StartCard(Icons.Rounded.Dumbbell, r.title,
                                   androidx.compose.ui.res.stringResource(R.string.forge_training_exercises_count, r.exercises),
                                   Palette.trainingTint) { onDismiss(); strength.onRoutine(r.id) }
+                    }
+                    if (!allRoutines && strength.routines.size > INLINE_ROUTINES) {
+                        androidx.compose.material3.TextButton(onClick = { allRoutines = true }) {
+                            Text(com.noop.core.StudioText.t("Show all"), color = Palette.trainingTint.legibleText())
+                        }
                     }
                     Text(androidx.compose.ui.res.stringResource(R.string.ws_activities), style = NoopType.title2,
                          color = Palette.textPrimary, modifier = Modifier.padding(top = 6.dp))
@@ -252,7 +264,7 @@ private fun StartSportRow(sp: Sport, isSelected: Boolean, onPick: () -> Unit) {
     val tags = if (!sp.isDistanceSport) null
                else androidx.compose.ui.res.stringResource(R.string.forge_th_route) + " · " +
                     androidx.compose.ui.res.stringResource(R.string.ws_outdoor)
-    StartCard(sportIcon(sp.name), WorkoutEditing.shownSport(sp.name), tags, Palette.effortColor, isSelected, onPick)
+    StartCard(sportIcon(sp.name), WorkoutEditing.shownSport(sp.name), tags, Palette.trainingTint, isSelected, onPick)
 }
 
 /** One start card: a tinted icon tile, a title, an optional detail line and a chevron. */

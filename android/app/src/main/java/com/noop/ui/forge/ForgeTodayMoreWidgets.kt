@@ -337,7 +337,7 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
         } else {
             ForgeTileEmpty(Icons.Rounded.CalendarMonth, stringResource(R.string.forge_nx_none), trainingAccent)
             Spacer(Modifier.height(ForgeMetrics.space3))
-            Row(Modifier.heightIn(min = 40.dp).background(trainingAccent, CircleShape).clickable(onClick = onOpenTraining)
+            Row(Modifier.heightIn(min = 40.dp).background(Forge.colors.trainingFill, CircleShape).clickable(onClick = onOpenTraining)
                     .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Add, contentDescription = null, tint = onTrainingAccent, modifier = Modifier.size(16.dp))
                 Text(stringResource(R.string.forge_nx_plan), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),

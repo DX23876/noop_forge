@@ -1058,15 +1058,16 @@ internal enum class ClassicFontRole { FIGURE, TITLE, SECTION, HEADLINE, BODY, CA
 /**
  * A style of the screens drawn with the classic tokens (`NoopType`) in the active theme's face for [role], as iOS's
  * `StrandFont` resolves through `themedOr`: in the new design a theme that sets that role draws its family and weight
- * at the style's own size; the style is returned unchanged in the shipped design and for a role the theme leaves at
- * the default. A figure takes the theme's figure weight for its size, as [ForgeType]'s figures do.
+ * at the style's own size. A role the theme leaves at the default takes the new design's own face ([forgeType]'s), so a
+ * classic page beside a Forge page does not fall back to the phone's font; the shipped design keeps the style. A figure takes the theme's figure weight for its size, as [ForgeType]'s figures do.
  */
 internal fun themedClassicStyle(style: TextStyle, role: ClassicFontRole): TextStyle {
     if (!ForgeDesign.preview) return style
     val theme = ForgeColorProfile.current.theme
     val f = theme.fonts
     val d = ThemeCatalog.defaultFonts
-    if (f == d) return style
+    val plain = style.copy(fontFamily = if (role == ClassicFontRole.FIGURE) roundedFamily else textFamily)
+    if (f == d) return plain
     val (own, default) = when (role) {
         ClassicFontRole.FIGURE -> f.figure to d.figure
         ClassicFontRole.TITLE -> f.title to d.title
@@ -1076,7 +1077,7 @@ internal fun themedClassicStyle(style: TextStyle, role: ClassicFontRole): TextSt
         ClassicFontRole.CAPTION -> f.caption to d.caption
         ClassicFontRole.LABEL -> f.label to d.label
     }
-    if (own == default) return style
+    if (own == default) return plain
     val weight = if (role == ClassicFontRole.FIGURE) {
         val step = (theme.typography ?: ThemeTypography.STANDARD).figureWeightStep
         figureWeight(own, step = step, size = if (style.fontSize.isSp) style.fontSize.value else 17f)

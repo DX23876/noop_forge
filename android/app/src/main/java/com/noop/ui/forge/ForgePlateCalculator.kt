@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.noop.ui.legibleText
 import com.noop.R
 import com.noop.core.CoreTraining
 import com.noop.ui.NoopPrefs
@@ -119,7 +120,7 @@ internal fun ForgePlateCalculator(targetKg: Double, onClose: () -> Unit) {
                         Text(stringResource(R.string.forge_pl_profile_line, profile.platesKg.size, weight(profile.barKg)),
                              style = Forge.type.caption, color = Forge.colors.textTertiary)
                     }
-                    if (selected == profile.id) Icon(Icons.Rounded.Check, contentDescription = null, tint = Forge.colors.accent)
+                    if (selected == profile.id) Icon(Icons.Rounded.Check, contentDescription = null, tint = Forge.colors.trainingAccent)
                     IconButton(onClick = { saveProfiles(profiles - profile, if (selected == profile.id) "" else selected) }) {
                         Icon(Icons.Rounded.Delete, stringResource(R.string.forge_training_remove_exercise), tint = Forge.colors.textTertiary)
                     }
@@ -133,7 +134,7 @@ internal fun ForgePlateCalculator(targetKg: Double, onClose: () -> Unit) {
                 val existing = profiles.firstOrNull { it.name.equals(name, ignoreCase = true) }
                 val profile = EquipmentProfile(existing?.id ?: UUID.randomUUID().toString().uppercase(), name, bar, available)
                 saveProfiles(profiles.filterNot { it.id == profile.id } + profile, profile.id)
-            }) { Text(stringResource(R.string.forge_pl_save), color = Forge.colors.accent) }
+            }) { Text(stringResource(R.string.forge_pl_save), color = Forge.colors.trainingAccent.legibleText()) }
         }
         ForgeTitledCard(stringResource(R.string.forge_pl_target), null) {
             WeightField(stringResource(R.string.forge_pl_total), target, units) { target = it }

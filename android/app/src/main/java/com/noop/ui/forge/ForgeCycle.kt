@@ -245,7 +245,7 @@ internal fun ForgeCyclePage(viewModel: AppViewModel, onBack: () -> Unit, startLo
         if (result != null) {
             ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
                 TrainingGroupRow(Icons.Rounded.CalendarMonth, MenuTopic.neutral.color(), stringResource(R.string.forge_cy_cycle_history),
-                                 snap.historyLine.text(), false) { sub = CycleSub.History }
+                                 snap.historyLine.text(), false, plain = false) { sub = CycleSub.History }
             }
         }
         SleepSectionTitle(stringResource(R.string.forge_cy_settings))

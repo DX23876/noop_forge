@@ -93,8 +93,8 @@ internal fun StrengthWords(title: String, line: String) {
 internal fun StrengthDoneRow(title: String, action: String, enabled: Boolean = true, onAction: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Forge.colors.charge, modifier = Modifier.size(18.dp))
-        Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.charge,
+        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Forge.colors.trainingAccent, modifier = Modifier.size(18.dp))
+        Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.trainingAccent.legibleText(),
              modifier = Modifier.weight(1f))
         StrengthRowAction(action, enabled = enabled, onClick = onAction)
     }

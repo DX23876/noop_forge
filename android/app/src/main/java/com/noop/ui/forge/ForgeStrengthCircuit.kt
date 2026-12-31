@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.noop.ui.legibleText
 import com.noop.core.CoreStrengthRound
 import com.noop.core.CoreTraining
 import com.noop.core.StudioText
@@ -76,8 +77,8 @@ internal fun CircuitCard(circuit: CoreStrengthRound.Circuit, stations: List<Pair
             when {
                 circuit.result != null -> {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Forge.colors.charge, modifier = Modifier.size(18.dp))
-                        Text(circuit.result, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.charge)
+                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Forge.colors.trainingAccent, modifier = Modifier.size(18.dp))
+                        Text(circuit.result, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.trainingAccent.legibleText())
                     }
                     if (circuit.roundsDone > 0) StrengthRowAction(StudioText.t("Undo last round"), onClick = actions.undo)
                 }

@@ -347,14 +347,14 @@ fun MuscleAnalyticsPage(muscles: CoreTraining.MuscleAnalytics, onClose: () -> Un
     SettingsColumn {
         PageTitle(stringResource(R.string.forge_th_muscle_analytics), onClose, trailing = {
             androidx.compose.material3.TextButton(onClick = onClose) {
-                Text(stringResource(R.string.forge_th_done), color = Forge.colors.charge,
+                Text(stringResource(R.string.forge_th_done), color = Forge.colors.trainingAccent.legibleText(),
                      style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold))
             }
         })
         ForgeCard(Modifier.fillMaxWidth()) {
             MuscleAnalyticsSurface(muscles, compact = false) { mode, id -> open = mode to id }
         }
-        Text(stringResource(R.string.forge_th_musclemap_license), style = Forge.type.caption, color = Forge.colors.charge)
+        Text(stringResource(R.string.forge_th_musclemap_license), style = Forge.type.caption, color = Forge.colors.trainingAccent.legibleText())
     }
 }
 

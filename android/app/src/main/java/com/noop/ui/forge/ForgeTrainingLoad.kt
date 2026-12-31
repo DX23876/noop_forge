@@ -1162,7 +1162,7 @@ private fun RecomputeCardioHistory(sessions: Int, onDone: () -> Unit) {
     Text(StudioText.t("%lld stored sessions were priced with a different maximum heart rate. Recalculating uses your current one wherever the heart rate is still stored; sessions whose heart rate is gone keep their load.", sessions),
          style = Forge.type.subhead, color = Forge.colors.textSecondary)
     if (running) androidx.compose.material3.CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-    else TextButton(onClick = { asking = true }) { Text(StudioText.t("Recalculate"), color = Forge.colors.charge) }
+    else TextButton(onClick = { asking = true }) { Text(StudioText.t("Recalculate"), color = Forge.colors.trainingAccent.legibleText()) }
     if (asking) androidx.compose.material3.AlertDialog(onDismissRequest = { asking = false },
         title = { Text(StudioText.t("Recalculate cardio history")) },
         confirmButton = {
@@ -1227,7 +1227,7 @@ private fun LoadDetailPage(o: CoreTrainingLoad.Output, d: LoadDetail, onReload: 
     SettingsColumn {
         PageTitle(title, onClose, trailing = {
             TextButton(onClick = onClose) {
-                Text(stringResource(R.string.forge_th_done), color = Forge.colors.charge,
+                Text(stringResource(R.string.forge_th_done), color = Forge.colors.trainingAccent.legibleText(),
                      style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold))
             }
         })

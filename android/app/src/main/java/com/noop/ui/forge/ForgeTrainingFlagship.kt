@@ -724,7 +724,7 @@ private fun PlanSetupDialog(kind: String, t: CoreTrainingFlagship.Texts, allowRa
                         val on = n in days
                         val name = d.getDisplayName(TextStyle.FULL, java.util.Locale.getDefault())
                         Box(Modifier.weight(1f).heightIn(min = ForgeMetrics.minHitTarget)
-                                .background(if (on) green else Forge.colors.inset, CircleShape)
+                                .background(if (on) Forge.colors.trainingFill else Forge.colors.inset, CircleShape)
                                 .clickable(role = Role.Checkbox) { days = if (on) days - n else days + n }
                                 .semantics { contentDescription = name; selected = on },
                             contentAlignment = Alignment.Center) {

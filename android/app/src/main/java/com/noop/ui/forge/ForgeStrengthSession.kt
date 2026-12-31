@@ -35,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.noop.ui.legibleText
 import com.noop.core.CoreTrainingSession
 import com.noop.core.StudioText
 import com.noop.ui.UnitFormatter
@@ -174,9 +175,9 @@ private fun SetRow(s: CoreTrainingSession.Set, number: String, kind: String, mas
             Text("≈" + whole(shown), Modifier.clearAndSetSemantics { contentDescription = spoken }, style = Forge.type.caption, color = colors.textSecondary)
         }
         when (s.type) {
-            "dropset" -> Text(StudioText.t("drop"), style = Forge.type.caption, color = colors.charge)
-            "failure" -> Text(StudioText.t("to failure"), style = Forge.type.caption, color = colors.charge)
-            "rest_pause", "amrap" -> Text(setTypeName(s.type), style = Forge.type.caption, color = colors.charge)
+            "dropset" -> Text(StudioText.t("drop"), style = Forge.type.caption, color = colors.trainingAccent.legibleText())
+            "failure" -> Text(StudioText.t("to failure"), style = Forge.type.caption, color = colors.trainingAccent.legibleText())
+            "rest_pause", "amrap" -> Text(setTypeName(s.type), style = Forge.type.caption, color = colors.trainingAccent.legibleText())
         }
     }
 }

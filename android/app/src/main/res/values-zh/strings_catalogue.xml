@@ -2985,7 +2985,7 @@
     <string name="forge_lg_col_rpe">RPE</string>
     <string name="forge_lg_col_set">组</string>
     <string name="forge_lg_col_time">时间</string>
-    <string name="forge_lg_col_weight">重量</string>
+    <string name="forge_lg_col_weight">体重</string>
     <string name="forge_lg_copy_down">复制到下面的组</string>
     <string name="forge_lg_discard">放弃本次训练</string>
     <string name="forge_lg_discard_msg">本次训练记录的所有组都会被删除，历史记录中不会保留任何内容。此操作无法撤销。</string>

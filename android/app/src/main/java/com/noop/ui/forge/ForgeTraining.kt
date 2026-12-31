@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.legibleText
 import com.noop.ui.Palette
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -773,8 +774,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         val today = snapshot?.week?.firstOrNull { it.isToday }?.openRoutineIds.orEmpty()
         val titles = snapshot?.routines?.filter { it.id in today }?.map { it.title }.orEmpty()
         StartWorkoutSheet(vm = viewModel, onDismiss = { showAll = false; reload() },
-                          strength = com.noop.ui.StrengthStart(titles, { start(today) },
-                              snapshot?.routines.orEmpty().map { com.noop.ui.StrengthStart.Routine(it.id, it.title, it.exerciseCount) },
+                          strength = com.noop.ui.StrengthStart(titles, { start(today) }, { start(emptyList()) },
+                              snapshot?.routines.orEmpty().filter { it.id !in today }.map { com.noop.ui.StrengthStart.Routine(it.id, it.title, it.exerciseCount) },
                               { id -> start(listOf(id)) }))
     }
     if (addingWorkout) com.noop.ui.ManualWorkoutDialog(editing = null, onDismiss = { addingWorkout = false },
@@ -909,7 +910,7 @@ private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
  */
 @Composable
 private fun TrainingStartHero(day: org.json.JSONObject?, onStart: () -> Unit, onAdd: () -> Unit, onImported: () -> Unit) {
-    val fill = Forge.colors.trainingAccent
+    val fill = Forge.colors.trainingFill
     val ink = Forge.colors.onTrainingAccent
     val context = androidx.compose.ui.platform.LocalContext.current
     val vm: com.noop.ui.AppViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
@@ -1001,10 +1002,10 @@ private fun TintButton(label: String, icon: ImageVector? = null, onClick: () -> 
     Row(Modifier.heightIn(min = ForgeMetrics.minHitTarget).clickable(role = Role.Button, onClick = onClick).padding(horizontal = ForgeMetrics.space1),
         verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
-            Icon(icon, contentDescription = null, tint = Forge.colors.charge, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = null, tint = Forge.colors.trainingAccent, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(ForgeMetrics.space1))
         }
-        Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.charge)
+        Text(label, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.trainingAccent.legibleText())
     }
 }
 
@@ -1306,7 +1307,7 @@ private fun ScheduleEditor(routines: List<CoreTraining.Routine>, onClose: () -> 
                     if (saved != true) sayFailed(context, "The schedule could not be saved.")
                     onClose()
                 }
-            }) { Text(stringResource(R.string.forge_th_save), color = Forge.colors.charge,
+            }) { Text(stringResource(R.string.forge_th_save), color = Forge.colors.trainingAccent.legibleText(),
                       style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold)) }
         })
         if (routines.isEmpty()) {
@@ -1367,7 +1368,7 @@ private fun DayEditor(day: CoreTraining.PlannedDay, routines: List<CoreTraining.
             TextButton(onClick = {
                 val ids = routines.map { it.id }.filter { it in chosen }
                 write("The day could not be changed.") { CoreTraining.setDay(day.day, ids, rest) }
-            }) { Text(stringResource(R.string.forge_th_save), color = Forge.colors.charge,
+            }) { Text(stringResource(R.string.forge_th_save), color = Forge.colors.trainingAccent.legibleText(),
                       style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold)) }
         })
         ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius, contentPadding = ForgeMetrics.space2) {
@@ -2028,9 +2029,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 val shown = if (compact) exercise.sets.withIndex().filter { !it.value.done }.take(1)
                             else exercise.sets.withIndex().toList()
                 if (compact && shown.isEmpty()) Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = Forge.colors.charge, modifier = Modifier.size(16.dp))
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = Forge.colors.trainingAccent, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.forge_wl_complete), style = Forge.type.caption, color = Forge.colors.charge)
+                    Text(stringResource(R.string.forge_wl_complete), style = Forge.type.caption, color = Forge.colors.trainingAccent.legibleText())
                 } else LoggerSetHeader(columns, previousColumn, effortScale)
                 var working = 0
                 // One set number everywhere: a warm-up and a drop or rest-pause segment take none of their own.
@@ -2447,19 +2448,19 @@ private fun PlanAndLibrary(s: CoreTraining.Snapshot?, onBack: () -> Unit, onOpen
         }
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             // One hue each (the menu-colour rule, ForgeMenuHues), not the effort orange on every row.
-            TrainingGroupRow(Icons.Rounded.CalendarMonth, MenuHue.indigo.color(), stringResource(R.string.forge_plan_plans), "", false) { onOpen(TrainingPage.Plans) }
-            TrainingGroupRow(Icons.Rounded.Add, MenuTopic.training.color(), stringResource(R.string.forge_th_browse_starters), "", true) { onOpen(TrainingPage.Starters) }
-            TrainingGroupRow(Icons.Rounded.Dumbbell, MenuTopic.water.color(), stringResource(R.string.forge_hevy_routines), "", true) { onOpen(TrainingPage.HevyRoutines) }
+            TrainingGroupRow(Icons.Rounded.CalendarMonth, MenuHue.indigo.color(), stringResource(R.string.forge_plan_plans), "", false, plain = false) { onOpen(TrainingPage.Plans) }
+            TrainingGroupRow(Icons.Rounded.Add, MenuTopic.training.color(), stringResource(R.string.forge_th_browse_starters), "", true, plain = false) { onOpen(TrainingPage.Starters) }
+            TrainingGroupRow(Icons.Rounded.Dumbbell, MenuTopic.water.color(), stringResource(R.string.forge_hevy_routines), "", true, plain = false) { onOpen(TrainingPage.HevyRoutines) }
             // no topic of its own; a free hue
             TrainingGroupRow(Icons.Rounded.Search, MenuHue.blue.color(), stringResource(R.string.forge_library_title),
-                             stringResource(R.string.forge_library_subtitle), true) { onOpen(TrainingPage.Library) }
+                             stringResource(R.string.forge_library_subtitle), true, plain = false) { onOpen(TrainingPage.Library) }
             TrainingGroupRow(Icons.Rounded.History, MenuTopic.journal.color(), stringResource(R.string.forge_history_title),
-                             stringResource(R.string.forge_history_subtitle), true) { onOpen(TrainingPage.History) }
+                             stringResource(R.string.forge_history_subtitle), true, plain = false) { onOpen(TrainingPage.History) }
             TrainingGroupRow(Icons.Rounded.Dumbbell, MenuTopic.body.color(), stringResource(R.string.forge_th_muscle_analytics),
-                             stringResource(R.string.forge_th_explore_muscles), true) { onOpen(TrainingPage.Muscles) }
+                             stringResource(R.string.forge_th_explore_muscles), true, plain = false) { onOpen(TrainingPage.Muscles) }
             // water teal is the Hevy import's; another import in the neighbouring hue
             TrainingGroupRow(Icons.Rounded.Add, MenuHue.cyan.color(), stringResource(R.string.forge_lifting_title),
-                             stringResource(R.string.forge_lifting_detail), true) { onOpen(TrainingPage.Import) }
+                             stringResource(R.string.forge_lifting_detail), true, plain = false) { onOpen(TrainingPage.Import) }
         }
     }
 }

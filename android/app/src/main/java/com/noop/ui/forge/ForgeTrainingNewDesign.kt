@@ -106,7 +106,7 @@ internal fun ForgeCapsuleChip(title: String, icon: ImageVector? = null, prominen
     // A prominent chip under a theme with filled buttons (`ThemeButtonFill.FILLED_PILL`): the accent fills the capsule.
     val filled = (prominent || chosen) && forgeFilledControls
     val ink = if (filled) (if (training) colors.onTrainingAccent else colors.onAccent) else if (chosen) accent.legibleOnWash(0.18f) else if (prominent) accent.legibleText() else colors.text
-    Row(Modifier.heightIn(min = 36.dp).background(if (filled) (if (training) accent else colors.accentFill) else if (chosen) accent.copy(alpha = 0.18f) else colors.inset, CircleShape)
+    Row(Modifier.heightIn(min = 36.dp).background(if (filled) (if (training) colors.trainingFill else colors.accentFill) else if (chosen) accent.copy(alpha = 0.18f) else colors.inset, CircleShape)
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
         val symbol = if (chosen) androidx.compose.material.icons.Icons.Rounded.Check else icon
@@ -316,11 +316,11 @@ internal fun TrainingRecentList(workouts: List<WorkoutRow>, viewModel: com.noop.
 
 /** One row of a grouped list: a coloured icon tile, title and subtitle, the chevron, as iOS's `ForgeRow`. */
 @Composable
-internal fun TrainingGroupRow(icon: ImageVector, tint: Color, title: String, subtitle: String, divider: Boolean, onClick: () -> Unit) {
+internal fun TrainingGroupRow(icon: ImageVector, tint: Color, title: String, subtitle: String, divider: Boolean, plain: Boolean = true, onClick: () -> Unit) {
     val colors = Forge.colors
     if (divider) Box(Modifier.padding(start = MenuRowLabelInset).fillMaxWidth().height(ForgeMetrics.hairline).background(colors.divider))
-    // The symbol on its tile, as every menu row (ForgeMenuIcon, the menu-colour rule of 2026-12-18).
-    HealthLinkRow(icon, tint, title, subtitle, onClick)
+    // A plain symbol, as iOS's `ForgeRow(plainMark: true)`; [plain] false keeps the menu's coloured tile.
+    HealthLinkRow(icon, tint, title, subtitle, plain = plain, onClick = onClick)
 }
 
 /**

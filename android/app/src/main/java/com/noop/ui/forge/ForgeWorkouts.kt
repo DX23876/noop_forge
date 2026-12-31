@@ -224,7 +224,7 @@ private const val DAY_MONTH_ONLY = "dMMM"
 private fun ActionChip(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, prominent: Boolean, onClick: () -> Unit) {
     val colors = Forge.colors
     // The Training tab's orange, as iOS: Charge's green is a score's colour, not an action's.
-    val fill = if (prominent) forgeTabTint(ForgeTab.Training) else colors.inset
+    val fill = if (prominent) colors.trainingFill else colors.inset
     val ink = if (prominent) Forge.colors.onTrainingAccent else colors.text
     Row(Modifier.heightIn(min = 48.dp).clip(CircleShape).background(fill).combinedClickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = ForgeMetrics.space4), verticalAlignment = Alignment.CenterVertically,

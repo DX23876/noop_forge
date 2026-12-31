@@ -78,6 +78,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.noop.ui.legibleText
 import com.noop.R
 import com.noop.core.CoreTraining
 import com.noop.core.StudioText
@@ -129,7 +130,7 @@ internal fun LoggerTopBar(title: String, onMinimize: () -> Unit, onFinish: () ->
                 }
                 androidx.compose.material3.DropdownMenu(open, onDismissRequest = { open = false }) { menu { open = false } }
             }
-            Text(stringResource(R.string.forge_lg_finish), style = Forge.type.headline, color = Forge.colors.charge,
+            Text(stringResource(R.string.forge_lg_finish), style = Forge.type.headline, color = Forge.colors.trainingAccent.legibleText(),
                  modifier = Modifier.clickable(onClick = onFinish).padding(horizontal = 10.dp, vertical = 8.dp))
         }
     }
@@ -159,7 +160,7 @@ internal fun LoggerHeaderCard(figures: CoreTraining.Figures?, units: UnitSystem,
             }
         }
         Spacer(Modifier.height(ForgeMetrics.space3))
-        LoggerBar((f?.completedSets ?: 0).toFloat() / (f?.totalSets ?: 0).coerceAtLeast(1), Forge.colors.charge)
+        LoggerBar((f?.completedSets ?: 0).toFloat() / (f?.totalSets ?: 0).coerceAtLeast(1), Forge.colors.trainingAccent)
     }
 }
 
@@ -295,13 +296,13 @@ internal fun LoggerSetHeader(columns: List<TrainingSetInput>, showsPrevious: Boo
 private fun columnTitle(field: TrainingSetInput): String = when (field) {
     TrainingSetInput.Weight -> stringResource(R.string.forge_lg_col_weight)
     TrainingSetInput.Reps -> stringResource(R.string.forge_lg_col_reps)
-    TrainingSetInput.Left -> stringResource(R.string.forge_library_left).uppercase()
-    TrainingSetInput.Right -> stringResource(R.string.forge_library_right).uppercase()
+    TrainingSetInput.Left -> stringResource(R.string.forge_library_left)
+    TrainingSetInput.Right -> stringResource(R.string.forge_library_right)
     TrainingSetInput.Seconds -> stringResource(R.string.forge_lg_col_time)
     TrainingSetInput.Distance -> stringResource(R.string.forge_lg_col_dist)
 }
 
-/** Weight and reps keep iOS's fixed widths beside the PREVIOUS column; otherwise the fields share the row. */
+/** Weight and reps keep iOS's fixed widths beside the last-time column; otherwise the fields share the row. */
 @Composable
 private fun RowScope.fieldWidth(field: TrainingSetInput, showsPrevious: Boolean): Modifier = when {
     showsPrevious && field == TrainingSetInput.Weight -> Modifier.width(LoggerColumns.weight)
@@ -315,7 +316,7 @@ internal fun showsPreviousColumn(mode: String): Boolean =
 
 /**
  * One set: its badge (number or W), the last session's set, the value pills, the effort badge and the check.
- * The next set to log is ringed in Charge green; a completed set dims a little.
+ * The next set to log is ringed in the training orange; a completed set dims a little.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -340,7 +341,7 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
     val focusManager = LocalFocusManager.current
     val entry = rememberSetEntry(set, columns, massUnits, distanceUnits)
     fun commit(done: Boolean = set.done) = onChange(entry.values(done))
-    val charge = Forge.colors.charge
+    val lift = Forge.colors.trainingAccent
     val shape = RoundedCornerShape(ForgeMetrics.groupedRadius)
     // The rest dock comes up over the lower edge and lay on the very set that is next: the row asks for its room too.
     val intoView = remember { BringIntoViewRequester() }
@@ -352,7 +353,7 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
         intoView.bringIntoView(Rect(0f, 0f, rowSize.width.toFloat(), rowSize.height + dock))
     }
     Row(Modifier.fillMaxWidth().bringIntoViewRequester(intoView).onSizeChanged { rowSize = it }
-            .then(if (isNext) Modifier.background(charge.copy(alpha = 0.10f), shape).border(1.dp, charge.copy(alpha = 0.45f), shape) else Modifier)
+            .then(if (isNext) Modifier.background(lift.copy(alpha = 0.10f), shape).border(1.dp, lift.copy(alpha = 0.45f), shape) else Modifier)
             .alpha(if (set.done) 0.72f else 1f).padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(LoggerColumns.spacing), verticalAlignment = Alignment.CenterVertically) {
         // The set's badge opens what can be done to the set: carry its numbers down to the sets
@@ -470,11 +471,11 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
                 .semantics { contentDescription = context.getString(if (set.done) R.string.forge_lg_mark_open else R.string.forge_lg_mark_done) },
             contentAlignment = Alignment.Center) {
             when {
-                set.done -> Box(Modifier.size(26.dp).background(charge, CircleShape), contentAlignment = Alignment.Center) {
+                set.done -> Box(Modifier.size(26.dp).background(Forge.colors.trainingFill, CircleShape), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
                 }
-                isNext -> Box(Modifier.size(26.dp).border(1.5.dp, charge, CircleShape), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Check, contentDescription = null, tint = charge, modifier = Modifier.size(16.dp))
+                isNext -> Box(Modifier.size(26.dp).border(1.5.dp, lift, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = lift, modifier = Modifier.size(16.dp))
                 }
                 else -> Box(Modifier.size(26.dp).border(1.5.dp, Forge.colors.textTertiary, CircleShape))
             }

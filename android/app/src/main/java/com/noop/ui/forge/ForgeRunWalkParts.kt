@@ -44,7 +44,7 @@ import org.json.JSONObject
 @Composable
 internal fun PlanSolidButton(title: String, symbol: String? = null, busy: Boolean = false, enabled: Boolean = true, onClick: () -> Unit) {
     val ink = Forge.colors.onTrainingAccent
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).alpha(if (enabled) 1f else 0.5f).clip(CircleShape).background(Forge.colors.trainingAccent)
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).alpha(if (enabled) 1f else 0.5f).clip(CircleShape).background(Forge.colors.trainingFill)
             .clickable(enabled = enabled && !busy, role = Role.Button, onClick = onClick).padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
         if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = ink, strokeWidth = 2.dp)
@@ -60,7 +60,7 @@ internal fun PlanHeading(text: String) = Text(text, Modifier.semantics { heading
 @Composable
 internal fun PlanChip(label: String, on: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, dot: Boolean = false, name: String? = null, onClick: () -> Unit) {
     val ink = if (on) Forge.colors.onTrainingAccent else Forge.colors.text
-    Column(modifier.heightIn(min = 48.dp).alpha(if (enabled) 1f else 0.4f).clip(CircleShape).background(if (on) Forge.colors.trainingAccent else Forge.colors.surface)
+    Column(modifier.heightIn(min = 48.dp).alpha(if (enabled) 1f else 0.4f).clip(CircleShape).background(if (on) Forge.colors.trainingFill else Forge.colors.surface)
                .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                .semantics { selected = on; name?.let { contentDescription = it } }.padding(horizontal = 12.dp, vertical = 8.dp),
            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {

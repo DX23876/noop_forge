@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.noop.ui.legibleText
 import com.noop.core.StudioText
 import com.noop.ui.NoopPrefs
 
@@ -41,7 +42,7 @@ internal fun StrapTapHint() {
             Text(StudioText.t("Double-tap the strap: next set"), style = Forge.type.footnote, color = Forge.colors.textSecondary,
                  modifier = Modifier.weight(1f))
             IconButton(onClick = { expanded = true }) {
-                Icon(Icons.Rounded.Info, contentDescription = StudioText.t("How strap logging works"), tint = Forge.colors.accent)
+                Icon(Icons.Rounded.Info, contentDescription = StudioText.t("How strap logging works"), tint = Forge.colors.trainingAccent)
             }
         }
         return
@@ -51,14 +52,14 @@ internal fun StrapTapHint() {
              style = Forge.type.subhead, color = Forge.colors.text)
         listOf("1×" to "Set logged", "2×" to "Timed set over", "0×" to "Not logged, the phone says why").forEach { (count, meaning) ->
             Row(Modifier.semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                Text(count, style = Forge.type.subhead.copy(fontFeatureSettings = "tnum"), color = Forge.colors.accent,
+                Text(count, style = Forge.type.subhead.copy(fontFeatureSettings = "tnum"), color = Forge.colors.trainingAccent.legibleText(),
                      modifier = Modifier.widthIn(min = 24.dp))
                 Text(StudioText.t(meaning), style = Forge.type.subhead, color = Forge.colors.textSecondary)
             }
         }
         Text(StudioText.t("Turn it off in Settings › Training."), style = Forge.type.caption, color = Forge.colors.textSecondary)
         TextButton(onClick = { expanded = false; RestTimerPrefs.strapTapTipDone(context) }, modifier = Modifier.align(Alignment.End)) {
-            Text(StudioText.t("Got it"), color = Forge.colors.accent)
+            Text(StudioText.t("Got it"), color = Forge.colors.trainingAccent.legibleText())
         }
     }
 }

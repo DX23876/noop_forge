@@ -1,5 +1,6 @@
 package com.noop.ui.forge
 
+import com.noop.ui.legibleText
 import com.noop.ui.Palette
 import com.noop.ui.NoopPrefs
 import com.noop.core.StudioText
@@ -174,7 +175,7 @@ internal fun ForgeTrainingSessionDetailPage(id: String, justSaved: Boolean = fal
         echo?.let { ForgeCard(Modifier.fillMaxWidth()) { SessionEchoContent(it) } }
         if (s.groups.isNotEmpty()) OverlineHeader(stringResource(R.string.forge_session_what), stringResource(R.string.forge_session_exercises))
         s.groups.forEach { group -> ForgeCard(Modifier.fillMaxWidth()) {
-            if (group.size > 1) Text(stringResource(R.string.forge_session_superset), style = Forge.type.caption, color = Forge.colors.charge)
+            if (group.size > 1) Text(stringResource(R.string.forge_session_superset), style = Forge.type.caption, color = Forge.colors.trainingAccent.legibleText())
             group.forEachIndexed { index, exercise ->
                 if (index > 0) { Spacer(Modifier.height(ForgeMetrics.space3)); HubDivider(); Spacer(Modifier.height(ForgeMetrics.space3)) }
                 StrengthExerciseBlock(exercise, massUnits, distanceUnits)

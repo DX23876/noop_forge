@@ -60,6 +60,12 @@ class TrainingColour(unittest.TestCase):
         found, _ = offenders(files, r"Palette\.accent\b|solidButtonColors\(\)")
         self.assertEqual(found, [], "use Palette.trainingTint")
 
+    def test_android_solid_buttons_take_the_deeper_orange(self):
+        """White on `trainingAccent` is hard to read; `trainingFill` is the same orange made for a filled button (iOS `trainingFill`)."""
+        files = sorted((ROOT / "android/app/src/main/java/com/noop/ui/forge").rglob("*.kt"))
+        found, _ = offenders(files, r"\.background\((if \([^)]*\) )?(Forge\.colors\.|colors\.)?trainingAccent(,| else|\))")
+        self.assertEqual(found, [], "use Forge.colors.trainingFill under onTrainingAccent")
+
 
 if __name__ == "__main__":
     unittest.main()
