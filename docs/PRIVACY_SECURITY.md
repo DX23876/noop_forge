@@ -349,7 +349,9 @@ On **Plan a route** the wearer sets points and Forge draws the line between them
 place, the way comes from there. Otherwise the iPhone asks once, before anything is sent: with a yes each pair of
 neighbouring points goes to Apple's directions service (`MKDirections`) with the kind of travel (on foot, or by bicycle
 from iOS 26 on); with a no the points are joined by straight lines. The switch **Follow paths with Apple Maps** under the map
-changes the answer. No name, workout or health value is sent; Apple sees the IP address, as any website does. The code is
+changes the answer. The line that comes back is
+held in memory and never stored or exported: a saved route, a file, a picture and a backup hold the wearer's own points and how far the way was, and
+the line is asked for again when the route is opened or followed. No name, workout or health value is sent; Apple sees the IP address, as any website does. The code is
 `StrandiOS/Forge/Ways/AppleWays.swift`. Android asks nobody: map data on the phone, else straight lines. The maps the
 iPhone and the Mac draw are Apple's own (MapKit), which loads the pictures of the area in view from Apple.
 

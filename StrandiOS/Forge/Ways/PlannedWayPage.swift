@@ -31,10 +31,18 @@ struct PlannedWayPage: View {
             }
             let pace = try? await RouteSuggestions.easySpeed(route.plan.family, store: store, now: WaysClock.now, timeZone: .current)
             guard !Task.isCancelled else { return }
-            way = ShownWay(PlannedRouteBook.Entry(route), seconds: route.plan.seconds(metersPerSecond: pace))
+            show(route, pace: pace)
+            guard route.plan.isBare else { return }
+            var whole = route
+            whole.plan = await AppleWays.shared.completing(route.plan)
+            if !Task.isCancelled { show(whole, pace: pace) }
         } catch {
             // What was read before stays.
         }
+    }
+
+    private func show(_ route: PlannedRoute, pace: Double?) {
+        way = ShownWay(PlannedRouteBook.Entry(route), seconds: route.plan.seconds(metersPerSecond: pace))
     }
 }
 
@@ -42,6 +50,8 @@ struct PlannedWayPage: View {
 struct PlannedWayActions: View {
     let id: String
     let title: String
+    /// What the file leaves out beside that.
+    var note: String?
     @State private var exports = false
     @State private var asksDelete = false
     @State private var refusal: String?
@@ -64,7 +74,7 @@ struct PlannedWayActions: View {
                 Button("Without start, end and private places") { export(whole: false) }
                 Button("Cancel", role: .cancel) {}
             } message: {
-                Text("The whole route shows where it starts and ends. That can be your home.")
+                Text(verbatim: [String(localized: "The whole route shows where it starts and ends. That can be your home."), note].compactMap { $0 }.joined(separator: " "))
             }
             ForgeRowDivider(inset: 56)
             Button { asksDelete = true } label: {

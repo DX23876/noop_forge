@@ -112,7 +112,7 @@ enum CoreWayPlan {
         let climb = RoutePlanText.climb(p.climb)
         let seconds = p.seconds(metersPerSecond: pace)
         let hasMap = folder.map { f in p.points.last.map { RoutePaths.covers($0, folder: f) } ?? false } ?? false
-        let pieces = p.legs.map { Piece(polyline: RouteMatch.encode($0.line), isStraight: $0.source == .straight || $0.source == .open) }
+        let pieces = p.legs.map { Piece(polyline: RouteMatch.encode($0.line), isStraight: $0.isStraight) }
         return PlanWire(plan: p, points: p.points.map { Point(lat: $0.lat, lon: $0.lon) }, pieces: pieces, polyline: RouteMatch.encode(p.line), shape: p.shape.rawValue, family: p.family.rawValue,
                         meters: p.meters, climbAboutM: RoutePlanText.climbAboutM(p.climb), climbText: CorePhrase.text(climb), seconds: seconds,
                         paceText: CorePhrase.text(pace == nil ? RoutePlanText.paceUnknown : RoutePlanText.paceMethod),

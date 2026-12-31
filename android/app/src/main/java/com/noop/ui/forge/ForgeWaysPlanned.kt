@@ -128,7 +128,7 @@ internal fun PlanRouteEntry(family: String?) {
 
 /** What can be done with a planned route beside following it: change it, give it on as a file, delete it. */
 @Composable
-internal fun PlannedWayActions(id: String, title: String) {
+internal fun PlannedWayActions(id: String, title: String, note: String? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var changes by rememberSaveable { mutableStateOf(false) }
@@ -163,7 +163,7 @@ internal fun PlannedWayActions(id: String, title: String) {
     refusal?.let { MarkedNote(it, warning = true) }
     if (changes) PlanRouteOverlay(id = id) { changes = false }
     if (exports) AlertDialog(onDismissRequest = { exports = false }, title = { Text(StudioText.t("Export as a GPX file")) },
-        text = { Text(StudioText.t("The whole route shows where it starts and ends. That can be your home.")) },
+        text = { Text(listOfNotNull(StudioText.t("The whole route shows where it starts and ends. That can be your home."), note).joinToString(" ")) },
         confirmButton = {
             TextButton({ export(whole = false) }) { Text(StudioText.t("Without start, end and private places")) }
             TextButton({ export(whole = true) }) { Text(StudioText.t("The whole route")) }

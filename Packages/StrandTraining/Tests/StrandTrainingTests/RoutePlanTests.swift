@@ -106,6 +106,35 @@ final class RoutePlanTests: XCTestCase {
         XCTAssertThrowsError(try JSONDecoder().decode(RoutePlan.self, from: Data(bad.utf8)))
     }
 
+    func testALineOfApplesIsNeverWritten() throws {
+        var p = plan([at(0, 0), at(1_000, 0), at(1_000, 900)])
+        let secret = at(500, 377)
+        p.fill(p.gaps[0], path: [at(0, 0), secret, at(1_000, 0)], heights: [1, 2, 3], source: .apple)
+        p.fill(p.gaps[0], path: [at(1_000, 0), at(1_000, 900)], heights: [100, 90], source: .region)
+        let far = p.meters
+        XCTAssertGreaterThan(far, 2_100); XCTAssertFalse(p.isBare); XCTAssertTrue(p.usesApple); XCTAssertTrue(p.line.contains(secret))
+        let data = try JSONEncoder().encode(p), read = try JSONDecoder().decode(RoutePlan.self, from: data)
+        for q in [read, p.kept] {
+            XCTAssertEqual(q.legs[0].line, [at(0, 0), at(1_000, 0)]); XCTAssertNil(q.legs[0].heights); XCTAssertEqual(q.legs[0].source, .apple)
+            XCTAssertTrue(q.isBare && q.legs[0].isStraight); XCTAssertFalse(q.legs[1].isStraight); XCTAssertEqual(q.meters, far, accuracy: 2, "how far it is stays")
+            XCTAssertEqual(q.gaps, [.init(from: at(0, 0), to: at(1_000, 0))], "Apple is asked again for this leg alone")
+        }
+        // Even a line somebody wrote into such a leg is not read.
+        let forged = try XCTUnwrap(String(data: data, encoding: .utf8)).replacingOccurrences(of: RouteMatch.encode([at(0, 0), at(1_000, 0)]).replacingOccurrences(of: "\\", with: "\\\\"),
+                                                                                             with: RouteMatch.encode([at(0, 0), secret, at(1_000, 0)]).replacingOccurrences(of: "\\", with: "\\\\"))
+        XCTAssertFalse(try JSONDecoder().decode(RoutePlan.self, from: Data(forged.utf8)).line.contains(secret))
+        // No answer: the leg stays what it is, through another round of the store and through a second try.
+        var silent = read
+        silent.fillStraight()
+        XCTAssertEqual(silent, read); XCTAssertEqual(read.applying(.reopen), read)
+        XCTAssertEqual(try JSONDecoder().decode(RoutePlan.self, from: JSONEncoder().encode(read)).meters, read.meters, accuracy: 0.6)
+        XCTAssertFalse(read.applying(.family(.cycling)).usesApple, "a ride does not take the distance of a walk")
+        // An answer fills it.
+        var again = read
+        XCTAssertTrue(again.fill(read.gaps[0], path: [at(0, 0), secret, at(1_000, 0)], source: .apple))
+        XCTAssertFalse(again.isBare); XCTAssertTrue(again.line.contains(secret)); XCTAssertTrue(again.gaps.isEmpty)
+    }
+
     func testAFileBecomesAPlanWhosePartsCanBeMoved() throws {
         let raw = (0...400).map { i -> CoursePoint in
             let f = at(Double(i) * 20, 150 * sin(Double(i) / 20))

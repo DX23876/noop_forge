@@ -9,10 +9,12 @@ import StrandTraining
 ///
 /// Analysis migration required: no.
 struct ShownWay: Identifiable, Equatable {
-    /// How the way is named when a workout follows it: `session:<device|start|sport>`, `course:<id>` or `line:<polyline>`.
+    /// How the way is named when a workout follows it: `session:<device|start|sport>`, `course:<id>`, `plan:<id>` or `line:<polyline>`.
     let id: String
     let title: String
     let line: [RouteFix]
+    /// What may be kept and given on of it, where that is less than what is shown (`RoutePlan.kept`).
+    var keptLine: [RouteFix]?
     let facts: [Fact]
     /// Sentences under the figures: why it fits, what to look out for.
     var notes: [String] = []
@@ -24,6 +26,8 @@ struct ShownWay: Identifiable, Equatable {
     var credit: String?
     /// Set for a route the wearer planned: it can be changed, deleted and given on as a file.
     var plannedId: String?
+    /// What a file or a picture of it leaves out.
+    var exportNote: String?
     /// The sport it is meant for, for the start of a workout on it.
     var family: PlannedDay.Family?
     /// Following asks for a line of some length.
@@ -94,7 +98,7 @@ struct ShownWay: Identifiable, Equatable {
 
     /// `seconds` at the wearer's own pace, where it is known.
     init(_ planned: PlannedRouteBook.Entry, seconds: Double? = nil) {
-        id = "line:\(RouteMatch.encode(planned.line))"
+        id = LiveWorkoutExtras.Follow.planned + planned.id
         title = planned.name.isEmpty ? "\(StudioKind.name(planned.family)), \(RaceUnits.distance(planned.distanceM))" : planned.name
         line = planned.line
         facts = [Fact(label: String(localized: "Distance"), value: RaceUnits.distance(planned.distanceM)),
@@ -104,6 +108,11 @@ struct ShownWay: Identifiable, Equatable {
         taken = String(localized: "Planned by you")
         credit = planned.usesMapData ? RouteCredits.line.words : nil
         plannedId = planned.id
+        if planned.usesApple {
+            keptLine = planned.keptLine
+            exportNote = RoutePlanText.onlyPoints.words
+        }
+        if planned.isBare { notes = [RoutePlanText.bare.words] }
         family = planned.family
         canBeFollowed = planned.canBeFollowed
     }
@@ -112,6 +121,11 @@ struct ShownWay: Identifiable, Equatable {
     static func climbWords(aboutM: Int?) -> String {
         guard let aboutM, aboutM > 0 else { return RoutePlanText.climb(aboutM.map(Double.init)).words }
         return String(localized: "About \(RaceUnits.height(Double(aboutM)))")
+    }
+
+    /// How a workout takes it along.
+    func follow(isReversed: Bool = false) -> LiveWorkoutExtras.Follow {
+        .init(id: id, title: title, line: RouteMatch.encode(keptLine ?? line), isReversed: isReversed, found: keptLine == nil ? nil : RouteMatch.encode(line))
     }
 
     static func shape(isLoop: Bool) -> String { isLoop ? String(localized: "Loop") : String(localized: "One way") }

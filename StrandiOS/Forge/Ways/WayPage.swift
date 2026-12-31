@@ -37,9 +37,9 @@ struct WayPage: View {
                 }
                 .buttonStyle(.plain)
             }
-            if let id = way.plannedId { PlannedWayActions(id: id, title: way.title) }
+            if let id = way.plannedId { PlannedWayActions(id: id, title: way.title, note: way.exportNote) }
         }
-        .sheet(isPresented: $shares) { WayShareFlow(subject: .line(way.line, credit: way.credit)) }
+        .sheet(isPresented: $shares) { WayShareFlow(subject: .line(way.keptLine ?? way.line, credit: way.credit, note: way.exportNote)) }
     }
 
     private var spoken: String { String(localized: "Map of the route: \(way.title)") }

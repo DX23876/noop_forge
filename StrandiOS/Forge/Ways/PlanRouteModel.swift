@@ -48,7 +48,7 @@ final class PlanRouteModel {
     private var past: [RoutePlan] = []
     private var hasAsked = false
     @ObservationIgnored private var search: Task<Void, Never>?
-    @ObservationIgnored private let apple = AppleWays()
+    @ObservationIgnored private let apple = AppleWays.shared
 
     /// What was planned and not saved is there again when the page is opened again, until the app ends.
     private static var drafts: [String: PlanRouteModel] = [:]

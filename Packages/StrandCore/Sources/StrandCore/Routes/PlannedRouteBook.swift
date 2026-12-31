@@ -32,12 +32,20 @@ public enum PlannedRouteBook {
         public var usesMapData: Bool
         /// Following it asks for a line of some length (`RouteToFollow`).
         public var canBeFollowed: Bool
+        /// To be shown and followed.
         public var line: [RouteFix]
+        /// To be kept and given on. The same line unless part of it came from Apple Maps.
+        public var keptLine: [RouteFix]
+        public var usesApple: Bool
+        /// Part of `line` is only the points.
+        public var isBare: Bool
 
         public init(_ r: PlannedRoute) {
             id = r.id; name = r.name; family = r.plan.family; distanceM = r.plan.meters
             climbAboutM = r.plan.climb.map(LoopRoutes.about); usesMapData = r.plan.usesMapData
             line = RouteMatch.simplified(r.plan.line, toleranceM: 3)
+            keptLine = RouteMatch.simplified(r.plan.kept.line, toleranceM: 3)
+            usesApple = r.plan.usesApple; isBare = r.plan.isBare
             let way = RouteToFollow(line)
             canBeFollowed = way != nil; isLoop = way?.isLoop ?? false
         }
@@ -99,10 +107,11 @@ public enum PlannedRouteBook {
     }
 
     /// The way as a GPX file with a track and no times. `whole`: with its start, its end and what lies around private places; else what a shared
-    /// picture would show. nil when nothing is left.
+    /// picture would show. nil when nothing is left. A leg from Apple Maps is only its two points (`RoutePlan.kept`).
     public static func gpx(_ id: String, whole: Bool, title: String, store: WhoopStore, now: Int, timeZone: TimeZone) async throws -> Data? {
         guard let r = try await route(id, store: store) else { throw Refusal.notFound }
-        let parts = whole ? [r.plan.line] : try await WayBook.shared(r.plan.line, store: store, now: now, timeZone: timeZone, toleranceM: 3)
+        let line = r.plan.kept.line
+        let parts = whole ? [line] : try await WayBook.shared(line, store: store, now: now, timeZone: timeZone, toleranceM: 3)
         guard !parts.isEmpty else { return nil }
         let credit = r.plan.usesMapData ? RouteExporter.MapCredit(author: "OpenStreetMap contributors", license: "https://opendatacommons.org/licenses/odbl/1-0/") : nil
         let text = RouteExporter.plannedGpx(name: r.name.isEmpty ? title : r.name, type: r.plan.family.rawValue,
@@ -197,6 +206,11 @@ public enum RoutePlanText {
     public static let paceUnknown = CatalogPhrase("routePlan.paceUnknown", "The time appears once you have recorded a route in this sport.")
     public static let paceMethod = CatalogPhrase("routePlan.paceMethod", "The time comes from your usual pace.")
 
+    /// Beside a route whose line from Apple Maps is not there.
+    public static let bare = CatalogPhrase("routePlan.note.bare", "Part of this route followed Apple Maps. That line is not stored, so it shows straight between your points. The distance is still that of the way.")
+    /// Before such a route is given on.
+    public static let onlyPoints = CatalogPhrase("routePlan.onlyPoints", "Where the line comes from Apple Maps, files and pictures hold only the points you set.")
+
     public static func shape(_ s: RoutePlan.Shape) -> CatalogPhrase {
         switch s {
         case .oneWay: return CatalogPhrase("routePlan.shape.oneWay", "One way")
@@ -209,6 +223,7 @@ public enum RoutePlanText {
     public static func notes(_ p: RoutePlan) -> [CatalogPhrase] {
         guard p.isReady else { return [] }
         var out: [CatalogPhrase] = []
+        if p.isBare { out.append(bare) }
         // A straight piece of a few metres beside a found way is no news.
         if p.straightMeters >= p.meters - 1 {
             out.append(CatalogPhrase("routePlan.note.allStraight", "Straight lines between your points. The real way is longer."))

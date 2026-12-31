@@ -142,9 +142,9 @@ private fun WayPage(opened: ShownWay, onBack: () -> Unit) {
             if (vm != null && last != null) LastWorkoutRow(vm, last)
             HubRow(Icons.Rounded.Share, Forge.colors.trainingAccent, StudioText.t("Share a picture"), "") { shares = true }
         }
-        way.plannedId?.let { PlannedWayActions(it, way.title) }
+        way.plannedId?.let { PlannedWayActions(it, way.title, way.exportNote) }
     }
-    if (shares) WayShareFlow(ShareSubject.Line(way.polyline, way.credit)) { shares = false }
+    if (shares) WayShareFlow(ShareSubject.Line(way.polyline, way.credit, way.exportNote)) { shares = false }
 }
 
 /** Nothing when the workout is not among the ones the app holds any more. */

@@ -91,6 +91,24 @@ final class PlannedRouteBookTests: XCTestCase {
         XCTAssertEqual(PlannedRouteBook.fileName("Öder Weg / 12"), "forge-route-der-weg-12.gpx"); XCTAssertEqual(PlannedRouteBook.fileName("散歩"), "forge-route.gpx")
     }
 
+    func testALineOfApplesStaysOutOfTheStoreAndOutOfFiles() async throws {
+        let store = try await WhoopStore.inMemory(), secret = at(400, 1_500)
+        var p = plan(at(0, 0), at(0, 3_000), at(2_000, 3_000))
+        p.fill(p.gaps[0], path: [at(0, 0), secret, at(0, 3_000)], source: .apple)
+        let r = try await PlannedRouteBook.save(p, name: "Lake", store: store, now: now)
+        XCTAssertGreaterThan(PlannedRouteBook.Entry(r).line.count, 3, "what was just planned is still shown")
+        XCTAssertEqual(PlannedRouteBook.Entry(r).keptLine.count, 3)
+        let row = try await store.raceRecord(.plannedRoute, id: r.id)
+        let written = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(XCTUnwrap(row).json.utf8)) as? [String: Any])
+        let legs = try XCTUnwrap((written["plan"] as? [String: Any])?["legs"] as? [[String: Any]])
+        XCTAssertEqual(legs.map { RouteMatch.decode($0["line"] as? String ?? "")?.count }, [2, 2])
+        let list = try await PlannedRouteBook.entries(store: store), e = try XCTUnwrap(list.first)
+        XCTAssertTrue(e.isBare && e.usesApple); XCTAssertEqual(e.line, e.keptLine); XCTAssertEqual(e.distanceM, r.plan.meters, accuracy: 2)
+        XCTAssertTrue(RoutePlanText.notes(r.plan.kept).contains(RoutePlanText.bare)); XCTAssertFalse(RoutePlanText.notes(r.plan).contains(RoutePlanText.bare))
+        let whole = try await PlannedRouteBook.gpx(r.id, whole: true, title: "", store: store, now: now, timeZone: zone)
+        XCTAssertEqual(try XCTUnwrap(CourseFile.read(XCTUnwrap(whole))).points.count, 3)
+    }
+
     func testAFileWithMapDataNamesItsMakers() {
         let text = RouteExporter.plannedGpx(name: "a", type: "running", parts: [[RoutePoint(lat: 1, lon: 2), RoutePoint(lat: 1.1, lon: 2)], [], [RoutePoint(lat: 3, lon: 2)]],
                                             credit: .init(author: "OpenStreetMap contributors", license: "https://example.org"))
