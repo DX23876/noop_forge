@@ -160,15 +160,29 @@ public enum SkillLadders {
         RoutineExercise(exerciseId: step.id, sets: sets(step), restSeconds: 120)
     }
 
-    /// Puts a step into a routine: in the place of another step of the same ladder, else at the start, where the strength is
-    /// fresh. Nil when the routine holds that step already.
+    /// The entry stands as `exercise` wrote it. Once the wearer gave it sets, a weight, a rest or a note of their own, or put
+    /// it there themselves, it is theirs.
+    static func isOwn(_ e: RoutineExercise, _ step: SkillStep) -> Bool {
+        guard e.exerciseId == step.id, e.restSeconds == 120, e.warmupRestSeconds == nil, e.progression == nil else { return false }
+        guard e.barWeightKg == nil, (e.note ?? "").isEmpty, e.warmupSteps == nil else { return false }
+        let plan = sets(step)
+        guard e.sets.count == plan.count else { return false }
+        return zip(e.sets, plan).allSatisfy { mine, written in
+            // The ids differ, everything else has to be the same.
+            let same = RoutineSetPlan(id: mine.id, repsMin: written.repsMin, repsMax: written.repsMax, holdPerRepS: written.holdPerRepS)
+            return mine == same
+        }
+    }
+
+    /// Puts a step into a routine: in the place of the step this ladder put there before, else at the start, where the strength
+    /// is fresh. An exercise the wearer planned with their own sets is never replaced; the step is added to it. Nil when the
+    /// routine holds that step already, whoever put it there.
     public static func placed(_ ladder: SkillLadder, step n: Int, in routine: TrainingRoutine) -> TrainingRoutine? {
         guard ladder.steps.indices.contains(n) else { return nil }
         let step = ladder.steps[n]
         guard !routine.exercises.contains(where: { step.holds($0.exerciseId) }) else { return nil }
         var out = routine
-        // Only the entry a ladder puts in is swapped; the wearer's own related exercise (a dumbbell split squat) stays.
-        if let at = out.exercises.firstIndex(where: { e in ladder.steps.contains { $0.id == e.exerciseId } }) {
+        if let at = out.exercises.firstIndex(where: { e in ladder.steps.contains { isOwn(e, $0) } }) {
             var new = exercise(step)
             new.supersetId = out.exercises[at].supersetId
             out.exercises[at] = new

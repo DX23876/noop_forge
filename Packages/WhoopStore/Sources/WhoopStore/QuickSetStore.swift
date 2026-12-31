@@ -40,10 +40,10 @@ enum QuickSetSchema {
 }
 
 extension WhoopStore {
-    /// The taps of the days in [from, to], the oldest first.
+    /// The taps of the days in [from, to], the oldest first; of the same second, in the order they were tapped.
     public func quickSets(from: String, to: String) async throws -> [QuickSetRow] {
         try syncRead { db in
-            try Row.fetchAll(db, sql: "SELECT * FROM quickSet WHERE day >= ? AND day <= ? ORDER BY ts, id", arguments: [from, to]).map(Self.quickSet)
+            try Row.fetchAll(db, sql: "SELECT * FROM quickSet WHERE day >= ? AND day <= ? ORDER BY ts, rowid", arguments: [from, to]).map(Self.quickSet)
         }
     }
 

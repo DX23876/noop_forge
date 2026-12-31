@@ -100,6 +100,21 @@ extension WhoopStore {
         }
     }
 
+    /// Changes a document as it is stored at this moment: read and written in one transaction, so nothing written in between is
+    /// lost. `change` answers the new document, or nil to leave it. nil when there is no such document; none is made.
+    @discardableResult
+    public func updateRaceRecord(_ kind: RaceRecordKind, id: String, now: Int, _ change: @Sendable (String) throws -> String?) async throws -> RaceRecord? {
+        try syncWrite { db -> RaceRecord? in
+            guard let row = try Row.fetchOne(db, sql: "SELECT id, json, updatedAt FROM raceRecord WHERE kind = ? AND id = ?",
+                                             arguments: [kind.rawValue, id]) else { return nil }
+            let old = Self.raceRecord(row)
+            guard let json = try change(old.json) else { return old }
+            try db.execute(sql: "UPDATE raceRecord SET json = ?, updatedAt = ? WHERE kind = ? AND id = ?",
+                           arguments: [json, now, kind.rawValue, id])
+            return RaceRecord(id: id, json: json, updatedAt: now)
+        }
+    }
+
     public func deleteRaceRecord(_ kind: RaceRecordKind, id: String) async throws {
         try syncWrite { db in
             try db.execute(sql: "DELETE FROM raceRecord WHERE kind = ? AND id = ?", arguments: [kind.rawValue, id])
