@@ -263,35 +263,42 @@ struct ForgecoreOnToday: View {
             .modifier(ForgecoreReads(on: PageReady.forgecore && isOn))
     }
 
+    /// One line: the battery, its name and where it stands. Everything else is on its page (owner 2026-12-31).
     private var card: some View {
-        ForgeWidgetCard(title: ForgePageCard.forgecore.title, symbol: "bolt.fill", open: .page(.forgecore)) {
-            switch model.phase {
-            case .loading: ForgeLinesLoading(lines: 3)
-            case .failed: said(String(localized: "This could not be read."))
-            case .missing(let why): said(EnergyBatteryText.reason(why).words)
-            case .ready(let r):
-                // The name alone does not say what it is.
-                said(EnergyBatteryText.what.words)
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline) { value(r); Spacer(minLength: 12); morning(r) }
-                    VStack(alignment: .leading, spacing: 2) { value(r); morning(r) }
+        LumenOpening(open: .page(.forgecore)) {
+            HStack(spacing: 12) {
+                if case .ready(let r) = model.phase { ForgecoreBattery(picture: r.picture).frame(width: 52, height: 22) }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: ForgePageCard.forgecore.title).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
+                    if let why {
+                        Text(verbatim: why).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-                ForgecoreBattery(picture: r.picture).frame(height: 24)
-                if let evening = r.atBedtime { said(EnergyBatteryText.atBedtime(evening).words) }
+                Spacer(minLength: 8)
+                switch model.phase {
+                case .ready(let r):
+                    Text.forgeFigure(EnergyBatteryText.value(r.now).words, 22).foregroundStyle(ForgeColor.text)
+                case .loading: ProgressView().controlSize(.small)
+                default: EmptyView()
+                }
+                Image(systemName: "chevron.right").font(ForgeFont.caption).foregroundStyle(ForgeColor.tertiary)
+                    .accessibilityHidden(true)
             }
+            .frame(minHeight: 24)
+            .contentShape(Rectangle())
+            .forgeCard(radius: ForgeRadius.card, padding: 16, wash: ForgeColor.accent)
+            .accessibilityElement(children: .combine)
         }
     }
 
-    private func value(_ r: EnergyBattery.Reading) -> some View {
-        Text.forgeFigure(EnergyBatteryText.value(r.now).words, 32).foregroundStyle(ForgeColor.text)
-    }
-
-    private func morning(_ r: EnergyBattery.Reading) -> some View {
-        Text(verbatim: EnergyBatteryText.morning(r.start).words).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-    }
-
-    private func said(_ text: String) -> some View {
-        Text(verbatim: text).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary).fixedSize(horizontal: false, vertical: true)
+    /// Why there is no level yet, in the core's words.
+    private var why: String? {
+        switch model.phase {
+        case .failed: return String(localized: "This could not be read.")
+        case .missing(let reason): return EnergyBatteryText.reason(reason).words
+        default: return nil
+        }
     }
 }
 

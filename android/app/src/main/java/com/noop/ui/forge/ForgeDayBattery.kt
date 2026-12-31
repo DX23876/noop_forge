@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,7 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -308,24 +308,23 @@ internal fun ForgecoreOnToday(onOpen: () -> Unit) {
     val a = ForgecoreReading.answer
     if (a?.str("missing") == "night") return
     val reading = a?.optJSONObject("reading")
+    // One line: the battery, its name and where it stands. Everything else is on its page (owner 2026-12-31).
     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)) {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            ForgeTileHeader(MoreDest.Forgecore.pageTitle(), Icons.Rounded.Bolt, Forge.colors.accent)
-            when {
-                a == null && ForgecoreReading.failed -> ForgeQuietText(StudioText.t("This could not be read."))
-                a == null -> ForgeLinesLoading(lines = 3)
-                reading == null -> ForgeQuietText(a.str("text").orEmpty())
-                else -> {
-                    // The name alone does not say what it is.
-                    Text(StudioText.t(WHAT), style = Forge.type.body, color = Forge.colors.textSecondary)
-                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        ForgeFigureText(a.str("valueText").orEmpty(), forgeFigureStyle(32f), Forge.colors.text)
-                        Text(a.str("morningText").orEmpty(), Modifier.align(Alignment.Bottom), style = Forge.type.body, color = Forge.colors.textSecondary)
-                    }
-                    ForgecoreBattery(a, Modifier.fillMaxWidth().height(24.dp))
-                    a.str("bedtimeText")?.let { Text(it, style = Forge.type.body, color = Forge.colors.textSecondary) }
+        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+            if (reading != null && a != null) ForgecoreBattery(a, Modifier.size(52.dp, 22.dp))
+            Column(Modifier.weight(1f)) {
+                Text(MoreDest.Forgecore.pageTitle(), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
+                val why = when {
+                    a == null && ForgecoreReading.failed -> StudioText.t("This could not be read.")
+                    a != null && reading == null -> a.str("text")
+                    else -> null
                 }
+                why?.let { Text(it, style = Forge.type.caption, color = Forge.colors.textSecondary) }
             }
+            if (reading != null) ForgeFigureText(a?.str("valueText").orEmpty(), forgeFigureStyle(22f), Forge.colors.text)
+            else if (a == null && !ForgecoreReading.failed) CircularProgressIndicator(Modifier.size(18.dp), color = Forge.colors.textTertiary, strokeWidth = 2.dp)
+            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null, tint = Forge.colors.textTertiary)
         }
     }
 }
