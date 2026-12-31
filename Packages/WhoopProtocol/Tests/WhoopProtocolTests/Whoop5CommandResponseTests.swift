@@ -46,6 +46,20 @@ final class Whoop5CommandResponseTests: XCTestCase {
         XCTAssertEqual(f.parsed["history_newest"]?.intValue, 1780926332)   // 2026-06-08
     }
 
+    /// The same reply with its newest record moved to 2027-02-01. The plausible window ended on 2027-01-15.
+    func testDataRangeHistoryWindowAfterJanuary2027() {
+        var frame = bytes(dataRangeHex)
+        let newest: UInt32 = 1_801_440_000
+        let at = 11 + 3 + 4 * 14
+        XCTAssertEqual(Array(frame[at..<at + 4]), [0x7c, 0xc7, 0x26, 0x6a])
+        for i in 0..<4 { frame[at + i] = UInt8(truncatingIfNeeded: newest >> (8 * i)) }
+        let crc = crc32(frame, 8, frame.count - 4)
+        for i in 0..<4 { frame[frame.count - 4 + i] = UInt8(truncatingIfNeeded: crc >> (8 * i)) }
+        let f = parseFrame(frame, family: .whoop5)
+        XCTAssertTrue(f.ok)
+        XCTAssertEqual(f.parsed["history_newest"]?.intValue, 1_801_440_000)
+    }
+
     /// SYNTHETIC GET_HELLO(145): fake text "WHOOP-FAKE01" at pay[16], fw 50.38.1.0 at pay[93];
     /// everything else zeroed — no real serial, no session token.
     private let helloHex =

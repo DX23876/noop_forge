@@ -1045,7 +1045,7 @@ private func decodeWhoop5CommandResponse(_ frame: [UInt8], fb: FieldBuilder, sch
         var o = 3
         while o + 4 <= pay.count {
             let v = UInt32(pay[o]) | (UInt32(pay[o + 1]) << 8) | (UInt32(pay[o + 2]) << 16) | (UInt32(pay[o + 3]) << 24)
-            if v >= 1_600_000_000 && v <= 1_800_000_000 { oldest = min(oldest, v); newest = max(newest, v) }
+            if v >= 1_600_000_000 && v <= 1_900_000_000 { oldest = min(oldest, v); newest = max(newest, v) }
             o += 4
         }
         if newest > 0 {
@@ -1076,7 +1076,9 @@ private func decodeWhoop5CommandResponse(_ frame: [UInt8], fb: FieldBuilder, sch
         }
         if pay.count >= 97, pay[93] == 50 {
             fb.parsed["fw_version"] = .string("\(pay[93]).\(pay[94]).\(pay[95]).\(pay[96])")
-        } else {
+        } else if pay[1] == 1 {
+            // Only an answer that says SUCCESS has a block to read: firmware 50.40.1.0 refuses revision 3 with a
+            // zeroed body, and that is no moved offset.
             // The guards fail closed by design, which left a strap reporting no firmware with no way to
             // say WHY - a different generation byte and a MOVED offset look identical from a log. Carry
             // the evidence instead; see `firmwareGateDiagnostic`.
