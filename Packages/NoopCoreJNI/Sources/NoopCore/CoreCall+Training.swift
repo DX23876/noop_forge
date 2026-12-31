@@ -472,8 +472,25 @@ extension CoreCall {
         case "training.startDraft":
             let ids = args["routineIds"] as? [String] ?? []
             let dismissed = args["dismissedWorkouts"] as? [String] ?? []
-            return CoreRead.json(await CoreTraining.startDraft(reader: reader, routineIds: ids,
-                                                               dismissedWorkoutSpans: dismissed))
+            // {answer: "save"|"discard", running: id}: what becomes of the workout the wearer was asked about.
+            let answer = CoreTraining.RunningAnswer.Choice(rawValue: string("answer")).map {
+                CoreTraining.RunningAnswer(choice: $0, id: string("running"))
+            }
+            let result = await CoreTraining.start(reader: reader, routineIds: ids, dismissedWorkoutSpans: dismissed,
+                                                  answer: answer)
+            switch result {
+            case .started(let draft): return CoreRead.json(draft)
+            case .running(let other): return CoreRead.json(["running": other])
+            case .notStored: return "null"
+            }
+        case "training.forgotten":
+            return CoreRead.json(await CoreTraining.forgotten(store: store))
+        case "training.settleForgotten":
+            guard let choice = CoreTraining.ForgottenChoice(rawValue: string("choice")) else {
+                return CoreRead.json(["outcome": CoreTraining.FinishOutcome.notStored.rawValue])
+            }
+            let settled = await CoreTraining.settleForgotten(store: store, id: string("id"), choice: choice)
+            return CoreRead.json(["outcome": settled.outcome.rawValue])
         case "training.previousSets":
             return CoreRead.json(await CoreTraining.previousSets(store: store, reader: reader,
                                                                  dismissedWorkoutSpans: args["dismissedWorkouts"] as? [String] ?? [],

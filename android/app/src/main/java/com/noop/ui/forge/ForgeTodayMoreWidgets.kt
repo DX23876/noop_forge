@@ -306,10 +306,8 @@ internal fun TodayNextSessionForge(onOpenTraining: () -> Unit) {
                 if (next.day == today) {
                     Row(Modifier.padding(start = 8.dp).heightIn(min = 40.dp).background(Forge.colors.trainingFill, CircleShape)
                             .clickable(role = androidx.compose.ui.semantics.Role.Button) {
-                                scope.launch {
-                                    withContext(Dispatchers.IO) { CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(routine.id), TrainingStepPrefs.roundArgs(context)) }
-                                    onOpenTraining()
-                                }
+                                // The start opens the logger; a tap on the card itself still opens the tab.
+                                scope.launch { StrengthStarts.startOrSay(context, listOf(routine.id)) { openRunningWorkout { onOpenTraining() } } }
                             }.padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = onTrainingAccent, modifier = Modifier.size(16.dp))

@@ -710,10 +710,7 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
             val scope = androidx.compose.runtime.rememberCoroutineScope()
             val context = LocalContext.current
             com.noop.ui.forge.studio.StudioHomePage(dest == MoreDest.Race, title, onBack, onStartRoutine = { id ->
-                scope.launch {
-                    withContext(Dispatchers.IO) { com.noop.core.CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(id), TrainingStepPrefs.roundArgs(context)) }
-                    onBack(); select(ForgeTab.Training)
-                }
+                scope.launch { StrengthStarts.startOrSay(context, listOf(id)) { onBack(); openRunningWorkout(select) } }
             }, onAsk = if (com.noop.ui.BottomBarStyleStore.coachEnabled) { prompt ->
                 com.noop.ui.CoachHandoff.pendingPrompt = prompt; onBack(); select(ForgeTab.Coach)
             } else null, heartRate = { viewModel.bpm.value })
@@ -744,10 +741,7 @@ internal fun MoreDestination(dest: MoreDest, viewModel: AppViewModel, onBack: ()
             val context = LocalContext.current
             // From More a start opens the session on the Training tab, as the Today card's Start does.
             ForgeStrengthHub(onBack, onStart = { id ->
-                scope.launch {
-                    withContext(Dispatchers.IO) { com.noop.core.CoreRead.open(context); com.noop.core.CoreTraining.startDraft(listOf(id), TrainingStepPrefs.roundArgs(context)) }
-                    onBack(); select(ForgeTab.Training)
-                }
+                scope.launch { StrengthStarts.startOrSay(context, listOf(id)) { onBack(); openRunningWorkout(select) } }
             }, onOpenPlan = { onBack(); select(ForgeTab.Training) })
             return
         }

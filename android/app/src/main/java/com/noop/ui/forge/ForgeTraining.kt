@@ -256,6 +256,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
             "exercises" -> TrainingPage.Library
             "muscles" -> TrainingPage.Muscles
             "session" -> TrainingPage.Session
+            // The workout was saved or dropped from outside its page.
+            "sessionOver" -> page.takeIf { it != TrainingPage.Session }
             // A strength plan picked from the ready programmes (`ForgeProgrammesPage`), on its own page.
             else -> if (asked.startsWith("plan:")) TrainingPage.PlanDetail(asked.removePrefix("plan:")) else TrainingPage.Fitness
         }
@@ -279,10 +281,8 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
         withContext(Dispatchers.IO) { com.noop.notif.SessionRatingReminderWorker.synchronize(context) }
     }
     fun reload() { revision++ }
-    fun start(routineIds: List<String>) = scope.launch {
-        core(context) { CoreTraining.startDraft(routineIds, TrainingStepPrefs.roundArgs(context)) }
-        page = TrainingPage.Session
-    }
+    // A workout that runs already is asked about first (`StrengthStarts`).
+    fun start(routineIds: List<String>) = scope.launch { StrengthStarts.startOrSay(context, routineIds) { page = TrainingPage.Session } }
     var pendingSport by remember { mutableStateOf<Sport?>(null) }
     // The fitness test (Q78) waits for the same location answer as a route workout; it needs the route.
     var pendingTest by remember { mutableStateOf<String?>(null) }
@@ -1439,10 +1439,8 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // The rest after a completed set (`LiftSessionView.restBand`); the screen stays on while logging when asked.
-    // Saveable, so a rotation, a dark-mode switch or a language change keeps the rest and its alarm running.
-    var rest by androidx.compose.runtime.saveable.rememberSaveable(stateSaver = RunningRest.Saver) {
-        mutableStateOf<RunningRest?>(null)
-    }
+    // It belongs to the workout, not to this page: leaving the page keeps it and its alarm running (`KeptRest`).
+    var rest by remember { KeptRest.of(context) }
     KeepScreenOnWhileLogging()
     TrackLoggerOnScreen()
     var draft by remember { mutableStateOf<CoreTraining.Draft?>(null) }
@@ -1490,7 +1488,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
     // Settings › Training's "Workout view", also switched from the page's menu (`ActiveWorkoutLayout`).
     var layout by remember { mutableStateOf(com.noop.ui.NoopPrefs.of(context).getString(WORKOUT_LAYOUT, "list") ?: "list") }
     var effortRequest by remember { mutableStateOf<Pair<String, CoreTraining.DraftSet>?>(null) }
-    LaunchedEffect(Unit) { draft = core(context) { CoreTraining.draft() } }
+    LaunchedEffect(Unit) { draft = core(context) { CoreTraining.draft() }.also { KeptRest.belongsTo(context, it) } }
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { RestRules.load(context) } }
     // The page's one line of passing news: why a strap double-tap did nothing
     // (`NativeWorkoutSessionModel.strapDoubleTap`), and that a change was not saved. Tapping it clears it.
@@ -1790,7 +1788,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         val outcome = finished?.outcome ?: CoreTraining.Finish.NO_CORE
         val ble = (context.applicationContext as NoopApplication).ble
         if (outcome == CoreTraining.Finish.SAVED) {
-            RestNotification.cancelTimedSet(context)
+            KeptRest.end(context)
             ble.externalLog("Training: workout saved — $shape")
             // Every reader of the store reads again, the goal cards included: without it the tab kept "no workouts
             // this week" and the goal at 0/4 after a saved session (emulator walk-through 2026-11-27).
@@ -2260,7 +2258,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             text = { Text(stringResource(R.string.forge_lg_discard_msg)) },
             confirmButton = { TextButton(onClick = {
                 confirmingDiscard = false
-                RestNotification.cancelTimedSet(context)
+                KeptRest.end(context)
                 scope.launch { core(context) { CoreTraining.discard(d.id) }; onClose() }
             }) { Text(stringResource(R.string.forge_lg_discard), color = ForgeTokens.Color.systemRed.resolve()) } },
             dismissButton = { TextButton(onClick = { confirmingDiscard = false }) { Text(stringResource(R.string.forge_lg_keep)) } })

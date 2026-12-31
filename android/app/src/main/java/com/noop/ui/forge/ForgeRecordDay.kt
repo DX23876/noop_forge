@@ -175,20 +175,13 @@ private fun rememberRecordStart(vm: AppViewModel, onLeave: () -> Unit): RecordSt
                     RecordAttempts.set(context, attempt)
                     if (vm.activeWorkout.value != null) live = true else run()
                 }
-                out?.str("start") == "routine" -> if (startPreparedRoutine(context, out.optString("routineId"))) {
-                    onLeave(); ForgeDesign.openTraining = "session"; select(ForgeTab.Training)
-                } else failed = true
+                out?.str("start") == "routine" ->
+                    failed = !StrengthStarts.start(context, listOf(out.optString("routineId"))) { onLeave(); openRunningWorkout(select) }
                 else -> failed = true
             }
             starting = false
         }
     }
-}
-
-/** A routine the core prepared for today as the logger's open session. */
-internal suspend fun startPreparedRoutine(context: Context, id: String): Boolean = withContext(Dispatchers.IO) {
-    CoreRead.open(context)
-    CoreTraining.startDraft(listOf(id), TrainingStepPrefs.roundArgs(context)) != null
 }
 
 /**

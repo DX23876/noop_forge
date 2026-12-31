@@ -1,4 +1,4 @@
-{"open_at_most": 2, "texts": [
+{"open_at_most": 1, "texts": [
   {"text": "See how heart-rate load and estimated fitness changed over time", "file": "CardioView.swift", "why": "words: \"See how each kind of training changed over time.\" (ForgeTrainingHistory.kt)"},
   {"text": "See how hard your heart worked, where the time went and whether your pace or fitness is improving.", "file": "CardioView.swift", "why": "unshown: the new design's head shows the title only"},
   {"text": "What cardio load means", "file": "CardioView.swift", "why": "unshown: the code is there, no iPhone page draws CardioView.readingGuide"},
@@ -34,7 +34,6 @@
   {"text": "Enter value", "file": "NativeWorkoutLoggerView.swift", "why": "words: the value itself is a text field with its name (ValuePill in ForgeLiftLogger.kt)"},
   {"text": "Starts the set and counts each repetition", "file": "NativeWorkoutLoggerView.swift", "why": "words: \"Start the set from its Hold button and Forge counts every repetition for you.\" (ForgeStrengthCircuit.kt)"},
   {"text": "No earlier sessions of this exercise yet.", "file": "NativeWorkoutLoggerView.swift", "why": "words: the exercise's history says there is none (ForgeExerciseLibrary.kt)"},
-  {"text": "The workout could not be saved.", "file": "NativeWorkoutSessionModel.swift", "why": "words: forge_training_finish_failed (ForgeTraining.kt)"},
   {"text": "The workout could not be discarded.", "file": "NativeWorkoutSessionModel.swift", "why": "words: forge_training_finish_failed (ForgeTraining.kt)"},
   {"text": "Possible workout found for {}", "file": "PlanTodayCard.swift", "why": "unshown: the code is there, no iPhone page draws PlanTodayCard.body"},
   {"text": "Due now", "file": "PlanTodayCard.swift", "why": "unshown: the code is there, no iPhone page draws PlanTodayCard.subtitle"},

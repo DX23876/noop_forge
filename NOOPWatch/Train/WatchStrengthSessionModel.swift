@@ -780,17 +780,14 @@ final class WatchStrengthSessionModel {
         DispatchQueue.main.async { [weak self] in self?.settleForgotten() }
     }
 
-    /// The phone's own rule for a forgotten session (`ActiveSessionController.staleAfterSeconds`).
-    private static let forgottenAfterSeconds = 4 * 3_600
-
     /// A session nobody touched for hours ended with its last change, not now: saved with that end when it holds a
-    /// done set, dropped when it holds none.
+    /// done set, dropped when it holds none. The phones' own rule (`ForgottenWorkout`).
     private func settleForgotten() {
         guard let draft, !isFinishing else { return }
-        let last = max(draft.startedAt, min(draft.updatedAt, Self.nowTs))
-        guard Self.nowTs - last > Self.forgottenAfterSeconds else { return }
+        let now = Self.nowTs
+        guard ForgottenWorkout.isForgotten(draft, now: now) else { return }
         needsRecording = false
-        if NativeWorkoutEngine.completionValidation(for: draft).canComplete { finish(endTs: last) } else { discard() }
+        if ForgottenWorkout.holdsWork(draft) { finish(endTs: ForgottenWorkout.lastActivity(of: draft, now: now)) } else { discard() }
     }
 
     /// Starts a recording again for a session that came back from disk without one. Only with the app in front:

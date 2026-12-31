@@ -121,12 +121,6 @@ internal object RestRules {
 internal data class RunningRest(val setId: String, val endsAtMs: Long, val startedAtMs: Long = System.currentTimeMillis(),
                                 val pausedLeftMs: Long? = null) {
     companion object {
-        /** Keeps a running rest across an activity recreation (rotation, dark mode, language). */
-        val Saver: androidx.compose.runtime.saveable.Saver<RunningRest?, Any> = androidx.compose.runtime.saveable.Saver(
-            save = { r -> r?.let(::toSaved) },
-            restore = { saved -> fromSaved(saved as? List<*>) },
-        )
-
         internal fun fromSaved(saved: List<*>?): RunningRest? {
             if (saved == null || saved.size != 4) return null
             val setId = saved[0] as? String ?: return null
@@ -142,18 +136,11 @@ internal data class RunningRest(val setId: String, val endsAtMs: Long, val start
 }
 
 /**
- * Whether a rest band leaving the screen withdraws its alarm: not when the activity is only being recreated for a
- * configuration change (the saved rest comes straight back and schedules it again), nor for a rest that ran out
- * (its alarm fires now); otherwise a rest skipped, changed or left early does.
+ * Whether a rest band that leaves the screen withdraws its alarm. Not while the workout still [held]s this rest: then only
+ * the page went. Nor for a rest that ran out, whose alarm fires now. One skipped, changed or paused does.
  */
-internal fun restDisposeCancels(changingConfigurations: Boolean, paused: Boolean, nowMs: Long, endsAtMs: Long): Boolean =
-    !changingConfigurations && (paused || nowMs < endsAtMs)
-
-private tailrec fun Context.activity(): android.app.Activity? = when (this) {
-    is android.app.Activity -> this
-    is android.content.ContextWrapper -> baseContext.activity()
-    else -> null
-}
+internal fun restDisposeCancels(held: Boolean, paused: Boolean, nowMs: Long, endsAtMs: Long): Boolean =
+    !held && (paused || nowMs < endsAtMs)
 
 /**
  * The running rest, pinned above the bottom edge so it never scrolls away while logging (iOS `WorkoutRestDock`):
@@ -170,8 +157,7 @@ internal fun RestDock(rest: RunningRest, onChange: (RunningRest?) -> Unit,
     DisposableEffect(rest) {
         if (!paused) RestNotification.schedule(context, rest.endsAtMs, alertAt)
         onDispose {
-            val recreating = context.activity()?.isChangingConfigurations == true
-            if (restDisposeCancels(recreating, paused, System.currentTimeMillis(), rest.endsAtMs)) RestNotification.cancel(context)
+            if (restDisposeCancels(KeptRest.holds(rest), paused, System.currentTimeMillis(), rest.endsAtMs)) RestNotification.cancel(context)
         }
     }
     LaunchedEffect(rest) {

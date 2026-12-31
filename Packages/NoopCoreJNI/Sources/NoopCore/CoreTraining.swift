@@ -408,15 +408,12 @@ public enum CoreTraining {
     // MARK: A session in progress (Apple: ActiveSessionController, StrengthDraftBuilder)
 
     /// Starts a strength session from the routines with `routineIds` (none: a freestyle session), prefilled from
-    /// the last performance and progressed exactly as the Apple app starts one, and saves it as the draft.
+    /// the last performance and progressed exactly as the Apple app starts one, and saves it as the draft. Nil when
+    /// none was started, also because another workout is unfinished (`start`).
     public static func startDraft(reader: StoreReader, routineIds: [String], dismissedWorkoutSpans: [String]) async
         -> WorkoutDraft? {
-        let store = reader.store
-        await prepare(store: store)
-        let (routines, context) = await startContext(reader: reader, routineIds: routineIds,
-                                                     dismissedWorkoutSpans: dismissedWorkoutSpans)
-        let draft = StrengthDraftBuilder.draft(routines: routines, tracker: nil, context: context)
-        guard (try? await store.saveWorkoutDraft(draft)) != nil else { return nil }
+        let result = await start(reader: reader, routineIds: routineIds, dismissedWorkoutSpans: dismissedWorkoutSpans)
+        guard case .started(let draft) = result else { return nil }
         return draft
     }
 
@@ -877,12 +874,13 @@ public enum CoreTraining {
         public let outcome: FinishOutcome
     }
 
-    public static func finishDraft(store: WhoopStore, sessionRPE: Double?,
-                                   now: Date = Date()) async -> FinishResult {
+    /// `endTs` is given when the workout ended before now (a forgotten one, at its last change).
+    public static func finishDraft(store: WhoopStore, sessionRPE: Double?, now: Date = Date(),
+                                   endTs: Int? = nil) async -> FinishResult {
         guard let draft = (try? await store.workoutDraft()) ?? nil else {
             return FinishResult(workout: nil, outcome: .noDraft)
         }
-        let endTs = Int(now.timeIntervalSince1970)
+        let endTs = endTs ?? Int(now.timeIntervalSince1970)
         // Asked before completing, so the two failures the engine throws can be told apart here rather
         // than collapsing into one thrown error the caller has to guess at.
         guard endTs >= draft.startedAt else {
