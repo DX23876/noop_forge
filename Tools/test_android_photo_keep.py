@@ -15,7 +15,7 @@ APP = ROOT / "android/app/src/main"
 CORE = ROOT / "Packages/NoopCoreJNI/Sources/NoopCore"
 # Families whose names travel as text and that also are asset names of the iPhone (`goalPhoto_run`).
 BY_NAME = re.compile(r'"((?:goal|race|studio|record|skill|movement|training|setup|route|diet)(?:Photo|Plan|Goal)\w+|(?:diet|msg)_\w+)"')
-UNUSED = {"gym_ready_hero"}
+UNUSED: set[str] = set()
 
 
 def snake(name: str) -> str:
