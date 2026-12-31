@@ -53,9 +53,11 @@ public enum LiveDatabaseCopy {
         do {
             // Outside any transaction: `VACUUM INTO` opens its own read transaction on the source and
             // cannot run inside one. `unsafeRead` is GRDB's read with no transaction around it.
+            let pace = WorkPace.current
             try reader.unsafeRead { db in
                 try ReusedPages.clear(db)   // the copy takes this setting over from its source
-                try db.execute(sql: "VACUUM INTO ?", arguments: [destinationPath])
+                func vacuum() throws { try db.execute(sql: "VACUUM INTO ?", arguments: [destinationPath]) }
+                if let pace { try pace.pacing(db, vacuum) } else { try vacuum() }
             }
             // Records from before a strap was paired may be somebody else's: they stay on the phone.
             try StrapPairingBackup.strip(copyAt: destinationPath)

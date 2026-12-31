@@ -127,7 +127,7 @@ public enum BackupArchive {
         let expected: String?
         do {
             expected = try recordedFingerprint(in: archive)
-            _ = try archive.extract(dbEntry, skipCRC32: false) { hasher.update(data: $0) }
+            _ = try archive.extract(dbEntry, skipCRC32: false, progress: PacedProgress.forCurrentPace()) { hasher.update(data: $0) }
         } catch {
             return isContentDamage(error, readingFileAt: url) ? .damaged : .unreadable
         }
@@ -279,7 +279,7 @@ public enum BackupArchive {
                                 extraJSON: [String: Data] = [:],
                                 scratchRoot: URL) throws {
         let archive = try Archive(url: dest, accessMode: .create)
-        try archive.addEntry(with: entryName, fileURL: dbURL, compressionMethod: .deflate)
+        try archive.addEntry(with: entryName, fileURL: dbURL, compressionMethod: .deflate, progress: PacedProgress.forCurrentPace())
         let fm = FileManager.default
         // Stage each JSON through a temp file so it uses the exact same file-URL addEntry idiom as the DB
         // entry (one container code path, no provider-API variant to drift).
@@ -300,7 +300,7 @@ public enum BackupArchive {
         // #1410: manifest LAST (after the DB + optional settings) and ALWAYS written — even a legacy
         // nil-settings backup states which build produced it.
         let tmpManifest = scratchRoot.appendingPathComponent("manifest-\(UUID().uuidString).json")
-        try manifest(manifestJSON, withFingerprint: try FileHash.sha256Hex(of: dbURL)).write(to: tmpManifest)
+        try manifest(manifestJSON, withFingerprint: try FileHash.sha256Hex(of: dbURL, eachPiece: { WorkPace.current?.step() })).write(to: tmpManifest)
         defer { try? fm.removeItem(at: tmpManifest) }
         try archive.addEntry(with: BackupManifest.entryName, fileURL: tmpManifest, compressionMethod: .deflate)
     }
@@ -948,5 +948,25 @@ public enum BackupArchive {
     private static func removeIfPresent(_ url: URL) {
         let fm = FileManager.default
         if fm.fileExists(atPath: url.path) { try? fm.removeItem(at: url) }
+    }
+}
+
+/// Hears of every piece the archive library packs or unpacks, and lets the work rest there (`WorkPace`).
+private final class PacedProgress: Progress, @unchecked Sendable {
+    private var pace: WorkPace?
+
+    static func forCurrentPace() -> Progress? {
+        guard let pace = WorkPace.current else { return nil }
+        let progress = PacedProgress(parent: nil, userInfo: nil)
+        progress.pace = pace
+        return progress
+    }
+
+    override var completedUnitCount: Int64 {
+        get { super.completedUnitCount }
+        set {
+            super.completedUnitCount = newValue
+            pace?.step()
+        }
     }
 }

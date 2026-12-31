@@ -185,6 +185,38 @@ enum BackupSync {
     }
 }
 
+/// Backup work that rests once the wearer has left the app (`WorkPace`): iOS ended Forge in the middle of a large
+/// backup that went on at full speed in the background. On a Mac nothing limits it.
+enum BackupPace {
+    static func run<T>(_ work: () throws -> T) rethrows -> T {
+        #if os(iOS)
+        return try WorkPace.$current.withValue(WorkPace(isBackground: { away.withLock { $0 } }), operation: work)
+        #else
+        return try work()
+        #endif
+    }
+
+    #if os(iOS)
+    /// Whether the app is off screen, readable from the thread the work runs on.
+    private static let away = OSAllocatedUnfairLock(initialState: false)
+    @MainActor private static var watching = false
+
+    /// Follows the app on and off the screen from now on.
+    @MainActor static func watch() {
+        guard !watching else { return }
+        watching = true
+        let now = UIApplication.shared.applicationState == .background
+        away.withLock { $0 = now }
+        for (name, value) in [(UIApplication.didEnterBackgroundNotification, true),
+                              (UIApplication.willEnterForegroundNotification, false)] {
+            NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { _ in
+                away.withLock { $0 = value }
+            }
+        }
+    }
+    #endif
+}
+
 #if os(iOS)
 /// The extra run time iOS grants an app that leaves the foreground while a backup is being written.
 @MainActor
@@ -400,6 +432,7 @@ enum FolderBackup {
         #if os(iOS)
         // Writing a large store takes minutes. Leaving the app in that time used to suspend it at once; this asks
         // iOS for the extra time it grants, so a short switch away does not stop the backup.
+        await BackupPace.watch()
         let backgroundTime = await BackupBackgroundTime.begin()
         defer { Task { @MainActor in backgroundTime.end() } }
         #endif
@@ -469,7 +502,10 @@ enum FolderBackup {
         // few seconds of run time and a CPU budget that compressing the whole store exceeds, so iOS stopped such
         // backups halfway: two torn files reached a wearer's iCloud folder in November 2026. The shell calls this
         // again on every return to the foreground, so a day without a backup is caught up the next time it opens.
-        guard await MainActor.run(body: { UIApplication.shared.applicationState == .active }) else { return }
+        guard await MainActor.run(body: {
+            BackupPace.watch()
+            return UIApplication.shared.applicationState == .active
+        }) else { return }
         #endif
         let nowMs = Int(Date().timeIntervalSince1970 * 1000.0)
         if nowMs - lastBackupMs >= dayMs {
@@ -487,7 +523,7 @@ enum FolderBackup {
         guard let due = BackupChecks.dueForRecheck(snapshots.map(\.file), nowMs: nowMs) else { return }
         let scoped = folder.startAccessingSecurityScopedResource()
         defer { if scoped { folder.stopAccessingSecurityScopedResource() } }
-        let verdict = BackupArchive.verifyContents(at: folder.appendingPathComponent(due.name))
+        let verdict = BackupPace.run { BackupArchive.verifyContents(at: folder.appendingPathComponent(due.name)) }
         BackupChecks.record(verdict, for: due, nowMs: nowMs)
     }
 

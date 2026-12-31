@@ -126,6 +126,7 @@ enum DataBackup {
         #else
         let fm = FileManager.default
 
+        await BackupPace.watch()
         // Stage the compressed backup in temp, then hand it to the share sheet.
         let staged = fm.temporaryDirectory.appendingPathComponent(defaultBackupName())
         do {
@@ -186,10 +187,12 @@ enum DataBackup {
 
     private static func writeVerifiedBackupZip(dbURL: URL, to dest: URL, settingsJSON: Data?,
                                                coachJSON: Data? = CoachBackup.snapshot()) throws {
-        try BackupArchive.writeVerified(dbURL: dbURL, to: dest, settingsJSON: settingsJSON,
-                                        manifestJSON: currentManifestJSON(),
-                                        extraJSON: coachJSON.map { [CoachBackup.entryName: $0] } ?? [:],
-                                        scratchRoot: NoopScratch.directory())
+        try BackupPace.run {
+            try BackupArchive.writeVerified(dbURL: dbURL, to: dest, settingsJSON: settingsJSON,
+                                            manifestJSON: currentManifestJSON(),
+                                            extraJSON: coachJSON.map { [CoachBackup.entryName: $0] } ?? [:],
+                                            scratchRoot: NoopScratch.directory())
+        }
     }
 
     /// Write the live SQLite at `dbURL` into a fresh deflate ZIP at `dest`: the DB under the canonical

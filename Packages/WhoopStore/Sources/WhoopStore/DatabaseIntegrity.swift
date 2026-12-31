@@ -32,11 +32,15 @@ public enum DatabaseIntegrity {
         guard FileManager.default.fileExists(atPath: path) else {
             return "no database file at that path"
         }
+        let pace = WorkPace.current
         func quickCheckRows(readonly: Bool) throws -> [String] {
             var config = Configuration()
             config.readonly = readonly
             let dbQueue = try DatabaseQueue(path: path, configuration: config)
-            return try dbQueue.read { db in try String.fetchAll(db, sql: "PRAGMA quick_check(1)") }
+            return try dbQueue.read { db in
+                guard let pace else { return try String.fetchAll(db, sql: "PRAGMA quick_check(1)") }
+                return try pace.pacing(db) { try String.fetchAll(db, sql: "PRAGMA quick_check(1)") }
+            }
         }
         do {
             // Read-only first — never mutates the probed file, and sits safely beside the app's open pool.
