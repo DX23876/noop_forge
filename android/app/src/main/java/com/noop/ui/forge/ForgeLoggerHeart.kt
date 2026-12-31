@@ -113,6 +113,7 @@ private fun HeartLine(trace: List<Pair<Long, Int>>, color: Color) {
 }
 
 /** The same figures large, with the zone in words and on the five-zone rail (iOS `StrengthLiveHeartRateDetail`). */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun HeartSheet(bpm: Int?, zone: Int, tint: Color, strain: Double?, source: String, onDismiss: () -> Unit) {
     val context = LocalContext.current

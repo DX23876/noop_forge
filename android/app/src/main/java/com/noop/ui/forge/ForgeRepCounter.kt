@@ -52,7 +52,9 @@ import com.noop.ui.forge.studio.StudioMeterBar
 import com.noop.widget.RepCounterWidgets
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -69,11 +71,14 @@ private class Counter(private val context: android.content.Context, private val 
         change { CoreRepCounter.change(context, row.optString("id"), amount, target, first) }
 
     private fun change(write: suspend () -> CoreAnswer) {
+        // The sheet it stands on may close right after the tap: the tap still counts, and the widget hears of it.
         scope.launch {
-            val next = write()
-            failed = !next.ok
-            take(next)
-            RepCounterWidgets.refreshSoon(context)
+            withContext(NonCancellable) {
+                val next = write()
+                failed = !next.ok
+                take(next)
+                RepCounterWidgets.refreshSoon(context)
+            }
         }
     }
 
@@ -198,7 +203,7 @@ private fun NameAndLine(row: JSONObject, line: String, modifier: Modifier) {
 private fun TapButton(row: JSONObject, counter: Counter) {
     val view = LocalView.current
     Box(Modifier.heightIn(min = 48.dp).widthIn(min = 60.dp).clip(CircleShape).background(Forge.colors.inset)
-            .clickable(role = Role.Button) { ForgeHaptic.LIGHT.play(view); counter.tap(row) }
+            .clickable(role = Role.Button) { ForgeHaptic.COMMIT.play(view); counter.tap(row) }
             .clearAndSetSemantics { contentDescription = row.optString("spoken") }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
         Text("+" + row.optInt("amount"), style = Forge.type.body.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text)
     }

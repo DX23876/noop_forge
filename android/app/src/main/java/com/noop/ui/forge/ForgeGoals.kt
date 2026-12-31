@@ -424,6 +424,7 @@ private fun DailyGoalsPage(output: CoreGoals.Output?, onBack: () -> Unit, onDail
 /** How the last finished week and month went, goal by goal, with the ended goals below (iOS `GoalsReviewScreen`). */
 @Composable
 private fun GoalsLookBackPage(output: CoreGoals.Output?, onBack: () -> Unit, onChanged: () -> Unit) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     SettingsColumn {
         PageTitle(StudioText.t("Looking back"), onBack)
@@ -456,7 +457,7 @@ private fun GoalsLookBackPage(output: CoreGoals.Output?, onBack: () -> Unit, onC
                                 Text(next.text, style = Forge.type.footnote, color = Forge.colors.text, modifier = Modifier.weight(1f))
                                 TextButton(onClick = {
                                     scope.launch {
-                                        withContext(Dispatchers.IO) { CoreGoals.changePeriodGoal(next.goalId, "setTarget", next.value) }
+                                        if (!withContext(Dispatchers.IO) { CoreGoals.changePeriodGoal(next.goalId, "setTarget", next.value) }.ok) sayNotSaved(context)
                                         onChanged()
                                     }
                                 }) { Text(StudioText.t("Take it")) }

@@ -1,5 +1,6 @@
 package com.noop.ui
 
+import com.noop.analytics.StepsDetailGranularity
 import com.noop.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement

@@ -195,6 +195,7 @@ private fun LadderRow(c: JSONObject, onClick: () -> Unit) {
 }
 
 /** Which of the wearer's own workouts takes the step. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun PlaceSheet(ladder: JSONObject, page: JSONObject, demo: String?, onDismiss: () -> Unit) {
     val context = LocalContext.current

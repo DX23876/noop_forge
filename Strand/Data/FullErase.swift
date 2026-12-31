@@ -2,6 +2,7 @@ import Foundation
 #if os(iOS)
 import Security
 import UserNotifications
+import WidgetKit
 
 // Analysis migration required: no. Removes everything on request; no derived value changes.
 
@@ -67,6 +68,8 @@ enum FullErase {
             for key in group.dictionaryRepresentation().keys { group.removeObject(forKey: key) }
         }
         UserDefaults.standard.synchronize()
+        // A widget keeps the picture it drew last: without this the old scores stay on the Home Screen.
+        WidgetCenter.shared.reloadAllTimelines()
 
         // Keys the wearer entered (coach provider, Hevy, Oura): everything in NOOP's own keychain.
         for secClass in [kSecClassGenericPassword, kSecClassInternetPassword, kSecClassKey, kSecClassCertificate,

@@ -156,6 +156,7 @@ internal fun ForgeMedicationPage(viewModel: AppViewModel, onBack: () -> Unit, on
             failed -> ForgeCard(Modifier.fillMaxWidth()) { ForgeStateLine(ForgeShown.Failed { turn++ }) }
             now == null -> ForgeCard(Modifier.fillMaxWidth()) { ForgeStateLine(ForgeShown.Loading(3)) }
             list.isEmpty() -> {
+                ForgePagePhoto(com.noop.R.drawable.msg_medication_glass, height = 150.dp)
                 Text(StudioText.t("Your medicines with their times. Forge reminds you and you tick what you took."), style = Forge.type.body, color = Forge.colors.text)
                 ForgeCardButtons(StudioText.t("Add a medicine")) { ask = MedicationAsk.Edit(null) }
                 Offer()

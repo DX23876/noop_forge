@@ -68,7 +68,7 @@ struct StudioCompletionView: View {
     private var hero: some View {
         VStack(alignment: .leading, spacing: 12) {
             // The moment of the finish on the session's own photo: its name, "Well done." and the minutes, big.
-            StudioPhotoHeader(photo: StudioKind.photo(session.family), eyebrow: StudioSessionText.title(session),
+            StudioPhotoHeader(photo: StudioKind.photo(session), eyebrow: StudioSessionText.title(session),
                               title: String(localized: "Well done."),
                               figures: [(StudioStrategyText.duration(minutes),
                                          String(localized: "studio.hero.length", defaultValue: "length"))],

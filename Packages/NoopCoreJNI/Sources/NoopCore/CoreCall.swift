@@ -577,6 +577,10 @@ public enum CoreCall {
         guard let (store, _) = ShadowSession.storeAndPath, let reader = ShadowSession.reader else {
             return #"{"error":"noStore"}"#
         }
+        // Whose picture stands on the Training and goal pages: the profile lives in Kotlin's preferences (`WearerPicture`).
+        if let said = args["picturePerson"] as? String, said != UserDefaults.standard.string(forKey: WearerPicture.saidKey) {
+            UserDefaults.standard.set(said, forKey: WearerPicture.saidKey)
+        }
         // The goal screens below read the goal keys from the goal image; values an earlier build's Settings left in
         // UserDefaults move there first. Returns at once when there are none, which is every call after the first.
         await CorePrefs.adoptLegacyDefaults(into: store)

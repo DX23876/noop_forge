@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -114,8 +115,8 @@ private fun WorkedOut(text: String) {
 @Composable
 private fun ProgressCard(p: CoreGoalActions.Progress, onLog: (String) -> Unit) {
     val colors = Forge.colors
-    var logging by remember { mutableStateOf(false) }
-    var text by remember { mutableStateOf("") }
+    var logging by rememberSaveable { mutableStateOf(false) }
+    var text by rememberSaveable { mutableStateOf("") }
     JourneySection(StudioText.t("Progress")) {
         p.fraction?.let { share ->
             val spoken = StudioText.t("Progress toward your goal") + ", " + NumberFormat.getPercentInstance().format(share)

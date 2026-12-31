@@ -6013,7 +6013,7 @@
   "Your weight plan: %@ → %@.": "你的体重计划：%@ → %@。",
   "minutes": "分钟",
   "studio.session.balance": "平衡",
-  "Training's part: about %lld to %lld %% of the weekly deficit, if you don't eat it back.": "训练的贡献：约占每周热量缺口的 %lld–%lld%，前提是不把它吃回来。",
+  "Training's part: about %lld to %lld %% of the weekly deficit, if you don't eat it back.": "训练的贡献：约占每周热量缺口的 %lld–%lld%%，前提是不把它吃回来。",
   "200 m time": "200 米用时",
   "400 m time": "400 米用时",
   "25 m": "25 米",

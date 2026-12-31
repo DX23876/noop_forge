@@ -41,7 +41,7 @@ struct ForgeJournalView: View {
             VStack(alignment: .leading, spacing: 12) {
                 if unwritten {
                     // An unwritten journal's picture, decorative only, gone with the first answer.
-                    GoalHeroImage(name: "emptyJournal")
+                    GoalHeroImage(name: WearerPicture.name("emptyJournal"))
                         .frame(height: 200)
                         .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous))
                 }

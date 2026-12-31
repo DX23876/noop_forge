@@ -293,7 +293,7 @@ enum CoreStudioPlan {
         }
         var out: [String: Any] = [
             "title": StudioSessionText.title(session), "eyebrow": StudioWeekdayText.name(session.weekday),
-            "photo": StudioKind.photo(session.family), "kind": kind, "drills": drills,
+            "photo": StudioKind.photo(session), "kind": kind, "drills": drills,
             "balance": session.reasons.contains(.balance), "weekday": session.weekday.rawValue,
             "minutes": session.minutes,
             "figures": StudioSessionSheetLogic.figures(session).map { ["value": $0.value, "label": $0.label] },

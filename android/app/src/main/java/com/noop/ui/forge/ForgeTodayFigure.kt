@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -198,6 +199,14 @@ internal object TodayFigure {
         asked++
         if (!CoreFigure.choose(context, person).ok) return false
         if (person != null) keepLeft(context, null)
+        // Nobody holds at once, whether or not the reading below comes back.
+        else {
+            this.person = null
+            spots = emptyMap()
+            shown = null
+            turn = null
+            place = Place.Away
+        }
         ask = null
         read(context, poseOnly = true)
         choices++

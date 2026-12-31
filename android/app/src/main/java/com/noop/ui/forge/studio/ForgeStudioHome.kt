@@ -46,6 +46,7 @@ import com.noop.ui.forge.ForgeOverlayHost
 import com.noop.ui.forge.ForgeOverlayPage
 import com.noop.ui.forge.SafetyNotes
 import com.noop.ui.forge.rememberTrainingGuidance
+import com.noop.ui.forge.wearerPhoto
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -115,7 +116,7 @@ private fun StudioHomeStart(race: Boolean, title: String, loaded: Boolean, hasPl
     val texts by produceState<CoreTrainingFlagship.Texts?>(null) { value = withContext(Dispatchers.IO) { CoreTrainingFlagship.texts() } }
     StudioPhotoPage(title = title, photoGone = photoGone, onClose = onBack) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            StudioPhotoHeader(photo = if (race) "studioPhoto_race" else "studioPhoto_hybrid", title = title, height = 340.dp,
+            StudioPhotoHeader(photo = if (race) "studioPhoto_race" else wearerPhoto("studioPhoto_hybrid", "studioPhoto_hybrid_f"), title = title, height = 340.dp,
                 modifier = Modifier.onGloballyPositioned { photoGone = it.boundsInWindow().bottom < with(density) { 100.dp.toPx() } })
             Column(Modifier.padding(horizontal = ForgeMetrics.screenPadding, vertical = 16.dp).padding(top = 8.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (!loaded) {

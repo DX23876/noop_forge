@@ -32,6 +32,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,7 +75,7 @@ internal fun ForgeMovementCheckPage(viewModel: AppViewModel, onBack: () -> Unit,
     val scope = rememberCoroutineScope()
     var answer by remember { mutableStateOf<CoreAnswer?>(null) }
     var again by remember { mutableIntStateOf(0) }
-    var testing by remember { mutableStateOf(false) }
+    var testing by rememberSaveable { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var notDeleted by remember { mutableStateOf(false) }
     LaunchedEffect(again) { CoreMovement.check(context, planDemo(context, "demo_movement")).let { if (it.ok || answer?.ok != true) answer = it } }
@@ -157,14 +159,29 @@ private fun ResultRow(row: JSONObject) {
 
 private data class TestAnswer(val left: Double? = null, val right: Double? = null, val hurt: Boolean = false)
 
+private val TestAnswersSaver = Saver<Map<String, TestAnswer>, String>(
+    save = { answers ->
+        val all = JSONObject()
+        answers.forEach { (id, a) -> all.put(id, JSONObject().putOpt("left", a.left).putOpt("right", a.right).put("hurt", a.hurt)) }
+        all.toString()
+    },
+    restore = { text ->
+        val all = JSONObject(text)
+        all.keys().asSequence().associateWith { id ->
+            val a = all.getJSONObject(id)
+            TestAnswer(if (a.has("left")) a.getDouble("left") else null, if (a.has("right")) a.getDouble("right") else null, a.optBoolean("hurt"))
+        }
+    })
+
 /** The four tests, one after the other. Nothing is written before the last one, and a test can be left out. */
 @Composable
 private fun CheckRun(page: JSONObject, onClose: () -> Unit, onKept: (CoreAnswer) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val tests = remember(page) { page.optJSONArray("tests").objects() }
-    var place by remember { mutableIntStateOf(0) }
-    var answers by remember { mutableStateOf<Map<String, TestAnswer>>(emptyMap()) }
+    // The phone lies aside while someone measures: what was entered outlives the app being put away by the system.
+    var place by rememberSaveable { mutableIntStateOf(0) }
+    var answers by rememberSaveable(stateSaver = TestAnswersSaver) { mutableStateOf<Map<String, TestAnswer>>(emptyMap()) }
     var saving by remember { mutableStateOf(false) }
     var notSaved by remember { mutableStateOf(false) }
     val test = tests.getOrNull(place)

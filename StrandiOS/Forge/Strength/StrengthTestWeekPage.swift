@@ -30,6 +30,7 @@ struct StrengthTestWeekPage: View {
     // MARK: Before the start
 
     @ViewBuilder private func begin(_ offer: StrengthTestOffer) -> some View {
+        ForgePagePhoto(name: "msg_testweek_chalk")
         card {
             line(offer.pitch)
             quiet(offer.safety)

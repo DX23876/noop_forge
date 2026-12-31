@@ -80,7 +80,8 @@ public enum RepCounterBook {
         }
         func rank(_ r: Row) -> Int { r.move == settings.move ? 0 : (r.target != nil || r.week.contains { $0 > 0 } ? 1 : 2) }
         let sorted = rows.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
-        let last = taps.filter { $0.day == today }.max { ($0.ts, $0.id) < ($1.ts, $1.id) }
+        // The ids are random: of two taps in one second the later one in the list, which is in the order they were tapped.
+        let last = taps.enumerated().filter { $0.element.day == today }.max { ($0.element.ts, $0.offset) < ($1.element.ts, $1.offset) }?.element
         return Board(day: today, validUntil: turn(after: now, day: today, timeZone: timeZone), rows: sorted, lastTapId: last?.id, lastTapMove: last?.move,
                      lastTapReps: last?.reps)
     }

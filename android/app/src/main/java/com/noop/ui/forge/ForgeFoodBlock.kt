@@ -569,6 +569,8 @@ internal fun FoodMakePotDialog(entries: List<CoreFood.Entry>, onDismiss: () -> U
     val scope = rememberCoroutineScope()
     var name by remember { mutableStateOf(initialName) }
     var servings by remember { mutableStateOf(if (keepDish || asRecipe) "1" else "4") }
+    // A second tap while the first is being stored would make a second pot or recipe.
+    var saving by remember { mutableStateOf(false) }
     AlertDialog(onDismissRequest = onDismiss,
         title = { Text(if (asRecipe) StudioText.t("Save as recipe") else stringResource(if (keepDish) R.string.food_dish_keep else R.string.food_pot_make)) },
         text = {
@@ -581,19 +583,21 @@ internal fun FoodMakePotDialog(entries: List<CoreFood.Entry>, onDismiss: () -> U
         },
         confirmButton = { TextButton(onClick = {
             val count = servings.replace(',', '.').toDoubleOrNull()
-            if (name.isNotBlank() && count != null && count > 0) scope.launch {
-                if (keepDish) {
+            if (!saving && name.isNotBlank() && count != null && count > 0) { saving = true; scope.launch {
+                val kept = if (keepDish) {
                     // The plate's own hidden recipe joins the lists; its logged entries stay as they are.
-                    withContext(Dispatchers.IO) { CoreFoodBlock.keepDish(entries.map { it.id }, name.trim(), count) }
+                    withContext(Dispatchers.IO) { CoreFoodBlock.keepDish(entries.map { it.id }, name.trim(), count) } != null
                 } else if (asRecipe) {
                     // The foods stay in the day; the recipe is found under My foods (core `FoodLog.recipe`).
-                    withContext(Dispatchers.IO) { CoreFood.makeRecipe(name.trim(), entries.map { it.id }, count) }
+                    withContext(Dispatchers.IO) { CoreFood.makeRecipe(name.trim(), entries.map { it.id }, count) } != null
                 } else {
                     val split = withContext(Dispatchers.IO) { CoreFoodBlock.split(name.trim(), entries.filter { it.grams != null }.map { it.id }, count) }
                     if (split != null) withContext(Dispatchers.IO) { FoodHealthConnect.removed(context, split.second) }
+                    split != null
                 }
-                onDone()
-            }
+                saving = false
+                if (kept) onDone() else sayNotSaved(context)
+            } }
         }) { Text(stringResource(R.string.food_save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.food_cancel)) } })
 }

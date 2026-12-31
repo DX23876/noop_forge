@@ -22,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.noop.core.CoreHeat
 import com.noop.core.CorePastWeather
 import com.noop.core.CoreStudio.objects
@@ -64,6 +65,7 @@ internal fun ForgeHeatPage(@Suppress("UNUSED_PARAMETER") viewModel: AppViewModel
         read?.let { h ->
             val page = h.optJSONObject("page") ?: JSONObject()
             h.str("adviceText")?.let { HeatAdvice(it, strong = h.str("advice") == "against") }
+            ForgePagePhoto(wearerPhoto(com.noop.R.drawable.msg_heat_fountain, com.noop.R.drawable.msg_heat_shade, com.noop.R.drawable.msg_heat_fountain), height = 150.dp)
             HeatState(h, page)
             h.str("missingText")?.let { missing ->
                 ForgeCard(Modifier.fillMaxWidth()) {

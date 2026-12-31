@@ -139,7 +139,7 @@ internal fun ForgeGoalsIntro(onDone: () -> Unit) {
                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 Box(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4).heightIn(min = 170.dp), contentAlignment = Alignment.CenterStart) {
                     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                        if (page == 0) ForgePagePhoto(R.drawable.goal_journey_photo, height = 96.dp)
+                        if (page == 0) ForgePagePhoto(wearerPhoto(R.drawable.goal_journey_photo, R.drawable.goal_journey_photo_f, R.drawable.goal_journey_photo), height = 96.dp)
                         GoalsIntroDemo(page)
                     }
                 }

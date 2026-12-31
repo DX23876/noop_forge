@@ -121,10 +121,17 @@ enum MovementShown {
 
     /// The pictures in the app. `Tools/test_movement_photos.py` holds this list against both phones' files.
     static let photos: Set<String> = [
-        "after_lifting_f", "after_run_m", "after_sitting_m", "before_bed_m",
-        "before_lifting_m", "before_run_f", "desk_m", "hips_ankles_m",
-        "morning_f", "shoulders_f", "test_armsOverhead_f", "test_deepSquat_m",
-        "test_kneeToWall_f", "test_legRaise_m", "warm_up_f", "whole_body_mobility_f",
+        "after_lifting_f", "after_lifting_m", "after_run_f", "after_run_m",
+        "after_sitting_f", "after_sitting_m", "before_bed_f", "before_bed_m",
+        "before_lifting_f", "before_lifting_m", "before_run_f", "before_run_m",
+        "core_gentle_f", "core_gentle_m", "core_short_f", "core_short_m",
+        "core_strong_f", "core_strong_m", "core_ten_f", "core_ten_m",
+        "desk_f", "desk_m", "hips_ankles_f", "hips_ankles_m",
+        "legs_f", "legs_m", "morning_f", "morning_m",
+        "shoulders_f", "shoulders_m", "test_armsOverhead_f", "test_armsOverhead_m",
+        "test_deepSquat_f", "test_deepSquat_m", "test_kneeToWall_f", "test_kneeToWall_m",
+        "test_legRaise_f", "test_legRaise_m", "warm_up_f", "warm_up_m",
+        "whole_body_mobility_f", "whole_body_mobility_m", "whole_body_stretch_f", "whole_body_stretch_m",
     ]
 
     // MARK: Programmes

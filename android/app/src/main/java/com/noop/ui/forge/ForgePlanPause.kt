@@ -158,6 +158,7 @@ internal fun ForgePlanPausePage(viewModel: AppViewModel, onBack: () -> Unit, onO
             }
             model.phase != null && model.phase != "over" -> PlanPauseStanding(model, json)
             else -> {
+                ForgePagePhoto(com.noop.R.drawable.msg_pause_boots_waiting, height = 150.dp)
                 ForgeQuietText(if (json.optBoolean("followed")) json.optString("explainText") else StudioText.t("You follow no plan. During a pause the app suggests no training."))
                 PlanPauseForm(model, json)
                 model.undo?.let { ForgeTextAction(StudioText.t("Undo"), Forge.colors.trainingAccent, it) }

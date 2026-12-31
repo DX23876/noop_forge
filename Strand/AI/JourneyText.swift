@@ -13,7 +13,7 @@ enum JourneyText {
     /// Where the plan says the goal should be and what the trend implies.
     static func course(_ course: GoalMilestones.Course, goal: CoachGoal) -> String {
         let unit = goal.kind.shownUnit
-        let planned = String(format: "%.1f", goal.kind.shown(course.plannedNow))
+        let planned = String(format: "%.1f", locale: .current, goal.kind.shown(course.plannedNow))
         switch course.verdict {
         case .notEnoughData:
             return String(localized: "Plan says \(planned) \(unit) today. Not enough measured history yet to judge the pace.")
@@ -24,7 +24,7 @@ enum JourneyText {
         case .unforeseeable:
             return String(localized: "Plan says \(planned) \(unit) today. The current pace is too slow to project an arrival.")
         case .ahead, .behind:
-            let off = String(format: "%.1f", goal.kind.shown(abs(course.deviation)))
+            let off = String(format: "%.1f", locale: .current, goal.kind.shown(abs(course.deviation)))
             let word = course.verdict == .ahead
                 ? String(localized: "ahead of plan") : String(localized: "behind plan")
             guard let projected = course.projectedDate, let late = course.daysLate else {
@@ -45,16 +45,16 @@ enum JourneyText {
         // Held, not scored: the kinds NOOP can put a number on without knowing what "on track" would
         // mean for them. A number with no bar and no percentage, said in as many words.
         guard goal.kind.isQuantified else {
-            return (nil, String(format: "Currently %.1f %@ — held, not scored.", value, unit))
+            return (nil, String(format: "Currently %.1f %@ — held, not scored.", locale: .current, value, unit))
         }
         guard let baseline = goal.baseline, let target = goal.target, target != baseline else {
             return (nil, String(format: "Currently %.1f %@. Set a starting point and target to see a "
-                                + "progress bar.", value, unit))
+                                + "progress bar.", locale: .current, value, unit))
         }
         let line = goal.kind == .consistency
-            ? String(format: "Averaging %.1f %@, from %.1f toward %.1f.", value, unit,
+            ? String(format: "Averaging %.1f %@, from %.1f toward %.1f.", locale: .current, value, unit,
                      goal.kind.shown(baseline), goal.kind.shown(target))
-            : String(format: "%.1f %@ now, from %.1f toward %.1f %@.", value, unit,
+            : String(format: "%.1f %@ now, from %.1f toward %.1f %@.", locale: .current, value, unit,
                      goal.kind.shown(baseline), goal.kind.shown(target), unit)
         return (snapshot.progressFraction, line)
     }

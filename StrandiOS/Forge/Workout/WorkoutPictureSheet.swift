@@ -144,11 +144,16 @@ struct WorkoutPictureCard: View {
 
     private var photo: String {
         switch picture.family {
-        case .running, .walking, .hiking: return "goalPhoto_run"
+        case .running: return WearerPicture.name("goalPhoto_run")
+        case .walking: return WearerPicture.name("trainingPlanWalk")
+        case .hiking: return "studioPhoto_hiking"
         case .cycling: return "goalPhoto_ride"
         case .swimming: return "goalPhoto_swim"
         case .strength: return "goalPhoto_strength"
-        case .rowing, .hiit, .mobility, .other: return "goalPhoto_fitness"
+        case .hiit: return WearerPicture.name("studioPhoto_hiit_m")
+        case .rowing: return WearerPicture.name("studioPhoto_hybrid")
+        case .mobility: return WearerPicture.name("studioPhoto_mobility")
+        case .other: return "goalPhoto_fitness"
         }
     }
 

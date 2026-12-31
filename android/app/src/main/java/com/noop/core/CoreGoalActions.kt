@@ -65,9 +65,14 @@ object CoreGoalActions {
 
     fun editor(context: Context, dismissedWorkouts: List<String>, id: String?): Editor? {
         val o = read("goals.action.edit", args(context, dismissedWorkouts).apply { if (id != null) put("id", id) }) ?: return null
-        val f = o.getJSONObject("form")
+        return Editor(form(o.getJSONObject("form")), choices(o),
+                      o.optJSONArray("sports").items().map { Sport(it.getString("id"), it.getString("name")) }, o.optBoolean("isNew"))
+    }
+
+    /** A form out of what [Form.json] wrote, or the core. */
+    fun form(f: JSONObject): Form {
         val days = f.optJSONArray("weekdays")
-        val form = Form(
+        return Form(
             kind = f.getString("kind"), title = f.optString("title"), steps = f.optInt("steps", 10_000),
             sleepHours = f.optDouble("sleepHours", 7.5), activeKcal = f.optInt("activeKcal", 500),
             workout = f.optString("workout"), hasMinimum = f.optBoolean("hasMinimum", true),
@@ -77,8 +82,6 @@ object CoreGoalActions {
             showsAsRing = f.optBoolean("showsAsRing", true), fromJournal = f.optBoolean("fromJournal"),
             journalQuestion = f.optString("journalQuestion"), journalWantsYes = f.optBoolean("journalWantsYes", true),
         )
-        return Editor(form, choices(o), o.optJSONArray("sports").items().map { Sport(it.getString("id"), it.getString("name")) },
-                      o.optBoolean("isNew"))
     }
 
     /** The goals this one serves by its kind and name ("Use local suggestions"). */

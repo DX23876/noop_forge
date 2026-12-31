@@ -165,10 +165,15 @@ private fun WorkoutPictureCard(p: JSONObject, format: ForgePictureFormat, speed:
     }
     Box(Modifier.fillMaxSize().semantics(mergeDescendants = true) {}) {
         com.noop.ui.forge.studio.StudioPhotoImage(when (p.optString("family")) {
-            "running", "walking", "hiking" -> "goalPhoto_run"
+            "running" -> wearerPhoto("goalPhoto_run", "goalPhoto_run_f")
+            "walking" -> wearerPhoto("trainingPlanWalk", "trainingPlanWalkFemale")
+            "hiking" -> "studioPhoto_hiking"
             "cycling" -> "goalPhoto_ride"
             "swimming" -> "goalPhoto_swim"
             "strength" -> "goalPhoto_strength"
+            "hiit" -> wearerPhoto("studioPhoto_hiit_m", "studioPhoto_hiit_f")
+            "rowing" -> wearerPhoto("studioPhoto_hybrid", "studioPhoto_hybrid_f")
+            "mobility" -> wearerPhoto("studioPhoto_mobility", "studioPhoto_mobility_f")
             else -> "goalPhoto_fitness"
         }, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(

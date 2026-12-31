@@ -481,7 +481,7 @@ internal fun ForgeDietPlanner(start: CoreDietPlan.Plan?, burnKcal: Double?, kcal
             when (step) {
                 0 -> {
                     ExplainCard(stringResource(R.string.diet_explain_start_title), StudioText.t("A plan works when you can keep it. Forge starts from what you eat and burn today, asks a few questions and then checks every week how your body answers. Whether you lose, hold or build muscle, slow and steady beats short and hard, because the body pushes back against quick changes. After losing weight, for example, you get noticeably hungrier and burn a little less, and in large reviews more than half of the weight lost comes back within two years. So Forge plans with you slowly and honestly, with habits you will still live in a year."),
-                                if (start == null) "diet_photo_start" else "diet_photo_change")
+                                if (start == null) wearerPhoto("diet_photo_start_m", "diet_photo_start", "diet_photo_start") else "diet_photo_change")
                     title(R.string.diet_q_mode)()
                     ChoiceCard(null, stringResource(R.string.diet_mode_simple), stringResource(R.string.diet_mode_simple_detail),
                                draft.mode == "simple") { draft = draft.copy(mode = "simple", steering = "coached",
