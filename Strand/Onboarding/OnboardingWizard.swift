@@ -99,7 +99,7 @@ public struct OnboardingWizard: View {
             background
             #if os(iOS)
             // The day the steps walk through (onboarding round 7): first light on the first page, the summit at the end.
-            OnboardingDayPicture(progress: progress, still: poseStill, hero: step == .welcome || step == .done)
+            OnboardingDayPicture(progress: progress, still: poseStill, hero: step == .welcome)
             #endif
 
             VStack(spacing: 0) {
@@ -138,6 +138,8 @@ public struct OnboardingWizard: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(StrandPalette.surfaceBase.ignoresSafeArea())
+        // One accent through the whole setup, system controls included.
+        .tint(StrandPalette.forgeEmber)
         // Reduce Motion: leave the ambient bloom at its resting frame (no breathing).
         .onAppear {
             if !poseStill { glow = true }
@@ -736,7 +738,7 @@ private struct WhatItDoesStep: View {
         Button(action: action) {
             text
                 .font(StrandFont.subhead.weight(.semibold))
-                .foregroundStyle(StrandPalette.accent)
+                .foregroundStyle(StrandPalette.forgeEmber.legibleText)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -891,16 +893,16 @@ private struct BluetoothStep: View {
             VStack(spacing: 24) {
                 ZStack {
                     Circle()
-                        .stroke(StrandPalette.accent.opacity(0.25), lineWidth: 2)
+                        .stroke(StrandPalette.forgeEmber.opacity(0.25), lineWidth: 2)
                         .frame(width: 120, height: 120)
                         .scaleEffect(pulse ? 1.25 : 0.9)
                         .opacity(pulse ? 0 : 0.8)
                     Circle()
-                        .fill(StrandPalette.accentMuted.opacity(0.5))
+                        .fill(StrandPalette.forgeEmber.opacity(0.16))
                         .frame(width: 86, height: 86)
                     Image(systemName: "wave.3.right")
                         .font(.system(size: 34, weight: .semibold))
-                        .foregroundStyle(StrandPalette.accent)
+                        .foregroundStyle(StrandPalette.forgeEmber)
                 }
                 #if os(iOS)
                 .frame(height: 100)
@@ -940,7 +942,7 @@ private struct WearStep: View {
             VStack(spacing: 22) {
                 ZStack {
                     Circle()
-                        .fill(StrandPalette.accent.opacity(0.16))
+                        .fill(StrandPalette.forgeEmber.opacity(0.16))
                         .frame(width: 130, height: 130)
                         .blur(radius: 24)
                     Image(systemName: "applewatch.side.right")
@@ -1310,7 +1312,7 @@ private struct ProfileStep: View {
 
                 HStack(spacing: 8) {
                     Image(systemName: "bolt.heart")
-                        .foregroundStyle(StrandPalette.accent)
+                        .foregroundStyle(StrandPalette.forgeEmber)
                     Text("Estimated max heart rate · \(profile.hrMax) bpm")
                         .font(StrandFont.footnote)
                         .foregroundStyle(StrandPalette.textTertiary)
@@ -1333,11 +1335,11 @@ private struct ImportStep: View {
             VStack(spacing: 18) {
                 ZStack {
                     Circle()
-                        .fill(StrandPalette.accentMuted.opacity(0.45))
+                        .fill(StrandPalette.forgeEmber.opacity(0.16))
                         .frame(width: 96, height: 96)
                     Image(systemName: "square.and.arrow.down")
                         .font(.system(size: 40, weight: .regular))
-                        .foregroundStyle(StrandPalette.accent)
+                        .foregroundStyle(StrandPalette.forgeEmber)
                 }
 
                 InfoCard(
@@ -1494,16 +1496,16 @@ private struct NotificationsStep: View {
             VStack(spacing: 24) {
                 ZStack {
                     Circle()
-                        .stroke(StrandPalette.accent.opacity(0.25), lineWidth: 2)
+                        .stroke(StrandPalette.forgeEmber.opacity(0.25), lineWidth: 2)
                         .frame(width: 120, height: 120)
                         .scaleEffect(pulse ? 1.2 : 0.9)
                         .opacity(pulse ? 0 : 0.8)
                     Circle()
-                        .fill(StrandPalette.accentMuted.opacity(0.5))
+                        .fill(StrandPalette.forgeEmber.opacity(0.16))
                         .frame(width: 86, height: 86)
                     Image(systemName: "bell.badge")
                         .font(.system(size: 32, weight: .semibold))
-                        .foregroundStyle(StrandPalette.accent)
+                        .foregroundStyle(StrandPalette.forgeEmber)
                 }
                 .frame(height: 130)
 
@@ -1624,7 +1626,7 @@ private struct AppearanceStep: View {
             VStack(spacing: 28) {
                 Image(systemName: "circle.lefthalf.filled")
                     .font(.system(size: 56, weight: .light))
-                    .foregroundStyle(StrandPalette.accent)
+                    .foregroundStyle(StrandPalette.forgeEmber)
                     .frame(height: 96)
                 SegmentedPillControl(AppearanceMode.allCases, selection: binding) { $0.label }
                     .frame(maxWidth: 320)
@@ -1741,9 +1743,9 @@ private struct RadarSweep: View {
 
                 // Center node — accent while searching, mint when bonded.
                 Circle()
-                    .fill(bonded ? StrandPalette.recovery100 : StrandPalette.accent)
+                    .fill(bonded ? StrandPalette.recovery100 : StrandPalette.forgeEmber)
                     .frame(width: 14, height: 14)
-                    .shadow(color: (bonded ? StrandPalette.recovery100 : StrandPalette.accent).opacity(0.8),
+                    .shadow(color: (bonded ? StrandPalette.recovery100 : StrandPalette.forgeEmber).opacity(0.8),
                             radius: ping ? 10 : 4)
 
                 // A discovered "blip" once bonded.
@@ -1771,8 +1773,8 @@ private struct RadarSweep: View {
     private func sweepWedge(size: CGFloat) -> some View {
         let radius = size / 2
         return AngularGradient(
-            gradient: Gradient(colors: [StrandPalette.accent.opacity(0.0),
-                                        StrandPalette.accent.opacity(0.45)]),
+            gradient: Gradient(colors: [StrandPalette.forgeEmber.opacity(0.0),
+                                        StrandPalette.forgeEmber.opacity(0.45)]),
             center: .center,
             startAngle: .degrees(-50),
             endAngle: .degrees(0)
@@ -1891,7 +1893,7 @@ private struct DisclosureToggle: View {
                 Text(label)
             }
             .font(StrandFont.subhead)
-            .foregroundStyle(StrandPalette.accent)
+            .foregroundStyle(StrandPalette.forgeEmber.legibleText)
         }
         .buttonStyle(.plain)
     }
@@ -2116,7 +2118,7 @@ struct OnboardingIcon: View {
     var size: CGFloat = 40
 
     static func color(_ role: String) -> Color {
-        AppleInspiredColorRole(rawValue: role)?.color ?? StrandPalette.accent
+        AppleInspiredColorRole(rawValue: role)?.color ?? StrandPalette.forgeEmber
     }
 
     /// The symbol or number on that colour: ink on the bright ones (mint, yellow, cyan), where white stays under 3:1.
@@ -2164,7 +2166,7 @@ private struct WelcomeSoundInvite: View {
 private struct OnboardingDayPicture: View {
     let progress: Double
     let still: Bool
-    /// The welcome and finish pages let more of the photo show.
+    /// Only the welcome page shows the photo itself. Behind every other page it is a blurred mood, so title and words stand on calm ground.
     let hero: Bool
     @State private var drift = false
     @Environment(\.colorScheme) private var colorScheme
@@ -2181,8 +2183,8 @@ private struct OnboardingDayPicture: View {
             ? [.init(color: base.opacity(0.0), location: 0), .init(color: base.opacity(0.38), location: 0.32),
                .init(color: base.opacity(0.55), location: 0.55), .init(color: base.opacity(0.8), location: 0.82),
                .init(color: base.opacity(0.9), location: 1)]
-            : [.init(color: base.opacity(0.1), location: 0), .init(color: base.opacity(0.35), location: 0.22),
-               .init(color: base.opacity(0.86), location: 0.42), .init(color: base.opacity(0.96), location: 1)]
+            : [.init(color: base.opacity(0.78), location: 0), .init(color: base.opacity(0.88), location: 0.2),
+               .init(color: base.opacity(0.93), location: 0.45), .init(color: base.opacity(0.96), location: 1)]
     }
 
     private var index: Int { min(6, max(1, Int((progress * 5).rounded()) + 1)) }
@@ -2196,7 +2198,9 @@ private struct OnboardingDayPicture: View {
                     .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
                     // The first photo stands closer, so the runner's face is above the app icon, not behind it.
                     .scaleEffect(index == 1 && hero ? 1.14 : 1, anchor: .bottom)
-                    .scaleEffect(drift ? 1.05 : 1.0, anchor: .top)
+                    .blur(radius: hero ? 0 : 24, opaque: true)
+                    // A blurred picture stands still: nobody sees it drift, and each frame would be blurred again.
+                    .scaleEffect(drift && hero ? 1.05 : 1.0, anchor: .top)
                     .clipped()
                     .id(index)
                     .transition(.opacity)
@@ -2277,7 +2281,7 @@ private struct DeviceStep: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: device == value ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(device == value ? StrandPalette.accent : StrandPalette.textTertiary)
+                    .foregroundStyle(device == value ? StrandPalette.forgeEmber : StrandPalette.textTertiary)
             }
             .padding(14)
             .frame(maxWidth: 520, alignment: .leading)

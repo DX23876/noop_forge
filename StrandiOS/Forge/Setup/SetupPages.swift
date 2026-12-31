@@ -107,7 +107,7 @@ struct SetupFigurePage: View {
         StepShell(title: SetupText.title(.figure), subtitle: SetupText.line(.figure)) {
             VStack(spacing: 24) {
                 VStack(spacing: 12) {
-                    FigureChoices(chosen: answered ? chosen : nil) { choose($0) }
+                    FigureChoices(chosen: answered ? chosen : nil, ring: SetupAccent.fill) { choose($0) }
                     nobody
                 }
                 .padding(12)
@@ -132,7 +132,7 @@ struct SetupFigurePage: View {
             Text(verbatim: SetupText.noFigure).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.text)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .background(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).fill(ForgeColor.fill))
-                .overlay { RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).strokeBorder(ForgeColor.accent, lineWidth: isOn ? 2 : 0) }
+                .overlay { RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).strokeBorder(SetupAccent.fill, lineWidth: isOn ? 2 : 0) }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -153,8 +153,17 @@ struct SetupFigurePage: View {
 
 // MARK: - A choice with a photo
 
-/// Whose picture stands on a page: the wearer's own sex, nil where the profile does not say.
+/// The one accent of the setup, whatever theme is chosen on its design page: the ember of its buttons and its progress.
+enum SetupAccent {
+    static let fill = StrandPalette.forgeEmber
+    static let on = StrandPalette.forgeOnEmber
+}
+
 enum SetupPhotos {
+    /// A tile or card whose photo is missing shows the calm card surface instead of an empty frame.
+    static func exists(_ photo: String) -> Bool { UIImage(named: "setupPhoto_" + photo) != nil }
+
+    /// Whose picture stands on a page: the wearer's own sex, nil where the profile does not say.
     static var person: MedalSeries.Person? {
         let d = UserDefaults.standard
         return MedalSeries.Person(sex: d.string(forKey: "profile.sex") ?? "", bodyFormulaSex: d.string(forKey: "profile.bodyFormulaSex") ?? "")
@@ -174,17 +183,19 @@ private struct SetupPhotoTile: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: ForgeRadius.card, style: .continuous)
-        let ink = Color.white  // theme-ok: on a photo
+        let pictured = SetupPhotos.exists(photo)
+        let ink = pictured ? Color.white : ForgeColor.text  // theme-ok: on a photo
+        let quiet = pictured ? ink.opacity(0.9) : ForgeColor.secondary
         Button(action: action) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
                     Spacer(minLength: 0)
-                    SetupMark(on: on, rank: rank, ring: ink.opacity(0.85))
+                    SetupMark(on: on, rank: rank, ring: pictured ? ink.opacity(0.85) : ForgeColor.tertiary)
                 }
                 Spacer(minLength: 32)
                 Text(verbatim: title).font(ForgeFont.cardTitle).foregroundStyle(ink)
                 if let line {
-                    Text(verbatim: line).font(ForgeFont.caption).foregroundStyle(ink.opacity(0.9))
+                    Text(verbatim: line).font(ForgeFont.caption).foregroundStyle(quiet)
                 }
             }
             .multilineTextAlignment(.leading)
@@ -192,21 +203,25 @@ private struct SetupPhotoTile: View {
             .padding(12)
             .frame(maxWidth: .infinity, minHeight: minHeight, maxHeight: .infinity, alignment: .topLeading)
             .background {
-                Color.black.overlay {  // theme-ok: on a photo
-                    Image("setupPhoto_" + photo).resizable().scaledToFill()
-                }
-                .overlay {
-                    LinearGradient(stops: [.init(color: .clear, location: 0.25), .init(color: .black.opacity(0.72), location: 0.72),  // theme-ok: on a photo
-                                           .init(color: .black.opacity(0.84), location: 1)], startPoint: .top, endPoint: .bottom)  // theme-ok: on a photo
-                }
+                if pictured { picture } else { ForgeCardSurface(radius: ForgeRadius.card) }
             }
             .clipShape(shape)
-            .overlay(shape.strokeBorder(ForgeColor.accent, lineWidth: on ? 3 : 0))
+            .overlay(shape.strokeBorder(SetupAccent.fill, lineWidth: on ? 3 : 0))
             .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: [title, line].compactMap { $0 }.joined(separator: ". ")))
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var picture: some View {
+        Color.black.overlay {  // theme-ok: on a photo
+            Image("setupPhoto_" + photo).resizable().scaledToFill()
+        }
+        .overlay {
+            LinearGradient(stops: [.init(color: .clear, location: 0.25), .init(color: .black.opacity(0.72), location: 0.72),  // theme-ok: on a photo
+                                   .init(color: .black.opacity(0.84), location: 1)], startPoint: .top, endPoint: .bottom)  // theme-ok: on a photo
+        }
     }
 }
 
@@ -218,14 +233,14 @@ private struct SetupMark: View {
 
     var body: some View {
         ZStack {
-            Circle().fill(ForgeColor.accent).opacity(on ? 1 : 0)
+            Circle().fill(SetupAccent.fill).opacity(on ? 1 : 0)
             Circle().strokeBorder(ring, lineWidth: on ? 0 : 1.5)
             if on {
                 Group {
                     if let rank { Text(verbatim: "\(rank)") } else { Image(systemName: "checkmark") }
                 }
                 .font(ForgeFont.rounded(13, .bold))
-                .foregroundStyle(ForgeColor.onAccent)
+                .foregroundStyle(SetupAccent.on)
             }
         }
         .frame(width: 26, height: 26)
@@ -364,13 +379,13 @@ struct SetupDaysPage: View {
                 Text(verbatim: "\(count)").font(ForgeFont.figure(40)).foregroundStyle(ForgeColor.text)
                 HStack(spacing: 4) {
                     ForEach(0..<7, id: \.self) { day in
-                        Circle().fill(day < count ? ForgeColor.accent : ForgeColor.fill).frame(width: 7, height: 7)
+                        Circle().fill(day < count ? SetupAccent.fill : ForgeColor.fill).frame(width: 7, height: 7)
                     }
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 116)
             .background(ForgeCardSurface(radius: ForgeRadius.card))
-            .overlay(shape.strokeBorder(ForgeColor.accent, lineWidth: on ? 3 : 0))
+            .overlay(shape.strokeBorder(SetupAccent.fill, lineWidth: on ? 3 : 0))
             .contentShape(shape)
         }
         .buttonStyle(.plain)
@@ -422,10 +437,10 @@ struct SetupPlacePage: View {
         } label: {
             Text(verbatim: TrainingDisplayNames.equipment(item))
                 .font(ForgeFont.rowLabel)
-                .foregroundStyle(has ? ForgeColor.onAccent : ForgeColor.text)
+                .foregroundStyle(has ? SetupAccent.on : ForgeColor.text)
                 .padding(.horizontal, 16)
                 .frame(minHeight: 44)
-                .background(has ? ForgeColor.accentFill : ForgeColor.fill, in: Capsule())
+                .background(has ? SetupAccent.fill : ForgeColor.fill, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -465,9 +480,9 @@ struct SetupDesignPage: View {
         return Button { choose(theme) } label: {
             VStack(spacing: 8) {
                 TodayPreviewTile(theme: theme, facts: facts)
-                    .overlay(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).strokeBorder(ForgeColor.accent, lineWidth: on ? 3 : 0))
+                    .overlay(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous).strokeBorder(SetupAccent.fill, lineWidth: on ? 3 : 0))
                 HStack(spacing: 4) {
-                    if on { Image(systemName: "checkmark").foregroundStyle(ForgeColor.accent).accessibilityHidden(true) }
+                    if on { Image(systemName: "checkmark").foregroundStyle(SetupAccent.fill).accessibilityHidden(true) }
                     Text(verbatim: ForgeDesignPrefs.themeName(theme)).foregroundStyle(ForgeColor.text)
                 }
                 .font(ForgeFont.rowLabel)
@@ -532,7 +547,7 @@ struct SetupValuesPage: View {
 
     private func link(_ text: Text, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            text.font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.accent)
+            text.font(ForgeFont.rowLabel).foregroundStyle(SetupAccent.fill.legibleText)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -549,12 +564,14 @@ private struct SetupValueCard: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 0))
         layout {
-            Color.clear
-                .frame(width: typeSize.isAccessibilitySize ? nil : 104)
-                .frame(minHeight: 120, maxHeight: typeSize.isAccessibilitySize ? 140 : .infinity)
-                .overlay { Image("setupPhoto_" + SetupText.photo(value)).resizable().scaledToFill() }
-                .clipped()
-                .accessibilityHidden(true)
+            if SetupPhotos.exists(SetupText.photo(value)) {
+                Color.clear
+                    .frame(width: typeSize.isAccessibilitySize ? nil : 104)
+                    .frame(minHeight: 120, maxHeight: typeSize.isAccessibilitySize ? 140 : .infinity)
+                    .overlay { Image("setupPhoto_" + SetupText.photo(value)).resizable().scaledToFill() }
+                    .clipped()
+                    .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 8) {
                 Text(verbatim: SetupText.name(value)).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                 Text(verbatim: SetupText.tells(value)).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
@@ -627,7 +644,7 @@ struct SetupDonePage: View {
                             Text(verbatim: SetupText.weeklyGoal(goal)).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
                         }
                     }
-                    .tint(ForgeColor.accent)
+                    .tint(SetupAccent.fill)
                     .padding(16)
                     .background(ForgeCardSurface(radius: ForgeRadius.card))
                 }
