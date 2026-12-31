@@ -109,7 +109,7 @@ internal fun HrZonesSettingsPage(onBack: () -> Unit) {
             if (shown != null && !shown.legal) {
                 RowDivider()
                 Text(stringResource(if (mode == "bpm") R.string.fsp1_hz_invalid_bpm else R.string.fsp1_hz_invalid_percent, maxHr),
-                     style = Forge.type.footnote, color = ForgeTokens.Color.systemOrange.resolve())
+                     style = Forge.type.footnote, color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
             }
         }
         SettingsCard(stringResource(R.string.fsp1_hz_changes), null) {

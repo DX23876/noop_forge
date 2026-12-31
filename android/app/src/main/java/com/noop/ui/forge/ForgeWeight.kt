@@ -402,7 +402,7 @@ private fun ForecastCard(s: CoreWeight.Snapshot, fmt: WeightFormat, onRate: (Str
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Warning, null, tint = ForgeTokens.Color.systemOrange.resolve(), modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.wt_wish_steep), style = Forge.type.footnote, color = ForgeTokens.Color.systemOrange.resolve())
+                    Text(stringResource(R.string.wt_wish_steep), style = Forge.type.footnote, color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
                 }
             }
         }

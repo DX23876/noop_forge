@@ -433,7 +433,7 @@ private fun ValueStep(d: CoreLongTermGoals.Draft, catalog: CoreLongTermGoals.Cat
                             onPlus = { change(s.copy(target = shownStep(s.target, d.metric, step, 1, bodyUnits).coerceAtMost(if (d.shape == "best") 500.0 else d.levelHigh))) })
                 }
                 d.startProblem?.let {
-                    Text(it, style = Forge.type.footnote, color = ForgeTokens.Color.systemOrange.resolve())
+                    Text(it, style = Forge.type.footnote, color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
                 }
                 if (d.shape == "best") {
                     Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
@@ -445,7 +445,7 @@ private fun ValueStep(d: CoreLongTermGoals.Draft, catalog: CoreLongTermGoals.Cat
                 FactLines(d.valueFacts)
                 if (d.bestLately) {
                     Text(com.noop.core.StudioText.t("You already managed this lately. Aim further?"), style = Forge.type.footnote,
-                         color = ForgeTokens.Color.systemOrange.resolve())
+                         color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
                 }
                 if (s.template == "endurance.event") {
                     RowDivider()
@@ -468,7 +468,7 @@ private fun ValueStep(d: CoreLongTermGoals.Draft, catalog: CoreLongTermGoals.Cat
             }
         }
         d.warning?.let {
-            Text(it, style = Forge.type.footnote, color = ForgeTokens.Color.systemOrange.resolve())
+            Text(it, style = Forge.type.footnote, color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
         }
     }
 }

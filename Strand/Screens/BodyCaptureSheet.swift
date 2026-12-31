@@ -72,7 +72,7 @@ struct BodyCaptureSheet: View {
                     if bodyFatRefused {
                         Text("Body fat has to be between \(Int(NavyBodyFat.plausibleRange.lowerBound)) and \(Int(NavyBodyFat.plausibleRange.upperBound)) %.")
                             .font(StrandFont.caption)
-                            .foregroundStyle(StrandPalette.statusWarning)
+                            .foregroundStyle(StrandPalette.statusWarningForeground)
                     }
                     Picker("Measured with", selection: $bodyFatSource) {
                         ForEach(bodyFatSources, id: \.0) { Text($0.1).tag($0.0) }

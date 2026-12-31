@@ -61,6 +61,6 @@ internal fun JournalReminderRows() {
             }
         }
         if (denied) Text(stringResource(R.string.body_reminder_denied), style = Forge.type.caption,
-                         color = ForgeTokens.Color.systemOrange.resolve())
+                         color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
     }
 }

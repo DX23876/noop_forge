@@ -72,6 +72,12 @@ def scan(pattern, dirs, suffix, skip=()):
 
 
 class ThemeTextColoursTest(unittest.TestCase):
+    def test_the_orange_fill_never_colours_words_on_android(self):
+        words = re.compile(r"style = Forge\.type\.\w+,\s*color = ForgeTokens\.Color\.systemOrange\.resolve\(\)(?!\.)")
+        found = [f.name for f in (ROOT / "android/app/src/main/java/com/noop/ui/forge").glob("*.kt")
+                 if words.search(f.read_text(encoding="utf-8"))]
+        self.assertEqual(found, [], "use ForgeTokens.StrandPalette.statusWarningForeground: %s" % found)
+
     def test_the_warning_fill_never_colours_words_on_apple(self):
         found, seen = scan(SWIFT_WARNING, APPLE, ".swift")
         self.assertGreater(seen, 500, "the Swift sources were not found")

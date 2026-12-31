@@ -213,7 +213,7 @@ private fun EcgLimitsDialog(onDismiss: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
                 Text(stringResource(R.string.forge_ecg_experimental), style = Forge.type.caption,
-                     color = ForgeTokens.Color.systemOrange.resolve())
+                     color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
                 EcgPoints()
             }
         },

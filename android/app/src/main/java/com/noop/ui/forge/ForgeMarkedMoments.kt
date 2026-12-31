@@ -71,7 +71,7 @@ internal fun MarkedMomentDialog(moment: CoreMoments.Line, undo: ForgeUndoState, 
                 OutlinedTextField(note, { note = it }, label = { Text(StudioText.t("What was it?")) }, maxLines = 4,
                                   modifier = Modifier.fillMaxWidth())
                 if (notSaved) Text(StudioText.t("Not saved. Try again."), style = Forge.type.footnote,
-                                   color = ForgeTokens.Color.systemOrange.resolve())
+                                   color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
                 TextButton(onClick = { MarkedMomentsUi.delete(context, moment.ts, undo); onClose() }) {
                     Text(StudioText.t("Delete"), color = ForgeTokens.Color.systemRed.resolve())
                 }

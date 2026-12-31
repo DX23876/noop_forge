@@ -377,7 +377,7 @@ internal fun ProfileSection(profile: ProfileStore, viewModel: AppViewModel, chan
         }
         // A formula the energy model used for a body beyond its range reads high: say so, and what would be better.
         if (hint?.advised == true) {
-            Text(stringResource(R.string.fsp1_vo2_hint), style = Forge.type.caption, color = ForgeTokens.Color.systemOrange.resolve())
+            Text(stringResource(R.string.fsp1_vo2_hint), style = Forge.type.caption, color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
         }
         RowDivider()
         val levels = (0..5).map { if (it == 0) stringResource(R.string.fsp1_auto) else stringResource(R.string.fsp1_activity_level, it) }

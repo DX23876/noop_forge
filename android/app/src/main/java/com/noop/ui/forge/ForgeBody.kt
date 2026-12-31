@@ -493,7 +493,7 @@ private fun SitesCard(b: CoreBody.Snapshot, onMeasure: () -> Unit, onOpen: (Stri
                     }
                     Text(siteLabel(reading.value, com.noop.ui.UnitPrefs.system(LocalContext.current)), style = Forge.type.subhead, color = colors.text)
                     Text(if (reading.day == newest) "" else dayText(reading.day), style = Forge.type.caption,
-                         color = ForgeTokens.Color.systemOrange.resolve(), textAlign = TextAlign.End, modifier = Modifier.width(52.dp))
+                         color = ForgeTokens.StrandPalette.statusWarningForeground.resolve(), textAlign = TextAlign.End, modifier = Modifier.width(52.dp))
                     Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = colors.textTertiary, modifier = Modifier.size(18.dp))
                 }
             }
@@ -676,7 +676,7 @@ internal fun BodyRemindersCard() {
         ToggleRow(stringResource(R.string.body_daily), null, daily) { set(it, true) }
         if (weekly || daily) WristChannelShortcut(BodyReminderWorker.CHANNEL)
         if (denied) Text(stringResource(R.string.body_reminder_denied), style = Forge.type.caption,
-                         color = ForgeTokens.Color.systemOrange.resolve())
+                         color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
     }
 }
 
@@ -733,7 +733,7 @@ private fun MeasureCard(b: CoreBody.Snapshot, onCancel: () -> Unit, onSave: (Bod
                           suffix = { Text("%") }, modifier = Modifier.fillMaxWidth(), colors = forgeFieldColors())
         if (fatRefused) {
             Text(StudioText.t("Body fat has to be between %lld and %lld %%.", b.bodyFatFrom.toInt(), b.bodyFatTo.toInt()),
-                 style = Forge.type.caption, color = ForgeTokens.Color.systemOrange.resolve())
+                 style = Forge.type.caption, color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
         }
         Text(StudioText.t("Measured with"), style = Forge.type.subhead, color = Forge.colors.textSecondary)
         ForgeSegmented(BODY_FAT_SOURCES.map { sourceLabel(it) }, fatSource, Modifier.fillMaxWidth()) { fatSource = it }

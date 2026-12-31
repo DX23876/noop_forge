@@ -57,7 +57,7 @@ internal fun ForgeEcgCapturePage(viewModel: AppViewModel, onSaved: () -> Unit, o
     SettingsColumn {
         PageTitle(com.noop.core.StudioText.t("ECG reading (Beta)"), onBack = { if (state.running) session.cancel() else close() }, trailing = infoButton)
         if (state.cleanupIncomplete && !state.running) {
-            Text(stringResource(R.string.forge_ecg_cleanup), style = Forge.type.subhead, color = ForgeTokens.Color.systemOrange.resolve())
+            Text(stringResource(R.string.forge_ecg_cleanup), style = Forge.type.subhead, color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
         }
         when {
             state.running -> Running(state, onStop = session::cancel)
@@ -91,7 +91,7 @@ internal fun ForgeEcgCapturePage(viewModel: AppViewModel, onSaved: () -> Unit, o
                 }
                 EcgPrimaryButton(stringResource(R.string.forge_ecg_start), enabled = ready) { session.begin(wrist) }
                 if (!ready) {
-                    Text(stringResource(R.string.forge_ecg_not_ready), style = Forge.type.caption, color = ForgeTokens.Color.systemOrange.resolve())
+                    Text(stringResource(R.string.forge_ecg_not_ready), style = Forge.type.caption, color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
                 }
             }
         }
@@ -152,7 +152,7 @@ private fun Outcome(title: String, lines: List<String>, action: String, onAction
 @Composable
 private fun Consent(onAccept: () -> Unit, onDismiss: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-        Text(stringResource(R.string.forge_ecg_experimental), style = Forge.type.caption, color = ForgeTokens.Color.systemOrange.resolve())
+        Text(stringResource(R.string.forge_ecg_experimental), style = Forge.type.caption, color = ForgeTokens.StrandPalette.statusWarningForeground.resolve())
         Text(stringResource(R.string.forge_ecg_before), style = Forge.type.title2, color = Forge.colors.text)
     }
     ForgeTitledCard(title = null, blurb = null) { EcgPoints() }

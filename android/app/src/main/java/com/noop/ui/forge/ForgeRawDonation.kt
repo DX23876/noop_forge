@@ -234,7 +234,7 @@ internal fun RawDonationSection() {
         )
     }
     Text(stringResource(R.string.donation_caveat), style = Forge.type.caption,
-         color = ForgeTokens.Color.systemOrange.resolve(),
+         color = ForgeTokens.StrandPalette.statusWarningForeground.resolve(),
          modifier = Modifier.padding(horizontal = ForgeMetrics.space2))
 }
 
