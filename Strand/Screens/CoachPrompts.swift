@@ -1,5 +1,6 @@
 import Foundation
 import StrandAnalytics
+import StrandCore
 import WhoopStore
 
 /// The suggested questions offered when a Coach thread is empty (#1862).

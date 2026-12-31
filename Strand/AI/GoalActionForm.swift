@@ -1,4 +1,5 @@
 import Foundation
+import StrandCore
 
 /// A daily goal as its editor holds it, and the way back into a `GoalAction`. Shared by `GoalActionEditorView` and the
 /// Android core, so both phones store the same goal for the same choices.
