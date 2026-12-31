@@ -17,6 +17,8 @@ public enum SessionTakeaway: Equatable, Sendable {
     case stronger(up: Int, compared: Int)
     /// Everything as last time.
     case held
+    /// Lighter on purpose.
+    case eased
     /// Mostly less than last time.
     case lighter
     /// Nothing to compare with: the sets done.
@@ -37,16 +39,20 @@ public enum SessionTakeaway: Equatable, Sendable {
     ///   - daysSinceLast: days since the strength session before this one, nil when there is none.
     ///   - bests: exercises that beat everything logged before, best first.
     ///   - compared: exercises with an earlier session; `up` and `down` of them moved.
+    ///   - eased: most of the exercises were lighter on purpose, so nothing is compared.
+    ///   - unclear: exercises that moved without saying whether it was more or less.
     ///   - fewerSets: clearly fewer sets of the compared exercises than last time (`clearlyFewer`).
     public static func strength(daysSinceLast: Int?, bests: [String], up: Int, down: Int, compared: Int,
-                                sets: Int, fewerSets: Bool = false) -> SessionTakeaway? {
+                                sets: Int, fewerSets: Bool = false, eased: Bool = false,
+                                unclear: Int = 0) -> SessionTakeaway? {
         guard sets > 0 else { return nil }
         guard let daysSinceLast else { return .firstStrength }
         if daysSinceLast >= breakDays { return .back(days: daysSinceLast) }
         if let first = bests.first { return .best(exercise: first, more: bests.count - 1) }
+        if eased { return .eased }
         guard compared > 0 else { return .sets(sets) }
         if up > 0, up >= down { return .stronger(up: up, compared: compared) }
-        if up == 0, down == 0, !fewerSets { return .held }
+        if up == 0, down == 0, !fewerSets { return unclear > 0 ? nil : .held }
         return .lighter
     }
 

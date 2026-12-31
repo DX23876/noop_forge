@@ -8,10 +8,13 @@ import android.graphics.drawable.Drawable
 import android.widget.ImageView
 import android.widget.VideoView
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.OpenInFull
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -247,8 +250,14 @@ internal fun ForgeFigureThumb(exerciseId: String, title: String, onTap: () -> Un
     val still = rememberExerciseStill(exerciseId, 144) ?: return
     if (figure == null) return
     val label = com.noop.core.StudioText.t("Exercise demonstration for %@", title)
-    androidx.compose.foundation.Image(still, contentDescription = label, modifier = Modifier.padding(end = ForgeMetrics.space3).size(48.dp)
-        .clip(androidx.compose.foundation.shape.RoundedCornerShape(ForgeMetrics.innerRadius)).clickable(onClick = onTap))
+    Box(Modifier.padding(end = ForgeMetrics.space3)) {
+        androidx.compose.foundation.Image(still, contentDescription = label, modifier = Modifier.size(48.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(ForgeMetrics.innerRadius)).clickable(onClick = onTap))
+        // Nothing else says that the small picture opens the large, turnable one.
+        Icon(Icons.Rounded.OpenInFull, null, tint = Forge.colors.text,
+            modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd).offset(4.dp, 4.dp).size(18.dp)
+                .background(Forge.colors.card, androidx.compose.foundation.shape.CircleShape).padding(4.dp))
+    }
 }
 
 /** The turnable figure of an exercise during a workout, else its downloaded animation; nothing when pictures

@@ -721,7 +721,7 @@ enum AppleDemoSeeder {
                                 sets: [plan(.warmup, 0, 5, 5), plan(.work, 30, 5, 8),
                                        plan(.work, 30, 5, 8), plan(.work, 30, 5, 8)],
                                 restSeconds: 180, warmupRestSeconds: 60,
-                                note: "Belt weight only — the body is priced separately."),
+                                note: "Only the extra weight on the belt."),
                 RoutineExercise(exerciseId: "noop:seated-cable-row",
                                 sets: [plan(.work, 95, 10, 12), plan(.work, 95, 10, 12), plan(.work, 95, 10, 12)],
                                 restSeconds: 120),

@@ -121,7 +121,7 @@ public struct RoutineTargetUpdate: Equatable, Sendable {
                 let line = copy.exercises[lineIndex]
                 guard let performed = workout.exercises.first(where: {
                     $0.routineId == routine.id && $0.exerciseId == line.exerciseId
-                }), performed.progressionReason.map(easedReasons.contains) != true else { continue }
+                }), performed.progressionReason?.isEased != true else { continue }
                 let done = performed.sets.filter { $0.phase == .work }
                 let planIndices = line.sets.indices.filter { line.sets[$0].phase == .work }
                 for (planIndex, set) in zip(planIndices, done) where set.isCompleted {
@@ -144,7 +144,6 @@ public struct RoutineTargetUpdate: Equatable, Sendable {
         return RoutineTargetUpdate(routines: updated, changedSetCount: changedSets, exerciseIds: exerciseIds)
     }
 
-    private static let easedReasons: Set<ProgressionReason> = [.lightWeek, .lighterWeek, .easierDay, .exerciseEased]
 
     static func adopting(_ set: NativeWorkoutSet, into plan: RoutineSetPlan) -> RoutineSetPlan {
         var plan = plan

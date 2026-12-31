@@ -116,14 +116,15 @@ public enum MuscleFeedback {
 
     /// How a muscle's lifts went in `workout` against the same exercises' last sessions before it, by the best
     /// estimated one-rep max of each. The middle of the changes decides, so one odd exercise does not. Nil when no
-    /// exercise of the muscle has an earlier session with weight and repetitions.
+    /// exercise of the muscle has an earlier session with weight and repetitions. An exercise that was lighter on
+    /// purpose is left out on both sides: it would read as lost strength and take sets away.
     public static func performance(of muscle: String, in workout: NativeWorkout, earlier: [NativeWorkout],
                                    exercises: [String: TrainingExercise]) -> Performance? {
         let before = earlier.filter { $0.startedAt < workout.startedAt && $0.id != workout.id }
             .sorted { $0.startedAt > $1.startedAt }
         let changes = workout.exercises.compactMap { entry -> Double? in
-            guard group(of: exercises[entry.exerciseId]) == muscle, let now = best(entry.sets) else { return nil }
-            let past = before.lazy.compactMap { $0.exercises.first { $0.exerciseId == entry.exerciseId } }
+            guard entry.progressionReason?.isEased != true, group(of: exercises[entry.exerciseId]) == muscle, let now = best(entry.sets) else { return nil }
+            let past = before.lazy.compactMap { $0.exercises.first { $0.exerciseId == entry.exerciseId && $0.progressionReason?.isEased != true } }
                 .compactMap { best($0.sets) }.prefix(comparedSessions).sorted()
             guard !past.isEmpty else { return nil }
             return now / past[past.count / 2] - 1

@@ -54,6 +54,15 @@ final class MuscleDoseTests: XCTestCase {
         XCTAssertNil(MuscleFeedback.performance(of: "quadriceps", in: past[1], earlier: past, exercises: library))
     }
 
+    func testALighterDayIsNeitherWeaknessNorTheMeasureOfTheNextOne() {
+        var easy = workout("2026-12-08", [("bench", 80, 5, 3)])
+        easy.exercises[0].progressionReason = .easierDay
+        let past = [workout("2026-12-01", [("bench", 100, 5, 3)])]
+        XCTAssertNil(MuscleFeedback.performance(of: "chest", in: easy, earlier: past, exercises: library))
+        XCTAssertEqual(MuscleFeedback.performance(of: "chest", in: workout("2026-12-11", [("bench", 95, 5, 3)]),
+                                                  earlier: past + [easy], exercises: library), .worse)
+    }
+
     func testPartsBelongToTheirMuscleAndOneSetIsNotAskedAbout() {
         XCTAssertEqual(MuscleFeedback.toAsk(workout("2026-12-01", [("fly", 10, 12, 2), ("bench", 80, 5, 1), ("squat", 80, 5, 1)]),
                                             exercises: library), ["chest"])

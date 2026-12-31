@@ -59,6 +59,9 @@ public enum ProgressionReason: String, Codable, CaseIterable, Sendable {
     case exerciseEased = "exercise_eased"
     /// The wearer took an easier day (`StrengthDayOffer`).
     case easierDay = "easier_day"
+
+    /// Lighter on purpose: such a session says nothing about how strong the wearer is.
+    public var isEased: Bool { [.lightWeek, .lighterWeek, .easierDay, .exerciseEased].contains(self) }
 }
 
 public struct ProgressionPrescription: Codable, Equatable, Sendable {

@@ -22,6 +22,15 @@ final class SessionTakeawayTests: XCTestCase {
         XCTAssertNil(strength(sets: 0))
     }
 
+    func testALighterDayIsNotComparedAndAnUnclearOneSaysNothing() {
+        func line(eased: Bool = false, unclear: Int = 0, down: Int = 0) -> SessionTakeaway? {
+            SessionTakeaway.strength(daysSinceLast: 3, bests: [], up: 0, down: down, compared: 2, sets: 5, eased: eased, unclear: unclear)
+        }
+        XCTAssertEqual(line(eased: true, down: 2), .eased)
+        XCTAssertNil(line(unclear: 2))
+        XCTAssertEqual(line(), .held)
+    }
+
     private func cardio(_ minutes: Double, _ zones: [Double], endurance: Bool = true) -> SessionTakeaway? {
         SessionTakeaway.cardio(seconds: minutes * 60, zoneSeconds: zones.map { $0 * 60 }, endurance: endurance)
     }

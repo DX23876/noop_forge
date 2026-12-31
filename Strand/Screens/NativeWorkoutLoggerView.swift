@@ -171,7 +171,7 @@ struct NativeWorkoutLoggerView: View {
                 .onAppear { scrolledExerciseId = nextExerciseId }
                 .onChangeCompat(of: model.activeExerciseIndex) { index in
                     guard layout == .focus, model.draft.exercises.indices.contains(index) else { return }
-                    withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(model.draft.exercises[index].id, anchor: .top) }
+                    withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(FocusPage(exercise: model.draft.exercises[index].id), anchor: .top) }
                 }
                 .onChangeCompat(of: nextExerciseId) { id in
                     guard layout == .list, let id, let previous = scrolledExerciseId else {
@@ -325,6 +325,7 @@ struct NativeWorkoutLoggerView: View {
                     filledRpe = SessionRatingSuggestion.rpe(for: model.draft)
                     sessionRpe = filledRpe
                 }
+                .presentationDetents([.medium, .large])
             }
             // Alerts, not confirmation dialogs: on a phone with iOS 26 a dialog on this long view became a
             // popover pointing at whatever row sat near the top, nowhere near the button that asked.
@@ -713,6 +714,8 @@ struct NativeWorkoutLoggerView: View {
         return TrainingEffortPreference(rawValue: effortRaw) ?? .rpe
     }
 
+    private struct FocusPage: Hashable { let exercise: UUID }
+
     @ViewBuilder private var workoutContent: some View {
         switch layout {
         case .focus:
@@ -731,7 +734,9 @@ struct NativeWorkoutLoggerView: View {
                         }
                     }
                 }
-                .id(model.draft.exercises[model.activeExerciseIndex].id)
+                // Its own name, not the exercise's: the list names its cards by that, and after a change of layout the lazy
+                // stack kept the list's card in this place, without Back, Next and the exercise that follows.
+                .id(FocusPage(exercise: model.draft.exercises[model.activeExerciseIndex].id))
                 // After an exercise's last set, and between the members of a superset, the next one opens by itself
                 // once the rest is over.
                 .task(id: model.moveOnKey) {
@@ -1438,6 +1443,18 @@ struct NativeWorkoutLoggerView: View {
                 if let exercise = model.draft.exercises.first(where: { $0.id == exerciseId }) { toggleMedia(exercise) }
             } label: {
                 ExerciseMediaThumbnail(url: still, side: 48)
+                    // Nothing else says that the small picture opens the large, turnable one.
+                    .overlay(alignment: .bottomTrailing) {
+                        if forgeSkin {
+                            Image(systemName: "arrow.up.left.and.arrow.down.right")
+                                .font(.system(size: 8, weight: .bold))
+                                .foregroundStyle(StrandPalette.textPrimary)
+                                .frame(width: 18, height: 18)
+                                .background(Circle().fill(StrandPalette.surfaceRaised))
+                                .offset(x: 4, y: 4)
+                                .accessibilityHidden(true)
+                        }
+                    }
             }
             .buttonStyle(.plain)
             .accessibilityLabel(String(localized: "Exercise demonstration for \(ExerciseNameText.title(exercise))"))

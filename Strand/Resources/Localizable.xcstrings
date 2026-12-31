@@ -1152415,6 +1152415,64 @@
         }
       }
     },
+    "An easier day on purpose. That is part of getting stronger." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein leichterer Tag mit Absicht. Das gehört zum Stärkerwerden dazu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un día más suave a propósito. Eso también te hace más fuerte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une journée plus légère, volontairement. Cela fait partie des progrès."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Una giornata più leggera, di proposito. Fa parte del diventare più forti."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celowo lżejszy dzień. To też część budowania siły."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um dia mais leve de propósito. Faz parte de ficar mais forte."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Намеренно лёгкий день. Это тоже часть роста силы."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "特意安排的轻松一天。这也是变强的一部分。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "特意安排的輕鬆一天。這也是變強的一部分。"
+          }
+        }
+      }
+    },
     "An easy start, all of it lying on your back." : {
       "localizations" : {
         "de" : {

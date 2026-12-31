@@ -31,13 +31,15 @@ struct StrengthSessionHighlights: Sendable {
         let deltaKg: Double?
         let deltaReps: Int?
         let previousTs: Int
+        /// The estimated one-rep max against last time, for when weight and repetitions moved against each other.
+        var estimate = 0
 
         var id: String { exerciseId }
 
-        /// More (1), less (-1) or neither when weight and repetitions moved against each other.
+        /// More (1), less (-1) or neither. When weight and repetitions moved against each other the estimate decides.
         var direction: Int {
             let weight = deltaKg.map { $0 > 0 ? 1 : -1 } ?? 0, reps = (deltaReps ?? 0).signum()
-            return weight * reps < 0 ? 0 : (weight != 0 ? weight : reps)
+            return weight * reps < 0 ? estimate : (weight != 0 ? weight : reps)
         }
     }
 
@@ -82,10 +84,14 @@ struct StrengthSessionHighlights: Sendable {
                 let deltaKg = difference(heaviest(performed, mode: mode), heaviest(previousSets, mode: mode))
                 let deltaReps = difference(performed.compactMap(\.completedReps).max(),
                                            previousSets.compactMap(\.completedReps).max())
+                let now = performed.compactMap { oneRepMax($0, mode: mode) }.max(),
+                    then = previousSets.compactMap { oneRepMax($0, mode: mode) }.max()
+                var estimate = 0
+                if let now, let then, abs(now / then - 1) > 0.01 { estimate = now > then ? 1 : -1 }
                 if deltaKg != nil || deltaReps != nil {
                     changes.append(.init(exerciseId: exercise.exerciseId, exerciseTitle: title,
                                          deltaKg: deltaKg, deltaReps: deltaReps,
-                                         previousTs: previousSession.startTs))
+                                         previousTs: previousSession.startTs, estimate: estimate))
                 }
             }
         }

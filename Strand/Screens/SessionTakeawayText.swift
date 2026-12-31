@@ -21,6 +21,8 @@ enum SessionTakeawayText {
                 : String(localized: "More than last time on \(up) of \(compared) exercises.")
         case .held:
             return String(localized: "The same as last time. Holding it is part of getting stronger.")
+        case .eased:
+            return String(localized: "An easier day on purpose. That is part of getting stronger.")
         case .lighter:
             return String(localized: "A little less than last time. One session says little, the weeks count.")
         case .sets(let count):
@@ -55,12 +57,15 @@ enum SessionTakeawayText {
             now += done
             before += last.workingSets.count
         }
+        let done = workout.exercises.filter { $0.sets.contains { $0.phase == .work && $0.isCompleted } }
+        let eased = done.filter { $0.progressionReason?.isEased == true }.count
         let sets = workout.exercises.flatMap(\.sets).filter { $0.phase == .work && $0.isCompleted }.count
         return SessionTakeaway.strength(
             daysSinceLast: history.lastStart(before: workout.startedAt).map { days(from: $0, to: workout.startedAt) },
             bests: bests, up: highlights.changes.filter { $0.direction > 0 }.count,
             down: highlights.changes.filter { $0.direction < 0 }.count, compared: compared, sets: sets,
-            fewerSets: SessionTakeaway.clearlyFewer(sets: now, than: before)).map(line)
+            fewerSets: SessionTakeaway.clearlyFewer(sets: now, than: before), eased: eased * 2 > done.count,
+            unclear: highlights.changes.filter { $0.direction == 0 }.count).map(line)
     }
 
     /// A finished recording by its time and its seconds in the five heart-rate zones.
