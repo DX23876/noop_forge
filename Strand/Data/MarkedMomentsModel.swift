@@ -31,6 +31,14 @@ final class MarkedMomentsModel: ObservableObject {
         Task { if let store = await repo.storeHandle(), await takeOver(into: store) { revision += 1 } }
     }
 
+    /// Marks `date` and waits until the store took it: iOS may put a process it started for one press to sleep right
+    /// after. A mark the store could not take stays on the waiting list.
+    func markNow(at date: Date, repo: Repository) async {
+        defaults.set(waiting + [date.timeIntervalSince1970], forKey: Self.waitingKey)
+        if let store = await repo.storeHandle() { await takeOver(into: store) }
+        revision += 1
+    }
+
     /// Hands the waiting marks to the store and takes them off the list. True when some moved. Safe to run twice: a
     /// moment that is stored already stays as it is, and a mark made meanwhile stays on the list.
     @discardableResult

@@ -1,6 +1,64 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "${change} in ${applicationName}" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In ${applicationName} ${change}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${change} en ${applicationName}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${change} dans ${applicationName}"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${change} in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${change} w ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${change} no ${applicationName}"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "${change} в ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中${change}"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中${change}"
+          }
+        }
+      }
+    },
     "Ask ${applicationName} Coach" : {
       "localizations" : {
         "de" : {
@@ -175,176 +233,118 @@
         }
       }
     },
-    "Back up ${applicationName}" : {
+    "Count ${exercise} in ${applicationName}" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sichere ${applicationName}"
+            "value" : "Zähle ${exercise} in ${applicationName}"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haz una copia de seguridad de ${applicationName}"
+            "value" : "Cuenta ${exercise} en ${applicationName}"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sauvegarde ${applicationName}"
+            "value" : "Compte ${exercise} dans ${applicationName}"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fai il backup di ${applicationName}"
+            "value" : "Conta ${exercise} in ${applicationName}"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utwórz kopię zapasową ${applicationName}"
+            "value" : "Policz ${exercise} w ${applicationName}"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faz uma cópia de segurança do ${applicationName}"
+            "value" : "Conta ${exercise} no ${applicationName}"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сделай резервную копию ${applicationName}"
+            "value" : "Посчитай ${exercise} в ${applicationName}"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "备份${applicationName}"
+            "value" : "在${applicationName}中计数${exercise}"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "備份${applicationName}"
+            "value" : "在${applicationName}中計數${exercise}"
           }
         }
       }
     },
-    "Back up my ${applicationName} data" : {
+    "Count repetitions in ${applicationName}" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sichere meine ${applicationName}-Daten"
+            "value" : "Zähle Wiederholungen in ${applicationName}"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haz una copia de seguridad de mis datos de ${applicationName}"
+            "value" : "Cuenta repeticiones en ${applicationName}"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sauvegarde mes données ${applicationName}"
+            "value" : "Compte des répétitions dans ${applicationName}"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fai il backup dei miei dati ${applicationName}"
+            "value" : "Conta ripetizioni in ${applicationName}"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utwórz kopię zapasową moich danych ${applicationName}"
+            "value" : "Policz powtórzenia w ${applicationName}"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Faz uma cópia de segurança dos meus dados do ${applicationName}"
+            "value" : "Conta repetições no ${applicationName}"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сделай резервную копию моих данных ${applicationName}"
+            "value" : "Посчитай повторения в ${applicationName}"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "备份我的${applicationName}数据"
+            "value" : "在${applicationName}中计数次数"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "備份我的${applicationName}資料"
-          }
-        }
-      }
-    },
-    "Buzz my ${applicationName} strap" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lass meinen ${applicationName}-Strap vibrieren"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haz vibrar mi pulsera de ${applicationName}"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fais vibrer mon bracelet ${applicationName}"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fai vibrare la mia fascia ${applicationName}"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uruchom wibrację paska ${applicationName}"
-          }
-        },
-        "pt-PT" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Faz vibrar a minha alça ${applicationName}"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Включи вибрацию браслета ${applicationName}"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "让我的${applicationName}手环振动"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "讓我的${applicationName}手環震動"
+            "value" : "在${applicationName}中計數次數"
           }
         }
       }
@@ -523,60 +523,234 @@
         }
       }
     },
-    "Log a sleep mark in ${applicationName}" : {
+    "Log a glass of water in ${applicationName}" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trage eine Schlafmarke in ${applicationName} ein"
+            "value" : "Trage ein Glas Wasser in ${applicationName} ein"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registra una marca de sueño en ${applicationName}"
+            "value" : "Registra un vaso de agua en ${applicationName}"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Note un repère de sommeil dans ${applicationName}"
+            "value" : "Note un verre d'eau dans ${applicationName}"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Registra un segno del sonno in ${applicationName}"
+            "value" : "Registra un bicchiere d'acqua in ${applicationName}"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodaj znacznik snu w ${applicationName}"
+            "value" : "Zapisz szklankę wody w ${applicationName}"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regista uma marca de sono no ${applicationName}"
+            "value" : "Regista um copo de água no ${applicationName}"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Добавь отметку сна в ${applicationName}"
+            "value" : "Запиши стакан воды в ${applicationName}"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在${applicationName}中记录睡眠标记"
+            "value" : "在${applicationName}中记录一杯水"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在${applicationName}中記錄睡眠標記"
+            "value" : "在${applicationName}中記錄一杯水"
+          }
+        }
+      }
+    },
+    "Log a meal in ${applicationName}" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trage eine Mahlzeit in ${applicationName} ein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una comida en ${applicationName}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note un repas dans ${applicationName}"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra un pasto in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz posiłek w ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regista uma refeição no ${applicationName}"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запиши приём пищи в ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中记录一餐"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中記錄一餐"
+          }
+        }
+      }
+    },
+    "Log food in ${applicationName}" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trage Essen in ${applicationName} ein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra comida en ${applicationName}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note un aliment dans ${applicationName}"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra cibo in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz jedzenie w ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regista comida no ${applicationName}"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запиши еду в ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中记录食物"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中記錄食物"
+          }
+        }
+      }
+    },
+    "Log water in ${applicationName}" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trage Wasser in ${applicationName} ein"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra agua en ${applicationName}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note de l'eau dans ${applicationName}"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra acqua in ${applicationName}"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz wodę w ${applicationName}"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regista água no ${applicationName}"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запиши воду в ${applicationName}"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中记录喝水"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在${applicationName}中記錄喝水"
           }
         }
       }
@@ -639,118 +813,118 @@
         }
       }
     },
-    "Open my goals in ${applicationName}" : {
+    "Start ${sport} in ${applicationName}" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öffne meine Ziele in ${applicationName}"
+            "value" : "Starte ${sport} in ${applicationName}"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre mis objetivos en ${applicationName}"
+            "value" : "Empieza ${sport} en ${applicationName}"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ouvre mes objectifs dans ${applicationName}"
+            "value" : "Démarre ${sport} dans ${applicationName}"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri i miei obiettivi in ${applicationName}"
+            "value" : "Inizia ${sport} in ${applicationName}"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz moje cele w ${applicationName}"
+            "value" : "Zacznij ${sport} w ${applicationName}"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre os meus objetivos no ${applicationName}"
+            "value" : "Começa ${sport} no ${applicationName}"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Открой мои цели в ${applicationName}"
+            "value" : "Начни ${sport} в ${applicationName}"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在${applicationName}中打开我的目标"
+            "value" : "在${applicationName}中开始${sport}"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在${applicationName}中打開我的目標"
+            "value" : "在${applicationName}中開始${sport}"
           }
         }
       }
     },
-    "Show my ${applicationName} goals" : {
+    "Start a workout in ${applicationName}" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zeig meine ${applicationName}-Ziele"
+            "value" : "Starte ein Workout in ${applicationName}"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Muestra mis objetivos de ${applicationName}"
+            "value" : "Empieza un entrenamiento en ${applicationName}"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montre mes objectifs ${applicationName}"
+            "value" : "Démarre un entraînement dans ${applicationName}"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra i miei obiettivi ${applicationName}"
+            "value" : "Inizia un allenamento in ${applicationName}"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pokaż moje cele ${applicationName}"
+            "value" : "Zacznij trening w ${applicationName}"
           }
         },
         "pt-PT" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mostra os meus objetivos do ${applicationName}"
+            "value" : "Começa um treino no ${applicationName}"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Покажи мои цели ${applicationName}"
+            "value" : "Начни тренировку в ${applicationName}"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "显示我的${applicationName}目标"
+            "value" : "在${applicationName}中开始锻炼"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "顯示我的${applicationName}目標"
+            "value" : "在${applicationName}中開始體能訓練"
           }
         }
       }
@@ -871,7 +1045,7 @@
         }
       }
     },
-    "What's my Charge in ${applicationName}" : {
+    "What's my recovery in ${applicationName}" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -925,12 +1099,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我在${applicationName}中的Recovery是多少"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What's my Recovery in ${applicationName}"
           }
         }
       }

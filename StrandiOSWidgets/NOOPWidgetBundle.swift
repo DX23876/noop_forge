@@ -5,7 +5,7 @@ import StrandDesign
 /// The widget extension entry point. Bundles the glanceable widget, the three-rings widget
 /// (redesign §9), the energy widget, the live-HR Live Activity, the heart-rate trace widget (#1957),
 /// the stress curve widget (#2040), the Coach brief widget, the strap-sync Live Activity, the fasting Live Activity,
-/// the ten fitness widgets (`NOOPFitnessWidgets`), the Nutrition and Tonight widgets (`NOOPDayWidgets`), the Log widget (`NOOPLogWidget`), the quick counter (`NOOPRepCounterWidget`) and, from iOS 18, the Control Center controls (`NOOPControlWidgets`).
+/// the ten fitness widgets (`NOOPFitnessWidgets`), the Nutrition and Tonight widgets (`NOOPDayWidgets`), the Log widget (`NOOPLogWidget`), the quick counter (`NOOPRepCounterWidget`) and, from iOS 18, the Control Center controls (`NOOPControlWidgets`, `NOOPQuickControls`).
 ///
 /// The brief widget renders whatever `CoachBriefScheduler` last stored, and that store is now fed by
 /// this fork's OWN brief (`AICoachEngine.generateBriefText`) rather than a second generation path — so
@@ -42,6 +42,7 @@ struct NOOPWidgetBundle: WidgetBundle {
         // The Control Center controls exist from iOS 18 on; the app still runs on iOS 17.
         if #available(iOS 18.0, *) {
             NOOPControlWidgets().body
+            NOOPQuickControls().body
         }
     }
 }

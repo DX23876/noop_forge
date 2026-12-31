@@ -44,6 +44,7 @@ final class ForgeFastingModel: ObservableObject {
         asksToEnd = await FastingTimer.pendingQuestion(store: store) != nil
         if !loaded { loaded = true }
         FastingLiveActivityController.shared.follow(running, now: now)
+        QuickActionsBridge.fastChanged(runs: running != nil)
     }
 
     private func changed(_ store: WhoopStore) async {
@@ -67,6 +68,15 @@ final class ForgeFastingModel: ObservableObject {
         guard let store = await repo.storeHandle() else { return }
         _ = try? await FastingTimer.stop(store: store, at: Int(Date().timeIntervalSince1970))
         await changed(store)
+    }
+
+    /// Siri and Control Center: brings the clock to `on`. Nil when the store could not be reached or written.
+    func turn(on: Bool, repo: Repository) async -> FastingTimer.TurnOutcome? {
+        guard let store = await repo.storeHandle(),
+              let outcome = try? await FastingTimer.turn(on: on, store: store, now: Int(Date().timeIntervalSince1970))
+        else { return nil }
+        await changed(store)
+        return outcome
     }
 
     func setTarget(_ minutes: Int?, repo: Repository) async {

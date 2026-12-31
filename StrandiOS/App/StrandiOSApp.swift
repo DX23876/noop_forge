@@ -175,6 +175,8 @@ struct StrandiOSApp: App {
         // The Log widget's taps as well.
         QuickLogWidgetBridge.install(repo: model.repo)
         RepCounterWidgetBridge.install(repo: model.repo)
+        // Water, fasting and moments from Control Center.
+        QuickActionsBridge.install(repo: model.repo)
         SemanticMemoryBackgroundTask.attach(coach: model.coach)
         // The scheduled morning brief's BGTask handler, registered before launch finishes for the same
         // reason as the three above: iOS only delivers a task whose identifier was registered at launch
@@ -387,6 +389,10 @@ struct StrandiOSApp: App {
         }
     }
 
+    private func takeQuickRequest() {
+        if let request = QuickActionRequest.takeWaiting() { router.quickRequest = request }
+    }
+
     var body: some Scene {
         WindowGroup {
             iOSRootView(model: model)
@@ -595,6 +601,11 @@ struct StrandiOSApp: App {
                         }
                     }
                 }
+                // Siri or Control Center asked for a page while the app was in front already. Otherwise the return to
+                // the front takes it, below.
+                .onReceive(NotificationCenter.default.publisher(for: QuickActionInbox.arrived).receive(on: DispatchQueue.main)) { _ in
+                    if scenePhase == .active { takeQuickRequest() }
+                }
                 // AppModel publishes smoothed HR frequently. Keep the alert observer in a zero-sized leaf
                 // so those publishes never invalidate the WindowGroup's full navigation hierarchy.
                 .overlay { ShortcutHealthImportAlertHost(model: model) }
@@ -631,7 +642,10 @@ struct StrandiOSApp: App {
         // HealthKitBridge.sync guards on `auth == .authorized`, so the scenePhase trigger stays a
         // safe no-op until the user opts in.
         .onChange(of: scenePhase, initial: true) { _, phase in
-            if phase == .background { model.saveStressState() }
+            if phase == .background {
+                model.saveStressState()
+                QuickActionsBridge.lastSportChanged()
+            }
             // An entry made in the app shows on the Log widget too, and a new medication in its choices.
             if phase != .background { Task { @MainActor in await QuickLogWidgetBridge.refresh(repo: model.repo) } }
             if phase != .background { Task { @MainActor in await RepCounterWidgetBridge.refresh(repo: model.repo) } }
@@ -641,6 +655,7 @@ struct StrandiOSApp: App {
                 Task { @MainActor in await WeightWidgetPublisher.refresh(repo: model.repo) }
                 model.session.publishActivity()
                 model.drainPendingIntents(router: router)
+                takeQuickRequest()
                 // A reported problem that moved. Looks at most every six hours and only at this
                 // device's own reports; with none stored it reads nothing and builds no client.
                 Task { @MainActor in
