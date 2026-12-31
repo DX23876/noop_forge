@@ -42,6 +42,12 @@ struct TrainingHero {
     /// The photo of a day without a session: the shoes that stay by the door where the day says so, else somebody training.
     var photo: String { options.first?.photo ?? (words == nil ? WearerPicture.training(.strength) : "msg_rest_shoes") }
 
+    /// Two suggestions can carry one name (a walk for the plan, a walk for today): the first one stands for both.
+    static func namedOnce(_ options: [Option]) -> [Option] {
+        var seen = Set<String>()
+        return options.filter { seen.insert($0.title).inserted }
+    }
+
     static func read(_ day: StudioDaySession.Day?, planned: PlannedDaySession.Answer?) -> TrainingHero {
         switch day {
         case .planned?:
@@ -60,7 +66,7 @@ struct TrainingHero {
                 Option(id: choice.session.id, title: DaySessionText.what(choice).words, line: DaySessionText.howLong(choice).words,
                        photo: WearerPicture.training(choice.family), start: .suggested(choice))
             }
-            return TrainingHero(source: String(localized: "Suggested for today"), options: all)
+            return TrainingHero(source: String(localized: "Suggested for today"), options: namedOnce(all))
         case let other?: return TrainingHero(words: DaySessionText.day(other)?.words)
         case nil: return TrainingHero()
         }

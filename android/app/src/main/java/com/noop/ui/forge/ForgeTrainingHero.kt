@@ -142,10 +142,11 @@ internal fun ForgeTrainingHero(viewModel: AppViewModel, day: JSONObject?, onOpen
         }
         // Without a session to start the card's button already is the free choice.
         if (options.size > 1 || shown != null && !needsChoice || day == null) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // First, so it stays in sight however many sessions follow (iOS).
+            Chip(StudioText.t("Another workout"), symbol = "list.bullet", onClick = onChoose)
             if (options.size > 1) options.forEach { option ->
                 Chip(option.optString("title"), on = option === shown) { chosen = option.str("id") }
             }
-            Chip(StudioText.t("Another workout"), symbol = "list.bullet", onClick = onChoose)
         }
     }
     // Without a plan the core saves it as an ordinary workout; the followed plan's own session counts in it.

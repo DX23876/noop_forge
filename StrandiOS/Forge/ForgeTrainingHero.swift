@@ -172,6 +172,11 @@ struct ForgeTrainingHero: View {
     private func choices(_ options: [TrainingHero.Option], shown: TrainingHero.Option?) -> some View {
         ScrollView(.horizontal) {
             HStack(spacing: 8) {
+                // First, so it stays in sight however many sessions follow.
+                Button(action: onChoose) {
+                    chip(String(localized: "Another workout"), symbol: "list.bullet", ink: ForgeColor.text) { ForgeCardSurface(radius: 22) }
+                }
+                .buttonStyle(LiquidPressStyle())
                 if options.count > 1 {
                     ForEach(options) { option in
                         let on = option.id == shown?.id
@@ -184,10 +189,6 @@ struct ForgeTrainingHero: View {
                         .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
-                Button(action: onChoose) {
-                    chip(String(localized: "Another workout"), symbol: "list.bullet", ink: ForgeColor.text) { ForgeCardSurface(radius: 22) }
-                }
-                .buttonStyle(LiquidPressStyle())
             }
         }
         .scrollIndicators(.hidden)
