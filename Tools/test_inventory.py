@@ -248,6 +248,8 @@ class Recogniser:
 
     def _swift(self, line: str, cwd: str, where: str, script: str) -> list[Hit]:
         out = []
+        # The runner does `swift test` in every folder it is handed, side by side.
+        line = re.sub(r"\bpython3\s+Tools/run_package_tests\.py\s+(\S+)", r"swift test --package-path \1", line)
         for m in re.finditer(r"\bswift\s+test\b([^;&|]*)", line):
             args = m.group(1)
             pp = re.search(r"--package-path\s+(\"[^\"]+\"|'[^']+'|\S+)", args)
@@ -669,6 +671,8 @@ class RecogniserTest(unittest.TestCase):
         self.assertEqual(self.suites("swift test --package-path Packages/WhoopStore --filter ReadOnlyStoreTests"),
                          [("swift:Packages/WhoopStore", "filtered", True)])
         self.assertEqual(self.suites('(cd "$pkg" && swift test)', ".", "python3 Tools/local_tests_select.py"),
+                         [("swift:Packages/WhoopStore", "", False), ("swift:Tools/SleepBench", "", False)])
+        self.assertEqual(self.suites('python3 Tools/run_package_tests.py "${PACKAGES[@]}"', ".", "python3 Tools/local_tests_select.py"),
                          [("swift:Packages/WhoopStore", "", False), ("swift:Tools/SleepBench", "", False)])
         script = "PACKAGES=(WhoopProtocol # pure\n  WhoopStore)\nfor p in \"${PACKAGES[@]}\"; do\n"
         self.assertEqual(self.suites('(cd "Packages/$p" && swift test)', ".", script),
