@@ -151,7 +151,8 @@ private fun PrivatePlaceSheet(place: JSONObject, limits: JSONObject, onDone: () 
     val distance = UnitFormatter.distanceFromMeters(radius, units)
     ForgeOverlayPage(onDismiss) { ForgeSceneBackdrop(ForgeBackdrop.Canvas) { ForgePlainPage(StudioText.t(if (id == null) "Add a place" else "Private place"), onDismiss) {
         if (area != null) {
-            WaysCanvas(ways?.first.orEmpty(), area, StudioText.t("Map to choose the place"), Modifier.fillMaxWidth().ways(300.dp), moves = true, quiet = true, circleM = radius, onMiddle = { middle = it })
+            val streets = rememberGround(middle ?: area.middle, 1_800.0)
+            WaysCanvas(ways?.first.orEmpty(), area, StudioText.t("Map to choose the place"), Modifier.fillMaxWidth().ways(300.dp), moves = true, quiet = true, ground = streets, circleM = radius, onMiddle = { middle = it })
             ForgeQuietText(StudioText.t("Move the map until the circle lies on the place."))
         } else if (ways != null) ForgeQuietText(StudioText.t("Without a recorded route there is no map here. Go to the place and use where you are."))
         ForgeTextAction(StudioText.t("Use where I am now")) { if (!busy) { busy = true; findMe() } }

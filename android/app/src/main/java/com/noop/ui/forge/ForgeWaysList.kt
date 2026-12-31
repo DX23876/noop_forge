@@ -3,20 +3,25 @@ package com.noop.ui.forge
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.MyLocation
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
@@ -27,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -34,6 +40,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -135,6 +146,7 @@ private fun WayPage(opened: ShownWay, onBack: () -> Unit) {
         }
     }
     var shares by rememberSaveable { mutableStateOf(false) }
+    var large by rememberSaveable { mutableStateOf(false) }
     var pacing by remember(opened) { mutableStateOf<WayPacing?>(null) }
     LaunchedEffect(way) { pacing = CoreWayPlan.look(context, way.ref, way.family)?.let { WayPacing(it, it.optDouble("meters", 0.0)) } }
     var best by remember(opened) { mutableStateOf<ShownWay.Fact?>(null) }
@@ -142,7 +154,7 @@ private fun WayPage(opened: ShownWay, onBack: () -> Unit) {
     // The time of the sections and the time among the figures are one.
     val facts = way.facts(pacing?.seconds) + listOfNotNull(best)
     ForgePlainPage(way.title, onBack) {
-        ForgeWayMap(listOf(ForgeWay(listOf(way.line))), StudioText.t("Map of the route: %@", way.title), height = 320.dp, credit = way.credit)
+        ForgeWayMap(listOf(ForgeWay(listOf(way.line))), StudioText.t("Map of the route: %@", way.title), height = 320.dp, credit = way.credit) { large = true }
         if (way.canBeFollowed) FollowRouteButton(way.id, way.title, way.family)
         way.notes.forEach { ForgeQuietText(it) }
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
@@ -167,6 +179,49 @@ private fun WayPage(opened: ShownWay, onBack: () -> Unit) {
         way.plannedId?.let { PlannedWayActions(it, way.title, way.exportNote) }
     }
     if (shares) WayShareFlow(ShareSubject.Line(way.polyline, way.credit, way.exportNote)) { shares = false }
+    if (large) ForgeOverlayPage({ large = false }) { WayLargeMap(way) { large = false } }
+}
+
+/**
+ * One way over the whole page, to move and zoom, over the wearer's other ways and the streets. Where they stand is asked for only when
+ * its button is tapped. The iPhone's map on [WayPage] can be moved where it is.
+ */
+@Composable
+private fun WayLargeMap(way: ShownWay, onClose: () -> Unit) {
+    val colors = Forge.colors
+    val whole = remember(way) { WaysArea.of(listOf(way.line)) }
+    var area by remember(way) { mutableStateOf(whole) }
+    /** Counts up to lay the drawing on [area] again, also when only the fingers moved it away. */
+    var round by remember { mutableStateOf(0) }
+    var middle by remember(area, round) { mutableStateOf(area?.middle) }
+    var reach by remember(area, round) { mutableStateOf(area?.reachM ?: 0.0) }
+    var here by remember { mutableStateOf<LatLng?>(null) }
+    var where by remember { mutableStateOf<WhereIAm?>(null) }
+    val own = rememberUsualWays()
+    val ground = rememberGround(middle, reach)
+    val findMe = rememberWhereIAm { got ->
+        where = got
+        if (got is WhereIAm.Here) { here = got.at; area = WaysArea.around(got.at, 700.0); round += 1 }
+    }
+    val lines = remember(own) { own?.first.orEmpty().map { WaysLine(it.points, 0) } }
+    Column(Modifier.fillMaxSize().background(colors.canvas).safeDrawingPadding().padding(horizontal = ForgeMetrics.gutterDetail), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        PageTitle(way.title, onClose)
+        Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(ForgeMetrics.cardRadius)).background(colors.inset)) {
+            key(round) {
+                WaysCanvas(lines, area, StudioText.t("Map of the route: %@", way.title), Modifier.fillMaxSize(), moves = true, quiet = true, ground = ground,
+                           onZoom = { reach = it * WAYS_SCREEN_DP }, onMiddle = { middle = it }, over = { place ->
+                    val path = Path()
+                    way.line.forEachIndexed { i, p -> place(p).let { if (i == 0) path.moveTo(it.x, it.y) else path.lineTo(it.x, it.y) } }
+                    drawPath(path, colors.trainingAccent, style = Stroke(5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                    way.line.firstOrNull()?.let { drawStart(place(it), colors.trainingAccent, colors.surface) }
+                    here?.let { drawHere(place(it), colors.accent, colors.surface) }
+                })
+            }
+            Box(Modifier.align(Alignment.TopEnd).padding(ForgeMetrics.space3)) { MapTool(Icons.Rounded.MyLocation, StudioText.t("Show where I am"), true, findMe) }
+        }
+        where?.let { WhereIAmNote(it, StudioText.t("The route is shown all the same.")) }
+        ForgeTextAction(StudioText.t("Show the whole route")) { area = whole; round += 1 }
+    }
 }
 
 /** Nothing when the workout is not among the ones the app holds any more. */

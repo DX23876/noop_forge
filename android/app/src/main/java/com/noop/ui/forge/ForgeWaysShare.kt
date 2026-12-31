@@ -152,7 +152,7 @@ internal fun PlaceQuestionCard(question: JSONObject, onAnswered: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
             Text(question.optString("text"), Modifier.semantics { heading() }, style = Forge.type.headline, color = Forge.colors.text)
             WaysCanvas(near?.first.orEmpty(), WaysArea.around(at, radius * 2), StudioText.t("Map of the place where you often start"), Modifier.fillMaxWidth().ways(180.dp),
-                       quiet = true, circleM = radius)
+                       quiet = true, ground = rememberGround(at, radius * 3), marks = true, circleM = radius)
             ForgeQuietText(question.optString("whatText"))
             if (failed) MarkedNote(StudioText.t("That was not saved. Try again."), warning = true)
             ForgeCardButtons(question.optString("yesText"), question.optString("noText"), busy = busy, onSecond = { answer(false) }) { answer(true) }

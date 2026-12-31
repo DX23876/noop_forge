@@ -76,7 +76,6 @@ import com.noop.core.StudioText
 import com.noop.ui.AppViewModel
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitPrefs
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -333,7 +332,7 @@ private fun PlanRoute(id: String?, family: String?, shape: String, onSaved: (Sho
 }
 
 /** How far around the middle the map data is drawn. */
-private const val GROUND_REACH = 2_500.0
+private const val GROUND_REACH = 2_000.0
 
 /**
  * The drawing a route is planned on: a tap sets a point, a tap on a point chooses it. Straight pieces are dashed, so that nobody takes
@@ -351,16 +350,9 @@ private fun PlanMap(state: PlanRouteState, here: LatLng?, onLocate: () -> Unit, 
     LaunchedEffect(wire != null) { if (start == null) start = wire?.pieces?.map { it.line }?.let { WaysArea.of(it) } ?: wire?.points?.firstOrNull()?.let { WaysArea.around(it, 1_500.0) } }
     val area = here?.let { at -> remember(at) { WaysArea.around(at, 1_500.0) } } ?: start ?: own?.second?.middle?.let { at -> remember(at) { WaysArea.around(at, 1_500.0) } }
     var middle by remember(area) { mutableStateOf(area?.middle) }
-    var ground by remember { mutableStateOf<JSONObject?>(null) }
-    LaunchedEffect(middle) {
-        val at = middle ?: return@LaunchedEffect
-        // While the fingers still move, the last one asks.
-        delay(250)
-        ground = CoreWayPlan.ground(context, at.lat, at.lon, GROUND_REACH).json ?: ground
-    }
-    val streets = remember(ground) { listOf("roads", "ways").flatMap { key -> ground?.optJSONArray(key).strings() }.mapNotNull { p -> runCatching { RouteMath.decode(p) }.getOrNull()?.takeIf { it.size > 1 }?.let { WaysLine(it, 0) } } }
+    val ground = rememberGround(middle, GROUND_REACH)
     // The own ways are drawn stronger than the streets, all of them grey under the route.
-    val lines = remember(streets, own) { streets + own?.first.orEmpty().map { WaysLine(it.points, if (streets.isEmpty()) 1 else 3) } }
+    val lines = remember(ground, own) { own?.first.orEmpty().map { WaysLine(it.points, if (ground?.isEmpty != false) 1 else 3) } }
     val colors = Forge.colors
     val measurer = rememberTextMeasurer()
     val number = Forge.type.caption.copy(fontWeight = FontWeight.Bold, color = colors.text)
@@ -375,8 +367,7 @@ private fun PlanMap(state: PlanRouteState, here: LatLng?, onLocate: () -> Unit, 
                 pathEffect = if (piece.isStraight) PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 9.dp.toPx())) else null))
         }
         here?.let { at ->
-            drawCircle(colors.surface, 9.dp.toPx(), place(at))
-            drawCircle(colors.accent, 6.dp.toPx(), place(at))
+            drawHere(place(at), colors.accent, colors.surface)
         }
         points.forEachIndexed { i, p ->
             val at = place(p)
@@ -391,14 +382,14 @@ private fun PlanMap(state: PlanRouteState, here: LatLng?, onLocate: () -> Unit, 
     }
     Box(modifier.background(colors.inset)) {
         if (area != null) {
-            WaysCanvas(lines, area, MoreDest.PlanRoute.pageTitle(), Modifier.fillMaxSize(), moves = true, quiet = true, onMiddle = { middle = it },
+            WaysCanvas(lines, area, MoreDest.PlanRoute.pageTitle(), Modifier.fillMaxSize(), moves = true, quiet = true, ground = ground, onMiddle = { middle = it },
                 onTap = { at, perDp ->
                     // While a point waits for its new place, a tap beside another one is that place.
                     val near = if (state.tap != PlanRouteState.Tap.Add) null else points.indices.minByOrNull { RouteMath.haversineMeters(points[it], at) }
                     if (near != null && RouteMath.haversineMeters(points[near], at) <= 24 * perDp) state.choose(if (state.chosen == near) null else near) else set(at)
                 }, over = over)
             // Said where it is missed: this app has no map of its own.
-            if (streets.isEmpty() && ground != null && points.size < 2) Text(
+            if (ground?.isEmpty == true && points.size < 2) Text(
                 if (own?.first.isNullOrEmpty()) StudioText.t("There is no map behind it here yet. A GPX file from another app shows a route best for now.") else StudioText.t("There is no map behind it here yet. The grey lines are ways you have recorded."),
                 Modifier.align(Alignment.BottomStart).padding(ForgeMetrics.space3).background(colors.surface, RoundedCornerShape(ForgeMetrics.innerRadius)).padding(ForgeMetrics.space3),
                 style = Forge.type.footnote, color = colors.text)
@@ -428,7 +419,7 @@ private fun PlanMap(state: PlanRouteState, here: LatLng?, onLocate: () -> Unit, 
 
 /** A round button over the drawing; faint while there is nothing to do for it. */
 @Composable
-private fun MapTool(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) =
+internal fun MapTool(icon: ImageVector, label: String, enabled: Boolean, onClick: () -> Unit) =
     Box(Modifier.size(48.dp).alpha(if (enabled) 1f else 0.45f).clip(CircleShape).background(Forge.colors.surface).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center) { Icon(icon, contentDescription = label, tint = Forge.colors.text, modifier = Modifier.size(22.dp)) }
 

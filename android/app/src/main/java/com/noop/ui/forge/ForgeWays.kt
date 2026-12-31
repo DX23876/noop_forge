@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.noop.analytics.RouteMath.LatLng
 import com.noop.core.CoreRoutes
 import com.noop.core.CoreStudio.objects
 import com.noop.core.CoreStudio.str
@@ -220,6 +221,11 @@ private fun WaysLargeMap(start: WaysMapPage, family: String, year: Int, onClose:
     var detail by remember { mutableStateOf(20.0) }
     var showsAll by rememberSaveable { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    /** What the fingers moved it to; null while it lies where it started. */
+    var middle by remember(showsAll) { mutableStateOf<LatLng?>(null) }
+    var perDp by remember(showsAll) { mutableStateOf<Double?>(null) }
+    val area = if (showsAll) page.all else page.usual
+    val ground = rememberGround(middle ?: area?.middle, perDp?.let { it * WAYS_SCREEN_DP } ?: area?.reachM ?: 0.0)
     LaunchedEffect(sport, chosenYear, detail) {
         // While the fingers still move, the last one asks.
         delay(250)
@@ -229,9 +235,9 @@ private fun WaysLargeMap(start: WaysMapPage, family: String, year: Int, onClose:
     }
     Column(Modifier.fillMaxSize().background(Forge.colors.canvas).safeDrawingPadding().padding(horizontal = ForgeMetrics.gutterDetail), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
         PageTitle(MoreDest.Ways.pageTitle(), onClose)
-        WaysCanvas(page.lines, if (showsAll) page.all else page.usual, StudioText.t("Map of your ways: %@", words(page, sport, chosenYear)),
-                   Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(ForgeMetrics.cardRadius)).background(Forge.colors.inset), moves = true,
-                   onZoom = { perDp -> detail = if (perDp < 8) 5.0 else if (perDp < 40) 20.0 else 80.0 })
+        WaysCanvas(page.lines, area, StudioText.t("Map of your ways: %@", words(page, sport, chosenYear)),
+                   Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(ForgeMetrics.cardRadius)).background(Forge.colors.inset), moves = true, ground = ground, onMiddle = { middle = it },
+                   onZoom = { perDp = it; detail = if (it < 8) 5.0 else if (it < 40) 20.0 else 80.0 })
         if (failed) ForgeQuietText(StudioText.t("This could not be read.")) else page.emptyText?.let { ForgeQuietText(it) }
         WaysChoiceBar(page, sport, chosenYear, { sport = it }) { chosenYear = it }
         Row(verticalAlignment = Alignment.Bottom) {
