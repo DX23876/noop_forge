@@ -651,42 +651,42 @@
  },
  "A route by wish": {
   "iphone": [
-   "StrandiOS/Forge/Ways/OwnRoutesPage.swift: struct OwnRoutesPage"
+   "StrandiOS/Forge/Ways/OwnRoutesSection.swift: OwnRoutesPage(model: model)"
   ],
   "android": [
-   "android/app/src/main/java/com/noop/ui/forge/ForgeNewRoutes.kt: fun "
+   "android/app/src/main/java/com/noop/ui/forge/ForgeNewRoutes.kt: Loops(session, hasMap = false)"
   ]
  },
  "Before you go": {
   "iphone": [
-   "StrandiOS/Forge/Ways/WayBeforeCard.swift: struct WayBeforeCard"
+   "StrandiOS/Forge/Ways/WayPage.swift: WayBeforeCard(way: read)"
   ],
   "android": [
-   "android/app/src/main/java/com/noop/ui/forge/ForgeWaysBefore.kt: fun "
+   "android/app/src/main/java/com/noop/ui/forge/ForgeWaysBefore.kt: internal fun WayBeforeCard(way: ShownWay)"
   ]
  },
  "On the way": {
   "iphone": [
-   "StrandiOS/Forge/Ways/FollowRouteButton.swift: struct FollowRouteButton"
+   "StrandiOS/Forge/Ways/WayPage.swift: FollowRouteButton(wayId: way.id"
   ],
   "android": [
-   "android/app/src/main/java/com/noop/ui/forge/ForgeFollowRoute.kt: fun "
+   "android/app/src/main/java/com/noop/ui/forge/ForgeWaysList.kt: FollowRouteButton(way.id"
   ]
  },
  "Afterwards": {
   "iphone": [
-   "StrandiOS/Forge/Ways/WayAfterCard.swift: struct WayAfterCard"
+   "StrandiOS/Forge/Ways/WorkoutWaysLink.swift: WayAfterCard(review: review)"
   ],
   "android": [
-   "android/app/src/main/java/com/noop/ui/forge/ForgeRouteCards.kt: fun "
+   "android/app/src/main/java/com/noop/ui/forge/ForgeWaysLink.kt: WayAfterCard(it)"
   ]
  },
  "Your route book": {
   "iphone": [
-   "StrandiOS/Forge/Ways/WayFavouriteRow.swift: struct WayFavouriteRow"
+   "StrandiOS/Forge/Ways/WayPage.swift: WayFavouriteRow(way: way)"
   ],
   "android": [
-   "android/app/src/main/java/com/noop/ui/forge/ForgeWaysPlanned.kt: fun "
+   "android/app/src/main/java/com/noop/ui/forge/ForgeWaysList.kt: WayFavouriteRow(way)"
   ]
  }
 }
