@@ -163,9 +163,11 @@ public enum CoreGymCoach {
         guard var draft = (try? await store.workoutDraft()) ?? nil else { return nil }
         await ConversationLedger.Book(store: store).answerLighterDay(sessionStart: draft.startedAt, took: took)
         guard took else { return draft }
-        let kit = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0.equipmentIds) },
+        let kit = Dictionary(((try? await store.trainingExercises()) ?? []).map { ($0.id, $0) },
                              uniquingKeysWith: { a, _ in a })
-        StrengthRound.takeLighterDay(&draft, choice: choice) { kit[$0.exerciseId] ?? [] }
+        StrengthRound.takeLighterDay(&draft, choice: choice, definition: { kit[$0.exerciseId] }) {
+            kit[$0.exerciseId]?.equipmentIds ?? []
+        }
         draft.updatedAt = Int(Date().timeIntervalSince1970)
         guard (try? await store.saveWorkoutDraft(draft)) != nil else { return nil }
         return draft

@@ -24,10 +24,13 @@ struct ActiveSessionPresentation: ViewModifier {
     func body(content: Content) -> some View {
         content
             #if os(iOS)
-            .fullScreenCover(isPresented: $session.isPresented, onDismiss: session.continueQueuedWorkout) { ActiveSessionScreen() }
+            .fullScreenCover(isPresented: $session.isPresented, onDismiss: session.continueQueuedWorkout) {
+                // Over the tabs it has no page to take its colour from.
+                ActiveSessionScreen().noopTint(StrandPalette.trainingTint)
+            }
             #else
             .sheet(isPresented: $session.isPresented, onDismiss: session.continueQueuedWorkout) {
-                ActiveSessionScreen().frame(minWidth: 620, minHeight: 720)
+                ActiveSessionScreen().noopTint(StrandPalette.trainingTint).frame(minWidth: 620, minHeight: 720)
             }
             #endif
             #if DEBUG
@@ -38,13 +41,13 @@ struct ActiveSessionPresentation: ViewModifier {
                 await session.startStrength(routines: Array(session.context.plan.routines.prefix(1)))
             }
             #endif
-            .sheet(isPresented: $session.isChoosingStrengthStart) { StrengthStartSheet() }
+            .sheet(isPresented: $session.isChoosingStrengthStart) { StrengthStartSheet().noopTint(StrandPalette.trainingTint) }
             .sheet(item: $session.completedWorkout) { workout in
                 #if os(iOS)
                 // A routine of the followed Studio plan ends on the Studio's completion screen (S51).
-                StudioLoggedCompletionGate(workout: workout) { summary(workout) }
+                StudioLoggedCompletionGate(workout: workout) { summary(workout) }.noopTint(StrandPalette.trainingTint)
                 #else
-                summary(workout)
+                summary(workout).noopTint(StrandPalette.trainingTint)
                 #endif
             }
             .confirmationDialog(

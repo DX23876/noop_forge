@@ -139,6 +139,8 @@ final class WorkoutStepRulesTests: XCTestCase {
         }
         XCTAssertEqual(filled(60, work: [60, 80, 100]), 60, "a pyramid that starts at the warm-up's weight")
         XCTAssertEqual(filled(20, work: [20], loads: [20]), 20, "nothing lighter is owned")
+        XCTAssertEqual(filled(60, work: [62.5]), 30, "almost the work itself is no warm-up")
+        XCTAssertEqual(filled(55, work: [62.5]), 55, "a last heavy warm-up of the wearer's own stays")
     }
 
     func testZeroRestStartsNoTimer() {

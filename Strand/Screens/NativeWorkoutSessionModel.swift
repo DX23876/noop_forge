@@ -91,7 +91,7 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         guard lighterDay != nil else { return }
         lighterDay = nil
         if took {
-            StrengthRound.takeLighterDay(&draft, choice: choice) {
+            StrengthRound.takeLighterDay(&draft, choice: choice, definition: { definitions[$0.exerciseId] }) {
                 GymCoachReads.equipmentIds($0, definition: definitions[$0.exerciseId])
             }
             touchAndPersist(immediate: true)

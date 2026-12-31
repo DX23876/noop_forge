@@ -428,7 +428,7 @@ public enum NativeWorkoutEngine {
 
     /// Gives a planned warm-up set its weight once the working weight is known. A plan writes its warm-ups without one
     /// (nobody checked what the wearer lifts), and a first session after an import has no earlier warm-up to repeat.
-    /// A weight that is already there stays while it is lighter than the exercise's heaviest working set.
+    /// A weight that is already there stays while it is clearly lighter than the exercise's heaviest working set.
     public static func fillWarmupWeights(of index: Int, mode: TrainingMeasurementMode, incrementKg: Double,
                                          loads: [Double]? = nil, in draft: inout WorkoutDraft) {
         guard draft.exercises.indices.contains(index) else { return }
@@ -436,12 +436,12 @@ public enum NativeWorkoutEngine {
         let warmups = sets.indices.filter { sets[$0].phase == .warmup }
         let work = sets.first { $0.phase == .work }?.weightKg
         let heaviest = sets.filter { $0.phase == .work }.compactMap(\.weightKg).max()
-        // A warm-up at or above all the work it leads to is left over from heavier days (100 kg before 72.5 kg): written anew.
+        // Within a tenth of the heaviest work it is no warm-up (60 kg before 62.5 kg, or 100 kg before 72.5 kg): written anew.
         // With assistance more kilos are the lighter set, so there it stays.
         func isDue(_ set: NativeWorkoutSet) -> Bool {
             guard !set.isCompleted else { return false }
             guard let kg = set.weightKg else { return true }
-            return mode == .weightReps && heaviest.map { $0 > 0 && kg >= $0 } == true
+            return mode == .weightReps && heaviest.map { $0 > 0 && kg > $0 * 0.9 } == true
         }
         guard warmups.contains(where: { isDue(sets[$0]) }) else { return }
         let shares: [WarmupStep] = warmups.count == 1 ? [WarmupStep(share: 0.5, reps: 8)] : warmups.indices.map {

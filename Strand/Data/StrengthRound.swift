@@ -123,11 +123,20 @@ enum StrengthRound {
     /// The lighter day taken at the start of a session: fewer sets, a lighter weight or both. A lighter weight is kept
     /// with the day, so that it is not where the next session starts.
     static func takeLighterDay(_ draft: inout WorkoutDraft, choice: StrengthAdjustments.DayChoice,
+                               definition: (NativeWorkoutExercise) -> TrainingExercise?,
                                equipmentIds: (NativeWorkoutExercise) -> [String]) {
         GymCoach.applyLighterDay(to: &draft, choice: choice,
                                  stepKg: { TrainingPreferences.weightStep(for: equipmentIds($0)) },
                                  loads: { TrainingPreferences.ownedLoads(for: equipmentIds($0)) })
         guard choice.easesWeight else { return }
+        // The warm-ups lead to the lighter weight.
+        for index in draft.exercises.indices {
+            let exercise = draft.exercises[index]
+            guard let mode = definition(exercise)?.mode else { continue }
+            let kit = equipmentIds(exercise)
+            NativeWorkoutEngine.fillWarmupWeights(of: index, mode: mode, incrementKg: TrainingPreferences.weightStep(for: kit),
+                                                  loads: TrainingPreferences.ownedLoads(for: kit), in: &draft)
+        }
         let day = StrengthDraftBuilder.dayString(Date(timeIntervalSince1970: TimeInterval(draft.startedAt)))
         change { $0.take(day: day, choice: choice) }
     }

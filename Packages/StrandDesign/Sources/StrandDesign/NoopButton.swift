@@ -152,6 +152,7 @@ public struct NoopButtonStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.appleInspiredControlColor) private var interfaceColor
+    @Environment(\.noopButtonTint) private var tint
 
     public init(_ kind: NoopButtonKind = .primary, fullWidth: Bool = false, multiline: Bool = false) {
         self.kind = kind
@@ -162,7 +163,9 @@ public struct NoopButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         let forge = NoopVisualStyle.skin == .forge
         let appearance = forge
-            ? NoopButtonAppearance(forge: kind, accent: interfaceColor ?? StrandPalette.accent)
+            // The page's `noopTint(_:)` first, as `noopProminent` beside it reads it: two main buttons of one page
+            // never differ in colour.
+            ? NoopButtonAppearance(forge: kind, accent: tint ?? interfaceColor ?? StrandPalette.accent)
             : NoopButtonAppearance(kind, accent: interfaceColor ?? StrandPalette.accent)
         let pressed = configuration.isPressed
         // Reduce Motion: no scale, dim only. Otherwise subtle scale + dim.
