@@ -40,22 +40,21 @@ enum JourneyText {
     /// The real measurement and the sentence that places it; the fraction is the engine's own, never worked out here.
     static func measured(_ snapshot: GoalTrackingSnapshot, goal: CoachGoal) -> (fraction: Double?, line: String)? {
         guard let measurement = snapshot.measurement else { return nil }
-        let value = goal.kind.shown(measurement.value)
+        func shown(_ v: Double) -> String { String(format: "%.1f", locale: .current, goal.kind.shown(v)) }
+        let value = shown(measurement.value)
         let unit = goal.kind.shownUnit
         // Held, not scored: the kinds NOOP can put a number on without knowing what "on track" would
         // mean for them. A number with no bar and no percentage, said in as many words.
         guard goal.kind.isQuantified else {
-            return (nil, String(format: "Currently %.1f %@ — held, not scored.", locale: .current, value, unit))
+            return (nil, String(localized: "Currently \(value) \(unit). Held, not scored."))
         }
         guard let baseline = goal.baseline, let target = goal.target, target != baseline else {
-            return (nil, String(format: "Currently %.1f %@. Set a starting point and target to see a "
-                                + "progress bar.", locale: .current, value, unit))
+            return (nil, String(localized: "Currently \(value) \(unit). Set a starting point and target to see a progress bar."))
         }
+        let from = shown(baseline), to = shown(target)
         let line = goal.kind == .consistency
-            ? String(format: "Averaging %.1f %@, from %.1f toward %.1f.", locale: .current, value, unit,
-                     goal.kind.shown(baseline), goal.kind.shown(target))
-            : String(format: "%.1f %@ now, from %.1f toward %.1f %@.", locale: .current, value, unit,
-                     goal.kind.shown(baseline), goal.kind.shown(target), unit)
+            ? String(localized: "Averaging \(value) \(unit), from \(from) toward \(to).")
+            : String(localized: "\(value) \(unit) now, from \(from) toward \(to) \(unit).")
         return (snapshot.progressFraction, line)
     }
 
@@ -71,13 +70,14 @@ enum JourneyText {
     static func week(_ week: GoalTrackingSnapshot.GoalWeek) -> String {
         let state: String
         switch week.state {
-        case .successful: state = "successful"
-        case .unsuccessful: state = "below plan"
-        case .protected: state = "protected"
-        case .neutral: state = "neutral"
-        case .pending: state = "waiting for a decision"
+        case .successful: state = String(localized: "successful")
+        case .unsuccessful: state = String(localized: "below plan")
+        case .protected: state = String(localized: "protected")
+        case .neutral: state = String(localized: "neutral")
+        case .pending: state = String(localized: "waiting for a decision")
         }
-        return "Week of \(week.start.formatted(date: .abbreviated, time: .omitted)): \(state), \(week.completed) of \(week.planned) completed"
+        let start = week.start.formatted(date: .abbreviated, time: .omitted)
+        return String(localized: "Week of \(start): \(state), \(week.completed) of \(week.planned) completed")
     }
 
     static var weeksExplanation: String {
@@ -92,13 +92,14 @@ enum JourneyText {
         return String(localized: "These are statements about what has already happened, never streaks or scores: a first week with at least one \(rule.localizedNoun) done, the \(rule.localizedPluralNoun) you've completed, your longest recorded run, a week without a pain or illness skip, and a week whose average Charge ran higher than the one before it. The dated waypoints ahead of you live under Your route.")
     }
 
-    /// Mirrors `LiquidTodayView.readinessWord` so this page can never disagree with what Today shows.
+    /// The words of `LiquidTodayView.readinessWord`, in the wearer's language. "Rest" has its own key, because
+    /// the plain word is the old name of the sleep score.
     static func readinessWord(_ level: ReadinessEngine.Level) -> String {
         switch level {
-        case .primed:                  return "Push"
-        case .balanced:                 return "Maintain"
-        case .strained, .rundown:      return "Rest"
-        case .insufficient:            return "Calibrating"
+        case .primed:                  return String(localized: "Push")
+        case .balanced:                 return String(localized: "Maintain")
+        case .strained, .rundown:      return String(localized: "readiness.rest", defaultValue: "Rest")
+        case .insufficient:            return String(localized: "Calibrating")
         }
     }
 

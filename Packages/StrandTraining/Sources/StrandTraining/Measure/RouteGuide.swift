@@ -68,7 +68,9 @@ public struct RouteGuide: Equatable, Sendable {
         if log.last.map({ abs(done - $0.done) >= 10 }) ?? true || state == .finished { log.append(Mark(done: done, at: clock.seconds, skipped: skipped)) }
         if state == .on, let call = caller.step(doneM: done, metersPerSecond: speed) { out.append(.turn(call)) }
         let isFinished = state == .finished
-        if let ahead = race?.step(doneM: done, skippedM: skipped, clock: clock.seconds, meters: route.meters, isFinished: isFinished) {
+        // Read first: `race` is being changed during the call.
+        let seconds = clock.seconds, meters = route.meters
+        if let ahead = race?.step(doneM: done, skippedM: skipped, clock: seconds, meters: meters, isFinished: isFinished) {
             out.append(.race(aheadS: ahead, isFinal: isFinished))
         }
         return out

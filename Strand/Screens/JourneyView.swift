@@ -558,7 +558,7 @@ struct JourneyView: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isCurrent
-                            ? "This week: " + JourneyText.week(week)
+                            ? String(localized: "This week: \(JourneyText.week(week))")
                             : JourneyText.week(week))
     }
 

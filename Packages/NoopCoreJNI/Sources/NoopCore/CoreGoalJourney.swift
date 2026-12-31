@@ -59,7 +59,7 @@ enum CoreGoalJourney {
             page.next = JourneyMilestones.nextSuggestion(inputs)
             page.reachedExplanation = JourneyText.reachedExplanation(goal.kind)
             let readiness = coach.currentReadiness()
-            page.readiness = Line(title: JourneyText.readinessWord(readiness.level).localizedCatalogValue, text: readiness.summary)
+            page.readiness = Line(title: JourneyText.readinessWord(readiness.level), text: readiness.summary)
             page.readinessExplanation = JourneyExplain.readinessExplanation
             return page
         }
