@@ -2154,7 +2154,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                     }
                 }
                 if (listed) {
-                    LoggerAddExerciseButton { picking = true }
+                    LoggerAddExerciseButton(first = d.exercises.isEmpty()) { picking = true }
                     LoggerNotesCard(d.note) { text -> change { CoreTraining.workoutNote(text) } }
                 }
             }

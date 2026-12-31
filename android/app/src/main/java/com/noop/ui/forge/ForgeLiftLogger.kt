@@ -594,14 +594,17 @@ private fun previousEffortText(p: CoreTraining.PreviousSet, effortScale: String)
 
 /** Full-width "Add exercise" in the accent's tint, as iOS's bordered button. */
 @Composable
-internal fun LoggerAddExerciseButton(onClick: () -> Unit) {
+internal fun LoggerAddExerciseButton(first: Boolean = false, onClick: () -> Unit) {
     val accent = Forge.colors.trainingAccent
-    Row(Modifier.fillMaxWidth().background(accent.copy(alpha = 0.16f), RoundedCornerShape(ForgeMetrics.groupedRadius + 6.dp))
+    // Nothing in the workout yet: the first exercise is the one thing to do, so the button is filled.
+    val ground = if (first) Forge.colors.trainingFill else accent.copy(alpha = 0.16f)
+    val ink = if (first) Forge.colors.onTrainingAccent else accent.legibleOnWash(0.16f)
+    Row(Modifier.fillMaxWidth().background(ground, RoundedCornerShape(ForgeMetrics.groupedRadius + 6.dp))
             .clickable(onClick = onClick).padding(vertical = 14.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = accent.legibleOnWash(0.16f), modifier = Modifier.size(20.dp))
+        Icon(Icons.Rounded.AddCircle, contentDescription = null, tint = ink, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(ForgeMetrics.space2))
-        Text(stringResource(R.string.forge_lg_add_exercise), style = Forge.type.body, color = accent.legibleOnWash(0.16f))
+        Text(stringResource(R.string.forge_lg_add_exercise), style = Forge.type.body, color = ink)
     }
 }
 

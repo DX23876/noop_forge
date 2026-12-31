@@ -286,15 +286,20 @@ struct NativeWorkoutLoggerView: View {
                 ForEach((model.draft.circuits ?? []).filter(\.isRunning), id: \.plan.groupId) { circuitCard($0) }
                 if !guides {
                     workoutContent
-                    Button { showingExercises = true } label: {
-                        Label("Add exercise", systemImage: "plus.circle.fill")
-                            .frame(maxWidth: .infinity).padding(.vertical, 10)
-                    }.buttonStyle(.noopBordered).noopTint(StrandPalette.trainingTint)
+                    // Nothing in it yet: the first exercise is the one thing to do.
+                    if model.draft.exercises.isEmpty {
+                        NoopButton("Add exercise", systemImage: "plus", kind: .primary, fullWidth: true) { showingExercises = true }
+                    } else {
+                        Button { showingExercises = true } label: {
+                            Label("Add exercise", systemImage: "plus.circle.fill")
+                                .frame(maxWidth: .infinity).padding(.vertical, 10)
+                        }.buttonStyle(.noopBordered).noopTint(StrandPalette.trainingTint)
+                    }
                     noteCard
                 }
                 if forgeSkin, !guides {
-                    if detail == .full { loggerOptionsCard }
-                    NoopButton("Finish workout", systemImage: "checkmark", kind: .primary, fullWidth: true) {
+                    if detail == .full, !model.draft.exercises.isEmpty { loggerOptionsCard }
+                    NoopButton("Finish workout", systemImage: "checkmark", kind: model.draft.exercises.isEmpty ? .secondary : .primary, fullWidth: true) {
                         requestFinish()
                     }
                 }
