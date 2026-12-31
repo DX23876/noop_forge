@@ -397,7 +397,8 @@ private fun PlanMap(state: PlanRouteState, here: LatLng?, onLocate: () -> Unit, 
             Text(StudioText.t("Without a recorded route there is no map here. Go to the place and use where you are."), style = Forge.type.body, color = colors.text)
             ForgeTextAction(StudioText.t("Use where I am now"), onClick = onLocate)
         }
-        Column(Modifier.align(Alignment.TopEnd).padding(ForgeMetrics.space3), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+        // Without a drawing there is nothing to undo or to centre, and the buttons would lie on the sentence.
+        if (area != null) Column(Modifier.align(Alignment.TopEnd).padding(ForgeMetrics.space3), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             MapTool(Icons.AutoMirrored.Rounded.Undo, StudioText.t("Undo"), state.canUndo) { scope.launch { state.undo(context) } }
             MapTool(Icons.AutoMirrored.Rounded.Redo, StudioText.t("Redo"), state.canRedo) { scope.launch { state.redo(context) } }
             MapTool(Icons.Rounded.MyLocation, StudioText.t("Show where I am"), true, onLocate)

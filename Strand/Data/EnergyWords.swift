@@ -152,7 +152,7 @@ enum EnergyCalculationRows {
             out.append(.row(String(localized: "Hours with movement"), EnergyProvenance.percent(movement)))
         }
         if let bmr = s.estimatedBMR24h {
-            out.append(.row(String(localized: "Estimated basal rate per 24 h"), String(localized: "\(Int(bmr.rounded())) kcal/day")))
+            out.append(.row(String(localized: "Estimated basal rate per 24 h"), String(localized: "\(whole(bmr)) kcal/day")))
         }
         if let weight = s.modelWeightKg {
             let source = s.modelWeightSource == "history" ? String(localized: "weight history") : String(localized: "profile")
@@ -208,14 +208,15 @@ enum EnergyCalculationRows {
         }
     }
 
+    /// Kilocalories with their thousands grouped, as the corridor beside them shows them.
+    private static func whole(_ kcal: Double) -> String { kcal.rounded().formatted(.number.precision(.fractionLength(0))) }
+
     /// The long-horizon estimate from food and weigh-ins, a comparison and never a replacement for the day's figure.
     /// It exists only after enough complete history; absence is quieter and more honest than a permanently
     /// "learning" card for someone who does not track food. `scaleApplies` leaves out the sentence saying that the
     /// scale never touches the strap's burn, once the wearer let it.
     static func adaptive(_ e: AdaptiveExpenditureEstimate, scaleApplies: Bool) -> [Item] {
-        let centre = Int(e.estimatedDailyKcal.rounded())
-        let lower = Int(e.lowerBoundKcal.rounded())
-        let upper = Int(e.upperBoundKcal.rounded())
+        let centre = whole(e.estimatedDailyKcal), lower = whole(e.lowerBoundKcal), upper = whole(e.upperBoundKcal)
         var out: [Item] = [
             .row(String(localized: "Estimated daily average"), "~" + String(localized: "\(centre) kcal/day") + " · \(lower)–\(upper)"),
             .row(String(localized: "Observation window"), String(localized: "\(e.windowDays) days")),

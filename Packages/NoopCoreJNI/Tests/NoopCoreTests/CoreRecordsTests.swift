@@ -9,9 +9,8 @@ import WhoopStore
 @MainActor
 final class CoreRecordsTests: XCTestCase {
     private func reader() async throws -> StoreReader {
-        let r = StoreReader(store: try await WhoopStore.inMemory(), activeDeviceId: "my-whoop", registeredWhoopIds: [])
-        try await r.store.upsertTrainingExercises(TrainingStarterCatalog.exercises + BundledExerciseCatalog.exercises, nowTs: 1)
-        return r
+        // As on a new install: the library is not there yet, whoever needs it has it written.
+        StoreReader(store: try await WhoopStore.inMemory(), activeDeviceId: "my-whoop", registeredWhoopIds: [])
     }
 
     private func json(_ text: String) throws -> [String: Any] {

@@ -142,7 +142,7 @@ private fun Loops(session: JSONObject?, hasMap: Boolean) {
             if (session != null) Text(StudioText.t("For: %@", session.optString("title")), style = Forge.type.body, color = Forge.colors.text)
             else {
                 val sports = listOf("running", "cycling")
-                ForgeSegmented(sports.map { StudioText.t("studio.family.$it") }, sports.indexOf(sport)) { sport = sports[it] }
+                ForgeSegmented(listOf(StudioText.t("Running"), StudioText.t("Cycling")), sports.indexOf(sport)) { sport = sports[it] }
                 WaysChips(choices?.str("wishTitle").orEmpty(), listOf("distance" to StudioText.t("Distance"), "time" to StudioText.t("Time")), if (byTime) "time" else "distance") { byTime = it == "time" }
                 if (byTime) {
                     val shown = durationWords(minutes)

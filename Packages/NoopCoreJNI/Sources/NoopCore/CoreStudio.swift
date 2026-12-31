@@ -202,7 +202,11 @@ enum CoreStudio {
         }
 
         func studioStore() async -> WhoopStore? { reader.store }
-        func studioExercises() async -> [TrainingExercise] { await loaded().nativeTrainingExercises() }
+        /// The Studio may be the first to ask on a new install, so the library is written before it is read.
+        func studioExercises() async -> [TrainingExercise] {
+            await CoreTraining.prepare(store: reader.store)
+            return await loaded().nativeTrainingExercises()
+        }
         func studioCardioLaneDailyLoads() async -> [TrainingLoadEngine.DailyLoad] { await loaded().cardioDailyLoads }
         func studioLatestWeightKg() async -> Double? {
             await loaded().weightSeries(days: GoalMeasure.weightWindowDays).last?.value

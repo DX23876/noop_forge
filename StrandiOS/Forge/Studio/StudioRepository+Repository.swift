@@ -13,7 +13,11 @@ import WhoopStore
 
 extension Repository: StudioRepository {
     func studioStore() async -> WhoopStore? { await storeHandle() }
-    func studioExercises() async -> [TrainingExercise] { await nativeTrainingExercises() }
+    /// The Studio may be the first to ask on a new install, so the library is written before it is read.
+    func studioExercises() async -> [TrainingExercise] {
+        await prepareNativeTraining()
+        return await nativeTrainingExercises()
+    }
     func studioCardioLaneDailyLoads() async -> [TrainingLoadEngine.DailyLoad] { await cardioLaneDailyLoads() }
     func studioLatestWeightKg() async -> Double? { await latestWeightKg() }
     func studioRefreshGuidance() async { await refreshTrainingGuidance() }
