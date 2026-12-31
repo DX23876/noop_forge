@@ -143,6 +143,8 @@ struct JournalEntryEditor: View {
     @State private var filling = false
     @State private var mergePicking = false
     @State private var mergeWith: JournalBook.Entry?
+    /// The entry tapped in the picker, asked about once the picker has closed: two sheets never stack.
+    @State private var mergePicked: JournalBook.Entry?
     @State private var releasing: JournalBook.AskedAs?
     @Environment(\.dismiss) private var dismiss
 
@@ -173,11 +175,11 @@ struct JournalEntryEditor: View {
         .onChangeCompat(of: hasTime) { _ in markDirty() }
         .onChangeCompat(of: time) { _ in markDirty() }
         .onChangeCompat(of: minutes) { _ in markDirty() }
-        .sheet(isPresented: $mergePicking) {
+        .sheet(isPresented: $mergePicking, onDismiss: { mergeWith = mergePicked; mergePicked = nil }) {
             JournalEntryPicker(entries: (model.page?.entries ?? []).filter {
                 $0.id != row.id && !$0.isFeeling && !$0.derived && $0.mergedInto == nil
             }) { id, _ in
-                mergeWith = model.entries[id]
+                mergePicked = model.entries[id]
             }
         }
         .task {
