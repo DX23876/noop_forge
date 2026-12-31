@@ -11,9 +11,6 @@ struct WayFavouriteRow: View {
     @State private var failed = false
     @EnvironmentObject private var repo: Repository
 
-    /// A bare line is in no list.
-    private var isListed: Bool { !way.id.hasPrefix("line:") }
-
     var body: some View {
         if isListed {
             let isOn = isFavourite == true
@@ -48,5 +45,8 @@ struct WayFavouriteRow: View {
             }
         }
     }
+
+    /// A bare line is in no list.
+    private var isListed: Bool { way.id.split(separator: ":").first != "line" }
 }
 #endif
