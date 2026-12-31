@@ -262,7 +262,7 @@ internal fun ForgeLiveDetails(live: LiveState, packets: StateFlow<String?>, word
                     live.bonded -> StudioText.t("Pulse only")
                     else -> none
                 })
-                DetailRow(StudioText.t("Last sync"), if (live.backfilling) StudioText.t("Fetching data")
+                DetailRow(StudioText.t("Last sync"), if (live.backfilling) com.noop.core.CoreCatchUp.line(StudioText.t("Fetching data"), live.historyCatchUp)
                     else live.lastSyncAt?.let { relativeAgoShown(it) } ?: StudioText.t("Never"))
                 val problem = remember(live.lastSyncError) { live.lastSyncError?.text() }
                 if (problem != null && !live.backfilling) {

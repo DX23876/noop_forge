@@ -19,15 +19,16 @@ enum CoreSleepFreshness {
         let status = SleepFreshness.resolve(latestWakeTs: wake, now: now, syncing: bool("syncing"),
                                             calculating: bool("calculating"), lastSyncedAt: synced,
                                             syncFailed: bool("syncFailed"))
-        return CoreRead.json(note(status, chunks: (args["chunks"] as? NSNumber)?.intValue ?? 0))
+        return CoreRead.json(note(status, chunks: (args["chunks"] as? NSNumber)?.intValue ?? 0,
+                                  progress: args["progress"] as? String))
     }
 
-    /// The words for each state, the iPhone's own.
-    static func note(_ status: SleepFreshness.Status?, chunks: Int) -> Note {
+    /// The words for each state, the iPhone's own. `progress`: how far a longer backlog is, in words (`SyncProgressWords`).
+    static func note(_ status: SleepFreshness.Status?, chunks: Int, progress: String? = nil) -> Note {
         switch status {
         case .syncing:
             return Note(status: status?.rawValue, title: String(localized: "Syncing strap history…"),
-                        message: chunks > 0 ? String(localized: "\(chunks) parts loaded") : "")
+                        message: progress ?? (chunks > 0 ? String(localized: "\(chunks) parts loaded") : ""))
         case .calculating:
             return Note(status: status?.rawValue, title: String(localized: "Calculating last night's sleep…"),
                         message: String(localized: "Your strap history is in. Forge is detecting and staging the night now."))

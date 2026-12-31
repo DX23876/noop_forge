@@ -12,10 +12,10 @@ object CoreSleepFreshness {
 
     /** The note, or null when the page needs none (a night ended today, it is still night, or no core). */
     fun note(latestWakeTs: Long?, syncing: Boolean, calculating: Boolean, lastSyncedAt: Long?, syncFailed: Boolean,
-             chunks: Int): Note? {
+             chunks: Int, progress: String? = null): Note? {
         if (!SwiftCore.available) return null
         val args = JSONObject().put("syncing", syncing).put("calculating", calculating)
-            .put("syncFailed", syncFailed).put("chunks", chunks)
+            .put("syncFailed", syncFailed).put("chunks", chunks).putOpt("progress", progress)
         latestWakeTs?.let { args.put("latestWakeTs", it) }
         lastSyncedAt?.let { args.put("lastSyncedAt", it) }
         val json = SwiftCore.call("sleep.freshness", args.toString()) ?: return null

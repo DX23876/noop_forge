@@ -2,6 +2,7 @@
 import ActivityKit
 import Combine
 import Foundation
+import StrandCore
 import UIKit
 
 /// Starts, updates and ends the strap-sync Live Activity.
@@ -18,7 +19,7 @@ import UIKit
 /// activity that already exists — it never starts one, and this never pretends otherwise.
 ///
 /// PUSHES ARE CONTENT-DRIVEN. The elapsed clock ticks client-side from `startedAt`; a push goes out only
-/// when the chunk count or the phase changes, and chunk pushes no more than every 2 s. The words come
+/// when the chunk count, how far a longer backlog is, or the phase changes, and chunk pushes no more than every 2 s. The words come
 /// from `SyncActivityCopy`, which is where they are tested.
 @MainActor
 final class SyncLiveActivityController {
@@ -41,6 +42,10 @@ final class SyncLiveActivityController {
     /// How long the final "Synced · N chunks" / "Sync interrupted" state stays before dismissing.
     private static let finalShownFor: TimeInterval = 8
     private static let chunkMinInterval: TimeInterval = 2
+    /// The strap hands a longer backlog over in slices with a few seconds between them. This long the activity waits for
+    /// the next one before it says the sync ended.
+    private static let sliceGap: TimeInterval = 12
+    private var ending: Task<Void, Never>?
 
     /// Asked before a foreground sync STARTS a banner; true holds it back. The Lift Log sets it for the
     /// length of a gym session, whose own banner is the one on the Lock Screen. A banner the Sync Strap
@@ -62,7 +67,7 @@ final class SyncLiveActivityController {
                     // One hop later, deliberately: `exitBackfilling` clears `backfilling` FIRST and stamps
                     // `lastSyncedAt` / `lastSyncError` further down the same synchronous call, so reading
                     // the outcome on the edge itself would see the previous sync's values.
-                    DispatchQueue.main.async { self.syncEnded(live) }
+                    DispatchQueue.main.async { self.syncPaused(live) }
                 }
             }
             .store(in: &cancellables)
@@ -71,6 +76,15 @@ final class SyncLiveActivityController {
             .sink { [weak self, weak live] chunks in
                 guard let self, let live, live.backfilling else { return }
                 self.pushProgress(live, chunks: chunks)
+            }
+            .store(in: &cancellables)
+        // The chunk count is published before the figure it leads to, so the figure brings its own push.
+        live.$historyCatchUp
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self, weak live] readout in
+                guard let self, let live, live.backfilling, readout != nil, let activity = self.activity else { return }
+                self.push(activity, self.state(self.syncing(live)))
             }
             .store(in: &cancellables)
     }
@@ -104,6 +118,8 @@ final class SyncLiveActivityController {
     // MARK: - Edges
 
     private func syncStarted(_ live: LiveState) {
+        ending?.cancel()
+        ending = nil
         adoptExisting()
         if let activity {
             // Started by the shortcut while connecting: move it to syncing on the same clock.
@@ -123,21 +139,35 @@ final class SyncLiveActivityController {
         push(activity, state(syncing(live)))
     }
 
+    /// The end of an offload, or only of one slice of a longer backlog.
+    private func syncPaused(_ live: LiveState) {
+        guard activity != nil, !live.backfilling else { return }
+        guard live.unfinishedCatchUp != nil, live.connected, live.lastSyncError == nil else { return syncEnded(live) }
+        ending?.cancel()
+        ending = Task { [weak self, weak live] in
+            try? await Task.sleep(nanoseconds: UInt64(Self.sliceGap * 1_000_000_000))
+            guard !Task.isCancelled, let self, let live, !live.backfilling else { return }
+            self.syncEnded(live)
+        }
+    }
+
     private func syncEnded(_ live: LiveState) {
         guard let activity else { return }
         let chunks = max(lastPushedChunks, live.syncChunksThisSession, 0)
-        end(activity, with: state(SyncActivityCopy.final(lastSyncError: live.lastSyncError, chunks: chunks)))
+        end(activity, with: state(SyncActivityCopy.final(lastSyncError: live.lastSyncError, chunks: chunks,
+                                                           unfinished: live.unfinishedCatchUp)))
     }
 
     // MARK: - Helpers
 
     private func syncing(_ live: LiveState) -> SyncActivityCopy.Line {
-        SyncActivityCopy.syncing(chunks: live.syncChunksThisSession, pagesBehind: live.pagesBehindAtConnect)
+        SyncActivityCopy.syncing(chunks: live.syncChunksThisSession, catchUp: live.historyCatchUp)
     }
 
     private func state(_ line: SyncActivityCopy.Line) -> SyncActivityAttributes.ContentState {
         .init(phase: SyncActivityAttributes.Phase(rawValue: line.phase.rawValue) ?? .syncing,
-              chunks: line.chunks, startedAt: startedAt, status: line.status, detail: line.detail)
+              chunks: line.chunks, startedAt: startedAt, status: line.status, detail: line.detail,
+              percent: line.percent)
     }
 
     /// Re-adopt an activity that outlived a previous process — the shortcut's "connecting" island can

@@ -792,7 +792,17 @@ private struct DeviceSyncStatusCard: View {
 
     var body: some View {
         switch SyncChipState.resolve(live: live) {
-        case .syncing(let chunks, _):
+        case .syncing(_, .some(let catchUp)):
+            let words = SyncProgressWords(catchUp)
+            statusCard(
+                systemImage: "arrow.triangle.2.circlepath",
+                detail: words.status,
+                more: words.detail,
+                percent: words.percent,
+                tint: StrandPalette.accent,
+                accessibility: words.spoken
+            )
+        case .syncing(let chunks, .none):
             statusCard(
                 systemImage: "arrow.triangle.2.circlepath",
                 detail: chunks > 0
@@ -823,6 +833,8 @@ private struct DeviceSyncStatusCard: View {
     private func statusCard(
         systemImage: String,
         detail: String,
+        more: String? = nil,
+        percent: Int? = nil,
         tint: Color,
         accessibility: String
     ) -> some View {
@@ -841,6 +853,13 @@ private struct DeviceSyncStatusCard: View {
                         .font(StrandFont.subhead)
                         .foregroundStyle(StrandPalette.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    SyncProgressBar(percent: percent)
+                    if let more {
+                        Text(verbatim: more)
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer(minLength: 0)
             }

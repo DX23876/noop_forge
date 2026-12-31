@@ -74,7 +74,7 @@ fun IntelligenceScreen(vm: AppViewModel) {
     val backfillNote by remember {
         derivedStateOf {
             val s = live
-            if (s.backfilling) s.syncChunksThisSession else null
+            if (s.backfilling) s.syncChunksThisSession to s.historyCatchUp else null
         }
     }
 
@@ -152,7 +152,7 @@ fun IntelligenceScreen(vm: AppViewModel) {
         if (ordered.isEmpty()) {
             item {
                 // While the strap is mid-offload, say so — an empty list reads as final otherwise (#77).
-                if (backfillNote != null) SyncingHistoryNote(chunks = backfillNote!!)
+                backfillNote?.let { (chunks, catchUp) -> SyncingHistoryNote(chunks = chunks, catchUp = catchUp) }
                 EmptyNote()
             }
         } else {

@@ -1034,6 +1034,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         // device. The Devices screen (next task) calls onActiveDeviceChanged after a setActive.
         noopApp.sourceCoordinator.start()
         noopApp.workouts.pageOpened()
+        if (com.noop.ui.forge.ForgeDemoStart.catchUp) viewModelScope.launch(Dispatchers.IO) {
+            com.noop.core.CoreRead.open(noopApp)
+            com.noop.core.CoreCatchUp.demo()?.let(ble::showDemoCatchUp)
+        }
         StrapTapRouter.attach(noopApp)
         // The SpO2 candidate's caption depends on the strap: verified on a 5.0/MG, unconfirmed on a 4.0.
         viewModelScope.launch {
@@ -2552,8 +2556,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * User-initiated "Sync now": kick a historical offload on demand (#93). A thin pass-through to the
      * BLE client's gated [WhoopBleClient.syncNow], which forwards to the same connected+bonded+
      * not-already-backfilling guard the auto-kick and 900s periodic timer use — so it's a safe no-op
-     * when the strap isn't ready or a session is already running. Progress is unknowable from the
-     * protocol, so the UI shows an indeterminate indicator + live.syncChunksThisSession, never a percent. */
+     * when the strap isn't ready or a session is already running. */
     fun syncNow() = ble.syncNow()
 
     /** The not-ready Fitness Age card's refresh button: runs the core's pass now (the Kotlin recompute it once ran

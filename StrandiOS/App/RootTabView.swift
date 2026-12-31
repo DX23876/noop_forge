@@ -1920,6 +1920,7 @@ private struct QuickActionSheet: View {
             return String(localized: "Connected · Battery \(Int(DemoSyncHarness.batteryPercent.rounded()))%")
         }
         #endif
+        let syncing = SyncProgressWords.line(String(localized: "Syncing"), live.historyCatchUp)
         let display = StrapBatteryDisplayState.resolve(
             activeIsWhoop: live.activeIsWhoop, connected: live.connected,
             batteryPct: live.batteryPct, charging: live.charging,
@@ -1927,9 +1928,9 @@ private struct QuickActionSheet: View {
         switch display {
         case .notActiveDevice: return nil
         case .offline: return String(localized: "Not connected")
-        case .pending: return live.backfilling ? String(localized: "Syncing") : String(localized: "Connected")
+        case .pending: return live.backfilling ? syncing : String(localized: "Connected")
         case .charge(let pct, let charging, _):
-            if live.backfilling { return String(localized: "Syncing") }
+            if live.backfilling { return syncing }
             return charging ? String(localized: "Charging")
                 : String(localized: "Connected · Battery \(Int(pct.rounded()))%")
         }

@@ -137,10 +137,9 @@ public final class Backfiller {
 
     /// "persisted N rows (M with motion) across K night(s)". Nights are day-keys (ts / 86400).
     public private(set) var sessionRowsPersisted = 0
-    /// The newest heart rate record a history chunk has banked, across sessions: how far the oldest-first drain has
-    /// come, for the first-sync progress line (`FirstWeekLine.historyPercent`). Only history counts; live readings
-    /// are stored elsewhere in time and would read as done. Display only, never a sync decision.
-    public private(set) var historyFrontierUnix: Int?
+    /// The newest record of the chunk that was stored last, for `HistoryCatchUp`; nil when it held none. Display only,
+    /// never a sync decision.
+    public private(set) var lastChunkNewestUnix: Int?
     /// #42: set by `begin` when this session continues an auto-continue burst (#364) that already banked
     /// rows in an earlier session, so a trim=0xFFFFFFFF END here reads as "caught up", not "no history".
     /// Without it the fresh session's `sessionRowsPersisted` is 0 and the scary "charge to 100%" line
@@ -676,6 +675,7 @@ public final class Backfiller {
             }
         }
 
+        lastChunkNewestUnix = nil
         let received = chunk
         chunk.removeAll(keepingCapacity: true)   // next records accumulate into the next chunk
 
@@ -758,7 +758,7 @@ public final class Backfiller {
                 sessionRowsPersisted += held
                 if held > 0 { broughtSomethingNew = true }
                 if let newest = d.older.map(\.lastTs).max() {
-                    historyFrontierUnix = max(historyFrontierUnix ?? newest, newest)
+                    lastChunkNewestUnix = newest
                 }
                 if !d.reachedPairing { await logOlderRecords(pairing, complete: false) }
             }
@@ -1035,7 +1035,9 @@ public final class Backfiller {
             let tally = Backfiller.chunkTally(counts: counts, timestamps: decoded.gravity.map(\.ts) + decoded.hr.map(\.ts))
             sessionRowsPersisted += tally.rows
             if tally.rows > 0 { broughtSomethingNew = true }
-            if let newest = decoded.hr.map(\.ts).max() { historyFrontierUnix = max(historyFrontierUnix ?? newest, newest) }
+            // Off the wrist a record has motion and no heart rate; it still says how far the strap has come.
+            let chunkNewest = [lastChunkNewestUnix, decoded.hr.map(\.ts).max(), decoded.gravity.map(\.ts).max()].compactMap { $0 }
+            lastChunkNewestUnix = chunkNewest.max()
             // #1008/#1118 census accumulation (pre-storage `offered` vs post-key `inserted`).
             sessionRrOffered += rrCensus.intervals
             sessionRrInserted += counts.rr

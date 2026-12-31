@@ -68,6 +68,11 @@ object ForgeDemoStart {
     @Volatile
     var syncing = false
         private set
+    /** Boolean extra, iOS `--demo-catchup`: every page as it looks while a longer backlog loads, at 40 percent. */
+    const val EXTRA_CATCH_UP = "demo_catchup"
+    @Volatile
+    var catchUp = false
+        private set
     private const val TAG = "ForgeDemoStart"
 
     /**
@@ -91,6 +96,7 @@ object ForgeDemoStart {
         locked = intent?.getBooleanExtra(EXTRA_LOCKED, false) == true
         mealPlan = intent?.getStringExtra(EXTRA_MEAL_PLAN)
         syncing = intent?.getBooleanExtra(EXTRA_SYNC, false) == true
+        catchUp = intent?.getBooleanExtra(EXTRA_CATCH_UP, false) == true
         // A stack photographed twice must start whole: what was wiped away last time is remembered under this key.
         if (messagesKind != null) com.noop.ui.NoopPrefs.of(context).edit().remove(com.noop.core.CoreTodayMessages.STATE_KEY).apply()
         if (intent?.getBooleanExtra(EXTRA_FRESH, false) != true) return

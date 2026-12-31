@@ -226,7 +226,8 @@ fun DevicesScreen(
     val olderRecords by com.noop.ui.forge.OlderStrapRecordsHolder.state.collectAsStateWithLifecycle()
     val syncChip = SyncChipState.resolve(
         backfilling = live.backfilling, chunks = live.syncChunksThisSession, lastSyncAtSec = live.lastSyncAt,
-        historySyncExperimental = live.historySyncExperimental, nowSec = System.currentTimeMillis() / 1000L)
+        historySyncExperimental = live.historySyncExperimental, nowSec = System.currentTimeMillis() / 1000L,
+        catchUp = live.historyCatchUp)
     val all = devices.orEmpty()
     val activeDevices = all.filter { it.status != DeviceStatus.archived.name }
     // #1300 tier 2: recompute the two-strap comparison when the strap set changes.

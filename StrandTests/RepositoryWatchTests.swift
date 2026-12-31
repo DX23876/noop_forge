@@ -1,5 +1,6 @@
 import Combine
 import XCTest
+import StrandCore
 import WhoopStore
 @testable import Strand
 
@@ -217,7 +218,7 @@ final class RepositoryWatchTests: XCTestCase {
             (.link, { $0.connected.toggle() }), (.link, { $0.activeIsWhoop.toggle() }),
             (.battery, { $0.batteryPct = 12 }), (.battery, { $0.charging = true }), (.battery, { $0.ouraBatteryPct = 9 }),
             (.sync, { $0.backfilling.toggle() }), (.sync, { $0.lastSyncedAt = 5 }),
-            (.history, { $0.historyFrontierUnix = 5 }), (.history, { $0.backfilling.toggle() }),
+            (.history, { $0.historyCatchUp = HistoryCatchUp.Readout(percent: 5) }), (.history, { $0.backfilling.toggle() }),
             (.wrist, { $0.wristEventThisLink = false }), (.wrist, { $0.worn.toggle() }),
         ]
         let now = Date(timeIntervalSince1970: 1_800_000_000)

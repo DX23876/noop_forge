@@ -31,39 +31,28 @@ object CoreHelp {
     fun topic(o: JSONObject) = Topic(o.getString("id"), o.getString("title"), o.getString("body"),
                                      o.optString("symbol"), o.optString("target"))
 
-    /**
-     * The first-week line for Today (`today.firstWeek`) and whether it can be put away (the look back), or null.
-     * [loading] while the strap's history downloads; the core then says so first, with a percent when [oldest],
-     * [newest] and [frontier] (Unix seconds) are known.
-     */
-    fun firstWeek(loading: Boolean = false, oldest: Long? = null, newest: Long? = null, frontier: Long? = null): Pair<String, Boolean>? {
+    /** The first-week line for Today (`today.firstWeek`) and whether it can be put away (the look back), or null. */
+    fun firstWeek(): Pair<String, Boolean>? {
         if (!SwiftCore.available) return null
-        val args = JSONObject()
-        if (loading) {
-            args.put("loading", true)
-            oldest?.let { args.put("oldest", it) }
-            newest?.let { args.put("newest", it) }
-            frontier?.let { args.put("frontier", it) }
-        }
-        val o = SwiftCore.call("today.firstWeek", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
+        val o = SwiftCore.call("today.firstWeek", "{}")?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
         val line = o.optString("line").takeIf { it.isNotEmpty() } ?: return null
         return line to o.optString("dismissible").isNotEmpty()
     }
 
+    /** The line of a running history download; [later] for one after the first week, which is a message of its own. */
+    data class SyncLine(val text: String, val later: Boolean)
+
     /**
-     * The strap's first history download on Today ("Loading strap history: 40 %"), as iOS's `ForgeFirstSyncLine`: the
-     * same resolver as the first-week line, asked while the download runs. Null outside the first week, so a later sync
-     * says nothing here and the look back is never shown twice.
+     * The strap's first history download on Today ("Loading strap history: 40 %"), as iOS's `ForgeFirstSync`: the same
+     * resolver as the first-week line, asked while the download runs. After the first week only a longer backlog says
+     * something here ([catchUp]), so the everyday syncs stay quiet.
      */
-    fun firstSyncLine(oldest: Long?, newest: Long?, frontier: Long?): String? {
+    fun firstSyncLine(catchUp: CoreCatchUp.Progress?): SyncLine? {
         if (!SwiftCore.available) return null
-        val args = JSONObject().put("loading", true)
-        oldest?.let { args.put("oldest", it) }
-        newest?.let { args.put("newest", it) }
-        frontier?.let { args.put("frontier", it) }
+        val args = JSONObject().put("loading", true).put("long", catchUp != null).putOpt("percent", catchUp?.percent)
         val o = SwiftCore.call("today.firstWeek", args.toString())?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return null
         if (o.optString("loading").isEmpty()) return null
-        return o.optString("line").takeIf { it.isNotEmpty() }
+        return o.optString("line").takeIf { it.isNotEmpty() }?.let { SyncLine(it, o.optString("later").isNotEmpty()) }
     }
 
     fun dismissFirstWeek() { if (SwiftCore.available) SwiftCore.call("today.firstWeekDismiss", "{}") }

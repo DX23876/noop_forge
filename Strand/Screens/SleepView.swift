@@ -2244,6 +2244,8 @@ func resolveSleepFreshness(hasCurrentNight: Bool, morningReady: Bool, syncing: B
 struct SleepFreshnessWords {
     let status: SleepFreshness.Status
     let chunks: Int
+    /// How far a longer backlog is, nil for a short sync.
+    var catchUp: HistoryCatchUp.Readout?
     var title: LocalizedStringKey {
         switch status {
         case .syncing: return "Syncing strap history…"
@@ -2255,7 +2257,12 @@ struct SleepFreshnessWords {
     }
     var message: LocalizedStringKey? {
         switch status {
-        case .syncing: return chunks > 0 ? "\(chunks) parts loaded" : nil
+        case .syncing:
+            if let words = catchUp.map({ SyncProgressWords($0) }) {
+                let line = [words.percent == nil ? nil : words.status, words.detail].compactMap { $0 }.joined(separator: " · ")
+                return line.isEmpty ? nil : "\(line)"
+            }
+            return chunks > 0 ? "\(chunks) parts loaded" : nil
         case .calculating: return "Your strap history is in. Forge is detecting and staging the night now."
         case .syncFailed: return "The history sync stopped before it finished. Keep the strap nearby and try Sync again."
         case .awaitingSync:
@@ -2296,7 +2303,8 @@ struct SleepFreshnessNote<Card: View>: View {
             lastSyncedAt: live.lastSyncedAt,
             syncFailed: live.lastSyncError != nil
         )
-        if let status { card(SleepFreshnessWords(status: status, chunks: live.syncChunksThisSession)) }
+        if let status { card(SleepFreshnessWords(status: status, chunks: live.syncChunksThisSession,
+                                                    catchUp: live.historyCatchUp)) }
     }
 }
 
@@ -2305,7 +2313,7 @@ extension SleepFreshnessNote where Card == AnyView {
     init(latestWakeTs: Int?) {
         self.init(latestWakeTs: latestWakeTs) { words in
             // Explicit returns: the closure is one AnyView, not a view builder's two-branch type.
-            if words.status == .syncing { return AnyView(SyncingHistoryNote(chunks: words.chunks)) }
+            if words.status == .syncing { return AnyView(SyncingHistoryNote(chunks: words.chunks, catchUp: words.catchUp)) }
             return AnyView(DataPendingNote(title: words.title, message: words.message ?? "", symbol: words.symbol))
         }
     }

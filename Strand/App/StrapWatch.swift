@@ -26,8 +26,8 @@ struct StrapFacts: Equatable {
         let readings: Int, newest: Int?, ratedHours: Double
         let ringPercent: Int?, ring: String?
     }
-    struct Sync: Equatable { let running: Bool, last: TimeInterval?, minute: Int }
-    struct History: Equatable { let running: Bool, range: LiveState.StrapRange?, frontier: Int? }
+    struct Sync: Equatable { let running: Bool, last: TimeInterval?, minute: Int, catchUp: HistoryCatchUp.Readout? }
+    struct History: Equatable { let running: Bool, catchUp: HistoryCatchUp.Readout? }
     struct Wrist: Equatable { let worn: Bool, thisLink: Bool? }
 
     var link: Link?, battery: Battery?, sync: Sync?, history: History?, wrist: Wrist?
@@ -46,9 +46,9 @@ struct StrapFacts: Equatable {
                                   ring: live.ouraWearState?.rawValue)
             case .sync:
                 sync = Sync(running: live.backfilling, last: live.lastSyncedAt,
-                            minute: Int(now.timeIntervalSince1970 / 60))
+                            minute: Int(now.timeIntervalSince1970 / 60), catchUp: live.historyCatchUp)
             case .history:
-                history = History(running: live.backfilling, range: live.strapRange, frontier: live.historyFrontierUnix)
+                history = History(running: live.backfilling, catchUp: live.historyCatchUp)
             case .wrist:
                 wrist = Wrist(worn: live.worn, thisLink: live.wristEventThisLink)
             }

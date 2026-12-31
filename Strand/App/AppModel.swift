@@ -837,6 +837,9 @@ final class AppModel: ObservableObject {
             // history remains queryable through the range APIs used by history/Coach surfaces.
             await self.repo.refresh(days: 120)
             await self.wireSourceCoordinator()                 // dormant unless a generic strap is active
+            #if DEBUG
+            DemoSyncHarness.showCatchUpIfAsked(self.live)
+            #endif
             await self.refreshWhoopFoldOffer()
             // Give SwiftUI an uncontested render turn before optional plan/goal consumers begin.
             try? await Task.sleep(nanoseconds: 1_000_000_000)

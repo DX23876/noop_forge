@@ -87,6 +87,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.core.view.WindowCompat
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -289,24 +290,33 @@ fun DataPendingNote(title: String, body: String, modifier: Modifier = Modifier) 
 //
 // Shown above a screen's empty state while the strap's historical offload runs, so a half-loaded
 // screen ("No nights here yet") reads as in-progress rather than final. Shows the honest live
-// signal — chunks pulled so far — never a percent (total pending is unknowable from the protocol,
-// so a determinate bar would lie).
+// signal: the chunks pulled so far, or for a longer backlog how far it is and up to when the history has
+// arrived (core `HistoryCatchUp`).
 
 @Composable
-fun SyncingHistoryNote(chunks: Int, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        StatePill(com.noop.core.StudioText.t("Syncing strap history…"), tone = StrandTone.Accent, pulsing = true)
-        if (chunks > 0) {
-            Text(
-                com.noop.core.StudioText.t("%lld parts loaded", chunks),
-                style = NoopType.footnote,
-                color = Palette.textSecondary,
-            )
+fun SyncingHistoryNote(chunks: Int, modifier: Modifier = Modifier, catchUp: com.noop.core.CoreCatchUp.Progress? = null) {
+    val note = when {
+        catchUp != null -> catchUp.status.takeIf { catchUp.percent != null }
+        chunks > 0 -> com.noop.core.StudioText.t("%lld parts loaded", chunks)
+        else -> null
+    }
+    val spoken = if (catchUp == null) Modifier else Modifier.clearAndSetSemantics { contentDescription = catchUp.spoken }
+    Column(modifier.then(spoken), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatePill(com.noop.core.StudioText.t("Syncing strap history…"), tone = StrandTone.Accent, pulsing = true)
+            if (note != null) Text(note, style = NoopType.footnote, color = Palette.textSecondary)
         }
+        SyncProgressBar(catchUp?.percent)
+        catchUp?.detail?.let { Text(it, style = NoopType.footnote, color = Palette.textSecondary) }
+    }
+}
+
+/** How far a longer backlog is, as a thin bar under the words that say it. Nothing without a trustworthy figure. */
+@Composable
+internal fun SyncProgressBar(percent: Int?) {
+    if (percent == null) return
+    Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(Palette.hairline)) {
+        Box(Modifier.fillMaxWidth(percent.coerceIn(1, 100) / 100f).fillMaxHeight().background(Palette.accent, CircleShape))
     }
 }
 

@@ -360,6 +360,14 @@ struct LiveView: View {
 
     // MARK: - Console header
 
+    /// "40 % loaded" for a longer backlog, the count of parts otherwise.
+    private var syncingBadge: SourceBadge {
+        if let progress = live.historyCatchUp.flatMap(HistoryCatchUpText.progress) {
+            return SourceBadge(verbatim: progress.words, tint: StrandPalette.metricCyan)
+        }
+        return SourceBadge("SYNCING \(live.syncChunksThisSession)", tint: StrandPalette.metricCyan)
+    }
+
     /// The console's top band: the connection pill (+ a live SYNCING badge
     /// while a history offload runs), with battery / worn / last-sync stats pushed to the trailing edge.
     /// The high-frequency stats (battery / worn / sync) live in the `LiveHeaderStats` leaf so their
@@ -370,7 +378,7 @@ struct LiveView: View {
                 HStack(alignment: .center, spacing: 12) {
                     connectionPill
                     if live.backfilling {
-                        SourceBadge("SYNCING \(live.syncChunksThisSession)", tint: StrandPalette.metricCyan)
+                        syncingBadge
                     }
                     Spacer(minLength: 8)
                     LiveHeaderStats(activeConnection: activeConnection, activeIsWhoop: activeIsWhoop,
@@ -380,7 +388,7 @@ struct LiveView: View {
                     HStack(spacing: 12) {
                         connectionPill
                         if live.backfilling {
-                            SourceBadge("SYNCING \(live.syncChunksThisSession)", tint: StrandPalette.metricCyan)
+                            syncingBadge
                         }
                         Spacer(minLength: 0)
                     }
@@ -1159,7 +1167,8 @@ private struct ForgeLiveDetails: View {
     }
 
     private var sync: String {
-        live.backfilling ? String(localized: "Fetching data") : LiveSyncFormat.lastSyncLabel(live.lastSyncedAt)
+        live.backfilling ? SyncProgressWords.line(String(localized: "Fetching data"), live.historyCatchUp)
+            : LiveSyncFormat.lastSyncLabel(live.lastSyncedAt)
     }
 }
 
@@ -1503,8 +1512,21 @@ private struct LiveSignalTrustRail: View {
         return StrandPalette.accent
     }
 
+    private var syncValue: String {
+        guard live.backfilling else { return LiveSyncFormat.lastSyncLabel(live.lastSyncedAt) }
+        return live.historyCatchUp.flatMap(HistoryCatchUpText.progress)?.words
+            ?? String(localized: "\(live.syncChunksThisSession) parts loaded")
+    }
+
+    private var syncShare: Double? {
+        guard live.backfilling else { return live.lastSyncedAt == nil ? nil : 1 }
+        guard let percent = live.historyCatchUp?.percent else { return 0.6 }
+        return Double(percent) / 100
+    }
+
     private var syncDetail: String {
         if let err = live.lastSyncError { return err }
+        if live.backfilling, let more = live.historyCatchUp.flatMap({ SyncProgressWords($0).detail }) { return more }
         if live.backfilling { return String(localized: "\(live.decodedChunksThisSession) decoded, \(live.consoleChunksThisSession) console") }
         return live.lastSyncedAt == nil ? String(localized: "No completed offload yet") : String(localized: "Last offload completed")
     }
@@ -1535,11 +1557,11 @@ private struct LiveSignalTrustRail: View {
                   tint: live.link.tone.color,
                   frac: activeConnection && live.encryptedBond ? 1 : activeConnection ? 0.66 : ringStreaming ? 0.66 : live.connected ? 0.33 : nil),
             .init(title: String(localized: "History sync"),
-                  value: live.backfilling ? String(localized: "\(live.syncChunksThisSession) parts loaded") : LiveSyncFormat.lastSyncLabel(live.lastSyncedAt),
+                  value: syncValue,
                   detail: syncDetail,
                   icon: "clock.arrow.circlepath",
                   tint: live.backfilling ? StrandPalette.metricCyan : StrandPalette.textSecondary,
-                  frac: live.backfilling ? 0.6 : (live.lastSyncedAt == nil ? nil : 1)),
+                  frac: syncShare),
             .init(title: String(localized: "Battery"),
                   value: activeBatteryPct.map { UnitFormatter.percentText("\($0)") } ?? String(localized: "Unknown"),
                   // "by strap" only when a strap is what reported it (#2075).

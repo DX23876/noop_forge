@@ -264,17 +264,13 @@ data class LiveState(
     /** True while a post-history scoring pass is turning the newly stored raw streams into sleep and
      * daily metrics. Kept separate from [backfilling] so Sleep can distinguish downloading from calculating. */
     val analyzingHistory: Boolean = false,
-    /** Chunks acked during the current offload session — an honest progress signal (total pending is
-     *  unknowable from the protocol, so no percent). Republished every ~10 chunks: the foreground
+    /** Chunks acked during the current offload session. A count; what share of a longer backlog it is stands in
+     *  [historyCatchUp]. Republished every ~10 chunks: the foreground
      *  service re-posts its notification on EVERY LiveState emission, so per-chunk would spam it. */
     val syncChunksThisSession: Int = 0,
-    /** The strap's banked window from its GET_DATA_RANGE reply (unix seconds), oldest and newest record, and the
-     *  newest record the history download has banked so far ([Backfiller.historyFrontierUnix]). Together they give
-     *  the first sync's percent on Today (`FirstWeekLine.historyPercent` in the core). Display only, never a sync
-     *  decision. Twin of the Swift `LiveState.strapRange` and `historyFrontierUnix`. */
-    val historyOldestUnix: Long? = null,
-    val historyNewestUnix: Long? = null,
-    val historyFrontierUnix: Long? = null,
+    /** How far a longer backlog is while it loads (core `HistoryCatchUp`), null for the short everyday syncs. Display
+     *  only, never a sync decision. Twin of the Swift `LiveState.historyCatchUp`. */
+    val historyCatchUp: com.noop.core.CoreCatchUp.Progress? = null,
     /** Wall-clock (unix seconds) of the last offload that ran to HISTORY_COMPLETE, or null if none
      *  this process. For a cloud-free app this is the honest "is sync actually working?" answer — the
      *  UI renders it as a relative "Last synced N ago". (PR #85) */
@@ -318,15 +314,6 @@ data class LiveState(
      *  once empty offloads are SUSTAINED; cleared on connect or once the strap banks real records. Twin of
      *  macOS LiveState.historySyncExperimental. */
     val historySyncExperimental: Boolean = false,
-    /** #689/#815: the strap's ring-buffer page backlog, sampled ONCE from the connect-time
-     *  GET_DATA_RANGE reply and never re-polled mid-offload — the link is already firmware-paced, and
-     *  #377 rules out re-polling for a readout. So this is a figure AT CONNECT, not a live one, and the
-     *  Today sync chip's copy says so rather than letting a static number read as a stalled live one.
-     *  A bounded ring measure (write pointer − read pointer against the ring size), never a percentage:
-     *  the strap never reveals a total record count. Confirmed against real captures on WHOOP 4.0 and
-     *  5.0/MG. null before the first reply this session, or when the frame did not decode. Twin of
-     *  macOS LiveState.pagesBehindAtConnect. */
-    val pagesBehindAtConnect: Int? = null,
     /** #612: TRUE when the WHOOP-4/generic empty-offload streak ([emptySyncTracker]) is currently
      *  SUSTAINED (3+ consecutive completed-but-empty offloads). Not 5/MG-specific and not coupled to HR:
      *  a connected strap that keeps handing over nothing has this true regardless of live-HR status.
@@ -1589,9 +1576,7 @@ class WhoopBleClient(
                 // #580: the 5/MG "history experimental" note is per-link — a fresh connect re-derives it
                 // from the next offload, so it must not outlive the dropped link.
                 historySyncExperimental = false,
-                // #689/#815: the backlog sample is "at connect" by definition, so it must not survive the
-                // link it was taken on — a stale figure under a fresh connection would be a plain lie.
-                pagesBehindAtConnect = null,
+                historyCatchUp = null,   // how far the sync is, and none runs any more
                 // #612: the display flag only, not the underlying emptySyncTracker streak (that counter
                 // deliberately survives a reconnect, unchanged existing behaviour).
                 sustainedEmptyOffload = false,
@@ -3425,6 +3410,18 @@ class WhoopBleClient(
      * Cancelled in [shutdown].
      */
     private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** How far a longer backlog is. It listens to the offload and never takes part in it. */
+    private val catchUp = HistoryCatchUpKeeper(context) { progress -> _state.update { it.copy(historyCatchUp = progress) } }
+
+    /** Demo starts only (`demo_catchup`): the pages as they look while a longer backlog loads. Nothing reaches a strap. */
+    internal fun showDemoCatchUp(progress: com.noop.core.CoreCatchUp.Progress) {
+        if (!com.noop.BuildConfig.DEMO_ROUTES) return
+        _state.update {
+            it.copy(connected = true, bonded = true, encryptedBond = true, backfilling = true, syncChunksThisSession = 36,
+                    batteryPct = it.batteryPct ?: 68.0, historyCatchUp = progress)
+        }
+    }
 
     /**
      * Seed the last-sync display from the ACTIVE strap's own stamp — PR #556's intent, correctly attributed.
@@ -9334,9 +9331,6 @@ class WhoopBleClient(
                             val pagesBehind = com.noop.protocol.DataRange.pagesBehind(frame, cmdOff)
                             if (pagesBehind != null) {
                                 log("Strap backlog pages behind: $pagesBehind (#689 — GET_DATA_RANGE ring backlog, diagnostic only)")
-                                // #815: confirmed on both WHOOP 4.0 and 5.0/MG, so bank it unconditionally.
-                                // The Today sync chip reads this while backfilling is true.
-                                _state.update { it.copy(pagesBehindAtConnect = pagesBehind.toInt()) }
                             } else {
                                 log(
                                     "Strap backlog pages behind: not decodable from this frame (#689 — offsets may " +
@@ -9367,6 +9361,10 @@ class WhoopBleClient(
                                     "window is left unchanged (#547 plausibility bounds keep their previous " +
                                     "values). The raw frame above is the evidence.",
                             )
+                        }
+                        // #815: confirmed on both WHOOP 4.0 and 5.0/MG, so it measures how far a longer backlog is.
+                        if (acceptsWindow && !com.noop.protocol.DataRange.isPendingResponse(frame, cmdOff)) {
+                            catchUp.range(frame, cmdOff, lastDeviceAddress, connectedFamily)
                         }
                         (if (acceptsWindow) dataRangeNewestUnix(frame) else null)?.let {
                             strapNewestTs = it
@@ -9415,13 +9413,6 @@ class WhoopBleClient(
                                 val spanDays = (it - oldestUnix) / 86_400L
                                 log("Strap banked history span: ${fmt.format(java.util.Date(oldestUnix * 1000L))} → newest " +
                                     "(~$spanDays day${if (spanDays == 1L) "" else "s"} of backlog, drained oldest-first)")
-                            }
-                            // The window for the first sync's percent on Today (`FirstWeekLine.historyPercent`), as the
-                            // Swift `LiveState.recordStrapRange` keeps it: an oldest that did not decode keeps the last.
-                            val newestForWindow = it
-                            _state.update { s ->
-                                s.copy(historyNewestUnix = newestForWindow,
-                                       historyOldestUnix = oldestUnix?.takeIf { o -> o < newestForWindow } ?: s.historyOldestUnix)
                             }
                             // CAPTURE-B parity: promote the CLOCK-DRIFT picture from the buried raw frames to
                             // one upfront line in the UNIVERSAL block - the strap-reported [oldest, newest]
@@ -12507,6 +12498,7 @@ class WhoopBleClient(
         backfillStartedAtMs = System.currentTimeMillis()
         historicalKickSent = false
         _state.update { it.copy(backfilling = true, syncChunksThisSession = 0) }
+        catchUp.began(lastDeviceAddress, connectedFamily)
         refreshConnectionPriority()   // #477: escalate to HIGH for the offload burst (faster sync). No-op unless enabled.
         applyPreferredPhy()           // #533: prefer LE 2M for the burst (halves air-time). No-op unless enabled.
         // Opt-in raw capture (research aid): pref read fresh per session, like the probes gate.
@@ -12712,6 +12704,7 @@ class WhoopBleClient(
             backfiller.timeoutFired()
             backfilling = false
             _state.update { it.copy(backfilling = false, syncChunksThisSession = 0) }
+            catchUp.ended("broken", 0)
             handler.removeCallbacks(backfillTimeoutRunnable)
             backfillDrain.clear()
             log("Backfill: no history frames arrived — retrying request (attempt ${whoop5HistoryAttempts + 1})")
@@ -12895,6 +12888,12 @@ class WhoopBleClient(
         // regression that never existed.
         // The strap still holds what could not be stored, so that was no finished sync.
         val notStored = backfiller.persistStalled || ackHeldForCore
+        catchUp.ended(when {
+            notStored -> "broken"
+            reason == "HISTORY_COMPLETE" -> "complete"
+            reason == "timeout" -> "quiet"
+            else -> "broken"
+        }, rowsThisSession)
         if (reason == "HISTORY_COMPLETE" && !notStored) NoopPrefs.setLastSyncAtFor(context, lastDeviceAddress, nowSec)
         // #57 debug: write-health signal for the export. "Last sync" fires even on an empty/failed offload,
         // so it can't distinguish "0 rows because the strap was empty" from "0 rows because writes FAILED".
@@ -13260,14 +13259,14 @@ class WhoopBleClient(
         payload[0] = 0x01
         System.arraycopy(endData, 0, payload, 1, endData.size)
         send(CommandNumber.HISTORICAL_DATA_RESULT, payload, withResponse = true)
+        // How far a longer backlog is. After the ack went out, and it returns at once.
+        catchUp.chunk(trim, backfiller.lastChunkNewestUnix)
         // Progress signal for the "Syncing strap history…" UI (#77). Republish every 10th chunk only —
         // the FGS notification re-posts on every LiveState emission. Runs on the single serial drain
         // coroutine, so the counter is race-free.
         ackedChunksThisSession += 1
         if (ackedChunksThisSession % 10 == 0) {
-            // The download's frontier rides the same throttled update, for the first-sync line on Today.
-            _state.update { it.copy(syncChunksThisSession = ackedChunksThisSession,
-                                    historyFrontierUnix = backfiller.historyFrontierUnix) }
+            _state.update { it.copy(syncChunksThisSession = ackedChunksThisSession) }
         }
         log("Backfill: acked chunk trim=$trim")
     }
@@ -13956,6 +13955,7 @@ class WhoopBleClient(
         }
         backfilling = false
         backfillDrain.reset()
+        catchUp.linkLost()
         backfiller.linkEnded()   // an END still writing from this link must not ack on the next one
         wristEventThisLink = null   // only a wrist event seen on the next link may excuse its empty offload
         if (_state.value.wristThisLink != null) _state.update { it.copy(wristThisLink = null) }

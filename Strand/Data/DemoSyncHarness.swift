@@ -1,5 +1,6 @@
 #if DEBUG
 import Foundation
+import StrandCore
 
 // MARK: - DEBUG-only sync-indicator harness
 //
@@ -42,6 +43,20 @@ enum DemoSyncHarness {
     /// always: with the flag absent `active` stays false and nothing changes. Idempotent.
     static func applyLaunchArgsIfNeeded() {
         active = CommandLine.arguments.contains("--demo-sync")
+    }
+
+    /// `--demo-catchup`: a strap that is loading a longer backlog and stands at 40 percent, for a photo of every page
+    /// that shows a sync. Unlike `--demo-sync` it fills `LiveState`, so the pages run their own code.
+    @MainActor
+    static func showCatchUpIfAsked(_ live: LiveState, now: Date = Date()) {
+        guard CommandLine.arguments.contains("--demo-catchup") else { return }
+        live.connected = true
+        live.bonded = true
+        live.encryptedBond = true
+        live.batteryPct = 68
+        live.syncChunksThisSession = 36
+        live.historyCatchUp = HistoryCatchUp.Readout.demo(now: now)
+        live.backfilling = true
     }
 }
 #endif

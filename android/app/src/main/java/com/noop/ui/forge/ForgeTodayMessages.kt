@@ -98,9 +98,9 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
 
     // Everything about the first days and the app itself.
     val live = rememberLive(viewModel) { it.steady() }
-    val firstSync by produceState<String?>(null, live.backfilling, live.historyOldestUnix, live.historyNewestUnix, live.historyFrontierUnix) {
+    val firstSync by produceState<CoreHelp.SyncLine?>(null, live.backfilling, live.historyCatchUp) {
         value = if (!live.backfilling) null else withContext(Dispatchers.IO) {
-            CoreHelp.firstSyncLine(live.historyOldestUnix, live.historyNewestUnix, live.historyFrontierUnix)
+            CoreHelp.firstSyncLine(live.historyCatchUp)
         }
     }
     // With the day it was read for: a new one keeps the old line until its own is in.
@@ -131,7 +131,7 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
     val readFor = JSONObject().putOpt("page", day.takeIf { ready }).putOpt("advice", guidance?.today).putOpt("momentum", feed.day)
         .put("waited", waited)
     val found = remember(readFor.toString(), advice, headline, words, basis, nightMeasured, illness, strap, states, feed, doneRaw, day, notices, momentumOnBoard, tour, coachOn, firstWeek,
-                         firstSync, proposal, jetLag, setup, older, news, facts.toString()) { (ForgeDemoStart.demoMessages() ?: JSONObject()).apply {
+                         firstSync, live.historyCatchUp?.detail, proposal, jetLag, setup, older, news, facts.toString()) { (ForgeDemoStart.demoMessages() ?: JSONObject()).apply {
         if (ForgeDemoStart.demoMessages() != null) return@apply
         put("readFor", readFor)
         put("facts", facts)
@@ -159,7 +159,7 @@ internal fun ForgeTodayMessages(viewModel: AppViewModel, day: String, ready: Boo
         put("momentumOnBoard", momentumOnBoard)
         putOpt("tour", tour)
         firstWeek?.let { put("firstWeek", it.first).put("firstWeekRecap", it.second) }
-        putOpt("firstSync", firstSync)
+        firstSync?.let { put("firstSync", it.text).put("firstSyncLater", it.later).putOpt("firstSyncMore", live.historyCatchUp?.detail) }
         put("weighIn", notices?.second == true)
         proposal?.let { put("proposal", JSONObject().put("id", it.id).put("sport", it.sport.ifEmpty { it.summary })) }
         jetLag?.let { put("jetLag", JSONObject().put("line", it.first).put("today", it.second)) }

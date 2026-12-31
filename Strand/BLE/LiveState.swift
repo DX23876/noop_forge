@@ -454,16 +454,6 @@ public final class LiveState: ObservableObject {
     /// experimental on 5.0" instead of a WHOOP-4-style "not recording"/sync-error. Reset on connect/disconnect.
     @Published public var historySyncExperimental: Bool = false
 
-    /// #689/#815 — the strap's ring-buffer page backlog, sampled ONCE from the connect-time
-    /// GET_DATA_RANGE reply and never re-polled mid-offload: the link is already firmware-paced, and #377
-    /// rules out re-polling just to feed a readout. So this is a figure AT CONNECT rather than a live one,
-    /// and the Today sync chip's copy says so — a static number under a "syncing" label otherwise reads as
-    /// a stalled live one. A bounded ring measure (write pointer − read pointer against the ring size),
-    /// never a percentage: the strap never reveals a total record count. Confirmed against real captures
-    /// on WHOOP 4.0 and 5.0/MG. nil before the first reply this session, or when the frame did not decode.
-    /// Twin of Android `LiveState.pagesBehindAtConnect`.
-    @Published public var pagesBehindAtConnect: Int? = nil
-
     /// #612 — true when the WHOOP-4/generic empty-offload streak (`EmptySyncTracker`, `BLEManager`) is
     /// currently SUSTAINED (3+ consecutive completed-but-empty offloads). Not 5/MG-specific and not
     /// coupled to HR: a connected strap that keeps handing over nothing has this true regardless of
@@ -589,12 +579,13 @@ public final class LiveState: ObservableObject {
     /// Drives the Today Rest "Pending sync" state so a provisional score isn't shown as final before the
     /// full night is offloaded. Twin of the Android LiveState.historyPendingSync.
     @Published public var historyPendingSync = false
-    /// Chunks acked during the current offload session — an honest progress signal (total pending is
-    /// unknowable from the protocol, so a count, never a percent).
+    /// Chunks acked during the current offload session. A count; what share of a longer backlog it is stands in
+    /// `historyCatchUp`.
     @Published public var syncChunksThisSession: Int = 0
-    /// The newest record the history download has banked (`Backfiller.historyFrontierUnix`), set at each acked
-    /// chunk. With `strapRange` it gives the first sync's percent (`FirstWeekLine.historyPercent`). Display only.
-    @Published public var historyFrontierUnix: Int?
+    /// How far a longer backlog is while it loads (`HistoryCatchUp`), nil for the short everyday syncs. Display only.
+    @Published public var historyCatchUp: HistoryCatchUp.Readout?
+    /// Where that backlog stands between two offloads, for the Live Activity's last word. nil once all is here.
+    public var unfinishedCatchUp: HistoryCatchUp.Readout?
     /// A post-offload scoring pass is waiting out the chain or running. Twin of the Android
     /// `LiveState.analyzingHistory`, which has published this since its own pacing landed.
     ///

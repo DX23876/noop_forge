@@ -246,7 +246,7 @@ private fun YouStrapLine(viewModel: AppViewModel) {
     val now by androidx.compose.runtime.produceState(System.currentTimeMillis() / 1000) {
         while (true) { kotlinx.coroutines.delay(60_000); value = System.currentTimeMillis() / 1000 }
     }
-    val said = if (battery.syncing) StudioText.t("Fetching data") else listOfNotNull(
+    val said = if (battery.syncing) com.noop.core.CoreCatchUp.line(StudioText.t("Fetching data"), battery.catchUp) else listOfNotNull(
         if (battery.row == StrapRow.Disconnected) StudioText.t("Strap not connected") else null,
         battery.syncedAt?.let { StudioText.t("Synced %@ ago", shortAgo(maxOf(now, it) - it)) }).joinToString(" · ")
     if (said.isNotEmpty()) Text(said, style = Forge.type.footnote, color = Forge.colors.textSecondary)

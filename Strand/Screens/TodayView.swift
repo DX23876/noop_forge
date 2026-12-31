@@ -5675,14 +5675,9 @@ private struct TodayLiveHRBadge: View {
 /// yet) → `✓ live`. `.hidden` only on a true cold start (the building-scores note owns that case). Twin
 /// of Android `SyncStatusChip`.
 enum SyncChipState: Equatable {
-    /// #689/#815 follow-up: `pagesBehind` is the strap's GET_DATA_RANGE ring backlog, sampled once at
-    /// connect (`LiveState.pagesBehindAtConnect`) and never re-polled, so the copy reports it "at
-    /// connect" rather than as a live figure. nil when no reply has landed this session, when the frame
-    /// did not decode, AND when the backlog is zero: a chip that is actively syncing while claiming
-    /// "0 pages behind" contradicts itself, and a zero sample carries nothing a reader can act on.
-    /// `resolve` applies that rule so both platforms drop the same case. Twin of Android
-    /// `SyncChipState.Syncing`.
-    case syncing(chunks: Int, pagesBehind: Int?)
+    /// `catchUp` is how far a longer backlog is (`HistoryCatchUp`), nil for the short everyday syncs. Twin of
+    /// Android `SyncChipState.Syncing`.
+    case syncing(chunks: Int, catchUp: HistoryCatchUp.Readout?)
     case synced(agoText: String)
     case experimentalLive
     case hidden
@@ -5690,10 +5685,7 @@ enum SyncChipState: Equatable {
     @MainActor
     static func resolve(live: LiveState) -> SyncChipState {
         if live.backfilling {
-            // The zero rule above. Negative cannot come off the wire (the decoder returns a ring delta),
-            // but the bound reads the same either way. Android spells this `?.takeIf { it > 0 }`.
-            return .syncing(chunks: live.syncChunksThisSession,
-                            pagesBehind: live.pagesBehindAtConnect.flatMap { $0 > 0 ? $0 : nil })
+            return .syncing(chunks: live.syncChunksThisSession, catchUp: live.historyCatchUp)
         }
         if let ts = live.lastSyncedAt { return .synced(agoText: shortAgo(ts)) }
         if live.historySyncExperimental { return .experimentalLive }
@@ -5755,7 +5747,9 @@ private struct RecordingStatusLight: View {
     /// The short sync-status text riding beside the dot (ex-`SyncStatusChip`'s three states). Nil on a
     /// cold start — dot only, the big SyncingHistoryNote elsewhere covers that case.
     private var syncText: String? {
-        if live.backfilling { return "\(live.syncChunksThisSession)" }
+        if live.backfilling {
+            return live.historyCatchUp?.percent.map { UnitFormatter.percentText("\($0)") } ?? "\(live.syncChunksThisSession)"
+        }
         if let ts = live.lastSyncedAt { return Self.shortAgo(ts) }
         if live.historySyncExperimental { return "live" }
         return nil
@@ -5836,6 +5830,7 @@ private struct RecordingStatusLight: View {
     /// to be two separately-announced elements goes silent for accessibility users after the merge.
     private func accessibilityLabel(state: RecordingState?, syncing: Bool) -> Text {
         if syncing {
+            if let catchUp = live.historyCatchUp { return Text(verbatim: SyncProgressWords(catchUp).spoken) }
             let n = live.syncChunksThisSession
             return Text(n > 0 ? String(localized: "Syncing strap history, \(n) parts")
                                : String(localized: "Syncing strap history"))
@@ -5856,7 +5851,7 @@ private struct RecordingStatusLight: View {
 private struct SyncingHistoryNoteIfBackfilling: View {
     @EnvironmentObject private var live: LiveState
     var body: some View {
-        if live.backfilling { SyncingHistoryNote(chunks: live.syncChunksThisSession) }
+        if live.backfilling { SyncingHistoryNote(chunks: live.syncChunksThisSession, catchUp: live.historyCatchUp) }
     }
 }
 

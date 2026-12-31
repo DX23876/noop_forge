@@ -43,6 +43,8 @@ enum CoreTodayMessages {
         var facts: AppMessageFacts?
         /// The first-week line and the line of the strap's first download, as `today.firstWeek` and `today.firstSync` word them.
         var firstWeek: String?, firstWeekRecap: Bool?, firstSync: String?
+        /// Up to when that download has arrived, and whether it is one after the first week.
+        var firstSyncMore: String?, firstSyncLater: Bool?
         var weighIn: Bool?
         struct Proposal: Decodable { var id: String, sport: String }
         var proposal: Proposal?
@@ -85,7 +87,7 @@ enum CoreTodayMessages {
         TodayMessages.moved().map { out.append($0) }
         f.tour.flatMap(HelpTopic.init(rawValue:)).map { out.append(TodayMessages.tour($0, coachAvailable: f.tourCoach ?? false)) }
         out += (f.olderRecords ?? []).map { TodayMessages.olderRecords(id: $0.id, title: $0.title, detail: $0.body) }
-        f.firstSync.map { out.append(TodayMessages.firstSync($0)) }
+        f.firstSync.map { out.append(TodayMessages.firstSync($0, more: f.firstSyncMore, later: f.firstSyncLater == true ? day : nil)) }
         f.firstWeek.map { out.append(TodayMessages.firstWeek($0, recap: f.firstWeekRecap ?? false, day: day)) }
         f.jetLag.map { out.append(TodayMessages.jetLag(line: $0.line, today: $0.today, day: day)) }
         f.finishSetup.map { out.append(TodayMessages.finishSetup(progress: $0)) }
