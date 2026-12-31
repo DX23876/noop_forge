@@ -7,6 +7,14 @@ Last updated: 2026-12-31 (**13.3.0 is on main, build 339, not released: the runn
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
+**2026-12-31, morning, branch `feature/next-release` (local, not pushed).** Everything of the night is merged: Android's last gaps, the
+new pictures, the whole route planner, Grist and Marv in 3D. Svea stays painted until her model looks like her picture. New since: the
+figure and the ladders work on a fresh install, Today says when a 5.0 or MG alarm was never set on the strap (#202), a 5.0 or MG is asked
+which wake time it stored, answers of a 5.0 or MG are read at their real length, and a favourite way with long straights keeps its mark.
+Checked: core tests of WhoopStore, StrandAnalytics and NoopCoreJNI, both apps built, the new pages seen on simulator and emulator with
+demo data (before the last fixes). **Not checked:** `Tools/local-tests.sh` on this tree, Marv in the app, the pinned older Xcode, any
+real strap or phone.
+
 **2026-12-31, night, branch `feature/next-release` (local, not pushed). Everything ships as 13.3.0**, which was never released.
 `Tools/local-tests.sh` passed on dd1f9d9c2 (the state of the evening before, local Xcode). Merged on top of it since: the rest of the
 code review's findings, the figure's gestures and its switch, sleep stages set by hand (v147), a shake that opens the problem report,
