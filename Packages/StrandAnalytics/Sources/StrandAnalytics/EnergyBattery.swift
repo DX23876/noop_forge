@@ -352,6 +352,18 @@ public enum EnergyBattery {
                                 measuredMaxHR: maxHR > i.maxHR + 0.5 ? maxHR : nil))
     }
 
+    /// What a stretch of training would take on top of `reading`'s day: the later unit takes less, as in `read`. nil below the edge of load.
+    public static func cost(minutes: Double, meanPulse: Double, restingHR: Double, maxHR: Double, sex: String, after reading: Reading) -> Double? {
+        let maximum = max(maxHR, reading.measuredMaxHR ?? 0)
+        guard minutes > 0, maximum > restingHR + 20 else { return nil }
+        let v = min(1, (meanPulse - restingHR) / (maximum - restingHR))
+        guard v >= loadFrom else { return nil }
+        let c = StrainScorer.banisterCoefficients(sex: sex)
+        let taken = min(loadMost * 0.99, max(0, -reading.points(.load)))
+        let before = -loadScale * log(1 - taken / loadMost)
+        return min(reading.now, loadPoints(before + minutes * v * c.scale * exp(c.b * v)) - taken)
+    }
+
     /// What a training impulse has taken by now.
     static func loadPoints(_ impulse: Double) -> Double { loadMost * (1 - exp(-impulse / loadScale)) }
 

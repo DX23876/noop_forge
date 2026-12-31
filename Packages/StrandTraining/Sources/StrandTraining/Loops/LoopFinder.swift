@@ -566,10 +566,35 @@ struct Heap {
 /// A way between two places on the map data. It begins and ends on a way, at the spot closest to the place, not only at a junction.
 public struct RoutedWay: Equatable, Sendable {
     public var line: [RouteFix]
-    /// Heights along it in order, as `RoutePlan.Leg.heights`.
+    /// Heights along it in order, and the metres from its start they belong to.
     public var heights: [Double]
+    public var heightsAtM: [Double]
     /// How far the two places lie from the ends of the way, metres.
     public var startAwayM: Double, endAwayM: Double
+
+    /// The heights at even steps of about 25 m, as `RoutePlan.Leg.heights` asks for them.
+    public var evenHeights: [Double] {
+        guard heights.count >= 2, heightsAtM.count == heights.count, let total = heightsAtM.last, total > 0 else { return heights }
+        let steps = max(1, Int((total / 25).rounded()))
+        var j = 0
+        return (0...steps).map { i in
+            let at = total * Double(i) / Double(steps)
+            while j + 2 < heights.count, heightsAtM[j + 1] < at { j += 1 }
+            let span = heightsAtM[j + 1] - heightsAtM[j]
+            let t = span > 0 ? min(1, max(0, (at - heightsAtM[j]) / span)) : 1
+            return heights[j] + (heights[j + 1] - heights[j]) * t
+        }
+    }
+}
+
+/// Heights gathered piece by piece. Where a turning point lies within its piece is not in the map data, so they are spread over it.
+private struct HeightMarks {
+    var heights: [Double], at: [Double] = [0]
+    init(_ first: Double) { heights = [first] }
+    mutating func add(_ next: [Double], over meters: Double) {
+        let from = at[at.count - 1]
+        for (i, h) in next.enumerated() { heights.append(h); at.append(from + meters * Double(i + 1) / Double(next.count)) }
+    }
 }
 
 extension LoopFinder {
@@ -585,7 +610,12 @@ extension LoopFinder {
 
         if s.edge == t.edge {
             let step = s.edge << 1 | (t.at >= s.at ? 0 : 1)
-            if open(step) { return RoutedWay(line: part(step, s, t).map(\.fix), heights: heights(s, t), startAwayM: s.away, endAwayM: t.away) }
+            if open(step) {
+                let h = heights(s, t)
+                var up = HeightMarks(h[0])
+                up.add(Array(h.dropFirst()), over: abs(t.at - s.at))
+                return RoutedWay(line: part(step, s, t).map(\.fix), heights: up.heights, heightsAtM: up.at, startAwayM: s.away, endAwayM: t.away)
+            }
         }
 
         var state: [Int32: (cost: Double, came: Int32)] = [:], settled = Set<Int32>(), queue = Heap()
@@ -626,14 +656,19 @@ extension LoopFinder {
 
         // From the spot to the first junction, over the junctions, and to the second spot.
         let leaving = s.edge << 1 | (r.end(s.edge << 1) == at && cost(s.edge << 1, share: out(s, forward: true)) <= state[at]!.cost + 0.01 ? 0 : 1)
+        func length(_ l: [WayPoint]) -> Double { zip(l, l.dropFirst()).reduce(0) { $0 + $1.0.meters(to: $1.1) } }
         var line = cut(r.shape(leaving), from: leaving & 1 == 0 ? s.at : s.length - s.at, to: s.length)
-        var up = [height(s)] + (out(s, forward: leaving & 1 == 0) >= 0.5 ? r.heightsAhead(leaving) : [Double(r.heights[Int(at)])])
-        for step in steps { line += r.shape(step).dropFirst(); up += r.heightsAhead(step) }
+        var up = HeightMarks(height(s))
+        up.add(out(s, forward: leaving & 1 == 0) >= 0.5 ? r.heightsAhead(leaving) : [Double(r.heights[Int(at)])], over: length(line))
+        for step in steps {
+            let shape = r.shape(step)
+            line += shape.dropFirst()
+            up.add(r.heightsAhead(step), over: length(shape))
+        }
         let last = best.last, share = last & 1 == 0 ? t.at : t.length - t.at
         line += cut(r.shape(last), from: 0, to: share).dropFirst()
-        if share / t.length >= 0.5 { up += r.heightsAhead(last).dropLast() }
-        up.append(height(t))
-        return RoutedWay(line: line.map(\.fix), heights: up, startAwayM: s.away, endAwayM: t.away)
+        up.add((share / t.length >= 0.5 ? Array(r.heightsAhead(last).dropLast()) : []) + [height(t)], over: share)
+        return RoutedWay(line: line.map(\.fix), heights: up.heights, heightsAtM: up.at, startAwayM: s.away, endAwayM: t.away)
     }
 
     /// The spot on a way of this sport closest to a place, in the network most ways belong to.

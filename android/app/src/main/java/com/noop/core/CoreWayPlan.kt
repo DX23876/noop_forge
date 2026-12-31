@@ -2,6 +2,8 @@ package com.noop.core
 
 import android.content.Context
 import com.noop.core.CoreAsk.args
+import com.noop.ui.NoopPrefs
+import com.noop.ui.UnitPrefs
 import org.json.JSONObject
 import java.io.File
 
@@ -29,6 +31,17 @@ object CoreWayPlan {
     /** Writes a GPX file into [directory] and names it (`path`). Not [whole]: without start, end and the private places. */
     suspend fun file(context: Context, id: String, whole: Boolean, title: String, directory: File): CoreAnswer =
         CoreAsk.ask(context, "wayplan.file", args("id" to id, "whole" to whole, "title" to title, "directory" to directory.path))
+
+    /** How a way goes: heights, sections, pace (`WayPace`). [way] as pages name it (`session:`, `course:`, `plan:`); null where nothing is known. */
+    suspend fun look(context: Context, way: String, family: String?): JSONObject? =
+        CoreAsk.ask(context, "wayplan.look", args("way" to way, "family" to family)).json?.takeIf { it.length() > 0 }
+
+    /** What waits on a way started at a time of day (`WayOutlook`); [startMinute] null for the next quarter of an hour. Null where no pace is known. */
+    suspend fun before(context: Context, way: String, family: String?, startMinute: Int?): JSONObject? =
+        CoreAsk.ask(context, "wayplan.before", args("way" to way, "family" to family, "startMinute" to startMinute,
+            "bodyUnit" to UnitPrefs.system(context).raw, "distanceUnit" to UnitPrefs.distanceSystem(context).raw, "temperatureUnit" to UnitPrefs.temperature(context).raw,
+            "effortScale" to UnitPrefs.effortScale(context).raw, "safety" to NoopPrefs.of(context).getString(TrainingGuidancePrefs.SAFETY, null)))
+            .json?.takeIf { it.has("lines") }
 
     /** The streets and paths around a place, out of the map data on the phone. */
     suspend fun ground(context: Context, lat: Double, lon: Double, reachM: Double): CoreAnswer =

@@ -42,6 +42,14 @@ internal class ShownWay(val id: String, val title: String, val polyline: String,
     /** The two figures that tell it from the others, for a row. A name of the wearer's own does not say how far it is. */
     val summary: String get() = facts.drop(if (plannedId == null) 1 else 0).take(2).joinToString(" · ") { it.value }
 
+    /** As the core names it; a planned route by its own id, because its line does not hold the heights. */
+    val ref: String get() = plannedId?.let { "plan:$it" } ?: id
+    /** The figures with the time that came out section by section, where there is one. */
+    fun facts(seconds: Double?): List<Fact> {
+        val own = time(seconds, null) ?: return facts
+        return facts.map { if (it.label == own.label) own else it }
+    }
+
     companion object {
         /** Of `routes.own`. */
         fun own(wire: JSONObject, families: Map<String, String>, units: UnitSystem): ShownWay? {

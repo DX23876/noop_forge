@@ -60,6 +60,12 @@ final class LiveWorkoutExtras: ObservableObject {
         var here: RouteFix?
         /// The last position was good to this many metres only.
         var isRough = false
+        /// What comes next on the route, and how far away it is.
+        var next: RouteTurnCaller.Call?
+        /// Close enough to act on it.
+        var isTurnNear = false
+        /// Against the wearer's best time over this route.
+        var race: String?
     }
 
     struct TrackShown: Equatable {
@@ -77,6 +83,8 @@ final class LiveWorkoutExtras: ObservableObject {
         var detail: String?
         var isNews: Bool
         var turn: Double?
+        /// The turn that is close ahead.
+        var ahead: RouteTurn.Kind?
     }
 
     @Published var pending = Choice()
@@ -106,7 +114,8 @@ final class LiveWorkoutExtras: ObservableObject {
 
     private var armed: (choice: Choice, sport: String, at: Date)?
     private var plan: Plan?
-    private var follower: RouteFollower?
+    private var follower: RouteGuide?
+    private var sport: String?
     private var laps: TrackLaps?
     private var cursor = 0, markCursor = 0
     private var here: TimedFix?
@@ -150,8 +159,8 @@ final class LiveWorkoutExtras: ObservableObject {
         if workout.isPaused { resumedAt = date }
         read(app, now: now, isPaused: workout.isPaused, date: date)
         if !workout.isPaused, app.gpsRecorder.state == .recording, !app.gpsRecorder.isStationary, date.timeIntervalSince(resumedAt) > 25,
-           let event = follower?.tick(now: now) {
-            tell(event, app: app, at: now, date: date)
+           let news = follower?.tick(now: now) {
+            for n in news { tell(n, app: app, at: now, date: date) }
         }
         let family = SessionMeasures.family(sport: workout.sport)
         readReserve(app, isRide: family == .cycling, now: now)
@@ -161,6 +170,7 @@ final class LiveWorkoutExtras: ObservableObject {
 
     private func begin(startTs: Int, sport: String, usesGPS: Bool) {
         reset()
+        self.sport = sport
         if let kept = Self.kept(startTs) {
             plan = kept
         } else {
@@ -195,7 +205,23 @@ final class LiveWorkoutExtras: ObservableObject {
         UserDefaults.standard.set(data, forKey: Self.planKey)
     }
 
-    private func openFollower() { follower = plan?.follow?.route.map { RouteFollower($0) } }
+    private func openFollower() {
+        follower = plan?.follow?.route.map { RouteGuide($0) }
+        findBest()
+    }
+
+    /// The best time over this route is looked for beside the workout; until it is there nothing is raced.
+    private func findBest() {
+        guard let route = follower?.route, let sport, let start = plan?.startTs else { return }
+        let family = SessionMeasures.family(sport: sport)
+        Task { @MainActor [weak self] in
+            guard let store = await AppModel.shared?.repo.storeHandle(),
+                  let best = await RunningBook.ghost(on: route, family: family, store: store, timeZone: .current),
+                  let self, self.plan?.startTs == start, self.follower?.route == route else { return }
+            self.follower?.begin(best)
+            self.showFollow()
+        }
+    }
 
     private func openTrack() {
         guard let plan, let lane = plan.lane, let from = plan.trackFrom else { laps = nil; return }
@@ -214,7 +240,7 @@ final class LiveWorkoutExtras: ObservableObject {
             let fix = Self.fix(points[cursor])
             cursor += 1
             here = fix
-            if let from = plan?.followFrom, fix.ts >= from, let event = follower?.step(fix) { tell(event, app: app, at: fix.ts, date: date) }
+            if let from = plan?.followFrom, fix.ts >= from, let news = follower?.step(fix) { for n in news { tell(n, app: app, at: fix.ts, date: date) } }
             if let from = plan?.trackFrom, fix.ts >= from {
                 applyMarks(until: fix.ts)
                 if let event = laps?.step(fix) { tell(event, app: app, at: fix.ts, date: date) }
@@ -289,10 +315,18 @@ final class LiveWorkoutExtras: ObservableObject {
     /// Only what has just happened. Positions that are read again after a restart, or that came late, pass in silence.
     private func isFresh(_ ts: Double, _ date: Date) -> Bool { date.timeIntervalSince1970 - ts < 20 }
 
-    private func tell(_ event: RouteFollower.Event, app: AppModel, at ts: Double, date: Date) {
+    private func tell(_ news: RouteGuide.News, app: AppModel, at ts: Double, date: Date) {
         guard isFresh(ts, date) else { return }
-        let text = RunningText.Follow.event(event, miles: RaceUnits.imperial).words
+        let text = RunningText.Follow.say(news, miles: RaceUnits.imperial).words
         app.voiceCoach.paceCue(text, at: date)
+        guard case .follow(let event) = news else {
+            // A turn is felt as well: one short tap, not to be mistaken for the two of a wrong way.
+            if case .turn = news {
+                StrandHaptic.selection.cue()
+                app.buzz(loops: 1, gate: HapticPrefs.workout)
+            }
+            return
+        }
         switch event {
         case .leftRoute, .wrongWay:
             StrandHaptic.warning.cue()
@@ -331,6 +365,21 @@ final class LiveWorkoutExtras: ObservableObject {
         openFollower()
         showFollow()
         findFollowed()
+    }
+
+    /// The ways back to the start, the shortest first. nil while no place on the route is known yet.
+    func waysBack() async -> [RouteReturn.Option]? {
+        #if os(iOS)
+        guard let follower, let here = here?.fix, follower.follower.done != nil, let sport else { return nil }
+        return await RunningBook.waysBack(follower, here: here, family: SessionMeasures.family(sport: sport), folder: RegionShelf.folder)
+        #else
+        return nil
+        #endif
+    }
+
+    /// Follows one of them instead of the route.
+    func goBack(_ way: RouteReturn.Option) {
+        startFollowing(Follow(id: "line:\(RouteMatch.encode(way.line))", title: String(localized: "Back to the start"), line: RouteMatch.encode(way.line)))
     }
 
     func stopFollowing() {
@@ -457,7 +506,7 @@ final class LiveWorkoutExtras: ObservableObject {
         let isOff = follow.map { $0.state == .off || $0.state == .wrongWay } ?? false
         offSince = isOff ? offSince ?? now : nil
         let left = course?.left.last
-        let input = LiveLine.Input(offRouteFor: offSince.map { now - $0 }, lapSince: laps.map { t in t.laps.last.map { now - $0.endTs } ?? .infinity },
+        let input = LiveLine.Input(offRouteFor: offSince.map { now - $0 }, turn: follow?.isTurnNear ?? false, lapSince: laps.map { t in t.laps.last.map { now - $0.endTs } ?? .infinity },
                                    reserve: left, beat: beatNow?.isOn ?? false)
         shownLine = LiveLine.pick(input, before: shownLine, now: now)
         let next = shownLine.flatMap(words)
@@ -469,6 +518,9 @@ final class LiveWorkoutExtras: ObservableObject {
         case .offRoute:
             guard let f = follow else { return nil }
             return Line(kind: s.kind, text: f.text, detail: LiveFollowText.where_(f), isNews: s.isNews, turn: f.turn)
+        case .turn:
+            guard let next = follow?.next else { return nil }
+            return Line(kind: s.kind, text: RunningText.Follow.turn(next.turn.kind).words, detail: LiveFollowText.far(next), isNews: s.isNews, ahead: next.turn.kind)
         case .cue: return nil
         case .lap:
             guard let t = track else { return nil }
@@ -489,7 +541,8 @@ final class LiveWorkoutExtras: ObservableObject {
         let r = follower.reading
         let next = FollowShown(title: chosen.title, line: follower.route.fixes,
                                state: r.state, text: RunningText.Follow.state(r.state).words, leftM: r.leftM, offM: r.offM, turn: r.turn,
-                               here: here?.fix, isRough: (here?.accuracyM ?? 0) > LiveFollowText.roughM)
+                               here: here?.fix, isRough: (here?.accuracyM ?? 0) > LiveFollowText.roughM,
+                               next: follower.next, isTurnNear: follower.isTurnNear, race: follower.race?.aheadS.map { RunningText.Follow.race(aheadS: $0).words })
         if next != follow { follow = next }
     }
 
@@ -504,6 +557,21 @@ final class LiveWorkoutExtras: ObservableObject {
 enum LiveFollowText {
     /// From here on the arrow can point to the wrong side of a street.
     static let roughM = 25.0
+
+    /// "80 m" to the next turn, in tens. From a kilometre on as every distance.
+    static func far(_ c: RouteTurnCaller.Call) -> String {
+        c.inM >= 1_000 ? RaceUnits.distance(c.inM) : RaceUnits.height((c.inM / 10).rounded() * 10)
+    }
+
+    static func symbol(_ k: RouteTurn.Kind) -> String {
+        switch k {
+        case .left: return "arrow.turn.up.left"
+        case .right: return "arrow.turn.up.right"
+        case .sharpLeft: return "arrow.uturn.left"
+        case .sharpRight: return "arrow.uturn.right"
+        case .around: return "arrow.uturn.down"
+        }
+    }
 
     /// "60 m, to your right", or the metres alone while the direction is not known.
     static func where_(_ f: LiveWorkoutExtras.FollowShown) -> String? {

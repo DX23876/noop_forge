@@ -27,6 +27,13 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Route
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.TurnLeft
+import androidx.compose.material.icons.rounded.TurnRight
+import androidx.compose.material.icons.rounded.TurnSharpLeft
+import androidx.compose.material.icons.rounded.TurnSharpRight
+import androidx.compose.material.icons.rounded.UTurnLeft
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -43,6 +50,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,6 +82,7 @@ import com.noop.ui.forge.WayShape
 import com.noop.ui.forge.WaysWindow
 import com.noop.ui.forge.pageTitle
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import kotlin.math.PI
@@ -94,7 +103,7 @@ internal fun LiveExtraLine() {
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
         val turn = line.turn
         if (turn != null) Icon(Icons.Rounded.ArrowUpward, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp).rotate(turn.toFloat()))
-        else Icon(when (line.kind) { "lap" -> Icons.Rounded.Flag; "reserve" -> Icons.Rounded.Bolt; "beat" -> Icons.Rounded.MusicNote; else -> Icons.Rounded.Route },
+        else Icon(when (line.kind) { "turn" -> turnIcon(line.ahead); "lap" -> Icons.Rounded.Flag; "reserve" -> Icons.Rounded.Bolt; "beat" -> Icons.Rounded.MusicNote; else -> Icons.Rounded.Route },
                   contentDescription = null, tint = tint, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(12.dp))
         Column {
@@ -102,6 +111,41 @@ internal fun LiveExtraLine() {
             line.detail?.let { Text(it, style = NoopType.subhead, color = Palette.textSecondary) }
         }
     }
+}
+
+internal fun turnIcon(kind: String?) = when (kind) {
+    "left" -> Icons.Rounded.TurnLeft
+    "sharpLeft" -> Icons.Rounded.TurnSharpLeft
+    "sharpRight" -> Icons.Rounded.TurnSharpRight
+    "around" -> Icons.Rounded.UTurnLeft
+    else -> Icons.Rounded.TurnRight
+}
+
+/** The way back to the start before the end, asked for with one tap: each choice with its length, or that going on is shorter. */
+@Composable
+private fun WaysBack() {
+    val c = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var asks by remember { mutableStateOf(false) }
+    var found by remember { mutableStateOf<Pair<List<LiveExtras.WayBack>, String?>?>(null) }
+    TextButton(enabled = !asks, onClick = { asks = true; scope.launch { found = LiveExtras.waysBack(c); asks = false } }, modifier = Modifier.heightIn(min = 48.dp)) {
+        Text(StudioText.t("Back to the start"), color = Palette.accent)
+    }
+    val ways = found ?: return
+    val title = StudioText.t("Back to the start")
+    AlertDialog(onDismissRequest = { found = null }, title = { Text(title) },
+        text = {
+            Column {
+                if (ways.first.isEmpty()) Text(ways.second ?: StudioText.t("No position right now"))
+                ways.first.forEach { way ->
+                    Act("${way.text} · ${UnitFormatter.distanceFromMeters(way.meters, UnitPrefs.distanceSystem(c))}") {
+                        found = null
+                        LiveExtras.startFollowing(c, LiveExtras.Follow("line:${way.line}", title, way.line))
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { found = null }) { Text(StudioText.t("Cancel")) } })
 }
 
 /** The route that is followed: the map with the wearer on it, where they stand, and what to do about it. */
@@ -133,6 +177,19 @@ internal fun LiveFollowCard() {
             if (saver) Quiet(StudioText.t("Battery Saver is on. Your position can come late, so a wrong turn may be noticed late."))
         }
         if (f.state == "wrongWay") Act(StudioText.t("Follow it in this direction")) { LiveExtras.startFollowing(c, f.follow.copy(reversed = !f.follow.reversed)) }
+        f.next?.let { next ->
+            Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                Icon(turnIcon(next.kind), contentDescription = null, tint = Palette.accent, modifier = Modifier.size(24.dp)); Spacer(Modifier.width(12.dp))
+                Text(next.text, style = NoopType.headline, color = Palette.textPrimary, modifier = Modifier.weight(1f))
+                Text(LiveFollowText.far(c, next), style = NoopType.headline, color = Palette.textPrimary)
+            }
+        }
+        f.race?.let { race ->
+            Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Timer, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(24.dp)); Spacer(Modifier.width(12.dp))
+                Text(race, style = NoopType.subhead, color = Palette.textPrimary)
+            }
+        }
         val here = f.here
         val near = remember(f.line, here, showsAll) { if (showsAll || here == null) listOf(f.line) else nearby(f.line, here).ifEmpty { listOf(f.line) } }
         ForgeWayMap(listOf(ForgeWay(near)), spoken = StudioText.t("Map of the route: %@", f.follow.title),
@@ -141,6 +198,7 @@ internal fun LiveFollowCard() {
             Act(StudioText.t(if (showsAll) "Show me close up" else "Show the whole route")) { showsAll = !showsAll }
             Act(StudioText.t("Stop following")) { LiveExtras.stopFollowing(c) }
         }
+        if (f.state != "finished" && f.state != "toStart") WaysBack()
         Quiet(f.safety)
     }
 }

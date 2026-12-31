@@ -125,6 +125,72 @@ public enum RunningText {
             case .signalBack: return CatalogPhrase("follow.say.signalBack", "The position is back.")
             }
         }
+        // Turns
+        public static func turn(_ k: RouteTurn.Kind) -> CatalogPhrase {
+            switch k {
+            case .left: return CatalogPhrase("follow.turn.left", "Turn left")
+            case .right: return CatalogPhrase("follow.turn.right", "Turn right")
+            case .sharpLeft: return CatalogPhrase("follow.turn.sharpLeft", "Turn sharp left")
+            case .sharpRight: return CatalogPhrase("follow.turn.sharpRight", "Turn sharp right")
+            case .around: return CatalogPhrase("follow.turn.around", "Turn around")
+            }
+        }
+        /// Said aloud. Whole tens, because nobody counts single metres while running.
+        public static func say(_ c: RouteTurnCaller.Call, miles: Bool = false) -> CatalogPhrase {
+            let n = max(1, Int((c.inM / (miles ? 9.144 : 10)).rounded())) * 10
+            let id = "follow.say.turn." + c.turn.kind.rawValue + (miles ? ".miles" : ""), args: [CatalogPhrase.Argument] = [.int(n)]
+            switch (c.turn.kind, miles) {
+            case (.left, false): return CatalogPhrase(id, "Turn left in %lld metres.", args)
+            case (.right, false): return CatalogPhrase(id, "Turn right in %lld metres.", args)
+            case (.sharpLeft, false): return CatalogPhrase(id, "Turn sharp left in %lld metres.", args)
+            case (.sharpRight, false): return CatalogPhrase(id, "Turn sharp right in %lld metres.", args)
+            case (.around, false): return CatalogPhrase(id, "Turn around in %lld metres.", args)
+            case (.left, true): return CatalogPhrase(id, "Turn left in %lld yards.", args)
+            case (.right, true): return CatalogPhrase(id, "Turn right in %lld yards.", args)
+            case (.sharpLeft, true): return CatalogPhrase(id, "Turn sharp left in %lld yards.", args)
+            case (.sharpRight, true): return CatalogPhrase(id, "Turn sharp right in %lld yards.", args)
+            case (.around, true): return CatalogPhrase(id, "Turn around in %lld yards.", args)
+            }
+        }
+
+        // The race against an earlier time
+        /// Closer than this the two are level, seconds. The position is not better than that.
+        static let level = 3.0
+        /// "0:24 ahead of your best here".
+        public static func race(aheadS: Double) -> CatalogPhrase {
+            if abs(aheadS) < level { return CatalogPhrase("follow.race.level", "Level with your best here") }
+            let by: [CatalogPhrase.Argument] = [.text(clock(abs(aheadS)))]
+            return aheadS > 0 ? CatalogPhrase("follow.race.ahead", "%@ ahead of your best here", by) : CatalogPhrase("follow.race.behind", "%@ behind your best here", by)
+        }
+        public static func say(raceAheadS a: Double, isFinal: Bool) -> CatalogPhrase {
+            if abs(a) < level { return CatalogPhrase("follow.say.race.level", "Level with your best time here.") }
+            let s = Int(abs(a).rounded())
+            if isFinal, a > 0 { return CatalogPhrase("follow.say.race.record", "That was your fastest time on this route.") }
+            if s < 90 {
+                return a > 0 ? CatalogPhrase("follow.say.race.ahead", "%lld seconds ahead of your best time here.", [.int(s)])
+                    : CatalogPhrase("follow.say.race.behind", "%lld seconds behind your best time here.", [.int(s)])
+            }
+            let m = Int((abs(a) / 60).rounded())
+            return a > 0 ? CatalogPhrase("follow.say.race.aheadMinutes", "About %lld minutes ahead of your best time here.", [.int(m)])
+                : CatalogPhrase("follow.say.race.behindMinutes", "About %lld minutes behind your best time here.", [.int(m)])
+        }
+        public static func say(_ n: RouteGuide.News, miles: Bool = false) -> CatalogPhrase {
+            switch n {
+            case .follow(let e): return event(e, miles: miles)
+            case .turn(let c): return say(c, miles: miles)
+            case .race(let a, let isFinal): return say(raceAheadS: a, isFinal: isFinal)
+            }
+        }
+
+        // Back before the end
+        public static func back(_ k: RouteReturn.Kind) -> CatalogPhrase {
+            switch k {
+            case .sameWay: return CatalogPhrase("follow.back.sameWay", "The same way back")
+            case .path: return CatalogPhrase("follow.back.path", "Along paths on your map")
+            case .cut: return CatalogPhrase("follow.back.cut", "Join the route again right here")
+            }
+        }
+        public static let noWayBack = CatalogPhrase("follow.back.none", "Going on is the shortest way back.")
         public static let safety = CatalogPhrase("follow.safety", "Watch the road first. The route can be out of date or blocked.")
     }
 
