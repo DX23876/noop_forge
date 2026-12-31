@@ -702,6 +702,17 @@ private fun ColumnScope.BackgroundRows() {
     }
     if (ForgeBackground.dayCycle) {
         RowDivider()
+        SettingsPreviewTiles(StudioText.t("Motif"), SceneMotif.entries.toList(), ForgeBackground.motif, label = { motif ->
+            when (motif) {
+                SceneMotif.Alps -> StudioText.t("Alps")
+                SceneMotif.Coast -> StudioText.t("Coast")
+                SceneMotif.Meadow -> StudioText.t("Meadow")
+            }
+        }, onSelect = { ForgeBackground.setMotif(context, it) }) { motif ->
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(DayCycleScene.drawable(12, motif)), contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        }
+        RowDivider()
         ToggleRow(stringResource(R.string.forge_settings_sky_behind_cards), StudioText.t("Carries the sky down behind every card."),
                   ForgeBackground.behindCards) { ForgeBackground.setBehindCards(context, it) }
     }

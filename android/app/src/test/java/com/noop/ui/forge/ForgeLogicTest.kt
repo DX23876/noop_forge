@@ -16,6 +16,14 @@ class ForgeLogicTest {
         assertEquals(4, DayCycleScene.slot(-1))
     }
 
+    @Test fun everyLandscapeHasItsOwnPictureForEverySlot() {
+        val pictures = SceneMotif.entries.flatMap { motif -> (0..23).map { DayCycleScene.drawable(it, motif) }.distinct() }
+        assertEquals(30, pictures.distinct().size)
+        // The stored words are the iPhone's; an unknown one is the Alps, as there.
+        assertEquals(listOf("alps", "coast", "meadow"), SceneMotif.entries.map { it.raw })
+        assertEquals(SceneMotif.Alps, SceneMotif.of("forest"))
+    }
+
     @Test fun dawnDuskAndNightAreTheDarkScenes() {
         // DayCycleScene.isDark(hour:) in StrandDesign: up to 05 and from 19.
         assertEquals((0..23).filter { it <= 5 || it >= 19 }, (0..23).filter(DayCycleScene::isDark))

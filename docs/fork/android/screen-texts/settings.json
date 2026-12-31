@@ -224,8 +224,6 @@
   {"text": "Animations and movement on screen.", "file": "SettingsView+Appearance.swift", "why": "unshown: the classic look and the Mac; the Forge page draws appearanceParts"},
   {"text": "The Today rings lean and ripple as you move your phone. Off, they keep their own slow movement.", "file": "SettingsView+Appearance.swift", "why": "unshown: the classic look and the Mac; the Forge page draws appearanceParts"},
   {"text": "The coach tile on Today pulses gently. Off keeps it still.", "file": "SettingsView+Appearance.swift", "why": "unshown: the classic look and the Mac; the Forge page draws appearanceParts"},
-  {"text": "Alps", "file": "SettingsView+Appearance.swift", "why": "gap: the three landscapes of the time-of-day sky (Alps, Coast, Meadow); Android draws one sky without a landscape; medium"},
-  {"text": "Meadow", "file": "SettingsView+Appearance.swift", "why": "gap: the three landscapes of the time-of-day sky (Alps, Coast, Meadow); Android draws one sky without a landscape; medium"},
   {"text": "Sky motif", "file": "SettingsView+Appearance.swift", "why": "unshown: the code is there, no iPhone page draws SettingsPageContent.sceneMotifMenuRow"},
   {"text": "What sits behind the cards.", "file": "SettingsView+Appearance.swift", "why": "unshown: the classic look and the Mac; the Forge page draws appearanceParts"},
   {"text": "A sky that follows the time of day, behind Today, Sleep and other screens. Off gives a plain dark background.", "file": "SettingsView+Appearance.swift", "why": "unshown: the classic look and the Mac; the Forge page draws appearanceParts"},
