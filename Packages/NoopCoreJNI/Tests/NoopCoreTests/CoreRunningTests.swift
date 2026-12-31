@@ -97,6 +97,7 @@ final class CoreRunningTests: XCTestCase {
         XCTAssertNotNil(race["reading"], "\(race)"); XCTAssertNil(race["raceText"])
         let back = try await call("studio.running.follow.back", ["token": token, "family": "running", "lat": 48.0 + 300 / 111_195, "lon": 11.0, "folder": NSTemporaryDirectory() + "none"], r)
         XCTAssertNil(back["error"], "\(back)")
+        XCTAssertEqual((back["ways"] as? [Any])?.isEmpty, back["text"] != nil, "a way or the reason why there is none: \(back)")
         _ = try await call("studio.running.follow.close", ["token": token], r)
         let gone = try await call("studio.running.follow.tick", ["token": token], r)
         XCTAssertEqual(gone["error"] as? String, "token")

@@ -168,9 +168,9 @@ public enum RunningBook {
         return await Task.detached(priority: .utility) { RouteGhost.best(on: route, of: tracks) }.value
     }
 
-    /// The ways back to the start from the middle of a route. Only map data on the phone is asked, nobody else.
-    public static func waysBack(_ guide: RouteGuide, here: RouteFix, family: PlannedDay.Family, folder: URL) async -> [RouteReturn.Option] {
-        guard let done = guide.follower.done, let start = guide.route.fixes.first else { return [] }
+    /// The ways back to the start from the middle of a route. Only map data on the phone is asked, nobody else. nil while no place on the route is known.
+    public static func waysBack(_ guide: RouteGuide, here: RouteFix, family: PlannedDay.Family, folder: URL) async -> RouteReturn.Answer? {
+        guard let done = guide.follower.done, let start = guide.route.fixes.first else { return nil }
         var plan = [here, start].reduce(RoutePlan(family: family)) { $0.applying(.add($1)) }
         plan = await RoutePaths.fill(plan, folder: folder)
         return RouteReturn.options(guide.route, doneM: done, here: here, path: plan.usesMapData && plan.gaps.isEmpty ? plan.line : nil)

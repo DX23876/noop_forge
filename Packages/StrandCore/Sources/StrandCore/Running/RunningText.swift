@@ -190,7 +190,13 @@ public enum RunningText {
             case .cut: return CatalogPhrase("follow.back.cut", "Join the route again right here")
             }
         }
-        public static let noWayBack = CatalogPhrase("follow.back.none", "Going on is the shortest way back.")
+        public static func noWayBack(_ n: RouteReturn.Nothing) -> CatalogPhrase {
+            switch n {
+            case .startIsNear: return CatalogPhrase("follow.back.near", "The start is close by. Look at the map.")
+            case .goingOnIsShorter: return CatalogPhrase("follow.back.none", "Going on is the shortest way back.")
+            case .goingOnIsAboutAsShort: return CatalogPhrase("follow.back.same", "Going on is hardly longer than turning around.")
+            }
+        }
         public static let safety = CatalogPhrase("follow.safety", "Watch the road first. The route can be out of date or blocked.")
     }
 

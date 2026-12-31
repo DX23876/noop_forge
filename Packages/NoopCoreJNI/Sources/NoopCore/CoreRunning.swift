@@ -100,9 +100,10 @@ enum CoreRunning {
         case "studio.running.follow.back":
             guard let f = followers[token], let family = (args["family"] as? String).flatMap(PlannedDay.Family.init(rawValue:)), let lat = double("lat"), let lon = double("lon"),
                   let folder = (args["folder"] as? String).map({ URL(fileURLWithPath: $0) }) else { return CoreStudio.error("token") }
-            let ways = await RunningBook.waysBack(f, here: RouteFix(lat: lat, lon: lon), family: family, folder: folder)
-            var out: [String: Any] = ["ways": ways.map { ["kind": $0.kind.rawValue, "text": CorePhrase.text(RunningText.Follow.back($0.kind)), "meters": $0.meters, "line": RouteMatch.encode($0.line)] as [String: Any] }]
-            if ways.isEmpty { out["text"] = CorePhrase.text(RunningText.Follow.noWayBack) }
+            // Without a place on the route there is neither a way nor a sentence, and the page says that the position is missing.
+            let answer = await RunningBook.waysBack(f, here: RouteFix(lat: lat, lon: lon), family: family, folder: folder)
+            var out: [String: Any] = ["ways": (answer?.ways ?? []).map { ["kind": $0.kind.rawValue, "text": CorePhrase.text(RunningText.Follow.back($0.kind)), "meters": $0.meters, "line": RouteMatch.encode($0.line)] as [String: Any] }]
+            if let nothing = answer?.nothing { out["text"] = CorePhrase.text(RunningText.Follow.noWayBack(nothing)) }
             return CoreStudio.object(out)
         case "studio.running.follow.close": followers[token] = nil; return CoreStudio.object(["closed": true])
 

@@ -104,14 +104,15 @@ struct LiveWorkoutFollowCard: View {
 private struct LiveWaysBack: View {
     @State private var isAsking = false
     @State private var shows = false
-    @State private var ways: [RouteReturn.Option] = []
+    /// nil while no position is known.
+    @State private var answer: RouteReturn.Answer?
 
     var body: some View {
         Button {
             guard !isAsking else { return }
             isAsking = true
             Task {
-                ways = await LiveWorkoutExtras.shared.waysBack() ?? []
+                answer = await LiveWorkoutExtras.shared.waysBack()
                 isAsking = false
                 shows = true
             }
@@ -123,14 +124,18 @@ private struct LiveWaysBack: View {
         }
         .font(StrandFont.footnote).frame(minHeight: 44).tint(StrandPalette.accent)
         .confirmationDialog("Back to the start", isPresented: $shows, titleVisibility: .visible) {
-            ForEach(ways, id: \.kind) { way in
+            ForEach(answer?.ways ?? [], id: \.kind) { way in
                 Button { LiveWorkoutExtras.shared.goBack(way) } label: {
                     Text(verbatim: "\(RunningText.Follow.back(way.kind).words) · \(RaceUnits.distance(way.meters))")
                 }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            if ways.isEmpty { Text(verbatim: RunningText.Follow.noWayBack.words) }
+            if let answer {
+                if let nothing = answer.nothing { Text(verbatim: RunningText.Follow.noWayBack(nothing).words) }
+            } else {
+                Text("No position right now")
+            }
         }
     }
 }

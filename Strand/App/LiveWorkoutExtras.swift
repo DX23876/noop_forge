@@ -368,7 +368,7 @@ final class LiveWorkoutExtras: ObservableObject {
     }
 
     /// The ways back to the start, the shortest first. nil while no place on the route is known yet.
-    func waysBack() async -> [RouteReturn.Option]? {
+    func waysBack() async -> RouteReturn.Answer? {
         #if os(iOS)
         guard let follower, let here = here?.fix, follower.follower.done != nil, let sport else { return nil }
         return await RunningBook.waysBack(follower, here: here, family: SessionMeasures.family(sport: sport), folder: RegionShelf.folder)
