@@ -117,6 +117,9 @@ struct WeightDetailView: View {
             WeightEventSheet(draft: draft,
                              onSave: { saved in await saveEvent(saved) },
                              onDelete: draft.isExisting ? { await deleteEvent(id: draft.id) } : nil)
+                #if os(iOS)
+                .noopSheetPresentation(largeFirst: false)
+                #endif
         }
         .sheet(isPresented: $showingSettings) {
             WeightSettingsSheet(stored: model.stored, rates: model.snapshot?.rates, units: units) { next in
