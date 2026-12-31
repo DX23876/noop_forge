@@ -44,6 +44,8 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,7 +76,7 @@ internal fun ForgeBodyPage(onBack: () -> Unit, onOpenWeight: () -> Unit = {}, sh
     var body by remember { mutableStateOf<CoreBody.Snapshot?>(null) }
     var revision by remember { mutableIntStateOf(0) }
     var loaded by remember { mutableStateOf(false) }
-    var measuring by remember { mutableStateOf(false) }
+    var measuring by rememberSaveable { mutableStateOf(false) }
     var photos by remember { mutableStateOf(false) }
     // A site's own page (iOS `BodySiteDetailView`), opened from its row under Measurements.
     var site by remember { mutableStateOf<String?>(null) }
@@ -96,8 +98,16 @@ internal fun ForgeBodyPage(onBack: () -> Unit, onOpenWeight: () -> Unit = {}, sh
         loaded = true
     }
     // The write runs on IO; what it closes ([done]) and the reload change Compose state, so they run back on Main.
+    // One write after the other: a second tap on Save would store the same readings again.
+    var writing by remember { mutableStateOf(false) }
     fun after(done: () -> Unit = {}, block: suspend () -> Boolean) {
-        scope.launch { if (withContext(Dispatchers.IO) { block() }) { done(); revision++ } }
+        if (writing) return
+        writing = true
+        scope.launch {
+            try {
+                if (withContext(Dispatchers.IO) { block() }) { done(); revision++ } else sayNotSaved(context)
+            } finally { writing = false }
+        }
     }
     val scroll = androidx.compose.foundation.rememberScrollState()
     SettingsColumn(scroll) {
@@ -111,15 +121,15 @@ internal fun ForgeBodyPage(onBack: () -> Unit, onOpenWeight: () -> Unit = {}, sh
         }
         if (measuring) {
             // One instant for the whole session, so a left and a right side share it (iOS `BodyCaptureSheet`).
-            var takenAt by remember { mutableStateOf(System.currentTimeMillis() / 1000) }
+            var takenAt by rememberSaveable { mutableStateOf(System.currentTimeMillis() / 1000) }
             TakenCard(takenAt) { takenAt = it }
             WeightCard(b, onLog = { kg -> after { CoreBody.logWeight(context, kg, takenAt) } }, onDelete = { id -> after { CoreBody.deleteWeight(context, id) } })
             MeasureCard(b, onCancel = { measuring = false }) { s ->
                 after(done = { measuring = false }) {
-                    // Body fat is written on its own: it carries how it was measured, the tape sites do not.
-                    val sites = s.sites.isEmpty() || CoreBody.record(context, s.sites, takenAt, s.note)
+                    // Body fat is written on its own: it carries how it was measured, the tape sites do not. It goes first,
+                    // because the core refuses an impossible one: then nothing is stored and Save can be tapped again.
                     val fat = s.bodyFat?.let { CoreBody.record(context, mapOf("body_fat" to it), takenAt, s.note, s.bodyFatSource) } ?: true
-                    sites && fat
+                    fat && (s.sites.isEmpty() || CoreBody.record(context, s.sites, takenAt, s.note))
                 }
             }
             return@SettingsColumn
@@ -709,10 +719,11 @@ private fun TakenCard(at: Long, onChange: (Long) -> Unit) {
 
 @Composable
 private fun MeasureCard(b: CoreBody.Snapshot, onCancel: () -> Unit, onSave: (BodySession) -> Unit) {
-    val values = remember { mutableStateMapOf<String, String>() }
-    var fatText by remember { mutableStateOf("") }
-    var fatSource by remember { mutableIntStateOf(0) }
-    var note by remember { mutableStateOf("") }
+    // A dozen sites take a while: what was typed outlives the app being put away by the system.
+    val values = rememberSaveable(saver = TypedSitesSaver) { mutableStateMapOf<String, String>() }
+    var fatText by rememberSaveable { mutableStateOf("") }
+    var fatSource by rememberSaveable { mutableIntStateOf(0) }
+    var note by rememberSaveable { mutableStateOf("") }
     ForgeTitledCard(title = stringResource(R.string.forge_body_fat), blurb = null) {
         OutlinedTextField(value = fatText, onValueChange = { v -> fatText = v.filter { it.isDigit() || it == '.' || it == ',' }.take(5) },
                           singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -751,6 +762,11 @@ private fun MeasureCard(b: CoreBody.Snapshot, onCancel: () -> Unit, onSave: (Bod
         }
     }
 }
+
+/** The typed sites as key, value, key, value. */
+private val TypedSitesSaver = Saver<androidx.compose.runtime.snapshots.SnapshotStateMap<String, String>, ArrayList<String>>(
+    save = { typed -> ArrayList(typed.flatMap { listOf(it.key, it.value) }) },
+    restore = { saved -> mutableStateMapOf<String, String>().apply { saved.chunked(2).forEach { put(it[0], it[1]) } } })
 
 private val Int.dp1 get() = androidx.compose.ui.unit.Dp(this.toFloat())
 
