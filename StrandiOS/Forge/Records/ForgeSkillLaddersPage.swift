@@ -83,7 +83,7 @@ struct ForgeSkillLaddersPage: View {
 
     private func ladder(_ c: SkillLadderCard) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            StudioPhotoHeader(photo: "skillPhoto_" + c.photo, eyebrow: [c.line, c.since].compactMap { $0 }.joined(separator: " · "), title: c.name, height: 240)
+            head(c)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(c.steps.enumerated()), id: \.element.id) { n, step in
                     SkillStepRow(step: step, last: n == c.steps.count - 1)
@@ -94,6 +94,22 @@ struct ForgeSkillLaddersPage: View {
         }
         .forgeCard(radius: ForgeRadius.card, padding: 0)
         .id(c.id)
+    }
+
+    @ViewBuilder private func head(_ c: SkillLadderCard) -> some View {
+        let line = [c.line, c.since].compactMap { $0 }.joined(separator: " · ")
+        if let photo = SkillPhoto.name(c) {
+            StudioPhotoHeader(photo: photo, eyebrow: line, title: c.name, height: 240)
+        } else {
+            // Without its photo the card stays a plain raised card.
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: c.name).font(ForgeFont.roundedText(.title, .bold)).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
+                Text(verbatim: line).font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
+            }
+            .padding(.horizontal, 16).padding(.top, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+        }
     }
 
     private func actions(_ c: SkillLadderCard) -> some View {
@@ -176,13 +192,23 @@ private struct SkillStepRow: View {
     }
 }
 
+private enum SkillPhoto {
+    /// The ladder's picture; nil when the app does not hold it.
+    static func name(_ card: SkillLadderCard) -> String? {
+        let name = "skillPhoto_" + card.photo
+        return UIImage(named: name) == nil ? nil : name
+    }
+}
+
 private struct SkillLadderRow: View {
     let card: SkillLadderCard
 
     var body: some View {
         HStack(spacing: 12) {
-            GoalHeroImage(name: "skillPhoto_" + card.photo).frame(width: 96, height: 76)
-                .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
+            if let photo = SkillPhoto.name(card) {
+                GoalHeroImage(name: photo).frame(width: 96, height: 76)
+                    .clipShape(RoundedRectangle(cornerRadius: ForgeRadius.inner, style: .continuous))
+            }
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: card.name).font(ForgeFont.cardTitle).foregroundStyle(ForgeColor.text)
                 Text(verbatim: card.reached ? card.line : [card.line, card.nowName].joined(separator: " · ")).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
