@@ -24,8 +24,8 @@ struct FigureCompanion: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if !typeSize.isAccessibilitySize, let person = figure.person, let picture = scene?.end ?? figure.first(at: spot) {
-                FigureStage(person: person, pose: .calm, outfit: nil, still: picture,
+            if !typeSize.isAccessibilitySize, let person = figure.person, let picture = scene.map(figure.rests) ?? figure.first(at: spot) {
+                FigureStage(person: person, outfit: nil, still: picture,
                             act: scene == nil ? FigureAct(what: .stand) : FigureAct(what: .gesture, turn: turn, scene: scene),
                             moves: figure.moves && onScreen, tall: tall, onDone: { _ in })
                     .frame(width: wide, height: tall)

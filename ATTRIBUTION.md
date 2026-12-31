@@ -304,3 +304,9 @@ The figure is a modified and rigged version of the Écorché anatomy model by Ch
 Science, CC BY 4.0, and Z-Anatomy by Gauthier Kervyn, CC BY-SA 4.0. Hands, head and feet come from MakeHuman (CC0).
 The modified figure (`figure.bin.gz`) is therefore shared under CC BY-SA 4.0 as well. The movements are NOOP Forge's own work.
 Drawn with three.js (MIT, © three.js authors), including its `OrbitControls` and `RoomEnvironment`.
+
+## The figure on Today (`FigureClips/`, the pictures `figure_*`)
+
+Body, face and skeleton start from the MakeHuman base mesh, its targets and its rig, taken with the Blender add-on MPFB
+(https://github.com/makehumancommunity/mpfb2). These assets are released under CC0 1.0, and the add-on's licence says that nothing is
+claimed over what is made with them. The paint, clothes, hair, props and movements are NOOP Forge's own work.
