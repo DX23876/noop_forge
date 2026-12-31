@@ -50,8 +50,8 @@ final class TodayFigure: ObservableObject {
         if let word = Self.demoLook, Self.demoGesture == nil { return "figure_\(person.rawValue)_\(word)" }
         #endif
         if let scene { return rests(scene) }
-        let standing = moves && clips != nil ? person.standing(shown.outfit) : nil
-        return standing ?? person.still(shown.pose, shown.outfit, turn: Figure.turn(on: today))
+        if moves, clips != nil { return person.standing(shown.outfit) }
+        return person.still(shown.pose, shown.outfit, turn: Figure.turn(on: today))
     }
 
     /// A few words of its own under a message it says.
@@ -80,7 +80,11 @@ final class TodayFigure: ObservableObject {
     private func scenes(at spot: Figure.Spot) -> [Figure.Scene] {
         guard let person, let facts else { return [] }
         #if DEBUG
-        if let word = Self.demoLook { return Self.demoGesture.map { [person.scene($0)] } ?? [Figure.Scene(gesture: .idea, steps: [], end: "figure_\(person.rawValue)_\(word)")] }
+        if let gesture = Self.demoGesture { return [person.scene(gesture)] }
+        if let word = Self.demoLook {
+            let picture = "figure_\(person.rawValue)_\(word)"
+            return [Figure.Scene(gesture: .idea, steps: [], end: picture, stand: picture)]
+        }
         #endif
         return Figure.scenes(facts, at: spot, by: person, turn: Figure.turn(on: today))
     }

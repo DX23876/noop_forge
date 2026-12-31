@@ -51,6 +51,13 @@ STILLS = {
         "morning": ("morning", 60), "morning2": ("morning", 125), "training": ("training", 90), "training2": ("training", 45),
         "after": ("after", 45), "after2": ("after", 135), "rest": ("restDay", 45), "rest2": ("restDay", 88), "night": ("night", 63), "night2": ("night", 84),
     },
+    "svea": {
+        "": ("cheer", 0), "action": ("proud", 100), "calm": ("idea", 40), "calm2": ("listen", 54), "proud": ("funny", 40), "waving": ("wave", 40), "sleepy": ("yawn", 20),
+        "cheer1": ("cheer", 33), "cheer2": ("cheer", 60), "stretch1": ("stretch", 58), "stretch2": ("stretch", 97), "yawn": ("yawn", 87),
+        "run1": ("warmUp", 34), "run2": ("warmUp", 70), "relax": ("relax", 70), "fun1": ("playful", 50), "fun2": ("funny", 95),
+        "morning": ("morning", 60), "morning2": ("morning", 125), "training": ("training", 90), "training2": ("training", 45),
+        "after": ("after", 45), "after2": ("after", 125), "rest": ("restDay", 50), "rest2": ("restDay", 112), "night": ("night", 72), "night2": ("night", 100),
+    },
 }
 
 

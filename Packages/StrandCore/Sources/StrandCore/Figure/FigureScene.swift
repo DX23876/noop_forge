@@ -35,11 +35,11 @@ public extension Figure {
         /// The picture it stays in after the pictures, and the only one shown where nothing may move.
         public var end: String
         /// The picture the clip begins and ends in; nil for somebody without clips.
-        public var stand: String?
-        public init(gesture: Gesture, steps: [Step], end: String, stand: String? = nil) { self.gesture = gesture; self.steps = steps; self.end = end; self.stand = stand }
+        public var stand: String
+        public init(gesture: Gesture, steps: [Step], end: String, stand: String) { self.gesture = gesture; self.steps = steps; self.end = end; self.stand = stand }
 
         /// The picture it stands in before and after, where the phone plays the clip (`moving`) and where it does not.
-        public func rests(moving: Bool) -> String { moving ? stand ?? end : end }
+        public func rests(moving: Bool) -> String { moving ? stand : end }
     }
 
     /// Where it may stand. A new place is a new case, so the switch in one core function covers all of them.
@@ -118,13 +118,9 @@ public extension Figure.Gesture {
 }
 
 public extension Figure.Person {
-    /// Whether the apps carry clips of this one.
-    var hasClips: Bool { self == .grist || self == .marv }
-
     /// Standing at rest in those clothes, as every clip begins and ends.
-    func standing(_ outfit: Figure.Outfit?) -> String? {
-        guard hasClips else { return nil }
-        return "figure_\(rawValue)" + (outfit.map { "_\($0.rawValue)0" } ?? "")
+    func standing(_ outfit: Figure.Outfit?) -> String {
+        "figure_\(rawValue)" + (outfit.map { "_\($0.rawValue)0" } ?? "")
     }
 
     func scene(_ g: Figure.Gesture) -> Figure.Scene {

@@ -162,7 +162,8 @@ final class FigureStageView: UIView {
     private func play(_ scene: Figure.Scene) {
         playing?.cancel()
         let clip = [scene.gesture.rawValue]
-        if clips?.has(clip) == true { return run(clip, arrives: false, moves: true, needs: clip) }
+        // A demo photo has no steps and stays the picture it is.
+        if !scene.steps.isEmpty, clips?.has(clip) == true { return run(clip, arrives: false, moves: true, needs: clip) }
         playing = Task { @MainActor [weak self] in
             for step in scene.steps {
                 guard let self, !Task.isCancelled else { return }

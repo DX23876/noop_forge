@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / "Packages/StrandCore/Tests/StrandCoreTests/FigureTests.swift"
+FIGURE = ROOT / "Packages/StrandCore/Sources/StrandCore/Figure/Figure.swift"
 SCENE = ROOT / "Packages/StrandCore/Sources/StrandCore/Figure/FigureScene.swift"
 KOTLIN = ROOT / "android/app/src/main/java/com/noop/ui/forge/ForgeTodayFigure.kt"
 
@@ -13,16 +14,16 @@ KOTLIN = ROOT / "android/app/src/main/java/com/noop/ui/forge/ForgeTodayFigure.kt
 class FigurePictures(unittest.TestCase):
     def test_both_apps_carry_every_still(self):
         names = set(re.findall(r'"(figure_[a-z_0-9]+)"', CORE.read_text()))
-        self.assertEqual(len(names), 90)
+        self.assertEqual(len(names), 95)
         for name in names:
             self.assertTrue((ROOT / f"StrandiOS/Resources/Assets.xcassets/{name}.imageset/{name}.heic").exists(), f"iPhone: {name}")
             self.assertIn(f'"{name}" -> R.drawable.{name}\n', KOTLIN.read_text() + '"figure_grist" -> R.drawable.figure_grist\n')
             self.assertTrue((ROOT / f"android/app/src/main/res/drawable-nodpi/{name}.webp").exists(), f"Android: {name}")
 
     def test_the_clips_are_complete_and_small(self):
-        """Who has clips has all of them on both phones, described alike, and all figures together stay small."""
+        """Every figure has all clips on both phones, described alike, and all figures together stay small."""
         core = SCENE.read_text()
-        who = re.findall(r"\.(\w+)", re.search(r"var hasClips: Bool \{ (.+?) \}", core).group(1))
+        who = re.search(r"^        case (svea, .+)$", FIGURE.read_text(), re.M).group(1).split(", ")
         ios, android = ROOT / "FigureClips/figure", ROOT / "android/app/src/main/assets/figure"
         self.assertEqual({p.name for p in ios.iterdir() if p.is_dir()}, set(who))
         self.assertEqual({p.name for p in android.iterdir() if p.is_dir()}, set(who))
