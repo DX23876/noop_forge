@@ -516,6 +516,7 @@ struct RootTabView: View {
             Text("Data sharing is off, so the coach only sees your question. Allowing it sends a short summary of your relevant metrics to your provider when you ask. You can turn it off again in Coach settings.")
         }
         .activeSessionPresentation()
+        .guidedSessionReturn(covered: coversOpen)
         .task { await session.restoreIfNeeded() }
         // A sheet of this shell (Live, Start workout, the You page) may still be up when a session asks to present.
         // iOS cannot stack the session's cover or dialog on top of it, so close it first and re-issue the

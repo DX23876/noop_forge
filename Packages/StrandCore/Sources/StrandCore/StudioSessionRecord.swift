@@ -36,6 +36,9 @@ public enum StudioSessionRecord {
         !isShortStretch(row) && AthleteModelPass.family(sport: row.sport, kind: .other) != .walking
     }
 
+    /// The least activity a session is kept for.
+    public static let leastSeconds = 60
+
     /// The manual workout row for a session that ran from `startTs` to `endTs` on the wall clock with
     /// `activeSeconds` outside pauses; nil under a minute of activity, which is a tap through the screen rather than a
     /// session. The window is the wall clock's, never `endTs - activeSeconds`: pauses and the time spent on the
@@ -43,7 +46,7 @@ public enum StudioSessionRecord {
     /// strap-detected or watch workout would read the wrong minutes. No note: the session title is the engine's English
     /// name, not something the wearer wrote.
     public static func workout(_ session: StudioSession, activeSeconds: Int, startTs: Int, endTs: Int) -> WorkoutRow? {
-        guard activeSeconds >= 60, endTs > startTs else { return nil }
+        guard activeSeconds >= leastSeconds, endTs > startTs else { return nil }
         return WorkoutRow(startTs: startTs, endTs: endTs,
                           sport: workoutSport(session.family, title: session.title), source: "manual",
                           durationS: Double(activeSeconds), energyKcal: nil, avgHr: nil, maxHr: nil, strain: nil,

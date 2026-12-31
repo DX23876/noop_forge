@@ -23,14 +23,34 @@ enum CoreStudioSession {
                 return CoreStudio.error("session")
             }
             let profile = CoreStudio.decode(AthleteProfile.self, script["profile"])
-            let token = UUID().uuidString
+            // One that still waits was never answered for: it is saved before this one takes its place.
+            if let left = StudioGuidedKeep.waiting() { await studio.saveWaiting(left, repo: host) }
             var run = StudioGuidedRun(session: session, profile: profile)
             run.recordSensors()
-            guided[token] = Guided(run: run,
-                                   planId: script["planId"] as? String,
-                                   week: (script["week"] as? NSNumber)?.intValue,
-                                   records: script["records"] as? Bool ?? true)
+            let token = open(Guided(id: UUID(), run: run,
+                                    planId: script["planId"] as? String,
+                                    week: (script["week"] as? NSNumber)?.intValue,
+                                    records: script["records"] as? Bool ?? true))
             return guidedPage(token, heartRate: heartRate(args), spoken: nil)
+        case "studio.session.guidedWaiting":
+            // The session the app was closed on, with the words of the question; {} when none waits.
+            guard let left = StudioGuidedKeep.waiting() else { return CoreStudio.object([:]) }
+            let now = Date()
+            return CoreStudio.object(["waiting": [
+                "id": left.id.uuidString, "canGoOn": left.canGoOn(now: now), "title": StudioGuidedKeepText.waitingTitle,
+                "body": StudioGuidedKeepText.waitingBody(left, now: now), "goOn": StudioGuidedKeepText.goOn,
+                "save": StudioGuidedKeepText.save, "discard": StudioGuidedKeepText.discard]])
+        case "studio.session.guidedResume":
+            guard let left = StudioGuidedKeep.waiting() else { return CoreStudio.error("token") }
+            var run = left.restored
+            run.recordSensors()
+            let token = open(Guided(id: left.id, run: run, planId: left.planId, week: left.week, records: true))
+            return guidedPage(token, heartRate: heartRate(args), spoken: nil)
+        case "studio.session.guidedSettle":
+            // {save}: the waiting session is saved as it was left, or dropped.
+            guard let left = StudioGuidedKeep.waiting() else { return CoreStudio.object(["settled": false]) }
+            if args["save"] as? Bool == true { await studio.saveWaiting(left, repo: host) } else { StudioGuidedKeep.clear() }
+            return CoreStudio.object(["settled": true])
         case "studio.session.guidedPage":
             return guidedPage(token(args), heartRate: heartRate(args), spoken: nil)
         case "studio.session.guidedTick", "studio.session.guidedSkip":
@@ -41,17 +61,37 @@ enum CoreStudioSession {
             let events = op == "studio.session.guidedTick" ? g.run.tick(
                 heartRate: bpm, sensors: SensorRecording.shared.live(at: Date().timeIntervalSince1970), seconds: seconds) : g.run.next()
             guided[key] = g
+            keep(g)
             return guidedPage(key, heartRate: bpm, spoken: g.run.spoken(events))
         case "studio.session.guidedPause":
             let key = token(args)
             guard var g = guided[key] else { return CoreStudio.error("token") }
-            g.run.togglePause()
+            // {paused}: the state wanted, for the question at the X; without it the button's own turn.
+            if (args["paused"] as? Bool).map({ $0 != g.run.player.paused }) ?? true { g.run.togglePause() }
             guided[key] = g
+            keep(g)
             return guidedPage(key, heartRate: heartRate(args), spoken: nil)
+        case "studio.session.guidedStop":
+            // "Save what was done": the session ends here and the screen after it follows.
+            let key = token(args)
+            guard var g = guided[key] else { return CoreStudio.error("token") }
+            g.run.endHere()
+            guided[key] = g
+            keep(g)
+            return guidedPage(key, heartRate: heartRate(args), spoken: nil)
+        case "studio.session.guidedPark":
+            // The page went without an answer (the activity is gone): the session waits, paused, to be offered again.
+            let key = token(args)
+            guard var g = guided[key] else { return CoreStudio.object(["parked": false]) }
+            if !g.run.player.paused, !g.run.player.isFinished { g.run.togglePause() }
+            keep(g)
+            g.run.dropSensors()
+            close(key)
+            return CoreStudio.object(["parked": true])
         case "studio.session.guidedRecap":
             // What the screen after the session says, read once it is over; nil without a plan.
             guard let g = guided[token(args)], let planId = g.planId,
-                  let plan = await plan(id: planId, studio: studio, host: host) else {
+                  let plan = await studio.plan(id: planId, repo: host) else {
                 return CoreStudio.object(["recap": NSNull()])
             }
             let recap = await studio.recap(g.run.session, plan: plan, week: g.week, player: g.run.player, repo: host)
@@ -60,17 +100,25 @@ enum CoreStudioSession {
             // Save (with answers) and Not now (without): the workout and the answers are recorded here, as the
             // iPhone's callers record them, so the Android caller only closes.
             let key = token(args)
-            guard let g = guided[key] else { return CoreStudio.error("token") }
-            guided[key] = nil
+            // Taken out at once, so a second tap records nothing; it counts as on screen until it is stored.
+            guard let g = guided.removeValue(forKey: key) else { return CoreStudio.error("token") }
+            defer { StudioGuidedKeep.onScreen = guided.count }
             let finish = g.run.finish(answers(args["answers"]))
             if g.records {
-                let plan = await g.planId.asyncMap { await self.plan(id: $0, studio: studio, host: host) } ?? nil
+                var plan: StudioPlan?
+                if let id = g.planId { plan = await studio.plan(id: id, repo: host) }
                 await studio.recordGuided(g.run.session, plan: plan, week: g.week, finish: finish, repo: host)
+                // Only now: an app closed while it saves finds the session again.
+                StudioGuidedKeep.clear()
             } else { g.run.dropSensors() }
             return CoreStudio.object(["finish": finishJSON(finish), "recorded": g.records])
         case "studio.session.guidedEnd":
-            guided[token(args)]?.run.dropSensors()
-            guided[token(args)] = nil
+            let key = token(args)
+            if let g = guided[key] {
+                g.run.dropSensors()
+                if g.records { StudioGuidedKeep.clear() }
+                close(key)
+            }
             return CoreStudio.object(["ended": true])
 
         // MARK: The screen after a session
@@ -226,6 +274,8 @@ enum CoreStudioSession {
 
     /// A running guided session, kept for the life of the process under its token.
     private struct Guided {
+        /// The same after the app was closed, so the store knows it for the one it holds.
+        let id: UUID
         var run: StudioGuidedRun
         let planId: String?
         let week: Int?
@@ -233,6 +283,23 @@ enum CoreStudioSession {
     }
 
     private static var guided: [String: Guided] = [:]
+
+    private static func open(_ g: Guided) -> String {
+        let token = UUID().uuidString
+        guided[token] = g
+        StudioGuidedKeep.onScreen = guided.count
+        return token
+    }
+
+    private static func close(_ token: String) {
+        guided[token] = nil
+        StudioGuidedKeep.onScreen = guided.count
+    }
+
+    /// Writes the running session down, unless it is a demo that records nothing.
+    private static func keep(_ g: Guided) {
+        if g.records { StudioGuidedKeep.note(g.id, g.run, planId: g.planId, week: g.week) }
+    }
 
     private static func token(_ args: [String: Any]) -> String { args["token"] as? String ?? "" }
 
@@ -250,10 +317,14 @@ enum CoreStudioSession {
             "step": min(player.position, player.stepCount), "stepCount": player.stepCount,
             "title": StudioSessionText.title(session), "photo": StudioKind.photo(session),
             "tint": StudioKind.tint(session.family).token, "big": StudioGuidedText.big(player),
-            "current": player.current, "paused": player.paused, "seconds": player.totalSeconds,
+            "current": player.current, "paused": player.paused, "worthSaving": run.worthSaving, "seconds": player.totalSeconds,
             "stepSeconds": player.stepSeconds, "bars": CoreStudioKit.profileBars(run.bars),
             "session": CoreStudio.encode(session) as Any,
         ]
+        // What the X asks once there is something to keep.
+        out["ask"] = ["title": StudioGuidedKeepText.endTitle, "body": StudioGuidedKeepText.endBody,
+                      "goOn": StudioGuidedKeepText.goOn, "save": StudioGuidedKeepText.save,
+                      "discard": StudioGuidedKeepText.discard]
         out["bpm"] = bpm
         out["currentBar"] = run.currentBar
         out["progress"] = StudioGuidedRun.progress(player)
@@ -279,12 +350,6 @@ enum CoreStudioSession {
         }
         out["asksEffort"] = run.asksEffort
         return CoreStudio.object(out)
-    }
-
-    /// The plan a guided session belongs to: the followed one, else the stored plan with that id.
-    private static func plan(id: String, studio: StudioController, host: CoreStudio.Host) async -> StudioPlan? {
-        if let active = studio.active, active.id == id { return active }
-        return ((try? await host.reader.store.studioPlans()) ?? []).first { $0.id == id }?.plan
     }
 
     // MARK: Answers and recaps
@@ -465,12 +530,5 @@ enum CoreStudioSession {
                 }
         }
         return CoreStudio.object(out)
-    }
-}
-
-private extension Optional {
-    func asyncMap<T>(_ body: (Wrapped) async -> T) async -> T? {
-        guard let value = self else { return nil }
-        return await body(value)
     }
 }

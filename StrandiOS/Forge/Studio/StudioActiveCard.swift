@@ -94,7 +94,7 @@ struct StudioActiveCard: View {
                                     onFinish: { finish in
                                         Task { await studio.recordGuided(session, plan: plan, finish: finish, repo: repo) }
                                     },
-                                    exerciseName: studio.exerciseName)
+                                    exerciseName: studio.exerciseName, planId: plan.id)
         }
     }
 

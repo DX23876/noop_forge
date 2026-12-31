@@ -64,7 +64,7 @@ struct StudioDemoPageView: View {
             case .guided:
                 let week = studio.currentWeekIndex(of: plan) ?? 0
                 if let session = plan.week(week).first(where: { if case .endurance = $0.content { return true }; return false }) {
-                    StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm })
+                    StudioGuidedSessionView(session: session, profile: studio.profile, heartRate: { appModel.bpm }, records: false)
                 }
             case .completion:
                 let week = studio.currentWeekIndex(of: plan) ?? 0

@@ -1,5 +1,6 @@
 {
   "views": {
+    "StudioGuidedReturn": "The question about a guided session the app was closed on. Android asks it in ForgeUnfinishedHost (ForgeUnfinished.kt), after the one about a forgotten strength workout, with the words the core answers in studio.session.guidedWaiting.",
     "MoveDayAction": "The VoiceOver action \"Move this day\" of a day on the week board. Android sets it as the long click of the day's column (DayColumn in ForgeStudioPlanBoard.kt), which TalkBack offers under the same name.",
     "StudioPhotoPageChrome": "Drawn by StudioPhotoPage(title, photoGone, onClose, content) in ForgeStudioKit.kt: Compose has no navigation bar to modify, so the page wraps its content and draws the same bar (clear over the photo, surface and title once photoGone)."
   },

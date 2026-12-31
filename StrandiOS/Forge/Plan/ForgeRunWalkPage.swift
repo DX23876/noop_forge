@@ -50,7 +50,7 @@ struct ForgeRunWalkPage: View {
                                                 await load()
                                             }
                                         },
-                                        exerciseName: studio.exerciseName)
+                                        exerciseName: studio.exerciseName, planId: s.plan.id, week: s.week)
             }
         }
     }

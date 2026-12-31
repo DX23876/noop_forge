@@ -183,7 +183,7 @@ struct StudioPlanView: View {
                                         Task { await studio.recordGuided(session, plan: plan, week: week, finish: finish,
                                                                          repo: repo) }
                                     },
-                                    exerciseName: studio.exerciseName)
+                                    exerciseName: studio.exerciseName, planId: plan.id, week: guidedWeek)
         }
         .confirmationDialog(String(localized: "Put this plan aside?"), isPresented: $confirmRest, titleVisibility: .visible) {
             // The page closes once the plan is aside: it would otherwise keep showing a plan the week no longer

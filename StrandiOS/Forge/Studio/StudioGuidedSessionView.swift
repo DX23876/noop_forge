@@ -19,8 +19,31 @@ final class StudioGuidedModel: ObservableObject {
     @Published var speaks = true
     private let speaker = WorkoutSpeaker()
 
-    init(session: StudioSession, profile: AthleteProfile?) {
+    /// The plan and week it counts in, and whether it is recorded at all: a demo page leaves nothing behind.
+    private let id: UUID
+    private let planId: String?
+    private let week: Int?
+    private let records: Bool
+
+    init(session: StudioSession, profile: AthleteProfile?, planId: String?, week: Int?, records: Bool) {
         run = StudioGuidedRun(session: session, profile: profile)
+        id = UUID()
+        self.planId = planId
+        self.week = week
+        self.records = records
+    }
+
+    /// The session the app was closed on, paused at its step.
+    init(_ waiting: StudioGuidedWaiting) {
+        run = waiting.restored
+        id = waiting.id
+        planId = waiting.planId
+        week = waiting.week
+        records = true
+    }
+
+    private func keep() {
+        if records { StudioGuidedKeep.note(id, run, planId: planId, week: week) }
     }
 
     var player: GuidedPlayer { run.player }
@@ -43,6 +66,7 @@ final class StudioGuidedModel: ObservableObject {
         let events = copy.tick(heartRate: heartRate, sensors: SensorRecording.shared.live(at: Date().timeIntervalSince1970),
                                seconds: seconds)
         run = copy
+        keep()
         say(events)
     }
 
@@ -50,19 +74,35 @@ final class StudioGuidedModel: ObservableObject {
         var copy = run
         let events = copy.next()
         run = copy
+        keep()
         say(events)
     }
 
     /// How the session ended, for the caller that records it.
     func finish(_ answers: StudioCompletionAnswers = StudioCompletionAnswers()) -> StudioGuidedFinish {
         handedOver = true
+        if records { StudioGuidedKeep.clear() }
         return run.finish(answers)
     }
 
     /// The caller saves the session, so its sensor values are no longer this model's to drop.
     private var handedOver = false
 
+    /// Ends it where it stands; the screen after a session follows.
+    func endHere() {
+        var copy = run
+        copy.endHere()
+        run = copy
+        keep()
+    }
+
+    /// Left without saving.
+    func discard() {
+        if records { StudioGuidedKeep.clear() }
+    }
+
     func begin() {
+        StudioGuidedKeep.onScreen += 1
         TrainingSensorHub.shared.need(.guided)
         counted = ContinuousClock.now
         guard !handedOver else { return }
@@ -72,6 +112,7 @@ final class StudioGuidedModel: ObservableObject {
     }
 
     func leave() {
+        StudioGuidedKeep.onScreen = max(0, StudioGuidedKeep.onScreen - 1)
         TrainingSensorHub.shared.done(.guided)
         if !handedOver { run.dropSensors() }
     }
@@ -80,6 +121,7 @@ final class StudioGuidedModel: ObservableObject {
         var copy = run
         copy.togglePause()
         run = copy
+        keep()
     }
 
     private func say(_ events: [GuidedPlayer.Event]) {
@@ -97,14 +139,30 @@ struct StudioGuidedSessionView: View {
     var onFinish: (StudioGuidedFinish) -> Void = { _ in }
     var exerciseName: (String) -> String = { $0 }
     @State private var finishedRecap: StudioSessionRecap?
+    /// The question at the X, and whether the session ran before it was asked.
+    @State private var asksToEnd = false
+    @State private var ranBefore = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(session: StudioSession, profile: AthleteProfile?, heartRate: @escaping () -> Int?,
          recap: @escaping (GuidedPlayer) async -> StudioSessionRecap? = { _ in nil },
          onFinish: @escaping (StudioGuidedFinish) -> Void = { _ in },
-         exerciseName: @escaping (String) -> String = { $0 }) {
-        _model = StateObject(wrappedValue: StudioGuidedModel(session: session, profile: profile))
+         exerciseName: @escaping (String) -> String = { $0 },
+         planId: String? = nil, week: Int? = nil, records: Bool = true) {
+        _model = StateObject(wrappedValue: StudioGuidedModel(session: session, profile: profile, planId: planId, week: week,
+                                                            records: records))
+        self.heartRate = heartRate
+        self.recap = recap
+        self.onFinish = onFinish
+        self.exerciseName = exerciseName
+    }
+
+    /// The session the app was closed on.
+    init(resuming waiting: StudioGuidedWaiting, heartRate: @escaping () -> Int?,
+         recap: @escaping (GuidedPlayer) async -> StudioSessionRecap?,
+         onFinish: @escaping (StudioGuidedFinish) -> Void, exerciseName: @escaping (String) -> String) {
+        _model = StateObject(wrappedValue: StudioGuidedModel(waiting))
         self.heartRate = heartRate
         self.recap = recap
         self.onFinish = onFinish
@@ -115,6 +173,23 @@ struct StudioGuidedSessionView: View {
 
     var body: some View {
         content.onAppear { model.begin() }.onDisappear { model.leave() }
+            .alert(StudioGuidedKeepText.endTitle, isPresented: $asksToEnd) {
+                Button(StudioGuidedKeepText.goOn, role: .cancel) { if ranBefore, model.player.paused { model.togglePause() } }
+                Button(StudioGuidedKeepText.save) { model.endHere() }
+                Button(StudioGuidedKeepText.discard, role: .destructive) { model.discard(); dismiss() }
+            } message: { Text(StudioGuidedKeepText.endBody) }
+    }
+
+    /// The X: under a minute it just leaves, after that it pauses and asks what becomes of the session.
+    private func close() {
+        guard model.run.worthSaving else {
+            model.discard()
+            dismiss()
+            return
+        }
+        ranBefore = !model.player.paused
+        if ranBefore { model.togglePause() }
+        asksToEnd = true
     }
 
     @ViewBuilder private var content: some View {
@@ -164,7 +239,7 @@ struct StudioGuidedSessionView: View {
     @ViewBuilder private func stage(_ player: GuidedPlayer) -> some View {
         if let step = player.step, step.isDrill, let id = step.exerciseId, MovementShown.exercise(id) != nil {
             StudioDrillStage(player: player, step: step, exerciseId: id, title: StudioSessionText.title(model.session), tint: tint,
-                             speaks: model.speaks, onClose: { dismiss() }, onToggleSpeaks: { model.speaks.toggle() }) { controls(player) }
+                             speaks: model.speaks, onClose: { close() }, onToggleSpeaks: { model.speaks.toggle() }) { controls(player) }
         } else {
             photoStage(player)
         }
@@ -196,7 +271,7 @@ struct StudioGuidedSessionView: View {
 
     private var header: some View {
         HStack {
-            Button { dismiss() } label: {
+            Button { close() } label: {
                 Image(systemName: "xmark").font(.system(.body, weight: .semibold))
                     .frame(width: 44, height: 44)
             }

@@ -120,7 +120,7 @@ struct ForgeDaySessionPage: View {
                                             await load()
                                         }
                                     },
-                                    exerciseName: model.studio.exerciseName)
+                                    exerciseName: model.studio.exerciseName, planId: model.studio.active?.id)
         }
     }
 
