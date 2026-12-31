@@ -72,7 +72,8 @@ struct NextAlarmMoment<Content: View>: View {
 struct NextAlarmStatement<Content: View>: View {
     @FollowsSettings(
         "alarm.lastArmAt", "alarm.lastArmDeviceId", "alarm.lastArmSentEpoch", "alarm.lastReportedAt",
-        "alarm.lastReportedDeviceId", "alarm.lastReportedEpoch", "alarm.rejectStreak") private var followed
+        "alarm.lastReportedDeviceId", "alarm.lastReportedEpoch", "alarm.rejectStreak",
+        PuffinExperiment.defaultsKey) private var followed
     @ViewBuilder let content: (String) -> Content
 
     var body: some View {

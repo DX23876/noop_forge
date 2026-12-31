@@ -57,10 +57,12 @@ enum NextStrapAlarm {
     }
 
     /// `strapRefuses` for the alarm that is on now: one the wearer switched off is refused by nobody, and a watch
-    /// wearer's alarm rings on the watch, whatever a strap said before.
+    /// wearer's alarm rings on the watch, whatever a strap said before. A 5.0/MG whose alarm was switched on before the
+    /// switch also gave the consent (13.2) holds none either, and its wearer slept through (DX23876/noop_forge#202).
     @MainActor static func activeStrapRefuses(at now: Date) -> Bool {
         guard let model = AppModel.shared, model.behavior.smartAlarmEnabled else { return false }
-        return model.deviceRegistry?.activeDeviceId != HealthPlatformDevice.appleWatch && strapRefuses(at: now)
+        return model.deviceRegistry?.activeDeviceId != HealthPlatformDevice.appleWatch
+            && !willArm(whoop5Detected: model.whoop5Detected, strapRefuses: strapRefuses(at: now))
     }
 
     /// Whether this iPhone holds an alarm of its own for the same times, as the system last confirmed it

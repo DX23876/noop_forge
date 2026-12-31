@@ -76,7 +76,8 @@ internal fun rememberAlarmStatement(viewModel: AppViewModel): AlarmStatement? {
             // A 5/MG takes a strap alarm only with the protocol probes on, and a watch wearer has no strap.
             val reaches = !watch && (!whoop5 || PuffinExperiment.from(context).isEnabled)
             // Nor is one named that the strap did not take.
-            refused = strapOn && reaches && AlarmRefusals.strapRefuses(NoopPrefs.of(context), now)
+            // An alarm the strap was never sent is not "no alarm": the wearer set one and would sleep through (#202).
+            refused = strapOn && !watch && (!reaches || AlarmRefusals.strapRefuses(NoopPrefs.of(context), now))
             val strap = if (strapOn && reaches && !refused) viewModel.strapAlarmPlan(now).fireEpochSec else null
             NextAlarm.resolve(now, phone, strap, liveStream = !watch)
                 .also { fire -> strapFires = fire != null && strap != null && fire.atMs == strap * 1000L }
