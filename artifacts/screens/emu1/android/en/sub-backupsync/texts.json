@@ -1,0 +1,473 @@
+{
+ "schema": 1,
+ "page": "sub-backupsync",
+ "folder": "sub-backupsync",
+ "title": "Automatic backups",
+ "group": "settings",
+ "platform": "android",
+ "lang": "en",
+ "same_as": null,
+ "captures": [
+  {
+   "appearance": "light",
+   "status": "ok",
+   "error": null,
+   "end": "stable",
+   "viewports": [
+    {
+     "index": 1,
+     "png": "light-01.png",
+     "texts": [
+      {
+       "text": "Back",
+       "source": "desc",
+       "bounds": [
+        85,
+        185,
+        148,
+        248
+       ],
+       "cls": "View"
+      },
+      {
+       "text": "Backup",
+       "source": "text",
+       "bounds": [
+        179,
+        170,
+        1027,
+        262
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Every backup is one full file with everything Forge holds. Forge reads each one back after writing it.",
+       "source": "text",
+       "bounds": [
+        53,
+        311,
+        1027,
+        395
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Last backup",
+       "source": "text",
+       "bounds": [
+        201,
+        501,
+        390,
+        543
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "None yet",
+       "source": "text",
+       "bounds": [
+        201,
+        543,
+        385,
+        597
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Automatic backups are off until you choose a folder.",
+       "source": "text",
+       "bounds": [
+        95,
+        597,
+        896,
+        639
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Backup folder",
+       "source": "text",
+       "bounds": [
+        95,
+        745,
+        317,
+        787
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "No folder chosen yet.",
+       "source": "text",
+       "bounds": [
+        95,
+        850,
+        425,
+        892
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "These backups are not encrypted either. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well. Choose only a service you trust.",
+       "source": "text",
+       "bounds": [
+        158,
+        913,
+        985,
+        1030
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Choose folder",
+       "source": "text",
+       "bounds": [
+        95,
+        1077,
+        348,
+        1125
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Backing up",
+       "source": "text",
+       "bounds": [
+        95,
+        1265,
+        274,
+        1307
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Daily auto-backup",
+       "source": "text",
+       "bounds": [
+        95,
+        1381,
+        426,
+        1429
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "About once a day. Older backups beyond the number below are removed, oldest first.",
+       "source": "text",
+       "bounds": [
+        95,
+        1434,
+        827,
+        1518
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "7",
+       "source": "text",
+       "bounds": [
+        880,
+        1538,
+        1006,
+        1664
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Backup time",
+       "source": "text",
+       "bounds": [
+        95,
+        1705,
+        320,
+        1753
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "1:00 AM",
+       "source": "text",
+       "bounds": [
+        777,
+        1667,
+        985,
+        1793
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Daily backup time",
+       "source": "desc",
+       "bounds": [
+        777,
+        1667,
+        985,
+        1793
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Your phone may start it a little earlier or later.",
+       "source": "text",
+       "bounds": [
+        95,
+        1787,
+        786,
+        1829
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "The daily backup and Back up now write the same full file: strap history, sleeps, workouts, journal and settings.",
+       "source": "text",
+       "bounds": [
+        158,
+        2084,
+        985,
+        2210
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Other files",
+       "source": "text",
+       "bounds": [
+        95,
+        2274,
+        263,
+        2316
+       ],
+       "cls": "TextView"
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "png": "light-02.png",
+     "texts": []
+    }
+   ]
+  }
+ ],
+ "texts": [
+  {
+   "text": "Back",
+   "first": "light-01",
+   "bounds": [
+    85,
+    185,
+    148,
+    248
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "Backup",
+   "first": "light-01",
+   "bounds": [
+    179,
+    170,
+    1027,
+    262
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Every backup is one full file with everything Forge holds. Forge reads each one back after writing it.",
+   "first": "light-01",
+   "bounds": [
+    53,
+    311,
+    1027,
+    395
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Last backup",
+   "first": "light-01",
+   "bounds": [
+    201,
+    501,
+    390,
+    543
+   ],
+   "source": "text"
+  },
+  {
+   "text": "None yet",
+   "first": "light-01",
+   "bounds": [
+    201,
+    543,
+    385,
+    597
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Automatic backups are off until you choose a folder.",
+   "first": "light-01",
+   "bounds": [
+    95,
+    597,
+    896,
+    639
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Backup folder",
+   "first": "light-01",
+   "bounds": [
+    95,
+    745,
+    317,
+    787
+   ],
+   "source": "text"
+  },
+  {
+   "text": "No folder chosen yet.",
+   "first": "light-01",
+   "bounds": [
+    95,
+    850,
+    425,
+    892
+   ],
+   "source": "text"
+  },
+  {
+   "text": "These backups are not encrypted either. If this folder syncs to Drive, Dropbox or iCloud, the readable file goes there as well. Choose only a service you trust.",
+   "first": "light-01",
+   "bounds": [
+    158,
+    913,
+    985,
+    1030
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Choose folder",
+   "first": "light-01",
+   "bounds": [
+    95,
+    1077,
+    348,
+    1125
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Backing up",
+   "first": "light-01",
+   "bounds": [
+    95,
+    1265,
+    274,
+    1307
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Daily auto-backup",
+   "first": "light-01",
+   "bounds": [
+    95,
+    1381,
+    426,
+    1429
+   ],
+   "source": "text"
+  },
+  {
+   "text": "About once a day. Older backups beyond the number below are removed, oldest first.",
+   "first": "light-01",
+   "bounds": [
+    95,
+    1434,
+    827,
+    1518
+   ],
+   "source": "text"
+  },
+  {
+   "text": "7",
+   "first": "light-01",
+   "bounds": [
+    880,
+    1538,
+    1006,
+    1664
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Backup time",
+   "first": "light-01",
+   "bounds": [
+    95,
+    1705,
+    320,
+    1753
+   ],
+   "source": "text"
+  },
+  {
+   "text": "1:00 AM",
+   "first": "light-01",
+   "bounds": [
+    777,
+    1667,
+    985,
+    1793
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Daily backup time",
+   "first": "light-01",
+   "bounds": [
+    777,
+    1667,
+    985,
+    1793
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "Your phone may start it a little earlier or later.",
+   "first": "light-01",
+   "bounds": [
+    95,
+    1787,
+    786,
+    1829
+   ],
+   "source": "text"
+  },
+  {
+   "text": "The daily backup and Back up now write the same full file: strap history, sleeps, workouts, journal and settings.",
+   "first": "light-01",
+   "bounds": [
+    158,
+    2084,
+    985,
+    2210
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Other files",
+   "first": "light-01",
+   "bounds": [
+    95,
+    2274,
+    263,
+    2316
+   ],
+   "source": "text"
+  }
+ ]
+}

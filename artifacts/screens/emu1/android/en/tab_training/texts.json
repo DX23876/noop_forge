@@ -1,0 +1,823 @@
+{
+ "schema": 1,
+ "page": "tab:training",
+ "folder": "tab_training",
+ "title": "Training",
+ "group": "training",
+ "platform": "android",
+ "lang": "en",
+ "same_as": null,
+ "captures": [
+  {
+   "appearance": "light",
+   "status": "ok",
+   "error": null,
+   "end": "stable",
+   "viewports": [
+    {
+     "index": 1,
+     "png": "light-01.png",
+     "texts": [
+      {
+       "text": "Training",
+       "source": "text",
+       "bounds": [
+        53,
+        174,
+        307,
+        263
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Thu, Dec 31",
+       "source": "text",
+       "bounds": [
+        53,
+        263,
+        234,
+        305
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Search screens and settings",
+       "source": "desc",
+       "bounds": [
+        702,
+        177,
+        807,
+        303
+       ],
+       "cls": "Button"
+      },
+      {
+       "text": "Add entry",
+       "source": "desc",
+       "bounds": [
+        807,
+        177,
+        920,
+        303
+       ],
+       "cls": "Button"
+      },
+      {
+       "text": "You. Not connected",
+       "source": "desc",
+       "bounds": [
+        920,
+        177,
+        1046,
+        303
+       ],
+       "cls": "Button"
+      },
+      {
+       "text": "Workouts",
+       "source": "text",
+       "bounds": [
+        123,
+        396,
+        277,
+        438
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Analysis",
+       "source": "text",
+       "bounds": [
+        412,
+        396,
+        541,
+        438
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "History",
+       "source": "text",
+       "bounds": [
+        697,
+        396,
+        810,
+        438
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Training",
+       "source": "desc",
+       "bounds": [
+        906,
+        353,
+        1032,
+        479
+       ],
+       "cls": "Button"
+      },
+      {
+       "text": "Today in your plan",
+       "source": "text",
+       "bounds": [
+        95,
+        807,
+        377,
+        849
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Push",
+       "source": "text",
+       "bounds": [
+        95,
+        854,
+        248,
+        946
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Start",
+       "source": "text",
+       "bounds": [
+        524,
+        1025,
+        631,
+        1079
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Freestyle workout",
+       "source": "text",
+       "bounds": [
+        184,
+        1242,
+        472,
+        1284
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Choose a workout",
+       "source": "text",
+       "bounds": [
+        682,
+        1242,
+        970,
+        1284
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "This week",
+       "source": "text",
+       "bounds": [
+        95,
+        1436,
+        237,
+        1475
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "2 h 55 min",
+       "source": "text",
+       "bounds": [
+        95,
+        1480,
+        310,
+        1566
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "3 workouts",
+       "source": "text",
+       "bounds": [
+        95,
+        1571,
+        252,
+        1610
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "2 of 4 planned sessions left",
+       "source": "text",
+       "bounds": [
+        95,
+        1615,
+        477,
+        1654
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Monday",
+       "source": "desc",
+       "bounds": [
+        561,
+        1494,
+        607,
+        1654
+       ],
+       "cls": "View"
+      },
+      {
+       "text": "Tuesday",
+       "source": "desc",
+       "bounds": [
+        623,
+        1549,
+        670,
+        1654
+       ],
+       "cls": "View"
+      },
+      {
+       "text": "Wednesday",
+       "source": "desc",
+       "bounds": [
+        686,
+        1588,
+        733,
+        1654
+       ],
+       "cls": "View"
+      },
+      {
+       "text": "Thursday",
+       "source": "desc",
+       "bounds": [
+        749,
+        1567,
+        796,
+        1654
+       ],
+       "cls": "View"
+      },
+      {
+       "text": "Friday",
+       "source": "desc",
+       "bounds": [
+        812,
+        1567,
+        859,
+        1654
+       ],
+       "cls": "View"
+      },
+      {
+       "text": "Saturday",
+       "source": "desc",
+       "bounds": [
+        875,
+        1588,
+        922,
+        1654
+       ],
+       "cls": "View"
+      },
+      {
+       "text": "Sunday",
+       "source": "desc",
+       "bounds": [
+        938,
+        1588,
+        985,
+        1654
+       ],
+       "cls": "View"
+      },
+      {
+       "text": "Discover",
+       "source": "text",
+       "bounds": [
+        53,
+        1759,
+        254,
+        1825
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Ready programmes",
+       "source": "text",
+       "bounds": [
+        90,
+        2042,
+        426,
+        2150
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Exercise library",
+       "source": "text",
+       "bounds": [
+        526,
+        2096,
+        841,
+        2150
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Routes",
+       "source": "text",
+       "bounds": [
+        962,
+        2096,
+        1027,
+        2150
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Hold any card to move or hide it. This works on Today, Sleep, Training and Health.",
+       "source": "text",
+       "bounds": [
+        170,
+        2282,
+        890,
+        2360
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Close",
+       "source": "desc",
+       "bounds": [
+        932,
+        2303,
+        974,
+        2345
+       ],
+       "cls": "View"
+      },
+      {
+       "text": "Today",
+       "source": "text",
+       "bounds": [
+        120,
+        2241,
+        207,
+        2280
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Training",
+       "source": "text",
+       "bounds": [
+        295,
+        2241,
+        411,
+        2280
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Nutrition",
+       "source": "text",
+       "bounds": [
+        477,
+        2241,
+        605,
+        2280
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Sleep",
+       "source": "text",
+       "bounds": [
+        690,
+        2241,
+        769,
+        2280
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Health",
+       "source": "text",
+       "bounds": [
+        870,
+        2241,
+        965,
+        2280
+       ],
+       "cls": "TextView"
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "png": "light-02.png",
+     "texts": []
+    },
+    {
+     "index": 3,
+     "png": "light-03.png",
+     "texts": []
+    },
+    {
+     "index": 4,
+     "png": "light-04.png",
+     "texts": []
+    },
+    {
+     "index": 5,
+     "png": "light-05.png",
+     "texts": []
+    },
+    {
+     "index": 6,
+     "png": "light-06.png",
+     "texts": []
+    }
+   ]
+  }
+ ],
+ "texts": [
+  {
+   "text": "Training",
+   "first": "light-01",
+   "bounds": [
+    53,
+    174,
+    307,
+    263
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Thu, Dec 31",
+   "first": "light-01",
+   "bounds": [
+    53,
+    263,
+    234,
+    305
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Search screens and settings",
+   "first": "light-01",
+   "bounds": [
+    702,
+    177,
+    807,
+    303
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "Add entry",
+   "first": "light-01",
+   "bounds": [
+    807,
+    177,
+    920,
+    303
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "You. Not connected",
+   "first": "light-01",
+   "bounds": [
+    920,
+    177,
+    1046,
+    303
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "Workouts",
+   "first": "light-01",
+   "bounds": [
+    123,
+    396,
+    277,
+    438
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Analysis",
+   "first": "light-01",
+   "bounds": [
+    412,
+    396,
+    541,
+    438
+   ],
+   "source": "text"
+  },
+  {
+   "text": "History",
+   "first": "light-01",
+   "bounds": [
+    697,
+    396,
+    810,
+    438
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Today in your plan",
+   "first": "light-01",
+   "bounds": [
+    95,
+    807,
+    377,
+    849
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Push",
+   "first": "light-01",
+   "bounds": [
+    95,
+    854,
+    248,
+    946
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Start",
+   "first": "light-01",
+   "bounds": [
+    524,
+    1025,
+    631,
+    1079
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Freestyle workout",
+   "first": "light-01",
+   "bounds": [
+    184,
+    1242,
+    472,
+    1284
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Choose a workout",
+   "first": "light-01",
+   "bounds": [
+    682,
+    1242,
+    970,
+    1284
+   ],
+   "source": "text"
+  },
+  {
+   "text": "This week",
+   "first": "light-01",
+   "bounds": [
+    95,
+    1436,
+    237,
+    1475
+   ],
+   "source": "text"
+  },
+  {
+   "text": "2 h 55 min",
+   "first": "light-01",
+   "bounds": [
+    95,
+    1480,
+    310,
+    1566
+   ],
+   "source": "text"
+  },
+  {
+   "text": "3 workouts",
+   "first": "light-01",
+   "bounds": [
+    95,
+    1571,
+    252,
+    1610
+   ],
+   "source": "text"
+  },
+  {
+   "text": "2 of 4 planned sessions left",
+   "first": "light-01",
+   "bounds": [
+    95,
+    1615,
+    477,
+    1654
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Monday",
+   "first": "light-01",
+   "bounds": [
+    561,
+    1494,
+    607,
+    1654
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "Tuesday",
+   "first": "light-01",
+   "bounds": [
+    623,
+    1549,
+    670,
+    1654
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "Wednesday",
+   "first": "light-01",
+   "bounds": [
+    686,
+    1588,
+    733,
+    1654
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "Thursday",
+   "first": "light-01",
+   "bounds": [
+    749,
+    1567,
+    796,
+    1654
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "Friday",
+   "first": "light-01",
+   "bounds": [
+    812,
+    1567,
+    859,
+    1654
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "Saturday",
+   "first": "light-01",
+   "bounds": [
+    875,
+    1588,
+    922,
+    1654
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "Sunday",
+   "first": "light-01",
+   "bounds": [
+    938,
+    1588,
+    985,
+    1654
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "Discover",
+   "first": "light-01",
+   "bounds": [
+    53,
+    1759,
+    254,
+    1825
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Ready programmes",
+   "first": "light-01",
+   "bounds": [
+    90,
+    2042,
+    426,
+    2150
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Exercise library",
+   "first": "light-01",
+   "bounds": [
+    526,
+    2096,
+    841,
+    2150
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Routes",
+   "first": "light-01",
+   "bounds": [
+    962,
+    2096,
+    1027,
+    2150
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Hold any card to move or hide it. This works on Today, Sleep, Training and Health.",
+   "first": "light-01",
+   "bounds": [
+    170,
+    2282,
+    890,
+    2360
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Close",
+   "first": "light-01",
+   "bounds": [
+    932,
+    2303,
+    974,
+    2345
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "Today",
+   "first": "light-01",
+   "bounds": [
+    120,
+    2241,
+    207,
+    2280
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Nutrition",
+   "first": "light-01",
+   "bounds": [
+    477,
+    2241,
+    605,
+    2280
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Sleep",
+   "first": "light-01",
+   "bounds": [
+    690,
+    2241,
+    769,
+    2280
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Health",
+   "first": "light-01",
+   "bounds": [
+    870,
+    2241,
+    965,
+    2280
+   ],
+   "source": "text"
+  }
+ ]
+}

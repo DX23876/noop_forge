@@ -94,21 +94,34 @@ object CoreBackup {
                withSafetyCopy: Boolean = true): Result = synchronized(lock) body@{
         if (!SwiftCore.available) return@body Result.Failed("noCore")
         CoreRead.open(context)
+        val dir = scratch(context)
+        val staged = File(dir, "import.noopbak")
+        try {
+            staged.outputStream().use { input.copyTo(it) }
+        } catch (e: Exception) {
+            // A full phone shows up while the picked file is copied here. Thrown on, it closed the app.
+            staged.delete()
+            return@body Result.Failed(BackupFailures.code(e))
+        }
+        // Added, not restored: the copy an earlier restore can be undone with stays, and none is written for this one.
+        if (isAddable(staged)) {
+            staged.delete()
+            return@body Result.Failed(ADDABLE)
+        }
         if (withSafetyCopy) {
-            writeSafetyCopy(context)?.let { return@body Result.Failed("$SAFETY_COPY_PREFIX$it") }
+            writeSafetyCopy(context)?.let {
+                staged.delete()
+                return@body Result.Failed("$SAFETY_COPY_PREFIX$it")
+            }
         } else {
             // No copy for this restore (or the undo's own, whose landed copy stays): one an earlier attempt left
             // must not become its undo.
             dropUnusedCopy()
         }
-        val dir = scratch(context)
-        val staged = File(dir, "import.noopbak")
         val result = try {
-            staged.outputStream().use { input.copyTo(it) }
             restoredSettings(dir).delete()
             parse(SwiftCore.importBackup(staged.path, dir.path, allowOversize))
         } catch (e: Exception) {
-            // A full phone shows up while the picked file is copied here. Thrown on, it closed the app.
             Result.Failed(BackupFailures.code(e))
         }
         if (result !is Result.TooLarge) staged.delete()
@@ -118,6 +131,11 @@ object CoreBackup {
         if (result is Result.Failed) dropUnusedCopy()
         return@body result
     }
+
+    /** Whether the staged file is a backup to add (`BackupArchive.isAddable`), told without unpacking it. */
+    private fun isAddable(staged: File): Boolean =
+        SwiftCore.call("backup.isAddable", JSONObject().put("path", staged.path).toString())
+            ?.let { runCatching { JSONObject(it).optBoolean("addable") }.getOrNull() } ?: false
 
     // MARK: - The safety copy before a restore and "Undo restore" (package E, `RestoreSafetyNet` in the core)
 

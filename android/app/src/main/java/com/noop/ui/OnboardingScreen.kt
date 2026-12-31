@@ -457,7 +457,7 @@ fun OnboardingScreen(viewModel: AppViewModel, again: Boolean = false, onFinished
             }
 
             OnboardingFooter(
-                onAdded = { viewModel.loadWorkouts() },
+                viewModel = viewModel,
                 canGoBack = pageIndex > 0,
                 // With nothing chosen the page is skipped, and its button says so, as on iOS. Searching for a strap,
                 // the button itself is the way past it.
@@ -568,13 +568,13 @@ private fun OnboardingFooter(
     quiet: Boolean,
     onBack: () -> Unit,
     onNext: () -> Unit,
-    onAdded: () -> Unit,
+    viewModel: AppViewModel,
 ) {
     if (!canGoBack) {
         // The first page: one button over the whole width, and the way in with a backup from the old phone.
         FooterButton(cta, quiet, Modifier.fillMaxWidth().heightIn(min = 52.dp), onNext)
         Spacer(Modifier.height(4.dp))
-        WelcomeRestore(onAdded)
+        WelcomeRestore(viewModel)
         return
     }
     if (second != null) androidx.compose.material3.TextButton(onClick = onSecond, modifier = Modifier.fillMaxWidth()) {
@@ -692,14 +692,14 @@ private val CONDENSED = androidx.compose.ui.text.font.FontFamily(
  * nothing to protect, so no safety copy is written first.
  */
 @Composable
-private fun WelcomeRestore(onAdded: () -> Unit) {
+private fun WelcomeRestore(viewModel: AppViewModel) {
     val context = LocalContext.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
     var oversize by remember { mutableStateOf<android.net.Uri?>(null) }
     var aura by remember { mutableStateOf<android.net.Uri?>(null) }
-    aura?.let { uri -> com.noop.ui.forge.ForkBackupOffer(uri, onAdded = onAdded, onDismiss = { aura = null }) }
+    aura?.let { uri -> com.noop.ui.forge.ForkBackupOffer(uri, viewModel, onDismiss = { aura = null }) }
 
     fun run(uri: android.net.Uri, allowOversize: Boolean) {
         busy = true

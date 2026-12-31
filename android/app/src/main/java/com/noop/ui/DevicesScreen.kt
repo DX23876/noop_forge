@@ -1025,7 +1025,8 @@ private fun DeviceCard(
                     lastSeenLine(device, isLiveConnected, bondRefused) +
                         (liveFirmware?.let { " · FW $it" } ?: "") +
                         when (liveLockState) {
-                            "locked" -> " · " + stringResource(R.string.strap_access_state_locked)
+                            // Only when the resolver agrees: a strap that hands its history over can still call itself locked.
+                            "locked" -> if (liveHistoryAccess == "locked") " · " + stringResource(R.string.strap_access_state_locked) else ""
                             "unlocked" -> " · " + stringResource(R.string.strap_access_state_unlocked)
                             else -> ""
                         } +

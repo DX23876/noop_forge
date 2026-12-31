@@ -31,7 +31,7 @@ class HelloIdentityProbeTest {
     @Test fun aSerialShapedRunIsPrinted() {
         val lines = HelloIdentityProbe.candidateLines(payload(120, listOf(40 to "3A1B2405003655")))
         assertEquals(1, lines.size)
-        assertEquals("off=40 len=14 alnum \"3A1B2405003655\"", lines[0])
+        assertEquals("off=40 len=14 alnum \"3A1…\"", lines[0])
     }
 
     /** The privacy contract. A NON-alphanumeric run is described but never quoted — that is the shape
@@ -66,7 +66,7 @@ class HelloIdentityProbeTest {
      */
     @Test fun aSerialShapedRunAtTheNameOffsetIsStillPrinted() {
         val lines = HelloIdentityProbe.candidateLines(payload(120, listOf(16 to "3A1B2405003655")))
-        assertEquals("off=16 len=14 alnum (strap serial, decoded) \"3A1B2405003655\"", lines[0])
+        assertEquals("off=16 len=14 alnum (strap serial, decoded) \"3A1…\"", lines[0])
     }
 
     /** Short runs are dropped. Binary payloads throw off two- and three-byte printable sequences by
@@ -85,7 +85,7 @@ class HelloIdentityProbeTest {
         assertEquals(
             listOf(
                 "off=16 len=12 mixed (strap serial, decoded)",
-                "off=40 len=10 alnum \"SER1234567\"",
+                "off=40 len=10 alnum \"SER…\"",
                 "off=80 len=8 mixed (withheld)",
             ),
             lines,
@@ -96,7 +96,7 @@ class HelloIdentityProbeTest {
     @Test fun aRunFlushWithTheEndIsReported() {
         val p = ByteArray(20)
         "SERIAL99".toByteArray(Charsets.US_ASCII).forEachIndexed { k, b -> p[12 + k] = b }
-        assertEquals("off=12 len=8 alnum \"SERIAL99\"", HelloIdentityProbe.candidateLines(p)[0])
+        assertEquals("off=12 len=8 alnum \"SER…\"", HelloIdentityProbe.candidateLines(p)[0])
     }
 
     /** "No printable runs" is a real answer, not a failure: it says the serial is not ASCII here and
@@ -114,7 +114,7 @@ class HelloIdentityProbeTest {
      */
     @Test fun reportThreadsItsTuningThrough() {
         val p = payload(120, listOf(40 to "3A1B2405003655"))   // 14 chars: inside the default 6..20
-        assertTrue(HelloIdentityProbe.report(p).contains("\"3A1B2405003655\""))
+        assertTrue(HelloIdentityProbe.report(p).contains("\"3A1…\""))
         assertEquals(
             "HELLO(145) block len=120 runs: off=40 len=14 alnum (withheld)",
             HelloIdentityProbe.report(p, serialLenMax = 10),
@@ -141,7 +141,7 @@ class HelloIdentityProbeTest {
         val line = HelloIdentityProbe.report(p, block = "HELLO_HARVARD(35)", knownNameOffset = -1)
         assertEquals(
             "HELLO_HARVARD(35) block len=131 runs: " +
-                "off=14 len=9 alnum \"4C1246632\"; off=24 len=54 alnum (withheld)",
+                "off=14 len=9 alnum \"4C1…\"; off=24 len=54 alnum (withheld)",
             line,
         )
         assertFalse("the device key must never reach the log", line.contains(key))

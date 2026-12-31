@@ -107,7 +107,7 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val colors = Forge.colors
-    val backup = rememberBackupActions(onAdded = { viewModel.loadWorkouts() })
+    val backup = rememberBackupActions(viewModel)
 
     var treeUri by remember { mutableStateOf(BackupSyncPrefs.treeUri(context)) }
     var auto by remember { mutableStateOf(BackupSyncPrefs.autoEnabled(context)) }
@@ -135,7 +135,7 @@ private fun BackupSyncSettings(viewModel: AppViewModel, words: Map<String, Strin
     var safetyStop by remember { mutableStateOf<Triple<Uri, ListedBackup?, String>?>(null) }
     // A backup made in Aura that lies in the folder.
     var addable by remember { mutableStateOf<Uri?>(null) }
-    addable?.let { uri -> ForkBackupOffer(uri, onAdded = { viewModel.loadWorkouts() }, onDismiss = { addable = null }) }
+    addable?.let { uri -> ForkBackupOffer(uri, viewModel, onDismiss = { addable = null }) }
     LaunchedEffect(Unit) { undoOffer = withContext(Dispatchers.IO) { com.noop.core.CoreBackup.undoOffer() } }
 
     fun whenLabel(doc: BackupSync.SnapshotDoc): String =

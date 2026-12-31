@@ -541,6 +541,32 @@ final class BackupArchiveTests: XCTestCase {
         let outcome = BackupArchive.restore(from: backup, toDatabaseAt: live.path, scratchRoot: dir, applySettings: { _ in })
         guard case .failure(.addableBackup) = outcome else { return XCTFail("expected addableBackup, got \(outcome)") }
         XCTAssertEqual(try Data(contentsOf: live), before)
+
+        // The bare database of its early builds, which also carries GRDB's own table.
+        let bare = try DatabaseQueue(path: other.path)
+        try await bare.write { try $0.execute(sql: "CREATE TABLE grdb_migrations (identifier TEXT)") }
+        try bare.close()
+        let picked = try Data(contentsOf: other)
+        let bareOutcome = BackupArchive.restore(from: other, toDatabaseAt: live.path, scratchRoot: dir, applySettings: { _ in })
+        guard case .failure(.addableBackup) = bareOutcome else { return XCTFail("expected addableBackup, got \(bareOutcome)") }
+        XCTAssertEqual(try Data(contentsOf: live), before)
+        XCTAssertEqual(try Data(contentsOf: other), picked, "the picked file is only read")
+    }
+
+    func testABackupToAddIsToldBeforeAnythingIsUnpacked() async throws {
+        let own = try await store(at: "own.sqlite", day: "2026-09-01")
+        func zip(_ name: String, _ settings: String?) throws -> URL {
+            let url = dir.appendingPathComponent(name)
+            try BackupArchive.writeZip(dbURL: own, to: url, settingsJSON: settings.map { Data($0.utf8) },
+                                       manifestJSON: BackupArchive.manifestJSON(appVersion: "1", appBuild: "1", platform: "ios"),
+                                       scratchRoot: dir)
+            return url
+        }
+        XCTAssertTrue(BackupArchive.isAddable(try zip("fork.noopbak", #"{"aura.state":"YQ=="}"#)))
+        XCTAssertFalse(BackupArchive.isAddable(try zip("own.noopbak", #"{"profile.weightKg":80}"#)))
+        XCTAssertFalse(BackupArchive.isAddable(try zip("plain.noopbak", nil)))
+        XCTAssertFalse(BackupArchive.isAddable(own))
+        XCTAssertFalse(BackupArchive.isAddable(dir.appendingPathComponent("gone.noopbak")))
     }
 
     func testARoomBackupIsRefusedWithoutAConverterAndRestoresThroughOne() async throws {

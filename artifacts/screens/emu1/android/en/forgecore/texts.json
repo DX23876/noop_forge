@@ -1,0 +1,363 @@
+{
+ "schema": 1,
+ "page": "forgecore",
+ "folder": "forgecore",
+ "title": "Forgecore",
+ "group": "forgecore",
+ "platform": "android",
+ "lang": "en",
+ "same_as": null,
+ "captures": [
+  {
+   "appearance": "light",
+   "status": "ok",
+   "error": null,
+   "end": "stable",
+   "viewports": [
+    {
+     "index": 1,
+     "png": "light-01.png",
+     "texts": [
+      {
+       "text": "Back",
+       "source": "desc",
+       "bounds": [
+        85,
+        185,
+        148,
+        248
+       ],
+       "cls": "View"
+      },
+      {
+       "text": "Core Battery",
+       "source": "text",
+       "bounds": [
+        179,
+        170,
+        1027,
+        262
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Your energy for today",
+       "source": "text",
+       "bounds": [
+        53,
+        311,
+        439,
+        359
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "41 of 100",
+       "source": "text",
+       "bounds": [
+        379,
+        588,
+        710,
+        714
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "59 after waking",
+       "source": "text",
+       "bounds": [
+        379,
+        714,
+        655,
+        762
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Core Battery. Lowest 41, highest 59, latest 41, falling",
+       "source": "desc",
+       "bounds": [
+        95,
+        1027,
+        909,
+        1421
+       ],
+       "cls": "SeekBar"
+      },
+      {
+       "text": "About 30 at bedtime if the rest of the day stays calm",
+       "source": "text",
+       "bounds": [
+        95,
+        1492,
+        985,
+        1588
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Since you woke up",
+       "source": "text",
+       "bounds": [
+        53,
+        1694,
+        467,
+        1760
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Time awake",
+       "source": "text",
+       "bounds": [
+        153,
+        1835,
+        889,
+        1883
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "-20",
+       "source": "text",
+       "bounds": [
+        921,
+        1834,
+        985,
+        1883
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Quiet time",
+       "source": "text",
+       "bounds": [
+        153,
+        1916,
+        911,
+        1964
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "+2",
+       "source": "text",
+       "bounds": [
+        943,
+        1915,
+        985,
+        1964
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Recovery is low, but you have slept. This value counts both, so it starts higher than Recovery.",
+       "source": "text",
+       "bounds": [
+        95,
+        2080,
+        985,
+        2176
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "Stress is not counted yet. It needs some more days with your strap to know your calm pulse.",
+       "source": "text",
+       "bounds": [
+        95,
+        2208,
+        985,
+        2304
+       ],
+       "cls": "TextView"
+      },
+      {
+       "text": "An estimate from your sleep, Recovery, pulse and stress. It does not measure how you feel.",
+       "source": "text",
+       "bounds": [
+        53,
+        2378,
+        1027,
+        2400
+       ],
+       "cls": "TextView"
+      }
+     ]
+    },
+    {
+     "index": 2,
+     "png": "light-02.png",
+     "texts": []
+    }
+   ]
+  }
+ ],
+ "texts": [
+  {
+   "text": "Back",
+   "first": "light-01",
+   "bounds": [
+    85,
+    185,
+    148,
+    248
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "Core Battery",
+   "first": "light-01",
+   "bounds": [
+    179,
+    170,
+    1027,
+    262
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Your energy for today",
+   "first": "light-01",
+   "bounds": [
+    53,
+    311,
+    439,
+    359
+   ],
+   "source": "text"
+  },
+  {
+   "text": "41 of 100",
+   "first": "light-01",
+   "bounds": [
+    379,
+    588,
+    710,
+    714
+   ],
+   "source": "text"
+  },
+  {
+   "text": "59 after waking",
+   "first": "light-01",
+   "bounds": [
+    379,
+    714,
+    655,
+    762
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Core Battery. Lowest 41, highest 59, latest 41, falling",
+   "first": "light-01",
+   "bounds": [
+    95,
+    1027,
+    909,
+    1421
+   ],
+   "source": "desc"
+  },
+  {
+   "text": "About 30 at bedtime if the rest of the day stays calm",
+   "first": "light-01",
+   "bounds": [
+    95,
+    1492,
+    985,
+    1588
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Since you woke up",
+   "first": "light-01",
+   "bounds": [
+    53,
+    1694,
+    467,
+    1760
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Time awake",
+   "first": "light-01",
+   "bounds": [
+    153,
+    1835,
+    889,
+    1883
+   ],
+   "source": "text"
+  },
+  {
+   "text": "-20",
+   "first": "light-01",
+   "bounds": [
+    921,
+    1834,
+    985,
+    1883
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Quiet time",
+   "first": "light-01",
+   "bounds": [
+    153,
+    1916,
+    911,
+    1964
+   ],
+   "source": "text"
+  },
+  {
+   "text": "+2",
+   "first": "light-01",
+   "bounds": [
+    943,
+    1915,
+    985,
+    1964
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Recovery is low, but you have slept. This value counts both, so it starts higher than Recovery.",
+   "first": "light-01",
+   "bounds": [
+    95,
+    2080,
+    985,
+    2176
+   ],
+   "source": "text"
+  },
+  {
+   "text": "Stress is not counted yet. It needs some more days with your strap to know your calm pulse.",
+   "first": "light-01",
+   "bounds": [
+    95,
+    2208,
+    985,
+    2304
+   ],
+   "source": "text"
+  },
+  {
+   "text": "An estimate from your sleep, Recovery, pulse and stress. It does not measure how you feel.",
+   "first": "light-01",
+   "bounds": [
+    53,
+    2378,
+    1027,
+    2400
+   ],
+   "source": "text"
+  }
+ ]
+}

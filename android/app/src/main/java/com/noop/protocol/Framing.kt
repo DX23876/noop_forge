@@ -705,7 +705,9 @@ object Framing {
                 if (pay.size >= 97 && (pay[93].toInt() and 0xFF) == 50) {
                     parsed["fw_version"] = "${pay[93].toInt() and 0xFF}.${pay[94].toInt() and 0xFF}." +
                         "${pay[95].toInt() and 0xFF}.${pay[96].toInt() and 0xFF}"
-                } else {
+                } else if ((pay[1].toInt() and 0xFF) == 1) {
+                    // Only an answer that says SUCCESS has a block to read: firmware 50.40.1.0 refuses revision 3
+                    // with a zeroed body, and that is no moved offset.
                     // The guards fail closed by design, which left a strap reporting no firmware with no way to
                     // say WHY - a different generation byte and a MOVED offset look identical from a log. Carry
                     // the evidence instead; see [firmwareGateDiagnostic].

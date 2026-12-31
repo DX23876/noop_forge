@@ -609,7 +609,7 @@ struct RootView: View {
         case .ecg: EcgReadingsScreen()
         case .appleHealth: AppleHealthView()
         case .miBand: XiaomiBandView()
-        case .dataSources: DataSourcesView()
+        case .dataSources: dataSourcesDetail
         case .backupSync: BackupSyncView()
         case .fusedRecord: FusedRecordHost()
         case .devices: DevicesView()
@@ -659,6 +659,15 @@ struct RootView: View {
         NavigationStack { SettingsView() }
         #else
         SettingsView()
+        #endif
+    }
+
+    // Data Sources pushes the Backup page, so the Mac's pane needs the same stack of its own.
+    @ViewBuilder private var dataSourcesDetail: some View {
+        #if os(macOS)
+        NavigationStack { DataSourcesView() }
+        #else
+        DataSourcesView()
         #endif
     }
 

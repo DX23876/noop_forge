@@ -51,6 +51,7 @@ struct BackupSyncView: View {
     @State private var showRestart = false
     /// A picked backup that was made in Aura.
     @State private var auraFile: URL?
+    @State private var addingAura = false
     @State private var restartTitle = ""
 
     private enum SafetyStop: Equatable {
@@ -75,7 +76,7 @@ struct BackupSyncView: View {
             }
             }
         }
-        .offersForkBackup($auraFile)
+        .offersForkBackup($auraFile, adding: $addingAura)
         // Result of a backup or a restore.
         .alert(alertTitle, isPresented: $showAlert) {
             Button("OK", role: .cancel) {}
@@ -701,6 +702,13 @@ struct BackupSyncView: View {
         busy = true
         Task {
             defer { busy = false }   // any exit, incl. cancellation — see chooseFolder
+            // Added, not restored: the copy an earlier restore can be undone with stays.
+            if await Task.detached(priority: .userInitiated, operation: { FolderBackup.isAddable(snapshotNamed: snap.name) }).value {
+                alertTitle = String(localized: "Aura backup")
+                alertMessage = BackupProblemText.message(.addable)
+                showAlert = true
+                return
+            }
             // The copy of what NOOP holds now, before anything is replaced (package E). Without it nothing runs
             // unless the wearer says so.
             if withSafetyCopy,

@@ -49,7 +49,11 @@ public final class FrameRouter {
     func resetLinkTally() {
         rejectTally = FrameRejectTally(); loggedRejectReasons.removeAll()
         chargingSignal.reset()
+        consoleLines = ConsoleLines()
     }
+
+    /// Whole lines of the strap's console, so the log's redaction sees an address in one piece.
+    private var consoleLines = ConsoleLines()
 
     /// What this link's events said about the charger, so a repeat that comes with history cannot undo a newer one.
     private var chargingSignal = ChargingSignal()
@@ -425,8 +429,8 @@ public final class FrameRouter {
                     // logs most likely to be shared rather than the least.
                     //
                     // The structural probe answers the same question without that: it reports every printable
-                    // run by offset and length, and quotes only alnum runs 6...20 chars. The serial (9) is
-                    // still shown; the key (54) falls outside and is withheld by the probe rather than by
+                    // run by offset and length, and quotes the first three characters of alnum runs 6...20 chars. The serial (9) is
+                    // recognisable by them; the key (54) falls outside and is withheld by the probe rather than by
                     // this caller, so the rule cannot be got wrong here. `knownNameOffset: -1` because 16 is
                     // the 5/MG device-name offset and means nothing in a cmd-35 payload — passing it would
                     // mislabel whatever run happened to start there. Log-only; decodes/persists nothing.
@@ -946,7 +950,7 @@ public final class FrameRouter {
     private func appendStrapConsole(_ parsed: ParsedFrame) {
         guard parsed.typeName == "CONSOLE_LOGS",
               let txt = parsed.parsed["log"]?.stringValue, !txt.isEmpty else { return }
-        state.append(log: "strap: \(String(txt.prefix(300)))")
+        for line in consoleLines.add(txt) { state.append(log: "strap: \(line)") }
     }
 
     func dispatchLiveGestureIfFresh(frame: [UInt8], now: Int = Int(Date().timeIntervalSince1970)) {

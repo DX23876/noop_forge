@@ -687,7 +687,7 @@ final class AppModel: ObservableObject {
         live.$historySyncExperimental.combineLatest(live.$strapLockState, live.$historyArrivedAt, live.$historyAsked)
             .map { [weak self] empty, lock, arrived, asked in
                 empty || StrapHistoryAccess.assess(isWhoop5: self?.ble.isWhoop5 ?? false, lockState: lock, historyEmpty: empty,
-                                                   firmware: nil, arrivedAt: arrived, asked: asked,
+                                                   firmware: self?.live.strapFirmware, arrivedAt: arrived, asked: asked,
                                                    now: Int(Date().timeIntervalSince1970)) == .locked
             }
             .removeDuplicates()

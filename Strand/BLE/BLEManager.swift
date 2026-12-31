@@ -1263,8 +1263,21 @@ public final class BLEManager: NSObject, ObservableObject {
     /// Kept over a restart, under the strap it is owed to: held in memory it was lost when the app was closed before
     /// the strap came back, and the alarm the wearer had switched off still rang (seen on an MG, 2026-12-31: an app
     /// started with the alarm off left the armed one in the strap).
-    var disarmPending: Bool { UserDefaults.standard.string(forKey: Self.disarmOwedKey) == deviceId }
-    static let disarmOwedKey = "alarm.disarmOwedDeviceId"
+    ///
+    /// A list, not one id: a launch with the alarm off asks for a disarm under the seeded id before the registry is
+    /// read, and a second strap can be owed one too. Neither may push out what another strap is owed.
+    var disarmPending: Bool { Self.disarmsOwed.contains(deviceId) }
+    static let disarmOwedKey = "alarm.disarmOwedDeviceIds"
+    private static var disarmsOwed: [String] {
+        get { UserDefaults.standard.stringArray(forKey: disarmOwedKey) ?? [] }
+        set { UserDefaults.standard.set(newValue, forKey: disarmOwedKey) }
+    }
+
+    /// The strap `old` is known as `new` from now on, so what it is owed moves along.
+    static func moveOwedDisarm(from old: String, to new: String) {
+        guard old != new, disarmsOwed.contains(old) else { return }
+        disarmsOwed = disarmsOwed.filter { $0 != old && $0 != new } + [new]
+    }
     /// The WHOOP 4.0 arm this link last sent and how often it was sent again. nil once disarmed or unlinked;
     /// every new arm replaces it, so a repeat that is still waiting never writes an outdated time.
     private struct SentArm: Equatable { let id = UUID(); let epoch: UInt32; var repeats = 0 }
@@ -6646,6 +6659,7 @@ public final class BLEManager: NSObject, ObservableObject {
             else { return }
             guard (try? rs.adoptSerialIdentity(from: currentId, to: serialId)) == true else { return }
             try? rs.setActive(serialId)
+            Self.moveOwedDisarm(from: currentId, to: serialId)
             // The rows have MOVED to the serial id and the old registry row is gone, so the live persist
             // paths must follow in the same turn: `deviceId`, the Collector and the Backfiller all stamp
             // rows at write time, and leaving them on the now-deleted id would write new samples into a
@@ -6917,10 +6931,10 @@ public final class BLEManager: NSObject, ObservableObject {
         let willReach = commandChannelReady
         // Latch a dropped disarm so the connect-settle hook can re-issue exactly this case, WITHOUT
         // making every connect send a DISABLE_ALARM for the many users who never armed one.
-        if !willReach {
-            UserDefaults.standard.set(deviceId, forKey: Self.disarmOwedKey)
-        } else if disarmPending {
-            UserDefaults.standard.removeObject(forKey: Self.disarmOwedKey)
+        if willReach {
+            if disarmPending { Self.disarmsOwed.removeAll { $0 == deviceId } }
+        } else if !disarmPending {
+            Self.disarmsOwed.append(deviceId)
         }
         if selectedModel.deviceFamily == .whoop5 {
             // 5/MG DISABLE_ALARM is REVISION_2 [0x02, 0xFF]; the rev-1 [0x01] form below is WHOOP4.

@@ -519,7 +519,7 @@
  },
  "Bring your data from a fork": {
   "iphone": [
-   "Strand/Screens/BackupSyncView.swift: .offersForkBackup($auraFile)"
+   "Strand/Screens/BackupSyncView.swift: .offersForkBackup($auraFile, adding: $addingAura)"
   ],
   "android": [
    "android/app/src/main/java/com/noop/ui/forge/ForgeBackup.kt: ForkBackupOffer(current.uri"
@@ -806,7 +806,7 @@
    "StrandiOS/Forge/ForgeTrainingView.swift: ForgeTrainingDiscover()"
   ],
   "android": [
-   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: TrainingWeekStrip(s.week, viewModel)",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: TrainingWeekStrip(s.week, viewModel",
    "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: ForgeTrainingDiscover(onProgrammes"
   ]
  },
@@ -859,13 +859,21 @@
  "An alarm you switch off stays off": {
   "only": "iphone",
   "iphone": [
-   "Strand/BLE/BLEManager.swift: UserDefaults.standard.set(deviceId, forKey: Self.disarmOwedKey)"
+   "Strand/BLE/BLEManager.swift: Self.disarmsOwed.append(deviceId)"
   ]
  },
  "A raw recording left running on a 5.0 or MG": {
   "only": "iphone",
   "iphone": [
    "Strand/BLE/BLEManager.swift: BLEManager.admitsRawStream(command, payload: payload"
+  ]
+ },
+ "A strap that syncs is no longer called locked": {
+  "iphone": [
+   "Strand/Screens/DevicesView.swift: case \"locked\": return access == .locked ? \"locked\" : nil"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/DevicesScreen.kt: \"locked\" -> if (liveHistoryAccess == \"locked\")"
   ]
  }
 }

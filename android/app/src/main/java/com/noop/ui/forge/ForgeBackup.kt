@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.noop.R
 import com.noop.core.BackupFailures
 import com.noop.core.CoreBackup
+import com.noop.ui.AppViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -35,7 +36,7 @@ private sealed interface Notice {
     data class Working(val importing: Boolean = false) : Notice
     data object Exported : Notice
     data object Imported : Notice
-    data object TooLarge : Notice
+    data class TooLarge(val uri: android.net.Uri?) : Notice
     data class Failed(val message: String) : Notice
     /** A backup made in Aura: it can be added to what is here. */
     data class Addable(val uri: android.net.Uri) : Notice
@@ -56,7 +57,7 @@ class BackupActions(val export: () -> Unit, val import: () -> Unit)
  * drawn where this is called.
  */
 @Composable
-fun rememberBackupActions(onAdded: () -> Unit = {}): BackupActions {
+internal fun rememberBackupActions(viewModel: AppViewModel): BackupActions {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var notice by remember { mutableStateOf<Notice?>(null) }
@@ -74,7 +75,7 @@ fun rememberBackupActions(onAdded: () -> Unit = {}): BackupActions {
         notice = when (result) {
             CoreBackup.Result.Done -> Notice.Exported
             CoreBackup.Result.Imported -> Notice.Imported
-            is CoreBackup.Result.TooLarge -> Notice.TooLarge
+            is CoreBackup.Result.TooLarge -> Notice.TooLarge(from)
             is CoreBackup.Result.Failed -> Notice.Failed(BackupFailures.say(context, result.why, restoring))
         }
     }
@@ -107,13 +108,16 @@ fun rememberBackupActions(onAdded: () -> Unit = {}): BackupActions {
     }
 
     notice?.let { current ->
-        if (current is Notice.Addable) ForkBackupOffer(current.uri, onAdded, onDismiss = { notice = null })
+        if (current is Notice.Addable) ForkBackupOffer(current.uri, viewModel, onDismiss = { notice = null })
         else NoticeDialog(current, onDismiss = { notice = null },
                      onRestart = { ForgeUi.restart(context) },
                      onWithoutCopy = { uri -> importFrom(uri, withSafetyCopy = false) },
                      onImportAnyway = {
                          notice = Notice.Working(importing = true)
-                         scope.launch { finish(withContext(Dispatchers.IO) { CoreBackup.importStagedAnyway(context) }, restoring = true) }
+                         val from = (current as? Notice.TooLarge)?.uri
+                         scope.launch {
+                             finish(withContext(Dispatchers.IO) { CoreBackup.importStagedAnyway(context) }, restoring = true, from = from)
+                         }
                      })
     }
     return remember(exportLauncher, importLauncher) {
@@ -144,7 +148,7 @@ private fun NoticeDialog(notice: Notice, onDismiss: () -> Unit, onRestart: () ->
             onDismissRequest = {}, title = { Text(stringResource(R.string.forge_backup_imported_title)) },
             text = { Text(stringResource(R.string.forge_backup_imported_body)) },
             confirmButton = { TextButton(onClick = onRestart) { Text(stringResource(R.string.forge_backup_restart)) } })
-        Notice.TooLarge -> AlertDialog(
+        is Notice.TooLarge -> AlertDialog(
             onDismissRequest = onDismiss, text = { Text(stringResource(R.string.forge_backup_too_large)) },
             confirmButton = { TextButton(onClick = onImportAnyway) { Text(stringResource(R.string.forge_backup_import_anyway)) } },
             dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_cancel)) } })

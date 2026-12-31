@@ -1074,7 +1074,7 @@ private struct DeviceCard: View {
                     }
                     // The strap's own lock state (revision-3 hello), in plain words beside the firmware, so a
                     // wearer sees it without the strap log.
-                    if let lock = liveStrapLock?.lockState, lock == "locked" || lock == "unlocked" {
+                    if let lock = liveStrapLock?.shownLock {
                         Text("·").font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                         Text(lock == "locked" ? String(localized: "Strap locked") : String(localized: "Strap unlocked"))
                             .font(StrandFont.footnote.weight(lock == "locked" ? .semibold : .regular))
@@ -2104,6 +2104,16 @@ struct BondRefusedDemoScreen: View {
 struct StrapLockInfo: Equatable {
     let access: StrapHistoryAccess
     let lockState: String?
+
+    /// What the card says beside the firmware. "Locked" only when the resolver agrees: a strap that hands its history
+    /// over can still call itself locked, and the card then named it locked under a fresh sync (tester, 2026-12-31).
+    var shownLock: String? {
+        switch lockState {
+        case "locked": return access == .locked ? "locked" : nil
+        case "unlocked": return "unlocked"
+        default: return nil
+        }
+    }
 
     /// Only for the active WHOOP; nil for every other card.
     @MainActor static func active(_ device: PairedDevice, live: LiveState) -> StrapLockInfo? {

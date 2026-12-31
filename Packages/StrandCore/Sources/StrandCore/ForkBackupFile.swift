@@ -47,6 +47,12 @@ public enum ForkBackupFile {
         } catch { throw ImportFailure(error, file: picked) }
     }
 
+    /// Whether `settings.json` was written by the fork: only it keeps its whole state in there.
+    static func wroteSettings(_ settings: Data) -> Bool {
+        guard let values = try? JSONSerialization.jsonObject(with: settings) as? [String: Any] else { return false }
+        return values["aura.state"] is String
+    }
+
     static func problem(_ error: ForkBackupError) -> ImportProblem {
         switch error {
         case .unreadable: return .damaged
