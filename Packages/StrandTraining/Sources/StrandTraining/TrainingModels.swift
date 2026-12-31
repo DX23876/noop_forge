@@ -548,10 +548,14 @@ public typealias WorkoutDraftState = ActiveStrengthWorkoutState
 public struct ActiveExerciseCursor: Codable, Equatable, Sendable {
     public var exerciseId: UUID?
     public var setId: UUID?
+    /// The exercise is the one to do now, by the wearer's choice or because the last one was done. Nil when the cursor
+    /// marks where a set was just completed.
+    public var isAhead: Bool?
 
-    public init(exerciseId: UUID? = nil, setId: UUID? = nil) {
+    public init(exerciseId: UUID? = nil, setId: UUID? = nil, isAhead: Bool? = nil) {
         self.exerciseId = exerciseId
         self.setId = setId
+        self.isAhead = isAhead
     }
 }
 

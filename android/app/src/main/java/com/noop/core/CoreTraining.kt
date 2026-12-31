@@ -307,6 +307,8 @@ object CoreTraining {
     /** One place up (-1) or down (+1) in the session. */
     fun moveExercise(exercise: String, offset: Int): Draft? =
         change(JSONObject().put("change", "moveExercise").put("exercise", exercise).put("offset", offset))
+    /** One exercise at a time: on to the exercise that is next; one the wearer opened by hand stays. */
+    fun moveOn(): Draft? = change(JSONObject().put("change", "moveOn"))
     /** Ends the exercise early; the focus moves on to the next exercise with open sets. */
     fun skipExercise(exercise: String): Draft? =
         change(JSONObject().put("change", "skipExercise").put("exercise", exercise))

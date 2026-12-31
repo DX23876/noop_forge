@@ -167,6 +167,10 @@ struct NativeWorkoutLoggerView: View {
                     withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(field.setId, anchor: .center) }
                 }
                 .onAppear { scrolledExerciseId = nextExerciseId }
+                .onChangeCompat(of: model.activeExerciseIndex) { index in
+                    guard layout == .focus, model.draft.exercises.indices.contains(index) else { return }
+                    withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(model.draft.exercises[index].id, anchor: .top) }
+                }
                 .onChangeCompat(of: nextExerciseId) { id in
                     guard layout == .list, let id, let previous = scrolledExerciseId else {
                         scrolledExerciseId = id
@@ -707,6 +711,15 @@ struct NativeWorkoutLoggerView: View {
                     }
                 }
                 .id(model.draft.exercises[model.activeExerciseIndex].id)
+                // After an exercise's last set, and between the members of a superset, the next one opens by itself
+                // once the rest is over.
+                .task(id: model.moveOnKey) {
+                    guard !model.isRetrospective,
+                          let wait = model.moveOnWait(asksEffort: effortPreference != .off) else { return }
+                    try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+                    guard !Task.isCancelled else { return }
+                    withAnimation(reduceMotion ? nil : .snappy) { model.moveOn() }
+                }
             }
         case .list:
             if forgeSkin {

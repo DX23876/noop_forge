@@ -54,8 +54,10 @@ extension NativeWorkoutEngine {
         let order = (0..<exercises.count).map { (active + $0) % exercises.count }
         func openSet(_ index: Int) -> Int? { exercises[index].sets.firstIndex { !$0.isCompleted } }
         if let group = exercises[active].supersetId {
-            // Start after the active exercise so a tie moves the step on to the next member.
-            let members = (order.dropFirst() + [active]).filter { exercises[$0].supersetId == group }
+            // Start after the active exercise so a tie moves the step on to the next member, unless the cursor stands
+            // on the member whose turn it is.
+            let turns = draft.cursor?.isAhead == true ? order : Array(order.dropFirst()) + [active]
+            let members = turns.filter { exercises[$0].supersetId == group }
             let behind = members.filter { openSet($0) != nil }.min {
                 exercises[$0].sets.filter(\.isCompleted).count < exercises[$1].sets.filter(\.isCompleted).count
             }
@@ -64,6 +66,21 @@ extension NativeWorkoutEngine {
         for index in order { if let set = openSet(index) { return (index, set) } }
         return nil
     }
+
+    /// Puts the cursor on the exercise the next open set belongs to, for a page that shows one exercise at a time. An
+    /// exercise the wearer opened by hand stays. True when the exercise changed.
+    @discardableResult
+    public static func moveOn(in draft: inout WorkoutDraft) -> Bool {
+        guard draft.cursor?.isAhead != true, let next = nextOpenSet(in: draft) else { return false }
+        let exercise = draft.exercises[next.exercise]
+        guard exercise.id != (draft.cursor?.exerciseId ?? draft.exercises.first?.id) else { return false }
+        draft.cursor = .init(exerciseId: exercise.id, setId: exercise.sets[next.set].id, isAhead: true)
+        return true
+    }
+
+    /// How long that page waits without a rest running before it moves on: long enough to see the tick, and to say how
+    /// hard the set was where the wearer rates sets.
+    public static func moveOnDelay(asksEffort: Bool) -> Double { asksEffort ? 4 : 0.8 }
 
     /// The number a lifter reads for a set: working sets count from one past the warm-ups, and a drop or
     /// rest-pause segment belongs to its parent set and takes no number. Nil for a warm-up or a segment.

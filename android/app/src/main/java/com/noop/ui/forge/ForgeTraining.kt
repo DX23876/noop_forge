@@ -88,6 +88,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
@@ -146,6 +148,7 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -2092,8 +2095,13 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         if (always || session.exercises.firstOrNull { it.supersetId == group }?.id == exercise.id) SessionCircuit(circuit, session)
     }
 
+    val page = rememberScrollState()
+    val tops = remember { mutableStateMapOf<String, Int>() }
+    if (d != null && listed) LoggerMovesOn(d, layout, figures?.nextSetId, page, tops, rest, clock?.timed != null,
+                                           effortScale != "off") { change { CoreTraining.moveOn() } }
+
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState())
+        Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(page)
                    .padding(horizontal = ForgeMetrics.screenPadding).navigationBarsPadding()
                    .padding(bottom = if (rest != null || clock?.timed != null) 150.dp else ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -2173,7 +2181,12 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                         ExerciseCard(exercise, compact = false)
                     }
                     "compact" -> d.exercises.forEach { WaitingCircuit(it, d); ExerciseCard(it, compact = true) }
-                    else -> d.exercises.forEach { WaitingCircuit(it, d); ExerciseCard(it, compact = false) }
+                    else -> d.exercises.forEach {
+                        WaitingCircuit(it, d)
+                        Box(Modifier.onGloballyPositioned { at -> tops[it.id] = at.positionInParent().y.roundToInt() }) {
+                            ExerciseCard(it, compact = false)
+                        }
+                    }
                 }
                 if (listed) {
                     LoggerAddExerciseButton { picking = true }

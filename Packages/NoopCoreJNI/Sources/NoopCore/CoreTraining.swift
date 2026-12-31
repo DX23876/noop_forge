@@ -761,7 +761,11 @@ public enum CoreTraining {
         case "selectExercise":
             // The exercise the focus view shows, and its first open set (`NativeWorkoutSessionModel.selectExercise`).
             guard let exerciseUUID, let e = draft.exercises.firstIndex(where: { $0.id == exerciseUUID }) else { return draft }
-            draft.cursor = .init(exerciseId: exerciseUUID, setId: draft.exercises[e].sets.first(where: { !$0.isCompleted })?.id)
+            draft.cursor = .init(exerciseId: exerciseUUID, setId: draft.exercises[e].sets.first(where: { !$0.isCompleted })?.id,
+                                 isAhead: true)
+        case "moveOn":
+            // One exercise at a time: on to the exercise that is next (`NativeWorkoutSessionModel.moveOn`).
+            guard draft.state == .active, NativeWorkoutEngine.moveOn(in: &draft) else { return draft }
         case "removeExercise":
             guard let exerciseUUID else { return draft }
             try? NativeWorkoutEngine.removeExercise(exerciseUUID, from: &draft)

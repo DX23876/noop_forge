@@ -14,6 +14,9 @@ final class SessionTakeawayTests: XCTestCase {
         XCTAssertEqual(strength(13, bests: ["Squat", "Row"], up: 2), .best(exercise: "Squat", more: 1))
         XCTAssertEqual(strength(up: 2, down: 1), .stronger(up: 2, compared: 4))
         XCTAssertEqual(strength(), .held)
+        XCTAssertEqual(SessionTakeaway.strength(daysSinceLast: 3, bests: [], up: 0, down: 0, compared: 1, sets: 1,
+                                                fewerSets: SessionTakeaway.clearlyFewer(sets: 1, than: 4)), .lighter)
+        XCTAssertFalse(SessionTakeaway.clearlyFewer(sets: 3, than: 4))
         XCTAssertEqual(strength(up: 1, down: 2), .lighter)
         XCTAssertEqual(strength(compared: 0), .sets(12))
         XCTAssertNil(strength(sets: 0))

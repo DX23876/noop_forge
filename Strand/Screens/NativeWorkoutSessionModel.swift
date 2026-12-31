@@ -15,7 +15,7 @@ import WhoopStore
 final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     @Published var draft: WorkoutDraft {
         // Every way the timer changes (a completed set, ±15 s, pause, skip, restore) re-arms the strap cue.
-        didSet { if oldValue.timer != draft.timer { scheduleStrapCues() } }
+        didSet { if oldValue.timer != draft.timer { scheduleStrapCues(); scheduleRestEnd() } }
     }
     @Published var sessionRPE: Double?
     @Published var errorMessage: String?
@@ -116,6 +116,7 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     private var lastStrapStepAt: Int?
     /// The pending buzz for the running timer, replaced whenever the timer changes.
     private var strapCueTask: Task<Void, Never>?
+    private var restEndTask: Task<Void, Never>?
     /// The pending Lock Screen refresh at the running rest's end, keyed by that end.
     private var restEndPublish: (end: Int, task: Task<Void, Never>)?
 
@@ -140,6 +141,7 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         publishCompanionState()
         // A session restored mid-rest still gets its buzz.
         scheduleStrapCues()
+        scheduleRestEnd()
     }
 
     /// Entered after the fact: no heart rate, no minimized bar, and it never blocks a live start.
@@ -189,8 +191,35 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     func selectExercise(at index: Int) {
         guard draft.exercises.indices.contains(index) else { return }
         draft.cursor = .init(exerciseId: draft.exercises[index].id,
-                             setId: draft.exercises[index].sets.first(where: { !$0.isCompleted })?.id)
+                             setId: draft.exercises[index].sets.first(where: { !$0.isCompleted })?.id, isAhead: true)
         touchAndPersist()
+    }
+
+    /// One exercise at a time: goes on to the exercise that is next.
+    func moveOn() {
+        guard draft.state == .active, NativeWorkoutEngine.moveOn(in: &draft) else { return }
+        touchAndPersist()
+    }
+
+    /// What the wait before `moveOn` depends on: another set, a rest that starts, changes or ends, a pause.
+    struct MoveOnKey: Equatable {
+        var cursor: ActiveExerciseCursor?
+        var completed: Int
+        var timer: WorkoutTimerState?
+        var active: Bool
+    }
+
+    var moveOnKey: MoveOnKey {
+        MoveOnKey(cursor: draft.cursor, completed: completedSetCount, timer: draft.timer, active: draft.state == .active)
+    }
+
+    /// Seconds until the page may move on: the rest that is left, or a moment without one. Nil while a pause or a timed
+    /// set holds it.
+    func moveOnWait(asksEffort: Bool) -> Double? {
+        guard draft.state == .active else { return nil }
+        guard let timer = draft.timer else { return NativeWorkoutEngine.moveOnDelay(asksEffort: asksEffort) }
+        guard timer.kind != .timedSet, timer.pausedRemainingSeconds == nil else { return nil }
+        return Double(WorkoutTimerCoordinator.remaining(timer, now: Self.unixNow))
     }
 
     /// Pauses or resumes only this session. It never touches another recording that happens to run.
@@ -726,6 +755,7 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
             try await repo.finishNativeWorkout(workout)
             TrainingRestNotification.cancel(for: draft.id)
             strapCueTask?.cancel()
+            restEndTask?.cancel()
             let saved = workout
             Task { await repo.linkNativeWorkoutPhysiology(saved) }
             return workout
@@ -757,6 +787,7 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
         }
         TrainingRestNotification.cancel(for: draft.id)
         strapCueTask?.cancel()
+        restEndTask?.cancel()
         return true
     }
 
@@ -982,6 +1013,24 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
             if delay > 0 { try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000)) }
             guard !Task.isCancelled else { return }
             self?.fireStrapCue(cue)
+        }
+    }
+
+    /// A rest that is over goes by itself, as on Android, unless the wearer lets it count on past zero. It stood at 0:00
+    /// until the next set or Skip. A second later than its end, so the sound and the vibration of the end come first.
+    private func scheduleRestEnd() {
+        restEndTask?.cancel()
+        restEndTask = nil
+        guard !discarded, !isRetrospective, let timer = draft.timer, timer.kind != .timedSet,
+              timer.pausedRemainingSeconds == nil else { return }
+        let delay = max(0, Date(timeIntervalSince1970: TimeInterval(timer.endsAtTs + 1)).timeIntervalSinceNow)
+        restEndTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            guard !Task.isCancelled, let self, !self.discarded, self.draft.timer == timer,
+                  !TrainingPreferences.restRules.countPastZero else { return }
+            self.draft.timer = nil
+            self.draft.timerPausedByWorkout = nil
+            self.touchAndPersist()
         }
     }
 

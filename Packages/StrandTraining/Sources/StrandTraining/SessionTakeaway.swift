@@ -37,17 +37,21 @@ public enum SessionTakeaway: Equatable, Sendable {
     ///   - daysSinceLast: days since the strength session before this one, nil when there is none.
     ///   - bests: exercises that beat everything logged before, best first.
     ///   - compared: exercises with an earlier session; `up` and `down` of them moved.
+    ///   - fewerSets: clearly fewer sets of the compared exercises than last time (`clearlyFewer`).
     public static func strength(daysSinceLast: Int?, bests: [String], up: Int, down: Int, compared: Int,
-                                sets: Int) -> SessionTakeaway? {
+                                sets: Int, fewerSets: Bool = false) -> SessionTakeaway? {
         guard sets > 0 else { return nil }
         guard let daysSinceLast else { return .firstStrength }
         if daysSinceLast >= breakDays { return .back(days: daysSinceLast) }
         if let first = bests.first { return .best(exercise: first, more: bests.count - 1) }
         guard compared > 0 else { return .sets(sets) }
         if up > 0, up >= down { return .stronger(up: up, compared: compared) }
-        if up == 0, down == 0 { return .held }
+        if up == 0, down == 0, !fewerSets { return .held }
         return .lighter
     }
+
+    /// A session cut short is not "the same as last time" for one set at the old weight: under three quarters of the sets.
+    public static func clearlyFewer(sets: Int, than last: Int) -> Bool { sets * 4 < last * 3 }
 
     /// - Parameters:
     ///   - seconds: the session's active seconds.

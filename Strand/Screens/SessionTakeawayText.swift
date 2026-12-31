@@ -46,11 +46,21 @@ enum SessionTakeawayText {
             exercise.sets.contains { $0.phase == .work && $0.isCompleted }
                 && history.entries(for: exercise.exerciseId).contains { $0.startTs < workout.startedAt }
         }.map(\.exerciseId)).count
+        // The same exercises' sets, this time and in each one's session before.
+        var now = 0, before = 0
+        for exercise in workout.exercises {
+            let done = exercise.sets.filter { $0.phase == .work && $0.isCompleted }.count
+            guard done > 0, let last = history.entries(for: exercise.exerciseId)
+                .filter({ $0.startTs < workout.startedAt }).max(by: { $0.startTs < $1.startTs }) else { continue }
+            now += done
+            before += last.workingSets.count
+        }
         let sets = workout.exercises.flatMap(\.sets).filter { $0.phase == .work && $0.isCompleted }.count
         return SessionTakeaway.strength(
             daysSinceLast: history.lastStart(before: workout.startedAt).map { days(from: $0, to: workout.startedAt) },
             bests: bests, up: highlights.changes.filter { $0.direction > 0 }.count,
-            down: highlights.changes.filter { $0.direction < 0 }.count, compared: compared, sets: sets).map(line)
+            down: highlights.changes.filter { $0.direction < 0 }.count, compared: compared, sets: sets,
+            fewerSets: SessionTakeaway.clearlyFewer(sets: now, than: before)).map(line)
     }
 
     /// A finished recording by its time and its seconds in the five heart-rate zones.
