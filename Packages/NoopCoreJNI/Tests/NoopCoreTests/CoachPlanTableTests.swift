@@ -191,6 +191,7 @@ final class CoachPlanTableTests: XCTestCase {
         for old in shared.proposals { shared.remove(old.id) }
         XCTAssertTrue(shared.propose(missed))
         XCTAssertTrue(shared.propose(trained))
+        for session in [missed, trained] { shared.accept(session.id) }
         defer { for p in shared.proposals { shared.remove(p.id) }; shared.setReconciliationResolutions([]) }
         let db = try await WhoopStore.inMemory()
         let from = Int(start.timeIntervalSince1970)

@@ -1,4 +1,4 @@
-import StrandTraining
+@testable import StrandTraining
 import WhoopStore
 import XCTest
 @testable import StrandCore
