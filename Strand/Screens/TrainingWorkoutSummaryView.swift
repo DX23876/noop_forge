@@ -139,7 +139,13 @@ struct StrengthWorkoutSummaryView: View {
         return figures
     }
 
-    private var sessionFacts: some View {
+    /// Left out when it would only say "0 warm-up sets" beside one exercise the list below names.
+    @ViewBuilder private var sessionFacts: some View {
+        if summary.warmupSetCount > 0 || summary.exerciseCount > 1
+            || summary.elapsedDurationS - summary.activeDurationS >= 60 { sessionFactsCard }
+    }
+
+    private var sessionFactsCard: some View {
         NoopCard {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: NoopMetrics.gap)],
                       alignment: .leading, spacing: NoopMetrics.gap) {
@@ -148,8 +154,8 @@ struct StrengthWorkoutSummaryView: View {
                 if summary.elapsedDurationS - summary.activeDurationS >= 60 {
                     fact("Elapsed", duration(summary.elapsedDurationS))
                 }
-                fact("Warm-up sets", summary.warmupSetCount.formatted())
-                fact("Exercises", summary.exerciseCount.formatted())
+                if summary.warmupSetCount > 0 { fact("Warm-up sets", summary.warmupSetCount.formatted()) }
+                if summary.exerciseCount > 1 { fact("Exercises", summary.exerciseCount.formatted()) }
             }
         }
     }

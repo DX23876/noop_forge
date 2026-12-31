@@ -332,7 +332,10 @@ struct NativeWorkoutLoggerView: View {
                 Button("OK", role: .cancel) {}
             } message: { Text(model.errorMessage ?? "") }
             .sheet(isPresented: $finishing) {
-                finishSheet.onAppear {
+                finishSheet
+                // The title stood right under the sheet's grabber.
+                .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: NoopMetrics.space3) }
+                .onAppear {
                     guard sessionRpe == nil || sessionRpe == filledRpe else { return }
                     filledRpe = SessionRatingSuggestion.rpe(for: model.draft)
                     sessionRpe = filledRpe
