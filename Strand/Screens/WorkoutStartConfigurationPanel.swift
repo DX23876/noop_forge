@@ -14,6 +14,8 @@ struct WorkoutStartConfigurationPanel: View {
     var targetZone: Int? = nil
     /// Opens the page that waits for the strap's double tap; nil where nothing is started.
     var onReady: (() -> Void)? = nil
+    /// The target zone's own row, where the panel's page lets it be chosen.
+    var zoneChoice: ZoneTrainingTargetPicker? = nil
     /// Announcements are opt-in and remembered; detailed choices share the in-workout settings.
     @AppStorage(WorkoutVoiceCoach.enabledKey) private var voiceEnabled = false
     @State private var showsFeedbackSettings = false
@@ -77,6 +79,10 @@ struct WorkoutStartConfigurationPanel: View {
                 if IntervalTemplate.offered(forSport: sport.name) {
                     Divider()
                     IntervalStartPicker(gpsEnabled: gpsEnabled)
+                }
+                if let zoneChoice {
+                    Divider()
+                    zoneChoice
                 }
                 HStack(spacing: NoopMetrics.space3) {
                     Button("Workout settings", systemImage: "slider.horizontal.3") { showsFeedbackSettings = true }

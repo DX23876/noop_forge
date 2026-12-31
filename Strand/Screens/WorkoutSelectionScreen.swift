@@ -257,17 +257,16 @@ struct WorkoutSelectionScreen: View {
 
     @ViewBuilder private var startPanel: some View {
         if configuresRoute, let selectedSport {
-            VStack(spacing: NoopMetrics.space2) {
-                if offersZoneTraining { ZoneTrainingTargetPicker(selection: $targetZone, zoneSet: profile.hrZoneSet, compact: true) }
-                WorkoutStartConfigurationPanel(
-                    sport: selectedSport,
-                    gpsEnabled: $gpsEnabled,
-                    actionVerb: actionVerb,
-                    onStart: startSelected,
-                    targetZone: offersZoneTraining ? targetZone : nil,
-                    onReady: readyAction
-                )
-            }
+            WorkoutStartConfigurationPanel(
+                sport: selectedSport,
+                gpsEnabled: $gpsEnabled,
+                actionVerb: actionVerb,
+                onStart: startSelected,
+                targetZone: offersZoneTraining ? targetZone : nil,
+                onReady: readyAction,
+                zoneChoice: offersZoneTraining
+                    ? ZoneTrainingTargetPicker(selection: $targetZone, zoneSet: profile.hrZoneSet, compact: true) : nil
+            )
             .padding(.horizontal, NoopMetrics.screenPadding)
             .padding(.vertical, NoopMetrics.space3)
             .background(.ultraThinMaterial)
@@ -493,9 +492,12 @@ struct ZoneTrainingTargetPicker: View {
 
     private var choice: some View {
         HStack(spacing: NoopMetrics.space3) {
-            Text("Target zone")
-                .font(StrandFont.body)
-                .foregroundStyle(StrandPalette.textPrimary)
+            if compact {
+                Label("Target zone", systemImage: "target")
+                    .font(StrandFont.subhead).foregroundStyle(StrandPalette.textPrimary)
+            } else {
+                Text("Target zone").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
+            }
             Spacer(minLength: NoopMetrics.space2)
             SelectionSheetPicker(title: "Target zone", selection: $selection, options: zoneOptions)
                 .fixedSize()
