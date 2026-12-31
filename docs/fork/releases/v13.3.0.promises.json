@@ -751,5 +751,43 @@
   "android": [
    "android/app/src/main/java/com/noop/ui/forge/ForgeStrengthStart.kt: KeptRest.end(context)"
   ]
+ },
+ "A photo when you are done": {
+  "iphone": [
+   "Strand/Screens/WorkoutDoneHero.swift: struct WorkoutDoneHero"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeStrengthSession.kt: s.photo.orEmpty()"
+  ]
+ },
+ "Swaps that fit": {
+  "iphone": [
+   "Strand/Screens/NativeWorkoutLoggerView.swift: ExerciseSwap.suggestions("
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/core/CorePlans.kt: \"plans.swapOptions\""
+  ]
+ },
+ "A short rest keeps your week": {
+  "iphone": [
+   "Strand/Data/Repository.swift: store.activateTrainingProgram(id"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/core/CorePlans.kt: \"plans.activate\""
+  ]
+ },
+ "iPhone: links on some pages seemed dead": {
+  "only": "iphone",
+  "iphone": [
+   "StrandiOS/Forge/Studio/StudioPlanView.swift: Pause"
+  ]
+ },
+ "One is no longer counted as many": {
+  "iphone": [
+   "Strand/Resources/Localizable.xcstrings: \"value\" : \"%lld day without it\""
+  ],
+  "android": [
+   "android/app/src/main/res/values/strings_catalogue.xml: <plurals"
+  ]
  }
 }
