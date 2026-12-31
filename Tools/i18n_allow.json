@@ -218,7 +218,7 @@
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld AU", "lang": ["de"], "kind": "unit", "reason": "unit/format"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld AU", "lang": ["zh-Hans"], "kind": "unit", "reason": "arbitrary units"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld AU", "lang": ["zh-Hant"], "kind": "unit", "reason": "arbitrary units"},
-    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld–%lld bpm", "lang": ["zh-Hans", "zh-Hant"], "kind": "unit", "reason": "bpm is written so in Chinese, as in the unit alone"},
+    {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "in", "lang": ["de", "pl"], "kind": "unit", "reason": "inches, beside a body measurement"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld bpm avg", "lang": ["it"], "kind": "unit", "reason": "same in Italian"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld g", "lang": ["de"], "kind": "unit", "reason": "unit/format"},
     {"catalog": "Strand/Resources/Localizable.xcstrings", "key": "%lld g", "lang": ["es"], "kind": "unit", "reason": "unit/abbreviation"},
