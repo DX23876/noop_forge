@@ -1477,7 +1477,7 @@
     <string name="forge_body_pct">%1$s %%</string>
     <string name="forge_body_pct_estimated" formatted="false">% geschätzt</string>
     <string name="forge_body_title">Körper</string>
-    <string name="forge_body_weigh_ins">Messungen</string>
+    <string name="forge_body_weigh_ins">Wiegungen</string>
     <string name="forge_body_weight">Gewicht</string>
     <string name="forge_bp_back">Hinten</string>
     <string name="forge_bp_cancel">Abbrechen</string>

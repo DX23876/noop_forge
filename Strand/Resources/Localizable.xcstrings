@@ -584211,7 +584211,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Messungen"
+            "value" : "Wiegungen"
           }
         },
         "en" : {
@@ -993086,7 +993086,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Messwerte vom Band"
+            "value" : "Messwerte vom Strap"
           }
         },
         "es" : {
@@ -996884,7 +996884,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du kommst von Aura? Erstelle dort ein Backup und wähle die Datei hier aus. Forge ergänzt, was noch fehlt: Messwerte vom Band, Nächte, Trainings, Essen, Gewicht, Tagebuch und mehr. Was schon da ist, bleibt unverändert."
+            "value" : "Du kommst von Aura? Erstelle dort ein Backup und wähle die Datei hier aus. Forge ergänzt, was noch fehlt: Messwerte vom Strap, Nächte, Trainings, Essen, Gewicht, Tagebuch und mehr. Was schon da ist, bleibt unverändert."
           }
         },
         "es" : {

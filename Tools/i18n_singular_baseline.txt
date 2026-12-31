@@ -18,6 +18,7 @@
 
 # android 35 -> 38 on 2026-12-27 is not three new strings: since the generated file exists the gate reads
 # every file of `values/`, and three had stood in files beside strings.xml unseen.
+# Two of Apple's cannot be one: the time a long sync has to go starts at 2 minutes and at 2 hours (`HistoryCatchUp.rounded`).
 
 android 37
-apple 112
+apple 114

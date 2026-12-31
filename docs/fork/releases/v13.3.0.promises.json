@@ -719,5 +719,13 @@
   "iphone": [
    "Strand/System/NoticeDesk.swift: NoticePlan.plan("
   ]
+ },
+ "When your data does not open": {
+  "iphone": [
+   "Strand/Screens/StoreProblemView.swift: struct StoreProblem"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/StoreProblemPage.kt: @Composable"
+  ]
  }
 }
