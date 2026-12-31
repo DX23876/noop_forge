@@ -598,13 +598,17 @@ private struct HeightMarks {
 }
 
 extension LoopFinder {
+    /// Assumption, the middle of what the search for a flat loop tries.
+    static let steepMeters = 12.0
+
     /// A spot on a way: `at` metres from the first end of the edge, along its line.
     private struct Spot { var edge: Int32, at: Double, length: Double, away: Double }
 
     /// The good way from one place to another for this sport. nil when there is none, or when the task was cancelled.
-    public func way(from a: WayPoint, to b: WayPoint) -> RoutedWay? {
+    /// `avoidsSteep`: a metre up counts as much as `steepMeters` of flat way, so the way leads around a hill where that is not much farther.
+    public func way(from a: WayPoint, to b: WayPoint, avoidsSteep: Bool = false) -> RoutedWay? {
         guard r.nodeCount > 0, let s = spot(near: a), let t = spot(near: b) else { return nil }
-        let w = weight(Weight(style: .plain, ground: .any))
+        let w = weight(Weight(style: avoidsSteep ? .avoid(Self.steepMeters) : .plain, ground: .any))
         func cost(_ step: Int32, share: Double) -> Double { let c = w[Int(step)]; return c == .infinity ? .infinity : Double(c) * share }
         func out(_ spot: Spot, forward: Bool) -> Double { forward ? 1 - spot.at / spot.length : spot.at / spot.length }
 

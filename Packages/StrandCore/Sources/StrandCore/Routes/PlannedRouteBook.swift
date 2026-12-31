@@ -52,7 +52,7 @@ public enum PlannedRouteBook {
     }
 
     public enum Refusal: String, Error, Codable, CaseIterable, Sendable {
-        /// Not a GPX file, or none with a way in it.
+        /// No file this reads, or none with a way in it.
         case file
         case tooShort, tooLong
         /// Fewer than two points.
@@ -84,16 +84,30 @@ public enum PlannedRouteBook {
         return r
     }
 
-    public static func delete(_ id: String, store: WhoopStore) async throws { try await store.deleteRaceRecord(.plannedRoute, id: id) }
+    public static func delete(_ id: String, store: WhoopStore) async throws {
+        try await store.deleteRaceRecord(.plannedRoute, id: id)
+        try await store.deleteRaceRecord(.favouriteRoute, id: "plan:\(id)")
+    }
+
+    /// Stores both parts of a way as new ones; the one it came from stays as it is. Their names count on from its own.
+    @discardableResult
+    public static func split(_ plan: RoutePlan, at i: Int, name: String, store: WhoopStore, now: Int) async throws -> [PlannedRoute] {
+        guard let parts = plan.split(at: i) else { throw Refusal.notReady }
+        let own = clean(name)
+        // The newest stands first in the list, so the first part is stored last.
+        let second = try await save(parts.second, name: own.isEmpty ? "" : "\(own) 2", store: store, now: now)
+        let first = try await save(parts.first, name: own.isEmpty ? "" : "\(own) 1", store: store, now: now + 1)
+        return [first, second]
+    }
 
     static func clean(_ name: String) -> String { String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(60)) }
 
     // MARK: Files
 
-    /// A way out of a GPX file. The file is not kept. The same way brought twice is one: the answer is then the one that is there.
+    /// A way out of a GPX, TCX or FIT file. The file is not kept. The same way brought twice for one sport is one: the answer is then the one that is there.
     public static func bring(_ data: Data, fileName: String, family: PlannedDay.Family, store: WhoopStore, now: Int) async throws -> PlannedRoute {
         let plan = try await Task.detached(priority: .userInitiated) { () throws -> RoutePlan in
-            guard let file = CourseFile.read(data) else { throw Refusal.file }
+            guard let file = CourseFile.readAny(data) else { throw Refusal.file }
             do {
                 return try RoutePlan(file: file.points.map { CoursePoint(lat: $0.lat, lon: $0.lon, elevationM: $0.elevationM) }, family: family)
             } catch CourseRouteError.tooShort { throw Refusal.tooShort
@@ -101,8 +115,8 @@ public enum PlannedRouteBook {
             } catch { throw Refusal.file }
         }.value
         let line = RouteMatch.encode(plan.line)
-        if let known = try await all(store: store).first(where: { RouteMatch.encode($0.plan.line) == line }) { return known }
-        let name = fileName.replacingOccurrences(of: ".gpx", with: "", options: [.caseInsensitive, .anchored, .backwards]).replacingOccurrences(of: "_", with: " ")
+        if let known = try await all(store: store).first(where: { $0.plan.family == plan.family && RouteMatch.encode($0.plan.line) == line }) { return known }
+        let name = fileName.replacingOccurrences(of: "\\.(gpx|tcx|fit)$", with: "", options: [.caseInsensitive, .regularExpression]).replacingOccurrences(of: "_", with: " ")
         return try await save(plan, name: name, store: store, now: now)
     }
 
@@ -160,7 +174,7 @@ public enum RoutePaths {
                 let open = Set(out.gaps)
                 for gap in group where open.contains(gap) {
                     if Task.isCancelled { return out }
-                    guard let way = finder.way(from: WayPoint(gap.from.lat, gap.from.lon), to: WayPoint(gap.to.lat, gap.to.lon)) else { continue }
+                    guard let way = finder.way(from: WayPoint(gap.from.lat, gap.from.lon), to: WayPoint(gap.to.lat, gap.to.lon), avoidsSteep: plan.avoidsSteep) else { continue }
                     out.fill(gap, path: way.line, heights: way.evenHeights, source: .region)
                 }
                 if out.gaps.isEmpty { return out }
@@ -202,6 +216,13 @@ public enum RoutePlanText {
     }
     /// Rounded as every climb out of map data, for a host that says it in the wearer's unit.
     public static func climbAboutM(_ meters: Double?) -> Int? { meters.map(LoopRoutes.about) }
+    /// After several files at once. `failed` of them held no route.
+    public static func brought(_ count: Int, failed: Int) -> [CatalogPhrase] {
+        var out = [CatalogPhrase("routePlan.brought", "Routes in your list from these files: %lld", [.int(count)])]
+        if failed > 0 { out.append(CatalogPhrase("routePlan.broughtFailed", "Files without a route that can be used: %lld", [.int(failed)])) }
+        return out
+    }
+    public static let avoidSteep = CatalogPhrase("routePlan.avoidSteep", "Around steep climbs")
     public static let climbUnknown = CatalogPhrase("routePlan.climbUnknown", "Climb not known")
     public static let paceUnknown = CatalogPhrase("routePlan.paceUnknown", "The time appears once you have recorded a route in this sport.")
     public static let paceMethod = CatalogPhrase("routePlan.paceMethod", "The time comes from your usual pace.")
@@ -237,7 +258,7 @@ public enum RoutePlanText {
 
     public static func refusal(_ r: PlannedRouteBook.Refusal) -> CatalogPhrase {
         switch r {
-        case .file: return CatalogPhrase("routePlan.refusal.file", "This is not a GPX file with a route in it.")
+        case .file: return CatalogPhrase("routePlan.refusal.file", "There is no route in this file. GPX, TCX and FIT files work.")
         case .tooShort: return CatalogPhrase("routePlan.refusal.tooShort", "The route in this file is too short.")
         case .tooLong: return CatalogPhrase("routePlan.refusal.tooLong", "The route in this file is longer than 1,000 km.")
         case .notReady: return CatalogPhrase("routePlan.refusal.notReady", "Set at least two points first.")

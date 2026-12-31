@@ -26,7 +26,7 @@ final class CoreWayPlanTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(state["meters"] as? Double), 2_224, accuracy: 3); XCTAssertEqual(state["seconds"] as? Double, 1_800)
         XCTAssertEqual((state["noteTexts"] as? [String])?.count, 1, "straight lines are called what they are"); XCTAssertNil(state["creditText"]); XCTAssertEqual(state["hasMapData"] as? Bool, false)
         let saved = try await call("wayplan.save", ["plan": try XCTUnwrap(state["plan"]), "name": "Canal"]), id = try XCTUnwrap(saved["id"] as? String)
-        let own = await CoreOwnRoutes.run(["now": 1_790_000_000, "timeZone": "UTC"], store: store)
+        let own = await CoreOwnRoutes.run("routes.own", ["now": 1_790_000_000, "timeZone": "UTC"], store: store)
         let list = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(own.utf8)) as? [String: Any])
         let planned = try XCTUnwrap((list["planned"] as? [[String: Any]])?.first)
         XCTAssertEqual(planned["title"] as? String, "Canal"); XCTAssertEqual(planned["name"] as? String, "Canal"); XCTAssertEqual(planned["polyline"] as? String, state["polyline"] as? String); XCTAssertEqual(planned["canBeFollowed"] as? Bool, true)
@@ -43,6 +43,28 @@ final class CoreWayPlanTests: XCTestCase {
         let odd = try await call("wayplan.look", ["way": "nonsense"]); XCTAssertEqual(odd["error"] as? String, "args")
         let early = try await call("wayplan.before", ["way": "plan:\(id)", "maxHR": 190, "sex": "male"])
         XCTAssertEqual(early.count, 0, "without a pace nobody can say when it ends")
+        // Marked, found and sorted.
+        func shelf(_ op: String, _ args: [String: Any]) async throws -> [String: Any] {
+            let out = await CoreOwnRoutes.run(op, args.merging(["now": 1_790_000_000, "timeZone": "UTC"]) { a, _ in a }, store: store)
+            return try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(out.utf8)) as? [String: Any], out)
+        }
+        let line = try XCTUnwrap(planned["polyline"] as? String)
+        var mark = try await shelf("routes.favourite", ["way": "plan:\(id)", "polyline": line]); XCTAssertEqual(mark["isFavourite"] as? Bool, false)
+        mark = try await shelf("routes.favourite", ["way": "plan:\(id)", "polyline": line, "on": true]); XCTAssertEqual(mark["isFavourite"] as? Bool, true)
+        let items = try XCTUnwrap(try await shelf("routes.own", [:])["items"])
+        let found = try await shelf("routes.shelf", ["items": items, "search": "can", "order": "nearest", "lat": 50.01, "lon": 8.0])
+        let row = try XCTUnwrap((found["rows"] as? [[String: Any]])?.first)
+        XCTAssertEqual(row["id"] as? String, "plan:\(id)"); XCTAssertEqual(try XCTUnwrap(row["awayM"] as? Double), 1_112, accuracy: 3)
+        let none = try await shelf("routes.shelf", ["items": items, "search": "river"]); XCTAssertEqual((none["rows"] as? [Any])?.count, 0); XCTAssertNotNil(none["emptyText"])
+        // Both ways round, several files at once, and cut in two.
+        let turned = try await call("wayplan.edit", ["plan": try XCTUnwrap(state["plan"]), "action": "reverse"])
+        XCTAssertEqual(((turned["points"] as? [[String: Any]])?.first)?["lat"] as? Double, 50.02); XCTAssertEqual(turned["canSplit"] as? [Bool], [false, false])
+        let all = try await call("wayplan.bringAll", ["files": [["file": file, "name": "a.gpx"], ["file": "/nowhere", "name": "b.fit"]], "family": "walking"])
+        XCTAssertEqual(all["ids"] as? [String], [id]); XCTAssertEqual((all["noteTexts"] as? [String])?.count, 2)
+        let long = try await call("wayplan.edit", ["plan": try XCTUnwrap(state["plan"]), "action": "add", "lat": 50.03, "lon": 8.0])
+        let parts = try await call("wayplan.split", ["plan": try XCTUnwrap(long["plan"]), "index": 1, "name": "Canal"]), halves = try XCTUnwrap(parts["ids"] as? [String])
+        XCTAssertEqual(halves.count, 2)
+        for half in halves { _ = try await call("wayplan.delete", ["id": half]) }
         _ = try await call("wayplan.delete", ["id": id])
         let gone = try await call("wayplan.open", ["id": id]); XCTAssertEqual(gone["error"] as? String, "notFound"); XCTAssertNotNil(gone["text"])
         try Data("no".utf8).write(to: URL(fileURLWithPath: file))

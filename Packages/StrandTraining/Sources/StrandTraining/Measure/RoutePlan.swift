@@ -43,6 +43,12 @@ public struct RoutePlan: Codable, Equatable, Sendable {
 
         static func open(_ a: RouteFix, _ b: RouteFix) -> Leg { Leg(from: a, to: b, line: [a, b], heights: nil, source: .open, straightM: 0) }
         public var meters: Double { keptM ?? RouteMatch.length(line) }
+        /// The same way walked from its end.
+        var reversed: Leg {
+            var l = Leg(from: to, to: from, line: Array(line.reversed()), heights: heights.map { Array($0.reversed()) }, source: source, straightM: straightM)
+            l.keptM = keptM
+            return l
+        }
         /// As it may be kept and given on.
         var kept: Leg {
             guard source == .apple, !isBare else { return self }
@@ -88,6 +94,10 @@ public struct RoutePlan: Codable, Equatable, Sendable {
         case remove(Int)
         case shape(Shape)
         case family(PlannedDay.Family)
+        /// The other way round. A loop still starts where it starts; a way out and back is the same both ways.
+        case reverse
+        /// Around steep climbs where the map data on the phone knows the heights.
+        case avoidSteep(Bool)
         /// Looks for every way again, after the wearer chose another way of finding them. A line from a file stays.
         case reopen
     }
@@ -96,6 +106,8 @@ public struct RoutePlan: Codable, Equatable, Sendable {
     public private(set) var legs: [Leg]
     public private(set) var shape: Shape
     public private(set) var family: PlannedDay.Family
+    /// Only ways out of map data can follow this wish: no other source says how steep a path is before it is chosen.
+    public private(set) var avoidsSteep = false
 
     /// The sports a way is planned for.
     public static let families: [PlannedDay.Family] = [.running, .walking, .hiking, .cycling]
@@ -111,7 +123,7 @@ public struct RoutePlan: Codable, Equatable, Sendable {
         self.family = Self.families.contains(family) ? family : .walking
     }
 
-    enum CodingKeys: String, CodingKey { case points, legs, shape, family }
+    enum CodingKeys: String, CodingKey { case points, legs, shape, family, avoidsSteep }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let read = try c.decode([RouteFix].self, forKey: .points)
@@ -120,6 +132,7 @@ public struct RoutePlan: Codable, Equatable, Sendable {
         legs = try c.decode([Leg].self, forKey: .legs)
         shape = Shape(rawValue: try c.decode(String.self, forKey: .shape)) ?? .oneWay
         family = PlannedDay.Family(rawValue: try c.decode(String.self, forKey: .family)) ?? .walking
+        avoidsSteep = try c.decodeIfPresent(Bool.self, forKey: .avoidsSteep) ?? false
         arrange()
     }
 
@@ -150,9 +163,43 @@ public struct RoutePlan: Codable, Equatable, Sendable {
             // On foot is on foot. A ride may not go everywhere a walk does.
             if (f == .cycling) != (family == .cycling) { p.reopen(bare: true) }
         case .reopen: p.reopen(bare: false)
+        case .reverse:
+            guard canReverse else { return self }
+            let way: [RouteFix] = points.reversed()
+            p.points = shape == .loop ? [points[0]] + Array(way.dropLast()) : way
+            // A ride may not go back along every way it came: those are looked for again.
+            let rides = family == .cycling
+            p.legs = legs.reversed().map { (l: Leg) -> Leg in
+                if rides, l.source == .region || l.source == .apple { return Leg.open(l.to, l.from) }
+                return l.reversed
+            }
+        case .avoidSteep(let on):
+            guard on != avoidsSteep else { return self }
+            p.avoidsSteep = on
+            p.legs = legs.map { (l: Leg) -> Leg in l.source == .region ? Leg.open(l.from, l.to) : l }
         }
         p.arrange()
         return p
+    }
+
+    public var canReverse: Bool { isReady && shape != .outAndBack }
+
+    /// Whether the way can be cut in two at a point: one with some way before and behind it.
+    public func canSplit(at i: Int) -> Bool { i > 0 && (shape == .loop ? i < points.count : i < points.count - 1) }
+
+    /// The way up to a point and the way from there on, each with the lines it has. Of a loop the second one leads back to the start. A way out and
+    /// back stays one on both sides.
+    public func split(at i: Int) -> (first: RoutePlan, second: RoutePlan)? {
+        guard canSplit(at: i) else { return nil }
+        var a = self, b = self
+        a.points = Array(points[...i])
+        b.points = Array(points[i...])
+        if shape == .loop {
+            a.shape = .oneWay; b.shape = .oneWay
+            b.points.append(points[0])
+        }
+        a.arrange(); b.arrange()
+        return (a, b)
     }
 
     /// A bare leg is looked for in any case. Opened, it would forget how far it was.

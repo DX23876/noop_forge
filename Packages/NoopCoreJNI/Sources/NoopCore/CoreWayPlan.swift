@@ -26,7 +26,11 @@ enum CoreWayPlan {
         /// At the wearer's own pace; nil when it is not known (`paceText`).
         var seconds: Double?, paceText: String
         var noteTexts: [String]
-        var isReady: Bool, canBeFollowed: Bool, isFull: Bool
+        var isReady: Bool, canBeFollowed: Bool, isFull: Bool, canReverse: Bool
+        /// For every point whether the way can be cut in two there.
+        var canSplit: [Bool]
+        /// The wish to go around steep climbs; the words only where map data can follow it.
+        var avoidsSteep: Bool, steepText: String?
         /// Beside a line out of map data.
         var creditText: String?, creditUrl = RouteCredits.copyright
         /// Map data on the phone holds the last point: ways can be found.
@@ -58,6 +62,7 @@ enum CoreWayPlan {
         }
     }
     struct FilesWire: Encodable { var hides: Bool, titleText = CorePhrase.text(RouteFiles.title), detailText = CorePhrase.text(RouteFiles.detail), noteText: String }
+    struct BroughtWire: Encodable { var ids: [String], noteTexts: [String] }
     struct FileWire: Encodable { var ok = true, path: String }
     struct GroundWire: Encodable { var roads: [String], ways: [String], creditText = CorePhrase.text(RouteCredits.line) }
 
@@ -132,6 +137,21 @@ enum CoreWayPlan {
                 guard let data = try? Data(contentsOf: file) else { throw PlannedRouteBook.Refusal.file }
                 let r = try await PlannedRouteBook.bring(data, fileName: args["name"] as? String ?? "", family: family, store: store, now: clock.now)
                 return CoreRead.json(["id": r.id])
+            case "wayplan.bringAll":
+                guard let files = args["files"] as? [[String: Any]], let family = PlannedDay.Family(rawValue: args["family"] as? String ?? "running") else { return badArgs }
+                var ids: [String] = [], failed = 0
+                for f in files {
+                    guard let place = f["file"] as? String, place.hasPrefix("/"), let data = try? Data(contentsOf: URL(fileURLWithPath: place)) else { failed += 1; continue }
+                    do {
+                        let r = try await PlannedRouteBook.bring(data, fileName: f["name"] as? String ?? "", family: family, store: store, now: clock.now)
+                        if !ids.contains(r.id) { ids.append(r.id) }
+                    } catch is PlannedRouteBook.Refusal { failed += 1 }
+                }
+                return CoreRead.json(BroughtWire(ids: ids, noteTexts: RoutePlanText.brought(ids.count, failed: failed).map(CorePhrase.text)))
+            case "wayplan.split":
+                guard let plan: RoutePlan = CoreMeasures.decode(args["plan"]), let index = (args["index"] as? NSNumber)?.intValue else { return badArgs }
+                let parts = try await PlannedRouteBook.split(plan, at: index, name: args["name"] as? String ?? "", store: store, now: clock.now)
+                return CoreRead.json(BroughtWire(ids: parts.map(\.id), noteTexts: []))
             case "wayplan.file":
                 guard let id = args["id"] as? String else { return badArgs }
                 let title = args["title"] as? String ?? ""
@@ -167,7 +187,8 @@ enum CoreWayPlan {
         return PlanWire(plan: p, points: p.points.map { Point(lat: $0.lat, lon: $0.lon) }, pieces: pieces, polyline: RouteMatch.encode(p.line), shape: p.shape.rawValue, family: p.family.rawValue,
                         meters: p.meters, climbAboutM: RoutePlanText.climbAboutM(p.climb), climbText: CorePhrase.text(climb), seconds: seconds,
                         paceText: CorePhrase.text(pace == nil ? RoutePlanText.paceUnknown : RoutePlanText.paceMethod),
-                        noteTexts: RoutePlanText.notes(p).map(CorePhrase.text), isReady: p.isReady, canBeFollowed: p.canBeFollowed, isFull: p.isFull,
+                        noteTexts: RoutePlanText.notes(p).map(CorePhrase.text), isReady: p.isReady, canBeFollowed: p.canBeFollowed, isFull: p.isFull, canReverse: p.canReverse,
+                        canSplit: p.points.indices.map(p.canSplit), avoidsSteep: p.avoidsSteep, steepText: hasMap ? CorePhrase.text(RoutePlanText.avoidSteep) : nil,
                         creditText: p.usesMapData ? CorePhrase.text(RouteCredits.line) : nil, hasMapData: hasMap)
     }
 
@@ -187,6 +208,8 @@ enum CoreWayPlan {
         case "shape": return (args["shape"] as? String).flatMap(RoutePlan.Shape.init(rawValue:)).map(RoutePlan.Edit.shape)
         case "family": return (args["family"] as? String).flatMap(PlannedDay.Family.init(rawValue:)).map(RoutePlan.Edit.family)
         case "reopen": return .reopen
+        case "reverse": return .reverse
+        case "avoidSteep": return (args["on"] as? Bool).map(RoutePlan.Edit.avoidSteep)
         default: return nil
         }
     }

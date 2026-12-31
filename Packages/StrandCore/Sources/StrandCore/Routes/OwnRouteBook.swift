@@ -29,6 +29,8 @@ public enum OwnRouteBook {
         public var planned: [PlannedRouteBook.Entry]
         /// The sports there are routes for.
         public var families: [PlannedDay.Family]
+        /// The ways the wearer marked, named as `RouteShelf.Item.id`.
+        public var favourites: [String] = []
     }
 
     public static func page(store: WhoopStore, now: Int, timeZone: TimeZone) async throws -> Page {
@@ -37,10 +39,12 @@ public enum OwnRouteBook {
         for family in PlannedDay.Family.allCases where known.contains(family) {
             routes += OwnRoutes.own(try await RouteSuggestions.past(family, store: store, now: now, timeZone: timeZone).ways, family: family)
         }
-        let used = Set(routes.map(\.family))
-        return Page(routes: routes.sorted { ($0.times, $0.lastDay, $0.sessionId) > ($1.times, $1.lastDay, $1.sessionId) },
-                    courses: try await courses(store: store), planned: try await PlannedRouteBook.entries(store: store),
-                    families: PlannedDay.Family.allCases.filter(used.contains))
+        let planned = try await PlannedRouteBook.entries(store: store)
+        let used = Set(routes.map(\.family) + planned.map(\.family))
+        var page = Page(routes: routes.sorted { ($0.times, $0.lastDay, $0.sessionId) > ($1.times, $1.lastDay, $1.sessionId) },
+                        courses: try await courses(store: store), planned: planned, families: PlannedDay.Family.allCases.filter(used.contains))
+        page.favourites = RouteShelf.marked(page, by: try await RouteShelf.favourites(store: store))
+        return page
     }
 
     static func courses(store: WhoopStore) async throws -> [Course] {

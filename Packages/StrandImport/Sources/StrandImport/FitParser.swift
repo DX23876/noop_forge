@@ -92,6 +92,16 @@ enum FitParser {
         return decoder.buildResult()
     }
 
+    /// The places of the file in order, of an activity or a course.
+    static func places(data: Data) -> [CourseFile.Point] {
+        let bytes = [UInt8](data)
+        guard bytes.count >= 12, bytes[0] >= 12, Int(bytes[0]) <= bytes.count, Array(bytes[8..<12]) == Array(".FIT".utf8) else { return [] }
+        let start = Int(bytes[0])
+        var decoder = FitDecoder(bytes: bytes, end: min(start + Int(readU32LE(bytes, 4)), bytes.count))
+        decoder.run(from: start)
+        return decoder.places
+    }
+
     /// The messages of the kinds in `globals` as their raw field bytes, in file order; nil for a file that is not FIT.
     /// The same walk as `parse`, for files that hold no activity (`FitWorkoutReader`).
     static func rawMessages(data: Data, globals: Set<Int>) -> [FitRawMessage]? {
@@ -156,6 +166,7 @@ private struct FitDecoder {
 
     // Accumulated activity data.
     private var samples: [ActivityFileImporter.TrackSample] = []
+    var places: [CourseFile.Point] { samples.compactMap { s in s.point.map { CourseFile.Point(lat: $0.lat, lon: $0.lon, elevationM: s.elevationM) } } }
     private var hrSampleCount = 0
     private var gpsPointCount = 0
 

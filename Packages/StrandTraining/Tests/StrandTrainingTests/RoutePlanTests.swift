@@ -135,6 +135,37 @@ final class RoutePlanTests: XCTestCase {
         XCTAssertFalse(again.isBare); XCTAssertTrue(again.line.contains(secret)); XCTAssertTrue(again.gaps.isEmpty)
     }
 
+    func testTheOtherWayRoundAndInTwo() throws {
+        var p = [at(0, 0), at(1_000, 0), at(1_000, 1_000)].reduce(RoutePlan()) { $0.applying(.add($1)) }
+        XCTAssertTrue(p.fill(p.gaps[0], path: [at(0, 0), at(500, 200), at(1_000, 0)], heights: [100, 120, 110], source: .region))
+        p.fillStraight()
+        let back = p.applying(.reverse)
+        XCTAssertEqual(back.points, p.points.reversed()); XCTAssertEqual(back.line, p.line.reversed()); XCTAssertEqual(back.legs[1].heights, [110, 120, 100])
+        XCTAssertEqual(back.meters, p.meters, accuracy: 0.1); XCTAssertEqual(back.applying(.reverse), p)
+        XCTAssertEqual(p.applying(.shape(.outAndBack)).applying(.reverse), p.applying(.shape(.outAndBack)), "the same both ways")
+        var ring = p.applying(.shape(.loop))
+        ring.fillStraight()
+        let turned = ring.applying(.reverse)
+        XCTAssertEqual(turned.points, [p.points[0], p.points[2], p.points[1]], "a loop starts where it did"); XCTAssertTrue(turned.gaps.isEmpty)
+        XCTAssertEqual(turned.line, ring.line.reversed())
+        let ride = p.applying(.family(.cycling))
+        var found = ride
+        XCTAssertTrue(found.fill(found.gaps[0], path: [at(0, 0), at(1_000, 0)], source: .region))
+        found.fillStraight()
+        XCTAssertEqual(found.applying(.reverse).gaps.count, 1, "a one-way street is not ridden back")
+
+        XCTAssertFalse(p.canSplit(at: 0)); XCTAssertFalse(p.canSplit(at: 2)); XCTAssertNil(p.split(at: 7))
+        let parts = try XCTUnwrap(p.split(at: 1))
+        XCTAssertEqual(parts.first.legs, [p.legs[0]]); XCTAssertEqual(parts.second.legs, [p.legs[1]])
+        let ringParts = try XCTUnwrap(ring.split(at: 2))
+        XCTAssertEqual(ringParts.second.points, [p.points[2], p.points[0]]); XCTAssertEqual(ringParts.second.shape, .oneWay)
+        XCTAssertEqual(ringParts.first.meters + ringParts.second.meters, ring.meters, accuracy: 0.1); XCTAssertTrue(ringParts.second.gaps.isEmpty)
+
+        let gentle = p.applying(.avoidSteep(true))
+        XCTAssertTrue(gentle.avoidsSteep); XCTAssertEqual(gentle.gaps, [.init(from: p.points[0], to: p.points[1])], "only what came out of map data is looked for again")
+        XCTAssertTrue(try JSONDecoder().decode(RoutePlan.self, from: JSONEncoder().encode(gentle)).avoidsSteep)
+    }
+
     func testAFileBecomesAPlanWhosePartsCanBeMoved() throws {
         let raw = (0...400).map { i -> CoursePoint in
             let f = at(Double(i) * 20, 150 * sin(Double(i) / 20))

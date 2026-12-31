@@ -8,6 +8,13 @@ import Foundation
 // Analysis migration required: no. Computed when shown.
 
 extension OwnRoutes {
+    /// The first of `lines` that is the same way, in either direction and from whichever door, or nil.
+    public static func index(of line: [RouteFix], in lines: [[RouteFix]]) -> Int? {
+        guard line.count >= 2 else { return nil }
+        let own = Shape(line)
+        return lines.firstIndex { $0.count >= 2 && Shape($0).isSame(own) }
+    }
+
     public struct Own: Codable, Equatable, Sendable, Identifiable {
         /// The last session on it ("device|start|sport"): its line is the one drawn, and it names the way when it is followed.
         public var sessionId: String
