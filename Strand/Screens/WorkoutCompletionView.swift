@@ -76,6 +76,9 @@ struct WorkoutCompletionView: View {
             }
             .background(StrandPalette.surfaceBase)
             .navigationTitle(Text("Workout summary"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 if completion.status == .failed {
                     ToolbarItem(placement: .cancellationAction) {
@@ -156,7 +159,8 @@ struct WorkoutCompletionView: View {
     @ViewBuilder
     private var zones: some View {
         let seconds = timeline?.zoneSeconds(at: row.durationS ?? 0) ?? []
-        if seconds.count == 5 {
+        // Without a single reading five zeros say nothing.
+        if seconds.count == 5, seconds.contains(where: { $0 > 0 }) {
             VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                 Text("Heart rate zones").font(StrandFont.headline)
                 HStack(alignment: .bottom, spacing: NoopMetrics.space2) {

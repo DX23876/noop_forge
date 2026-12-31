@@ -4715,7 +4715,7 @@
     <string name="forge_tl_weighted_sets_unit">взвешенные подходы</string>
     <string name="forge_tl_well_above_usual">Значительно выше обычного</string>
     <string name="forge_tl_what_it_means">Что это значит</string>
-    <string name="forge_tl_working_sets">%1$d рабочие наборы</string>
+    <string name="forge_tl_working_sets">%1$d рабочих подходов</string>
     <string name="forge_tl_xvo2_climbs">Измеренный набор высоты учтён. Не используется как подтверждение результатов.</string>
     <string name="forge_tl_xvo2_fails">Сравнение с Apple Watch, недель: %1$d: в среднем %2$s мл/кг/мин разницы, направление совпадает в %3$d %%. Не соответствует заранее заданному правилу.</string>
     <string name="forge_tl_xvo2_flat">Уклон принят нулевым. Не считается подтверждением результатов.</string>

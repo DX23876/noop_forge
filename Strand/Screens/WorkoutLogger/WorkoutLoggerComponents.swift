@@ -145,7 +145,7 @@ struct ForgeLoggerHeartCard: View {
                         .foregroundStyle(StrandPalette.textSecondary)
                     Text(effortText)
                         .font(StrandFont.rounded(28, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(StrandPalette.trainingTint)
+                        .foregroundStyle(StrandPalette.effortColor)
                 }
             }
             .accessibilityElement(children: .combine)

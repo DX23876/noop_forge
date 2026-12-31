@@ -3670,7 +3670,7 @@
     <string name="forge_plan_unpriced">%1$d serie non portavano peso da contare.</string>
     <string name="forge_plan_urgency_note">Un obiettivo a lungo termine mantiene un ritmo tranquillo. Una data importante fa sì che il piano dica più spesso come va.</string>
     <string name="forge_plan_weeks_last_lighter">%1$d settimane, l\'ultima più leggera</string>
-    <string name="forge_plan_work_sets">%1$d serie allenanti</string>
+    <string name="forge_plan_work_sets">%1$d serie di lavoro</string>
     <string name="forge_previous_day">Giorno precedente</string>
     <string name="forge_previous_night">Notte precedente</string>
     <string name="forge_profile_birthday">Data di nascita</string>
@@ -4689,7 +4689,7 @@
     <string name="forge_tl_weighted_sets_unit">serie pesate</string>
     <string name="forge_tl_well_above_usual">Molto sopra il solito</string>
     <string name="forge_tl_what_it_means">Cosa significa</string>
-    <string name="forge_tl_working_sets">%1$d set di lavoro</string>
+    <string name="forge_tl_working_sets">%1$d serie di lavoro</string>
     <string name="forge_tl_xvo2_climbs">Dislivelli misurati inclusi. Non usato come prova di prestazione.</string>
     <string name="forge_tl_xvo2_fails">Confronto con Apple Watch su %1$d settimane: %2$s ml/kg/min di scarto medio, la direzione coincide al %3$d %%. Non rispetta la regola fissata in anticipo.</string>
     <string name="forge_tl_xvo2_flat">Pendenza considerata piana. Non conta come prova di prestazione.</string>

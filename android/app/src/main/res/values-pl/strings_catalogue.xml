@@ -4715,7 +4715,7 @@
     <string name="forge_tl_weighted_sets_unit">serie ważone</string>
     <string name="forge_tl_well_above_usual">Znacznie powyżej zwykłego poziomu</string>
     <string name="forge_tl_what_it_means">Co to oznacza</string>
-    <string name="forge_tl_working_sets">Zestawy robocze %1$d</string>
+    <string name="forge_tl_working_sets">%1$d serii roboczych</string>
     <string name="forge_tl_xvo2_climbs">Uwzględniono zmierzone przewyższenia. Nie służy jako dowód wyników.</string>
     <string name="forge_tl_xvo2_fails">Porównanie z Apple Watch, liczba tygodni: %1$d: średnio %2$s ml/kg/min różnicy, kierunek zgodny w %3$d %%. Nie spełnia reguły ustalonej z góry.</string>
     <string name="forge_tl_xvo2_flat">Przyjęto płaski teren. Nie liczy się jako dowód wyników.</string>

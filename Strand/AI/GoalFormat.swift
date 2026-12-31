@@ -79,7 +79,8 @@ enum GoalFormat {
         if goal.metric.aggregation == .average {
             return amount(snapshot.result.current, goal.metric)
         }
-        return "\(number(snapshot.result.current, goal.metric))/\(number(snapshot.result.target, goal.metric))"
+        let unit = goal.metric == .distance ? " \(unit(goal.metric))" : ""
+        return "\(number(snapshot.result.current, goal.metric))/\(number(snapshot.result.target, goal.metric))\(unit)"
     }
 
     /// The goal's name as the wearer reads it: "4 workouts a week", "60 km a month", "5 nights of 7 h".
@@ -144,7 +145,7 @@ enum GoalFormat {
         case .achieved:
             let over = r.current - r.target
             if goal.metric.aggregation != .average, over >= goal.metric.step(for: goal.period) - 1e-9 {
-                return String(localized: "\(number(over, goal.metric)) over target")
+                return String(localized: "\(goal.metric == .distance ? amount(over, goal.metric) : number(over, goal.metric)) over target")
             }
             return String(localized: "Done for this \(periodWord(goal.period))")
         case .protected:

@@ -43,7 +43,10 @@ enum GymCoachReads {
             readsWeight(definition?.mode)
                 ? pastSessions(performance.entries(for: exercise.exerciseId), before: draft.startedAt) : nil
         }
-        return GymCoach.nextSet(history: history, sets: exercise.sets, completed: s, stepKg: stepKg)
+        let next = GymCoach.nextSet(history: history, sets: exercise.sets, completed: s, stepKg: stepKg)
+        // Made lighter on purpose (an easier day, a light week): reaching those numbers asks for nothing heavier.
+        if next?.move == .up, exercise.progressionReason?.isEased == true { return nil }
+        return next
     }
 
     /// Whole days since any exercise working the session's main muscles was last logged, nil without such a session.

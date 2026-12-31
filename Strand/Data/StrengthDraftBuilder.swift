@@ -217,6 +217,7 @@ enum StrengthDraftBuilder {
             var configuration = planned.progression
                 ?? byRoutineExercise[planned.id]?.1
                 ?? ProgressionConfiguration()
+            configuration = configuration.forSets(planned.sets, routineDefault: byRoutineExercise[planned.id]?.1 ?? ProgressionConfiguration())
             // A Studio plan steps each lift by its own equipment's step (round-2 plan D.4).
             if configuration.equipmentStep == true {
                 configuration.weightIncrementKg = TrainingPreferences.weightStep(for: definition.equipmentIds)
@@ -247,7 +248,7 @@ enum StrengthDraftBuilder {
                 return ProgressionSession(
                     weightKg: work.compactMap(\.weightKg).max(),
                     completedReps: reps,
-                    targetReps: Array(repeating: configuration.repsMin, count: reps.count),
+                    targetReps: configuration.targets(for: planned.sets, count: reps.count),
                     durationS: work.compactMap(\.durationS).max(),
                     targetDurationS: planned.sets.compactMap(\.targetDurationS).max(),
                     workSetCount: work.count,

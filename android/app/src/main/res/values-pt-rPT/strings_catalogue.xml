@@ -4689,7 +4689,7 @@
     <string name="forge_tl_weighted_sets_unit">séries ponderadas</string>
     <string name="forge_tl_well_above_usual">Muito acima do habitual</string>
     <string name="forge_tl_what_it_means">O que significa</string>
-    <string name="forge_tl_working_sets">%1$d séries efetivas</string>
+    <string name="forge_tl_working_sets">%1$d séries de trabalho</string>
     <string name="forge_tl_xvo2_climbs">Desníveis medidos incluídos. Não é usado como prova de desempenho.</string>
     <string name="forge_tl_xvo2_fails">Comparação com o Apple Watch em %1$d semanas: %2$s ml/kg/min de diferença média, a direção coincide em %3$d %%. Não cumpre a regra fixada antecipadamente.</string>
     <string name="forge_tl_xvo2_flat">Inclinação assumida como plana. Não conta como prova de desempenho.</string>

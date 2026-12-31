@@ -10,7 +10,6 @@
   {"text": "Elevation profile over {}, relative to the start.", "file": "ElevationProfileGraph.swift", "why": "words: the profile speaks through spokenChart (ElevationProfile in ForgeRouteCards.kt)"},
   {"text": "Apple Health tells Forge when this strength session happened. Add only the exercises and work sets; heart rate and duration stay attached to the imported session.", "file": "GenericStrengthDetailsSheet.swift", "why": "words: \"Add exercises and work sets to this session. Its imported time, duration and heart rate stay attached to the original record.\" (ForgeStrengthDetails.kt)"},
   {"text": "The training database is unavailable. Try again in a moment.", "file": "GenericStrengthDetailsSheet.swift", "why": "words: \"The strength details could not be saved. Try again.\" (ForgeStrengthDetails.kt)"},
-  {"text": "{} exercises · {} working sets", "file": "HevyRoutineReviewView.swift", "why": "words: the core formats it (CoreCoachDrafts.swift), ForgeCoachDrafts.kt shows it"},
   {"text": "Sent “{}” to Hevy.", "file": "HevyRoutineReviewView.swift", "why": "words: the core formats it (CoreCoachDrafts.swift), ForgeCoachDrafts.kt shows it"},
   {"text": "Start date and time", "file": "ManualWorkoutSheet.swift", "why": "words: \"Started\" (ManualWorkoutDialog.kt)"},
   {"text": "End date and time", "file": "ManualWorkoutSheet.swift", "why": "words: \"Ended\" (ManualWorkoutDialog.kt)"},

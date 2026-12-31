@@ -127,6 +127,12 @@ final class WorkoutStepRulesTests: XCTestCase {
         // A warm-up as heavy as the work or heavier is left over from other days; with assistance more kilos are lighter.
         XCTAssertEqual(filled([NativeWorkoutSet(index: 0, phase: .warmup, weightKg: 100), work]), [32.5, 65])
         XCTAssertEqual(filled([NativeWorkoutSet(index: 0, phase: .warmup, weightKg: 80), work], mode: .assistedBodyweight), [80, 65])
+        // A ramp never goes down: the step before a rewritten one follows it, a light first step stays.
+        func ramp(_ first: Double) -> [Double?] {
+            filled([NativeWorkoutSet(index: 0, phase: .warmup, weightKg: first), NativeWorkoutSet(index: 1, phase: .warmup, weightKg: 100), work])
+        }
+        XCTAssertEqual(ramp(60), [22.5, 50, 65])
+        XCTAssertEqual(ramp(20), [20, 50, 65])
         XCTAssertEqual(filled([NativeWorkoutSet(index: 0, phase: .warmup), work], mode: .assistedBodyweight), [nil, 65])
     }
 

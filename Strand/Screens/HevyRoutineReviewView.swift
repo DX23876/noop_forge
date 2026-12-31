@@ -65,7 +65,7 @@ struct HevyRoutineReviewView: View {
                 VStack(alignment: .leading, spacing: NoopMetrics.space2) {
                     Text(proposal.title)
                         .font(StrandFont.title2).foregroundStyle(StrandPalette.textPrimary)
-                    Text("\(proposal.exercises.count) exercises · \(proposal.totalWorkingSets) working sets")
+                    Text(verbatim: "\(String(localized: "\(proposal.exercises.count) exercises")) · \(String(localized: "\(proposal.totalWorkingSets) working sets"))")
                         .font(StrandFont.subhead).foregroundStyle(StrandPalette.textSecondary)
                     if !proposal.rationale.isEmpty {
                         Divider().overlay(StrandPalette.hairline)

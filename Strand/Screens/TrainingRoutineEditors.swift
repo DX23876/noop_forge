@@ -243,9 +243,12 @@ struct RoutineEditorView: View {
                     Text("Triple progression").tag(ProgressionPolicy.tripleProgression)
                 }
                 if routine.defaultProgression.policy != .off {
-                    Stepper("Rep range: \(routine.defaultProgression.repsMin)–\(routine.defaultProgression.repsMax)",
-                            value: $routine.defaultProgression.repsMax,
-                            in: routine.defaultProgression.repsMin...50)
+                    // Exercises planned with their own repetitions keep those (`ProgressionConfiguration.forSets`).
+                    if routine.usesDefaultRepRange {
+                        Stepper("Rep range: \(routine.defaultProgression.repsMin)–\(routine.defaultProgression.repsMax)",
+                                value: $routine.defaultProgression.repsMax,
+                                in: routine.defaultProgression.repsMin...50)
+                    }
                     Stepper("Weight step: \(TrainingPreferences.formattedWeight(routine.defaultProgression.weightIncrementKg, unit: weightUnit))",
                             value: progressionWeightBinding,
                             in: weightUnit == .pounds ? 1...50 : 0.5...20,

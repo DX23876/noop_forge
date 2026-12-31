@@ -3670,7 +3670,7 @@
     <string name="forge_plan_unpriced">%1$d series no llevaban peso que contar.</string>
     <string name="forge_plan_urgency_note">Un objetivo a largo plazo mantiene un ritmo tranquilo. Una fecha importante hace que el plan diga más a menudo cómo va.</string>
     <string name="forge_plan_weeks_last_lighter">%1$d semanas, la última más ligera</string>
-    <string name="forge_plan_work_sets">%1$d series de trabajo</string>
+    <string name="forge_plan_work_sets">%1$d series efectivas</string>
     <string name="forge_previous_day">Día anterior</string>
     <string name="forge_previous_night">Noche anterior</string>
     <string name="forge_profile_birthday">fecha de nacimiento</string>

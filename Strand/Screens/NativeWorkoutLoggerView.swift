@@ -76,6 +76,7 @@ struct NativeWorkoutLoggerView: View {
     @State private var strengthSheet: LoggerStrengthSheet?
     @State private var detailExercise: TrainingExercise?
     @State private var scrolledExerciseId: UUID?
+    @State private var seenOpenSetId: UUID?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     /// Exercises whose demonstration is open. Closed by default so the sets stay in view.
@@ -172,6 +173,17 @@ struct NativeWorkoutLoggerView: View {
                 .onChangeCompat(of: model.activeExerciseIndex) { index in
                     guard layout == .focus, model.draft.exercises.indices.contains(index) else { return }
                     withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(FocusPage(exercise: model.draft.exercises[index].id), anchor: .top) }
+                }
+                // The rest bar comes up over the lower edge and lay on the very set that is next. No anchor: only as far as
+                // needed, and after the bar and a change of exercise have settled.
+                .task(id: model.nextOpenSet?.setId) {
+                    guard let id = model.nextOpenSet?.setId, id != seenOpenSetId else { return }
+                    let isFirst = seenOpenSetId == nil
+                    seenOpenSetId = id
+                    guard !isFirst else { return }
+                    try? await Task.sleep(nanoseconds: 600_000_000)
+                    guard !Task.isCancelled, focusedSetField == nil else { return }
+                    withAnimation(reduceMotion ? nil : .snappy) { proxy.scrollTo(id) }
                 }
                 .onChangeCompat(of: nextExerciseId) { id in
                     guard layout == .list, let id, let previous = scrolledExerciseId else {

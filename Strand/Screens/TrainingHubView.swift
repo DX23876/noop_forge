@@ -640,7 +640,7 @@ struct TrainingHubView: View {
                               HStack {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(session.workout.title).font(StrandFont.subhead.weight(.semibold))
-                                    Text("\(session.workout.exercises.count) exercises · \(session.workingSetCount) work sets")
+                                    Text(verbatim: "\(String(localized: "\(session.workout.exercises.count) exercises")) · \(String(localized: "\(session.workingSetCount) work sets"))")
                                         .font(StrandFont.caption).foregroundStyle(StrandPalette.textTertiary)
                                 }
                                 Spacer()

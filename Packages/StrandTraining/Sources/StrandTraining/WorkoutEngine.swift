@@ -447,7 +447,14 @@ public enum NativeWorkoutEngine {
         let shares: [WarmupStep] = warmups.count == 1 ? [WarmupStep(share: 0.5, reps: 8)] : warmups.indices.map {
             WarmupStep(share: 0.35 + 0.45 * Double($0) / Double(warmups.count - 1), reps: 6)
         }
-        for (position, setIndex) in warmups.enumerated() where isDue(sets[setIndex]) {
+        // A ramp goes up: 60 kg in front of a next step rewritten to 50 kg belongs to the older, heavier day too.
+        func isAboveNext(_ position: Int) -> Bool {
+            guard mode == .weightReps, position + 1 < warmups.count else { return false }
+            guard !sets[warmups[position]].isCompleted, isDue(sets[warmups[position + 1]]) || isAboveNext(position + 1),
+                  let kg = sets[warmups[position]].weightKg, let work else { return false }
+            return kg >= work * shares[position + 1].share
+        }
+        for (position, setIndex) in warmups.enumerated() where isDue(sets[setIndex]) || isAboveNext(position) {
             let planned = WarmupPlanner.suggestedSets(
                 firstWorkSetKg: work, mode: mode, incrementKg: incrementKg, steps: [shares[position]], loads: loads)
                 .first?.targetWeightKg.flatMap { $0 > 0 ? $0 : nil }

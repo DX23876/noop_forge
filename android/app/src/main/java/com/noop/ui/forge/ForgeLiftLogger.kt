@@ -1,9 +1,8 @@
 package com.noop.ui.forge
 
-import com.noop.ui.Palette
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -19,6 +18,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -53,34 +54,39 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noop.R
 import com.noop.core.CoreTraining
 import com.noop.core.StudioText
+import com.noop.ui.Palette
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitSystem
 import com.noop.ui.legibleOnWash
-import kotlinx.coroutines.delay
 import java.text.NumberFormat
+import kotlinx.coroutines.delay
 
 /*
  * Fork (DX23876), Android parity: the strength logger drawn as iOS draws it (`NativeWorkoutLoggerView`,
@@ -336,7 +342,16 @@ internal fun LoggerSetRow(number: Int?, set: CoreTraining.DraftSet, columns: Lis
     fun commit(done: Boolean = set.done) = onChange(entry.values(done))
     val charge = Forge.colors.charge
     val shape = RoundedCornerShape(ForgeMetrics.groupedRadius)
-    Row(Modifier.fillMaxWidth()
+    // The rest dock comes up over the lower edge and lay on the very set that is next: the row asks for its room too.
+    val intoView = remember { BringIntoViewRequester() }
+    var rowSize by remember { mutableStateOf(IntSize.Zero) }
+    val dock = with(LocalDensity.current) { 150.dp.toPx() }
+    LaunchedEffect(isNext) {
+        if (!isNext) return@LaunchedEffect
+        delay(600)
+        intoView.bringIntoView(Rect(0f, 0f, rowSize.width.toFloat(), rowSize.height + dock))
+    }
+    Row(Modifier.fillMaxWidth().bringIntoViewRequester(intoView).onSizeChanged { rowSize = it }
             .then(if (isNext) Modifier.background(charge.copy(alpha = 0.10f), shape).border(1.dp, charge.copy(alpha = 0.45f), shape) else Modifier)
             .alpha(if (set.done) 0.72f else 1f).padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(LoggerColumns.spacing), verticalAlignment = Alignment.CenterVertically) {
