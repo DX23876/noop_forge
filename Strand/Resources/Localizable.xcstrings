@@ -1109237,6 +1109237,64 @@
         }
       }
     },
+    "%@: %lld added, %lld today." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %lld dazu, %lld heute."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %lld añadidas, %lld hoy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : %lld ajoutées, %lld aujourd'hui."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %lld aggiunte, %lld oggi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: dodano %lld, dzisiaj %lld."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %lld adicionadas, %lld hoje."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: добавлено %lld, сегодня %lld."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：已添加 %lld 次，今天共 %lld 次。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：已加入 %lld 次，今天共 %lld 次。"
+          }
+        }
+      }
+    },
     "Not used yet. The next session over it counts." : {
       "localizations" : {
         "de" : {
@@ -1124879,6 +1124937,64 @@
         }
       }
     },
+    "Hold the Forge icon to start a workout, log food or water, or rate your last workout." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte das Forge-Symbol gedrückt, um ein Training zu starten, Essen oder Wasser einzutragen oder dein letztes Training zu bewerten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado el icono de Forge para iniciar un entrenamiento, registrar comida o agua o valorar tu último entrenamiento."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintiens l'icône de Forge pour démarrer un entraînement, noter un repas ou de l'eau ou évaluer ton dernier entraînement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuta l'icona di Forge per avviare un allenamento, registrare cibo o acqua o valutare l'ultimo allenamento."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj ikonę Forge, aby zacząć trening, zapisać jedzenie lub wodę albo ocenić ostatni trening."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantém premido o ícone do Forge para iniciar um treino, registar comida ou água ou avaliar o teu último treino."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживай значок Forge, чтобы начать тренировку, записать еду или воду или оценить последнюю тренировку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长按 Forge 图标即可开始训练、记录食物或饮水，或为上次训练评分。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長按 Forge 圖示即可開始訓練、記錄食物或飲水，或為上次訓練評分。"
+          }
+        }
+      }
+    },
     "How far are your thumbs from the wall?" : {
       "localizations" : {
         "de" : {
@@ -1128647,6 +1128763,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已載入到 %@"
+          }
+        }
+      }
+    },
+    "Log a Glass of Water" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Glas Wasser eintragen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registrar un vaso de agua"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noter un verre d'eau"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra un bicchiere d'acqua"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisz szklankę wody"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registar um copo de água"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записать стакан воды"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录一杯水"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄一杯水"
+          }
+        }
+      }
+    },
+    "Logs one cup of water, without asking for the amount." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trägt eine Tasse Wasser ein, ohne nach der Menge zu fragen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una taza de agua sin preguntar la cantidad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note une tasse d'eau sans demander la quantité."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Registra una tazza d'acqua senza chiedere la quantità."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisuje filiżankę wody bez pytania o ilość."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regista uma chávena de água sem perguntar a quantidade."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Записывает чашку воды, не спрашивая количество."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录一杯水，不询问水量。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄一杯水，不詢問水量。"
           }
         }
       }
@@ -1135925,6 +1136157,64 @@
         }
       }
     },
+    "Open Control Center, tap the plus at the top and search for NOOP Forge. The same buttons fit on the lock screen and the Action button." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne das Kontrollzentrum, tippe oben auf das Plus und suche nach NOOP Forge. Dieselben Tasten passen auf den Sperrbildschirm und die Aktionstaste."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre el centro de control, toca el signo más arriba y busca NOOP Forge. Los mismos botones sirven en la pantalla de bloqueo y en el botón Acción."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre le centre de contrôle, touche le plus en haut et cherche NOOP Forge. Les mêmes boutons vont sur l'écran verrouillé et le bouton Action."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri il Centro di Controllo, tocca il più in alto e cerca NOOP Forge. Gli stessi pulsanti vanno sulla schermata di blocco e sul tasto Azione."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwórz Centrum sterowania, stuknij plus u góry i wyszukaj NOOP Forge. Te same przyciski pasują na ekran blokady i do przycisku czynności."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre a Central de controlo, toca no mais em cima e procura NOOP Forge. Os mesmos botões servem no ecrã bloqueado e no botão de ação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открой Пункт управления, коснись плюса вверху и найди NOOP Forge. Те же кнопки подходят для экрана блокировки и кнопки действия."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开控制中心，轻点顶部的加号并搜索 NOOP Forge。这些按钮也可放在锁定屏幕和操作按钮上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟控制中心，點一下頂部的加號並搜尋 NOOP Forge。這些按鈕也可放在鎖定畫面和動作按鈕上。"
+          }
+        }
+      }
+    },
     "Open Devices and tap Connect. Then wear it tonight and see your first night tomorrow." : {
       "localizations" : {
         "de" : {
@@ -1136269,6 +1136559,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OpenGym 檔案"
+          }
+        }
+      }
+    },
+    "Opens Forge and starts a workout. Without an activity it starts the one you used last." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet Forge und startet ein Training. Ohne Angabe startet die Aktivität, die du zuletzt genutzt hast."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Forge e inicia un entrenamiento. Sin actividad indicada, inicia la última que usaste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Forge et démarre un entraînement. Sans activité précisée, il démarre la dernière utilisée."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre Forge e avvia un allenamento. Senza un'attività avvia l'ultima che hai usato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera Forge i zaczyna trening. Bez podanej aktywności zaczyna ostatnio używaną."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o Forge e inicia um treino. Sem atividade indicada, inicia a última que usaste."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает Forge и начинает тренировку. Если активность не указана, начинается последняя использованная."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Forge 并开始训练。未指定活动时，会开始你上次使用的活动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟 Forge 並開始訓練。未指定活動時，會開始你上次使用的活動。"
+          }
+        }
+      }
+    },
+    "Opens Forge where you add food." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet Forge dort, wo du Essen einträgst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre Forge donde añades comida."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Forge là où tu ajoutes un aliment."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apre Forge dove aggiungi il cibo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwiera Forge w miejscu dodawania jedzenia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o Forge onde adicionas comida."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывает Forge там, где добавляют еду."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开 Forge 的添加食物页面。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟 Forge 的新增食物頁面。"
           }
         }
       }
@@ -1137793,6 +1138199,64 @@
         }
       }
     },
+    "Pull down the panel from the top of the screen, tap the pencil and drag a button up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziehe das Feld vom oberen Bildschirmrand herunter, tippe auf den Stift und ziehe eine Taste nach oben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baja el panel desde arriba de la pantalla, toca el lápiz y arrastra un botón hacia arriba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tire le volet depuis le haut de l'écran, touche le crayon et fais glisser un bouton vers le haut."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbassa il pannello dall'alto dello schermo, tocca la matita e trascina un pulsante in alto."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ściągnij panel z góry ekranu, stuknij ołówek i przeciągnij przycisk do góry."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puxa o painel do topo do ecrã, toca no lápis e arrasta um botão para cima."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потяни панель сверху экрана, коснись карандаша и перетащи кнопку вверх."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从屏幕顶部下拉面板，点按铅笔，然后将按钮向上拖动。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從螢幕頂部下拉面板，輕觸鉛筆，然後將按鈕向上拖曳。"
+          }
+        }
+      }
+    },
     "Pull-up, dip, handstand, step by step" : {
       "localizations" : {
         "de" : {
@@ -1137963,6 +1138427,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快速計數"
+          }
+        }
+      }
+    },
+    "Quick settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnelleinstellungen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustes rápidos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages rapides"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impostazioni rapide"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybkie ustawienia"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Definições rápidas"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрые настройки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷设置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速設定"
           }
         }
       }
@@ -1139785,6 +1140307,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "儲存兩個部分"
+          }
+        }
+      }
+    },
+    "Say it to Siri" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sag es Siri"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Díselo a Siri"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dis-le à Siri"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dillo a Siri"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiedz to Siri"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diz à Siri"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скажи Siri"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对 Siri 说"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對 Siri 說"
           }
         }
       }
@@ -1149057,6 +1149637,64 @@
         }
       }
     },
+    "Adds repetitions to the quick counter." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zählt Wiederholungen zum Schnellzähler dazu."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade repeticiones al contador rápido."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute des répétitions au compteur rapide."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiunge ripetizioni al contatore rapido."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaje powtórzenia do szybkiego licznika."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adiciona repetições ao contador rápido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавляет повторения в быстрый счётчик."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将次数加入快速计数。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將次數加入快速計數。"
+          }
+        }
+      }
+    },
     "After %@" : {
       "localizations" : {
         "de" : {
@@ -1152505,6 +1153143,180 @@
         }
       }
     },
+    "Buttons for the panel you pull down from the top of the screen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasten für das Feld, das du vom oberen Bildschirmrand herunterziehst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botones para el panel que bajas desde arriba de la pantalla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boutons pour le volet que tu tires depuis le haut de l'écran."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsanti per il pannello che abbassi dall'alto dello schermo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyciski do panelu, który ściągasz z góry ekranu."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botões para o painel que puxas do topo do ecrã."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопки для панели, которую ты вытягиваешь сверху экрана."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于从屏幕顶部下拉的面板的按钮。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用於從螢幕頂部下拉的面板的按鈕。"
+          }
+        }
+      }
+    },
+    "Buttons in the quick settings and on the app icon" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasten in den Schnelleinstellungen und am App-Symbol"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botones en los ajustes rápidos y en el icono de la app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boutons dans les réglages rapides et sur l'icône de l'app"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsanti nelle impostazioni rapide e sull'icona dell'app"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyciski w szybkich ustawieniach i na ikonie aplikacji"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botões nas definições rápidas e no ícone da app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопки в быстрых настройках и на значке приложения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷设置和应用图标上的按钮"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快速設定和應用程式圖示上的按鈕"
+          }
+        }
+      }
+    },
+    "Buttons to add" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tasten zum Hinzufügen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botones para añadir"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boutons à ajouter"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulsanti da aggiungere"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyciski do dodania"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Botões para adicionar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопки для добавления"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可添加的按钮"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可加入的按鈕"
+          }
+        }
+      }
+    },
     "Calf raises" : {
       "localizations" : {
         "de" : {
@@ -1152969,6 +1153781,64 @@
         }
       }
     },
+    "Coffee, mood, sleep marks, a buzz on the strap and the backup are actions in the Shortcuts app too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaffee, Stimmung, Schlafmarken, Vibrieren am Strap und das Backup sind auch Aktionen in der Kurzbefehle-App."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El café, el ánimo, las marcas de sueño, la vibración de la correa y la copia de seguridad también son acciones en la app Atajos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le café, l'humeur, les repères de sommeil, la vibration du bracelet et la sauvegarde sont aussi des actions dans l'app Raccourcis."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caffè, umore, segni del sonno, vibrazione della fascia e backup sono azioni anche nell'app Comandi Rapidi."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kawa, nastrój, znaczniki snu, wibracja opaski i kopia zapasowa to też czynności w aplikacji Skróty."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Café, humor, marcas de sono, vibração da pulseira e cópia de segurança também são ações na app Atalhos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кофе, настроение, отметки сна, вибрация браслета и резервная копия тоже есть как действия в приложении «Команды»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "咖啡、心情、睡眠标记、手环振动和备份也是快捷指令 App 中的操作。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "咖啡、心情、睡眠標記、手環震動和備份也是捷徑 App 中的動作。"
+          }
+        }
+      }
+    },
     "Comes together with your first %@. It is an estimate." : {
       "localizations" : {
         "de" : {
@@ -1153371,6 +1154241,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更正睡眠階段"
+          }
+        }
+      }
+    },
+    "Count Repetitions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholungen zählen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contar repeticiones"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compter des répétitions"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conta le ripetizioni"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Policz powtórzenia"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contar repetições"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Считать повторения"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记录次数"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記錄次數"
           }
         }
       }
@@ -1155309,6 +1156237,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Strain 根據心率和時間計算。訓練後評分的力量訓練會計入其中，評分越高、時間越長，增加越多。組數和公斤數不會另外疊加。\n\n力量和有氧分開顯示，因為它們沒有可靠的共同單位。Recovery 提供兩種負荷共用的恢復背景。"
+          }
+        }
+      }
+    },
+    "End fasting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasten beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar el ayuno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer le jeûne"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termina il digiuno"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ post"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminar o jejum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Закончить пост"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结束断食"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束斷食"
           }
         }
       }
@@ -1165055,6 +1166041,122 @@
         }
       }
     },
+    "Start fasting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasten beginnen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar el ayuno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer le jeûne"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia il digiuno"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij post"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar o jejum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать пост"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始断食"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始斷食"
+          }
+        }
+      }
+    },
+    "Start or End a Fast" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fasten beginnen oder beenden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empezar o terminar un ayuno"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer ou terminer un jeûne"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inizia o termina un digiuno"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zacznij lub zakończ post"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Começar ou terminar um jejum"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начать или закончить пост"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始或结束断食"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始或結束斷食"
+          }
+        }
+      }
+    },
     "Start the check" : {
       "localizations" : {
         "de" : {
@@ -1165225,6 +1166327,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "現在開始挑戰"
+          }
+        }
+      }
+    },
+    "Starting a workout, logging food and asking the coach open Forge. Everything else works without opening it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Training starten, Essen eintragen und den Coach fragen öffnet Forge. Alles andere geht, ohne die App zu öffnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar un entrenamiento, registrar comida y preguntar al coach abren Forge. Todo lo demás funciona sin abrirlo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarrer un entraînement, noter un repas et interroger le coach ouvrent Forge. Tout le reste marche sans l'ouvrir."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avviare un allenamento, registrare il cibo e chiedere al coach aprono Forge. Tutto il resto funziona senza aprirlo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozpoczęcie treningu, zapis jedzenia i pytanie do trenera otwierają Forge. Cała reszta działa bez otwierania."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iniciar um treino, registar comida e perguntar ao coach abrem o Forge. Tudo o resto funciona sem o abrir."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начало тренировки, запись еды и вопрос тренеру открывают Forge. Всё остальное работает без открытия."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始训练、记录食物和询问教练会打开 Forge，其他操作无需打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始訓練、記錄食物和詢問教練會開啟 Forge，其他操作無需開啟。"
+          }
+        }
+      }
+    },
+    "Starts the fasting timer with the length you chose last, or ends it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startet den Fastentimer mit der zuletzt gewählten Dauer oder beendet ihn."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia el temporizador de ayuno con la última duración elegida o lo termina."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarre le minuteur de jeûne avec la dernière durée choisie ou l'arrête."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvia il timer del digiuno con l'ultima durata scelta oppure lo termina."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uruchamia licznik postu z ostatnio wybraną długością albo go kończy."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicia o temporizador de jejum com a última duração escolhida ou termina-o."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запускает таймер поста с последней выбранной длительностью или останавливает его."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以你上次选择的时长开始断食计时，或结束计时。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以你上次選擇的時長開始斷食計時，或結束計時。"
           }
         }
       }
@@ -1167207,6 +1168425,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Core Battery 是你今天剩餘的能量。它從你的夜晚開始，隨訓練、壓力和清醒時間下降。這是估算值，你自己的感受更重要。"
+          }
+        }
+      }
+    },
+    "The fast ran for less than a minute, so it was not kept." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Fasten lief weniger als eine Minute und wurde deshalb nicht gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayuno duró menos de un minuto, así que no se guardó."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le jeûne a duré moins d'une minute, il n'a donc pas été gardé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il digiuno è durato meno di un minuto, quindi non è stato salvato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Post trwał krócej niż minutę, więc nie został zapisany."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O jejum durou menos de um minuto, por isso não foi guardado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пост длился меньше минуты, поэтому он не сохранён."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "断食不到一分钟，因此未保存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "斷食不到一分鐘，因此未儲存。"
           }
         }
       }
@@ -1171271,6 +1172547,64 @@
         }
       }
     },
+    "Water is switched off in Forge, so nothing was logged." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wasser ist in Forge ausgeschaltet, deshalb wurde nichts eingetragen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El agua está desactivada en Forge, así que no se registró nada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'eau est désactivée dans Forge, rien n'a donc été noté."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'acqua è disattivata in Forge, quindi non è stato registrato nulla."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woda jest wyłączona w Forge, więc nic nie zapisano."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A água está desligada no Forge, por isso nada foi registado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вода в Forge выключена, поэтому ничего не записано."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 中的饮水记录已关闭，因此未记录任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Forge 中的飲水記錄已關閉，因此未記錄任何內容。"
+          }
+        }
+      }
+    },
     "Wear it tonight" : {
       "localizations" : {
         "de" : {
@@ -1173645,6 +1174979,180 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "儲存訓練後會算出你的準確用時。"
+          }
+        }
+      }
+    },
+    "Your fast has ended after %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Fasten ist nach %@ beendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ayuno ha terminado después de %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton jeûne s'est terminé après %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo digiuno è finito dopo %@."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój post zakończył się po %@."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu jejum terminou após %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пост закончен, длительность: %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "断食已结束，时长 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "斷食已結束，時長 %@。"
+          }
+        }
+      }
+    },
+    "Your fast has ended." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Fasten ist beendet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ayuno ha terminado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton jeûne est terminé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo digiuno è finito."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój post się zakończył."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu jejum terminou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пост закончен."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "断食已结束。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "斷食已結束。"
+          }
+        }
+      }
+    },
+    "Your fast has started." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Fasten hat begonnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu ayuno ha empezado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton jeûne a commencé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo digiuno è iniziato."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twój post się rozpoczął."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O teu jejum começou."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пост начался."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "断食已开始。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "斷食已開始。"
           }
         }
       }
