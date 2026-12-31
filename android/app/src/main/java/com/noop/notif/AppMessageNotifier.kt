@@ -60,12 +60,14 @@ object AppMessageNotifier {
         if (!ConversationGate.message(kind, "message.${posted.id}", fireAtSeconds = sendAt.takeIf { it > 0 }).speak) {
             return true
         }
-        if (sendAt * 1000 <= now) {
+        // Some distance from the app's other suggestions and not in the quiet hours; an urgent one is never moved.
+        val comesAt = NoticeSpacing.place(context, kind, maxOf(sendAt, now / 1000))
+        if (comesAt * 1000 <= now) {
             deliver(context, kind, posted.title, posted.body, notifId, posted.id)
         } else {
             // Held for the morning or waiting for the evening: a one-off worker posts it then.
             val request = OneTimeWorkRequestBuilder<HeldMessageWorker>()
-                .setInitialDelay((sendAt * 1000 - now).coerceAtLeast(60_000L), TimeUnit.MILLISECONDS)
+                .setInitialDelay((comesAt * 1000 - now).coerceAtLeast(60_000L), TimeUnit.MILLISECONDS)
                 .setInputData(workDataOf("kind" to kind, "title" to posted.title, "body" to posted.body,
                                          "notifId" to notifId, "messageId" to posted.id))
                 .addTag(HELD_TAG)
@@ -93,6 +95,7 @@ object AppMessageNotifier {
     fun withdraw(context: Context, kind: String, notifId: Int) {
         UpdateStore.from(context).removeMessages(kind)
         WorkManager.getInstance(context.applicationContext).cancelUniqueWork("$HELD_TAG-$kind")
+        NoticeSpacing.forget(context, kind)
         runCatching { WristNotifications.cancel(context, notifId) }
     }
 
@@ -106,6 +109,7 @@ object AppMessageNotifier {
 
     fun cancelEnded(context: Context, kinds: List<String>) = kinds.forEach { kind ->
         runCatching { WorkManager.getInstance(context.applicationContext).cancelUniqueWork("$HELD_TAG-$kind") }
+        NoticeSpacing.forget(context, kind)
         endedNotifications[kind]?.let { id -> runCatching { WristNotifications.cancel(context, id) } }
     }
 

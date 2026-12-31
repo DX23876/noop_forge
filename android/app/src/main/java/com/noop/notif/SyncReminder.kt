@@ -27,6 +27,8 @@ import org.json.JSONObject
 object SyncReminder {
     internal const val ENABLED = "behavior.syncReminder"
     internal const val ID = "sync-reminder"
+    /** Its identifier in the core's plan (`SyncReminderPolicy.identifier`). */
+    private const val NOTICE = "noop.syncReminder"
 
     fun enabled(context: Context): Boolean = NoopPrefs.of(context).getBoolean(ENABLED, false)
 
@@ -51,10 +53,12 @@ object SyncReminder {
         val fireAt = (CoreMath.call("sync.reminder", args) ?: return).optLong("fireAt", 0L)
         if (fireAt <= 0L) {
             manager.cancelUniqueWork(ID)
+            NoticeSpacing.forget(context, NOTICE)
             return
         }
+        val comesAt = NoticeSpacing.place(context, NOTICE, fireAt, nowMs / 1000L)
         manager.enqueueUniqueWork(ID, ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<SyncReminderWorker>()
-            .setInitialDelay((fireAt * 1000L - nowMs).coerceAtLeast(0L), TimeUnit.MILLISECONDS).build())
+            .setInitialDelay((comesAt * 1000L - nowMs).coerceAtLeast(0L), TimeUnit.MILLISECONDS).build())
     }
 
     /** The app is in front: a reminder already shown describes a gap that is over. */

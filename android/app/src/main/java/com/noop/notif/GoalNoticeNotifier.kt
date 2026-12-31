@@ -144,7 +144,10 @@ object GoalNoticeNotifier {
             val notice = notices.firstOrNull { it.id == kind.noticeId }
             val pending = periodIntent(context, kind, notice)
             alarm.cancel(pending)
+            if (notice == null) NoticeSpacing.forget(context, kind.noticeId)
             if (notice != null && notice.atEpoch * 1000 > System.currentTimeMillis()) {
+                // The week's plan keeps its own time; the other suggestions keep their distance from it.
+                NoticeSpacing.place(context, notice.id, notice.atEpoch)
                 alarm.setAndAllowWhileIdle(android.app.AlarmManager.RTC, notice.atEpoch * 1000, pending)
             }
         }

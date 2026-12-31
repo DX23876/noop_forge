@@ -33,6 +33,8 @@ class SessionRatingReminderWorker(context: Context, parameters: WorkerParameters
             val future = read(applicationContext, forDelivery = false)
             return if (future?.any { it.id == id } == true) Result.retry() else Result.success()
         }
+        // Not in the quiet hours: "How was yesterday?" asks about the session in the morning (iOS `synchronize`).
+        if (WristAlertPolicy.inQuietHours(applicationContext)) return Result.success()
         // A voice of the ledger (decision 3): the dial, a pause and its switch, and the session's moment, so a session
         // the app already asked about inside is not asked about again here. A rated session is no candidate at all.
         val answer = ConversationGate.voice("workout-rating", entryId(candidate.startTs),
