@@ -3,6 +3,13 @@ import StrandAnalytics
 
 /// The sentences of a goal's journey page, shared by `JourneyView` and the Android core so both say the same.
 enum JourneyText {
+    /// How long a goal has left, one line under its name in the plan book.
+    static func timeLeft(_ goal: CoachGoal) -> String {
+        guard let weeks = goal.weeksRemaining() else { return String(localized: "No target date set") }
+        return weeks < 0 ? String(localized: "target date passed")
+                         : String(localized: "\(Int(weeks.rounded())) weeks to go")
+    }
+
     /// Where the plan says the goal should be and what the trend implies.
     static func course(_ course: GoalMilestones.Course, goal: CoachGoal) -> String {
         let unit = goal.kind.shownUnit

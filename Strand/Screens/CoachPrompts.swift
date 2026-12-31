@@ -1,4 +1,6 @@
 import Foundation
+import StrandAnalytics
+import WhoopStore
 
 /// The suggested questions offered when a Coach thread is empty (#1862).
 ///
@@ -111,5 +113,34 @@ enum CoachPrompts {
             out.append(fallback)
         }
         return Array(out.prefix(maxSuggestions))
+    }
+}
+
+extension CoachPrompts.Context {
+    /// What the wearer's days say, for both phones: everything here is already in memory or one indexed range read over
+    /// a small table. Deliberately NOT every workout: that walks each source and reconciles heart rate per row, and it is
+    /// the read that made the launch path slow. `exerciseCount` on the day already answers "did I train today".
+    @MainActor
+    static func read(_ data: any CoachDataReading, now: Date = Date()) async -> CoachPrompts.Context {
+        var context = CoachPrompts.Context()
+        let days = data.days
+        let todayKey = StoreReader.localDayKey(now)
+        if let today = days.first(where: { $0.day == todayKey }) {
+            context.chargeToday = today.recovery
+            context.hasSleepLastNight = today.totalSleepMin != nil
+            context.trainedToday = (today.exerciseCount ?? 0) > 0
+        }
+        // The user's own recent average, so "low" means low FOR THEM. The days are oldest first, so the recent month is
+        // the suffix.
+        let recent = days.suffix(30).compactMap(\.recovery)
+        if recent.count >= 5 { context.chargeBaseline = recent.reduce(0, +) / Double(recent.count) }
+        context.hevyConnected = HevyCredentials.isConnected
+        // Whether strength was trained today is a fact about the wearer, not about Hevy: the canonical read model answers
+        // it for a native log, an import or both, and counts one session once.
+        let dayStart = Int(Calendar.current.startOfDay(for: now).timeIntervalSince1970)
+        context.strengthToday = await data.resolvedStrengthHistory(days: 2).workouts
+            .contains { $0.startTs >= dayStart && $0.startTs < dayStart + 86_400 }
+        if context.strengthToday { context.trainedToday = true }
+        return context
     }
 }

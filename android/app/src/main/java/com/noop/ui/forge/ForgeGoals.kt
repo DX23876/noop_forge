@@ -120,6 +120,8 @@ private sealed interface GoalsPage {
     data class PeriodList(val period: String) : GoalsPage
     data object LongTermList : GoalsPage
     data object Settings : GoalsPage
+    /** A goal draft of the coach waiting for review (iOS `CoachSetupDraftsCard`). */
+    data class Draft(val id: String) : GoalsPage
 }
 
 /**
@@ -150,6 +152,7 @@ fun ForgeGoalsPage(onBack: () -> Unit, initialPage: String = "") {
         pageRaw == "guided" -> GoalsPage.Guided
         pageRaw == "dailylist" -> GoalsPage.DailyList
         pageRaw == "lookback" -> GoalsPage.LookBack
+        pageRaw.startsWith("draft:") -> GoalsPage.Draft(pageRaw.removePrefix("draft:"))
         else -> null
     }
     LaunchedEffect(revision) {
@@ -201,13 +204,14 @@ fun ForgeGoalsPage(onBack: () -> Unit, initialPage: String = "") {
         GoalsPage.DailyList -> DailyGoalsPage(output, onBack = { back(); refresh() }, onDaily = { pageRaw = "daily:$it" },
                                               onOwn = { pageRaw = "own:${it.orEmpty()}" }, onChanged = ::refresh)
         GoalsPage.LookBack -> GoalsLookBackPage(output, ::back, onChanged = ::refresh)
+        is GoalsPage.Draft -> GoalDraftReviewPage(page.id, onClose = { back(); refresh() })
         GoalsPage.Guided -> GoalOnboardingPage(onClose = { back(); refresh() })
         GoalsPage.Badges -> GoalBadgesPage(output?.motivation, loaded, onBack = { back(); refresh() })
         null -> GoalsOverview(output, loaded, onBack, onOpen = { pageRaw = "detail:$it" },
                               onDailyList = { pageRaw = "dailylist" }, onDaily = { pageRaw = "daily:$it" }, onLookBack = { pageRaw = "lookback" }, onLongTerm = { pageRaw = "lt:$it" },
                               onAddLongTerm = { pageRaw = "ltsetup" }, onBadges = { pageRaw = "badges" },
                               onAdd = { pageRaw = "setup:$it" }, onList = { pageRaw = "list:$it" }, onLongTermList = { pageRaw = "ltlist" },
-                              onSettings = { pageRaw = "settings" }, onIntro = { intro = true }, onChanged = ::refresh, onGuided = { pageRaw = "guided" })
+                              onSettings = { pageRaw = "settings" }, onIntro = { intro = true }, onChanged = ::refresh, onGuided = { pageRaw = "guided" }, onDraft = { pageRaw = "draft:$it" })
     }
 }
 
@@ -215,7 +219,7 @@ fun ForgeGoalsPage(onBack: () -> Unit, initialPage: String = "") {
 private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: () -> Unit, onOpen: (String) -> Unit,
                           onDailyList: () -> Unit, onDaily: (String) -> Unit, onLookBack: () -> Unit, onLongTerm: (String) -> Unit, onAddLongTerm: () -> Unit,
                           onBadges: () -> Unit, onAdd: (String) -> Unit, onList: (String) -> Unit, onLongTermList: () -> Unit,
-                          onSettings: () -> Unit, onIntro: () -> Unit, onChanged: () -> Unit, onGuided: () -> Unit = {}) {
+                          onSettings: () -> Unit, onIntro: () -> Unit, onChanged: () -> Unit, onGuided: () -> Unit = {}, onDraft: (String) -> Unit = {}) {
     // The guided setup's entry (`guidedSetupButton`), worded by the shared wizard.
     var guided by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     LaunchedEffect(output) {
@@ -244,6 +248,7 @@ private fun GoalsOverview(output: CoreGoals.Output?, loaded: Boolean, onBack: ()
         val paused = output.period.filter { it.status == "paused" }
         val longTerm = output.longTerm.filter { it.status == "active" || it.status == "paused" }
         val motivation = output.motivation
+        CoachGoalDraftsCard(output, onDraft)
 
         // iOS `GoalsWeekHero`: the week's goals as nested rings, the reached count in the middle.
         val weekGoals = active.filter { it.period == "week" }

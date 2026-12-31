@@ -547,22 +547,6 @@ struct CoachSettingsView: View {
 
     /// The spoken version of the verbosity setting — same localized-pieces reasoning as
     /// `proactiveLevelReadout` above.
-    /// What to say after a "Summarise this chat now" tap. `alreadyUpToDate` is the important one: it is
-    /// the correct, deliberate no-op that stops a repeat tap from re-distilling the same chat into
-    /// duplicate memory facts, so it has to read as a result rather than as nothing happening.
-    static func summarizeOutcomeLine(_ outcome: AICoachEngine.SummarizeOutcome) -> String {
-        switch outcome {
-        case .started:
-            return String(localized: "Summarising in the background — new facts appear above.")
-        case .alreadyUpToDate:
-            return String(localized: "Already summarised — nothing new in this chat since last time.")
-        case .nothingToSummarize:
-            return String(localized: "Nothing to summarise in this chat yet.")
-        case .noConsent:
-            return String(localized: "Turn on data sharing under Privacy & data to use this.")
-        }
-    }
-
     private static func verbosityReadout(_ verbosity: CoachVerbosity) -> String {
         let name = String(localized: String.LocalizationValue(verbosity.label))
         let blurb = String(localized: String.LocalizationValue(verbosity.blurb))

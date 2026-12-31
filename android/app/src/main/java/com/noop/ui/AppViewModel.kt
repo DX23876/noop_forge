@@ -327,10 +327,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         noopApp.deviceRegistry.rename(id, nickname)
 
     /** Permanently delete all of a device's recorded data (its registry row is kept). */
-    suspend fun deletePairedDeviceData(id: String) {
-        if (com.noop.testcentre.ImuSessionFileStore(getApplication()).deleteDevice(id))
-            runCatching { noopApp.deviceRegistry.deleteDeviceData(id) }
-    }
+    suspend fun deletePairedDeviceData(id: String): Boolean =
+        com.noop.testcentre.ImuSessionFileStore(getApplication()).deleteDevice(id) &&
+            runCatching { noopApp.deviceRegistry.deleteDeviceData(id) }.isSuccess
 
     /** Permanently forget a device: wipe all its recorded data AND remove its registry entry, so a
      *  duplicate/stale strap disappears from the list entirely (an archived row could otherwise only be

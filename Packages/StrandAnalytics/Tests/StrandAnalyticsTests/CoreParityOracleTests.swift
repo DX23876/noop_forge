@@ -404,16 +404,6 @@ final class CoreParityOracleTests: XCTestCase {
                            "occasional": night.occasionalWindows, "varied": night.variedWindows,
                            "recurred": night.variationRecurred, "overall": night.overall.rawValue]
                }),
-        Oracle(name: "CoachSuggestions.suggestions",
-               inputs: cases(60, seed: 22) { r in
-                   let start = 20_400 + r.int(0...50)
-                   return ["today": r.chance(0.1) ? NSNull() : dailyRow(&r, day: day(start + 30)),
-                           "recent": (0..<r.int(0...30)).map { dailyRow(&r, day: day(start + $0)) }]
-               },
-               run: { a in
-                   CoachSuggestions.suggestions(for: (a["today"] is NSNull) ? nil : dailyRows([a["today"]!]).first,
-                                                recent: dailyRows(a["recent"]))
-               }),
         Oracle(name: "StrapComparison.compare",
                inputs: cases(40, seed: 24) { r in
                    func side() -> [String: Double] {

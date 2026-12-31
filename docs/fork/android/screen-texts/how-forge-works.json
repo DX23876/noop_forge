@@ -1,10 +1,9 @@
-{"open_at_most": 15, "texts": [
+{"open_at_most": 14, "texts": [
   {"text": "SCORES", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "A baseline-normalized recovery score: your resting heart rate, sleep quality and night-to-night consistency, weighted against your own baseline, with heart-rate variability (rMSSD) leading wherever the strap gives us a clean reading.", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "A cardiovascular load: each minute of heart rate weighs more the closer it sits to your maximum heart rate, summed over the day and placed on a 0-100 curve fitted on 3,760 workouts. The day counts heart rate above half your heart-rate reserve and never reads less than its strongest workout.", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "Sleep scored from how long you slept versus how much you needed, how efficient the night was, and the restorative (deep and REM) share of it.", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "An estimated VO2max from the Nes / HUNT Fitness Study model (resting heart rate, age and activity), read against population norms to express it as a fitness age.", "file": "HowNoopWorksView.swift", "why": "open"},
-  {"text": "RESTING HR + SLEEP + HRV", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "HR RESERVE · FITTED CURVE", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "DURATION + EFFICIENCY + STAGES", "file": "HowNoopWorksView.swift", "why": "open"},
   {"text": "NES / HUNT VO2MAX", "file": "HowNoopWorksView.swift", "why": "open"},

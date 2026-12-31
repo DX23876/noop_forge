@@ -1,4 +1,4 @@
-{"open_at_most": 15, "texts": [
+{"open_at_most": 14, "texts": [
   {"text": "Stress check-in", "file": "StressCheckInCard.swift", "why": "open"},
   {"text": "Passive", "file": "StressCheckInCard.swift", "why": "open"},
   {"text": "Your HRV dipped while you were still. Want a minute to breathe?", "file": "StressCheckInCard.swift", "why": "open"},
@@ -9,7 +9,6 @@
   {"text": "Reading your heart data", "file": "StressView.swift", "why": "open"},
   {"text": "Why is my stress like this today?", "file": "StressView.swift", "why": "open"},
   {"text": "What can I do to bring it down?", "file": "StressView.swift", "why": "open"},
-  {"text": "Should I train today?", "file": "StressView.swift", "why": "open"},
   {"text": "Autonomic load through the day", "file": "StressView.swift", "why": "open"},
   {"text": "{}{} vs base", "file": "StressView.swift", "why": "unshown: the code is there, no iPhone page draws StressView.markerTile"},
   {"text": "Open Data Sources", "file": "StressView.swift", "why": "open"},

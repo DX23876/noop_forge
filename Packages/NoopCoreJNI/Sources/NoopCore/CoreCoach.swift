@@ -99,7 +99,8 @@ enum CoreCoach {
             return CoreRead.json(["text": words.text, "messageId": words.messageId])
         }
         // The plan book needs no engine: it is the shared store the coach's tools write into.
-        if op.hasPrefix("coach.plan") { return CorePlan.run(op, args: args) }
+        if op == "coach.plan.reminders" { return CorePlan.run(op, args: args) }
+        if op.hasPrefix("coach.plan") { return await CorePlan.book(op, args: args, reader: reader, settings: hostSettings(args)) }
         // The daily check-in needs no engine either: the learned wake time and its words.
         if op == "coach.today" { return CoreRead.json(await TodayCoachCard(reader: reader)) }
         if op == "coach.checkin" { return CoreRead.json(await CheckInState(reader: reader, fixedMinutes: args["fixedMinutes"] as? Int ?? 480)) }
@@ -292,7 +293,9 @@ enum CoreCoach {
             struct Out: Encodable { var notes: [Note] }
             return CoreRead.json(Out(notes: notes.sorted { $0.date > $1.date }))
         case "coach.timeline":
-            // Today's rail as the iPhone builds it (`CoreTimeline`).
+            // Today's rail as the iPhone builds it (`CoreTimeline`). As on iOS, Today coming up is when the plan is matched
+            // with what was trained.
+            await CorePlan.reconcile(reader: reader, settings: hostSettings(args))
             return CoreRead.json(await CoreTimeline.run(args, reader: reader, coach: coach))
         case "coach.goalTip":
             // The coach's tip on a long-term goal's page (`LongTermGoalTipCard`): the tip kept for today, or with
@@ -453,6 +456,18 @@ enum CoreCoach {
         case "coach.pin":
             if let id { coach.setPinned(id, args["value"] as? Bool ?? true) }
             return CoreRead.json(Conversations(coach))
+        case "coach.prompts":
+            // The starter questions of an empty chat and after a reply, chosen as on iOS (`CoachPrompts`).
+            var context = await CoachPrompts.Context.read(coach.repo)
+            context.hasPendingDraft = !CoachGoalSetupProposalStore.shared.pending.isEmpty
+                || !HevyRoutineProposalStore.shared.pending.isEmpty || !HevyWorkoutProposalStore.shared.pending.isEmpty
+            let programs = (try? await reader.store.trainingPrograms()) ?? []
+            context.noStrengthPlan = !programs.contains { $0.isActive && $0.kind == .strength }
+            return CoreRead.json(["suggestions": CoachPrompts.suggestions(for: context)])
+        case "coach.summarizeNow":
+            // "Summarise this chat now" on the Memory page: what the tap did, in one line.
+            let outcome = coach.activeConversationID.map { coach.summarizeNow($0) } ?? .nothingToSummarize
+            return CoreRead.json(["line": outcome.line])
         case "coach.settings":
             return CoreRead.json(SettingsState(coach))
         case "coach.settings.set":
@@ -495,14 +510,15 @@ enum CoreCoach {
             }
             return CoreRead.json(SettingsState(coach))
         case "coach.memory", "coach.memory.add", "coach.memory.update", "coach.memory.remove", "coach.memory.expire",
-             "coach.memory.unexpire", "coach.memory.clear", "coach.memory.confirm":
+             "coach.memory.unexpire", "coach.memory.clear", "coach.memory.confirm", "coach.memory.pin", "coach.memory.unpin":
             let memory = CoachMemory.shared
             let id = (args["id"] as? String).flatMap(UUID.init(uuidString:))
+            var saved = true
             switch op {
             case "coach.memory.add":
                 let text = (args["text"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
                 let category = (args["category"] as? String).flatMap(CoachMemory.Category.init(rawValue:)) ?? .other
-                if !text.isEmpty { _ = memory.add(text, category: category, confirmedByUser: true) }
+                if !text.isEmpty { saved = memory.add(text, category: category, confirmedByUser: true) }
             case "coach.memory.update":
                 if let id, let text = args["text"] as? String { _ = memory.update(id, text: text, confirmedByUser: true) }
             case "coach.memory.remove": if let id { memory.remove(id) }
@@ -510,9 +526,13 @@ enum CoreCoach {
             case "coach.memory.unexpire": if let id { memory.setValidUntil(id, nil) }
             case "coach.memory.clear": memory.clearAll()
             case "coach.memory.confirm": if let id { memory.confirm(id) }
+            case "coach.memory.pin": if let id { memory.setImportance(id, .pinned) }
+            case "coach.memory.unpin": if let id { memory.setImportance(id, .normal) }
             default: break
             }
-            return CoreRead.json(MemoryState(memory))
+            var state = MemoryState(memory)
+            state.saved = saved
+            return CoreRead.json(state)
         case "coach.prompt", "coach.prompt.set":
             // The coach instructions the editor shows and changes (`customSystemPrompt`); blank restores the default.
             if op == "coach.prompt.set", let prompt = args["prompt"] as? String { coach.customSystemPrompt = prompt }
@@ -772,9 +792,11 @@ enum CoreCoach {
             var date: Double = 0
             /// "Your daily brief — the coach got in touch" and the like, for a message the coach started.
             var gotInTouch: String?
-            /// The evidence chain: its header and the name of each source the reply read.
+            /// The evidence chain: its header, the name of each source the reply read and what each contributed (the same
+            /// order). For a provider without tools it lists what Forge sent along, without a second line.
             var evidenceHeader: String?
             var evidence: [String] = []
+            var evidenceDetails: [String] = []
             var chart: Chart?
             var card: Card?
             /// The memory receipt (`memoryReceipt`): what this reply saved, looked up by id so a forgotten
@@ -856,6 +878,10 @@ enum CoreCoach {
                 if !tools.isEmpty {
                     out.evidenceHeader = String(localized: "Grounded in \(tools.count) of your data sources")
                     out.evidence = tools.map { $0.evidenceTitle.localizedCatalogValue }
+                    out.evidenceDetails = tools.map { $0.evidenceDetail.localizedCatalogValue }
+                } else if !m.localContextUsed.isEmpty {
+                    out.evidenceHeader = String(localized: "Data access")
+                    out.evidence = m.localContextUsed.map { $0.label.localizedCatalogValue }
                 }
                 out.receipts = m.receipts.map { r in
                     Receipt(id: r.id.uuidString, line: CoachReceiptText.line(r), action: CoachReceiptText.actionTitle(r),
@@ -1069,6 +1095,9 @@ enum CorePlan {
         var skipReasons: [Choice]
         var feedbacks: [Choice]
         var intents: [Choice]
+        /// Sessions that need the wearer's word, and the active goals with their time left ("Working towards").
+        var checks: [Check] = []
+        var goals: [GoalLine] = []
     }
     struct Row: Encodable {
         var id: String, summary: String, rationale: String, day: String, dayLabel: String, status: String
@@ -1076,6 +1105,8 @@ enum CorePlan {
         var sport: String, intent: String, time: Double?
         /// The session's Effort target on the stored 0 to 100 axis and its length, for the week plan's columns.
         var targetEffort: Double? = nil, durationMin: Int? = nil
+        /// The goals it supports, or the suggested ones while none was chosen, and the wearer's note on its effect.
+        var goalIds: [String] = [], feedbackNote: String? = nil
     }
     struct Choice: Encodable { var id: String, label: String }
 
@@ -1085,8 +1116,20 @@ enum CorePlan {
             let scale = EffortScale(rawValue: args["effortScale"] as? String ?? "") ?? .hundred
             return CoreRead.json(["reminders": reminders(store.proposals, scale: scale, now: Date())])
         }
+        apply(op, args: args)
+        let scale = EffortScale(rawValue: args["effortScale"] as? String ?? "") ?? .hundred
+        return CoreRead.json(output(store: store, scale: scale))
+    }
+
+    /// One change to one session of the plan book; an operation that only reads changes nothing.
+    static func apply(_ op: String, args: [String: Any]) {
+        let store = CoachPlanStore.shared
         let id = (args["id"] as? String).flatMap(UUID.init(uuidString:))
         let time = (args["time"] as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
+        // The time sheet's goal choice goes with both of its buttons, an empty one included (`applyGoalLink`).
+        if let id, let goals = args["goalIds"] as? [String], op == "coach.plan.accept" || op == "coach.plan.setTime" {
+            store.linkGoals(goals.compactMap(UUID.init(uuidString:)), to: id)
+        }
         switch (op, id) {
         case ("coach.plan.accept", let id?): store.accept(id, at: time)
         case ("coach.plan.setTime", let id?): store.setTime(id, at: time)
@@ -1106,12 +1149,17 @@ enum CorePlan {
             }
         case ("coach.plan.feedback", let id?):
             if let feedback = (args["feedback"] as? String).flatMap(PlanProposal.EffectFeedback.init(rawValue:)) {
-                store.recordEffect(id, feedback: feedback)
+                store.recordEffect(id, feedback: feedback, note: args["note"] as? String)
             }
+        case ("coach.plan.confirmWorkout", let id?):
+            let offered = store.reconciliationResolutions.first { $0.proposalId == id }?.candidates ?? []
+            if let workout = offered.first(where: { $0.workoutKey == args["workout"] as? String }) {
+                store.confirmWorkout(workout, for: id)
+            }
+        case ("coach.plan.rejectWorkout", let id?):
+            if let key = args["workout"] as? String, !key.isEmpty { store.rejectWorkout(key, for: id) }
         default: break
         }
-        let scale = EffortScale(rawValue: args["effortScale"] as? String ?? "") ?? .hundred
-        return CoreRead.json(output(store: store, scale: scale))
     }
 
     struct Comparison: Encodable { var title: String, sentence: String? }
@@ -1151,14 +1199,17 @@ enum CorePlan {
         }
     }
 
-    static func output(store: CoachPlanStore, scale: EffortScale, now: Date = Date()) -> Output {
+    static func output(store: CoachPlanStore, scale: EffortScale, goals: [CoachGoal] = [], now: Date = Date()) -> Output {
         let today = StoreReader.localDayKey(now)
         func row(_ p: PlanProposal) -> Row {
-            Row(id: p.id.uuidString, summary: p.summary(effortScale: scale), rationale: p.rationale, day: p.day,
+            let supported: [UUID] = p.goalIds.isEmpty
+                ? GoalAttributionSuggester.suggestedGoalIds(for: p.sport, goals: goals) : p.goalIds
+            return Row(id: p.id.uuidString, summary: p.summary(effortScale: scale), rationale: p.rationale, day: p.day,
                 dayLabel: dayLabel(p.day, now: now), status: p.status.rawValue, swappedFrom: p.swappedFrom,
                 statusLine: statusLine(p, now: now), feedback: p.effectFeedback?.rawValue,
                 feedbackLabel: p.effectFeedback?.label.localizedCatalogValue, sport: p.sport, intent: p.intent.rawValue,
-                time: p.time?.timeIntervalSince1970, targetEffort: p.targetEffort, durationMin: p.durationMin)
+                time: p.time?.timeIntervalSince1970, targetEffort: p.targetEffort, durationMin: p.durationMin,
+                goalIds: supported.map(\.uuidString), feedbackNote: p.feedbackNote)
         }
         return Output(
             pending: store.pending.map(row),
@@ -1167,7 +1218,8 @@ enum CorePlan {
             empty: store.proposals.isEmpty,
             skipReasons: PlanProposal.SkipReason.allCases.map { Choice(id: $0.rawValue, label: $0.label.localizedCatalogValue) },
             feedbacks: PlanProposal.EffectFeedback.allCases.map { Choice(id: $0.rawValue, label: $0.label.localizedCatalogValue) },
-            intents: PlanProposal.Intent.allCases.map { Choice(id: $0.rawValue, label: $0.label.localizedCatalogValue) })
+            intents: PlanProposal.Intent.allCases.map { Choice(id: $0.rawValue, label: $0.label.localizedCatalogValue) },
+            checks: checks(store, row: row), goals: goals.map(goalLine))
     }
 
     /// `CoachPlanView.statusLine`: neutral wording, a skip states its reason.
@@ -1265,6 +1317,8 @@ struct SettingsState: Encodable {
     /// How detailed both letters are (`CoachDailyLetters.Length`).
     var letterLength = CoachDailyLetters.length().rawValue
     var letterLengths = CoachDailyLetters.Length.allCases.map { Choice(id: $0.rawValue, label: $0.label, detail: "") }
+    /// Which background model failed last and what the provider said; absent while the calls succeed.
+    var backgroundFailure: String?
     var usage: [Usage] = []
     struct Usage: Encodable { var title: String, line: String, detail: String? }
     /// The words of those cards, from the iOS catalogue.
@@ -1275,6 +1329,9 @@ struct SettingsState: Encodable {
             Choice(id: $0.rawValue, label: $0.title.localizedCatalogValue, detail: $0.subtitle.localizedCatalogValue)
         }
         memoryModel = coach.memoryModel; cardModel = coach.cardModel; deepModel = coach.deepModel
+        backgroundFailure = coach.lastBackgroundFailure.map {
+            String(localized: "Last background call failed: \($0.model) — \($0.reason)")
+        }
         let words: [String: String] = [
             "presets": "Quick presets",
             "presetsDetail": "Sets persona, voice, emoji, proactive messages, and reply length together — tweak any of them below afterward.",
@@ -1321,8 +1378,11 @@ struct SettingsState: Encodable {
         }
         let log = CoachUsageLog.shared
         if let turn = log.lastTurn, !turn.rounds.isEmpty {
+            // The price only where the provider publishes one (OpenRouter), as on iOS.
+            let cost = CoachUsageLog.costLine(for: turn, prices: coach.activeModelPrices)
+                .map { String(localized: "About \($0) at this model's published rate") + "\n" } ?? ""
             usage.append(Usage(title: "Last question".localizedCatalogValue, line: CoachUsageLog.summaryLine(for: turn),
-                               detail: CoachUsageLog.cacheVerdict(for: turn)))
+                               detail: cost + CoachUsageLog.cacheVerdict(for: turn)))
         }
         if log.dayQuestionCount > 0 {
             usage.append(Usage(title: "Today".localizedCatalogValue,
@@ -1367,15 +1427,15 @@ struct SettingsState: Encodable {
             (.workouts, "Workouts", "Recent workouts, zone minutes and session outlook."),
             (.planning, "Planning", "Suggesting sessions and checking what you actually did."),
             (.stress, "Stress", "Today's derived stress index."),
-            (.logs, "Logging", "Reading and logging caffeine, journal entries and Lab Book markers."),
+            (.logs, "Logging", "Reading and logging caffeine, journal entries and health record readings."),
             (.sensitiveLogs, "Sensitive journal", "Sexual, relationship, illness and cannabis entries need an extra choice."),
             (.memory, "Memory tools", "Saving, correcting and forgetting facts, and searching past chats."),
             // iOS's own Food card on the coach settings (2026-11-21): on with the coach, one switch to keep it private.
             (.food, "Food", "Reading your food log: what you ate, its notes, goals and nutrients."),
-            (.patterns, "Also share my patterns & Lab Book",
+            (.patterns, "Also share my patterns & health records",
              enabled.contains(.patterns)
                 ? "On: a short summary of your strongest patterns and logged health numbers is added. Summaries only, never raw readings."
-                : "Off: only your core metrics are shared, not your patterns or Lab Book."),
+                : "Off: only your core metrics are shared, not your patterns or health records."),
         ]
         purposes = rows.map { Purpose(id: $0.0.rawValue, label: $0.1.localizedCatalogValue,
                                       detail: $0.2.localizedCatalogValue, on: enabled.contains($0.0)) }
@@ -1388,25 +1448,34 @@ struct MemoryState: Encodable {
     struct Fact: Encodable {
         var id: String, text: String, category: String, categoryLabel: String, source: String
         var active: Bool, expires: Double?, sensitive: Bool
+        /// Pinned facts go along with every reply once confirmed; an unconfirmed one waits for the wearer's yes.
+        var pinned: Bool, confirmed: Bool
+        /// The heading it stands under and the lines of its details (`CoachMemoryText`).
+        var group: String, details: [String]
     }
     struct Category: Encodable { var id: String, label: String }
     var facts: [Fact]
     var categories: [Category]
+    /// How the facts reach the coach, absent for an empty memory, and the last warning before all of them go.
+    var reach: String?, forgetWarning: String
+    /// False when a new fact could not be saved because the memory is full.
+    var saved = true
 
     @MainActor init(_ memory: CoachMemory) {
-        facts = memory.facts.map { f in
-            let source: String
-            switch f.source {
-            case .user: source = "You told the coach this."
-            case .coachTool: source = "The coach saved this during a conversation."
-            case .conversationSummary: source = "Distilled from a past conversation."
-            case .legacy: source = "Saved before the coach recorded where facts came from."
+        facts = CoachMemoryText.groups(memory).flatMap { group -> [Fact] in
+            let title = group.title.localizedCatalogValue
+            return group.facts.map { f in
+                let active = memory.isActive(f)
+                return Fact(id: f.id.uuidString, text: f.text, category: f.category.rawValue,
+                            categoryLabel: f.category.label.localizedCatalogValue, source: CoachMemoryText.source(f.source),
+                            active: active, expires: f.validUntil?.timeIntervalSince1970,
+                            sensitive: f.sensitivity != .ordinary, pinned: f.importance == .pinned,
+                            confirmed: f.verification == .confirmed, group: title,
+                            details: CoachMemoryText.provenance(f, isActive: active))
             }
-            return Fact(id: f.id.uuidString, text: f.text, category: f.category.rawValue,
-                        categoryLabel: f.category.label.localizedCatalogValue, source: source.localizedCatalogValue,
-                        active: memory.isActive(f), expires: f.validUntil?.timeIntervalSince1970,
-                        sensitive: f.sensitivity != .ordinary)
         }
+        reach = CoachMemoryText.reach(memory.facts)
+        forgetWarning = CoachMemoryText.forgetAllWarning(memory.facts)
         categories = CoachMemory.Category.allCases.map { Category(id: $0.rawValue, label: $0.label.localizedCatalogValue) }
     }
 }

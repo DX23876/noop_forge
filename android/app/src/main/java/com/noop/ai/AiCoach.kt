@@ -1,7 +1,6 @@
 package com.noop.ai
 
 import android.content.Context
-import com.noop.analytics.CoachSuggestions
 import com.noop.analytics.LabMarkerCategory
 import com.noop.analytics.MarkerCatalog
 import com.noop.analytics.SseDeltas
@@ -280,34 +279,6 @@ class AiCoach(
                 .ifBlank { null }
         }.getOrNull()
     }
-
-    // ---------------------------------------------------------------------------------------
-    // Contextual suggestion chips
-    // ---------------------------------------------------------------------------------------
-
-    /**
-     * Contextual suggestion chips for the composer, derived from today's bands via
-     * [CoachSuggestions]. Reads only on-device `daysMerged` (the same merged read the context
-     * builder uses, so a live strap's scores under "my-whoop-noop" are not missed); pure,
-     * byte-identical to the Swift twin `AICoachEngine.suggestions`. Returns the stable generic
-     * fallback when there is no usable data. Best-effort: a repo failure yields the fallback,
-     * never throws.
-     */
-    suspend fun suggestions(): List<String> = withContext(Dispatchers.IO) {
-        val days = runCatching { repo.daysMerged(activeStrapId()) }.getOrDefault(emptyList())
-        // The first chip follows the day's advice (Training Load plan, Q24), as on the iPhone.
-        CoachSuggestions.suggestions(days.lastOrNull(), days, com.noop.core.CoreTrainingGuidance.adviceOfDay()?.stance)
-    }
-
-    // K7: Follow-up suggestion chips shown after each assistant reply. These are generic
-    // conversational follow-ups (not data-derived) so the user can dig deeper without typing.
-    // Byte-identical to the Swift twin's `AICoachEngine.followUpSuggestions`.
-    val followUpSuggestions: List<String> = listOf(
-        "Tell me more about that",
-        "What should I do next?",
-        "How does today compare to this week?",
-        "Give me a specific action plan",
-    )
 
     // K13: Inject the cached summary of the dropped middle into the first user turn of the
     // windowed history, so the model sees continuity instead of a gap. Best-effort: when no

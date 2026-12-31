@@ -1074,7 +1074,7 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
                     scope.launch {
                         val removed = runCatching {
                             withContext(Dispatchers.IO) { vm.deletePairedDeviceData("apple-health") }
-                        }.isSuccess
+                        }.getOrDefault(false)
                         vm.ble.externalLog(if (removed) "Import apple-health: imported data removed"
                                            else "Import apple-health: imported data could not be removed")
                         refreshCounts()

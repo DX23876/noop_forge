@@ -447,10 +447,10 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
     var keyFix by remember { mutableStateOf("") }
     var showKeyEditor by remember { mutableStateOf(false) }
 
-    // Refresh the contextual chips whenever the chat empties (so a fresh sync updates them) and
-    // once on first show. Best-effort; the VM falls back to the generic set on any failure.
-    LaunchedEffect(messages.isEmpty()) {
-        if (messages.isEmpty()) vm.refreshSuggestions()
+    // Read the starter questions on first show, whenever the chat empties and after a reply, which may have left a
+    // draft to talk about.
+    LaunchedEffect(messages.isEmpty(), sending) {
+        if (!sending) vm.refreshSuggestions()
     }
 
     // K14: vibrate when a reply arrives (sending goes true → false with messages present).
@@ -459,6 +459,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
     LaunchedEffect(sending) {
         if (wasSending && !sending && messages.isNotEmpty()) {
             com.noop.ui.forge.ForgeHaptic.COMMIT.play(replyView)
+            replyView.announceForAccessibility(com.noop.core.StudioText.t("Coach replied"))
         }
         wasSending = sending
     }
@@ -569,7 +570,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                     leadingIcon = { Icon(Icons.Filled.Search, null) },
                     modifier = Modifier.weight(1f), colors = coachFieldColors(),
                 )
-                val counter = if (matches.isEmpty()) "0" else "${searchIndex + 1}/${matches.size}"
+                val counter = if (matches.isEmpty()) com.noop.core.StudioText.t("No match") else "${searchIndex + 1}/${matches.size}"
                 Text(counter, style = NoopType.caption,
                      color = Palette.textSecondary)
                 Icon(Icons.Filled.KeyboardArrowUp, contentDescription = chrome.w(CW.previousMatch),
@@ -605,6 +606,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                      style = NoopType.headline, color = Palette.textPrimary,
                      textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 Text(if (chrome.isPrivate) chrome.w(CW.privateIntro)
+                     else if (!chrome.dataConsent) com.noop.core.StudioText.t("Data access is off, so answers stay generic. Turn it on in Settings → Privacy & data to get answers based on your real numbers.")
                      else chrome.w(CW.intro, stringResource(R.string.coach_empty_intro)),
                      style = NoopType.subhead, color = Palette.textSecondary,
                      textAlign = androidx.compose.ui.text.style.TextAlign.Center)
@@ -659,7 +661,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
                     if (chrome.showSuggestions) {
                         // Never offer what this chat already asked (photo round 2026-12-08).
                         val asked = messages.filter { it.role == "user" }.map { it.text.trim() }.toSet()
-                        SuggestedPrompts(prompts = chrome.cardSuggestions.ifEmpty { vm.followUpSuggestions }.filterNot { it.trim() in asked },
+                        SuggestedPrompts(prompts = chrome.cardSuggestions.ifEmpty { suggestions }.filterNot { it.trim() in asked },
                                          onPick = { input = it })
                     }
                 }
@@ -1034,7 +1036,11 @@ private fun ChatBubble(msg: ChatMsg, vm: CoachViewModel, groupStart: Boolean = t
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     msg.photoPath?.let { CoachPhotoThumbAndroid(it) }
-                    msg.voicePath?.let { CoachVoiceBubbleAndroid(it, chrome) }
+                    msg.voicePath?.let {
+                        CoachVoiceBubbleAndroid(it, chrome)
+                        Text(com.noop.core.StudioText.t(if (msg.voiceOnDevice) "Understood on this device" else "Understood by your provider"),
+                             style = NoopType.caption, color = Palette.textTertiary)
+                    }
                     coachQuotedPassage(msg.text)?.let { quote ->
                         val quoted = "“$quote”"
                         Text(quoted, style = NoopType.footnote, color = Palette.textSecondary, maxLines = 3,
@@ -1233,12 +1239,13 @@ private fun ConsentOffBanner(chrome: CoreCoach.Chrome, onOpenSettings: () -> Uni
 
 /** "Grounded in N of your data sources", expanding to the sources the reply read (`evidenceChain`). */
 @Composable
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun EvidenceChain(msg: ChatMsg, modifier: Modifier = Modifier) {
     var open by remember(msg.id) { mutableStateOf(false) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
-            Modifier.clip(RoundedCornerShape(50)).clickable { open = !open }.padding(vertical = 2.dp),
+            Modifier.clip(RoundedCornerShape(50)).clickable(role = androidx.compose.ui.semantics.Role.Button,
+                onClickLabel = com.noop.core.StudioText.t(if (open) "Hide what grounded this answer" else "Show what grounded this answer"),
+            ) { open = !open }.padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Icon(Icons.Filled.Verified, contentDescription = null, tint = Palette.textTertiary, modifier = Modifier.size(14.dp))
@@ -1247,12 +1254,11 @@ private fun EvidenceChain(msg: ChatMsg, modifier: Modifier = Modifier) {
                  tint = Palette.textTertiary, modifier = Modifier.size(14.dp))
         }
         if (open) {
-            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                                       verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                msg.evidence.forEach {
-                    Text(it, style = NoopType.caption, color = Palette.textSecondary,
-                         modifier = Modifier.clip(RoundedCornerShape(50)).background(Palette.surfaceBase.copy(alpha = 0.55f))
-                             .padding(horizontal = 10.dp, vertical = 5.dp))
+            // The source, then what it contributed, one under the other as on iOS.
+            msg.evidence.forEachIndexed { i, source ->
+                Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) {
+                    Text(source, style = NoopType.caption, color = Palette.textSecondary)
+                    msg.evidenceDetails.getOrNull(i)?.let { Text(it, style = NoopType.caption, color = Palette.textTertiary) }
                 }
             }
         }
@@ -1329,14 +1335,6 @@ private fun RetryButton(waitSeconds: Int?, enabled: Boolean, onRetry: () -> Unit
 }
 
 // MARK: - Suggested prompts
-
-/**
- * #1862: shared with the Today Coach launcher sheet — see [CoachPrompts].
- *
- * Two hardcoded lists would have drifted the moment either was edited, and the launcher's whole purpose
- * is to be a shortcut INTO this screen rather than a second, subtly different Coach.
- */
-internal val SUGGESTED_PROMPTS: List<String> get() = CoachPrompts.SUGGESTIONS
 
 /** The suggestions as wrapping capsules over the backdrop, as the iOS chip cloud. */
 @Composable
@@ -1504,6 +1502,8 @@ private fun CoachKeyField(
     onValueChange: (String) -> Unit,
     placeholder: String,
 ) {
+    // A long key is easier to check by eye; hidden again with every new field.
+    var shown by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -1513,7 +1513,13 @@ private fun CoachKeyField(
         placeholder = { Text(placeholder, style = NoopType.body, color = Palette.textTertiary) },
         textStyle = NoopType.mono(13f),
         singleLine = true,
-        visualTransformation = PasswordVisualTransformation(),
+        visualTransformation = if (shown) androidx.compose.ui.text.input.VisualTransformation.None else PasswordVisualTransformation(),
+        trailingIcon = if (value.isEmpty()) null else ({
+            androidx.compose.material3.IconButton(onClick = { shown = !shown }) {
+                Icon(if (shown) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                     contentDescription = com.noop.core.StudioText.t(if (shown) "Hide key" else "Show key"), tint = Palette.textTertiary)
+            }
+        }),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
         colors = coachFieldColors(),
         shape = RoundedCornerShape(14.dp),
@@ -1726,7 +1732,12 @@ private fun MicComposerRow(
                 Box {
                     if (input.isEmpty()) {
                         Text(
-                            if (isRecording) stringResource(R.string.coach_listening) else uiString(R.string.l10n_coach_screen_ask_your_coach_b1577d4c),
+                            when {
+                                isRecording -> stringResource(R.string.coach_listening)
+                                chrome.isPrivate -> com.noop.core.StudioText.t("Ask privately…")
+                                chrome.dataConsent -> com.noop.core.StudioText.t("Ask Coach about your data…")
+                                else -> com.noop.core.StudioText.t("Ask Coach…")
+                            },
                             style = NoopType.body, color = Palette.textTertiary,
                         )
                     }
@@ -1764,6 +1775,7 @@ private fun MicComposerRow(
         SendButton(
             enabled = input.isNotBlank() || sending || hasAttachment,
             sending = sending && input.isBlank(),
+            queues = sending,
             onClick = if (sending && input.isBlank()) onStop else onSend,
         )
     }
@@ -1818,7 +1830,7 @@ private fun MicButton(
 
 /** One round accent button: an arrow to send, a square to stop a reply mid-stream. */
 @Composable
-private fun SendButton(enabled: Boolean, sending: Boolean, onClick: () -> Unit) {
+private fun SendButton(enabled: Boolean, sending: Boolean, queues: Boolean, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = Modifier
@@ -1835,6 +1847,7 @@ private fun SendButton(enabled: Boolean, sending: Boolean, onClick: () -> Unit) 
             }
             .semantics {
                 contentDescription = if (sending) uiString(R.string.coach_stop_reply)
+                    else if (queues) com.noop.core.StudioText.t("Send after this reply")
                     else uiString(R.string.l10n_coach_screen_send_message_c70a890d)
             },
         contentAlignment = Alignment.Center,

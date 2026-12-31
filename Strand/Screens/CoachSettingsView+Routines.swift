@@ -462,7 +462,7 @@ extension CoachSettingsView {
                             // Grouped by what a fact IS, in the order that matches how much it needs the
                             // user: anything waiting on them first, then what frames every reply, then
                             // the rest. A flat 120-row list would give all of them the same weight.
-                            ForEach(memoryGroups, id: \.title) { group in
+                            ForEach(CoachMemoryText.groups(memory), id: \.title) { group in
                                 VStack(alignment: .leading, spacing: 6) {
                                     Text(LocalizedStringKey(group.title)).strandOverline()
                                     ForEach(group.facts) { fact in factRow(fact) }
@@ -488,51 +488,8 @@ extension CoachSettingsView {
         }
     }
 
-    /// The card's one-line honesty about how these facts reach the model. Split by actual reach rather
-    /// than by a bare count, which never told anyone whether any of them were being used at all.
     var memoryReachSummary: String {
-        let reach = CoachMemory.reach(of: memory.facts)
-        var parts: [String] = []
-        if reach.alwaysOn > 0 {
-            parts.append(String(localized: "\(reach.alwaysOn) frame every reply"))
-        }
-        if reach.whenRelevant > 0 {
-            parts.append(String(localized: "\(reach.whenRelevant) come up when they're relevant"))
-        }
-        if reach.awaitingConfirmation > 0 {
-            parts.append(String(localized: "\(reach.awaitingConfirmation) waiting for you to confirm"))
-        }
-        if reach.expired > 0 {
-            parts.append(String(localized: "\(reach.expired) expired"))
-        }
-        guard !parts.isEmpty else {
-            return String(localized: "What the coach remembers about you, across conversations.")
-        }
-        return parts.joined(separator: " · ")
-    }
-
-    /// One section per kind of fact. Unconfirmed first (they're waiting on the user), then the ones that
-    /// frame every reply, then everything else by category, then expired — so the list leads with what
-    /// needs the user rather than treating all 120 rows as equals.
-    var memoryGroups: [(title: String, facts: [CoachMemory.MemoryFact])] {
-        let all = memory.facts
-        let pending = all.filter { $0.verification == .pendingConfirmation && memory.isActive($0) }
-        let expired = all.filter { !memory.isActive($0) }
-        let alwaysOn = all.filter {
-            memory.isActive($0) && $0.importance == .pinned && $0.verification == .confirmed
-        }
-        let handled = Set(pending.map(\.id)).union(expired.map(\.id)).union(alwaysOn.map(\.id))
-        let rest = all.filter { !handled.contains($0.id) }
-
-        var groups: [(String, [CoachMemory.MemoryFact])] = []
-        if !pending.isEmpty { groups.append(("Waiting for your confirmation", pending)) }
-        if !alwaysOn.isEmpty { groups.append(("Frames every reply", alwaysOn)) }
-        for category in CoachMemory.Category.allCases {
-            let inCategory = rest.filter { $0.category == category }
-            if !inCategory.isEmpty { groups.append((category.label, inCategory)) }
-        }
-        if !expired.isEmpty { groups.append(("Expired", expired)) }
-        return groups
+        CoachMemoryText.reach(memory.facts) ?? String(localized: "What the coach remembers about you, across conversations.")
     }
 
     @ViewBuilder
@@ -616,20 +573,8 @@ extension CoachSettingsView {
     @ViewBuilder
     func factProvenance(_ fact: CoachMemory.MemoryFact) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            factSourceLine(fact.source)
-            Text("First saved \(fact.createdAt.formatted(date: .abbreviated, time: .omitted))")
-            Text("\(fact.evidenceCount) observation(s)")
-            if let previous = fact.revisions.last?.previousText {
-                Text("Previously: \(previous)")
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let until = fact.validUntil {
-                Text(memory.isActive(fact)
-                     ? String(localized: "Expires \(until.formatted(date: .abbreviated, time: .omitted))")
-                     : String(localized: "Expired \(until.formatted(date: .abbreviated, time: .omitted))"))
-            }
-            if fact.sensitivity == .health {
-                Text("Treated as health information.")
+            ForEach(CoachMemoryText.provenance(fact, isActive: memory.isActive(fact)), id: \.self) { line in
+                Text(verbatim: line).fixedSize(horizontal: false, vertical: true)
             }
             // The expiry is editable here rather than only by the coach: a fact the user knows is over
             // shouldn't need a conversation to retire.
@@ -649,17 +594,6 @@ extension CoachSettingsView {
         .font(StrandFont.caption)
         .foregroundStyle(StrandPalette.textTertiary)
         .padding(.leading, 22)
-    }
-
-    /// Where a fact came from, in the user's terms — literal `Text` per case for the i18n scanner.
-    @ViewBuilder
-    func factSourceLine(_ source: CoachMemory.Source) -> some View {
-        switch source {
-        case .user:                Text("You told the coach this.")
-        case .coachTool:           Text("The coach saved this during a conversation.")
-        case .conversationSummary: Text("Distilled from a past conversation.")
-        case .legacy:              Text("Saved before the coach recorded where facts came from.")
-        }
     }
 
     var addFactButton: some View {
@@ -714,19 +648,8 @@ extension CoachSettingsView {
             Button("Forget permanently", role: .destructive) { memory.clearAll() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text(forgetAllFinalWarning)
+            Text(verbatim: CoachMemoryText.forgetAllWarning(memory.facts))
         }
-    }
-
-    /// The last warning before the memory is gone. Leads with the always-on facts when there are any,
-    /// because those are the costly half — a preference the coach can pick up again from the next
-    /// conversation, an injury it cannot.
-    var forgetAllFinalWarning: String {
-        let alwaysOn = CoachMemory.reach(of: memory.facts).alwaysOn
-        guard alwaysOn > 0 else {
-            return String(localized: "There is no undo, and no archive. The coach starts again from nothing.")
-        }
-        return String(localized: "\(alwaysOn) of them frame every reply — injuries and hard constraints you'd have to tell the coach again. There is no undo, and no archive.")
     }
 
     // MARK: - System prompt
