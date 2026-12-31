@@ -727,5 +727,29 @@
   "android": [
    "android/app/src/main/java/com/noop/ui/forge/StoreProblemPage.kt: @Composable"
   ]
+ },
+ "One rating instead of two": {
+  "iphone": [
+   "Strand/Screens/NativeWorkoutLoggerView.swift: SessionRatingSuggestion"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: CoreStrengthRound.suggestedRating()"
+  ]
+ },
+ "The end of a rest names what comes next": {
+  "iphone": [
+   "Strand/Data/StrengthNextSet.swift: line"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/notif/ReportAnswerNotifier.kt: fun announce(context"
+  ]
+ },
+ "A running workout is never replaced without asking": {
+  "iphone": [
+   "StrandiOS/Forge/Studio/StudioGuidedReturn.swift: struct"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeStrengthStart.kt: KeptRest.end(context)"
+  ]
  }
 }
