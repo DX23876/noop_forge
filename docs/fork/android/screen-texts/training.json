@@ -144,7 +144,6 @@
   {"text": "Counted from your iPhone's barometer.", "file": "WorkoutElevationCard.swift", "why": "words: the elevation card names the barometer (ForgeRouteCards.kt)"},
   {"text": "Climb from Apple Health.", "file": "WorkoutElevationCard.swift", "why": "iphone: a climb Apple Health wrote"},
   {"text": "Climb from the imported file.", "file": "WorkoutElevationCard.swift", "why": "gap: the routes work brings the source of a climb"},
-  {"text": "Compared with your earlier Forge recordings of this sport and split distance. Paused workouts and GPS gaps are excluded.", "file": "WorkoutPersonalBestView.swift", "why": "gap: the finished workout's page has no best-split card; the best is told on the messages page only (WorkoutsController.kt)"},
   {"text": "Time range shown", "file": "WorkoutSpanPicker.swift", "why": "words: \"Session\" / \"Whole day\" (WorkoutSpanPicker.kt)"},
   {"text": "Use the span {}", "file": "WorkoutSpanPicker.swift", "why": "words: the suggestion's chip is a labelled button (WorkoutSpanPicker.kt)"},
   {"text": "Tap a workout for its detail · tap ••• to re-label, edit or delete it.", "file": "WorkoutsView+Sessions.swift", "why": "unshown: only the wide iPad layout of the session table"},

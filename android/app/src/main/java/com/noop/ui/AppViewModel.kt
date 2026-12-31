@@ -1643,6 +1643,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Every screen that calls this asked first, and under a minute the question names saving, so a short one is kept. */
     fun endWorkout() = workoutsController.endWorkout(keepShort = true)
     val finishedWorkout: StateFlow<Long?> get() = workoutsController.finishedWorkout
+    val finishedBest: com.noop.core.CoreTrainingSession.PersonalBest? get() = workoutsController.finishedBest
     fun finishedWorkoutShown() = workoutsController.finishedWorkoutShown()
 
     // Workouts screen and detail sheet.

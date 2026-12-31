@@ -85,7 +85,11 @@ internal class WorkoutsController(
     private val _finishedWorkout = MutableStateFlow<Long?>(null)
     /** The start of the recording just saved, whose summary opens once; null after it was shown. */
     val finishedWorkout: StateFlow<Long?> = _finishedWorkout.asStateFlow()
-    fun finishedWorkoutShown() { _finishedWorkout.value = null }
+    fun finishedWorkoutShown() { _finishedWorkout.value = null; finishedBest = null }
+
+    /** The best split the recording just saved brought, for its summary; set before [finishedWorkout]. */
+    @Volatile var finishedBest: com.noop.core.CoreTrainingSession.PersonalBest? = null
+        private set
 
     /** One-shot: the Today "workout in progress" indicator card raises this (via [openActiveWorkout]) so the
      *  Live screen presents the in-exercise overlay for an ALREADY-RUNNING workout. The overlay normally only
@@ -737,6 +741,7 @@ internal class WorkoutsController(
 
     /** Scores a finished recording and stores it with everything that belongs to it. [justEnded]: the wearer ended it now. */
     private suspend fun saveFinished(finished: PendingWorkout, justEnded: Boolean) {
+        if (justEnded) finishedBest = null
         finishing.lock()
         try {
             if (!justEnded && !withContext(Dispatchers.IO) { pendingWorkouts.holds(finished) }) return
@@ -816,6 +821,7 @@ internal class WorkoutsController(
                         UnitPrefs.distanceSystem(appContext) == UnitSystem.IMPERIAL)?.let { best ->
                         val forgotten = com.noop.core.CoreSpan.stop(appContext, com.noop.core.CoreSpan.Shown(row.startTs, row.sport, row.source))
                             .json?.optJSONObject("suggestion") != null
+                        if (!forgotten && justEnded) finishedBest = best
                         if (!forgotten) com.noop.notif.AppMessageNotifier.raise(appContext, best.kind, best.numbers, PERSONAL_BEST_NOTIF_ID, best.id)
                     }
                 }
