@@ -7,6 +7,15 @@ Last updated: 2026-12-31 (**13.3.0 is on main, build 339, not released: the runn
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
+**2026-12-31, afternoon, branch `feature/n-fixes` (local, not pushed), everything for 13.3.0.** No new features any more. New since the
+forenoon: the Training tab opens on today's session on a photo, with the week on one card and past workouts on History; the first page
+is one photo with "Forge yourself"; Core Battery is one row; menus and questions come from below or in the middle, by one rule for both
+phones; testing the connection to an own server no longer ends the Android app (#204). The release notes, their evidence (106 promises)
+and the news card in ten languages match that state. Long expressions are split for the older compiler, and a debug build now names slow
+ones. A real WHOOP MG (firmware 50.40.1.0) was connected to the Mac app: pairing, the clock, a whole first sync and coming back after a
+hard stop worked; the rest of the protocol is being tested on it. The licence of the movements stands in `ATTRIBUTION.md`; the owner still
+confirms it before a push. **Not checked:** `Tools/local-tests.sh` on this tree, the older compiler, a real phone, Svea in 3D.
+
 **2026-12-31, forenoon, same branch.** Four packages the owner asked for on top of the morning's state. (1) Every notification planned
 ahead goes through one place (`NoticePlan` in the core, `NoticeDesk`), because iOS keeps only 64: alarms and medication always have
 theirs, the rest waits and follows. (2) A long sync says how far it is in percent (`HistoryCatchUp`); it only listens, no command to the
