@@ -32,6 +32,7 @@ struct WayPage: View {
             // Without a pace nobody can say when it ends.
             if let read, read.pacing.seconds != nil { WayBeforeCard(way: read).id(way) }
             ForgeGroup {
+                WayFavouriteRow(way: way)
                 if let workout = way.workout {
                     NavigationLink(destination: ForgeWorkoutDetailHost(startTs: workout.startTs, sport: workout.sport)) {
                         ForgeRow(systemImage: "clock.arrow.circlepath", tint: ForgeColor.trainingAccent, title: String(localized: "Open the last workout"), plainMark: true)

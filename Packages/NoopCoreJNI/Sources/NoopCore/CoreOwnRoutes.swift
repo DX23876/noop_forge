@@ -50,7 +50,8 @@ enum CoreOwnRoutes {
             }
             guard let marked = try? await RouteShelf.isFavourite(id, line: line, store: store) else { return #"{"error":"read"}"# }
             return CoreRead.json(["isFavourite": marked])
-        default: break
+        case "routes.own": break
+        default: return #"{"error":"unknownOp"}"#
         }
         guard let page = try? await OwnRouteBook.page(store: store, now: clock.now, timeZone: clock.timeZone) else { return #"{"error":"read"}"# }
         return CoreRead.json(Wire(routes: page.routes.map { r in

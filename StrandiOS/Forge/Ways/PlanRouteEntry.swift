@@ -23,45 +23,59 @@ struct PlanRouteEntry: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
-            ForgeCardButtons(first: AppPages.title(.planRoute), second: String(localized: "Open a GPX file"), tint: ForgeColor.trainingAccent, busy: isReading,
+            ForgeCardButtons(first: AppPages.title(.planRoute), second: String(localized: "Open files"), tint: ForgeColor.trainingAccent, busy: isReading,
                              onFirst: { plans = true }, onSecond: { choosesFile = true })
             if let note {
                 Text(verbatim: note).font(ForgeFont.body).foregroundStyle(ForgeColor.text).fixedSize(horizontal: false, vertical: true)
             }
         }
         .navigationDestination(isPresented: $plans) { PlanRoutePage(family: family) }
-        .fileImporter(isPresented: $choosesFile, allowedContentTypes: [UTType(filenameExtension: "gpx") ?? .xml, .xml]) { result in
-            if case .success(let file) = result { bring(file) }
+        .fileImporter(isPresented: $choosesFile, allowedContentTypes: Self.types, allowsMultipleSelection: true) { result in
+            if case .success(let files) = result, !files.isEmpty { bring(files) }
         }
     }
+
+    private static let types: [UTType] = ["gpx", "fit", "tcx"].compactMap { UTType(filenameExtension: $0) } + [.xml]
 
     private var photo: String {
         guard let family, RoutePlan.families.contains(family) else { return "routePhoto_running" }
         return "routePhoto_\(family.rawValue)"
     }
 
-    private func bring(_ file: URL) {
+    private func bring(_ files: [URL]) {
         isReading = true
         note = nil
         Task {
             defer { isReading = false }
-            do {
-                let data = try await Task.detached(priority: .userInitiated) { () throws -> Data in
-                    let isScoped = file.startAccessingSecurityScopedResource()
-                    defer { if isScoped { file.stopAccessingSecurityScopedResource() } }
-                    return try Data(contentsOf: file)
-                }.value
-                guard let store = await repo.storeHandle() else { throw CancellationError() }
-                let sport = family.flatMap { RoutePlan.families.contains($0) ? $0 : nil } ?? .running
-                let route = try await PlannedRouteBook.bring(data, fileName: file.lastPathComponent, family: sport, store: store, now: WaysClock.now)
-                PlannedRouteChanges.shared.happened()
+            guard let store = await repo.storeHandle() else { note = String(localized: "This could not be read."); return }
+            let sport = family.flatMap { RoutePlan.families.contains($0) ? $0 : nil } ?? .running
+            var brought: [PlannedRoute] = [], refusals: [String] = []
+            for file in files {
+                do {
+                    let data = try await Self.data(file)
+                    let route = try await PlannedRouteBook.bring(data, fileName: file.lastPathComponent, family: sport, store: store, now: WaysClock.now)
+                    if !brought.contains(where: { $0.id == route.id }) { brought.append(route) }
+                } catch let r as PlannedRouteBook.Refusal {
+                    refusals.append(RoutePlanText.refusal(r).words)
+                } catch {
+                    refusals.append(String(localized: "This could not be read."))
+                }
+            }
+            if !brought.isEmpty { PlannedRouteChanges.shared.happened() }
+            if files.count > 1 {
+                note = RoutePlanText.brought(brought.count, failed: refusals.count).map(\.words).joined(separator: "\n")
+            } else if let route = brought.first {
                 note = String(localized: "\(ShownWay(PlannedRouteBook.Entry(route)).title) is in your routes.")
-            } catch let r as PlannedRouteBook.Refusal {
-                note = RoutePlanText.refusal(r).words
-            } catch {
-                note = String(localized: "This could not be read.")
+            } else {
+                note = refusals.first
             }
         }
+    }
+
+    private nonisolated static func data(_ file: URL) async throws -> Data {
+        let isScoped = file.startAccessingSecurityScopedResource()
+        defer { if isScoped { file.stopAccessingSecurityScopedResource() } }
+        return try Data(contentsOf: file)
     }
 }
 #endif

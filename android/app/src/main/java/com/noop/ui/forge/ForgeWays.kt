@@ -105,6 +105,8 @@ internal fun Ways(onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
     var page by remember { mutableStateOf<WaysMapPage?>(null) }
     var mapFailed by remember { mutableStateOf(false) }
     var own by remember { mutableStateOf<OwnWays?>(null) }
+    /** The first of the list, favourites before the others. */
+    var first by remember { mutableStateOf<List<OwnWays.Row>>(emptyList()) }
     var ownFailed by remember { mutableStateOf(false) }
     var way by remember { mutableStateOf<ShownWay?>(null) }
     var listsAll by remember { mutableStateOf(false) }
@@ -118,7 +120,11 @@ internal fun Ways(onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
     }
     LaunchedEffect(round, PlannedRoutes.changes) {
         val got = CoreRoutes.own(context).json
-        if (got != null) own = OwnWays.of(got, units)
+        if (got != null) {
+            val read = OwnWays.of(got, units)
+            CoreRoutes.shelf(context, read.items, "", "", "").json?.let { first = read.rows(it).take(read.few) }
+            own = read
+        }
         ownFailed = got == null
     }
     val shown = page
@@ -149,11 +155,11 @@ internal fun Ways(onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
                 }
             }
             Text(StudioText.t("Your routes"), Modifier.padding(top = ForgeMetrics.space3).semantics { heading() }, style = Forge.type.title2, color = Forge.sceneInk.text)
-            if (mine != null && mine.routes.size + mine.courses.size + mine.planned.size > 0) {
-                WayRows(mine.planned + mine.courses + mine.routes.take(FEW).map { it.second }, { way = it }) {
-                    if (mine.routes.size > FEW) {
+            if (mine != null && first.isNotEmpty()) {
+                ShelfRows(first, units, { way = it }) {
+                    if (mine.byRef.size > mine.few) {
                         HubDivider(ForgeMetrics.space4)
-                        HubRow(Icons.AutoMirrored.Rounded.FormatListBulleted, Forge.colors.trainingAccent, StudioText.t("All your routes"), "", mine.routes.size.toString()) { listsAll = true }
+                        HubRow(Icons.AutoMirrored.Rounded.FormatListBulleted, Forge.colors.trainingAccent, StudioText.t("All your routes"), "", mine.byRef.size.toString()) { listsAll = true }
                     }
                 }
             } else if (!ownFailed) ForgeCard(Modifier.fillMaxWidth()) {
@@ -179,9 +185,6 @@ internal fun Ways(onBack: () -> Unit, onOpen: (MoreDest) -> Unit) {
     if (large && shown != null) ForgeOverlayPage({ large = false }) { WaysLargeMap(shown, family, year) { large = false } }
     if (shares && shown != null) WayShareFlow(ShareSubject.Map(family.ifEmpty { null }, year.takeIf { it > 0 }, words(shown, family, year))) { shares = false }
 }
-
-/** How many routes stand on the page itself. */
-private const val FEW = 5
 
 /** The sport and the year of the map. Each row stands only where there is more than one to choose from. */
 @Composable

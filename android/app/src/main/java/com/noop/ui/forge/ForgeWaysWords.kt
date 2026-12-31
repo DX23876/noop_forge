@@ -9,6 +9,7 @@ import com.noop.core.CoreStudio.strings
 import com.noop.core.StudioText
 import com.noop.ui.UnitFormatter
 import com.noop.ui.UnitSystem
+import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -126,13 +127,24 @@ internal class ShownWay(val id: String, val title: String, val polyline: String,
 }
 
 /** What `routes.own` answered, ready to draw. */
-internal class OwnWays(val planned: List<ShownWay>, val courses: List<ShownWay>, val routes: List<Pair<String, ShownWay>>, val families: List<Pair<String, String>>, val emptyText: String) {
+internal class OwnWays(val planned: List<ShownWay>, val courses: List<ShownWay>, val routes: List<Pair<String, ShownWay>>, val families: List<Pair<String, String>>, val emptyText: String,
+                       /** For `routes.shelf`, as they came. */ val items: JSONArray, val few: Int, /** The orders the list can stand in. */ val orders: List<Pair<String, String>>) {
+    /** Every route by the name the core gives it. */
+    val byRef: Map<String, ShownWay> = (planned + courses + routes.map { it.second }).associateBy { it.ref }
+
+    /** One route of a sorted list. */
+    class Row(val way: ShownWay, val isFavourite: Boolean, val awayM: Double?)
+
+    /** What `routes.shelf` answered. */
+    fun rows(json: JSONObject): List<Row> = json.optJSONArray("rows").objects().mapNotNull { r -> byRef[r.optString("id")]?.let { Row(it, r.optBoolean("isFavourite"), r.dbl("awayM")) } }
+
     companion object {
         fun of(json: JSONObject, units: UnitSystem): OwnWays {
             val families = json.optJSONArray("families").objects().map { it.optString("id") to it.optString("text") }
             val words = families.toMap()
             return OwnWays(json.optJSONArray("planned").objects().map { ShownWay.planned(it, words, units) }, json.optJSONArray("courses").objects().mapNotNull { ShownWay.course(it, units) },
-                           json.optJSONArray("routes").objects().mapNotNull { r -> ShownWay.own(r, words, units)?.let { (r.optJSONObject("route")?.optString("family") ?: "") to it } }, families, json.optString("emptyText"))
+                           json.optJSONArray("routes").objects().mapNotNull { r -> ShownWay.own(r, words, units)?.let { (r.optJSONObject("route")?.optString("family") ?: "") to it } }, families, json.optString("emptyText"),
+                           json.optJSONArray("items") ?: JSONArray(), json.optInt("few", 6), json.optJSONArray("orders").objects().map { it.optString("id") to it.optString("text") })
         }
     }
 }

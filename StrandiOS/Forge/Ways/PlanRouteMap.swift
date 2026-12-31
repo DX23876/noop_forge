@@ -93,6 +93,7 @@ struct PlanRouteMap: View {
     private var tools: some View {
         VStack(spacing: 8) {
             tool("arrow.uturn.backward", "Undo", action: model.undo).disabled(!model.canUndo)
+            tool("arrow.uturn.forward", "Redo", action: model.redo).disabled(!model.canRedo)
             tool("location", "Show where I am", action: onLocate)
             tool("trash", "Start over", action: model.startOver).disabled(model.plan.points.isEmpty)
         }
