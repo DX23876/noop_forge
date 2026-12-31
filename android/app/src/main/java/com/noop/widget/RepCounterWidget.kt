@@ -210,7 +210,7 @@ class RepCounterWidget : GlanceAppWidget() {
         Text(row.name, maxLines = 1, style = TextStyle(color = ColorProvider(ink.text), fontSize = 14.sp, fontWeight = FontWeight.Medium))
         Row(GlanceModifier.semantics { contentDescription = row.line }, verticalAlignment = Alignment.Bottom) {
             Text(row.total.toString(), maxLines = 1, style = TextStyle(color = ColorProvider(ink.text), fontSize = widgetFigureSp(size).sp, fontWeight = FontWeight.Bold))
-            row.target?.let { Text(" / $it", maxLines = 1, style = TextStyle(color = ColorProvider(ink.secondary), fontSize = 12.sp)) }
+            row.target?.let { Text(" / " + it, maxLines = 1, style = TextStyle(color = ColorProvider(ink.secondary), fontSize = 12.sp)) }
         }
         row.share?.let { Bar(it, row.met, ink, size.width - 32.dp) }
         Spacer(GlanceModifier.defaultWeight())
@@ -223,7 +223,7 @@ class RepCounterWidget : GlanceAppWidget() {
             Column(GlanceModifier.defaultWeight().semantics { contentDescription = row.name + ": " + row.line }) {
                 Row(GlanceModifier.fillMaxWidth()) {
                     Text(row.name, GlanceModifier.defaultWeight(), maxLines = 1, style = TextStyle(color = ColorProvider(ink.text), fontSize = 13.sp, fontWeight = FontWeight.Medium))
-                    Text(row.target?.let { "${row.total} / $it" } ?: row.total.toString(), maxLines = 1, style = TextStyle(color = ColorProvider(ink.secondary), fontSize = 13.sp))
+                    Text(row.target?.let { row.total.toString() + " / " + it } ?: row.total.toString(), maxLines = 1, style = TextStyle(color = ColorProvider(ink.secondary), fontSize = 13.sp))
                 }
                 row.share?.let { Spacer(GlanceModifier.height(4.dp)); Bar(it, row.met, ink, size.width - 116.dp) }
             }
@@ -242,7 +242,7 @@ class RepCounterWidget : GlanceAppWidget() {
     private fun Add(row: RepCounterWidgets.Row, ink: WidgetPalette, modifier: GlanceModifier) {
         Box(modifier.background(ink.surface).cornerRadius(ink.cardRadius).semantics { contentDescription = row.spoken }
                 .clickable(actionSendBroadcast(RepCounterTapReceiver.intent(LocalContext.current, row))), contentAlignment = Alignment.Center) {
-            Text("+${row.amount}", style = TextStyle(color = ColorProvider(ink.accent), fontSize = 16.sp, fontWeight = FontWeight.Bold))
+            Text("+" + row.amount, style = TextStyle(color = ColorProvider(ink.accent), fontSize = 16.sp, fontWeight = FontWeight.Bold))
         }
     }
 }

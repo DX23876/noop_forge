@@ -138,7 +138,7 @@ private fun Hero(row: JSONObject, words: JSONObject, counter: Counter, editing: 
                     Text(row.optString("name"), style = Forge.type.title2, color = colors.text)
                     Row(Modifier.clearAndSetSemantics { contentDescription = row.optString("line") }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(row.optInt("total").toString(), Modifier.alignByBaseline(), style = numberStyle(Forge.type.heroNumber, 64, FontWeight.Medium), color = colors.text, maxLines = 1)
-                        row.target()?.let { Text("/ $it", Modifier.alignByBaseline(), style = Forge.type.title2.copy(fontWeight = FontWeight.Medium), color = colors.textSecondary) }
+                        row.target()?.let { Text("/ " + it, Modifier.alignByBaseline(), style = Forge.type.title2.copy(fontWeight = FontWeight.Medium), color = colors.textSecondary) }
                     }
                 }
                 EditButton(row, words, editing, onEdit)
@@ -151,7 +151,7 @@ private fun Hero(row: JSONObject, words: JSONObject, counter: Counter, editing: 
             Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).clip(CircleShape).background(colors.trainingFill)
                     .clickable(role = Role.Button) { ForgeHaptic.COMMIT.play(view); counter.tap(row) }
                     .clearAndSetSemantics { contentDescription = row.optString("spoken") }, contentAlignment = Alignment.Center) {
-                Text("+${row.optInt("amount")}", style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.onTrainingAccent)
+                Text("+" + row.optInt("amount"), style = Forge.type.title2.copy(fontWeight = FontWeight.Bold), color = colors.onTrainingAccent)
             }
             if (editing) Settings(row, words, counter, first = true)
         }
@@ -200,7 +200,7 @@ private fun TapButton(row: JSONObject, counter: Counter) {
     Box(Modifier.heightIn(min = 48.dp).widthIn(min = 60.dp).clip(CircleShape).background(Forge.colors.inset)
             .clickable(role = Role.Button) { ForgeHaptic.LIGHT.play(view); counter.tap(row) }
             .clearAndSetSemantics { contentDescription = row.optString("spoken") }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-        Text("+${row.optInt("amount")}", style = Forge.type.body.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text)
+        Text("+" + row.optInt("amount"), style = Forge.type.body.copy(fontWeight = FontWeight.Bold), color = Forge.colors.text)
     }
 }
 
