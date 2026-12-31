@@ -132,7 +132,7 @@
     },
     "body": {
       "ios": ["Strand/Screens/Body*.swift", "Strand/Screens/ProfileAvatarView.swift", "Strand/Screens/PhotoCaptureView.swift"],
-      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeBody*.kt", "android/app/src/main/java/com/noop/ui/ProfileAvatar.kt"]
+      "android": ["android/app/src/main/java/com/noop/ui/forge/ForgeBody*.kt", "android/app/src/main/java/com/noop/ui/ProfileAvatar.kt", "android/app/src/main/java/com/noop/ui/BodyClockDialCard.kt"]
     },
     "log-sheet": {
       "ios": ["StrandiOS/Forge/ForgeLogSheet.swift", "StrandiOS/Forge/ForgeQuickLogCard.swift"],

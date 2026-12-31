@@ -72,6 +72,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -910,7 +913,7 @@ private fun CoherenceCard(rmssd: Double?) {
                 frac = frac.toDouble(),
                 tint = Palette.restBright,
                 animated = false,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().spokenShare(StudioText.t("How calm you are"), frac),
             )
             Text(
                 uiString(R.string.l10n_breathe_screen_estimate_only_a_higher_rmssd_while_bfd71bb8),
@@ -969,7 +972,10 @@ internal fun leadingSignedPercent(s: String): Int? {
 // MARK: - Haptic hint
 
 @Composable
-private fun HapticHint(watch: Boolean) {
+private fun HapticHint(
+    watch: Boolean,
+    strap: String = uiString(R.string.l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684),
+) {
     val shape = RoundedCornerShape(Metrics.cardRadius)
     Row(
         modifier = Modifier
@@ -981,7 +987,7 @@ private fun HapticHint(watch: Boolean) {
     ) {
         Icon(Icons.Filled.GraphicEq, contentDescription = null, tint = Palette.statusWarningForeground)
         Text(
-            uiString(if (watch) R.string.watch_breathe_haptic_hint else R.string.l10n_breathe_screen_connect_your_strap_for_haptic_guidance_65660684),
+            if (watch) uiString(R.string.watch_breathe_haptic_hint) else strap,
             style = NoopType.footnote, color = Palette.textSecondary,
         )
     }
@@ -1259,7 +1265,8 @@ private fun ResonanceMode(
             LockedPaceCard(lockedBpm, context)
         }
 
-        if (!live.bonded) HapticHint(viewModel.watchActive())
+        if (!live.bonded) HapticHint(viewModel.watchActive(),
+            StudioText.t("Connect your strap for the felt cue. The sweep paces you with one buzz on the inhale, two on the exhale."))
     }
 }
 
@@ -1306,7 +1313,7 @@ private fun LockedPaceCard(bpm: Double, context: android.content.Context) {
                 StatePill(StudioText.t("Locked"), tone = StrandTone.Positive)
             }
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(String.format(Locale.US, "%.1f", bpm), style = NoopType.number(34f), color = Palette.restBright)
+                Text(String.format(Locale.getDefault(), "%.1f", bpm), style = NoopType.number(34f), color = Palette.restBright)
                 Spacer(Modifier.width(6.dp))
                 Text(StudioText.t("breaths a minute"), style = NoopType.subhead, color = Palette.textTertiary,
                     modifier = Modifier.padding(bottom = 4.dp))
@@ -1324,12 +1331,16 @@ private fun LockedPaceCard(bpm: Double, context: android.content.Context) {
 @Composable
 private fun RsaCurve(scores: List<ResonanceEngine.PaceScore>) {
     val maxRsa = scores.mapNotNull { it.rsaAmplitude }.maxOrNull() ?: 1.0
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    fun shown(v: Double): String = String.format(Locale.getDefault(), "%.1f", v)
+    val spoken = uiString(R.string.l10n_breathe_screen_rsa_response_by_pace) + ". " + scores.joinToString(", ") { s ->
+        StudioText.t("%@ breaths per minute: %@", shown(s.bpm), s.rsaAmplitude?.let { shown(it) } ?: StudioText.t("unscored"))
+    }
+    Column(Modifier.clearAndSetSemantics { contentDescription = spoken }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Overline(uiString(R.string.l10n_breathe_screen_rsa_response_by_pace))
         scores.forEach { s ->
             Row(verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(String.format(Locale.US, "%.1f", s.bpm), style = NoopType.captionNumber,
+                Text(shown(s.bpm), style = NoopType.captionNumber,
                     color = Palette.textSecondary, modifier = Modifier.width(34.dp))
                 Box(
                     modifier = Modifier
@@ -1347,7 +1358,7 @@ private fun RsaCurve(scores: List<ResonanceEngine.PaceScore>) {
                             .background(Palette.restBright.copy(alpha = if (s.scored) 0.9f else 0.25f)),
                     )
                 }
-                Text(s.rsaAmplitude?.let { String.format(Locale.US, "%.1f", it) } ?: "—",
+                Text(s.rsaAmplitude?.let { shown(it) } ?: "—",
                     style = NoopType.captionNumber,
                     color = if (s.scored) Palette.textSecondary else Palette.textTertiary,
                     modifier = Modifier.width(34.dp), textAlign = TextAlign.End)
@@ -1432,7 +1443,7 @@ private fun CalmMode(viewModel: AppViewModel, live: com.noop.ble.LiveState, bpm:
                         Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null,
                             tint = Palette.textTertiary, modifier = Modifier.padding(bottom = 8.dp))
                         Column {
-                            Text("target", style = NoopType.footnote, color = Palette.textTertiary)
+                            Text(StudioText.t("target"), style = NoopType.footnote, color = Palette.textTertiary)
                             Text(targetBpm?.let { String.format(Locale.US, "%.0f", it) } ?: "—",
                                 style = NoopType.number(22f), color = Palette.restBright)
                         }
@@ -1542,8 +1553,14 @@ private fun ProgressBar(frac: Float) {
         frac = frac.toDouble(),
         tint = Palette.restBright,
         animated = false,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().spokenShare(StudioText.t("Sweep progress"), frac),
     )
+}
+
+/** A filling tube says what it is and how full it is; drawn alone it says nothing to TalkBack. */
+private fun Modifier.spokenShare(label: String, frac: Float): Modifier {
+    val share = StudioText.t("%lld percent", (frac.coerceIn(0f, 1f) * 100).toInt())
+    return semantics { contentDescription = label; stateDescription = share }
 }
 
 private fun formatDay(epochMs: Long): String =

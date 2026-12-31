@@ -338,14 +338,19 @@ internal fun FertileReminderToggles() {
     var gate by remember { mutableStateOf<org.json.JSONObject?>(null) }
     var asks by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
+    // A refusal is said, not hidden: with notifications off the switch would only jump back.
+    var denied by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { CoreCycle.fertileReminder(context, enabled).json }?.let { gate = it } }
     val confirmed = gate?.let { !it.isNull("confirmedAt") && it.has("confirmedAt") }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        enabled = granted; CyclePagePrefs.setReminder(context, granted)
+        enabled = granted; denied = !granted; CyclePagePrefs.setReminder(context, granted)
     }
     fun switchReminder(on: Boolean) {
         if (on && needsNotificationPermission(context)) ask.launch(Manifest.permission.POST_NOTIFICATIONS)
-        else { enabled = on; CyclePagePrefs.setReminder(context, on) }
+        else {
+            val allowed = !on || androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()
+            enabled = on && allowed; denied = !allowed; CyclePagePrefs.setReminder(context, on && allowed)
+        }
     }
     fun confirmReminder(yes: Boolean) {
         scope.launch {
@@ -371,6 +376,7 @@ internal fun FertileReminderToggles() {
         ForgeTextAction(StudioText.t("Take it back")) { confirmReminder(false) }
     }
     problem?.let { Text(it, style = Forge.type.footnote, color = Forge.colors.text) }
+    if (denied) Text(stringResource(R.string.body_reminder_denied), style = Forge.type.caption, color = Forge.colors.effort)
     if (asks && words != null) PrivateQuestion(words.getString("confirmTitle"), words.getString("confirmBody"), words.getString("confirmButton"), onDismiss = { asks = false }) { confirmReminder(true) }
     if (enabled) {
         WristChannelShortcut(FertileReminderWorker.CHANNEL)
