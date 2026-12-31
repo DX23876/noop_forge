@@ -747,7 +747,7 @@ private fun MergeSportDialog(onDismiss: () -> Unit, onPick: (String) -> Unit) {
                     onPick(sport.trim())
                 }
             }, enabled = sport.isNotBlank()) {
-                Text(uiString(R.string.l10n_workouts_screen_merge_ea8f0d02), style = NoopType.body, color = if (sport.isNotBlank()) Palette.accent else Palette.textTertiary)
+                Text(uiString(R.string.l10n_workouts_screen_merge_ea8f0d02), style = NoopType.body, color = if (sport.isNotBlank()) Palette.trainingTint.legibleText() else Palette.textTertiary)
             }
         },
         dismissButton = {
@@ -1298,7 +1298,7 @@ private fun SessionsSection(
                         Text(
                             uiString(R.string.l10n_workouts_screen_show_more_more_remaining_remaining_d1662e67, more, remaining),
                             style = NoopType.subhead,
-                            color = Palette.accent,
+                            color = Palette.trainingTint,
                         )
                     }
                 }
@@ -1328,7 +1328,7 @@ private fun SelectPill(selectionMode: Boolean, onToggle: () -> Unit) {
         Text(
             if (selectionMode) StudioText.t("Done") else StudioText.t("Select"),
             style = NoopType.footnote,
-            color = if (selectionMode) Palette.effortColor.legibleOnWash(0.14f) else Palette.accent,
+            color = if (selectionMode) Palette.effortColor.legibleOnWash(0.14f) else Palette.trainingTint,
         )
     }
 }

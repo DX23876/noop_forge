@@ -167,6 +167,8 @@ object Palette {
     val chargeBright get() = ramp.chargeBright
     val chargeGlow get() = ramp.chargeColor
 
+    /** Training's own colour on its pages (iOS `StrandPalette.trainingTint`): never the accent, which is the wearer's and blue by default. */
+    val trainingTint: Color get() = if (com.noop.ui.forge.ForgeDesign.preview) com.noop.ui.forge.ThemedRamp.training(dark = !isLight) else accent
     val effortColor get() = ramp.effortColor
     val effortDeep get() = ramp.effortDeep
     val effortBright get() = ramp.effortBright

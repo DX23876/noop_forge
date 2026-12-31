@@ -136,7 +136,7 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                     Text(uiString(R.string.l10n_workout_start_start_a_workout_32caf94d), style = NoopType.title2,
                          color = Palette.textPrimary, modifier = Modifier.weight(1f))
                     androidx.compose.material3.TextButton(onClick = onDismiss) {
-                        Text(androidx.compose.ui.res.stringResource(R.string.ws_close), color = Palette.accent)
+                        Text(androidx.compose.ui.res.stringResource(R.string.ws_close), color = Palette.trainingTint.legibleText())
                     }
                 }
                 Text(androidx.compose.ui.res.stringResource(R.string.ws_explainer), style = NoopType.footnote,
@@ -147,12 +147,12 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                               androidx.compose.ui.res.stringResource(if (plan) R.string.forge_th_start_today else R.string.forge_th_freestyle),
                               if (plan) strength.todayTitles.joinToString(" · ")
                               else androidx.compose.ui.res.stringResource(R.string.forge_th_freestyle_detail),
-                              Palette.accent) { onDismiss(); strength.onStart() }
+                              Palette.trainingTint) { onDismiss(); strength.onStart() }
                     // Every routine as its own card, as iOS lists them under freestyle.
                     strength.routines.forEach { r ->
                         StartCard(Icons.Rounded.Dumbbell, r.title,
                                   androidx.compose.ui.res.stringResource(R.string.forge_training_exercises_count, r.exercises),
-                                  Palette.accent) { onDismiss(); strength.onRoutine(r.id) }
+                                  Palette.trainingTint) { onDismiss(); strength.onRoutine(r.id) }
                     }
                     Text(androidx.compose.ui.res.stringResource(R.string.ws_activities), style = NoopType.title2,
                          color = Palette.textPrimary, modifier = Modifier.padding(top = 6.dp))
@@ -203,9 +203,9 @@ fun StartWorkoutSheet(vm: AppViewModel, onDismiss: () -> Unit, strength: Strengt
                 WorkoutStartExtras(selected.name, isOutdoor = selected.isDistanceSport, gpsEnabled = gpsOn, choice = extras) { extras = it }
                 NotificationShortcut(NotificationTarget.TargetZone, R.string.target_zone_wrist_alerts)
                 androidx.compose.material3.TextButton(onClick = { feedbackOpen = true }) {
-                    Text(androidx.compose.ui.res.stringResource(R.string.wv_voice), color = Palette.accent)
+                    Text(androidx.compose.ui.res.stringResource(R.string.wv_voice), color = Palette.trainingTint.legibleText())
                 }
-                Button(colors = solidButtonColors(), onClick = startSelected, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Button(colors = solidButtonColors(Palette.trainingTint), onClick = startSelected, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text(uiString(R.string.l10n_workout_start_start_selected_name_10603889, WorkoutEditing.shownSport(selected.name)))
                 }
                 StrapReadyButton(vm, selected, gpsOn, onReady = {
@@ -234,12 +234,12 @@ internal fun TargetZoneRow(target: Int?, onPick: (Int?) -> Unit) {
             androidx.compose.foundation.layout.Box(
                 Modifier.weight(1f).heightIn(min = 48.dp)
                     .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                    .background(if (on) Palette.accent.copy(alpha = 0.18f) else Palette.surfaceRaised)
+                    .background(if (on) Palette.trainingTint.copy(alpha = 0.18f) else Palette.surfaceRaised)
                     .selectable(selected = on, role = androidx.compose.ui.semantics.Role.RadioButton) { onPick(z) },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(if (z == null) androidx.compose.ui.res.stringResource(R.string.wv_off) else uiString(R.string.l10n_live_workout_screen_z_z_d3991a28, z),
-                     color = if (on) Palette.accent.legibleOnWash(0.18f) else Palette.textSecondary, maxLines = 1, softWrap = false)
+                     color = if (on) Palette.trainingTint.legibleOnWash(0.18f) else Palette.textSecondary, maxLines = 1, softWrap = false)
             }
         }
     }
@@ -333,7 +333,7 @@ fun WorkoutStartSection(vm: AppViewModel, onAdd: () -> Unit) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         // End was reachable here and Pause was not, so the only control this banner
                         // offered without opening the live view was the irreversible one.
-                        Button(colors = solidButtonColors(), onClick = { vm.toggleWorkoutPause() },
+                        Button(colors = solidButtonColors(Palette.trainingTint), onClick = { vm.toggleWorkoutPause() },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                         ) {
@@ -348,7 +348,7 @@ fun WorkoutStartSection(vm: AppViewModel, onAdd: () -> Unit) {
                             onClick = { showLiveWorkout = true },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.accent),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = Palette.trainingTint),
                         ) { Text(uiString(R.string.l10n_workout_start_open_cf9b7706), style = NoopType.captionNumber) }
                         Button(
                             onClick = { confirmingEnd = true },

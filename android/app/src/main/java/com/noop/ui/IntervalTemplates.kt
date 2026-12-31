@@ -151,7 +151,7 @@ fun IntervalStartPicker(gpsOn: Boolean) {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { open = true },
             verticalAlignment = Alignment.CenterVertically) {
             Text(words.optString("title"), style = NoopType.body, color = Palette.textPrimary, modifier = Modifier.weight(1f))
-            Text(selected?.optString("name") ?: words.optString("none"), style = NoopType.body, color = Palette.accent, maxLines = 1)
+            Text(selected?.optString("name") ?: words.optString("none"), style = NoopType.body, color = Palette.trainingTint.legibleText(), maxLines = 1)
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 DropdownMenuItem(text = { Text(words.optString("none")) }, onClick = { open = false; choose(null) })
                 templates.forEach { t ->
@@ -161,19 +161,19 @@ fun IntervalStartPicker(gpsOn: Boolean) {
                             // A workout from the wearer's intervals.icu plan says where it came from.
                             if (t.optBoolean("intervalsICU")) {
                                 Text(androidx.compose.ui.res.stringResource(com.noop.R.string.icu_from_intervals),
-                                     style = NoopType.caption, color = Palette.accent)
+                                     style = NoopType.caption, color = Palette.trainingTint.legibleText())
                             }
                             Text(t.optString("summary"), style = NoopType.caption, color = Palette.textSecondary)
                         }
                     }, onClick = { open = false; choose(t) })
                 }
                 HorizontalDivider()
-                DropdownMenuItem(text = { Text(words.optString("newTemplate"), color = Palette.accent) },
+                DropdownMenuItem(text = { Text(words.optString("newTemplate"), color = Palette.trainingTint.legibleText()) },
                                  onClick = {
                                      open = false
                                      scope.launch { editing = withContext(Dispatchers.IO) { IntervalCore.blank() } }
                                  })
-                DropdownMenuItem(text = { Text(words.optString("edit"), color = Palette.accent) },
+                DropdownMenuItem(text = { Text(words.optString("edit"), color = Palette.trainingTint.legibleText()) },
                                  onClick = { open = false; listing = true })
             }
         }
@@ -230,7 +230,7 @@ fun IntervalTemplatesDialog(onDismiss: () -> Unit) {
                 }
                 TextButton(onClick = {
                     scope.launch { editing = withContext(Dispatchers.IO) { IntervalCore.blank() } }
-                }) { Text(words.optString("newTemplate"), color = Palette.accent) }
+                }) { Text(words.optString("newTemplate"), color = Palette.trainingTint.legibleText()) }
                 HorizontalDivider()
                 Overline(words.optString("builtIn"))
                 builtIns.forEach { t ->
@@ -311,7 +311,7 @@ fun IntervalTemplateEditorDialog(start: JSONObject, words: JSONObject, onDismiss
                         a.put(JSONObject().put("repeats", 1).put("work", newPhase("work", 60.0, 4)).put("recovery", newPhase("recovery", 60.0, 1)))
                         put("blocks", a)
                     }
-                }) { Text(words.optString("addBlock"), color = Palette.accent) }
+                }) { Text(words.optString("addBlock"), color = Palette.trainingTint.legibleText()) }
                 HorizontalDivider()
                 OptionalPhase(words.optString("cooldown"), t.optJSONObject("cooldown"), "cooldown", 300.0, 1, words, c,
                               imperial) { p -> changed { if (p == null) remove("cooldown") else put("cooldown", p) } }
@@ -367,7 +367,7 @@ internal fun PhaseEditor(p: JSONObject, words: JSONObject, c: Context, imperial:
                         else -> { remove("meters"); put("untilBpm", 120); put("seconds", maxOf(optDouble("seconds", 180.0).takeIf { !it.isNaN() } ?: 180.0, 30.0)) }
                     }
                 }
-            }) { Text(words.optString(key), color = if (on) Palette.accent else Palette.textSecondary, style = NoopType.caption) }
+            }) { Text(words.optString(key), color = if (on) Palette.trainingTint.legibleText() else Palette.textSecondary, style = NoopType.caption) }
         }
     }
     when {

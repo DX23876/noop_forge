@@ -151,7 +151,7 @@ private fun Choice(title: String, options: List<Double>, selected: Double, label
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             options.forEach { v ->
                 TextButton(onClick = { onPick(v) }) {
-                    Text(label(v), color = if (v == selected) Palette.accent else Palette.textSecondary)
+                    Text(label(v), color = if (v == selected) Palette.trainingTint.legibleText() else Palette.textSecondary)
                 }
             }
         }

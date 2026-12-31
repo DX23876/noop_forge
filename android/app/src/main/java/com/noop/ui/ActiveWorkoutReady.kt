@@ -73,7 +73,7 @@ internal fun ActiveWorkoutReadyPage(control: StrapWorkoutControl, ready: StrapWo
 @Composable
 private fun ReadyGpsLine() {
     val gps by GpsSession.state.collectAsStateWithLifecycle()
-    val tint = if (gps.standByHasFix) Palette.statusPositive else Palette.accent
+    val tint = if (gps.standByHasFix) Palette.statusPositive else Palette.trainingTint
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(Icons.Rounded.LocationOn, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
         Text(if (gps.standByHasFix) StudioText.t("GPS is ready") else StudioText.t("Finding GPS"), style = NoopType.footnote,

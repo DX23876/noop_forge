@@ -24,6 +24,10 @@ IOS = ["Strand/Screens/Training*.swift",
        "Strand/App/ActiveSessionPresentation.swift"]
 ANDROID = ["ForgeTraining*.kt", "ForgeStrength*.kt", "ForgeLiftLogger.kt", "ForgeLogger*.kt", "ForgeWorkout*.kt",
            "ForgeExercise*.kt"]
+# The running workout, its start and its settings live outside the Forge folder and still stood in blue on 2026-12-31.
+ANDROID_LIVE = ["WorkoutStart.kt", "IntervalTemplates.kt", "ActiveWorkoutReady.kt", "LiveExtrasViews.kt", "LiveWorkoutScreen.kt",
+                "LiveRecordCard.kt", "WorkoutFeedbackSettings.kt", "EndWorkoutConfirmation.kt", "WorkoutSpanPicker.kt",
+                "ManualWorkoutDialog.kt", "RouteCanvas.kt"]
 
 
 def offenders(files, pattern):
@@ -49,6 +53,12 @@ class TrainingColour(unittest.TestCase):
         found, seen = offenders(files, r"colors\.accent\b")
         self.assertGreater(seen, 10, "the file list no longer finds the training pages")
         self.assertEqual(found, [], "use Forge.colors.trainingAccent")
+
+    def test_android_running_workout_never_uses_the_accent(self):
+        base = ROOT / "android/app/src/main/java/com/noop/ui"
+        files = [base / name for name in ANDROID_LIVE]
+        found, _ = offenders(files, r"Palette\.accent\b|solidButtonColors\(\)")
+        self.assertEqual(found, [], "use Palette.trainingTint")
 
 
 if __name__ == "__main__":

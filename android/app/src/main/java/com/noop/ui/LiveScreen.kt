@@ -514,7 +514,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                     // one reachable without opening the live overlay, while Pause — the reversible one —
                     // was not. One toggle: a paused session has exactly one sensible next action.
                     Row(horizontalArrangement = Arrangement.spacedBy(Metrics.gap), modifier = Modifier.fillMaxWidth()) {
-                        Button(colors = solidButtonColors(), onClick = { viewModel.toggleWorkoutPause() },
+                        Button(colors = solidButtonColors(Palette.trainingTint), onClick = { viewModel.toggleWorkoutPause() },
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
                         ) {
@@ -559,7 +559,7 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                     modifier = Modifier.weight(1f),
                     enabled = activeConnection,
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
-                    colors = solidButtonColors(),
+                    colors = solidButtonColors(Palette.trainingTint),
                 ) {
                     Text(
                         stringResource(R.string.forge_tr_start_training), style = NoopType.captionNumber,

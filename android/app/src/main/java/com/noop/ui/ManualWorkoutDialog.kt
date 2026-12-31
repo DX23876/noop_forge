@@ -359,7 +359,7 @@ internal fun ManualWorkoutDialog(
                 }
             }, enabled = built != null) {
                 Text(if (editing == null) uiString(R.string.cx_add) else uiString(R.string.cx_save),
-                    style = NoopType.body, color = if (built != null) Palette.accent else Palette.textTertiary)
+                    style = NoopType.body, color = if (built != null) Palette.trainingTint.legibleText() else Palette.textTertiary)
             }
         },
         dismissButton = {
@@ -549,10 +549,10 @@ private fun DialogField(
 internal fun workoutFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Palette.textPrimary,
     unfocusedTextColor = Palette.textPrimary,
-    cursorColor = Palette.accent,
-    focusedBorderColor = Palette.accent,
+    cursorColor = Palette.trainingTint,
+    focusedBorderColor = Palette.trainingTint,
     unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
-    focusedLabelColor = Palette.accent,
+    focusedLabelColor = Palette.trainingTint,
     unfocusedLabelColor = Palette.textSecondary,
     focusedContainerColor = Palette.surfaceInset,
     unfocusedContainerColor = Palette.surfaceInset,

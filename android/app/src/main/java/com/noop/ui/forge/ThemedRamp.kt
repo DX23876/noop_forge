@@ -53,6 +53,10 @@ internal object ThemedRamp {
         ForgeColorProfile.current.theme.palette?.status?.good?.takeIf { ForgeDesign.preview }
             ?.let { Color(if (dark) it.dark else it.light) } ?: or
 
+    /** Training's colour outside a composable: the theme's, else the design's orange. */
+    fun training(dark: Boolean): Color = (ForgeColorProfile.current.theme.palette?.areas?.training?.accent
+        ?: ForgeTokens.StrandPalette.forgeTrainingAccent).let { Color(if (dark) it.dark else it.light) }
+
     fun of(base: ChartStyleRamp, dark: Boolean): ChartStyleRamp {
         if (!ForgeDesign.preview) return base
         val theme = ForgeColorProfile.current.theme

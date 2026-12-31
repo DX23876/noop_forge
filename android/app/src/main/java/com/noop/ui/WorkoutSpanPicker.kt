@@ -141,7 +141,7 @@ internal fun WorkoutSpanPicker(start: Long, end: Long, editing: LongRange?, maxH
         }
         val curveLabel = StudioText.t("Heart rate curve with the selected workout span")
         val effort = Palette.effortColor
-        val band = Palette.accent
+        val band = Palette.trainingTint
         val grid = Palette.hairline
         val knob = Palette.surfaceBase
         Box(Modifier.fillMaxWidth().height(160.dp).semantics { contentDescription = curveLabel; stateDescription = readout },

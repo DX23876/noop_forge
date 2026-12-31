@@ -99,7 +99,7 @@ import kotlin.math.hypot
 @Composable
 internal fun LiveExtraLine() {
     val line = LiveExtras.shown.collectAsState().value.line ?: return
-    val tint = if (line.kind == "offRoute" && line.isNews) Palette.statusWarningForeground else Palette.accent
+    val tint = if (line.kind == "offRoute" && line.isNews) Palette.statusWarningForeground else Palette.trainingTint
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
         val turn = line.turn
         if (turn != null) Icon(Icons.Rounded.ArrowUpward, contentDescription = null, tint = tint, modifier = Modifier.size(24.dp).rotate(turn.toFloat()))
@@ -129,7 +129,7 @@ private fun WaysBack() {
     var asks by remember { mutableStateOf(false) }
     var found by remember { mutableStateOf<Pair<List<LiveExtras.WayBack>, String?>?>(null) }
     TextButton(enabled = !asks, onClick = { asks = true; scope.launch { found = LiveExtras.waysBack(c); asks = false } }, modifier = Modifier.heightIn(min = 48.dp)) {
-        Text(StudioText.t("Back to the start"), color = Palette.accent)
+        Text(StudioText.t("Back to the start"), color = Palette.trainingTint.legibleText())
     }
     val ways = found ?: return
     val title = StudioText.t("Back to the start")
@@ -179,14 +179,14 @@ internal fun LiveFollowCard() {
         if (f.state == "wrongWay") Act(StudioText.t("Follow it in this direction")) { LiveExtras.startFollowing(c, f.follow.copy(reversed = !f.follow.reversed)) }
         f.next?.let { next ->
             Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
-                Icon(turnIcon(next.kind), contentDescription = null, tint = Palette.accent, modifier = Modifier.size(24.dp)); Spacer(Modifier.width(12.dp))
+                Icon(turnIcon(next.kind), contentDescription = null, tint = Palette.trainingTint, modifier = Modifier.size(24.dp)); Spacer(Modifier.width(12.dp))
                 Text(next.text, style = NoopType.headline, color = Palette.textPrimary, modifier = Modifier.weight(1f))
                 Text(LiveFollowText.far(c, next), style = NoopType.headline, color = Palette.textPrimary)
             }
         }
         f.race?.let { race ->
             Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Timer, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(24.dp)); Spacer(Modifier.width(12.dp))
+                Icon(Icons.Rounded.Timer, contentDescription = null, tint = Palette.trainingTint, modifier = Modifier.size(24.dp)); Spacer(Modifier.width(12.dp))
                 Text(race, style = NoopType.subhead, color = Palette.textPrimary)
             }
         }
@@ -364,7 +364,7 @@ internal fun WorkoutStartExtras(sport: String, isOutdoor: Boolean, gpsEnabled: B
             PickRow(StudioText.t("None"), null, null, choice.follow == null) { onChoice(choice.copy(follow = null)); picks = false }
             if (plansRoutes) {
                 Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { plans = true }, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, tint = Palette.accent); Spacer(Modifier.width(12.dp))
+                    Icon(Icons.Rounded.Add, contentDescription = null, tint = Palette.trainingTint); Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(MoreDest.PlanRoute.pageTitle(), style = NoopType.body, color = Palette.textPrimary)
                         if (ways.isEmpty()) Text(StudioText.t("Set points on the map and follow the line in this workout."), style = NoopType.footnote, color = Palette.textSecondary)
@@ -392,7 +392,7 @@ private fun PickRow(title: String, detail: String?, line: List<LatLng>?, isChose
             Text(title, style = NoopType.body, color = Palette.textPrimary)
             detail?.takeIf { it.isNotEmpty() }?.let { Text(it, style = NoopType.footnote, color = Palette.textSecondary) }
         }
-        if (isChosen) Icon(Icons.Rounded.Check, contentDescription = null, tint = Palette.accent)
+        if (isChosen) Icon(Icons.Rounded.Check, contentDescription = null, tint = Palette.trainingTint)
     }
 }
 
@@ -440,7 +440,7 @@ internal fun StepBeatSection(asksForSpeaker: Boolean) {
 private fun Two(first: String, second: String, isSecond: Boolean, onChange: (Boolean) -> Unit) = Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
     listOf(first to false, second to true).forEach { (label, value) ->
         TextButton(onClick = { onChange(value) }, modifier = Modifier.heightIn(min = 48.dp).semantics { selected = value == isSecond }) {
-            Text(label, color = if (value == isSecond) Palette.accent else Palette.textSecondary)
+            Text(label, color = if (value == isSecond) Palette.trainingTint.legibleText() else Palette.textSecondary)
         }
     }
 }
@@ -455,4 +455,4 @@ private fun SwitchRow(title: String, on: Boolean, onChange: (Boolean) -> Unit) =
 private fun Quiet(text: String) = Text(text, style = NoopType.footnote, color = Palette.textSecondary)
 
 @Composable
-private fun Act(label: String, onClick: () -> Unit) = TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) { Text(label, color = Palette.accent) }
+private fun Act(label: String, onClick: () -> Unit) = TextButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) { Text(label, color = Palette.trainingTint.legibleText()) }

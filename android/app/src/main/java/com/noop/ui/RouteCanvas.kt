@@ -38,8 +38,8 @@ fun RouteCanvas(polyline: String, modifier: Modifier = Modifier) {
                     val start = Offset(screen.first().first, screen.first().second)
                     val end = Offset(screen.last().first, screen.last().second)
                     onDrawBehind {
-                        drawPath(path, color = Palette.accent, style = stroke)
-                        drawCircle(Palette.accent, radius = 9f, center = start)
+                        drawPath(path, color = Palette.trainingTint, style = stroke)
+                        drawCircle(Palette.trainingTint, radius = 9f, center = start)
                         drawCircle(Palette.statusCritical, radius = 9f, center = end)
                     }
                 }

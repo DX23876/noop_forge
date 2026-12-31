@@ -327,7 +327,7 @@ fun LiveWorkoutScreen(vm: AppViewModel, onClose: () -> Unit) {
                     contentPadding = PaddingValues(vertical = 14.dp),
                     colors = destructiveButtonColors(),
                 ) { Text(uiString(R.string.workout_action_delete), style = NoopType.headline) }
-                Button(colors = solidButtonColors(), onClick = { showEndConfirm = true }, modifier = Modifier.weight(1f),
+                Button(colors = solidButtonColors(Palette.trainingTint), onClick = { showEndConfirm = true }, modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(vertical = 14.dp),
                 ) { Text(uiString(R.string.workout_action_end), style = NoopType.headline) }
             }
@@ -480,7 +480,7 @@ private fun ZoneRail(zone: Int, zoneSet: com.noop.analytics.HrZoneSet, targetZon
                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     // The target's marker, as iOS's small triangle; its room is kept on every bar so they line up.
                     Box(Modifier.height(14.dp), contentAlignment = Alignment.Center) {
-                        if (z == targetZone) Text("▼", style = NoopType.caption, color = Palette.accent,
+                        if (z == targetZone) Text("▼", style = NoopType.caption, color = Palette.trainingTint.legibleText(),
                                                   modifier = Modifier.semantics { contentDescription = targetLabel })
                     }
                     Box(

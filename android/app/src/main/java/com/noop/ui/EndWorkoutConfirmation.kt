@@ -46,7 +46,7 @@ internal fun EndWorkoutConfirmationDialog(
             }
             TextButton(onClick = onConfirm) {
                 Text(if (isShort) StudioText.t("Save short recording") else uiString(R.string.l10n_live_workout_screen_end_workout_3e8d6238),
-                     style = NoopType.body, color = if (isShort) Palette.accent else Palette.statusCritical)
+                     style = NoopType.body, color = if (isShort) Palette.trainingTint.legibleText() else Palette.statusCritical)
             }
         },
         dismissButton = {
