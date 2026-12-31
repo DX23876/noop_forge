@@ -24,6 +24,14 @@ final class RawDonationTests: XCTestCase {
         XCTAssertNil(prefs.plan(for: "Cycling", expected: 3600))
     }
 
+    /// A name the catalogue does not know could be ticked and would never match a workout.
+    func testEveryOfferedSportIsACatalogueSport() {
+        let known = Set(WorkoutCatalog.all.map { $0.name })
+        let offered = RawDonationSettings.outdoorSports + RawDonationSettings.indoorSports
+        XCTAssertEqual(offered.filter { !known.contains($0) }, [])
+        XCTAssertEqual(Set(offered).count, offered.count)
+    }
+
     func testTickingASportIsWhatArmsIt() {
         let prefs = settings()
         prefs.set("Cycling", on: true)

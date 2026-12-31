@@ -1,5 +1,11 @@
 package com.noop.ui.forge
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import com.noop.core.StudioText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,8 +48,15 @@ internal data class DonationRow(
     val sent: Boolean,
 )
 
-/** The sports a strap-worn recording is useful for. Strength is left out, as on iOS. */
-internal val DONATION_SPORTS = listOf("Walking", "Running", "Cycling", "Hiking", "Rowing")
+/** A sport the core offers for a recording (`RawDonationSettings`), and whether it is ticked. */
+internal data class DonationSport(val name: String, val on: Boolean)
+
+private fun parseSports(root: JSONObject?, key: String): List<DonationSport> {
+    val array = root?.optJSONArray(key) ?: return emptyList()
+    return (0 until array.length()).mapNotNull { i ->
+        array.optJSONObject(i)?.let { DonationSport(it.optString("name"), it.optBoolean("on")) }
+    }
+}
 
 private fun parseRows(json: String?): List<DonationRow> {
     val array = runCatching { JSONArray(json ?: "[]") }.getOrNull() ?: return emptyList()
@@ -57,7 +70,9 @@ private fun parseRows(json: String?): List<DonationRow> {
 @Composable
 internal fun RawDonationSection() {
     val scope = rememberCoroutineScope()
-    var ticked by remember { mutableStateOf(emptySet<String>()) }
+    var outdoor by remember { mutableStateOf(emptyList<DonationSport>()) }
+    var indoor by remember { mutableStateOf(emptyList<DonationSport>()) }
+    var deleting by remember { mutableStateOf<String?>(null) }
     var keepCopy by remember { mutableStateOf(false) }
     var rows by remember { mutableStateOf(emptyList<DonationRow>()) }
     var rowsRead by remember { mutableStateOf(false) }
@@ -68,8 +83,8 @@ internal fun RawDonationSection() {
     suspend fun reload() {
         val settings = withContext(Dispatchers.IO) { SwiftCore.call("donation.settings", "{}") }
         val root = runCatching { JSONObject(settings ?: "{}") }.getOrNull()
-        val sports = root?.optJSONArray("sports")
-        ticked = (0 until (sports?.length() ?: 0)).mapNotNull { sports?.optString(it) }.toSet()
+        outdoor = parseSports(root, "outdoor")
+        indoor = parseSports(root, "indoor")
         keepCopy = root?.optBoolean("keepCopy") == true
         rows = parseRows(withContext(Dispatchers.IO) { SwiftCore.call("donation.pending", "{}") })
         rowsRead = true
@@ -85,50 +100,47 @@ internal fun RawDonationSection() {
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
         Text(stringResource(R.string.donation_what), style = Forge.type.body,
              color = Forge.colors.textSecondary)
-        Text(stringResource(R.string.donation_not_in_it), style = Forge.type.caption,
+        Text(StudioText.t("What is not in it"), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
              color = Forge.colors.textSecondary)
+        listOf("No name and no mail address", "No device identifier", "No location and no route", "No heart data",
+               "Times counted from the start of the recording, not the time of day").forEach {
+            Row(horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Close, contentDescription = null, tint = Forge.colors.textSecondary, modifier = Modifier.size(14.dp))
+                Text(StudioText.t(it), style = Forge.type.caption, color = Forge.colors.textSecondary)
+            }
+        }
         Text(stringResource(R.string.donation_no_link), style = Forge.type.caption,
              color = Forge.colors.textTertiary)
+        Text(StudioText.t("What it is for"), style = Forge.type.footnote.copy(fontWeight = FontWeight.SemiBold),
+             color = Forge.colors.textSecondary)
         Text(stringResource(R.string.donation_what_for), style = Forge.type.body,
              color = Forge.colors.textSecondary)
         Text(stringResource(R.string.donation_promise), style = Forge.type.caption,
              color = Forge.colors.textTertiary)
     }
 
-    SectionHeader(stringResource(R.string.donation_sports_title))
-    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
-        DONATION_SPORTS.forEach { sport ->
-            val key = sport.lowercase()
-            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Text(sport, style = Forge.type.body, color = Forge.colors.text,
-                     modifier = Modifier.weight(1f))
-                Switch(checked = ticked.contains(key), onCheckedChange = { on ->
-                    scope.launch {
-                        withContext(Dispatchers.IO) {
-                            SwiftCore.call("donation.setSport",
-                                           JSONObject().put("sport", sport).put("on", on).toString())
-                        }
-                        reload()
-                    }
-                })
+    fun tick(sport: String, on: Boolean) {
+        scope.launch {
+            withContext(Dispatchers.IO) {
+                SwiftCore.call("donation.setSport", JSONObject().put("sport", sport).put("on", on).toString())
             }
-        }
-        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.donation_keep_copy), style = Forge.type.body,
-                 color = Forge.colors.text, modifier = Modifier.weight(1f))
-            Switch(checked = keepCopy, onCheckedChange = { on ->
-                scope.launch {
-                    withContext(Dispatchers.IO) {
-                        SwiftCore.call("donation.keepCopy", JSONObject().put("on", on).toString())
-                    }
-                    reload()
-                }
-            })
+            reload()
         }
     }
-    Text(stringResource(R.string.donation_sports_note), style = Forge.type.caption,
-         color = Forge.colors.textSecondary, modifier = Modifier.padding(horizontal = ForgeMetrics.space2))
+    SectionHeader(StudioText.t("Outdoors"))
+    DonationSports(outdoor, ::tick)
+    DonationNote(stringResource(R.string.donation_sports_note))
+    SectionHeader(StudioText.t("Indoors"))
+    DonationSports(indoor, ::tick)
+    DonationNote(StudioText.t("The most useful of the lot: indoors there is no GPS, so how your arm moves is all there is to go on."))
+    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+        ToggleRow(stringResource(R.string.donation_keep_copy), StudioText.t("Raw motion is the heaviest thing Forge can store"), keepCopy) { on ->
+            scope.launch {
+                withContext(Dispatchers.IO) { SwiftCore.call("donation.keepCopy", JSONObject().put("on", on).toString()) }
+                reload()
+            }
+        }
+    }
 
     SectionHeader(stringResource(R.string.donation_yours_title))
     ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
@@ -140,7 +152,7 @@ internal fun RawDonationSection() {
         } else {
             rows.forEach { row ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    val label = row.code + " \u00b7 " + row.sport
+                    val label = row.code + " \u00b7 " + com.noop.core.CoreSportName.name(row.sport)
                     Text(label, style = Forge.type.body, color = Forge.colors.text)
                     Text(stringResource(R.string.donation_summary,
                                         maxOf(1, row.seconds / 60), maxOf(1, row.bytes / 1000)),
@@ -178,15 +190,7 @@ internal fun RawDonationSection() {
                                 Text(stringResource(R.string.donation_send), color = Forge.colors.accent)
                             }
                         }
-                        TextButton(onClick = {
-                            scope.launch {
-                                withContext(Dispatchers.IO) {
-                                    SwiftCore.call("donation.forget",
-                                                   JSONObject().put("id", row.id).toString())
-                                }
-                                reload()
-                            }
-                        }) {
+                        TextButton(onClick = { deleting = row.id }) {
                             Text(stringResource(R.string.donation_delete),
                                  color = Forge.colors.textSecondary)
                         }
@@ -200,14 +204,55 @@ internal fun RawDonationSection() {
             }
         }
     }
+    if (canSend && rows.isNotEmpty()) DonationNote(StudioText.t("Quote the code if you ever want one deleted again."))
     if (!canSend && rows.isNotEmpty()) {
         Text(stringResource(R.string.donation_no_service), style = Forge.type.caption,
              color = Forge.colors.textSecondary,
              modifier = Modifier.padding(horizontal = ForgeMetrics.space2))
     }
 
+    // A recording cannot be made again, so the button asks first, as on the iPhone.
+    deleting?.let { id ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            containerColor = Forge.colors.surface,
+            title = { Text(StudioText.t("Delete this recording?"), style = Forge.type.title2, color = Forge.colors.text) },
+            text = { Text(StudioText.t("The motion in it is gone, and that workout cannot be recorded again."),
+                          style = Forge.type.subhead, color = Forge.colors.textSecondary) },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleting = null
+                    scope.launch {
+                        withContext(Dispatchers.IO) { SwiftCore.call("donation.forget", JSONObject().put("id", id).toString()) }
+                        reload()
+                    }
+                }) { Text(stringResource(R.string.donation_delete), color = ForgeTokens.Color.systemRed.resolve()) }
+            },
+            dismissButton = {
+                TextButton(onClick = { deleting = null }) { Text(StudioText.t("Keep it"), color = Forge.colors.textSecondary) }
+            },
+        )
+    }
     Text(stringResource(R.string.donation_caveat), style = Forge.type.caption,
          color = ForgeTokens.Color.systemOrange.resolve(),
+         modifier = Modifier.padding(horizontal = ForgeMetrics.space2))
+}
+
+/** One group of sports with a switch each, by the names the rest of the app uses. */
+@Composable
+private fun DonationSports(sports: List<DonationSport>, onTick: (String, Boolean) -> Unit) {
+    if (sports.isEmpty()) return
+    ForgeCard(Modifier.fillMaxWidth(), radius = ForgeMetrics.groupedRadius) {
+        sports.forEachIndexed { index, sport ->
+            if (index > 0) RowDivider()
+            ToggleRow(com.noop.core.CoreSportName.name(sport.name), null, sport.on) { on -> onTick(sport.name, on) }
+        }
+    }
+}
+
+@Composable
+private fun DonationNote(text: String) {
+    Text(text, style = Forge.type.caption, color = Forge.colors.textSecondary,
          modifier = Modifier.padding(horizontal = ForgeMetrics.space2))
 }
 

@@ -23,22 +23,6 @@ struct RawDonationView: View {
     @State private var deleting: PendingDonation?
     @State private var revision = 0
 
-    /// The sports a strap-worn recording is actually useful for: the arm repeats a cadence a detector
-    /// could learn. Every name here is spelled as `WorkoutCatalog` spells it, because the recorder
-    /// matches a running workout against these by `WorkoutSource.sportKey`, and a name the catalogue
-    /// does not know would simply never match.
-    ///
-    /// Strength is left out on purpose, and stays out: the arm moves differently in every exercise,
-    /// so a set of curls looks like nothing else and teaches a detector nothing.
-    private static let outdoorSports = ["Walking", "Nordic walking", "Hiking", "Running", "Rucking",
-                                        "Cycling", "Mountain biking", "Rowing"]
-
-    /// Indoors matters more than it looks: there is no GPS to fall back on, so how the arm moves is the
-    /// only thing that could tell a treadmill from a bike from a rowing machine.
-    private static let indoorSports = ["Treadmill walk", "Treadmill run", "Indoor cycle", "Spinning",
-                                       "Elliptical", "Row machine", "Stair climber", "Jump rope",
-                                       "Pool swim"]
-
     /// The service address, read from the same cached feed the Roadmap page uses. No address means no
     /// send button at all, rather than one that fails.
     @State private var service: URL?
@@ -119,11 +103,11 @@ struct RawDonationView: View {
         VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
             ForgeListGroup("Outdoors",
                            note: "Nothing is ticked to begin with. A recording still waits for you to send it.") {
-                sportToggles(Self.outdoorSports)
+                sportToggles(RawDonationSettings.outdoorSports)
             }
             ForgeListGroup("Indoors",
                            note: "The most useful of the lot: indoors there is no GPS, so how your arm moves is all there is to go on.") {
-                sportToggles(Self.indoorSports)
+                sportToggles(RawDonationSettings.indoorSports)
             }
             ForgeListGroup {
                 ForgeToggleRow(title: "Keep my own copy after sending",

@@ -96,6 +96,17 @@ public struct RawDonationSettings: Sendable {
     public init(defaults: UserDefaults = .standard) { self.defaults = defaults }
     public static let standard = RawDonationSettings()
 
+    /// The sports a strap-worn recording is actually useful for, on both phones: the arm repeats a cadence a detector
+    /// could learn. Every name is spelled as `WorkoutCatalog` spells it, because the recorder matches a running workout
+    /// against these by `WorkoutSource.sportKey`. Strength is left out on purpose: the arm moves differently in every
+    /// exercise, so a set of curls looks like nothing else and teaches a detector nothing.
+    public static let outdoorSports = ["Walking", "Nordic walking", "Hiking", "Running", "Rucking",
+                                       "Cycling", "Mountain biking", "Rowing"]
+    /// Indoors matters more than it looks: there is no GPS to fall back on, so how the arm moves is the
+    /// only thing that could tell a treadmill from a bike from a rowing machine.
+    public static let indoorSports = ["Treadmill walk", "Treadmill run", "Indoor cycle", "Spinning",
+                                      "Elliptical", "Row machine", "Stair climber", "Jump rope", "Pool swim"]
+
     /// Empty by default. Everything else in this file is reachable only through a non-empty set.
     public func sports() -> Set<String> {
         Set(defaults.stringArray(forKey: Self.sportsDefault) ?? [])
