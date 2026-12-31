@@ -191,7 +191,7 @@ private fun CheckRun(page: JSONObject, onClose: () -> Unit, onKept: (CoreAnswer)
                 if (perSide) TestSide(test, page.optString("right"), given.right, starts?.optDouble(1, 10.0) ?: 10.0, page.optDouble("step", 0.5)) { change(given.copy(right = it)) }
             }
         }
-        PrivateChip(page.optString("hurts"), given.hurt) { change(given.copy(hurt = !given.hurt)) }
+        PrivateChip(page.optString("hurts"), given.hurt, Forge.colors.trainingAccent) { change(given.copy(hurt = !given.hurt)) }
         if (given.hurt) Text(page.optString("hurtLine"), style = Forge.type.caption, color = Forge.colors.textSecondary)
         if (notSaved) Text(StudioText.t("This could not be saved. Please try again."), style = Forge.type.caption, color = Forge.colors.text)
         val label = when {
@@ -224,7 +224,7 @@ private fun TestSide(test: JSONObject, name: String?, value: Double?, start: Dou
     if (levels != null && levels.length() > 0) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (name != null) Text(name, style = Forge.type.body, color = Forge.colors.textSecondary)
-            PrivateChips((0 until levels.length()).map { "${it + 1}" to levels.optString(it) }, value?.toInt()?.toString()) { it?.toDoubleOrNull()?.let(onSet) }
+            PrivateChips((0 until levels.length()).map { "${it + 1}" to levels.optString(it) }, value?.toInt()?.toString(), Forge.colors.trainingAccent) { it?.toDoubleOrNull()?.let(onSet) }
         }
         return
     }

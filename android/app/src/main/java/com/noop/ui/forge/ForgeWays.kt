@@ -186,7 +186,7 @@ private const val FEW = 5
 /** The sport and the year of the map. Each row stands only where there is more than one to choose from. */
 @Composable
 private fun WaysChoiceBar(page: WaysMapPage, family: String, year: Int, onFamily: (String) -> Unit, onYear: (Int) -> Unit) {
-    if (page.families.size > 1) WaysChips(StudioText.t("Sport"), listOf("" to StudioText.t("All sports")) + page.families, family, onFamily)
+    if (page.families.size > 1) WaysChips(StudioText.t("Sport"), listOf("" to StudioText.t("All sports")) + page.families, family, onChoose = onFamily)
     if (page.years.size > 1) WaysChips(StudioText.t("Year"), listOf("0" to StudioText.t("All years")) + page.years.map { it.toString() to it.toString() }, year.toString()) { onYear(it.toInt()) }
 }
 

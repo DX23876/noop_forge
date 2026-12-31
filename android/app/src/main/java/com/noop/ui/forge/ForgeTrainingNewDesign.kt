@@ -98,12 +98,15 @@ internal fun forgeSportTint(sport: String): Color {
 @Composable
 internal fun ForgeCapsuleChip(title: String, icon: ImageVector? = null, prominent: Boolean = false,
                               /** The answer that is taken among several: a tick and a tinted capsule. */
-                              chosen: Boolean = false, onClick: () -> Unit) {
+                              chosen: Boolean = false,
+                              /** The area whose accent a chosen or prominent chip wears; the app's own without one. */
+                              training: Boolean = false, onClick: () -> Unit) {
     val colors = Forge.colors
+    val accent = if (training) colors.trainingAccent else colors.accent
     // A prominent chip under a theme with filled buttons (`ThemeButtonFill.FILLED_PILL`): the accent fills the capsule.
     val filled = (prominent || chosen) && forgeFilledControls
-    val ink = if (filled) colors.onAccent else if (chosen) colors.accent.legibleOnWash(0.18f) else if (prominent) colors.accent.legibleText() else colors.text
-    Row(Modifier.heightIn(min = 36.dp).background(if (filled) colors.accentFill else if (chosen) colors.accent.copy(alpha = 0.18f) else colors.inset, CircleShape)
+    val ink = if (filled) (if (training) colors.onTrainingAccent else colors.onAccent) else if (chosen) accent.legibleOnWash(0.18f) else if (prominent) accent.legibleText() else colors.text
+    Row(Modifier.heightIn(min = 36.dp).background(if (filled) (if (training) accent else colors.accentFill) else if (chosen) accent.copy(alpha = 0.18f) else colors.inset, CircleShape)
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically) {
         val symbol = if (chosen) androidx.compose.material.icons.Icons.Rounded.Check else icon

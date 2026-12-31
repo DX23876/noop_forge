@@ -104,7 +104,7 @@ struct ForgeProgrammesPage: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(choices) { c in
-                    ForgeChoiceChip(title: c.title, isOn: chosen.wrappedValue == c.id) { chosen.wrappedValue = c.id }
+                    ForgeChoiceChip(title: c.title, isOn: chosen.wrappedValue == c.id, tint: ForgeColor.trainingAccent) { chosen.wrappedValue = c.id }
                 }
             }
         }

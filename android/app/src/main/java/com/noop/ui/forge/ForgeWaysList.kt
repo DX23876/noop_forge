@@ -92,12 +92,12 @@ internal fun WayRows(ways: List<ShownWay>, onOpen: (ShownWay) -> Unit, after: (@
 
 /** One choice out of a few, on one line that scrolls sideways. [label] says for TalkBack what is chosen here. */
 @Composable
-internal fun WaysChips(label: String, items: List<Pair<String, String>>, chosen: String, onChoose: (String) -> Unit) {
+internal fun WaysChips(label: String, items: List<Pair<String, String>>, chosen: String, training: Boolean = false, onChoose: (String) -> Unit) {
     Row(Modifier.fillMaxWidth().semantics { contentDescription = label }.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), verticalAlignment = Alignment.CenterVertically) {
         items.forEach { (id, title) ->
             Box(Modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) { selected = id == chosen }, contentAlignment = Alignment.Center) {
-                ForgeCapsuleChip(title, chosen = id == chosen) { onChoose(id) }
+                ForgeCapsuleChip(title, chosen = id == chosen, training = training) { onChoose(id) }
             }
         }
     }
