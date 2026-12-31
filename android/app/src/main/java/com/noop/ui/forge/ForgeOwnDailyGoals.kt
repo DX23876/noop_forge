@@ -35,6 +35,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -173,6 +175,9 @@ private fun CheckLine(title: String, detail: String?, on: Boolean, onToggle: () 
     }
 }
 
+private val GoalFormSaver = Saver<CoreGoalActions.Form?, String>(
+    save = { it?.json() }, restore = { CoreGoalActions.form(org.json.JSONObject(it)) })
+
 /**
  * The editor of an own daily goal (iOS `GoalActionEditorView`): what it asks for, how long and on which days, whether it
  * is a ring and which long-term goals it serves. [id] null sets a new one.
@@ -182,13 +187,15 @@ internal fun OwnDailyGoalPage(id: String?, onBack: () -> Unit, onSaved: () -> Un
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var editor by remember { mutableStateOf<CoreGoalActions.Editor?>(null) }
-    var form by remember { mutableStateOf<CoreGoalActions.Form?>(null) }
+    // What was entered outlives the app being put away by the system.
+    var form by rememberSaveable(stateSaver = GoalFormSaver) { mutableStateOf<CoreGoalActions.Form?>(null) }
     var read by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    var busy by remember { mutableStateOf(false) }
     var choosingSport by remember { mutableStateOf(false) }
     LaunchedEffect(id) {
         editor = withContext(Dispatchers.IO) { CoreGoalActions.editor(context, dismissedTrainingWorkouts(context), id) }
-        form = editor?.form
+        if (form == null) form = editor?.form
         read = true
     }
     BackHandler(onBack = onBack)
@@ -312,9 +319,13 @@ internal fun OwnDailyGoalPage(id: String?, onBack: () -> Unit, onSaved: () -> Un
         val canSave = f.canSave
         Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.innerRadius))
                 .background(if (canSave) colors.accentFill else colors.inset)
-                .clickable(enabled = canSave, role = Role.Button) {
+                .clickable(enabled = canSave && !busy, role = Role.Button) {
+                    // A second tap while it is written would store a second goal.
+                    busy = true
+                    failed = false
                     scope.launch {
                         val ok = withContext(Dispatchers.IO) { CoreGoalActions.save(id, f).ok }
+                        busy = false
                         if (ok) onSaved() else failed = true
                     }
                 }.padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
@@ -374,12 +385,15 @@ private fun WeekdayRow(chosen: List<Int>, onChange: (List<Int>) -> Unit) {
             val on = weekday in chosen
             val day = DayOfWeek.of(if (weekday == 1) 7 else weekday - 1)
             val full = day.getDisplayName(TextStyle.FULL, Locale.getDefault())
-            Box(Modifier.size(40.dp).clip(CircleShape).background(if (on) colors.accentFill else colors.inset)
+            // The whole seventh of the row takes the tap, not only the circle.
+            Box(Modifier.weight(1f).heightIn(min = 48.dp)
                     .clickable(role = Role.Checkbox) { onChange(if (on) chosen - weekday else chosen + weekday) }
                     .semantics { contentDescription = full; selected = on },
                 contentAlignment = Alignment.Center) {
-                Text(day.getDisplayName(TextStyle.NARROW, Locale.getDefault()), style = Forge.type.subhead,
-                     color = if (on) colors.onAccentFixed else colors.textSecondary, modifier = Modifier.clearAndSetSemantics { })
+                Box(Modifier.size(40.dp).clip(CircleShape).background(if (on) colors.accentFill else colors.inset), contentAlignment = Alignment.Center) {
+                    Text(day.getDisplayName(TextStyle.NARROW, Locale.getDefault()), style = Forge.type.subhead,
+                         color = if (on) colors.onAccentFixed else colors.textSecondary, modifier = Modifier.clearAndSetSemantics { })
+                }
             }
         }
     }

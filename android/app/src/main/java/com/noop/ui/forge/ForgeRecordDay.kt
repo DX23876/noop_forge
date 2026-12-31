@@ -130,6 +130,8 @@ private fun rememberRecordDay(again: Int = 0): JSONObject? {
 /** The one card of the day a record is in reach, on Today and on the Training tab. Nothing at all on every other day. */
 @Composable
 internal fun ForgeRecordDaySlot(viewModel: AppViewModel, onOpen: (() -> Unit)? = null) {
+    // Before everything that may leave: the live page hangs on it and must outlast the card.
+    val starter = rememberRecordStart(viewModel) {}
     val page = rememberRecordDay() ?: return
     val card = page.optJSONObject("card") ?: return
     val context = LocalContext.current
@@ -137,7 +139,6 @@ internal fun ForgeRecordDaySlot(viewModel: AppViewModel, onOpen: (() -> Unit)? =
     val open = LocalForgeOpenDest.current
     var away by remember(card.str("day")) { mutableStateOf(false) }
     if (away) return
-    val starter = rememberRecordStart(viewModel) {}
     RecordCard(card, page, starter, onOpen = onOpen ?: open?.let { go -> { go(MoreDest.RecordDay) } }, onDecline = {
         away = true
         scope.launch { CoreRecords.decline(context, card.optString("day")); RecordDayState.answer?.json?.remove("card") }

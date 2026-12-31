@@ -24,7 +24,7 @@ object CoreFigure {
     /** Takes the answer back, so Today may ask again. */
     suspend fun reopen(context: Context): CoreAnswer = CoreAsk.ask(context, "figure.answer", args("answer" to "open"))
 
-    /** `people` (`person`, `name`, `still`), who is `chosen` (absent for nobody), the `last` one chosen, and the words of the no. */
+    /** `people` (`person`, `name`, `still`), who is `chosen` (absent for nobody), whether that was `answered`, the `last` one chosen, and the words of the no. */
     suspend fun choice(context: Context): CoreAnswer = CoreAsk.ask(context, "figure.choice")
 
     /** [person] null is nobody, also as the answer to the offer: it is not asked again. */

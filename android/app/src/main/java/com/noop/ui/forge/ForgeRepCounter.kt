@@ -52,7 +52,9 @@ import com.noop.ui.forge.studio.StudioMeterBar
 import com.noop.widget.RepCounterWidgets
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -69,11 +71,14 @@ private class Counter(private val context: android.content.Context, private val 
         change { CoreRepCounter.change(context, row.optString("id"), amount, target, first) }
 
     private fun change(write: suspend () -> CoreAnswer) {
+        // The sheet it stands on may close right after the tap: the tap still counts, and the widget hears of it.
         scope.launch {
-            val next = write()
-            failed = !next.ok
-            take(next)
-            RepCounterWidgets.refreshSoon(context)
+            withContext(NonCancellable) {
+                val next = write()
+                failed = !next.ok
+                take(next)
+                RepCounterWidgets.refreshSoon(context)
+            }
         }
     }
 

@@ -188,7 +188,9 @@ fun OnboardingScreen(viewModel: AppViewModel, again: Boolean = false, onFinished
     val words by produceState<CoreSetup.Words?>(null, pageName) { value = CoreSetup.words(context) ?: value }
     // Who helps through the pages, and whether the question was answered at all.
     val figure by produceState<org.json.JSONObject?>(null, com.noop.ui.forge.TodayFigure.choices) { value = com.noop.core.CoreFigure.choice(context).json ?: value }
-    var figureAnswered by rememberSaveable { mutableStateOf(false) }
+    var figureTapped by rememberSaveable { mutableStateOf(false) }
+    // An answer from before counts as well: the setup may have been left, or is done again.
+    val figureAnswered = figureTapped || figure?.optBoolean("answered") == true
     val chosenFigure = figure?.optString("chosen")?.takeIf { it.isNotEmpty() && figure?.isNull("chosen") == false }
     val guide = words?.people?.firstOrNull { it.id == chosenFigure }
     // A look is in the store only once somebody chose one.
@@ -416,7 +418,7 @@ fun OnboardingScreen(viewModel: AppViewModel, again: Boolean = false, onFinished
                         "profile" -> ProfileStep()
                         "importData" -> ImportStep(viewModel)
                         "notifications" -> NotificationsStep(device)
-                        "figure" -> if (w != null) com.noop.ui.forge.SetupFigurePage(page, w, figure, chosenFigure, figureAnswered) { figureAnswered = true }
+                        "figure" -> if (w != null) com.noop.ui.forge.SetupFigurePage(page, w, figure, chosenFigure, figureAnswered) { figureTapped = true }
                         "goal" -> if (w != null) com.noop.ui.forge.SetupGoalPage(page, w, answers?.picked.orEmpty(), proposal = { TodayProposal(it) }) { id ->
                             answer { now ->
                                 val picked = now?.picked.orEmpty()
