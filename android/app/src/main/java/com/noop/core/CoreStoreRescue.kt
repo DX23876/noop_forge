@@ -83,10 +83,31 @@ object CoreStoreRescue {
     fun copyName(): String = "Forge-data-file-${LocalDate.now()}.zip"
 
     /** Writes the store's files as one ZIP to [uri]; the sentence to show when that fails, null when it is saved. */
-    fun saveCopy(context: Context, uri: Uri): String? {
+    fun saveCopy(context: Context, uri: Uri): String? = saveZip(context, "storage.copy", args(context), uri)
+
+    /** An old file a rebuild set aside. [at]: milliseconds since 1970. */
+    data class Kept(val name: String, val at: Long, val bytes: Long)
+
+    /** The old files beside the store, newest first; empty when there is none. */
+    fun kept(context: Context): List<Kept> = parseKept(call("storage.kept", args(context)))
+
+    internal fun parseKept(answer: JSONObject?): List<Kept> {
+        val files = answer?.optJSONArray("files") ?: return emptyList()
+        return List(files.length()) { i -> files.getJSONObject(i).let { Kept(it.getString("name"), it.getLong("at"), it.getLong("bytes")) } }
+    }
+
+    /** As [saveCopy], for one kept file. */
+    fun saveKept(context: Context, name: String, uri: Uri): String? =
+        saveZip(context, "storage.keptCopy", args(context).put("name", name), uri)
+
+    /** Deletes one kept file for good; false when the core refused or could not. */
+    fun deleteKept(context: Context, name: String): Boolean =
+        call("storage.keptDelete", args(context).put("name", name))?.optBoolean("ok") == true
+
+    private fun saveZip(context: Context, op: String, args: JSONObject, uri: Uri): String? {
         val file = File(context.cacheDir, "store-copy.zip")
         try {
-            val answer = call("storage.copy", args(context).put("dest", file.path))
+            val answer = call(op, args.put("dest", file.path))
             if (answer?.optBoolean("ok") != true) {
                 return answer?.optString("message")?.takeIf { it.isNotEmpty() }
                     ?: BackupFailures.say(context, "write", restoring = false)

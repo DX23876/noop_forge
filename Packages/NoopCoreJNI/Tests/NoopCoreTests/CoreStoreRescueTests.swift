@@ -67,6 +67,32 @@ final class CoreStoreRescueTests: XCTestCase {
         XCTAssertNil(later["result"])
     }
 
+    func testAKeptFileIsListedCopiedAndDeleted() async throws {
+        _ = try await WhoopStore(path: path)
+        let none = try await ask("storage.kept")
+        XCTAssertEqual((none["files"] as? [Any])?.count, 0)
+
+        let name = "noop-core.sqlite.kept-1790000000"
+        try Data(repeating: 0x41, count: 4_000).write(to: dir.appendingPathComponent(name))
+        let listed = try await ask("storage.kept")
+        let file = try XCTUnwrap((listed["files"] as? [[String: Any]])?.first)
+        XCTAssertEqual(file["name"] as? String, name)
+        XCTAssertEqual((file["bytes"] as? NSNumber)?.int64Value, 4_000)
+        XCTAssertEqual((file["at"] as? NSNumber)?.int64Value, 1_790_000_000_000)
+
+        let zip = dir.appendingPathComponent("kept.zip")
+        let copied = try await ask("storage.keptCopy", ["name": name, "dest": zip.path])
+        XCTAssertEqual(copied["ok"] as? Bool, true)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: zip.path))
+
+        let refused = try await ask("storage.keptDelete", ["name": "noop-core.sqlite"])
+        XCTAssertNotNil(refused["error"])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: path))
+        let deleted = try await ask("storage.keptDelete", ["name": name])
+        XCTAssertEqual(deleted["ok"] as? Bool, true)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: dir.appendingPathComponent(name).path))
+    }
+
     func testEveryKindHasItsWordsAndOnlyABrokenFileOffersARebuild() {
         for kind in StoreOpenProblem.Kind.allCases {
             let problem = StoreOpenProblem(kind: kind)

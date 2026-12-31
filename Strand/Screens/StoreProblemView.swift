@@ -4,9 +4,6 @@ import StrandDesign
 import WhoopStore
 #if os(iOS)
 import UIKit
-#elseif os(macOS)
-import AppKit
-import UniformTypeIdentifiers
 #endif
 
 /// Over the whole app while its store does not open: what happened, that the strap keeps its history meanwhile, and
@@ -191,25 +188,7 @@ final class StoreProblemModel: ObservableObject {
 
     func saveCopy() {
         run(.copy) { path in
-            let folder = FileManager.default.temporaryDirectory
-            let file = folder.appendingPathComponent(StoreFileCopy.fileName())
-            defer { try? FileManager.default.removeItem(at: file) }
-            do {
-                try await Task.detached { try StoreFileCopy.write(storeAt: path, to: file) }.value
-                #if os(macOS)
-                let panel = NSSavePanel()
-                panel.allowedContentTypes = [.zip]
-                panel.nameFieldStringValue = file.lastPathComponent
-                panel.canCreateDirectories = true
-                guard panel.runModal() == .OK, let dest = panel.url else { return }
-                if FileManager.default.fileExists(atPath: dest.path) { try FileManager.default.removeItem(at: dest) }
-                try FileManager.default.copyItem(at: file, to: dest)
-                #else
-                _ = await DocumentPicker.export(file)
-                #endif
-            } catch {
-                self.ask(.notice(BackupProblemText.say(BackupProblemText.code(writing: error), restoring: false)))
-            }
+            if let message = await StoreCopySaver.save(storeAt: path) { self.ask(.notice(message)) }
         }
     }
 

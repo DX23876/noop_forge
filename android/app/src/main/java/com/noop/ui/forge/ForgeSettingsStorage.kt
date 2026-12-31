@@ -2,23 +2,32 @@ package com.noop.ui.forge
 
 import android.content.Context
 import android.text.format.Formatter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.noop.R
 import com.noop.core.CoreStorage
+import com.noop.core.CoreStoreRescue
+import com.noop.core.StudioText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.text.DateFormat
+import java.util.Date
 
 // Settings › Data & Backup › Storage (iOS `StorageView`, #590): where NOOP's on-device space is going and a one-tap
 // clean-up. The database and its log are the core's to measure and truncate (`storage.report`, `storage.cleanUp`);
@@ -115,7 +124,87 @@ private fun StorageSection() {
             }
         }
     }
+    KeptFilesSection()
     SettingsCard(title = stringResource(R.string.fsp5_storage_why_title), blurb = stringResource(R.string.fsp5_storage_why_body)) {}
+}
+
+/**
+ * The old file a rebuild set aside, which can be as large as the data itself (iOS `SettingsKeptFiles`): what it is, its
+ * date and size, a copy to keep elsewhere, and deleting it. Not there without such a file.
+ */
+@Composable
+private fun KeptFilesSection() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var files by remember { mutableStateOf<List<CoreStoreRescue.Kept>>(emptyList()) }
+    // Saved: the picker can outlive this process, and its answer still has to find the file it was asked for.
+    var copying by rememberSaveable { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf<String?>(null) }
+    var toDelete by remember { mutableStateOf<CoreStoreRescue.Kept?>(null) }
+    var problem by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) { files = withContext(Dispatchers.IO) { CoreStoreRescue.kept(context) } }
+
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        val name = copying
+        copying = null
+        if (uri != null && name != null) {
+            busy = name
+            scope.launch {
+                problem = withContext(Dispatchers.IO) { CoreStoreRescue.saveKept(context, name, uri) }
+                busy = null
+            }
+        }
+    }
+
+    if (files.isNotEmpty()) {
+        SettingsCard(title = StudioText.t("Old data file"), blurb = null) {
+            Text(StudioText.t("Forge set this file aside when it rebuilt your data. It may hold entries that did not come over. Forge no longer uses it."),
+                 style = Forge.type.subhead, color = Forge.colors.textSecondary)
+            files.forEach { file ->
+                RowDivider()
+                val day = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(file.at))
+                SettingRow(StudioText.t("Set aside on %@", day)) { Value(size(context, file.bytes)) }
+                LinkRow(StudioText.t("Save a copy"), null, busy = busy == file.name, enabled = busy == null) {
+                    copying = file.name
+                    save.launch(CoreStoreRescue.copyName())
+                }
+                TextButton(onClick = { toDelete = file }, enabled = busy == null) {
+                    Text(StudioText.t("Delete"), style = Forge.type.body, color = ForgeTokens.StrandPalette.statusCritical.resolve())
+                }
+            }
+        }
+    }
+
+    toDelete?.let { file ->
+        AlertDialog(
+            onDismissRequest = { toDelete = null },
+            title = { Text(StudioText.t("Delete the old data file?")) },
+            text = {
+                Text(StudioText.t("This frees %@. Entries that did not come over are then gone for good. This cannot be undone.",
+                                  size(context, file.bytes)))
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    toDelete = null
+                    scope.launch {
+                        val gone = withContext(Dispatchers.IO) { CoreStoreRescue.deleteKept(context, file.name) }
+                        if (!gone) problem = StudioText.t("The file could not be deleted. Try again later.")
+                        files = withContext(Dispatchers.IO) { CoreStoreRescue.kept(context) }
+                    }
+                }) { Text(StudioText.t("Delete"), color = ForgeTokens.StrandPalette.statusCritical.resolve()) }
+            },
+            dismissButton = { TextButton(onClick = { toDelete = null }) { Text(StudioText.t("Cancel")) } },
+        )
+    }
+    problem?.let { message ->
+        AlertDialog(
+            onDismissRequest = { problem = null },
+            title = { Text(StudioText.t("That did not work")) },
+            text = { Text(message) },
+            confirmButton = { TextButton(onClick = { problem = null }) { Text(StudioText.t("OK")) } },
+        )
+    }
 }
 
 @Composable
