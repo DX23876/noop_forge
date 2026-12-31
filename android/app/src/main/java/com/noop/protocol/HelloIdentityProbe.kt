@@ -18,12 +18,10 @@ package com.noop.protocol
  *
  * The same response carries a SESSION TOKEN, which the decoder deliberately never reads. Dumping the
  * payload wholesale would put that token in a log, so this reports every printable run as
- * offset + length + class and prints the CONTENTS only of runs that could plausibly be the serial and
- * are not the already-known name: fully alphanumeric, [SERIAL_LEN_MIN]..[SERIAL_LEN_MAX] characters.
- *
- * That rule is a filter, not a guarantee — a token that happened to be alphanumeric and serial-length
- * would print. Which is precisely why the caller gates this behind an opt-in diagnostic rather than
- * the default, shareable strap log.
+ * offset + length + class. Of a run that could plausibly be the serial (fully alphanumeric,
+ * [SERIAL_LEN_MIN]..[SERIAL_LEN_MAX] characters) it prints the first three characters: enough to see the
+ * "5AM" of an MG or to tell two straps apart. The whole serial used to be printed, and the log this lands
+ * in is the one testers are asked to send (seen with an MG on 2026-12-31).
  *
  * Pure, so it unit-tests with no strap, no BLE and no Android. Byte-identical twin of the Swift
  * `HelloIdentityProbe`.
@@ -69,12 +67,11 @@ object HelloIdentityProbe {
             // taken from one firmware capture, and this is a discovery tool: if a firmware moved the name
             // and the serial landed here, suppressing the value would hide the exact thing being hunted.
             // On a real MG the run at 16 IS the strap serial (MG prefix "5AM"), which the decoder now
-            // publishes as `strap_serial`; this probe sits behind an opt-in diagnostic, so printing it
-            // here is the same exposure as before.
+            // publishes as `strap_serial`.
             var line = "off=$start len=${run.size} ${if (alnum) "alnum" else "mixed"}"
             if (start == knownNameOffset) line += " (strap serial, decoded)"
             line += when {
-                alnum && run.size in serialLenMin..serialLenMax -> " \"${String(run, Charsets.US_ASCII)}\""
+                alnum && run.size in serialLenMin..serialLenMax -> " \"${String(run, 0, minOf(3, run.size), Charsets.US_ASCII)}…\""
                 start != knownNameOffset -> " (withheld)"
                 else -> ""
             }

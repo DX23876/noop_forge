@@ -47,6 +47,7 @@ import com.noop.protocol.BackfillCaptureRecord
 import com.noop.protocol.BackfillCaptureSummary
 import com.noop.protocol.wireName
 import com.noop.protocol.CommandNumber
+import com.noop.protocol.ConsoleLines
 import com.noop.protocol.FeatureFlagWriteGate
 import com.noop.protocol.R22DisableReport
 import com.noop.protocol.DeviceFamily
@@ -8326,7 +8327,7 @@ class WhoopBleClient(
                     rssiReads = 0; rssiWorstDbm = null; rssiSumDbm = 0
                     // Same guarantee for the rejection tally: a link that opens without a preceding clean
                     // teardown would otherwise report the previous link's rejections as its own.
-                    rejectTally.reset(); loggedRejectReasons.clear()
+                    rejectTally.reset(); loggedRejectReasons.clear(); consoleLines = ConsoleLines()
                     // #1635: same guarantee for the banked tally. Clearing only on teardown would be enough if
                     // every link ended in one; a link that begins without a preceding clean teardown would
                     // otherwise open holding the previous link's rows and report them as banked on this one.
@@ -8993,6 +8994,9 @@ class WhoopBleClient(
      * `FrameRouter.rejectTally`.
      */
     private val rejectTally = FrameRejectTally()
+
+    /** Whole lines of the strap's console, so the log's redaction sees an address in one piece. */
+    @Volatile private var consoleLines = ConsoleLines()
 
     /**
      * Reasons already reported on this connection, so the Test Centre line is one per REASON rather than
@@ -10050,7 +10054,7 @@ class WhoopBleClient(
                 // "RTC timestamp … is invalid") — gold for protocol research, so mirror it into the
                 // strap log (capped; the ring buffer holds 2k lines). (#78 fork)
                 (parsed.parsed["log"] as? String)?.let { txt ->
-                    log("strap: ${txt.take(300)}")
+                    consoleLines.add(txt).forEach { log("strap: $it") }
                 }
             }
 
@@ -13445,7 +13449,7 @@ class WhoopBleClient(
         // Clear the tally with the link, so a second teardown for the same drop cannot re-report it.
         inboundFrames = 0; inboundBytes = 0; cmdChannelFrames = 0
         rssiReads = 0; rssiWorstDbm = null; rssiSumDbm = 0
-        rejectTally.reset(); loggedRejectReasons.clear()
+        rejectTally.reset(); loggedRejectReasons.clear(); consoleLines = ConsoleLines()
         liveHr.set(0); liveRr.set(0); offloadHr.set(0); offloadRr.set(0)
         offloadGravity.set(0); offloadResp.set(0); offloadSkinTemp.set(0)
         offloadSpo2.set(0); offloadSteps.set(0); offloadChunks.set(0)
