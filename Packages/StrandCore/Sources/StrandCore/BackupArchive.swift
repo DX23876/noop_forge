@@ -330,6 +330,8 @@ public enum BackupArchive {
         case notSQLite
         /// Not a backup of this platform's store (an Android Room backup or another app's database).
         case foreignBackup
+        /// A fork's backup, which Forge adds to its own data (`ForkBackupFile`) and never restores in its place.
+        case addableBackup
         case damaged(complaint: String)
         /// The file's bytes are not the ones that were written: an entry fails its ZIP checksum or does not
         /// decompress, or the database does not hash to the fingerprint in the manifest. Found while
@@ -425,6 +427,8 @@ public enum BackupArchive {
         let backupTables = sqliteTableNames(at: source)
         let origin = backupOrigin(of: backupTables)
         let holdsData = backupTables.contains("device") || backupTables.contains("hrSample")
+        // Named before a converter or the swap trips over its tables with a cause nobody can read (#203).
+        if extractedDir != nil, (try? WhoopStore.checkForkBackup(at: source.path)) != nil { return .failure(.addableBackup) }
         var adoptedDirectory: URL?
         defer { if let adoptedDirectory { try? fm.removeItem(at: adoptedDirectory) } }
         if origin == .android, let adoptRoomStore {

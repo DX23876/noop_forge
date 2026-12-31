@@ -12,7 +12,7 @@ enum BackupProblemText {
         // Saving
         case noData, stillWriting, dataDamaged, incomplete, unverified, entriesUnread, notSaved
         // Restoring
-        case notBackup, unreadable, damaged, notWritten, rolledBack, removed, notRestored
+        case notBackup, addable, unreadable, damaged, notWritten, rolledBack, removed, notRestored
         // Either way
         case fileMissing, noSpace, storeUnavailable
     }
@@ -35,6 +35,8 @@ enum BackupProblemText {
             return String(localized: "The file could not be saved. Check the free space and the place you chose, then try again.")
         case .notBackup:
             return String(localized: "This isn't a Forge backup, so nothing was changed. Choose a file whose name ends in .noopbak.")
+        case .addable:
+            return String(localized: "This backup comes from Aura, so nothing was changed. Open Data Sources and choose it under Aura backup. Forge then adds what it doesn't have yet.")
         case .unreadable:
             return String(localized: "This backup can't be opened, so nothing was changed. If you copied or downloaded it, do that again and wait until it has finished.")
         case .damaged:
@@ -70,6 +72,7 @@ enum BackupProblemText {
         case "incomplete": return .incomplete
         case "unverified": return .unverified
         case "notSQLite", "noDatabaseEntry", "foreignBackup": return .notBackup
+        case "addableBackup": return .addable
         case "archiveUnreadable": return .unreadable
         case "damaged", "contentDamaged": return .damaged
         case "copyFailedKept": return .notWritten
@@ -90,6 +93,7 @@ enum BackupProblemText {
         case .noDatabaseEntry: return "noDatabaseEntry"
         case .notSQLite: return "notSQLite"
         case .foreignBackup: return "foreignBackup"
+        case .addableBackup: return "addableBackup"
         case .damaged: return "damaged"
         case .contentDamaged: return "contentDamaged"
         case .copyFailedKept(let detail): return joined("copyFailedKept", detail)

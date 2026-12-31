@@ -1188503,6 +1188503,64 @@
         }
       }
     },
+    "This backup comes from Aura, so nothing was changed. Open Data Sources and choose it under Aura backup. Forge then adds what it doesn't have yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Backup kommt von Aura, es wurde nichts geändert. Öffne die Datenquellen und wähle es unter „Aura-Backup“ aus. Forge ergänzt dann, was noch fehlt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta copia viene de Aura, así que no se ha cambiado nada. Abre Fuentes de datos y elígela en «Copia de Aura». Forge añadirá lo que aún no tiene."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette sauvegarde vient d'Aura, rien n'a donc été modifié. Ouvre Sources de données et choisis-la sous « Sauvegarde Aura ». Forge ajoutera ce qui lui manque encore."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo backup viene da Aura, quindi non è cambiato nulla. Apri Sorgenti dati e sceglilo in «Backup di Aura». Forge aggiungerà ciò che ancora manca."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta kopia pochodzi z Aury, więc nic nie zostało zmienione. Otwórz Źródła danych i wybierz ją w sekcji „Kopia z Aury”. Forge doda to, czego jeszcze nie ma."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta cópia vem do Aura, por isso nada foi alterado. Abre Fontes de dados e escolhe-a em «Cópia do Aura». O Forge acrescenta então o que ainda não tem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Эта копия создана в Aura, поэтому ничего не изменилось. Открой «Источники данных» и выбери её в разделе «Копия Aura». Forge добавит то, чего ещё нет."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这个备份来自 Aura，因此没有做任何更改。请打开“数据来源”，在“Aura 备份”下选择它。Forge 会补上还没有的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這個備份來自 Aura，因此沒有做任何更改。請打開「資料來源」，在「Aura 備份」下選擇它。Forge 會補上還沒有的內容。"
+          }
+        }
+      }
+    },
     "This fits your last check" : {
       "localizations" : {
         "de" : {

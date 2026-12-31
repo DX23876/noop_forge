@@ -209,6 +209,8 @@ public enum BackupChecks {
                 return .damaged
             case .foreignBackup:
                 return .couldNotCheck("foreignBackup")
+            case .addableBackup:
+                return .couldNotCheck("addableBackup")
             case .copyFailedKept(let why), .importFailed(let why):
                 return .couldNotCheck(why)
             }

@@ -8,7 +8,7 @@ final class BackupProblemTextTests: XCTestCase {
     func testEveryRestoreFailureHasItsProblem() {
         let cases: [(BackupArchive.RestoreFailure, BackupProblemText.Problem)] = [
             (.archiveUnreadable("zip"), .unreadable), (.noDatabaseEntry, .notBackup), (.notSQLite, .notBackup),
-            (.foreignBackup, .notBackup), (.damaged(complaint: "page 5"), .damaged), (.contentDamaged, .damaged),
+            (.foreignBackup, .notBackup), (.addableBackup, .addable), (.damaged(complaint: "page 5"), .damaged), (.contentDamaged, .damaged),
             (.copyFailedKept("EIO"), .notWritten), (.postRestoreRolledBack(complaint: "page 5"), .rolledBack),
             (.postRestoreRemoved(complaint: "page 5"), .removed), (.importFailed("EBUSY"), .notRestored),
             (.copyFailedKept(BackupArchive.noSpaceCause), .noSpace), (.importFailed(BackupArchive.noSpaceCause), .noSpace),

@@ -519,6 +519,30 @@ final class BackupArchiveTests: XCTestCase {
         return backup
     }
 
+    func testAForksBackupIsNamedInsteadOfRestored() async throws {
+        let live = try await store(at: "live.sqlite", day: "2026-09-01")
+        let other = dir.appendingPathComponent("other.sqlite")
+        let queue = try DatabaseQueue(path: other.path)
+        try await queue.write { db in
+            try db.execute(sql: """
+                CREATE TABLE logEntry (id, deviceId, item, day, start, "end", amount, unit, answer, source);
+                CREATE TABLE foodLog (id, name, servings, nutrients);
+                CREATE TABLE bodyMeasurement (id, ts, kind, value);
+                CREATE TABLE workoutFeel (startTs, rating);
+                CREATE TABLE hrSample (deviceId, ts, bpm);
+                """)
+        }
+        try queue.close()
+        let backup = dir.appendingPathComponent("other.noopbak")
+        try BackupArchive.writeZip(dbURL: other, to: backup, settingsJSON: nil,
+                                   manifestJSON: BackupArchive.manifestJSON(appVersion: "1", appBuild: "1", platform: "android"),
+                                   scratchRoot: dir)
+        let before = try Data(contentsOf: live)
+        let outcome = BackupArchive.restore(from: backup, toDatabaseAt: live.path, scratchRoot: dir, applySettings: { _ in })
+        guard case .failure(.addableBackup) = outcome else { return XCTFail("expected addableBackup, got \(outcome)") }
+        XCTAssertEqual(try Data(contentsOf: live), before)
+    }
+
     func testARoomBackupIsRefusedWithoutAConverterAndRestoresThroughOne() async throws {
         let live = try await store(at: "live.sqlite", day: "2026-09-01")
         let backup = try roomBackup()
