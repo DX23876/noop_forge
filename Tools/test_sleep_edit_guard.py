@@ -204,7 +204,7 @@ class SleepEditGuardTest(unittest.TestCase):
         for key in ("forge_se_invalid_order", "forge_se_invalid_span", "forge_se_invalid_future"):
             self.assertIn(key, editor)
         # And the window that cannot be saved cannot be sent either.
-        self.assertIn("Modifier.clickable(enabled = invalidReason == null, role = Role.Button)", editor)
+        self.assertIn("TextButton(enabled = invalidReason == null, onClick = {", editor)
 
     def test_the_undo_offer_outlives_the_night_s_page(self):
         # Deleting a night takes its page out of the pager. While the offer lived on that page it was

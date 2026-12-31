@@ -135,21 +135,18 @@ internal fun ForgeWeightPage(onBack: () -> Unit) {
                            deleted
                        })
         } })
-        return
     }
     editingEvent?.let { draft ->
         EventEditor(draft, onCancel = { editingEvent = null }, onSave = { name, day ->
             after(done = { editingEvent = null }) { CoreWeight.saveEvent(draft.id, name, day) }
         }, onDelete = draft.id?.let { id -> { after(done = { editingEvent = null }) { CoreWeight.deleteEvent(id) } } })
-        return
     }
     if (settings) {
         page?.let { p ->
-            WeightSettingsPage(p.settings, p.snapshot?.rates, fmt, onBack = { settings = false }) { next ->
+            WeightSettingsSheet(p.settings, p.snapshot?.rates, fmt, onBack = { settings = false }) { next ->
                 after(done = { settings = false }) { CoreWeight.saveSettings(next) }
             }
         }
-        return
     }
 
     Box(Modifier.fillMaxSize()) {

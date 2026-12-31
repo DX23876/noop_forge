@@ -412,14 +412,9 @@ private fun WeightRow(lastKg: Double?, onWeighedIn: (Boolean) -> Unit) {
         }
     }
     editing?.let { draft ->
-        // Over the sheet, in a window of its own: a page of the shell would lie under it.
-        androidx.compose.ui.window.Dialog(onDismissRequest = { editing = null },
-            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-            ForgeSceneBackdrop(ForgeBackdrop.Canvas) {
-                WeighInEditor(draft, fmt, onCancel = { editing = null },
-                              onSave = { value, at, note, mark -> editing = null; store(value, at, note, mark) }, onDelete = null)
-            }
-        }
+        // A sheet of its own over this one: a page of the shell would lie under it.
+        WeighInEditor(draft, fmt, onCancel = { editing = null },
+                      onSave = { value, at, note, mark -> editing = null; store(value, at, note, mark) }, onDelete = null)
     }
 }
 

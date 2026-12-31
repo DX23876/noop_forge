@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.rememberTimePickerState
@@ -45,7 +46,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import com.noop.R
 import com.noop.core.CoreRead
 import com.noop.data.DismissedSleep
@@ -331,48 +331,42 @@ internal fun SleepEditDialog(night: CoreRead.Night, onSave: (Long, Long, Boolean
             })
     }
 
-    Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.background(colors.surface, RoundedCornerShape(ForgeMetrics.sheetRadius)).padding(20.dp).verticalScroll(rememberScrollState()),
-               verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            Text(stringResource(R.string.forge_sl_edit_times), style = Forge.type.headline, color = colors.text)
-            Text(stringResource(R.string.forge_se_blurb), style = Forge.type.caption, color = colors.textSecondary)
-            DayRow(stringResource(R.string.forge_se_asleep), bedDay.format(dateFormat)) { pickingBed = true }
-            TimeInput(bed, colors = pickerColors)
-            DayRow(stringResource(R.string.forge_se_woke), wakeDay.format(dateFormat)) { pickingBed = false }
-            TimeInput(wake, colors = pickerColors)
-            invalidReason?.let { reason ->
-                Text(reason, style = Forge.type.caption, color = ForgeTokens.Color.systemRed.resolve())
+    ForgeEditorSheet(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.forge_sl_edit_times)) },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_se_cancel), color = colors.textSecondary) } },
+        confirmButton = {
+            TextButton(enabled = invalidReason == null, onClick = {
+                // Both ends are what the two rows say; nothing is derived from the night's own
+                // day any more, which is what made a move impossible. An impossible window is
+                // the core's to refuse, and it now says which impossibility it was.
+                val newStart = at(bedDay, bed)
+                val newEnd = at(wakeDay, wake)
+                // Possible first, THEN "does it still touch the night". A window that cannot
+                // exist is not a move, and asking to confirm one, only to refuse it afterwards,
+                // is two questions for one slip (iOS validates before it offers the move).
+                val possible = com.noop.analytics.SleepEditGuard.clampedEditWindow(
+                    newStart, newEnd, System.currentTimeMillis() / 1000L) != null
+                if (possible && com.noop.analytics.SleepEditGuard.isDisjoint(
+                        newStart, newEnd, night.startTs, night.endTs)) {
+                    confirmingMove = newStart to newEnd
+                } else {
+                    // An impossible window goes to the core all the same: it owns the refusal,
+                    // and it now says which impossibility it was.
+                    onSave(newStart, newEnd, false)
+                }
+            }) {
+                Text(stringResource(R.string.forge_se_save), color = if (invalidReason == null) colors.rest else colors.textSecondary, fontWeight = FontWeight.SemiBold)
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.forge_se_delete), style = Forge.type.subhead, color = ForgeTokens.Color.systemRed.resolve(),
-                     modifier = Modifier.clickable(role = Role.Button) { confirmingDelete = true }.padding(vertical = 8.dp))
-                Spacer(Modifier.weight(1f))
-                Text(stringResource(R.string.forge_se_cancel), style = Forge.type.subhead, color = colors.textSecondary,
-                     modifier = Modifier.clickable(role = Role.Button, onClick = onDismiss).padding(8.dp))
-                Spacer(Modifier.width(ForgeMetrics.space2))
-                Text(stringResource(R.string.forge_se_save), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                     color = if (invalidReason == null) colors.rest else colors.textSecondary,
-                     modifier = Modifier.clickable(enabled = invalidReason == null, role = Role.Button) {
-                         // Both ends are what the two rows say; nothing is derived from the night's own
-                         // day any more, which is what made a move impossible. An impossible window is
-                         // the core's to refuse, and it now says which impossibility it was.
-                         val newStart = at(bedDay, bed)
-                         val newEnd = at(wakeDay, wake)
-                         // Possible first, THEN "does it still touch the night". A window that cannot
-                         // exist is not a move, and asking to confirm one, only to refuse it afterwards,
-                         // is two questions for one slip (iOS validates before it offers the move).
-                         val possible = com.noop.analytics.SleepEditGuard.clampedEditWindow(
-                             newStart, newEnd, System.currentTimeMillis() / 1000L) != null
-                         if (possible && com.noop.analytics.SleepEditGuard.isDisjoint(
-                                 newStart, newEnd, night.startTs, night.endTs)) {
-                             confirmingMove = newStart to newEnd
-                         } else {
-                             // An impossible window goes to the core all the same: it owns the refusal,
-                             // and it now says which impossibility it was.
-                             onSave(newStart, newEnd, false)
-                         }
-                     }.padding(8.dp))
-            }
+        }) {
+        Text(stringResource(R.string.forge_se_blurb), style = Forge.type.caption, color = colors.textSecondary)
+        DayRow(stringResource(R.string.forge_se_asleep), bedDay.format(dateFormat)) { pickingBed = true }
+        TimeInput(bed, colors = pickerColors)
+        DayRow(stringResource(R.string.forge_se_woke), wakeDay.format(dateFormat)) { pickingBed = false }
+        TimeInput(wake, colors = pickerColors)
+        invalidReason?.let { reason ->
+            Text(reason, style = Forge.type.caption, color = ForgeTokens.Color.systemRed.resolve())
+        }
+        TextButton(onClick = { confirmingDelete = true }, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.forge_se_delete), color = ForgeTokens.Color.systemRed.resolve())
         }
     }
 }
@@ -488,71 +482,68 @@ internal fun SleepAddDialog(seedStart: Long, seedEnd: Long, viewModel: AppViewMo
                 }
             }) { androidx.compose.material3.DatePicker(state) }
     }
-    Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.background(colors.surface, RoundedCornerShape(ForgeMetrics.sheetRadius)).padding(20.dp).verticalScroll(rememberScrollState()),
-               verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-            Text(stringResource(R.string.forge_sl_add_title), style = Forge.type.headline, color = colors.text)
-            Text(stringResource(R.string.forge_sl_add_blurb), style = Forge.type.caption, color = colors.textSecondary)
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.forge_sl_add_day), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                     color = colors.text)
-                Spacer(Modifier.weight(1f))
-                Text(bedDay.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)),
-                     style = Forge.type.subhead, color = colors.accent,
-                     modifier = Modifier.clickable(role = Role.Button) { pickingDate = true }.padding(8.dp))
+    val scroll = rememberScrollState()
+    // What stopped the save is said under the times, which may be out of sight below the word that was tapped.
+    LaunchedEffect(problem) { if (problem != null) scroll.animateScrollTo(scroll.maxValue) }
+    ForgeEditorSheet(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.forge_sl_add_title)) }, scroll = scroll,
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_se_cancel), color = colors.textSecondary) } },
+        confirmButton = {
+            TextButton(onClick = {
+                val window = chosen() ?: return@TextButton
+                problem = null; exit = null
+                scope.launch {
+                    val outcome = withContext(Dispatchers.IO) {
+                        com.noop.core.CoreMath.addSleepPreflight(
+                            deviceId = viewModel.activeStrapId,
+                            computedDeviceId = viewModel.repo.computedDeviceId(viewModel.activeStrapId),
+                            start = window.first, end = window.second,
+                            method = experiment.sleepStagerMethod,
+                            motionAwareWake = experiment.motionAwareWake,
+                            recipe = experiment.sleepStagingRecipe)
+                    }
+                    when (outcome) {
+                        is com.noop.core.CoreMath.AddSleepOutcome.Ok, null -> commit(window.first, window.second)
+                        is com.noop.core.CoreMath.AddSleepOutcome.InvalidWindow ->
+                            problem = context.getString(R.string.forge_sl_add_invalid)
+                        is com.noop.core.CoreMath.AddSleepOutcome.NoRawData -> {
+                            problem = context.getString(R.string.forge_sl_add_no_raw)
+                            exit = context.getString(R.string.forge_sl_add_anyway) to
+                                { commit(window.first, window.second) }
+                        }
+                        is com.noop.core.CoreMath.AddSleepOutcome.Blocked -> {
+                            val fmt = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
+                            problem = context.getString(R.string.forge_sl_add_blocked,
+                                fmt.format(java.util.Date(outcome.start * 1000)),
+                                fmt.format(java.util.Date(outcome.end * 1000)))
+                            exit = context.getString(R.string.forge_sl_add_edit_that) to
+                                { onEditInstead(outcome.start) }
+                        }
+                    }
+                }
+            }) {
+                Text(stringResource(R.string.forge_se_save), color = colors.rest, fontWeight = FontWeight.SemiBold)
             }
-            Text(stringResource(R.string.forge_se_asleep), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
-            TimeInput(bed, colors = pickerColors)
-            Text(stringResource(R.string.forge_se_woke), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
-            TimeInput(wake, colors = pickerColors)
-            problem?.let {
-                Text(it, style = Forge.type.caption, color = ForgeTokens.Color.systemRed.resolve())
-            }
-            // The one thing to do about the refusal, when there is one. Only a labelled control commits.
-            exit?.let { (title, run) ->
-                Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
-                     modifier = Modifier.clickable(role = Role.Button, onClick = run).padding(vertical = 8.dp))
-            }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Spacer(Modifier.weight(1f))
-                Text(stringResource(R.string.forge_se_cancel), style = Forge.type.subhead, color = colors.textSecondary,
-                     modifier = Modifier.clickable(role = Role.Button, onClick = onDismiss).padding(8.dp))
-                Spacer(Modifier.width(ForgeMetrics.space2))
-                Text(stringResource(R.string.forge_se_save), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.rest,
-                     modifier = Modifier.clickable(role = Role.Button) {
-                         val window = chosen() ?: return@clickable
-                         problem = null; exit = null
-                         scope.launch {
-                             val outcome = withContext(Dispatchers.IO) {
-                                 com.noop.core.CoreMath.addSleepPreflight(
-                                     deviceId = viewModel.activeStrapId,
-                                     computedDeviceId = viewModel.repo.computedDeviceId(viewModel.activeStrapId),
-                                     start = window.first, end = window.second,
-                                     method = experiment.sleepStagerMethod,
-                                     motionAwareWake = experiment.motionAwareWake,
-                                     recipe = experiment.sleepStagingRecipe)
-                             }
-                             when (outcome) {
-                                 is com.noop.core.CoreMath.AddSleepOutcome.Ok, null -> commit(window.first, window.second)
-                                 is com.noop.core.CoreMath.AddSleepOutcome.InvalidWindow ->
-                                     problem = context.getString(R.string.forge_sl_add_invalid)
-                                 is com.noop.core.CoreMath.AddSleepOutcome.NoRawData -> {
-                                     problem = context.getString(R.string.forge_sl_add_no_raw)
-                                     exit = context.getString(R.string.forge_sl_add_anyway) to
-                                         { commit(window.first, window.second) }
-                                 }
-                                 is com.noop.core.CoreMath.AddSleepOutcome.Blocked -> {
-                                     val fmt = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
-                                     problem = context.getString(R.string.forge_sl_add_blocked,
-                                         fmt.format(java.util.Date(outcome.start * 1000)),
-                                         fmt.format(java.util.Date(outcome.end * 1000)))
-                                     exit = context.getString(R.string.forge_sl_add_edit_that) to
-                                         { onEditInstead(outcome.start) }
-                                 }
-                             }
-                         }
-                     }.padding(8.dp))
-            }
+        }) {
+        Text(stringResource(R.string.forge_sl_add_blurb), style = Forge.type.caption, color = colors.textSecondary)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.forge_sl_add_day), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                 color = colors.text)
+            Spacer(Modifier.weight(1f))
+            Text(bedDay.format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)),
+                 style = Forge.type.subhead, color = colors.accent,
+                 modifier = Modifier.clickable(role = Role.Button) { pickingDate = true }.padding(8.dp))
+        }
+        Text(stringResource(R.string.forge_se_asleep), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+        TimeInput(bed, colors = pickerColors)
+        Text(stringResource(R.string.forge_se_woke), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.text)
+        TimeInput(wake, colors = pickerColors)
+        problem?.let {
+            Text(it, style = Forge.type.caption, color = ForgeTokens.Color.systemRed.resolve())
+        }
+        // The one thing to do about the refusal, when there is one. Only a labelled control commits.
+        exit?.let { (title, run) ->
+            Text(title, style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold), color = colors.accent,
+                 modifier = Modifier.clickable(role = Role.Button, onClick = run).padding(vertical = 8.dp))
         }
     }
 }

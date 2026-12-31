@@ -642,12 +642,6 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
         ForgeFoodSetupPage(onDone = close)
         return
     }
-    if (settings) {
-        BackHandler { settings = false; reloadGoals() }
-        ForgeFoodDataPage(onBack = { settings = false; reloadGoals() },
-                          onSetup = { settings = false; setup = true })
-        return
-    }
     if (adding) {
         BackHandler { adding = false; addSlot = null }
         androidx.compose.runtime.CompositionLocalProvider(LocalFoodSuits provides planDay?.often.orEmpty().toSet()) {
@@ -672,6 +666,9 @@ internal fun ForgeFoodPage(onBack: () -> Unit, onOpenBody: () -> Unit = {}, asTa
             deleteWithUndo(listOf(entry), foodUndoName(entry), wholeMeal = false)
         }, onCorrected = { editing = null })
     }
+
+    // The page's settings slide in over it, so it is still there underneath and at its own place after.
+    if (settings) FoodDataSheet(onDismiss = { settings = false; reloadGoals() }, onSetup = { settings = false; setup = true })
 
     // The Food page's picture (iOS `FoodHeroPicture`): a dark still life behind the title, fading out above the plate.
     // It scrolls with the page, as on iOS, instead of staying behind the cards that scroll over it.
@@ -1362,13 +1359,12 @@ private fun FoodEntryDialog(entry: CoreFood.Entry, onDismiss: () -> Unit, onSave
         // A kept correction restated the log, so this dialog's figures are the old ones: it closes.
         FoodProductEditPage(item, onDismiss = { correcting = false }, onSaved = { correcting = false; onCorrected() })
     }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(entry.name) }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2),
-               modifier = Modifier.verticalScroll(rememberScrollState())) {
+    ForgeEditorSheet(onDismissRequest = onDismiss, title = { Text(entry.name, maxLines = 2) }, text = {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             if (entry.per100g != null) {
                 // A drink is edited in millilitres; its label is where a logged entry keeps that (core `FoodLog.edited`).
                 val drink = entry.portionLabel?.contains(Regex("""\d\s?ml\b""")) == true
-                OutlinedTextField(grams, { grams = it },
+                OutlinedTextField(grams, { grams = it }, Modifier.fillMaxWidth(),
                                   label = { Text(stringResource(if (drink) R.string.food_millilitres else R.string.food_grams)) },
                                   keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                 // Until the wearer types an amount of their own, the photo's estimate stays marked.
@@ -1403,14 +1399,16 @@ private fun FoodEntryDialog(entry: CoreFood.Entry, onDismiss: () -> Unit, onSave
                 FoodCorrectRow(stringResource(R.string.food_fix_open), null) { correcting = true }
                 Text(foodSourceNote(item), style = Forge.type.caption, color = Forge.colors.textTertiary)
             }
+            // At the end of the fields, away from the two words in the header.
+            TextButton(onClick = onDelete, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.food_delete), color = Forge.colors.effort)
+            }
         }
     }, confirmButton = {
         TextButton(onClick = { onSave(grams.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }, at.takeIf { it != entry.loggedAt }, meal, meal != entry.meal) }) {
             Text(stringResource(R.string.food_save))
         }
-    }, dismissButton = {
-        TextButton(onClick = onDelete) { Text(stringResource(R.string.food_delete), color = Forge.colors.effort) }
-    })
+    }, dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.food_cancel)) } })
 }
 
 /** When an entry was eaten: the day and the time, each opening its own picker (iOS `DatePicker("Time")`). */
@@ -1927,9 +1925,9 @@ internal fun FoodPortionDialog(product: CoreFood.Item, lastGrams: Double?, onDis
     }
     val chips = choices.map { (label, value, _) -> label to value }
     val namedChips = choices.filter { it.third }.associate { (label, value, _) -> value to label }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(item.name) }, text = {
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            OutlinedTextField(text, { text = it },
+    ForgeEditorSheet(onDismissRequest = onDismiss, title = { Text(item.name, maxLines = 2) }, text = {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(),
                               label = { Text(stringResource(if (item.liquid) R.string.food_millilitres else R.string.food_grams)) },
                               singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             if (portions == null) ForgeLinesLoading(1, Modifier.padding(vertical = 7.dp))
@@ -1979,17 +1977,17 @@ private fun FoodQuickDialog(onDismiss: () -> Unit, failed: Boolean = false,
     var fat by remember { mutableStateOf("") }
     fun num(s: String) = s.replace(',', '.').toDoubleOrNull()
     val defaultName = stringResource(R.string.food_quick_entry)
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.food_calories)) }, text = {
+    ForgeEditorSheet(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.food_calories)) }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-            OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.food_what_was_it)) }, singleLine = true)
-            OutlinedTextField(kcal, { kcal = it }, label = { Text("kcal") }, singleLine = true,
+            OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.food_what_was_it)) }, singleLine = true)
+            OutlinedTextField(kcal, { kcal = it }, Modifier.fillMaxWidth(), label = { Text("kcal") }, singleLine = true,
                               keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
             Text(StudioText.t("If you know them"), style = Forge.type.footnote, color = Forge.colors.textSecondary)
-            OutlinedTextField(protein, { protein = it }, label = { Text(stringResource(R.string.food_protein_g)) }, singleLine = true,
+            OutlinedTextField(protein, { protein = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.food_protein_g)) }, singleLine = true,
                               keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-            OutlinedTextField(carbs, { carbs = it }, label = { Text(stringResource(R.string.food_carbs_g)) }, singleLine = true,
+            OutlinedTextField(carbs, { carbs = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.food_carbs_g)) }, singleLine = true,
                               keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
-            OutlinedTextField(fat, { fat = it }, label = { Text(stringResource(R.string.food_fat_g)) }, singleLine = true,
+            OutlinedTextField(fat, { fat = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.food_fat_g)) }, singleLine = true,
                               keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
             if (failed) Text(stringResource(R.string.forge_b_quick_not_saved), style = Forge.type.footnote,
                              color = ForgeTokens.Color.systemRed.resolve())
@@ -2026,9 +2024,9 @@ private fun FoodDescribeDialog(readsPhotos: Boolean, onDismiss: () -> Unit, onAd
             onAdd(lines.filter { it.grams > 0 }.map { it.copy(photoId = kept) })
         }
     }
-    AlertDialog(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.food_describe_title)) }, text = {
-        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2), modifier = Modifier.verticalScroll(rememberScrollState())) {
-            OutlinedTextField(text, { text = it }, placeholder = { Text(stringResource(R.string.food_describe_hint)) })
+    ForgeEditorSheet(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.food_describe_title)) }, text = {
+        Column(verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+            OutlinedTextField(text, { text = it }, Modifier.fillMaxWidth(), placeholder = { Text(stringResource(R.string.food_describe_hint)) })
             if (readsPhotos) {
                 TextButton(onClick = { picker.launch(androidx.activity.result.PickVisualMediaRequest(
                     androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
@@ -2149,16 +2147,32 @@ internal fun ForgeFoodDataPage(onBack: () -> Unit, onSetup: () -> Unit, showNoti
     val scroll = rememberScrollState()
     SettingsColumn(scroll) {
         PageTitle(stringResource(R.string.food_data_title), onBack)
-        FoodGoalsCard()
-        FoodProductDataCards()
-        FoodExtrasCards(scroll, showNotifications)
-        ForgeTitledCard(null, null) { ForgeLinkRow(stringResource(R.string.food_setup_again), null, onClick = onSetup) }
-        ForgeTitledCard(stringResource(R.string.food_sources), null) {
-            Text(com.noop.core.StudioText.t("German Nutrient Database (Bundeslebensmittelschlüssel) 4.0, Max Rubner-Institut, CC BY 4.0."),
-                 style = Forge.type.footnote, color = Forge.colors.textSecondary)
-            Text(com.noop.core.StudioText.t("Open Food Facts, openfoodfacts.org, ODbL 1.0. Product values are entered by volunteers."),
-                 style = Forge.type.footnote, color = Forge.colors.textSecondary)
-        }
+        FoodDataCards(scroll, onSetup, showNotifications)
+    }
+}
+
+/** Food data over the Food page, from its button at the top right (iOS opens the same as a sheet). */
+@Composable
+private fun FoodDataSheet(onDismiss: () -> Unit, onSetup: () -> Unit) {
+    val scroll = rememberScrollState()
+    ForgeEditorSheet(onDismissRequest = onDismiss, title = { Text(stringResource(R.string.food_data_title)) }, tall = true, scroll = scroll,
+                     confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.forge_g_done)) } }) {
+        FoodDataCards(scroll, onSetup)
+    }
+}
+
+/** The cards of Food data, the same on its page and in its sheet. */
+@Composable
+private fun FoodDataCards(scroll: androidx.compose.foundation.ScrollState, onSetup: () -> Unit, showNotifications: Boolean = false) {
+    FoodGoalsCard()
+    FoodProductDataCards()
+    FoodExtrasCards(scroll, showNotifications)
+    ForgeTitledCard(null, null) { ForgeLinkRow(stringResource(R.string.food_setup_again), null, onClick = onSetup) }
+    ForgeTitledCard(stringResource(R.string.food_sources), null) {
+        Text(com.noop.core.StudioText.t("German Nutrient Database (Bundeslebensmittelschlüssel) 4.0, Max Rubner-Institut, CC BY 4.0."),
+             style = Forge.type.footnote, color = Forge.colors.textSecondary)
+        Text(com.noop.core.StudioText.t("Open Food Facts, openfoodfacts.org, ODbL 1.0. Product values are entered by volunteers."),
+             style = Forge.type.footnote, color = Forge.colors.textSecondary)
     }
 }
 

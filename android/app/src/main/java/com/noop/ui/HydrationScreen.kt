@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.noop.analytics.HydrationStore
 import com.noop.core.CoreWater
+import com.noop.ui.forge.ForgeEditorSheet
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.Locale
@@ -466,9 +467,8 @@ private fun AmountDialog(
     val initial = remember { CoreWater.drink(initialMl.toDouble(), units).number.roundToInt().toString() }
     var text by remember { mutableStateOf(initial) }
     val parsed = remember(text) { if (text == initial) initialMl else CoreWater.typed(text, units) }
-    AlertDialog(
+    ForgeEditorSheet(
         onDismissRequest = onDismiss,
-        containerColor = Palette.surfaceOverlay,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -478,7 +478,7 @@ private fun AmountDialog(
                     modifier = Modifier.size(20.dp),
                 )
                 Spacer(Modifier.width(10.dp))
-                Text(title, style = NoopType.title2, color = Palette.textPrimary)
+                Text(title, style = NoopType.headline, color = Palette.textPrimary)
             }
         },
         text = {

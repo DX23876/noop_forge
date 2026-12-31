@@ -1694,35 +1694,15 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         return
     }
     painFor?.let { (entry, pain) ->
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { painFor = null },
-            title = { Text(pain.title) },
-            text = {
-                Column {
-                    pain.suggestions.forEach { (id, title) ->
-                        TextButton(onClick = { painFor = null; replace(entry, id) }) { Text(title) }
-                    }
-                    TextButton(onClick = { painFor = null; swapping = entry }) { Text(pain.library) }
-                }
-            },
-            confirmButton = { TextButton(onClick = { painFor = null }) { Text(pain.keep) } })
+        ForgeChoiceSheet(pain.title, cancel = pain.keep, onDismiss = { painFor = null }, choices =
+            pain.suggestions.map { (id, title) -> ForgeChoice(title) { replace(entry, id) } } +
+                ForgeChoice(pain.library) { swapping = entry })
     }
     takenFor?.let { (entry, taken) ->
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { takenFor = null },
-            title = { Text(taken.title) },
-            text = {
-                Column {
-                    taken.doLater?.let { label ->
-                        TextButton(onClick = { takenFor = null; change { CoreTraining.postponeExercise(entry) } }) { Text(label) }
-                    }
-                    taken.suggestions.forEach { (id, title) ->
-                        TextButton(onClick = { takenFor = null; replace(entry, id, standIn = true) }) { Text(title) }
-                    }
-                    TextButton(onClick = { takenFor = null; swapping = entry }) { Text(taken.library) }
-                }
-            },
-            confirmButton = { TextButton(onClick = { takenFor = null }) { Text(taken.wait) } })
+        ForgeChoiceSheet(taken.title, cancel = taken.wait, onDismiss = { takenFor = null }, choices =
+            listOfNotNull(taken.doLater?.let { label -> ForgeChoice(label) { change { CoreTraining.postponeExercise(entry) } } }) +
+                taken.suggestions.map { (id, title) -> ForgeChoice(title) { replace(entry, id, standIn = true) } } +
+                ForgeChoice(taken.library) { swapping = entry })
     }
     historyFor?.let { id ->
         BackHandler { historyFor = null }
