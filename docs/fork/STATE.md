@@ -7,6 +7,13 @@ Last updated: 2026-12-31 (**13.3.0 is on main, build 339, not released: the runn
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
 
+**2026-12-31, evening, branch `feature/n-fixes` (local, not pushed), feature stop for 13.3.0.** New since the afternoon: Svea stays
+painted (her 3D model comes after the release), words on filled buttons are readable in every design, units read as units in every
+language (HRV said "minutes" in French), and the watch app builds for a real device again: an alarm limit did not fit its 32 bit Int,
+which no simulator build shows, so build once for `generic/platform=iOS` before a push. `Tools/local-tests.sh` runs its package tests
+side by side (`Tools/run_package_tests.py`). Checked: both apps built, twelve changed pages looked at with demo data. **Not checked:**
+`Tools/local-tests.sh` on this tree (queued), the older compiler, a real phone.
+
 **2026-12-31, afternoon, branch `feature/n-fixes` (local, not pushed), everything for 13.3.0.** No new features any more. New since the
 forenoon: the Training tab opens on today's session on a photo, with the week on one card and past workouts on History; the first page
 is one photo with "Forge yourself"; Core Battery is one row; menus and questions come from below or in the middle, by one rule for both
