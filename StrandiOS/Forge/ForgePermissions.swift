@@ -48,7 +48,7 @@ struct ForgePermissionsGroup: View {
                              menuRole: hue(kind).role)
         if kind == .health {
             // Apple Health keeps its switches in its own app and never tells what may be read; its page here says both.
-            NavigationLink(value: MoreDestination.appleHealth) { label }.buttonStyle(.plain)
+            NavigationLink { MoreDestination.appleHealth.destination } label: { label }.buttonStyle(.plain)
         } else {
             Button { open(kind) } label: { label }
                 .buttonStyle(.plain)

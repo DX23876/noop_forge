@@ -92,7 +92,7 @@ struct ForgeLiveNowRow: View {
     @EnvironmentObject private var live: LiveState
 
     var body: some View {
-        NavigationLink(value: MoreDestination.live) {
+        NavigationLink { MoreDestination.live.destination } label: {
             ForgeGroup {
                 ForgeRow(systemImage: "waveform.path.ecg", tint: MenuTopic.heart.role.color, title: AppPages.title(.live),
                          subtitle: live.heartRate.map { "\($0) " + String(localized: "bpm") }, compact: true, menuRole: MenuTopic.heart.role)

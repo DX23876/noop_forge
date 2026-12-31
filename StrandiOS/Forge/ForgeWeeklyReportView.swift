@@ -28,16 +28,11 @@ struct ForgeWeeklyReportView: View {
     /// Rest has been read once; until then its ring would show a week without nights.
     @State private var restKnown = false
     @State private var scrolledPast = false
-    /// The day a tap on one of the week's charts opens.
-    @State private var openedDay: OpenedDay?
+    /// The day a tap on one of the week's charts opens, on the tab's own path: the day's page has links of its own.
+    @Environment(\.forgeOpen) private var open
     @State private var workouts: [WorkoutRow] = ForgeLastValues.value(ForgeLastValues.dayKey("weekly.workouts")) ?? []
     /// The weight page's own snapshot, for the week's change on the trend (owner, 2026-11-26).
     @State private var weight: WeightTracker.Snapshot? = ForgeLastValues.value(ForgeLastValues.dayKey("weekly.weight"))
-
-    private struct OpenedDay: Hashable {
-        let kind: ScoreDay.Kind
-        let day: String
-    }
 
     private var calendar: Calendar {
         var cal = Calendar.current
@@ -92,9 +87,6 @@ struct ForgeWeeklyReportView: View {
         }
         .background(ForgeBackground(tab: .today))
         .forgeDetailBar(title: title, showsTitle: scrolledPast)
-        .navigationDestination(item: $openedDay) { opened in
-            ForgeScoreDayHost(kind: opened.kind, day: opened.day) { ForgeScoreToday(kind: opened.kind, onAsk: onAsk) }
-        }
         .task {
             // The four reads side by side; none depends on another.
             let repo = repo
@@ -424,7 +416,7 @@ struct ForgeWeeklyReportView: View {
         }
         return ReadableChartStyle(axis: .place, plotted: plotted, color: color, gaps: gaps, tapped: { place in
             let i = Int(place.rounded())
-            if week.days.indices.contains(i), week.days[i] <= today { openedDay = OpenedDay(kind: kind, day: week.days[i]) }
+            if week.days.indices.contains(i), week.days[i] <= today { open?(ForgeRoute.scoreDay(kind, day: week.days[i])) }
         }, tapName: String(localized: "Open this day"))
     }
 

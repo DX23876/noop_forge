@@ -321,6 +321,7 @@ private extension Double {
 struct DietAdviceCard: View {
     let model: ForgeFoodModel
     var proteinFoods: () -> Void = {}
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         if !model.advice.isEmpty {
@@ -356,10 +357,11 @@ struct DietAdviceCard: View {
             Button(DietText.adviceAction(s.action), action: proteinFoods)
                 .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
         case .openWeight:
-            NavigationLink(value: TabRoute.weight) { Text(DietText.adviceAction(s.action)) }
+            NavigationLink { WeightDetailView() } label: { Text(DietText.adviceAction(s.action)) }
                 .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
         case .openLog:
-            NavigationLink(value: ForgeRoute.foodAdd()) { Text(DietText.adviceAction(s.action)) }
+            // The log is the page this one was opened from.
+            Button(DietText.adviceAction(s.action)) { dismiss() }
                 .buttonStyle(.noopBordered).noopTint(ForgeColor.accent)
         }
     }

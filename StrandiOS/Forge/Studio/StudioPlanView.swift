@@ -378,11 +378,12 @@ struct StudioPlanView: View {
             if PageReady.runWalk, StudioController.takesWalkBreaks(plan) {
                 Button { walkBreaksOpen = true } label: { Label(RunWalkText.breaksTitle.words, systemImage: "figure.walk") }
             }
+            // Destination links: this page is itself pushed by one, and a route would open below it, out of sight.
             if PageReady.runWalk, plan.runWalk != nil {
-                NavigationLink(value: ForgeRoute.runWalk) { Label(RunWalkText.title.words, systemImage: "figure.run") }
+                NavigationLink { ForgeRunWalkPage() } label: { Label(RunWalkText.title.words, systemImage: "figure.run") }
             }
             if PageReady.planPause {
-                NavigationLink(value: ForgeRoute.planPause) { Label(String(localized: "Pause the plan"), systemImage: "pause") }
+                NavigationLink { ForgePlanPausePage() } label: { Label(String(localized: "Pause the plan"), systemImage: "pause") }
             }
             Divider()
             Button(role: .destructive) { confirmRest = true } label: {

@@ -137,7 +137,7 @@ struct ForgeEnergyView: View {
                 }
                 // What to eat for the goal, one tap from what the day burned; the plan links back the same way.
                 if loaded {
-                    NavigationLink(value: MoreDestination.energyPlan) {
+                    NavigationLink { MoreDestination.energyPlan.destination } label: {
                         ForgeRow(systemImage: "target", tint: ForgeColor.secondary, title: String(localized: "Energy plan"))
                             .forgeCard(radius: ForgeRadius.card, padding: 0)
                     }

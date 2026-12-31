@@ -199,7 +199,7 @@ struct ForgeRunWalkPage: View {
     @ViewBuilder private func when(_ s: StudioController.RunWalkState) -> some View {
         if let pause = s.pause {
             Text(verbatim: PlanPauseWords.head(PlanPauseBook.state(pause, plan: s.plan, today: studio.today))).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
-            if PageReady.planPause { NavigationLink(value: ForgeRoute.planPause) { link(PlanPauseText.imBack.words) }.buttonStyle(.plain) }
+            if PageReady.planPause { NavigationLink { ForgePlanPausePage() } label: { link(PlanPauseText.imBack.words) }.buttonStyle(.plain) }
         } else if let today = s.today, !s.todayDone {
             StudioFirstButton(title: DaySessionText.start.words, symbol: "play.fill") { guided = today }
         } else if let next = s.plan.nextSession(after: studio.today) {

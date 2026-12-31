@@ -315,7 +315,7 @@ struct StrengthView: View {
     private var syncStatusBar: some View {
         let status = HevySyncState.load()
         if HevyCredentials.isConnected {
-            NavigationLink(value: TabRoute.dataSources) {
+            NavigationLink { DataSourcesView() } label: {
                 HStack(spacing: 6) {
                     Circle()
                         .fill(status.lastError == nil ? StrandPalette.statusPositive
