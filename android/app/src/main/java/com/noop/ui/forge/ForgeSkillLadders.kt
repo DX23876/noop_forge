@@ -87,8 +87,7 @@ internal fun ForgeSkillLaddersPage(@Suppress("UNUSED_PARAMETER") viewModel: AppV
             starting = true
             notStarted = false
             val routine = CoreRecords.startStep(context, id, demo).json?.str("routineId")
-            if (routine != null && startPreparedRoutine(context, routine)) { onBack(); ForgeDesign.openTraining = "session"; select(ForgeTab.Training) }
-            else notStarted = true
+            notStarted = routine == null || !StrengthStarts.start(context, listOf(routine)) { onBack(); openRunningWorkout(select) }
             starting = false
         }
     }

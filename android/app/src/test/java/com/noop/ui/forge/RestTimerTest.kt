@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 
 /**
  * The rest timer's notification follows the vibration setting after a change (a channel keeps the vibration it was
- * created with), and a running rest survives an activity recreation with its alarm.
+ * created with), and a running rest outlives the page and the process with its alarm.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], manifest = Config.NONE, application = android.app.Application::class)
@@ -149,10 +149,36 @@ class RestTimerTest {
         assertNull(RunningRest.fromSaved(null))
     }
 
-    @Test fun aRecreationKeepsTheAlarmWhileSkippingWithdrawsIt() {
-        assertFalse(restDisposeCancels(changingConfigurations = true, paused = false, nowMs = 0, endsAtMs = 60_000))
-        assertTrue(restDisposeCancels(changingConfigurations = false, paused = false, nowMs = 0, endsAtMs = 60_000))
+    @Test fun leavingThePageKeepsTheAlarmWhileSkippingWithdrawsIt() {
+        assertFalse(restDisposeCancels(held = true, paused = false, nowMs = 0, endsAtMs = 60_000))
+        assertTrue(restDisposeCancels(held = false, paused = false, nowMs = 0, endsAtMs = 60_000))
         assertFalse("a rest that ran out keeps its alarm, which fires now",
-                    restDisposeCancels(changingConfigurations = false, paused = false, nowMs = 60_000, endsAtMs = 60_000))
+                    restDisposeCancels(held = false, paused = false, nowMs = 60_000, endsAtMs = 60_000))
+    }
+
+    @Test fun theRestOutlivesThePageAndTheProcess() {
+        val now = System.currentTimeMillis()
+        val running = RunningRest("set-1", endsAtMs = now + 60_000, startedAtMs = now)
+        KeptRest.forgetMemory()
+        KeptRest.of(context).value = running
+        assertTrue(KeptRest.holds(running))
+        KeptRest.forgetMemory()
+        assertEquals(running, KeptRest.of(context).value)
+        KeptRest.of(context).value = running.copy(pausedLeftMs = 42_000)
+        KeptRest.forgetMemory()
+        assertEquals(42_000L, KeptRest.of(context).value?.pausedLeftMs)
+        // The rest goes with a workout that does not have its set.
+        KeptRest.belongsTo(context, null)
+        KeptRest.forgetMemory()
+        assertNull(KeptRest.of(context).value)
+    }
+
+    @Test fun aRestThatRanOutWhileNobodyLookedIsOver() {
+        val rest = RunningRest("set-1", endsAtMs = 60_000, startedAtMs = 0)
+        assertFalse(KeptRest.ranOut(rest, nowMs = 59_999, countsPastZero = false))
+        assertTrue(KeptRest.ranOut(rest, nowMs = 60_000, countsPastZero = false))
+        assertFalse(KeptRest.ranOut(rest, nowMs = 90_000, countsPastZero = true))
+        assertFalse(KeptRest.ranOut(rest.copy(pausedLeftMs = 5_000), nowMs = 90_000, countsPastZero = false))
+        assertNull(KeptRest.parse("nonsense"))
     }
 }

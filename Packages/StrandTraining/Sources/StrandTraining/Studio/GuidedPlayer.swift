@@ -52,6 +52,39 @@ public struct GuidedPlayer: Equatable, Sendable {
         self.skippedSteps = 0
     }
 
+    /// Where a session stands, small enough to be written down while it runs, so it survives the app being closed.
+    public struct Snapshot: Codable, Equatable, Sendable {
+        var steps: [GuidedStep]
+        var current: Int
+        var stepSeconds: Int
+        var stepMeters: Double
+        var totalSeconds: Int
+        var fired: Set<Int>
+        var secondsWithBand: Int
+        var secondsInBand: Int
+        var skippedSteps: Int
+    }
+
+    public var snapshot: Snapshot {
+        Snapshot(steps: steps, current: current, stepSeconds: stepSeconds, stepMeters: stepMeters,
+                 totalSeconds: totalSeconds, fired: fired, secondsWithBand: secondsWithBand,
+                 secondsInBand: secondsInBand, skippedSteps: skippedSteps)
+    }
+
+    /// Back at the step the snapshot stood at, paused: the wearer says when it goes on.
+    public init(_ snapshot: Snapshot) {
+        self.init(steps: snapshot.steps)
+        current = min(max(0, snapshot.current), steps.count)
+        stepSeconds = max(0, snapshot.stepSeconds)
+        stepMeters = max(0, snapshot.stepMeters)
+        totalSeconds = max(0, snapshot.totalSeconds)
+        fired = snapshot.fired
+        secondsWithBand = snapshot.secondsWithBand
+        secondsInBand = snapshot.secondsInBand
+        skippedSteps = snapshot.skippedSteps
+        paused = !isFinished
+    }
+
     /// Steps the session has, the closing `done` marker left out.
     public var stepCount: Int { steps.filter { $0.startCue != .done && !$0.isReady }.count }
 
@@ -148,6 +181,19 @@ public struct GuidedPlayer: Equatable, Sendable {
         case .untilHeartRateBelow, .open: break
         }
         return advance()
+    }
+
+    /// Ends the session here: the running step and every one after it were not done.
+    public mutating func end() {
+        guard !isFinished else { return }
+        let done = steps.firstIndex { $0.startCue == .done } ?? steps.count
+        if current < done { skippedSteps += steps[current..<done].filter { !$0.isReady }.count }
+        current = done
+        stepSeconds = 0
+        stepMeters = 0
+        fired = []
+        paceHint = nil
+        paused = false
     }
 
     private func stepEnded(_ s: GuidedStep, heartRate: Int?) -> Bool {

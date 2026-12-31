@@ -115,12 +115,8 @@ internal fun ForgeDaySessionPage(viewModel: AppViewModel, onBack: () -> Unit, on
 
     /** A routine of the plan, or one the core made for today, in the logger. */
     suspend fun startRoutine(id: String) {
-        val draft = withContext(Dispatchers.IO) {
-            CoreRead.open(context)
-            CoreTraining.startDraft(listOf(id), TrainingStepPrefs.roundArgs(context))
-        }
-        if (draft == null) notStarted = true
-        else { onBack(); ForgeDesign.openTraining = "session"; select(ForgeTab.Training) }
+        val started = StrengthStarts.start(context, listOf(id)) { onBack(); openRunningWorkout(select) }
+        if (!started) notStarted = true
     }
 
     /** A session of the followed plan, which counts in it. */

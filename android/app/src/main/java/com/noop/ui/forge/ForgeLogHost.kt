@@ -65,7 +65,10 @@ internal fun ForgeLogHost(viewModel: AppViewModel, covers: ForgeCovers, onOpenSe
     val scope = rememberCoroutineScope()
     val select = LocalForgeTabSelect.current
     val pages = covers.logged
-    fun startOrReturn() { if (viewModel.activeWorkout.value != null) covers.liveWorkout = true else covers.pickingWorkout = true }
+    fun startOrReturn() {
+        if (viewModel.activeWorkout.value != null) covers.liveWorkout = true
+        else scope.launch { if (runsStrengthWorkout(context)) openRunningWorkout(select) else covers.pickingWorkout = true }
+    }
     // The page over the tab, alone on its stack: Back leads to the tab.
     fun page(dest: MoreDest) {
         pages.clear()
@@ -86,9 +89,10 @@ internal fun ForgeLogHost(viewModel: AppViewModel, covers: ForgeCovers, onOpenSe
         val answer = withContext(Dispatchers.IO) { CoreQuickAction.workout(RecentSportsPrefs.recent(context), busy) }
         val sport = answer?.sport?.let { name -> WorkoutSport.all.firstOrNull { it.name == name } }
         when {
-            // A running strength session stands on the Training tab.
+            // A running strength session opens its logger; anything else that runs stands on the Training tab.
             answer?.answer == "backToRunning" ->
-                if (viewModel.activeWorkout.value != null) covers.liveWorkout = true else select(ForgeTab.Training)
+                if (viewModel.activeWorkout.value != null) covers.liveWorkout = true
+                else if (runsStrengthWorkout(context)) openRunningWorkout(select) else select(ForgeTab.Training)
             sport == null -> covers.pickingWorkout = true
             else -> {
                 val route = QuickStartPrefs.route(context, sport)

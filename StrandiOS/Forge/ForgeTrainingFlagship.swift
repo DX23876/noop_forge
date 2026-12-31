@@ -200,7 +200,7 @@ struct ForgeTrainingFlagship: View {
                                             await studio.loadFirstSteps(repo: repo)
                                         }
                                     },
-                                    exerciseName: studio.exerciseName)
+                                    exerciseName: studio.exerciseName, planId: studio.active?.id)
         }
         .sheet(isPresented: $buildingStrength) {
             NavigationStack {

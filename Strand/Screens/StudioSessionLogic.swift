@@ -61,14 +61,22 @@ struct StudioGuidedRun: Equatable {
     private var ledger = LivePacing.Ledger()
     private var reading = LivePacing.Reading()
     private let criticalPower: Double?
+    private let profile: AthleteProfile?
+    /// The last moment the session ran. One that was left waiting ended there, not when somebody answered for it.
+    private(set) var lastActiveAt: Date?
     /// The last speeds in metres per second. One reading of a foot pod jumps, ten seconds of them do not.
     private var speeds: [Double] = []
 
     init(session: StudioSession, profile: AthleteProfile?) {
+        self.init(session: session, profile: profile,
+                  player: GuidedPlayer(steps: GuidedScript.make(session: session, profile: profile)))
+    }
+
+    private init(session: StudioSession, profile: AthleteProfile?, player: GuidedPlayer) {
         self.session = session
+        self.profile = profile
         criticalPower = profile?.criticalPower?.value
-        let steps = GuidedScript.make(session: session, profile: profile)
-        let player = GuidedPlayer(steps: steps)
+        let steps = player.steps
         if case .endurance(let e) = session.content {
             bars = StudioProfileBar.bars(for: session, profile: profile)
             barOfStep = Dictionary(uniqueKeysWithValues: steps.indices.filter { $0 < e.flattened.count }.map { ($0, $0) })
@@ -92,6 +100,7 @@ struct StudioGuidedRun: Equatable {
     mutating func tick(heartRate: Int?, sensors: SensorRecorder.Live? = nil, seconds: Int = 1,
                        now: Date = Date()) -> [GuidedPlayer.Event] {
         let seconds = max(seconds, 1)
+        let wasRunning = !player.paused
         if startedAt == nil, !player.paused, !player.isFinished {
             startedAt = now.addingTimeInterval(-TimeInterval(seconds))
         }
@@ -106,7 +115,9 @@ struct StudioGuidedRun: Equatable {
             events += player.tick(seconds: 1, meters: speed ?? 0, heartRate: heartRate, paceSecondsPerKm: reading.paceSecondsPerKm)
         }
         // A tick that comes late may carry seconds the session no longer needed: they are not part of it.
-        noteEnd(now.addingTimeInterval(-TimeInterval(seconds - used)))
+        let ran = now.addingTimeInterval(-TimeInterval(seconds - used))
+        if used > 0, startedAt != nil, wasRunning { lastActiveAt = ran }
+        noteEnd(ran)
         if let last = events.last { lastCue = last.cue }
         return events
     }
@@ -132,6 +143,42 @@ struct StudioGuidedRun: Equatable {
         return events
     }
 
+    /// Under a minute is a tap through the screen, not a session (`StudioSessionRecord.workout`).
+    var worthSaving: Bool { player.totalSeconds >= StudioSessionRecord.leastSeconds }
+
+    /// Ends the session where it stands, with the last moment it ran as its end: "Save what was done".
+    mutating func endHere() {
+        guard !player.isFinished else { return }
+        player.end()
+        noteEnd(lastActiveAt ?? Date())
+    }
+
+    /// What is written down while the session runs, so it survives the app being closed.
+    struct Saved: Codable, Equatable {
+        fileprivate(set) var session: StudioSession
+        fileprivate(set) var profile: AthleteProfile?
+        fileprivate(set) var player: GuidedPlayer.Snapshot
+        fileprivate(set) var startedAt: Date?
+        fileprivate(set) var lastActiveAt: Date?
+        fileprivate(set) var finishedAt: Date?
+        fileprivate(set) var ledger: LivePacing.Ledger
+    }
+
+    var saved: Saved {
+        Saved(session: session, profile: profile, player: player.snapshot, startedAt: startedAt,
+              lastActiveAt: lastActiveAt, finishedAt: finishedAt, ledger: ledger)
+    }
+
+    /// The session as it was written down, paused at its step.
+    init(_ saved: Saved) {
+        self.init(session: saved.session, profile: saved.profile, player: GuidedPlayer(saved.player))
+        startedAt = saved.startedAt
+        lastActiveAt = saved.lastActiveAt
+        finishedAt = saved.finishedAt
+        ledger = saved.ledger
+        lastCue = player.step?.startCue
+    }
+
     mutating func togglePause() {
         player.setPaused(!player.paused)
         if ownsSensors { SensorRecording.shared.setPaused(player.paused, at: Date().timeIntervalSince1970) }
@@ -141,6 +188,8 @@ struct StudioGuidedRun: Equatable {
     mutating func recordSensors() {
         guard !ownsSensors, !SensorRecording.shared.isRecording else { return }
         SensorRecording.shared.begin(startTs: Int(Date().timeIntervalSince1970), file: nil)
+        // A session that came back waits paused.
+        if player.paused { SensorRecording.shared.setPaused(true, at: Date().timeIntervalSince1970) }
         ownsSensors = true
     }
 

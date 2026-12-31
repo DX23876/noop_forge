@@ -121,13 +121,45 @@ object CoreTraining {
      * step, the plates, the places; `TrainingStepPrefs.roundArgs`), handed over first: without it the core rounded every
      * suggestion to 2.5 kg whatever the wearer had set.
      */
-    fun startDraft(routineIds: List<String>, settings: JSONObject): Draft? {
+    fun start(routineIds: List<String>, settings: JSONObject, answer: Answer? = null): Start {
         CoreStrengthRound.mirrorSettings(settings)
-        return startDraft(routineIds)
+        val args = JSONObject().put("routineIds", JSONArray(routineIds))
+        if (answer != null) args.put("answer", answer.choice).put("running", answer.running)
+        return parseStart(call("training.startDraft", args))
     }
 
-    private fun startDraft(routineIds: List<String>): Draft? =
-        call("training.startDraft", JSONObject().put("routineIds", JSONArray(routineIds)))?.let(::parseDraft)
+    /** The unfinished workout in the way of a start, or the one found when the app comes to the front. */
+    data class Running(val id: String, val title: String, val startedAt: Long, val doneSets: Int, val holdsWork: Boolean,
+                       /** Why the way out that was chosen did not work; null when none was tried. */
+                       val problem: String?)
+
+    /** What becomes of [running]: `save` keeps its done sets, `discard` drops it. */
+    data class Answer(val choice: String, val running: String)
+
+    /** The core starts nothing over an unfinished workout: it names that one instead. */
+    sealed interface Start {
+        data class Started(val draft: Draft) : Start
+        data class InTheWay(val running: Running) : Start
+        data object Failed : Start
+    }
+
+    internal fun parseStart(json: String?): Start = runCatching {
+        if (json == null || json == "null") return Start.Failed
+        JSONObject(json).optJSONObject("running")?.let { return Start.InTheWay(parseRunning(it)) }
+        parseDraft(json)?.let { Start.Started(it) } ?: Start.Failed
+    }.getOrDefault(Start.Failed)
+
+    private fun parseRunning(o: JSONObject) = Running(o.getString("id"), o.getString("title"), o.getLong("startedAt"),
+                                                      o.optInt("doneSets"), o.optBoolean("holdsWork"), o.optStringOrNull("problem"))
+
+    /** The workout nobody finished for four hours (`ForgottenWorkout`); the core drops one that holds no completed set. */
+    fun forgotten(): Running? = call("training.forgotten")?.takeIf { it != "null" }
+        ?.let { runCatching { parseRunning(JSONObject(it)) }.getOrNull() }
+
+    /** `save` ends it at its last change, `resume` opens it again, `discard` drops it. False when that did not work. */
+    fun settleForgotten(id: String, choice: String): Boolean =
+        call("training.settleForgotten", JSONObject().put("id", id).put("choice", choice))
+            ?.let { runCatching { JSONObject(it).optString("outcome") == "saved" }.getOrDefault(false) } == true
 
     fun setValues(exercise: String, set: DraftSet): Draft? =
         call("training.changeDraft", JSONObject().put("change", "set").put("exercise", exercise).put("set", set.id)

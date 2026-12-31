@@ -337,14 +337,36 @@ extension WhoopStore {
         }
     }
 
+    /// Another workout with completed sets is unfinished, so a new one is not stored over it.
+    public enum WorkoutDraftError: Error, Equatable { case otherRunning(UUID) }
+
+    /// Stores the unfinished workout. A new one replaces an older one only when that holds no completed set: a start
+    /// must never take logged work with it, whichever screen it came from. Changes to a workout already stored are
+    /// always taken, and leave any other with completed sets alone.
     public func saveWorkoutDraft(_ draft: WorkoutDraft) async throws {
         let payload = try JSONEncoder().encode(draft)
+        let id = draft.id.uuidString
         try syncWrite { db in
-            try db.execute(sql: "DELETE FROM trainingWorkoutDraft WHERE id <> ?", arguments: [draft.id.uuidString])
+            let others = try Row.fetchAll(db, sql: "SELECT id, payload FROM trainingWorkoutDraft WHERE id <> ?",
+                                          arguments: [id])
+            if !others.isEmpty {
+                let stored = try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM trainingWorkoutDraft WHERE id = ?)",
+                                               arguments: [id]) ?? false
+                for row in others {
+                    let data: Data = row["payload"]
+                    let other = try? JSONDecoder().decode(WorkoutDraft.self, from: data)
+                    if let other, ForgottenWorkout.holdsWork(other) {
+                        guard stored else { throw WorkoutDraftError.otherRunning(other.id) }
+                        continue
+                    }
+                    let otherId: String = row["id"]
+                    try db.execute(sql: "DELETE FROM trainingWorkoutDraft WHERE id = ?", arguments: [otherId])
+                }
+            }
             try db.execute(sql: """
                 INSERT INTO trainingWorkoutDraft (id, updatedAtTs, payload) VALUES (?, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET updatedAtTs=excluded.updatedAtTs, payload=excluded.payload
-                """, arguments: [draft.id.uuidString, draft.updatedAt, payload])
+                """, arguments: [id, draft.updatedAt, payload])
         }
     }
 

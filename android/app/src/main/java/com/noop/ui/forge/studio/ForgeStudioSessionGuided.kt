@@ -76,12 +76,16 @@ import com.noop.ui.AppLanguagePrefs
 import com.noop.ui.UnitPrefs
 import com.noop.ui.UnitSystem
 import com.noop.ui.WorkoutVoicePrefs
+import com.noop.ui.forge.AskChoice
 import com.noop.ui.forge.Forge
+import com.noop.ui.forge.ForgeAskDialog
+import com.noop.ui.forge.GuidedParked
 import com.noop.ui.forge.ForgeTheme
 import com.noop.ui.forge.ForgeTokens
 import com.noop.ui.rememberReduceMotion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -101,8 +105,9 @@ import java.util.Locale
 /**
  * [script] is `{"session": StudioSession, "planId"?: String, "week"?: Int, "profile"?: AthleteProfile,
  * "records"?: Bool}`. The core records the finished session itself (Save with the answers, Not now without, as
- * `StudioController.recordGuided`), then [onFinish] gets `{"finish": {...}, "recorded": Bool}`; End gets
- * `{"ended": true}` and records nothing. The caller only closes.
+ * `StudioController.recordGuided`), then [onFinish] gets `{"finish": {...}, "recorded": Bool}`; a session that was
+ * dropped gets `{"ended": true}` and records nothing. The caller only closes. `{"resume": true}` opens the session the
+ * app was closed on, paused at its step.
  */
 @Composable
 fun StudioGuidedSessionView(script: JSONObject, heartRate: () -> Int?, onFinish: (JSONObject) -> Unit) {
@@ -119,12 +124,13 @@ fun StudioGuidedSessionView(script: JSONObject, heartRate: () -> Int?, onFinish:
     DisposableEffect(Unit) {
         onDispose {
             voice.shutdown()
-            // The page went without an answer (the activity is gone): the core lets go of the session and its sensors.
+            // The page went without an answer (the activity is gone): the session waits in the core and is offered again.
             val token = page?.str("token")
             if (!closing && token != null) {
                 val app = context.applicationContext
                 kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-                    CoreStudio.call(app, "studio.session.guidedEnd", JSONObject().put("token", token))
+                    CoreStudio.call(app, "studio.session.guidedPark", JSONObject().put("token", token))
+                    GuidedParked.revision.value += 1
                 }
             }
         }
@@ -140,9 +146,16 @@ fun StudioGuidedSessionView(script: JSONObject, heartRate: () -> Int?, onFinish:
 
     LaunchedEffect(script.toString()) {
         page = withContext(Dispatchers.IO) {
-            CoreStudio.call(context, "studio.session.guidedStart",
-                            JSONObject().put("script", script).put("heartRate", pulse() ?: 0))
+            CoreStudio.call(context, if (script.optBoolean("resume")) "studio.session.guidedResume" else "studio.session.guidedStart",
+                            JSONObject().put("script", script).put("heartRate", pulse() ?: 0)).also { made ->
+                // The page went while the core opened it: nobody holds the token, so the session is let go here.
+                if (!isActive) made?.str("token")?.let {
+                    CoreStudio.call(context, "studio.session.guidedPark", JSONObject().put("token", it))
+                }
+            }
         }
+        // Nothing waits any more: there is no page to show.
+        if (page == null && script.optBoolean("resume")) { closing = true; onFinish(JSONObject().put("ended", true)) }
     }
     val token = page?.str("token")
     val finished = page?.optBoolean("finished") == true
@@ -212,7 +225,31 @@ fun StudioGuidedSessionView(script: JSONObject, heartRate: () -> Int?, onFinish:
             onFinish(out ?: JSONObject().put("recorded", false))
         }
     }
-    BackHandler { if (finished) finish(null) else end() }
+    fun stateTo(paused: Boolean) = scope.launch {
+        withContext(Dispatchers.IO) { call("studio.session.guidedPause", JSONObject().put("paused", paused)) }?.let { page = it }
+    }
+    // The question at the X, holding whether the session ran before it was asked.
+    var asking by remember { mutableStateOf<Boolean?>(null) }
+    /** The X and Back: under a minute the session just goes, after that it pauses and asks what becomes of it. */
+    fun leave() {
+        val p = page
+        if (p?.optBoolean("worthSaving") != true) { end(); return }
+        val ran = !p.optBoolean("paused")
+        if (ran) stateTo(paused = true)
+        asking = ran
+    }
+    BackHandler { if (finished) finish(null) else leave() }
+    asking?.let { ran ->
+        val words = page?.optJSONObject("ask") ?: JSONObject()
+        val goOn = { asking = null; if (ran) stateTo(paused = false); Unit }
+        ForgeAskDialog(words.optString("title"), words.optString("body"), onDismiss = goOn, choices = listOf(
+            AskChoice(words.optString("goOn"), onClick = goOn),
+            AskChoice(words.optString("save")) {
+                asking = null
+                scope.launch { withContext(Dispatchers.IO) { call("studio.session.guidedStop") }?.let { page = it } }
+            },
+            AskChoice(words.optString("discard"), danger = true) { asking = null; end() }))
+    }
 
     ForgeTheme(dark = true) {
         val p = page
@@ -236,9 +273,9 @@ fun StudioGuidedSessionView(script: JSONObject, heartRate: () -> Int?, onFinish:
                     }
                 }
                 val drill = p.optJSONObject("drill")
-                if (drill != null) StudioDrillStage(p, drill, tint, speaks, onEnd = ::end, onToggleSpeaks = { speaks = !speaks },
+                if (drill != null) StudioDrillStage(p, drill, tint, speaks, onEnd = ::leave, onToggleSpeaks = { speaks = !speaks },
                                                     onPause = pause, onSkip = skip)
-                else GuidedRunning(p, tint, pulse(), speaks, onEnd = ::end, onToggleSpeaks = { speaks = !speaks },
+                else GuidedRunning(p, tint, pulse(), speaks, onEnd = ::leave, onToggleSpeaks = { speaks = !speaks },
                               onPause = pause, onSkip = skip)
             }
         }

@@ -4,6 +4,7 @@ import StrandAnalytics
 import StrandDesign
 import StrandTraining
 import WhoopProtocol
+import WhoopStore
 import StrandCore
 
 /// The one active training session in the app.
@@ -39,7 +40,7 @@ final class ActiveSessionController: ObservableObject {
 
     /// Minimum time since the last change before an unfinished strength session is treated as
     /// forgotten and the wearer is asked what to do with it, instead of silently reopening it.
-    static let staleAfterSeconds = 4 * 3_600
+    static let staleAfterSeconds = ForgottenWorkout.afterSeconds
 
     /// The running strength session, or a retrospective one being filled in.
     @Published private(set) var strength: NativeWorkoutSessionModel? {
@@ -374,12 +375,17 @@ final class ActiveSessionController: ObservableObject {
         guard app.workoutCompletion == nil else { isPresented = true; return }
         let closingChooser = isChoosingStrengthStart || closingSheet
         isChoosingStrengthStart = false
+        guard await isFree(for: .strength(routines: routines), closingSheet: closingChooser) else { return }
         await loadContextIfNeeded()
         let tracker = await currentTrackerAttribution()
         var draft = StrengthDraftBuilder.draft(routines: routines, tracker: tracker, context: context)
         prepareLifecycle(&draft)
         do {
             try await repo.saveNativeWorkoutDraft(draft)
+        } catch WhoopStore.WorkoutDraftError.otherRunning {
+            // The store keeps a workout with completed sets, whatever the screen believed.
+            errorMessage = String(localized: "Finish or discard the current workout first.")
+            return
         } catch {
             errorMessage = String(localized: "The workout could not be started.")
             return
@@ -388,6 +394,22 @@ final class ActiveSessionController: ObservableObject {
         // The start sheet has to be gone before the full-screen session can present over the shell.
         if closingChooser { try? await Task.sleep(for: .milliseconds(450)) }
         isPresented = true
+    }
+
+    /// Whether nothing unfinished stands in the way of a new strength workout. A start may come before the app has
+    /// reopened the last one (Siri, a tile, a quick tap after launch): then that one is asked about first.
+    private func isFree(for request: PendingStart.Request, closingSheet: Bool) async -> Bool {
+        await waitForRestore()
+        guard hasLiveSession || staleDraft != nil else { return true }
+        // A question cannot present over the sheet the start came from.
+        if closingSheet { try? await Task.sleep(for: .milliseconds(450)) }
+        if hasLiveSession {
+            pendingStart = .init(request: request, runningTitle: runningTitle)
+        } else if let left = staleDraft {
+            staleDraft = nil
+            staleDraft = left
+        }
+        return false
     }
 
     /// A workout entered after the fact. It is edited in the same logger but is not a running session:
@@ -404,6 +426,10 @@ final class ActiveSessionController: ObservableObject {
         prepareLifecycle(&draft)
         do {
             try await repo.saveNativeWorkoutDraft(draft)
+        } catch WhoopStore.WorkoutDraftError.otherRunning {
+            // The store keeps a workout with completed sets, whatever the screen believed.
+            errorMessage = String(localized: "Finish or discard the current workout first.")
+            return
         } catch {
             errorMessage = String(localized: "The workout could not be started.")
             return
@@ -518,7 +544,7 @@ final class ActiveSessionController: ObservableObject {
     }
 
     static func isStale(_ draft: WorkoutDraft, now: Int) -> Bool {
-        draft.plannedEndTs == nil && now - lastActivity(of: draft) > staleAfterSeconds
+        ForgottenWorkout.isForgotten(draft, now: now)
     }
 
     /// Whether a forgotten draft holds anything saving could keep.
@@ -528,13 +554,13 @@ final class ActiveSessionController: ObservableObject {
     /// throw `noCompletedWork` for, so the question can never be asked about a session that has no
     /// answer but Discard.
     static func holdsWorkWorthKeeping(_ draft: WorkoutDraft) -> Bool {
-        NativeWorkoutEngine.completionValidation(for: draft).canComplete
+        ForgottenWorkout.holdsWork(draft)
     }
 
     /// The best available "last touched" instant. `updatedAt` is a revision that is kept at or above the
     /// wall clock on every edit, so it is the time of the latest change.
     static func lastActivity(of draft: WorkoutDraft) -> Int {
-        max(draft.startedAt, min(draft.updatedAt, Int(Date().timeIntervalSince1970)))
+        ForgottenWorkout.lastActivity(of: draft, now: Int(Date().timeIntervalSince1970))
     }
 
     enum StaleChoice { case save, resume, discard }

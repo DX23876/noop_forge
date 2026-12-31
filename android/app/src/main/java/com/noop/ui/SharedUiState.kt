@@ -14,12 +14,14 @@ import com.noop.ui.forge.ForgeIconColors
 import com.noop.ui.forge.ForgeLogRequest
 import com.noop.ui.forge.ForgeTabCache
 import com.noop.ui.forge.FreeTab
+import com.noop.ui.forge.KeptRest
 import com.noop.ui.forge.MomentumDoneToday
 import com.noop.ui.forge.MomentumRequest
 import com.noop.ui.forge.MomentumSwipeHintState
 import com.noop.ui.forge.ProjectSharingState
 import com.noop.ui.forge.ShakeReportSwitch
 import com.noop.ui.forge.SleepArrival
+import com.noop.ui.forge.StrengthStarts
 import com.noop.ui.forge.TabBarHabits
 import com.noop.ui.forge.ThemeRegistry
 import com.noop.ui.forge.TodayHeaderPref
@@ -63,7 +65,7 @@ object SharedUiState {
             SleepArrival, ForgeIconColors, ProjectSharingState, ShakeReportSwitch, ForgeLogRequest, ForgeHelpRequest, ForgeBackground,
             CoreTile, CoreSportName, ThemeRegistry, UserThemeStore, UserFontStore, TodayHeaderPref, TodayScoreOrderPref, FreeTab, TabBarHabits,
             ArrangementReset, ForgeExtras, ForgeOffers, com.noop.ui.forge.SetupAgain, ProgrammeAsked, PrivateLock, RegionShelf, PlannedRoutes, ForgecoreReading, TodayFigure,
-            RecordDayState, RecordAttempts,
+            RecordDayState, RecordAttempts, KeptRest, StrengthStarts,
             MomentumDoneToday.state(app), MomentumSwipeHintState.state(app),
         )
         UpdateStore.prepare(app)

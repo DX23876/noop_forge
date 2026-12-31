@@ -179,7 +179,8 @@ fun ForgeRoot(viewModel: AppViewModel) {
                     "workouts" -> covers.tapped.push(MoreRoute.Dest(MoreDest.Workouts))
                     "cycle", "jetLag", "reports" -> covers.tappedPage = route.page
                     // Back to the running workout; one that ended meanwhile leads to Training, where it stands now.
-                    "activeWorkout" -> if (viewModel.activeWorkout.value != null) covers.liveWorkout = true else selectTab(ForgeTab.Training)
+                    "activeWorkout" -> if (viewModel.activeWorkout.value != null) covers.liveWorkout = true
+                                       else if (runsStrengthWorkout(context)) openRunningWorkout(selectTab) else selectTab(ForgeTab.Training)
                     else -> selectTab(ForgeTab.Today)
                 }
                 com.noop.notif.NotificationOpen.pending.value = null
@@ -270,6 +271,9 @@ fun ForgeRoot(viewModel: AppViewModel) {
         FoodBlockShareHost()
         // Yesterday's journal page on the first opening of the morning, as iOS's shell does.
         ForgeMorningJournalHost(covers)
+        // A start while a workout runs, and what the app was closed on: a strength workout or a guided session.
+        StrengthStartHost()
+        ForgeUnfinishedHost(viewModel)
         }
     }
 }
