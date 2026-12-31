@@ -24,8 +24,6 @@ import WhoopProtocol
 /// spelled out: its `StateObject` holds a closure, which SwiftUI always takes for a change.
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
-    /// A picked backup that was made in Aura.
-    @State var auraFile: URL?
     private let searchSeed: String
     private let initialPage: SettingsPage?
     private let declaresDestinations: Bool
@@ -126,6 +124,8 @@ struct SettingsPageContent: View, Equatable {
     @State var backupBusy = false
     @State var backupAlertTitle = ""
     @State var backupAlertMessage = ""
+    /// A picked backup that was made in Aura.
+    @State var auraFile: URL?
     @State var showBackupAlert = false
     /// #1807: a restore refused ONLY for size is recoverable, so it gets its own two-button alert rather
     /// than the shared single-OK one every other backup outcome uses.
