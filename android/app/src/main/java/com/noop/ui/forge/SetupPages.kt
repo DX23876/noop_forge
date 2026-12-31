@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -65,6 +66,8 @@ import com.noop.core.CoreSetup
 import com.noop.core.StudioText
 import com.noop.ui.NoopPrefs
 import com.noop.ui.StepShell
+import com.noop.ui.setupEmber
+import com.noop.ui.setupOnEmber
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 
@@ -136,12 +139,12 @@ internal fun SetupFigurePage(page: CoreSetup.Page, words: CoreSetup.Words, choic
                     }
                     Unit
                 }
-                FigureChoices(choice.optJSONArray("people").jsonItems(), chosen, onChoose = choose)
+                FigureChoices(choice.optJSONArray("people").jsonItems(), chosen, ring = setupEmber(), onChoose = choose)
                 // The no, as wide as the three together and as easy to choose.
                 val nobody = answered && chosen == null
                 val shape = RoundedCornerShape(ForgeMetrics.innerRadius)
                 Box(Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp).clip(shape).background(Forge.colors.systemFill)
-                        .then(if (nobody) Modifier.border(2.dp, Forge.colors.accent, shape) else Modifier)
+                        .then(if (nobody) Modifier.border(2.dp, setupEmber(), shape) else Modifier)
                         .clickable(role = Role.Button) { choose(null) }.semantics { selected = nobody }, contentAlignment = Alignment.Center) {
                     Text(words.labels["noFigure"].orEmpty(), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
                 }
@@ -154,9 +157,9 @@ internal fun SetupFigurePage(page: CoreSetup.Page, words: CoreSetup.Words, choic
 
 // MARK: - A choice with a photo
 
-/** The photo the core names (`SetupText.photo`). */
+/** The photo the core names (`SetupText.photo`), null for one this app does not have: the tile is a calm card then. */
 @DrawableRes
-private fun setupPhoto(name: String): Int = when (name) {
+private fun setupPhoto(name: String): Int? = when (name) {
     "muscle_m" -> R.drawable.setup_photo_muscle_m
     "muscle_f" -> R.drawable.setup_photo_muscle_f
     "weight_m" -> R.drawable.setup_photo_weight_m
@@ -176,7 +179,8 @@ private fun setupPhoto(name: String): Int = when (name) {
     "recovery" -> R.drawable.setup_photo_recovery
     "effort" -> R.drawable.setup_photo_effort
     "battery" -> R.drawable.setup_photo_battery
-    else -> R.drawable.setup_photo_sleep
+    "sleep" -> R.drawable.setup_photo_sleep
+    else -> null
 }
 
 /** One answer as a photo with its words on it. The words decide the height, so large type makes the picture taller. */
@@ -184,19 +188,24 @@ private fun setupPhoto(name: String): Int = when (name) {
 private fun SetupPhotoTile(photo: String, title: String, line: String?, on: Boolean, modifier: Modifier, minHeight: Dp, rank: Int? = null, onClick: () -> Unit) {
     val view = LocalView.current
     val shape = RoundedCornerShape(ForgeMetrics.cardRadius)
-    val ink = Color.White  // theme-ok: on a photo
-    Box(modifier.height(IntrinsicSize.Min).heightIn(min = minHeight).clip(shape).background(Color.Black)  // theme-ok: on a photo
-            .then(if (on) Modifier.border(3.dp, Forge.colors.accent, shape) else Modifier)
+    val picture = setupPhoto(photo)
+    val ink = if (picture != null) Color.White else Forge.colors.text  // theme-ok: on a photo
+    val quiet = if (picture != null) ink.copy(alpha = 0.9f) else Forge.colors.textSecondary
+    Box(modifier.height(IntrinsicSize.Min).heightIn(min = minHeight).clip(shape)
+            .background(if (picture != null) Color.Black else Forge.colors.surface)  // theme-ok: on a photo
+            .then(if (on) Modifier.border(3.dp, setupEmber(), shape) else Modifier)
             .clickable(role = Role.Button) { ForgeHaptic.SELECTION.play(view); onClick() }
             .semantics(mergeDescendants = true) { selected = on; if (rank != null) stateDescription = "$rank" }) {
-        Image(painterResource(setupPhoto(photo)), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
-        Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.25f to Color.Transparent, 0.72f to Color.Black.copy(alpha = 0.72f),  // theme-ok: on a photo
-                                                                         1f to Color.Black.copy(alpha = 0.84f))))  // theme-ok: on a photo
-        SetupMark(on, rank, ink.copy(alpha = 0.85f), Modifier.align(Alignment.TopEnd).padding(12.dp))
+        if (picture != null) {
+            Image(painterResource(picture), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.25f to Color.Transparent, 0.72f to Color.Black.copy(alpha = 0.72f),  // theme-ok: on a photo
+                                                                             1f to Color.Black.copy(alpha = 0.84f))))  // theme-ok: on a photo
+        }
+        SetupMark(on, rank, if (picture != null) ink.copy(alpha = 0.85f) else Forge.colors.textTertiary, Modifier.align(Alignment.TopEnd).padding(12.dp))
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp, top = 56.dp),
                verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(title, style = Forge.type.headline, color = ink)
-            if (line != null) Text(line, style = Forge.type.footnote, color = ink.copy(alpha = 0.9f))
+            if (line != null) Text(line, style = Forge.type.footnote, color = quiet)
         }
     }
 }
@@ -204,10 +213,10 @@ private fun SetupPhotoTile(photo: String, title: String, line: String?, on: Bool
 /** The mark of a choice: its rank or a tick in the accent, an empty ring while it is not chosen. */
 @Composable
 private fun SetupMark(on: Boolean, rank: Int?, ring: Color = Forge.colors.textTertiary, modifier: Modifier = Modifier) {
-    Box(modifier.size(26.dp).clip(CircleShape).then(if (on) Modifier.background(Forge.colors.accent) else Modifier.border(1.5.dp, ring, CircleShape))
+    Box(modifier.size(26.dp).clip(CircleShape).then(if (on) Modifier.background(setupEmber()) else Modifier.border(1.5.dp, ring, CircleShape))
             .clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
-        if (on && rank != null) Text(rank.toString(), style = Forge.type.footnote.copy(fontWeight = FontWeight.Bold), color = Forge.colors.onAccent)
-        else if (on) Icon(Icons.Rounded.Check, contentDescription = null, tint = Forge.colors.onAccent, modifier = Modifier.size(18.dp))
+        if (on && rank != null) Text(rank.toString(), style = Forge.type.footnote.copy(fontWeight = FontWeight.Bold), color = setupOnEmber())
+        else if (on) Icon(Icons.Rounded.Check, contentDescription = null, tint = setupOnEmber(), modifier = Modifier.size(18.dp))
     }
 }
 
@@ -281,7 +290,7 @@ internal fun SetupDaysPage(page: CoreSetup.Page, words: CoreSetup.Words, answers
                         val shape = RoundedCornerShape(ForgeMetrics.cardRadius)
                         // The number with a week of seven dots under it, as many of them filled.
                         Column(Modifier.weight(1f).heightIn(min = 116.dp).clip(shape).background(Forge.colors.surface)
-                                   .then(if (on) Modifier.border(3.dp, Forge.colors.accent, shape) else Modifier)
+                                   .then(if (on) Modifier.border(3.dp, setupEmber(), shape) else Modifier)
                                    .clickable(role = Role.Button) { ForgeHaptic.SELECTION.play(view); onChoose(count) }
                                    .semantics(mergeDescendants = true) { contentDescription = choice.title; selected = on }
                                    .padding(vertical = 16.dp),
@@ -289,7 +298,7 @@ internal fun SetupDaysPage(page: CoreSetup.Page, words: CoreSetup.Words, answers
                             Text(count.toString(), style = Forge.type.heroNumber, color = Forge.colors.text, modifier = Modifier.clearAndSetSemantics {})
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 repeat(7) { day ->
-                                    Box(Modifier.size(7.dp).background(if (day < count) Forge.colors.accent else Forge.colors.systemFill, CircleShape))
+                                    Box(Modifier.size(7.dp).background(if (day < count) setupEmber() else Forge.colors.systemFill, CircleShape))
                                 }
                             }
                         }
@@ -315,11 +324,11 @@ internal fun SetupPlacePage(page: CoreSetup.Page, words: CoreSetup.Words, answer
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             words.kit.forEach { item ->
                                 val has = item.id in answers?.homeItems.orEmpty()
-                                Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).background(if (has) Forge.colors.accentFill else Forge.colors.systemFill)
+                                Box(Modifier.heightIn(min = 48.dp).clip(CircleShape).background(if (has) setupEmber() else Forge.colors.systemFill)
                                         .toggleable(has, role = Role.Checkbox) { ForgeHaptic.SELECTION.play(view); onKit(item.id) }
                                         .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
                                     Text(item.title, style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold),
-                                         color = if (has) Forge.colors.onAccent else Forge.colors.text)
+                                         color = if (has) setupOnEmber() else Forge.colors.text)
                                 }
                             }
                         }
@@ -355,11 +364,11 @@ internal fun SetupDesignPage(page: CoreSetup.Page, chosen: Boolean, onChoose: ()
                                    }
                                    .semantics(mergeDescendants = true) { this.selected = on },
                                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(if (on) Modifier.border(3.dp, Forge.colors.accent, RoundedCornerShape(ForgeMetrics.innerRadius)) else Modifier) {
+                            Box(if (on) Modifier.border(3.dp, setupEmber(), RoundedCornerShape(ForgeMetrics.innerRadius)) else Modifier) {
                                 TodayPreviewTile(line * columns + i, theme = theme, facts = facts)
                             }
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                if (on) Icon(Icons.Rounded.Check, contentDescription = null, tint = Forge.colors.accent, modifier = Modifier.size(16.dp))
+                                if (on) Icon(Icons.Rounded.Check, contentDescription = null, tint = setupEmber(), modifier = Modifier.size(16.dp))
                                 Text(themeDisplayName(theme), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text,
                                      textAlign = TextAlign.Center)
                             }
@@ -390,13 +399,15 @@ internal fun SetupValueCards(words: CoreSetup.Words) {
             }
         }
         val card = Modifier.fillMaxWidth().clip(RoundedCornerShape(ForgeMetrics.cardRadius)).background(Forge.colors.surface).semantics(mergeDescendants = true) {}
-        if (large) Column(card) {
-            Image(painterResource(setupPhoto(value.photo)), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(140.dp))
+        val picture = setupPhoto(value.photo)
+        if (picture == null) text(card)
+        else if (large) Column(card) {
+            Image(painterResource(picture), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(140.dp))
             text(Modifier.fillMaxWidth())
         } else Row(card.height(IntrinsicSize.Min)) {
             // The picture takes the height of the words: measured by itself it would ask for its own.
             Box(Modifier.width(104.dp).fillMaxHeight()) {
-                Image(painterResource(setupPhoto(value.photo)), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                Image(painterResource(picture), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
             }
             text(Modifier.weight(1f))
         }
@@ -424,7 +435,8 @@ internal fun SetupDonePage(page: CoreSetup.Page, end: CoreSetup.End?, guide: Cor
                             Text(end?.goalTitle.orEmpty(), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.text)
                             Text(goal, style = Forge.type.body, color = Forge.colors.textSecondary)
                         }
-                        Switch(checked = takesGoal, onCheckedChange = null)
+                        Switch(checked = takesGoal, onCheckedChange = null,
+                               colors = SwitchDefaults.colors(checkedTrackColor = setupEmber(), checkedThumbColor = setupOnEmber()))
                     }
                 }
             }

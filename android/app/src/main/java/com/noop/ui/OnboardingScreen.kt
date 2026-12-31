@@ -100,6 +100,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
@@ -368,7 +369,7 @@ fun OnboardingScreen(viewModel: AppViewModel, again: Boolean = false, onFinished
         Box(modifier = Modifier.fillMaxSize()) {
         // The day the steps walk through (onboarding round 7, iOS `OnboardingDayPicture`): first light on the first
         // page, the summit at the end, under a veil that keeps the content legible.
-        OnboardingDayPicture(progress = progress, hero = page == null || page.id == "welcome" || page.id == "done")
+        OnboardingDayPicture(progress = progress, hero = page == null || page.id == "welcome")
         // The core is asked once before the first page stands: a moment on the picture alone.
         if (page != null) Column(
             modifier = Modifier
@@ -795,7 +796,7 @@ private fun SetupValuesStep(page: CoreSetup.Page, words: CoreSetup.Words) {
             // them. Settings, Language keeps the choice.
             if (ScoreNames.translatedHere()) ScoreNamesChoice()
             androidx.compose.material3.TextButton(onClick = { expectationsOpen = true }, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text(uiString(R.string.l10n_onboarding_screen_what_to_expect_ed98f851), color = Palette.accent,
+                Text(uiString(R.string.l10n_onboarding_screen_what_to_expect_ed98f851), color = setupEmber().legibleText(),
                      fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
             }
             // The scores are introduced here, so what they rest on is one tap away (iOS: the same line, a sheet).
@@ -803,7 +804,7 @@ private fun SetupValuesStep(page: CoreSetup.Page, words: CoreSetup.Words) {
                 onClick = { accuracyOpen = true },
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             ) {
-                Text(uiString(R.string.w2_accuracy_onboarding_link), color = Palette.accent,
+                Text(uiString(R.string.w2_accuracy_onboarding_link), color = setupEmber().legibleText(),
                      fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
             }
         }
@@ -817,7 +818,7 @@ private fun SetupValuesStep(page: CoreSetup.Page, words: CoreSetup.Words) {
                        .verticalScroll(rememberScrollState()).padding(Metrics.screenPadding),
                    verticalArrangement = Arrangement.spacedBy(Metrics.gap)) {
                 androidx.compose.material3.TextButton(onClick = { expectationsOpen = false }, modifier = Modifier.align(Alignment.End)) {
-                    Text(com.noop.core.StudioText.t("Done"), color = Palette.accent)
+                    Text(com.noop.core.StudioText.t("Done"), color = setupEmber().legibleText())
                 }
                 ExpectationsStep()
             }
@@ -858,7 +859,7 @@ private fun ScoreNamesChoice() {
                         },
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(if (own == native) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, contentDescription = null,
-                         tint = if (own == native) Palette.accent else Palette.textTertiary, modifier = Modifier.size(22.dp))
+                         tint = if (own == native) setupEmber() else Palette.textTertiary, modifier = Modifier.size(22.dp))
                     Text(words.joinToString(", "), style = NoopType.body, color = Palette.textPrimary)
                 }
             }
@@ -891,7 +892,7 @@ private fun BluetoothStep() {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            IconBadge(icon = Icons.Filled.Bluetooth, tint = Palette.accent, size = 86)
+            IconBadge(icon = Icons.Filled.Bluetooth, tint = setupEmber(), size = 86)
             InfoCard(
                 icon = Icons.Filled.Lock,
                 role = "green",
@@ -969,7 +970,7 @@ private fun ConnectStep(viewModel: AppViewModel) {
         ) {
             IconBadge(
                 icon = if (live.bonded) Icons.Filled.CheckCircle else Icons.Filled.Bluetooth,
-                tint = if (live.bonded) Palette.statusPositive else Palette.accent,
+                tint = if (live.bonded) Palette.statusPositive else setupEmber(),
                 size = 92,
             )
 
@@ -1006,6 +1007,7 @@ private fun ConnectStep(viewModel: AppViewModel) {
                         ) {
                             Text(uiString(R.string.l10n_onboarding_screen_strap_02b88eeb), style = NoopType.footnote, color = Palette.textSecondary)
                             SegmentedPillControl(
+                                chosen = setupEmber() to setupOnEmber(),
                                 items = WhoopModel.entries.toList(),
                                 selection = selectedModel,
                                 label = { it.displayName },
@@ -1173,7 +1175,7 @@ private fun ProfileStep() {
                     Overline(androidx.compose.ui.res.stringResource(R.string.ob_your_name), color = Palette.textTertiary)
                     androidx.compose.material3.OutlinedTextField(
                         value = name, onValueChange = { name = it; profile.name = it }, singleLine = true,
-                        colors = noopFieldColors(), modifier = Modifier.fillMaxWidth(),
+                        colors = noopFieldColors(setupEmber()), modifier = Modifier.fillMaxWidth(),
                         placeholder = { Text(androidx.compose.ui.res.stringResource(R.string.forge_profile_name_hint), color = Palette.textTertiary) },
                     )
                 }
@@ -1194,6 +1196,7 @@ private fun ProfileStep() {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Overline(uiString(R.string.onboarding_sex), color = Palette.textTertiary)
                     SegmentedPillControl(
+                        chosen = setupEmber() to setupOnEmber(),
                         items = ONBOARDING_SEX_OPTIONS,
                         selection = ONBOARDING_SEX_OPTIONS.firstOrNull { it.tag == profile.sex }
                             ?: ONBOARDING_SEX_OPTIONS[0],
@@ -1208,6 +1211,7 @@ private fun ProfileStep() {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Overline(uiString(R.string.units_body_measurements), color = Palette.textTertiary)
                     SegmentedPillControl(
+                        chosen = setupEmber() to setupOnEmber(),
                         items = listOf(UnitSystem.METRIC, UnitSystem.IMPERIAL),
                         selection = unitSystem,
                         label = { if (it == UnitSystem.METRIC) uiString(R.string.onboarding_metric) else uiString(R.string.onboarding_imperial) },
@@ -1222,6 +1226,7 @@ private fun ProfileStep() {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Overline(uiString(R.string.units_exercise_distance_pace), color = Palette.textTertiary)
                     SegmentedPillControl(
+                        chosen = setupEmber() to setupOnEmber(),
                         items = listOf(UnitSystem.METRIC, UnitSystem.IMPERIAL),
                         selection = distanceUnitSystem,
                         label = {
@@ -1266,7 +1271,7 @@ private fun ProfileStep() {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Icon(Icons.Filled.FavoriteBorder, contentDescription = null, tint = Palette.accent, modifier = Modifier.size(17.dp))
+            Icon(Icons.Filled.FavoriteBorder, contentDescription = null, tint = setupEmber(), modifier = Modifier.size(17.dp))
             Text(
                 uiString(R.string.l10n_onboarding_screen_estimated_max_heart_rate_profile_hrmax_06356290, profile.hrMax),
                 style = NoopType.footnote,
@@ -1450,7 +1455,7 @@ private fun ImportStep(viewModel: AppViewModel, watchMode: Boolean = false) {
                     Text(
                         it,
                         style = NoopType.footnote,
-                        color = if (busy) Palette.accent else Palette.textSecondary,
+                        color = if (busy) setupEmber().legibleText() else Palette.textSecondary,
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -1476,7 +1481,7 @@ private fun ImportStep(viewModel: AppViewModel, watchMode: Boolean = false) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            IconBadge(icon = Icons.Filled.Storage, tint = Palette.accent, size = 82)
+            IconBadge(icon = Icons.Filled.Storage, tint = setupEmber(), size = 82)
             InfoCard(
                 icon = Icons.Filled.AutoGraph,
                 role = "blue",
@@ -1532,7 +1537,7 @@ private fun ImportStep(viewModel: AppViewModel, watchMode: Boolean = false) {
                 Text(
                     it,
                     style = NoopType.footnote,
-                    color = if (busy) Palette.accent else Palette.textSecondary,
+                    color = if (busy) setupEmber().legibleText() else Palette.textSecondary,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -1555,7 +1560,7 @@ private fun NotificationsStep(device: OnboardingDevice = OnboardingDevice.Strap)
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            IconBadge(icon = Icons.Filled.Notifications, tint = Palette.accent, size = 86)
+            IconBadge(icon = Icons.Filled.Notifications, tint = setupEmber(), size = 86)
             // A watch or a ring has no strap to tap: NOOP's alerts reach a watch as any phone notification does, so the
             // step says that instead of promising a strap buzz (iOS `NotificationsStep(device:)`).
             if (device == OnboardingDevice.Watch) {
@@ -1646,7 +1651,7 @@ private fun DeviceChoice(value: OnboardingDevice, chosen: OnboardingDevice, @and
                     Text(unusable ?: body, style = NoopType.subhead, color = Palette.textSecondary)
                 }
                 Icon(if (selected) Icons.Rounded.CheckCircle else Icons.Rounded.RadioButtonUnchecked, contentDescription = null,
-                     tint = if (selected) Palette.accent else Palette.textTertiary)
+                     tint = if (selected) setupEmber() else Palette.textTertiary)
             }
         }
     }
@@ -1877,6 +1882,14 @@ internal fun OnboardingIcon(symbol: String, role: String, size: androidx.compose
 private fun com.noop.ui.forge.ForgeColor.onboard(): androidx.compose.ui.graphics.Color =
     androidx.compose.ui.graphics.Color(if (com.noop.ui.forge.forgeDark()) dark else light)
 
+/** The one accent of the setup, whatever theme is chosen on its design page: the ember of its buttons and its progress (iOS `SetupAccent`). */
+@Composable
+internal fun setupEmber(): androidx.compose.ui.graphics.Color = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeEmber.onboard()
+
+/** Text and symbols on [setupEmber]. */
+@Composable
+internal fun setupOnEmber(): androidx.compose.ui.graphics.Color = com.noop.ui.forge.ForgeTokens.StrandPalette.forgeOnEmber.onboard()
+
 /** The expectation rows' colours in turn, as iOS's `ExpectationsStep.roles`. */
 private val EXPECTATION_ROLES = listOf("purple", "blue", "orange", "teal", "pink")
 
@@ -1969,15 +1982,16 @@ private fun OnboardingDayPicture(progress: Float, hero: Boolean) {
                                   0.48f to base.copy(alpha = 0.78f), 0.82f to base.copy(alpha = 0.86f), 1f to base.copy(alpha = 0.9f))
                 else if (hero) arrayOf(0f to base.copy(alpha = 0f), 0.32f to base.copy(alpha = 0.38f),
                                   0.55f to base.copy(alpha = 0.55f), 0.82f to base.copy(alpha = 0.8f), 1f to base.copy(alpha = 0.9f))
-                else arrayOf(0f to base.copy(alpha = 0.1f), 0.22f to base.copy(alpha = 0.35f),
-                             0.42f to base.copy(alpha = 0.86f), 1f to base.copy(alpha = 0.96f))
+                else arrayOf(0f to base.copy(alpha = 0.78f), 0.2f to base.copy(alpha = 0.88f),
+                             0.45f to base.copy(alpha = 0.93f), 1f to base.copy(alpha = 0.96f))
     Box(Modifier.fillMaxSize()) {
         androidx.compose.animation.Crossfade(targetState = index, animationSpec = tween(900), label = "") { i ->
             androidx.compose.foundation.Image(
                 painter = androidx.compose.ui.res.painterResource(DAY_PICTURES[i]), contentDescription = null,
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop, alignment = Alignment.TopCenter,
                 // The first photo stands closer, so the runner's face is above the app icon, not behind it (iOS).
-                modifier = Modifier.fillMaxSize().graphicsLayer {
+                // Behind every page but the welcome it is a blurred mood. Before Android 12 there is no blur and the veil does it alone.
+                modifier = Modifier.fillMaxSize().then(if (hero) Modifier else Modifier.blur(24.dp)).graphicsLayer {
                     val closer = if (i == 0 && hero) 1.14f else 1f
                     scaleX = closer; scaleY = closer
                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
