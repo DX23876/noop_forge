@@ -96,7 +96,13 @@ data class ForgeColors(
     val tabToday: Color, val tabSleep: Color, val tabHealth: Color, val tabOther: Color,
     /** The time-of-day sky's keyframes (both appearances), the colour it settles into, Ember's glow and foot. */
     val sceneSky: List<ThemeSkyKeyframe>, val sceneSettle: Color, val atmosphereGlow: Color, val atmosphereFoot: Color,
+    /** The app's own accent, kept inside an area whose [accent] is its own ([forTraining]): the shared header's plus. */
+    val appAccent: Color = accent,
 ) {
+    /** These colours with Training's orange as the accent, as iOS tints every control of the tab. */
+    fun forTraining(): ForgeColors = copy(accent = trainingAccent, onAccent = onTrainingAccent)
+
+
     /** The accent and Training's orange as a solid button's fill, deep enough for [onAccent] and [onTrainingAccent]
      *  (iOS `accentFill`, `trainingFill`). Symbols, lines and rings keep the colour itself. */
     val accentFill: Color = com.noop.ui.LegibleText.fill(accent, onAccent)
@@ -1265,7 +1271,8 @@ private val forgeTypography = Typography().let { t ->
     t.copy(
         displayLarge = t.displayLarge.copy(fontFamily = roundedFamily), displayMedium = t.displayMedium.copy(fontFamily = roundedFamily),
         displaySmall = t.displaySmall.copy(fontFamily = roundedFamily), headlineLarge = t.headlineLarge.copy(fontFamily = roundedFamily),
-        headlineMedium = t.headlineMedium.copy(fontFamily = roundedFamily), headlineSmall = t.headlineSmall.copy(fontFamily = roundedFamily),
+        headlineMedium = t.headlineMedium.copy(fontFamily = roundedFamily), // A dialog's title: iOS sets it in the text face and semibold.
+        headlineSmall = t.headlineSmall.copy(fontFamily = textFamily, fontWeight = FontWeight.SemiBold, fontSize = 20.sp),
         titleLarge = t.titleLarge.copy(fontFamily = textFamily), titleMedium = t.titleMedium.copy(fontFamily = textFamily),
         titleSmall = t.titleSmall.copy(fontFamily = textFamily), bodyLarge = t.bodyLarge.copy(fontFamily = textFamily),
         bodyMedium = t.bodyMedium.copy(fontFamily = textFamily), bodySmall = t.bodySmall.copy(fontFamily = textFamily),
@@ -1311,23 +1318,35 @@ private fun forgeAppearanceDark(): Boolean = when (AppearancePrefs.mode) {
     AppearanceMode.SYSTEM -> isSystemInDarkTheme()
 }
 
+/** True inside Training, where every control wears the training orange (iOS sets the tab's control colour once). */
+private val LocalTrainingArea = staticCompositionLocalOf { false }
+
 /** The Forge theme, light or dark by [forgeDark]; the whole screen darkens, not only the cards. */
 @Composable
 fun ForgeTheme(dark: Boolean = forgeDark(), content: @Composable () -> Unit) {
-    val colors = forgeColors(dark)
+    val training = LocalTrainingArea.current
+    val colors = forgeColors(dark).let { if (training) remember(it) { it.forTraining() } else it }
+    // A text button's words need the deeper orange on a light sheet; in the dark the bright one reads better.
+    val primary = if (training && !dark) colors.trainingFill else colors.accent
     // No tint on raised surfaces: Material mixes the accent into every dialog and sheet otherwise, a blue no iOS sheet has.
     // Solid, since a theme that stands on a place has see-through cards: a menu opened over text would show it through.
     val solid = colors.surface.compositeOver(colors.canvas.copy(alpha = 1f))
     val material = if (dark) {
-        darkColorScheme(primary = colors.accent, onPrimary = colors.onAccent, background = colors.canvas, surface = solid,
+        darkColorScheme(primary = primary, onPrimary = colors.onAccent, background = colors.canvas, surface = solid,
                         onBackground = colors.text, onSurface = colors.text, outline = colors.border, surfaceTint = solid)
     } else {
-        lightColorScheme(primary = colors.accent, onPrimary = colors.onAccent, background = colors.canvas, surface = solid,
+        lightColorScheme(primary = primary, onPrimary = colors.onAccent, background = colors.canvas, surface = solid,
                          onBackground = colors.text, onSurface = colors.text, outline = colors.border, surfaceTint = solid)
     }
     CompositionLocalProvider(LocalForgeColors provides colors) {
         MaterialTheme(colorScheme = material, typography = forgeTypography, content = content)
     }
+}
+
+/** Draws [content] in Training's colour: dialogs, menus, links and switches, wherever the page was opened from. */
+@Composable
+fun TrainingArea(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalTrainingArea provides true) { ForgeTheme(content = content) }
 }
 
 /**

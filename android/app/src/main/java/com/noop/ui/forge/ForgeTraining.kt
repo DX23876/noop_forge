@@ -222,7 +222,10 @@ internal val STRENGTH_SPORTS = setOf("strength", "strength training", "bodybuild
  * is prefilled, progressed and completed by the same code as on the iPhone, and the figures shade the same readings.
  */
 @Composable
-fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
+fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) = TrainingArea { TrainingScreen(padding, viewModel) }
+
+@Composable
+private fun TrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
     // A recent session opened from the list, as iOS opens `ForgeRoute.workout`.
     var recentOpen by remember { mutableStateOf<com.noop.data.WorkoutRow?>(null) }
     // A recent session edited or copied from its "•••", as on the Workouts page.

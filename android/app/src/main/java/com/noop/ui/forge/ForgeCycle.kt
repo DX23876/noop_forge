@@ -855,7 +855,7 @@ private fun CycleFertilePage(snap: CycleSnapshot, onBack: () -> Unit, onLog: () 
         }
         ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
             TrainingGroupRow(Icons.Rounded.Science, colors.cycleFertile, stringResource(R.string.forge_cy_log_an_ovulation_test),
-                             stringResource(R.string.forge_cy_a_positive_test_narrows_the), false, onLog)
+                             stringResource(R.string.forge_cy_a_positive_test_narrows_the), false, plain = false, onClick = onLog)
         }
         Text(stringResource(R.string.forge_cy_shown_only_after_3_cycles), style = Forge.type.caption, color = colors.textTertiary)
         Spacer(Modifier.height(ForgeMetrics.space6))
