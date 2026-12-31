@@ -171,6 +171,10 @@ public enum BackupSettings {
         "sleep.freeDays": .string,
         // A new wearer's two AgeLess answers (`StudioAgeLess.Answers`, round 2 C.P2.4) as one JSON string.
         "studio.agelessAnswers": .string,
+        // What the setup asked (`SetupAnswers`, one JSON string) and what matters to the wearer (package ids in order). The
+        // said experience counts in the training level until the log shows more, so a new phone needs it.
+        "onboarding.answers": .string,
+        "onboarding.priorities": .string,
         // Activity detection (`ActivitySuggestions`): whether it runs, whether walks are asked about and how often
         // to ask. Off unless the wearer turned it on, and per install, so a restore onto a new phone left it off
         // and that phone never detected the activities the other device did (tester report 2026-12-15: soccer
@@ -259,6 +263,8 @@ public enum BackupSettings {
         "training.strengthAdjustments": "training.strengthAdjustments",
         "training.favoriteExerciseIds": "training.favoriteExerciseIds",
         "studio.agelessAnswers": "studio.agelessAnswers",
+        "onboarding.answers": "onboarding.answers",
+        "onboarding.priorities": "onboarding.priorities",
         "trainingLoad.ownWeeklyGoal": "trainingLoad.ownWeeklyGoal",
         "sleep.freeDays": "sleep.freeDays",
         // Spelled out rather than read from `ActivitySuggestions`, which lives in StrandCore above this package.

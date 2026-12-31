@@ -23,6 +23,8 @@ enum CorePrefs {
     /// so the backup takes them from here and a restore puts them back here (`CoreBackup`). Apple keeps the same keys.
     static let strengthKeys = [WarmupSteps.settingsKey, RestTimerRules.settingsKey, OwnedWeights.settingsKey,
                                StrengthAdjustments.settingsKey]
+    /// Everything a backup carries out of the core's own UserDefaults.
+    static let carriedKeys = strengthKeys + [SetupAnswers.key, OnboardingPriorities.key]
 
     private static let keys: [String: Kind] = [
         "goals.limit.longTerm": .int(1...10),
