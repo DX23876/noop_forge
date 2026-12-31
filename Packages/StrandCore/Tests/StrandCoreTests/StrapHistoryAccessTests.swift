@@ -33,8 +33,16 @@ final class StrapHistoryAccessTests: XCTestCase {
     }
 
     func testTheStrapsOwnWordWins() {
-        XCTAssertEqual(assess(isWhoop5: true, lockState: "locked", historyEmpty: false, firmware: "50.41.1.0"), .locked)
+        XCTAssertEqual(assess(isWhoop5: true, lockState: "locked", historyEmpty: false, firmware: "50.43.1.0"), .locked)
         XCTAssertEqual(assess(isWhoop5: true, lockState: "unlocked", historyEmpty: false, firmware: "50.44.1.0"), .open)
+    }
+
+    /// The tester's 5.0 on 50.42.1.0 (2026-12-31) called itself locked and synced. One that really sends nothing is
+    /// still reported, by what it did.
+    func testAFirmwareFromBeforeTheLockIsNotCalledLocked() {
+        XCTAssertEqual(assess(isWhoop5: true, lockState: "locked", historyEmpty: false, firmware: "50.42.1.0"), .open)
+        XCTAssertEqual(assess(isWhoop5: true, lockState: "locked", historyEmpty: false, firmware: "50.42.1.0", asked: false), .open)
+        XCTAssertEqual(assess(isWhoop5: true, lockState: "locked", historyEmpty: true, firmware: "50.42.1.0"), .heldBack)
     }
 
     func testAnEmptyHistoryIsReportedEvenWhenUnlocked() {

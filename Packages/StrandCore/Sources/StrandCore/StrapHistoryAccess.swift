@@ -40,7 +40,10 @@ public enum StrapHistoryAccess: String, Equatable, Sendable {
                               arrivedAt: Int?, asked: Bool, now: Int) -> StrapHistoryAccess {
         guard isWhoop5 else { return .open }
         if let arrivedAt, now - arrivedAt <= arrivalProves { return historyEmpty ? .heldBack : .open }
-        switch lockState {
+        // A firmware from before the lock cannot hold anything back, whatever its hello says: a 5.0 on 50.42 called itself
+        // locked right after a full sync (tester, 2026-12-31). Without a version the hello's word is weighed as before.
+        let believed = firmware == nil || firmwareCanLock(firmware) ? lockState : nil
+        switch believed {
         case "locked": return asked || historyEmpty ? .locked : .mayLock
         case "unlocked": return historyEmpty ? .heldBack : .open
         default: break

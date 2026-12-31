@@ -519,7 +519,7 @@
  },
  "Bring your data from a fork": {
   "iphone": [
-   "Strand/Screens/BackupSyncView.swift: .offersForkBackup($auraFile)"
+   "Strand/Screens/BackupSyncView.swift: .offersForkBackup($auraFile, adding: $addingAura)"
   ],
   "android": [
    "android/app/src/main/java/com/noop/ui/forge/ForgeBackup.kt: ForkBackupOffer(current.uri"
@@ -806,7 +806,7 @@
    "StrandiOS/Forge/ForgeTrainingView.swift: ForgeTrainingDiscover()"
   ],
   "android": [
-   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: TrainingWeekStrip(s.week, viewModel)",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: TrainingWeekStrip(s.week, viewModel",
    "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: ForgeTrainingDiscover(onProgrammes"
   ]
  },
