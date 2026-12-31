@@ -9,10 +9,10 @@ Last updated: 2026-12-31 (**13.3.0 is on main, build 339, not released: the runn
 
 **2026-12-31, night, branch `feature/next-release` (local, not pushed). Everything ships as 13.3.0**, which was never released.
 `Tools/local-tests.sh` passed on dd1f9d9c2 (the state of the evening before, local Xcode). Merged on top of it since: the rest of the
-code review's findings, the figure's gestures and its switch, sleep stages set by hand (v150), a shake that opens the problem report,
+code review's findings, the figure's gestures and its switch, sleep stages set by hand (v147), a shake that opens the problem report,
 blood oxygen on a WHOOP 4.0 on by default, rated strength sessions in Effort by default, pull requests 185, 193 and 195 (merged with
 their authors' commits, not pushed), the route planner, the new first start, ready programmes with a movement check, record days, skill
-ladders and the quick counter (v149). `Tools/check_promises.py` stops a release whose notes promise something one phone lacks. In work
+ladders and the quick counter (v146). `Tools/check_promises.py` stops a release whose notes promise something one phone lacks. In work
 on branches of their own: Android's last gaps, pictures, the figures in 3D, a larger route planner. **Not checked:** the merged state
 is being compiled for the first time; no new page was looked at; no real strap or phone.
 
@@ -23,7 +23,7 @@ closed, small Android repairs, the Log widget's question for the night until it 
 day's timeline. The check for the 3D figure files is ready for all 1,324 exercises (a trial export: 23 MB in place of 8); the movements
 are being baked for the new body outside the repository. Checked so far: the Tools gates, the translations, and the StrandCore part and
 all of NoopCoreJNI before the last two features. **Not checked yet: neither app has been
-compiled on this state, no page was looked at, `Tools/local-tests.sh` has not run.** v146 is kept for the body scan. The owner chose
+compiled on this state, no page was looked at, `Tools/local-tests.sh` has not run.** the body scan takes the next free number (v148). The owner chose
 the slimmer figure, level B, with new shorts (work outside the repository, `backlog/exercise-animations/kit-slim-b`).
 
 **Newest, 2026-12-30, 04:30, branch `feature/next-release` (local, not pushed).** On top of the two paragraphs below: the turnable
@@ -144,7 +144,7 @@ history. Details: `backlog/plans/UEBERGABE.md` in the main folder.
 
 **State on 2026-12-27, 19:00 (local, nothing pushed). This paragraph replaces what stands below where they differ.**
 Both rounds are one state, `feature/big-round-b`; there is no separate end of the first round. The meal plan and the recipes are paused
-(table v136 only), the body scan is not written (its migration is v146). Migrations v134 to v144 count on without a gap. Outside pull
+(table v136 only), the body scan is not written (its migration takes the next free number). Migrations v134 to v144 count on without a gap. Outside pull
 requests 176, 191 and 194 are merged with their authors' commits. One bump of the analysis recipe for the release (AI-43, traces of
 alcohol in food are no drink); Android now runs the rebuild too, once, with the app in front.
 Tests on this state or a few commits before it: WhoopStore 1,291, StrandAnalytics 4,121, StrandImport 543, NoopCoreJNI 1,315,

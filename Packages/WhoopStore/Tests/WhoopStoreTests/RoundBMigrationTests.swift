@@ -6,13 +6,13 @@ import XCTest
 final class RoundBMigrationTests: XCTestCase {
     private let round = ["v134-sober-counter", "v135-medications", "v136-meal-plan", "v137-medals", "v138-route-digests",
                          "v139-removed-entries", "v140-food-recipe-cooked-weight", "v141-food-choice", "v142-supplements", "v143-food-plan",
-                         "v144-rebuild-day-scan", "v145-day-plan", "v149-quick-sets", "v150-sleep-stage-correction"]
+                         "v144-rebuild-day-scan", "v145-day-plan", "v146-quick-sets", "v147-sleep-stage-correction"]
 
     func testTheyStandOnceAndInOrderAfterV133() {
         let all = WhoopStore.makeMigrator().migrations
         XCTAssertEqual(all.firstIndex(of: "v133-spo2-pct-durable").map { Array(all[($0 + 1)...]) }, round)
         XCTAssertEqual(Set(all).count, all.count)
-        XCTAssertEqual(all.filter { $0.hasPrefix("v150-") }.count, 1)
+        XCTAssertEqual(all.filter { $0.hasPrefix("v147-") }.count, 1)
         for n in 134...145 { XCTAssertEqual(all.filter { $0.hasPrefix("v\(n)-") }.count, 1, "v\(n)") }
     }
 
