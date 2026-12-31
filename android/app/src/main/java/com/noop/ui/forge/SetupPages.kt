@@ -1,5 +1,8 @@
 package com.noop.ui.forge
 
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.runtime.LaunchedEffect
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -107,13 +110,21 @@ internal fun SetupGuideLine(guide: SetupGuide, text: String, tall: Dp = 92.dp) {
     val scene = remember(guide.who.id, guide.gesture) { FigureScene.list(guide.who.scenes).let { all -> all.firstOrNull { it.gesture == guide.gesture } ?: all.firstOrNull() } }
     val still = com.noop.ui.rememberPoseStill()
     var onScreen by remember { mutableStateOf(true) }
+    // Read before the figure is drawn, or it would begin with the painted picture and change to the clip.
+    val context = LocalContext.current
+    var isRead by remember(guide.who.id) { mutableStateOf(false) }
+    var clips by remember(guide.who.id) { mutableStateOf<FigureClips?>(null) }
+    LaunchedEffect(guide.who.id) {
+        clips = withContext(Dispatchers.IO) { FigureClips.load(context, guide.who.id) }
+        isRead = true
+    }
     var turn by remember(scene) { mutableStateOf(scene?.let { FigureTurn(it) }) }
     Row(Modifier.fillMaxWidth().padding(top = 12.dp).clearAndSetSemantics { contentDescription = guide.who.name + ": " + text },
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.Bottom) {
         // Room for raised arms and what it holds.
         if (scene != null && LocalDensity.current.fontScale < 1.5f) Box(Modifier.size(tall * 0.62f, tall).onFigureScreen { onScreen = it }
                 .pointerInput(scene) { detectTapGestures { turn = FigureTurn(scene) } }) {
-            FigureStage(scene.end, turn, moves = !still && onScreen, tall = tall)
+            if (isRead) FigureStage(scene.rests(clips.gesture(scene, !still) != null), turn, moves = !still && onScreen, tall = tall, clips = clips)
         }
         Text(text, style = Forge.type.body, color = Forge.colors.text,
              modifier = Modifier.weight(1f, fill = false).padding(bottom = 16.dp)
