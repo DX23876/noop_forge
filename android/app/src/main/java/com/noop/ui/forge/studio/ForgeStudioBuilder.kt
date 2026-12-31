@@ -378,7 +378,7 @@ private fun GoalsCard(goals: JSONObject, onTap: (Int) -> Unit, onMove: (Int, Int
             set("addsBalance", it)
         }
     }
-    goals.optJSONObject("movementOffer")?.let { MovementOffer(it, set) }
+    goals.optJSONObject("movementOffer")?.let { StudioMovementOffer(it, set) }
 }
 
 /** A few minutes of mobility, stretching or core after training (iOS `StudioMovementOffer`). Nothing is planned without a choice. */
