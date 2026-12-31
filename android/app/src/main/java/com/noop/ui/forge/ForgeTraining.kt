@@ -681,7 +681,7 @@ fun ForgeTrainingScreen(padding: PaddingValues, viewModel: AppViewModel) {
                     TrainingPage.Session -> ForgeTrainingSession(s?.exercises.orEmpty(), onClose = close,
                         onSaved = { id -> page = TrainingPage.Saved(id); reload(); viewModel.loadWorkouts() },
                         strap = remember(viewModel) { StrapTapHost(claim = { viewModel.strapDoubleTapOverride = it },
-                                             confirm = { viewModel.buzz(1) }, log = viewModel::strapLog) },
+                                             confirm = { viewModel.buzz(it) }, log = viewModel::strapLog) },
                         heartRate = { viewModel.bpm.value })
                     // A routine with no plan named joins the plan being followed, which the store
                     // decides once for both platforms.
@@ -1562,7 +1562,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
             // With the page away the notification says it, and buzzes the wrist when it may.
             if ((left ?: 0) > 0 && now == 0) {
                 timerEnded(context)
-                if (!RestNotification.reachesStrap(context)) strap?.confirm?.invoke()
+                if (!RestNotification.reachesStrap(context)) strap?.confirm?.invoke(2)
             }
             left = now
             if (draftNow.paused || (read?.timed == null && read?.circuits?.none { it.isRunning } != false)) break
@@ -1602,8 +1602,9 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
         when (step.outcome) {
             "completed" -> {
                 lastStrapStepAt = now
-                host.confirm()
+                host.confirm(1)
                 strapNotice = null
+                RestTimerPrefs.strapTapTipDone(context)
                 val after = step.draft ?: return@launch
                 draft = after
                 after.exercises.forEach { e ->
@@ -2114,6 +2115,7 @@ private fun ForgeTrainingSession(exercises: List<CoreTraining.Exercise>, onClose
                 }
                 if (guides) guidedStep?.let { Guided(d, it) }
                 LoggerHeaderCard(figures, massUnits, heartRate) { change { CoreTraining.togglePause() } }
+                if (strap != null && !guides && RestTimerPrefs.strapDoubleTap(context)) StrapTapHint()
                 strapNotice?.let { notice ->
                     ForgeCard(Modifier.fillMaxWidth().clickable(role = Role.Button) { strapNotice = null }, radius = ForgeMetrics.groupedRadius) {
                         Text(notice, style = Forge.type.subhead, color = Forge.colors.text)
@@ -2339,7 +2341,7 @@ private fun AddRoutineSheet(onDismiss: () -> Unit, onPick: (String) -> Unit) {
 
 /** What the strength session needs from the app for the strap double-tap: claiming the gesture, the confirming
  *  buzz and the strap log. */
-internal class StrapTapHost(val claim: ((() -> Unit)?) -> Unit, val confirm: () -> Unit, val log: (String) -> Unit)
+internal class StrapTapHost(val claim: ((() -> Unit)?) -> Unit, val confirm: (Int) -> Unit, val log: (String) -> Unit)
 
 /** iOS's `TrainingPreferences.activeLayoutKey`: focus, list (default) or compact. */
 internal const val WORKOUT_LAYOUT = "training.activeWorkout.layout"
