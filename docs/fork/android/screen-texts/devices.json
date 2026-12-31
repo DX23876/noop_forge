@@ -31,7 +31,7 @@
   {"text": "Which value means “left” and which means “right” comes from WHOOP's own app and the strap firmware, not from a strap Forge has tested. You can send it again with the other choice at any time, and it changes nothing about your recorded data.", "file": "DevicesView.swift", "why": "gap: which wrist an MG is worn on, a setting written to the strap for the ECG probe"},
   {"text": "Left wrist", "file": "DevicesView.swift", "why": "gap: which wrist an MG is worn on, a setting written to the strap for the ECG probe"},
   {"text": "Right wrist", "file": "DevicesView.swift", "why": "gap: which wrist an MG is worn on, a setting written to the strap for the ECG probe"},
-  {"text": "ECG capture probe result", "file": "DevicesView.swift", "why": "gap: the verdict of an ECG probe is only written into the strap log, the iPhone also shows it as a page"},
+  {"text": "ECG capture probe result", "file": "DevicesView.swift", "why": "words: ECG capture probe result, a dialog of the Test Centre page once the listening time is over (TestCentreScreen.kt)"},
   {"text": "Unvalidated instrumentation, not a medical measurement and not a diagnosis.", "file": "DevicesView.swift", "why": "words: Instrumentation, not a medical ECG feature."},
   {"text": "Listening for the strap's reply…", "file": "DevicesView.swift", "why": "words: A capture may still be running on this strap."},
   {"text": "Apple", "file": "DevicesView.swift", "why": "unshown: no iPhone page opens DeviceCardCatalog"},

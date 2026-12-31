@@ -60,6 +60,7 @@ import com.noop.testcentre.CaptureKind
 import com.noop.testcentre.DisplayPerformanceMonitor
 import com.noop.testcentre.ReportReviewGate
 import com.noop.testcentre.TestBundleAssembler
+import com.noop.core.StudioText
 import com.noop.testcentre.TestCentre
 import com.noop.testcentre.TestCentreLayout
 import com.noop.testcentre.TestDomain
@@ -127,6 +128,8 @@ fun TestCentreScreen(vm: AppViewModel, onOpenGroundTruthCollector: () -> Unit = 
     val r22DisableReport by vm.ble.r22DisableReport.collectAsStateWithLifecycle()
     val ecgGateReport by vm.ble.ecgRawDataGate.collectAsStateWithLifecycle()
     val ecgVariant by vm.ble.whoop5VariantFlow.collectAsStateWithLifecycle()
+    val ecgVerdict by vm.ble.ecgProbeResult.collectAsStateWithLifecycle()
+    ecgVerdict?.let { EcgVerdictDialog(it, onDismiss = vm.ble::clearEcgProbeResult) }
     var rawCaptureBusy by remember { mutableStateOf(false) }
     var rawAndLogBusy by remember { mutableStateOf(false) }
 
@@ -663,6 +666,36 @@ private fun TestModeRow(
     }
 }
 
+/** What an ECG probe run found, once its listening time is over (iOS `EcgProbeResultView`): the framing first, then the
+ *  report the strap log holds too. */
+@Composable
+private fun EcgVerdictDialog(report: String, onDismiss: () -> Unit) {
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Palette.surfaceOverlay,
+        title = { Text(StudioText.t("ECG capture probe result"), style = NoopType.title2, color = Palette.textPrimary) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp),
+                   modifier = Modifier.heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                Text(StudioText.t("Unvalidated instrumentation, not a medical measurement and not a diagnosis."),
+                     style = NoopType.caption, color = Palette.statusWarning)
+                androidx.compose.foundation.text.selection.SelectionContainer {
+                    Text(report, style = NoopType.mono, color = Palette.textSecondary)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(report)) }) {
+                Text(StudioText.t("Copy"), style = NoopType.body, color = Palette.accent)
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(StudioText.t("Close"), style = NoopType.body, color = Palette.textSecondary) }
+        },
+    )
+}
+
 /** Registry-driven live diagnostics for an active test row. The common presentation mapping is pure and
  * JVM-tested; only Sleep and Battery need a small repository snapshot, loaded here while the row is on.
  * Since this composable does not exist for an inactive row, inactive modes do no parsing or store reads. */
@@ -730,20 +763,24 @@ private fun TestCentreLiveReadoutPanel(
         }
     }
 
-    val rows = TestCentreLiveReadouts.rows(
-        mode = mode,
-        active = true,
-        snapshot = TestCentreLiveSnapshot(
-            logLines = logLines,
-            domainLogLines = domainLogLines,
-            nowUnix = nowUnix,
-            connected = live.connected,
-            batteryPct = live.batteryPct,
-            batteryEstimate = batteryEstimate,
-            hrSamples = hrSamples,
-            gravitySamples = gravitySamples,
-        ),
+    val context = LocalContext.current
+    val counters = remember { TestCentre.from(context) }
+    val snapshot = TestCentreLiveSnapshot(
+        logLines = logLines,
+        domainLogLines = domainLogLines,
+        nowUnix = nowUnix,
+        connected = live.connected,
+        batteryPct = live.batteryPct,
+        batteryEstimate = batteryEstimate,
+        hrSamples = hrSamples,
+        gravitySamples = gravitySamples,
+        allTimeDrainedRows = counters.cumulativeDrainedRows(),
+        strapClockUnix = vm.ble.strapClockUnix,
+        strapNewestUnix = vm.ble.strapNewestRecordUnix,
+        lastFrameUnix = vm.ble.lastFrameAtUnix,
     )
+    val rows = TestCentreLiveReadouts.rows(mode, active = true, snapshot = snapshot) +
+        TestCentreLiveReadouts.extraRows(mode, snapshot)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 2.dp)) {
         rows.forEach { row ->
             Row(Modifier.fillMaxWidth()) {
@@ -751,6 +788,9 @@ private fun TestCentreLiveReadoutPanel(
                 Spacer(Modifier.weight(1f))
                 Text(TestCentreText.placeholders[row.value]?.let { uiString(it) } ?: row.value, style = NoopType.mono, color = Palette.textSecondary)
             }
+        }
+        TestCentreLiveReadouts.clockWarning(mode, snapshot)?.let {
+            Text(it, style = NoopType.caption, color = Palette.statusWarning)
         }
     }
 }

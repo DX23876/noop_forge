@@ -58,6 +58,19 @@ class TestCentreLiveReadoutsTest {
         }
     }
 
+    @Test fun theConnectionTestNamesRowsClockAndLastFrame() {
+        val mode = requireNotNull(TestModeRegistry.mode(TestDomain.CONNECTION))
+        val snapshot = TestCentreLiveSnapshot(
+            logLines = listOf("[connection] offload result=complete rows=42 nights=2"),
+            nowUnix = 1_800_000_010, allTimeDrainedRows = 900, strapClockUnix = 1000, lastFrameUnix = 1_800_000_000,
+        )
+        assertEquals(listOf("42", "900", "no (RTC reads 1970/71)", "10s ago"),
+                     TestCentreLiveReadouts.extraRows(mode, snapshot).map { it.value })
+        assertTrue(requireNotNull(TestCentreLiveReadouts.clockWarning(mode, snapshot)).contains("1970/71"))
+        val sleep = requireNotNull(TestModeRegistry.mode(TestDomain.SLEEP))
+        assertTrue(TestCentreLiveReadouts.extraRows(sleep, snapshot).isEmpty())
+    }
+
     @Test fun inactiveRowIsCompactAndDoesNotResolveEvenAnUnknownReadout() {
         val futureMode = requireNotNull(TestModeRegistry.mode(TestDomain.RECOVERY))
             .copy(liveReadout = listOf("futureReadout"))

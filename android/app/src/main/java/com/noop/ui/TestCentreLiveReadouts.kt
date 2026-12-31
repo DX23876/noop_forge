@@ -8,6 +8,7 @@ import com.noop.analytics.SleepReadout
 import com.noop.analytics.StepsReadout
 import com.noop.analytics.TestReadout
 import com.noop.analytics.WorkoutsReadout
+import com.noop.core.StudioText
 import com.noop.data.GravitySample
 import com.noop.data.HrSample
 import com.noop.testcentre.TestDomain
@@ -36,6 +37,10 @@ internal data class TestCentreLiveSnapshot(
     val batteryEstimate: BatteryEstimator.Estimate? = null,
     val hrSamples: List<HrSample> = emptyList(),
     val gravitySamples: List<GravitySample> = emptyList(),
+    val allTimeDrainedRows: Long = 0,
+    val strapClockUnix: Long? = null,
+    val strapNewestUnix: Long? = null,
+    val lastFrameUnix: Long? = null,
 )
 
 internal data class LiveReadoutRow(val id: String, val label: String, val value: String)
@@ -142,6 +147,33 @@ internal object TestCentreLiveReadouts {
             }
         }
     }
+
+    /** The rows iOS shows below the registry's own, with their labels already in the reader's language. */
+    fun extraRows(mode: TestMode, snapshot: TestCentreLiveSnapshot): List<LiveReadoutRow> {
+        val tail by lazy { snapshot.domainLogLines ?: taggedTail(snapshot.logLines, mode.id) }
+        return when (mode.domain) {
+            TestDomain.CONNECTION -> listOf(
+                LiveReadoutRow("sessionRows", StudioText.t("Rows drained (session)"),
+                               ConnectionReadout.sessionRows(tail)?.toString() ?: "no offload yet"),
+                LiveReadoutRow("allTimeRows", StudioText.t("Rows drained (all time)"), snapshot.allTimeDrainedRows.toString()),
+                LiveReadoutRow("clockLatched", StudioText.t("Clock latched"),
+                               ConnectionReadout.clockLatchedLabel(snapshot.strapClockUnix, snapshot.strapNewestUnix)),
+                LiveReadoutRow("lastFrame", StudioText.t("Last frame"),
+                               ConnectionReadout.lastFrameLabel(snapshot.lastFrameUnix, snapshot.nowUnix)),
+            )
+            TestDomain.DISPLAY -> listOf(
+                LiveReadoutRow("frameSummaryNow", StudioText.t("Frame summary"),
+                               DisplayReadout.frameSummaryNow(tail) ?: StudioText.t("no window yet")),
+            )
+            else -> emptyList()
+        }
+    }
+
+    /** The strap's clock was never set, in a sentence with what to do; null when it looks sane or has not been seen. */
+    fun clockWarning(mode: TestMode, snapshot: TestCentreLiveSnapshot): String? =
+        if (mode.domain != TestDomain.CONNECTION) null
+        else ConnectionReadout.rtcWarning(snapshot.strapClockUnix, snapshot.strapNewestUnix,
+                                          snapshot.batteryPct.takeIf { snapshot.connected })
 
     private fun taggedTail(logLines: List<String>, domainId: String): List<String> {
         return logLines.filter { line ->

@@ -2291,6 +2291,17 @@ class WhoopBleClient(
     private val _lastFrameType = MutableStateFlow<String?>(null)
     val lastFrameType: StateFlow<String?> = _lastFrameType.asStateFlow()
 
+    /** When the strap's last frame arrived on this link, for the Test Centre (iOS `LiveState.lastFrameAtUnix`). Not a flow:
+     *  it moves with every frame and its one reader has a clock of its own. */
+    @Volatile var lastFrameAtUnix: Long? = null
+        private set
+
+    /** The date of the strap's newest banked record (GET_DATA_RANGE) on this link, null before it answered. */
+    val strapNewestRecordUnix: Long? get() = strapNewestTs
+
+    /** What the strap's own clock read when it answered on this link (iOS `LiveState.clockCorrelatedDevice`). */
+    val strapClockUnix: Long? get() = clockCorrelation?.device?.toLong()
+
     private val _groundTruthImuStatus = MutableStateFlow(GroundTruthImuStatus())
     val groundTruthImuStatus: StateFlow<GroundTruthImuStatus> = _groundTruthImuStatus.asStateFlow()
 
@@ -5986,6 +5997,13 @@ class WhoopBleClient(
      */
     @Volatile private var ecgProbeListening = false
 
+    private val _ecgProbeResult = MutableStateFlow<String?>(null)
+
+    /** The verdict of the last ECG probe run until it is closed (iOS `LiveState.ecgProbe`); the log has it too. */
+    val ecgProbeResult: StateFlow<String?> = _ecgProbeResult.asStateFlow()
+
+    fun clearEcgProbeResult() { _ecgProbeResult.value = null }
+
     /**
      * Latched by [ecgStartCapture], cleared by a completed [ecgStopCapture].
      *
@@ -6098,6 +6116,7 @@ class WhoopBleClient(
      * span that did not collect them.
      */
     private fun beginEcgProbeRun(keepingEvidence: Boolean = false) {
+        _ecgProbeResult.value = null
         synchronized(ecgProbeLock) {
             ecgProbeSteps.clear()
             if (!keepingEvidence) {
@@ -6134,7 +6153,9 @@ class WhoopBleClient(
             // The time LISTENED, not the window asked for. The verdict text quotes this number ("no ECG
             // packet arrived in Ns"), so quoting the request would have the report claim a window it
             // did not run.
-            log(Whoop5EcgProbe.report(steps, packets, candidates, listened))
+            val report = Whoop5EcgProbe.report(steps, packets, candidates, listened)
+            log(report)
+            _ecgProbeResult.value = report
         }, windowSeconds * 1000L)
     }
 
@@ -9682,6 +9703,7 @@ class WhoopBleClient(
         // aged actionable history out of the 8MB rolling buffer. Gated FIRST so a frame on the non-test path
         // touches no extra state at all. (Android-only diagnostic.)
         _lastFrameType.value = parsed.typeName
+        lastFrameAtUnix = System.currentTimeMillis() / 1_000L
         if (testCentre.active(com.noop.testcentre.TestDomain.CONNECTION)) {
             val nowMs = System.currentTimeMillis()
             if (connFrameWindowStartMs == 0L) connFrameWindowStartMs = nowMs
@@ -13603,6 +13625,8 @@ class WhoopBleClient(
         // #761: drop a stale probe result and abandon a walk the link interrupted, which also re-closes
         // the 117/118 send() allowlist (twin of the macOS disconnect cleanup).
         _featureFlagProbe.value = null
+        _ecgProbeResult.value = null
+        lastFrameAtUnix = null
         featureFlagReport = null
         featureFlagAwaiting = null
         // #103: same for the device-config READ probe — dropping the report re-closes the 121/128
