@@ -61,6 +61,15 @@ public struct RepCounterSettings: Codable, Equatable, Sendable {
         self.move = move; self.amounts = amounts; self.targets = targets
     }
 
+    /// A movement of a newer version in front costs its place only, never the wearer's targets and amounts.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let first: String? = try c.decodeIfPresent(String.self, forKey: .move)
+        move = first.flatMap(RepMove.init(rawValue:)) ?? .pushUps
+        amounts = try c.decodeIfPresent([String: Int].self, forKey: .amounts) ?? [:]
+        targets = try c.decodeIfPresent([String: Int].self, forKey: .targets) ?? [:]
+    }
+
     public static let amountRange = 1...200, targetRange = 5...2_000
 
     public func amount(_ m: RepMove) -> Int { min(Self.amountRange.upperBound, max(1, amounts[m.rawValue] ?? m.firstAmount)) }
@@ -108,6 +117,15 @@ public enum RepCounter {
         let tapped = free(taps, workouts: workouts).filter { $0.move == move && $0.day == day }.reduce(0) { $0 + $1.reps }
         let logged = workouts.filter { $0.move == move && $0.day == day }.flatMap(\.reps).reduce(0, +)
         return tapped + logged
+    }
+
+    /// `total` of every day that has repetitions, in one pass.
+    public static func totals(_ move: RepMove, taps: [Tap], workouts: [Logged]) -> [String: Int] {
+        let done = workouts.filter { $0.move == move }
+        var out: [String: Int] = [:]
+        for t in free(taps.filter { $0.move == move }, workouts: done) { out[t.day, default: 0] += t.reps }
+        for w in done { out[w.day, default: 0] += w.reps.reduce(0, +) }
+        return out
     }
 
     /// Taps of one movement that belong together, in order.
