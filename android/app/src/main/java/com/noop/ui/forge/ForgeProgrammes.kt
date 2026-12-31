@@ -79,7 +79,7 @@ internal fun ForgeProgrammesPage(viewModel: AppViewModel, onBack: () -> Unit, on
     val scope = rememberCoroutineScope()
     val select = LocalForgeTabSelect.current
     // Asked for from elsewhere, closing it leaves the page; opened from the list, it goes back to the list.
-    val asked: String? = rememberSaveable { val id = ProgrammeAsked.id; ProgrammeAsked.id = null; id }
+    val asked by rememberSaveable { mutableStateOf(ProgrammeAsked.id.also { ProgrammeAsked.id = null }) }
     var opened by rememberSaveable { mutableStateOf<String?>(asked) }
     var answer by remember { mutableStateOf<CoreAnswer?>(null) }
     var again by remember { mutableIntStateOf(0) }
