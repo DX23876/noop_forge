@@ -319,7 +319,7 @@ struct GoalsTodaySection: View {
 
     private func attributionRow(_ suggestion: GoalWorkoutAttributionSuggestion) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: "link.badge.plus").foregroundStyle(StrandPalette.accent).accessibilityHidden(true)
+            Image(systemName: "link.badge.plus").foregroundStyle(.tint).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Which goals did \(suggestion.workout.sport) support?")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
@@ -393,7 +393,7 @@ struct GoalsTodaySection: View {
                     Text("All").font(StrandFont.caption)
                     Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
                 }
-                .foregroundStyle(StrandPalette.accent)
+                .foregroundStyle(.tint)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text("Goals — open the goals overview"))
@@ -408,7 +408,7 @@ struct GoalsTodaySection: View {
                 Label("Goals", systemImage: "target")
                     .font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 Spacer()
-                Text("All").font(StrandFont.footnote).foregroundStyle(StrandPalette.accent)
+                Text("All").font(StrandFont.footnote).foregroundStyle(.tint)
                 Image(systemName: "chevron.right")
                     .font(StrandFont.footnote).foregroundStyle(StrandPalette.textTertiary)
                     .accessibilityHidden(true)
@@ -473,7 +473,7 @@ struct GoalsInviteCard: View {
                         Text("Other goals").font(StrandFont.footnote)
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(StrandPalette.accent)
+                    .foregroundStyle(.tint)
                 }
             }
         }

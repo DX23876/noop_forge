@@ -434,12 +434,19 @@ public enum NativeWorkoutEngine {
         guard draft.exercises.indices.contains(index) else { return }
         let sets = draft.exercises[index].sets
         let warmups = sets.indices.filter { sets[$0].phase == .warmup }
-        guard warmups.contains(where: { sets[$0].weightKg == nil && !sets[$0].isCompleted }) else { return }
+        let work = sets.first { $0.phase == .work }?.weightKg
+        // A warm-up at or above the work it leads to is left over from heavier days (100 kg before 72.5 kg): written anew.
+        // With assistance more kilos are the lighter set, so there it stays.
+        func isDue(_ set: NativeWorkoutSet) -> Bool {
+            guard !set.isCompleted else { return false }
+            guard let kg = set.weightKg else { return true }
+            return mode == .weightReps && work.map { $0 > 0 && kg >= $0 } == true
+        }
+        guard warmups.contains(where: { isDue(sets[$0]) }) else { return }
         let shares: [WarmupStep] = warmups.count == 1 ? [WarmupStep(share: 0.5, reps: 8)] : warmups.indices.map {
             WarmupStep(share: 0.35 + 0.45 * Double($0) / Double(warmups.count - 1), reps: 6)
         }
-        for (position, setIndex) in warmups.enumerated() where sets[setIndex].weightKg == nil && !sets[setIndex].isCompleted {
-            let work = sets.first { $0.phase == .work }?.weightKg
+        for (position, setIndex) in warmups.enumerated() where isDue(sets[setIndex]) {
             draft.exercises[index].sets[setIndex].weightKg = WarmupPlanner.suggestedSets(
                 firstWorkSetKg: work, mode: mode, incrementKg: incrementKg, steps: [shares[position]], loads: loads)
                 .first?.targetWeightKg.flatMap { $0 > 0 ? $0 : nil }

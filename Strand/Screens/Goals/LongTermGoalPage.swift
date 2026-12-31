@@ -472,7 +472,7 @@ private struct LongTermGoalTipCard: View {
                     NoopCard(padding: 16) {
                         VStack(alignment: .leading, spacing: 8) {
                             Label("Coach tip", systemImage: "sparkles")
-                                .font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.accent)
+                                .font(StrandFont.caption.weight(.semibold)).foregroundStyle(.tint)
                             Text(verbatim: tip.text)
                                 .font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                                 .multilineTextAlignment(.leading)

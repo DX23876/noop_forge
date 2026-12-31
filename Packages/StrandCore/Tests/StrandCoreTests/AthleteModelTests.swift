@@ -25,7 +25,9 @@ final class AthleteModelTests: XCTestCase {
         XCTAssertEqual(fresh.weeklyMinutes(.cycling), 30)
         XCTAssertEqual(fresh.longestRecentMinutes[.running], 80)
         // What the daily pass stored stays.
-        var stored = AthleteProfile(computedFor: today, recentRunMinutesPerWeek: 55, longestRecentMinutes: [.running: 70])
+        var stored = AthleteProfile(computedFor: today)
+        stored.recentRunMinutesPerWeek = 55
+        stored.longestRecentMinutes = [.running: 70]
         stored = AthleteModel.withRecentAmounts(stored, workouts: workouts, today: today)
         XCTAssertEqual(stored.weeklyMinutes(.running), 55)
         XCTAssertEqual(stored.longestRecentMinutes, [.running: 70, .cycling: 120])

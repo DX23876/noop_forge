@@ -246,7 +246,7 @@ struct DailyGoalStarter: View {
                         HStack(spacing: 12) {
                             Image(systemName: on ? "checkmark.circle.fill" : "circle")
                                 .font(.system(size: 20))
-                                .foregroundStyle(on ? StrandPalette.accent : StrandPalette.textTertiary)
+                                .foregroundStyle(on ? AnyShapeStyle(.tint) : AnyShapeStyle(StrandPalette.textTertiary))
                             let tint = goalIdentityColor(item.slot.metric, appleColors: appleColors)
                             Image(systemName: item.slot.icon).foregroundStyle(tint).frame(width: 22)
                             VStack(alignment: .leading, spacing: 1) {

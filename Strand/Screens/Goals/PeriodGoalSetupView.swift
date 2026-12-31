@@ -68,7 +68,7 @@ struct PeriodGoalSetupView: View {
 
             Button { guided = true } label: {
                 Label("Set up step by step", systemImage: "list.number")
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.accent)
+                    .font(StrandFont.footnote).foregroundStyle(.tint)
             }
             .buttonStyle(.plain)
 
@@ -76,7 +76,7 @@ struct PeriodGoalSetupView: View {
                 LongTermGoalSetupView(onDone: { dismiss() }, dismissesItself: false)
             } label: {
                 Label("A long-term goal instead", systemImage: "flag")
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.accent)
+                    .font(StrandFont.footnote).foregroundStyle(.tint)
             }
             .buttonStyle(.plain)
         }
@@ -141,7 +141,7 @@ struct PeriodGoalSetupView: View {
                 } label: {
                     Image(systemName: added ? "checkmark.circle.fill" : "plus.circle.fill")
                         .font(.title3)
-                        .foregroundStyle(added ? StrandPalette.statusPositive : StrandPalette.accent)
+                        .foregroundStyle(added ? AnyShapeStyle(StrandPalette.statusPositive) : AnyShapeStyle(.tint))
                 }
                 .buttonStyle(.plain)
                 .disabled(added)
@@ -238,7 +238,7 @@ struct GuidedPeriodGoalSetup: View {
     private var progressDots: some View {
         HStack(spacing: 6) {
             ForEach(Step.allCases, id: \.rawValue) { s in
-                Capsule().fill(s.rawValue <= step.rawValue ? StrandPalette.accent : StrandPalette.hairline)
+                Capsule().fill(s.rawValue <= step.rawValue ? AnyShapeStyle(.tint) : AnyShapeStyle(StrandPalette.hairline))
                     .frame(height: 4)
             }
         }
@@ -279,7 +279,7 @@ struct GuidedPeriodGoalSetup: View {
                            action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                Image(systemName: icon).font(.title2).foregroundStyle(StrandPalette.accent).frame(width: 34)
+                Image(systemName: icon).font(.title2).foregroundStyle(.tint).frame(width: 34)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
@@ -293,7 +293,7 @@ struct GuidedPeriodGoalSetup: View {
             .background(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
                 .fill(StrandPalette.surfaceRaised))
             .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-                .strokeBorder(selected ? StrandPalette.accent : StrandPalette.hairline, lineWidth: selected ? 2 : 1))
+                .strokeBorder(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(StrandPalette.hairline), lineWidth: selected ? 2 : 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -341,7 +341,7 @@ struct GuidedPeriodGoalSetup: View {
             .background(RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
                 .fill(StrandPalette.surfaceRaised))
             .overlay(RoundedRectangle(cornerRadius: NoopMetrics.groupedRadius, style: .continuous)
-                .strokeBorder(selected ? StrandPalette.accent : StrandPalette.hairline, lineWidth: selected ? 2 : 1))
+                .strokeBorder(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(StrandPalette.hairline), lineWidth: selected ? 2 : 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -760,7 +760,7 @@ struct GuidedPeriodGoalSetup: View {
         HStack {
             if step != .period {
                 Button("Back") { endTyping(); withAnimation(StrandMotion.fade) { step = Step(rawValue: step.rawValue - 1) ?? .period } }
-                    .buttonStyle(.plain).foregroundStyle(StrandPalette.accent)
+                    .buttonStyle(.plain).foregroundStyle(.tint)
             }
             Spacer()
             switch step {
@@ -890,7 +890,7 @@ struct StartPacksView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
-            Text("Look").font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.accent)
+            Text("Look").font(StrandFont.caption.weight(.semibold)).foregroundStyle(.tint)
         }
         .frame(width: 220, height: 96, alignment: .topLeading)
         .padding(12)

@@ -65,7 +65,7 @@ struct MissedGoalsBlock: View {
                     Spacer()
                     if let limit, items.count > limit {
                         NavigationLink(value: TabRoute.goals) {
-                            Text("All (\(items.count))").font(StrandFont.caption).foregroundStyle(StrandPalette.accent)
+                            Text("All (\(items.count))").font(StrandFont.caption).foregroundStyle(.tint)
                         }
                         .buttonStyle(.plain)
                     }
@@ -112,7 +112,7 @@ struct MissedGoalsBlock: View {
                             .font(StrandFont.caption.weight(.semibold))
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(StrandPalette.accent)
+                    .foregroundStyle(.tint)
                 }
             }
             .controlSize(.small)

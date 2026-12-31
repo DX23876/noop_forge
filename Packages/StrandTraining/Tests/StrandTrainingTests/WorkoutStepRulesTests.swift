@@ -124,6 +124,9 @@ final class WorkoutStepRulesTests: XCTestCase {
         // What is there stays, and without a working weight nothing is invented.
         XCTAssertEqual(filled([NativeWorkoutSet(index: 0, phase: .warmup, weightKg: 20), work]), [20, 65])
         XCTAssertEqual(filled([NativeWorkoutSet(index: 0, phase: .warmup), NativeWorkoutSet(index: 1)]), [nil, nil])
+        // A warm-up as heavy as the work or heavier is left over from other days; with assistance more kilos are lighter.
+        XCTAssertEqual(filled([NativeWorkoutSet(index: 0, phase: .warmup, weightKg: 100), work]), [32.5, 65])
+        XCTAssertEqual(filled([NativeWorkoutSet(index: 0, phase: .warmup, weightKg: 80), work], mode: .assistedBodyweight), [80, 65])
         XCTAssertEqual(filled([NativeWorkoutSet(index: 0, phase: .warmup), work], mode: .assistedBodyweight), [nil, 65])
     }
 

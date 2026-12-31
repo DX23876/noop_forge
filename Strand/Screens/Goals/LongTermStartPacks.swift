@@ -38,7 +38,7 @@ struct LongTermStartPacksRow: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 0)
-            Text("Look").font(StrandFont.caption.weight(.semibold)).foregroundStyle(StrandPalette.accent)
+            Text("Look").font(StrandFont.caption.weight(.semibold)).foregroundStyle(.tint)
         }
         .frame(width: 220, height: 130, alignment: .topLeading)
         .padding(12)

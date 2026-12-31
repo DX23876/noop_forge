@@ -158,7 +158,7 @@ struct GoalsIntroSheet: View {
                                         @ViewBuilder visual: () -> Visual) -> some View {
         HStack(spacing: 10) {
             Image(systemName: icon).font(.footnote.weight(.semibold))
-                .foregroundStyle(StrandPalette.accent).frame(width: 20).accessibilityHidden(true)
+                .foregroundStyle(.tint).frame(width: 20).accessibilityHidden(true)
             Text(text).font(StrandFont.caption).foregroundStyle(StrandPalette.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -226,7 +226,7 @@ struct GoalsIntroSheet: View {
                 .init(id: "d", fraction: 1, tint: StrandPalette.statusPositive),
             ], height: 34)
             Label("Protected week: series kept", systemImage: "shield")
-                .font(StrandFont.caption).foregroundStyle(StrandPalette.accent)
+                .font(StrandFont.caption).foregroundStyle(.tint)
         }
     }
 }
@@ -255,7 +255,7 @@ struct PeriodGoalsListView: View {
                        trailing: {
                            if items.count > 1 {
                                Button(reordering ? "Done" : "Arrange") { withAnimation { reordering.toggle() } }
-                                   .font(StrandFont.subhead).foregroundStyle(StrandPalette.accent)
+                                   .font(StrandFont.subhead).foregroundStyle(.tint)
                            }
                        }) {
             VStack(alignment: .leading, spacing: 4) {
@@ -277,7 +277,7 @@ struct PeriodGoalsListView: View {
             }
             NavigationLink(value: GoalsRoute.setup(period)) {
                 Label(period == .week ? "Add a weekly goal" : "Add a monthly goal", systemImage: "plus")
-                    .font(StrandFont.footnote).foregroundStyle(StrandPalette.accent)
+                    .font(StrandFont.footnote).foregroundStyle(.tint)
             }
             .buttonStyle(.plain)
         }
@@ -325,7 +325,7 @@ struct PeriodGoalsListView: View {
                             .accessibilityLabel(Text("Move down"))
                     }
                     .buttonStyle(.plain)
-                    .foregroundStyle(StrandPalette.accent)
+                    .foregroundStyle(.tint)
                 }
             }
         }
@@ -422,7 +422,7 @@ struct GoalsArchiveView: View {
             if !past.isEmpty {
                 NavigationLink(value: GoalsRoute.longTerm) {
                     Label("Past long-term goals: \(past.count)", systemImage: "flag.checkered")
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.accent)
+                        .font(StrandFont.footnote).foregroundStyle(.tint)
                 }
                 .buttonStyle(.plain)
             }
@@ -546,7 +546,7 @@ struct GoalsReviewBlock: View {
                         StrandHaptic.commit.play()
                         Task { await tracking.refresh(repo: repo) }
                     }
-                    .font(StrandFont.footnote.weight(.semibold)).foregroundStyle(StrandPalette.accent)
+                    .font(StrandFont.footnote.weight(.semibold)).foregroundStyle(.tint)
                     .buttonStyle(.plain)
                 }
             }
@@ -631,7 +631,7 @@ struct GoalsSettingsView: View {
         Button("Show the explainer again") {
             UserDefaults.standard.set(false, forKey: GoalPrefs.introSeenKey)
         }
-        .font(SettingsRowFont.value).foregroundStyle(StrandPalette.accent)
+        .font(SettingsRowFont.value).foregroundStyle(.tint)
     }
 
     var body: some View {

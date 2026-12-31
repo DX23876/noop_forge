@@ -478,7 +478,7 @@ struct PeriodGoalDetailView: View {
                         refresh()
                     }
                 }
-                .font(StrandFont.footnote.weight(.semibold)).foregroundStyle(StrandPalette.accent)
+                .font(StrandFont.footnote.weight(.semibold)).foregroundStyle(.tint)
                 .buttonStyle(.plain)
             }
         }
@@ -786,7 +786,7 @@ struct PeriodGoalDetailView: View {
                 if let parentId = goal.parentGoalId, let parent = longTerm.goal(id: parentId) {
                     Button { journeyId = parentId } label: {
                         HStack {
-                            Image(systemName: parent.kind.icon).foregroundStyle(StrandPalette.accent)
+                            Image(systemName: parent.kind.icon).foregroundStyle(.tint)
                                 .accessibilityHidden(true)
                             Text(parent.title.isEmpty ? parent.kind.label.localizedCatalogValue : parent.title)
                                 .font(StrandFont.footnote).foregroundStyle(StrandPalette.textPrimary)
@@ -805,7 +805,7 @@ struct PeriodGoalDetailView: View {
                     }
                 } label: {
                     Text(goal.parentGoalId == nil ? "Link to a long-term goal" : "Change link")
-                        .font(StrandFont.footnote).foregroundStyle(StrandPalette.accent)
+                        .font(StrandFont.footnote).foregroundStyle(.tint)
                 }
             }
         }
@@ -953,7 +953,7 @@ struct RestDaysPicker: View {
                         .font(StrandFont.footnote)
                         .frame(maxWidth: .infinity, minHeight: 32)
                         .foregroundStyle(on ? StrandPalette.surfaceRaised : StrandPalette.textPrimary)
-                        .background(Capsule().fill(on ? StrandPalette.accent : StrandPalette.surfaceInset))
+                        .background(Capsule().fill(on ? AnyShapeStyle(.tint) : AnyShapeStyle(StrandPalette.surfaceInset)))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(symbols[weekday - 1]))

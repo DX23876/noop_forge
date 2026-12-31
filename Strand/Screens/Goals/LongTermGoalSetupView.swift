@@ -259,7 +259,7 @@ struct LongTermGoalSetupView: View {
     private var progressDots: some View {
         HStack(spacing: 6) {
             ForEach(Step.allCases, id: \.rawValue) { s in
-                Capsule().fill(s.rawValue <= step.rawValue ? StrandPalette.accent : StrandPalette.hairline)
+                Capsule().fill(s.rawValue <= step.rawValue ? AnyShapeStyle(.tint) : AnyShapeStyle(StrandPalette.hairline))
                     .frame(height: 4)
             }
         }
@@ -370,7 +370,7 @@ struct LongTermGoalSetupView: View {
                     step = .value
                 } label: {
                     HStack(spacing: 14) {
-                        Image(systemName: item.icon).font(.title3).foregroundStyle(StrandPalette.accent)
+                        Image(systemName: item.icon).font(.title3).foregroundStyle(.tint)
                             .frame(width: 30).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(item.title.localizedCatalogValue).font(StrandFont.headline)
@@ -705,7 +705,7 @@ struct LongTermGoalSetupView: View {
 
     private func tileLabel(icon: String, title: String, selected: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Image(systemName: icon).font(.title2).foregroundStyle(StrandPalette.accent).accessibilityHidden(true)
+            Image(systemName: icon).font(.title2).foregroundStyle(.tint).accessibilityHidden(true)
             Text(title).font(StrandFont.headline).foregroundStyle(StrandPalette.textPrimary)
                 .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
@@ -715,7 +715,7 @@ struct LongTermGoalSetupView: View {
         .background(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
             .fill(StrandPalette.surfaceRaised))
         .overlay(RoundedRectangle(cornerRadius: NoopMetrics.cardRadius, style: .continuous)
-            .strokeBorder(selected ? StrandPalette.accent : StrandPalette.hairline, lineWidth: selected ? 2 : 1))
+            .strokeBorder(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(StrandPalette.hairline), lineWidth: selected ? 2 : 1))
         .contentShape(Rectangle())
     }
 
