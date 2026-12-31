@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "Packages/StrandCore/Sources/StrandCore/WorkoutCatalog.swift"
-PAGE = ROOT / "Packages/StrandCore/Sources/StrandCore/RawDonation.swift"
+LISTS = ROOT / "Packages/StrandCore/Sources/StrandCore/RawDonation.swift"
 
 
 def catalogue_sports() -> set[str]:
@@ -24,7 +24,7 @@ def catalogue_sports() -> set[str]:
 
 
 def listed_sports() -> list[str]:
-    text = PAGE.read_text(encoding="utf-8")
+    text = LISTS.read_text(encoding="utf-8")
     names: list[str] = []
     for block in re.findall(r"(?:outdoorSports|indoorSports)\s*=\s*\[(.*?)\]", text, re.S):
         names += re.findall(r'"([^"]+)"', block)
@@ -36,7 +36,7 @@ class DonationSportsTest(unittest.TestCase):
     def test_every_tickable_sport_exists_in_the_catalogue(self):
         catalogue, listed = catalogue_sports(), listed_sports()
         self.assertGreater(len(catalogue), 50, "the catalogue was not read")
-        self.assertGreaterEqual(len(listed), 10, "the page's lists were not read")
+        self.assertGreaterEqual(len(listed), 10, "the core's lists were not read")
         unknown = sorted({name for name in listed if name not in catalogue})
         self.assertEqual(unknown, [], "a sport nobody can match: the tick stays on and no window "
                                       "is ever recorded, silently")

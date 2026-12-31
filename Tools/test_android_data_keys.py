@@ -26,7 +26,6 @@ ALLOWED = {
     "ForgeHealthTab.kt": 1,
     "ForgeHeartRecoveryCard.kt": 1,
     "ForgeMarkedMoments.kt": 1,
-    "ForgeMetricIndex.kt": 1,
     "ForgeMomentum.kt": 1,
     "ForgeRoot.kt": 1,
     "ForgeScoreDay.kt": 1,
