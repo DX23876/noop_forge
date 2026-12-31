@@ -4,7 +4,7 @@ import SwiftUI
 import UIKit
 import StrandCore
 
-/// What the figure does now. A new `turn` plays again (a tap); a gesture brings its scene from the core, and so does the way out after one.
+/// What the figure does now. A new `turn` plays again (a tap); a gesture brings its scene from the core.
 struct FigureAct: Equatable {
     enum What: Equatable { case stand, enter, gesture, leave }
     var what: What
@@ -142,7 +142,7 @@ final class FigureStageView: UIView {
             guard moves, let scene = act.scene else { onDone(act); return }
             if window == nil { waiting = scene } else { play(scene) }
         case .leave:
-            let way = person.leaving(outfit, after: act.scene)
+            let way = person.leaving(outfit)
             run(way, arrives: false, moves: moves, needs: way)
         }
     }
@@ -162,8 +162,7 @@ final class FigureStageView: UIView {
     private func play(_ scene: Figure.Scene) {
         playing?.cancel()
         let clip = [scene.gesture.rawValue]
-        // A demo photo has no steps and stays the picture it is.
-        if !scene.steps.isEmpty, clips?.has(clip) == true { return run(clip, arrives: false, moves: true, needs: clip) }
+        if clips?.has(clip) == true { return run(clip, arrives: false, moves: true, needs: clip) }
         playing = Task { @MainActor [weak self] in
             for step in scene.steps {
                 guard let self, !Task.isCancelled else { return }

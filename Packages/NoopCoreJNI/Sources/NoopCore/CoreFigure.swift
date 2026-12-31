@@ -81,7 +81,7 @@ enum CoreFigure {
                 let stills = shown.map { s in person.stills(s.pose, s.outfit).indices.map { person.still(s.pose, s.outfit, turn: turn + $0) } }
                 return CoreRead.json(Wire(answer: "yes", person: person.rawValue, still: stills?.first, stills: stills,
                                           remarks: shown.flatMap { $0.quiet ? nil : Figure.remarks(by: person, on: today).mapValues(CorePhrase.text) },
-                                          standing: shown.map { person.standing($0.outfit) },
+                                          standing: shown.flatMap { person.standing($0.outfit) },
                                           enter: shown.map { person.entering($0.outfit) }, leave: shown.map { person.leaving($0.outfit) },
                                           pose: shown?.pose.rawValue, spots: spots, text: shown?.sentence.map(CorePhrase.text), entryId: shown?.entryId))
             default: return #"{"error":"unknownOp"}"#

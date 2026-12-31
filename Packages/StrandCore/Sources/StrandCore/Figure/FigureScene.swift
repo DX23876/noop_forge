@@ -17,9 +17,8 @@ public extension Figure {
         case morning, training, after, restDay, night
     }
 
-    /// The gestures somebody shows in painted pictures alone, on every phone: Svea's clothes of an hour and her blanket are painted, her clips
-    /// know only her shirt and leggings.
-    static let painted: [Person: Set<Gesture>] = [.svea: [.morning, .training, .after, .restDay, .night, .relax]]
+    /// The clips somebody needs before any of them is played: the ways in and out and every gesture.
+    static let clips: [String] = ["walkL", "halt", "start", "walkR"] + Gesture.allCases.map(\.rawValue)
 
     /// One picture and how the body stands in it. Lengths are for a figure 164 points high and grow and shrink with it.
     struct Step: Equatable, Codable, Sendable {
@@ -35,16 +34,12 @@ public extension Figure {
         public var steps: [Step]
         /// The picture it stays in after the pictures, and the only one shown where nothing may move.
         public var end: String
-        /// The picture the clip begins and ends in; without one the picture it stays in.
-        public var stand: String
-        /// It has no clip (`Figure.painted`), and nobody walks off out of it: the walk shows other clothes.
-        public var painted: Bool
-        public init(gesture: Gesture, steps: [Step], end: String, stand: String, painted: Bool = false) {
-            self.gesture = gesture; self.steps = steps; self.end = end; self.stand = stand; self.painted = painted
-        }
+        /// The picture the clip begins and ends in; nil for somebody without clips.
+        public var stand: String?
+        public init(gesture: Gesture, steps: [Step], end: String, stand: String? = nil) { self.gesture = gesture; self.steps = steps; self.end = end; self.stand = stand }
 
         /// The picture it stands in before and after, where the phone plays the clip (`moving`) and where it does not.
-        public func rests(moving: Bool) -> String { moving ? stand : end }
+        public func rests(moving: Bool) -> String { moving ? stand ?? end : end }
     }
 
     /// Where it may stand. A new place is a new case, so the switch in one core function covers all of them.
@@ -123,20 +118,14 @@ public extension Figure.Gesture {
 }
 
 public extension Figure.Person {
-    /// The gestures shown in painted pictures, never as a clip.
-    var painted: Set<Figure.Gesture> { Figure.painted[self] ?? [] }
+    /// Whether the apps carry clips of this one.
+    var hasClips: Bool { self == .grist || self == .marv }
 
-    /// The clips somebody needs before any of them is played: the ways in and out and the gestures that are not painted.
-    var clips: [String] { ["walkL", "halt", "start", "walkR"] + Figure.Gesture.allCases.filter { !painted.contains($0) }.map(\.rawValue) }
-
-    /// Standing at rest in those clothes, as every clip begins and ends, or in the painted picture of clothes no clip knows.
-    func standing(_ outfit: Figure.Outfit?) -> String {
-        guard let outfit else { return "figure_\(rawValue)" }
-        return painted.contains { $0.outfit == outfit } ? still(.calm, outfit) : "figure_\(rawValue)_\(outfit.rawValue)0"
+    /// Standing at rest in those clothes, as every clip begins and ends.
+    func standing(_ outfit: Figure.Outfit?) -> String? {
+        guard hasClips else { return nil }
+        return "figure_\(rawValue)" + (outfit.map { "_\($0.rawValue)0" } ?? "")
     }
-
-    /// The clips of the way out after that gesture.
-    func leaving(_ outfit: Figure.Outfit?, after scene: Figure.Scene?) -> [String] { scene?.painted == true ? [] : leaving(outfit) }
 
     func scene(_ g: Figure.Gesture) -> Figure.Scene {
         func p(_ look: String) -> String { "figure_\(rawValue)_\(look)" }
@@ -155,8 +144,7 @@ public extension Figure.Person {
         case .warmUp:
             var run: [Figure.Step] = []
             for _ in 0..<3 { run.append(s("run1", 230, lift: 3)); run.append(s("run2", 230, lift: 3)) }
-            // It stays in the clothes it ran in.
-            run.append(s(painted.contains(.training) ? "action" : "training", 300))
+            run.append(s("training", 300))
             steps = run
         case .relax: steps = [s("relax", 900, lean: -1), s("relax", 900, lean: 1), s("relax", 500)]
         case .playful: steps = sway("fun1", 3)
@@ -167,7 +155,6 @@ public extension Figure.Person {
         case .restDay: steps = sway("rest", 1) + [s("rest2", 700)]
         case .night: steps = sway("night", 1) + [s("night2", 700)]
         }
-        let end = steps[steps.count - 1].picture, isPainted = painted.contains(g)
-        return Figure.Scene(gesture: g, steps: steps, end: end, stand: isPainted ? end : standing(g.outfit), painted: isPainted)
+        return Figure.Scene(gesture: g, steps: steps, end: steps[steps.count - 1].picture, stand: standing(g.outfit))
     }
 }
