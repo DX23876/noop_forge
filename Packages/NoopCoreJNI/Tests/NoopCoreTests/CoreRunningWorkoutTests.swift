@@ -133,6 +133,24 @@ final class CoreRunningWorkoutTests: XCTestCase {
         XCTAssertEqual(history.first?.exercises.first?.sets.count, 1)
     }
 
+    /// Through the phone's own changes: ticking a set lets the page move on again after every exercise.
+    func testThePageMovesOnAfterEveryExercise() async throws {
+        let r = try await reader()
+        let exercises = ["noop:barbell-bench-press", "noop:back-squat", "noop:barbell-row"].map {
+            NativeWorkoutExercise(exerciseId: $0, sets: [NativeWorkoutSet(index: 0, weightKg: 60, reps: 8)])
+        }
+        let draft = WorkoutDraft(title: "Push", startedAt: Int(Date().timeIntervalSince1970), plannedDay: LogicalDay.key(Date()), exercises: exercises)
+        try await r.store.saveWorkoutDraft(draft)
+        let early = await CoreTraining.changeDraft(store: r.store, args: ["change": "moveOn"])
+        XCTAssertNil(early?.cursor, "nothing is done yet")
+        for at in 0..<2 {
+            let tick: [String: Any] = ["change": "set", "exercise": exercises[at].id.uuidString, "set": exercises[at].sets[0].id.uuidString, "done": true]
+            _ = await CoreTraining.changeDraft(store: r.store, args: tick)
+            let moved = await CoreTraining.changeDraft(store: r.store, args: ["change": "moveOn"])
+            XCTAssertEqual(moved?.cursor?.exerciseId, exercises[at + 1].id)
+        }
+    }
+
     func testDroppingTheRunningOneLeavesNoHistory() async throws {
         let r = try await reader()
         let mine = try await running(r)

@@ -130,6 +130,17 @@ final class WorkoutStepRulesTests: XCTestCase {
         XCTAssertEqual(filled([NativeWorkoutSet(index: 0, phase: .warmup), work], mode: .assistedBodyweight), [nil, 65])
     }
 
+    func testAWarmupBelowTheHeaviestSetStaysAndIsNeverBlanked() {
+        func filled(_ warmup: Double, work: [Double], loads: [Double]? = nil) -> Double? {
+            let sets = [NativeWorkoutSet(index: 0, phase: .warmup, weightKg: warmup)] + work.enumerated().map { NativeWorkoutSet(index: $0 + 1, weightKg: $1) }
+            var d = draft([NativeWorkoutExercise(exerciseId: "row", sets: sets)])
+            NativeWorkoutEngine.fillWarmupWeights(of: 0, mode: .weightReps, incrementKg: 2.5, loads: loads, in: &d)
+            return d.exercises[0].sets[0].weightKg
+        }
+        XCTAssertEqual(filled(60, work: [60, 80, 100]), 60, "a pyramid that starts at the warm-up's weight")
+        XCTAssertEqual(filled(20, work: [20], loads: [20]), 20, "nothing lighter is owned")
+    }
+
     func testZeroRestStartsNoTimer() {
         let ex = NativeWorkoutExercise(exerciseId: "curl", sets: [NativeWorkoutSet(index: 0, isCompleted: true), NativeWorkoutSet(index: 1)],
                                        restSeconds: 0)

@@ -81,8 +81,9 @@ final class StudioGuidedModel: ObservableObject {
     /// How the session ended, for the caller that records it.
     func finish(_ answers: StudioCompletionAnswers = StudioCompletionAnswers()) -> StudioGuidedFinish {
         handedOver = true
-        if records { StudioGuidedKeep.clear() }
-        return run.finish(answers)
+        var finish = run.finish(answers)
+        if records { finish.keptId = id }
+        return finish
     }
 
     /// The caller saves the session, so its sensor values are no longer this model's to drop.
@@ -101,7 +102,16 @@ final class StudioGuidedModel: ObservableObject {
         if records { StudioGuidedKeep.clear() }
     }
 
+    /// The session that still waited for its answer when this one began; the view saves it.
+    private var leftBehind: StudioGuidedWaiting?
+
+    func takeLeftBehind() -> StudioGuidedWaiting? {
+        defer { leftBehind = nil }
+        return leftBehind
+    }
+
     func begin() {
+        if records, leftBehind == nil { leftBehind = StudioGuidedKeep.leftBehind(by: id) }
         StudioGuidedKeep.onScreen += 1
         TrainingSensorHub.shared.need(.guided)
         counted = ContinuousClock.now
@@ -144,6 +154,7 @@ struct StudioGuidedSessionView: View {
     @State private var ranBefore = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @WatchedRepository() private var repo: Repository
 
     init(session: StudioSession, profile: AthleteProfile?, heartRate: @escaping () -> Int?,
          recap: @escaping (GuidedPlayer) async -> StudioSessionRecap? = { _ in nil },
@@ -172,12 +183,23 @@ struct StudioGuidedSessionView: View {
     private var tint: Color { StudioKind.tint(model.session.family).color }
 
     var body: some View {
-        content.onAppear { model.begin() }.onDisappear { model.leave() }
+        content.onAppear { model.begin(); saveLeftBehind() }.onDisappear { model.leave() }
             .alert(StudioGuidedKeepText.endTitle, isPresented: $asksToEnd) {
                 Button(StudioGuidedKeepText.goOn, role: .cancel) { if ranBefore, model.player.paused { model.togglePause() } }
                 Button(StudioGuidedKeepText.save) { model.endHere() }
                 Button(StudioGuidedKeepText.discard, role: .destructive) { model.discard(); dismiss() }
             } message: { Text(StudioGuidedKeepText.endBody) }
+    }
+
+    /// One session is written down at a time, so one that was never answered for is saved before this one takes its place.
+    private func saveLeftBehind() {
+        guard let left = model.takeLeftBehind() else { return }
+        let repo = repo
+        Task {
+            let studio = StudioController()
+            await studio.load(repo: repo)
+            await studio.saveWaiting(left, repo: repo)
+        }
     }
 
     /// The X: under a minute it just leaves, after that it pauses and asks what becomes of the session.
@@ -194,7 +216,10 @@ struct StudioGuidedSessionView: View {
 
     @ViewBuilder private var content: some View {
         let player = model.player
-        if player.isFinished {
+        if player.isFinished, !model.run.worthSaving {
+            // Skipped through in under a minute: there is nothing to save, so it goes as the X would let it go.
+            ForgeColor.guidedStage.ignoresSafeArea().onAppear { model.discard(); dismiss() }
+        } else if player.isFinished {
             StudioCompletionView(session: model.session, seconds: player.totalSeconds, recap: finishedRecap, tint: tint,
                                  onSave: { answers in
                                      onFinish(model.finish(answers))

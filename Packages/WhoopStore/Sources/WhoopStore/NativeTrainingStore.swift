@@ -354,8 +354,9 @@ extension WhoopStore {
                                                arguments: [id]) ?? false
                 for row in others {
                     let data: Data = row["payload"]
-                    let other = try? JSONDecoder().decode(WorkoutDraft.self, from: data)
-                    if let other, ForgottenWorkout.holdsWork(other) {
+                    // One this version cannot read may hold logged work: it stays aside.
+                    guard let other = try? JSONDecoder().decode(WorkoutDraft.self, from: data) else { continue }
+                    if ForgottenWorkout.holdsWork(other) {
                         guard stored else { throw WorkoutDraftError.otherRunning(other.id) }
                         continue
                     }
@@ -370,12 +371,11 @@ extension WhoopStore {
         }
     }
 
+    /// The unfinished workout. One that cannot be read counts as none, so it never keeps the next workout from starting.
     public func workoutDraft() async throws -> WorkoutDraft? {
         try syncRead { db in
-            guard let data = try Data.fetchOne(db, sql: "SELECT payload FROM trainingWorkoutDraft ORDER BY updatedAtTs DESC LIMIT 1") else {
-                return nil
-            }
-            return try JSONDecoder().decode(WorkoutDraft.self, from: data)
+            try Data.fetchAll(db, sql: "SELECT payload FROM trainingWorkoutDraft ORDER BY updatedAtTs DESC")
+                .lazy.compactMap { try? JSONDecoder().decode(WorkoutDraft.self, from: $0) }.first
         }
     }
 

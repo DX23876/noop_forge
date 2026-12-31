@@ -104,6 +104,9 @@ internal object RestRules {
         known = true
     }
 
+    /** What the kept rest was written with, until the core's answer is there. */
+    fun presume(countsPastZero: Boolean) { if (!known) this.countsPastZero = countsPastZero }
+
     /** Reads what the core holds; blocking. */
     fun load(context: Context) {
         com.noop.core.CorePrefs.readOrNull(context)?.let { take(it.optString(KEY).ifEmpty { null }) }

@@ -937,6 +937,7 @@ struct GoalMonthCalendar: View {
 /// Seven weekday chips in the training week's order.
 struct RestDaysPicker: View {
     @FollowsSettings private var followed
+    @Environment(\.noopButtonTint) private var tint
     @Binding var selection: Set<Int>
 
     var body: some View {
@@ -953,7 +954,7 @@ struct RestDaysPicker: View {
                         .font(StrandFont.footnote)
                         .frame(maxWidth: .infinity, minHeight: 32)
                         .foregroundStyle(on ? StrandPalette.surfaceRaised : StrandPalette.textPrimary)
-                        .background(Capsule().fill(on ? AnyShapeStyle(.tint) : AnyShapeStyle(StrandPalette.surfaceInset)))
+                        .background(Capsule().fill(on ? (tint ?? StrandPalette.accent).solidFill(under: StrandPalette.surfaceRaised) : StrandPalette.surfaceInset))
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(symbols[weekday - 1]))

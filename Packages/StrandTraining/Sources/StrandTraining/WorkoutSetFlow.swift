@@ -67,11 +67,23 @@ extension NativeWorkoutEngine {
         return nil
     }
 
+    /// Ticks a set off or takes the tick back. Every surface that logs a set does it here: the cursor then stands on the
+    /// exercise just logged, so the page may move on again after the last exercise it opened by itself or by hand.
+    public static func setCompleted(_ done: Bool, set setIndex: Int, ofExercise exerciseIndex: Int, in draft: inout WorkoutDraft) {
+        guard draft.exercises.indices.contains(exerciseIndex),
+              draft.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
+        draft.exercises[exerciseIndex].sets[setIndex].isCompleted = done
+        guard done else { return }
+        let entry = draft.exercises[exerciseIndex]
+        draft.cursor = .init(exerciseId: entry.id, setId: entry.sets.first { !$0.isCompleted }?.id)
+    }
+
     /// Puts the cursor on the exercise the next open set belongs to, for a page that shows one exercise at a time. An
-    /// exercise the wearer opened by hand stays. True when the exercise changed.
+    /// exercise the wearer opened by hand stays, and nothing moves before the first set is done. True when the exercise changed.
     @discardableResult
     public static func moveOn(in draft: inout WorkoutDraft) -> Bool {
-        guard draft.cursor?.isAhead != true, let next = nextOpenSet(in: draft) else { return false }
+        guard draft.cursor?.isAhead != true, draft.exercises.contains(where: { $0.sets.contains(where: \.isCompleted) }),
+              let next = nextOpenSet(in: draft) else { return false }
         let exercise = draft.exercises[next.exercise]
         guard exercise.id != (draft.cursor?.exerciseId ?? draft.exercises.first?.id) else { return false }
         draft.cursor = .init(exerciseId: exercise.id, setId: exercise.sets[next.set].id, isAhead: true)

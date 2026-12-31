@@ -41,10 +41,11 @@ import org.json.JSONObject
 
 /**
  * [setup] is the plan's. [offersOnly]: only what waits for an answer and no filled button, for a page about something
- * else. [missing]: also why a value is still missing. [onChanged] runs after an answer.
+ * else. [families]: only of these sports, the plan's own. [missing]: also why a value is still missing. [onChanged] runs after an answer.
  */
 @Composable
-fun LearnedThresholdsView(setup: JSONObject?, offersOnly: Boolean = false, missing: Boolean = false, onChanged: () -> Unit = {}) {
+fun LearnedThresholdsView(setup: JSONObject?, offersOnly: Boolean = false, missing: Boolean = false, families: Set<String>? = null,
+                          onChanged: () -> Unit = {}) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var learned by remember { mutableStateOf(emptyList<JSONObject>()) }
@@ -53,7 +54,7 @@ fun LearnedThresholdsView(setup: JSONObject?, offersOnly: Boolean = false, missi
     fun answer(act: () -> Unit) {
         scope.launch { withContext(Dispatchers.IO) { act() }; revision++; onChanged() }
     }
-    val shown = learned.filter { it.optJSONObject("card")?.let { c -> !offersOnly || c.str("accept") != null } == true }
+    val shown = learned.filter { families == null || it.optString("family") in families }.filter { it.optJSONObject("card")?.let { c -> !offersOnly || c.str("accept") != null } == true }
     val firstOffer = shown.firstOrNull { it.optJSONObject("card")?.str("accept") != null }
     for (l in shown) {
         ThresholdOfferCard(l.optJSONObject("card") ?: continue, filled = !offersOnly && l === firstOffer,

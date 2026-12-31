@@ -294,6 +294,8 @@ final class StudioController: ObservableObject {
     /// is the plan week the session was opened from (the plan page opens any week's); nil reads today's.
     func recordGuided(_ session: StudioSession, plan: StudioPlan?, week: Int? = nil, finish: StudioGuidedFinish,
                       repo: any StudioRepository) async {
+        // Only once it is stored: an app closed while it saves finds the session again.
+        defer { if let id = finish.keptId { StudioGuidedKeep.clear(id) } }
         let now = Int(Date().timeIntervalSince1970)
         guard let row = StudioSessionRecord.workout(session, activeSeconds: finish.seconds, startTs: finish.startTs,
                                                     endTs: finish.endTs) else {

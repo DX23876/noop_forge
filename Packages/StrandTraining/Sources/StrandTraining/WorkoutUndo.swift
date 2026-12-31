@@ -46,6 +46,6 @@ public extension NativeWorkoutEngine {
             }
             draft.exercises.insert(entry, at: min(undo.position, draft.exercises.count))
         }
-        draft.cursor = ActiveExerciseCursor(exerciseId: entry.id, setId: entry.sets.first { !$0.isCompleted }?.id)
+        draft.cursor = ActiveExerciseCursor(exerciseId: entry.id, setId: entry.sets.first { !$0.isCompleted }?.id, isAhead: true)
     }
 }

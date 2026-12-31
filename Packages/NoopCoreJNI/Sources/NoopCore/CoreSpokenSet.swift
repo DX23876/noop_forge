@@ -27,8 +27,7 @@ extension CoreTraining {
             }
             let isNew = proposal.kind == .newSet, entry = draft.exercises[at.exercise]
             if isNew {
-                draft.exercises[at.exercise].sets[at.set].isCompleted = true
-                draft.cursor = .init(exerciseId: entry.id, setId: draft.exercises[at.exercise].sets.first { !$0.isCompleted }?.id)
+                NativeWorkoutEngine.setCompleted(true, set: at.set, ofExercise: at.exercise, in: &draft)
             }
             draft.updatedAt = max(draft.updatedAt + 1, now)
             try await store.saveWorkoutDraft(draft)

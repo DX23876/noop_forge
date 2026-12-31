@@ -215,6 +215,8 @@ fun StudioGuidedSessionView(script: JSONObject, heartRate: () -> Int?, onFinish:
             onFinish(JSONObject().put("ended", true))
         }
     }
+    // Skipped through in under a minute: there is nothing to save, so it goes as the X would let it go.
+    LaunchedEffect(finished, token) { if (finished && token != null && page?.optBoolean("worthSaving") != true) end() }
     fun finish(answers: JSONObject?) {
         if (closing) return
         closing = true
@@ -256,6 +258,7 @@ fun StudioGuidedSessionView(script: JSONObject, heartRate: () -> Int?, onFinish:
         val tint = studioTint(p?.str("tint"))
         Box(Modifier.fillMaxSize().background(Forge.colors.canvas)) {
             if (p == null) return@Box
+            if (finished && !p.optBoolean("worthSaving")) return@Box
             if (finished) {
                 Box(Modifier.statusBarsPadding().padding(24.dp)) {
                     StudioCompletionView(session = p.optJSONObject("session") ?: JSONObject(),

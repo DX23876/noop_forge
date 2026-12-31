@@ -548,6 +548,8 @@ struct StudioGuidedFinish: Equatable {
     var sensors = false
     /// How a run with walking breaks went; nil when nobody said, then the time played decides.
     var runWalk: LadderProgress.Outcome? = nil
+    /// The written down session this one was, cleared once it is stored (`StudioGuidedKeep`).
+    var keptId: UUID? = nil
 }
 
 /// Live pacing in words: what the power meter or foot pod says, what to do about it, and ahead or behind.

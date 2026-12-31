@@ -167,6 +167,21 @@ final class NativeTrainingStoreTests: XCTestCase {
         XCTAssertEqual(storedWorkouts, [workout])
     }
 
+    func testAWorkoutThatCannotBeReadStaysAsideAndBlocksNothing() async throws {
+        let store = try await WhoopStore.inMemory()
+        try await store.syncWrite { db in
+            try db.execute(sql: "INSERT INTO trainingWorkoutDraft (id, updatedAtTs, payload) VALUES ('old', 9999, ?)", arguments: [Data("{}".utf8)])
+        }
+        let none = try await store.workoutDraft()
+        XCTAssertNil(none)
+        let new = WorkoutDraft(title: "New", startedAt: 200, plannedDay: "2026-09-14")
+        try await store.saveWorkoutDraft(new)
+        let running = try await store.workoutDraft()
+        XCTAssertEqual(running?.id, new.id)
+        let rows = try await store.syncRead { db in try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM trainingWorkoutDraft") }
+        XCTAssertEqual(rows, 2, "the unreadable one is kept")
+    }
+
     func testCompleteWorkoutDomainRoundTripsNormalizedStorage() async throws {
         let store = try await WhoopStore.inMemory()
         let originId = UUID()

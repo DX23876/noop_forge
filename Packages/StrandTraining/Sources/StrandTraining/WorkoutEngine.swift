@@ -355,7 +355,7 @@ public enum NativeWorkoutEngine {
         draft.exercises = rest + moving
         let open = { (e: NativeWorkoutExercise) in e.sets.contains { !$0.isCompleted } }
         if let next = rest.dropFirst(from).first(where: open) ?? rest.first(where: open) ?? moving.first {
-            draft.cursor = .init(exerciseId: next.id, setId: next.sets.first { !$0.isCompleted }?.id)
+            draft.cursor = .init(exerciseId: next.id, setId: next.sets.first { !$0.isCompleted }?.id, isAhead: true)
         }
         touch(&draft)
     }
@@ -428,28 +428,31 @@ public enum NativeWorkoutEngine {
 
     /// Gives a planned warm-up set its weight once the working weight is known. A plan writes its warm-ups without one
     /// (nobody checked what the wearer lifts), and a first session after an import has no earlier warm-up to repeat.
-    /// A weight that is already there stays.
+    /// A weight that is already there stays while it is lighter than the exercise's heaviest working set.
     public static func fillWarmupWeights(of index: Int, mode: TrainingMeasurementMode, incrementKg: Double,
                                          loads: [Double]? = nil, in draft: inout WorkoutDraft) {
         guard draft.exercises.indices.contains(index) else { return }
         let sets = draft.exercises[index].sets
         let warmups = sets.indices.filter { sets[$0].phase == .warmup }
         let work = sets.first { $0.phase == .work }?.weightKg
-        // A warm-up at or above the work it leads to is left over from heavier days (100 kg before 72.5 kg): written anew.
+        let heaviest = sets.filter { $0.phase == .work }.compactMap(\.weightKg).max()
+        // A warm-up at or above all the work it leads to is left over from heavier days (100 kg before 72.5 kg): written anew.
         // With assistance more kilos are the lighter set, so there it stays.
         func isDue(_ set: NativeWorkoutSet) -> Bool {
             guard !set.isCompleted else { return false }
             guard let kg = set.weightKg else { return true }
-            return mode == .weightReps && work.map { $0 > 0 && kg >= $0 } == true
+            return mode == .weightReps && heaviest.map { $0 > 0 && kg >= $0 } == true
         }
         guard warmups.contains(where: { isDue(sets[$0]) }) else { return }
         let shares: [WarmupStep] = warmups.count == 1 ? [WarmupStep(share: 0.5, reps: 8)] : warmups.indices.map {
             WarmupStep(share: 0.35 + 0.45 * Double($0) / Double(warmups.count - 1), reps: 6)
         }
         for (position, setIndex) in warmups.enumerated() where isDue(sets[setIndex]) {
-            draft.exercises[index].sets[setIndex].weightKg = WarmupPlanner.suggestedSets(
+            let planned = WarmupPlanner.suggestedSets(
                 firstWorkSetKg: work, mode: mode, incrementKg: incrementKg, steps: [shares[position]], loads: loads)
                 .first?.targetWeightKg.flatMap { $0 > 0 ? $0 : nil }
+            // Without a lighter weight at hand the one that is there is better than an empty field.
+            if let planned { draft.exercises[index].sets[setIndex].weightKg = planned }
         }
     }
 

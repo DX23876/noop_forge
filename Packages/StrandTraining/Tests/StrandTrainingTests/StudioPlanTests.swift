@@ -164,6 +164,14 @@ final class StudioPlanTests: XCTestCase {
         XCTAssertNil(p.nextSession(after: "2027-01-10"), "after the season")
     }
 
+    func testASessionTrainedAheadIsNotNamedAsTheNextOne() {
+        let friday = run(40, on: .friday)
+        let p = plan(phases: [StudioPhase(kind: .base, weeks: 2, template: [lift(on: .monday), friday])])
+        XCTAssertEqual(p.nextSession(after: "2026-12-16", sessionId: friday.id)?.day, "2026-12-21")
+        XCTAssertEqual(p.nextSession(after: "2026-12-16", done: [friday.id])?.day, "2026-12-21")
+        XCTAssertEqual(p.nextSession(after: "2026-12-16")?.day, "2026-12-18")
+    }
+
     /// After the morning session of a double day, the evening one comes next, not tomorrow's.
     func testNextSessionAfterASessionKeepsTheSameDaysLaterOne() {
         var morning = lift(on: .monday)

@@ -95,7 +95,8 @@ struct StudioPlanView: View {
                                     } : nil)
                         .id(selected)
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
-                    LearnedThresholdsView(cards: learned.offers, filled: false) { card, answer in
+                    LearnedThresholdsView(cards: learned.offers.filter { card in weeks.contains { $0.minutes.contains { $0.family == card.family } } },
+                                          filled: false) { card, answer in
                         Task { await learned.answer(card, answer, repo: repo); await studio.load(repo: repo); await loadMeasured() }
                     }
                     if let radar { TrainingRadarCard(card: radar) }

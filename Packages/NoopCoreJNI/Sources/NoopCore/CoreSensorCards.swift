@@ -33,7 +33,7 @@ enum CoreSensorCards {
                                                       stated: stated, now: now)
             return CoreTrainerExport.object(["cards": learned.map { l -> [String: Any] in
                 var out: [String: Any] = ["kind": l.kind.rawValue, "name": ThresholdCardText.name(l.kind)]
-                if let card = ThresholdCard.make(l) { out["card"] = CoreTrainerExport.encode(card) }
+                if let card = ThresholdCard.make(l) { out["card"] = CoreTrainerExport.encode(card); out["family"] = card.family.rawValue }
                 if let offer = l.offer { out["offer"] = CoreTrainerExport.encode(offer) }
                 if let why = l.refusal { out["missing"] = ThresholdCardText.refusal(why, l.kind) }
                 return out

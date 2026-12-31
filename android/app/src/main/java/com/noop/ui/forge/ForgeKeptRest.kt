@@ -14,6 +14,7 @@ import com.noop.core.CoreTraining
  */
 internal object KeptRest {
     private const val KEY = "rest"
+    private const val PAST_ZERO = "countsPastZero"
     private val held = mutableStateOf<RunningRest?>(null)
     private var read = false
 
@@ -24,6 +25,8 @@ internal object KeptRest {
         val app = context.applicationContext
         if (!read) {
             read = true
+            // Whether it counts past zero is read from the core only later.
+            RestRules.presume(store(app).getBoolean(PAST_ZERO, false))
             held.value = store(app).getString(KEY, null)?.let(::parse)
         }
         // One that ran out while nobody looked is over: its notification was the end of it.
@@ -39,7 +42,7 @@ internal object KeptRest {
 
     private fun keep(context: Context, rest: RunningRest?) {
         held.value = rest
-        store(context).edit().apply { if (rest == null) remove(KEY) else putString(KEY, text(rest)) }.apply()
+        store(context).edit().apply { if (rest == null) remove(KEY) else putString(KEY, text(rest)).putBoolean(PAST_ZERO, RestRules.countsPastZero) }.apply()
     }
 
     /** The band that draws [rest] goes: whether the workout still counts it. */

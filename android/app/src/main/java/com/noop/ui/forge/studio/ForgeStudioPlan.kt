@@ -214,7 +214,8 @@ fun StudioPlanView(plan: JSONObject, onClose: () -> Unit, onStartRoutine: ((JSON
                             },
                             today = p.optString("today"), onHoldDay = if (movesDays) ({ movingDay = it to null }) else null)
                     }
-                    LearnedThresholdsView(shown.optJSONObject("setup"), offersOnly = true) { revision++ }
+                    LearnedThresholdsView(shown.optJSONObject("setup"), offersOnly = true, families = p.optJSONArray("season").objects()
+                        .flatMap { it.optJSONArray("parts").objects() }.map { it.optString("family") }.toSet()) { revision++ }
                     radar?.let { TrainingRadarCard(it) }
                     p.optJSONObject("stepUp")?.let { step ->
                         BalanceStepUp(step.optString("level"),

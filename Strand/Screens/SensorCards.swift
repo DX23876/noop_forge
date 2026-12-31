@@ -299,6 +299,8 @@ struct ThresholdCard: Codable, Equatable, Identifiable {
     var clear: String?
     var info: [String]
     var id: String { kind }
+    /// The sport it belongs to: a plan without it does not ask about it.
+    var family: PlannedDay.Family { kind == ThresholdKind.swimSpeed.rawValue ? .swimming : .cycling }
 
     /// The offer, else the value in use, else nil. `reason` is what the profile page may say instead.
     static func make(_ l: SessionMeasures.Learned) -> ThresholdCard? {

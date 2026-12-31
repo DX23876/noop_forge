@@ -50,6 +50,22 @@ enum StudioGuidedKeep {
         written = mark
     }
 
+    /// Clears the session with `id` and leaves one that started meanwhile alone.
+    static func clear(_ id: UUID, defaults: UserDefaults = .standard) {
+        guard written(defaults)?.id == id else { return }
+        clear(defaults: defaults)
+    }
+
+    /// A session of another screen that still waits when the one with `id` begins, whatever is on screen.
+    static func leftBehind(by id: UUID, defaults: UserDefaults = .standard) -> StudioGuidedWaiting? {
+        guard let left = written(defaults), left.id != id, left.restored.worthSaving else { return nil }
+        return left
+    }
+
+    private static func written(_ defaults: UserDefaults) -> StudioGuidedWaiting? {
+        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(StudioGuidedWaiting.self, from: $0) }
+    }
+
     static func clear(defaults: UserDefaults = .standard) {
         defaults.removeObject(forKey: key)
         written = nil
@@ -103,6 +119,6 @@ extension StudioController {
         var plan: StudioPlan?
         if let id = waiting.planId { plan = await self.plan(id: id, repo: repo) }
         await recordGuided(run.session, plan: plan, week: waiting.week, finish: run.finish(), repo: repo)
-        StudioGuidedKeep.clear()
+        StudioGuidedKeep.clear(waiting.id)
     }
 }

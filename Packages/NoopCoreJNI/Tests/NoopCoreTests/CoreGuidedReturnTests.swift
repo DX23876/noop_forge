@@ -167,6 +167,21 @@ final class CoreGuidedReturnTests: XCTestCase {
         _ = try await call("guidedEnd", ["token": next], r)
     }
 
+    /// The iPhone clears a session once it is stored; one begun meanwhile stays.
+    func testAStoredSessionClearsOnlyItself() {
+        var run = StudioGuidedRun(session: session, profile: nil)
+        _ = run.tick(heartRate: nil, seconds: 420)
+        let first = UUID(), second = UUID()
+        StudioGuidedKeep.note(first, run, planId: nil, week: nil)
+        XCTAssertNil(StudioGuidedKeep.leftBehind(by: first))
+        XCTAssertEqual(StudioGuidedKeep.leftBehind(by: second)?.id, first)
+        StudioGuidedKeep.note(second, run, planId: nil, week: nil)
+        StudioGuidedKeep.clear(first)
+        XCTAssertEqual(StudioGuidedKeep.waiting()?.id, second)
+        StudioGuidedKeep.clear(second)
+        XCTAssertNil(StudioGuidedKeep.waiting())
+    }
+
     /// A demo page records nothing, so nothing of it is offered later.
     func testADemoLeavesNothingBehind() async throws {
         let r = try await reader()

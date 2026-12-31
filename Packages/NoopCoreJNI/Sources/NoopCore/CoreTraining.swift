@@ -621,7 +621,7 @@ public enum CoreTraining {
         // A running timed set is finished, as on the iPhone: the lifter is under the bar or in the plank.
         if draft.timer?.kind == .timedSet,
            let place = NativeWorkoutEngine.finishTimedSet(in: &draft, now: Int(Date().timeIntervalSince1970)) {
-            draft.exercises[place.exercise].sets[place.set].isCompleted = true
+            NativeWorkoutEngine.setCompleted(true, set: place.set, ofExercise: place.exercise, in: &draft)
             guard (try? await store.saveWorkoutDraft(draft)) != nil else { return StrapStep(outcome: "noDraft") }
             return StrapStep(outcome: "completed", exerciseId: draft.exercises[place.exercise].exerciseId, draft: draft)
         }
@@ -634,7 +634,7 @@ public enum CoreTraining {
                              segment: set.parentSetId == nil ? nil : (set.intensifier == .restPause ? "restPause" : "drop"),
                              number: NativeWorkoutEngine.workingSetNumber(of: next.set, in: exercise.sets))
         guard NativeWorkoutEngine.hasLoggableValues(set, mode: modes[exercise.exerciseId]) else { return step }
-        draft.exercises[next.exercise].sets[next.set].isCompleted = true
+        NativeWorkoutEngine.setCompleted(true, set: next.set, ofExercise: next.exercise, in: &draft)
         draft.updatedAt = Int(Date().timeIntervalSince1970)
         guard (try? await store.saveWorkoutDraft(draft)) != nil else { return StrapStep(outcome: "noDraft") }
         return StrapStep(outcome: "completed", exerciseId: step.exerciseId, warmup: step.warmup, segment: step.segment,
@@ -664,7 +664,9 @@ public enum CoreTraining {
             if args["durationS"] is NSNull { draft.exercises[e].sets[i].durationS = nil }
             if let value = args["distanceM"] as? NSNumber { draft.exercises[e].sets[i].distanceM = value.doubleValue }
             if args["distanceM"] is NSNull { draft.exercises[e].sets[i].distanceM = nil }
-            if let done = args["done"] as? Bool { draft.exercises[e].sets[i].isCompleted = done }
+            if let done = args["done"] as? Bool, done != draft.exercises[e].sets[i].isCompleted {
+                NativeWorkoutEngine.setCompleted(done, set: i, ofExercise: e, in: &draft)
+            }
             // The set's effort on the scale Settings › Training picks (`NativeWorkoutSessionModel.setEffort`); null clears it.
             if let scale = (args["effortScale"] as? String).flatMap(TrainingEffortScale.init(rawValue:)),
                let value = (args["effortValue"] as? NSNumber)?.doubleValue {
@@ -804,7 +806,7 @@ public enum CoreTraining {
                 .map { draft.exercises[$0].id }
             try? NativeWorkoutEngine.skipRemainingSets(of: exerciseUUID, in: &draft)
             if let nextId, let next = draft.exercises.first(where: { $0.id == nextId }) {
-                draft.cursor = .init(exerciseId: nextId, setId: next.sets.first(where: { !$0.isCompleted })?.id)
+                draft.cursor = .init(exerciseId: nextId, setId: next.sets.first(where: { !$0.isCompleted })?.id, isAhead: true)
             }
         case "setKind":
             // A set's phase (`work`, `warmup`) and intensifier (`none`, `failure`, `amrap`, as the engine names them).

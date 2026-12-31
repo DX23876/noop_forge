@@ -24,6 +24,34 @@ final class WorkoutSetFlowTests: XCTestCase {
         draft.exercises[exercise].sets.map(\.weightKg)
     }
 
+    // MARK: - Moving on
+
+    func testThePageMovesOnAfterEveryExerciseAndNeverBeforeTheFirstSet() {
+        var d = draft([exercise("a", weights: [50]), exercise("b", weights: [50]), exercise("c", weights: [50])])
+        d.cursor = nil
+        XCTAssertFalse(NativeWorkoutEngine.moveOn(in: &d), "nothing is done yet")
+        for next in 1...2 {
+            NativeWorkoutEngine.setCompleted(true, set: 0, ofExercise: next - 1, in: &d)
+            XCTAssertTrue(NativeWorkoutEngine.moveOn(in: &d))
+            XCTAssertEqual(d.cursor?.exerciseId, d.exercises[next].id)
+        }
+    }
+
+    func testASupersetAlternatesAndStaysPutUntilASetIsDone() {
+        let group = UUID()
+        var d = draft([exercise("a", weights: [50, 50], superset: group), exercise("b", weights: [50, 50], superset: group)])
+        XCTAssertFalse(NativeWorkoutEngine.moveOn(in: &d))
+        var seen: [Int] = []
+        for _ in 0..<3 {
+            guard let next = NativeWorkoutEngine.nextOpenSet(in: d) else { break }
+            let at = seen.isEmpty ? 0 : next.exercise
+            seen.append(at)
+            NativeWorkoutEngine.setCompleted(true, set: d.exercises[at].sets.firstIndex { !$0.isCompleted }!, ofExercise: at, in: &d)
+            NativeWorkoutEngine.moveOn(in: &d)
+        }
+        XCTAssertEqual(seen, [0, 1, 0])
+    }
+
     // MARK: - Following an edit
 
     func testLaterSetsRidingAlongWithThePlanFollowAChangedWeight() {

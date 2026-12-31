@@ -32,7 +32,7 @@ internal fun LoggerMovesOn(draft: CoreTraining.Draft, layout: String, nextSet: S
     }
     val done = draft.exercises.sumOf { e -> e.sets.count { it.done } }
     LaunchedEffect(layout, done, draft.activeIndex, draft.paused, timedSet, rest) {
-        if (layout != "focus" || done == 0 || draft.paused || timedSet || rest?.pausedLeftMs != null) return@LaunchedEffect
+        if (layout != "focus" || draft.paused || timedSet || rest?.pausedLeftMs != null) return@LaunchedEffect
         delay(rest?.let { (it.endsAtMs - System.currentTimeMillis()).coerceAtLeast(0) } ?: if (asksEffort) 4_000L else 800L)
         moveOn()
     }

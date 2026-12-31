@@ -14,6 +14,7 @@ struct ContentView: View {
     var body: some View {
         ZStack {
             RootView()
+                .noopTint(StrandPalette.accent)
             if !onboarded {
                 OnboardingWizard(onFinished: {
                     onboarded = true

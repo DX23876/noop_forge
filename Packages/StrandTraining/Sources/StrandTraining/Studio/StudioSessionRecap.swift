@@ -61,7 +61,7 @@ public struct StudioSessionRecap: Equatable, Sendable {
             stepsDone: stepsDone, stepsTotal: stepsTotal,
             inBandPercent: player?.inBandShare.map { Int(($0 * 100).rounded()) },
             goals: Array(goals),
-            next: plan.nextSession(after: day, sessionId: session.id).map { Next(day: $0.day, session: $0.session) },
+            next: plan.nextSession(after: day, sessionId: session.id, done: doneThisWeek).map { Next(day: $0.day, session: $0.session) },
             isFirst: doneBefore == 0)
     }
 }

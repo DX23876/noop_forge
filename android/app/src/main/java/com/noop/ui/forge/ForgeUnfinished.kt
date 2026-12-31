@@ -57,7 +57,8 @@ internal fun ForgeUnfinishedHost(viewModel: AppViewModel) {
     LaunchedEffect(asks, parked) {
         if (asks == 0 || ForgeDemoStart.requested(context) || workout != null || guided != null || resumed) return@LaunchedEffect
         failed = false
-        workout = core(context) { CoreTraining.forgotten() }
+        // The open logger is still at it, as on the iPhone: nothing is asked or dropped under it.
+        workout = if (RestNotification.loggerOnScreen) null else core(context) { CoreTraining.forgotten() }
         if (workout == null) guided = core(context) { CoreStudio.call(context, "studio.session.guidedWaiting") }?.optJSONObject("waiting")
     }
 

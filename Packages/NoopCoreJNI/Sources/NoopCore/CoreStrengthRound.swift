@@ -317,7 +317,7 @@ extension CoreTraining {
             case "finishTimedSet":
                 // The set is ticked off with the time it was held; the rest runs on the page.
                 guard let place = NativeWorkoutEngine.finishTimedSet(in: &draft, now: now) else { return false }
-                draft.exercises[place.exercise].sets[place.set].isCompleted = true
+                NativeWorkoutEngine.setCompleted(true, set: place.set, ofExercise: place.exercise, in: &draft)
             case "holdPerRep":
                 // One named set, or every open working set of the exercise, as the iPhone's sheet sets it.
                 guard let exercise = uuid("exercise"), let e = draft.exercises.firstIndex(where: { $0.id == exercise })

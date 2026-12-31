@@ -67,16 +67,19 @@ enum GoalOffers {
     /// The packs whose goals can both be measured, with recommended targets.
     static func packs(for period: PeriodGoal.Period, inputs: PeriodGoalInputs, now: Date, calendar: Calendar) -> [Pack] {
         func pack(_ id: String, _ title: String, _ icon: String, _ metrics: [PeriodMetric], sports: [String] = []) -> Pack? {
+            var ahead = false
             let goals: [PeriodGoal] = metrics.compactMap { metric in
                 guard PeriodGoalTracker.availability(metric, inputs: inputs, now: now, calendar: calendar) == .available else { return nil }
                 var goal = PeriodGoal(metric: metric, period: period, target: metric.defaultTarget(for: period),
                                       threshold: metric.defaultThreshold, sportFilter: metric.isWorkoutBased ? sports : [])
                 if let advice = PeriodGoalTracker.recommendation(for: goal, inputs: inputs, now: now, calendar: calendar) {
                     goal.target = advice.recommended.value
-                }
+                    if advice.usual < goal.target { ahead = true }
+                } else { ahead = true }
                 return goal
             }
-            return goals.count == metrics.count ? Pack(id: id, title: title, icon: icon, goals: goals) : nil
+            // A pack the wearer already lives by in every part is no offer.
+            return ahead && goals.count == metrics.count ? Pack(id: id, title: title, icon: icon, goals: goals) : nil
         }
         return [
             pack("fit", String(localized: "Stay fit"), "figure.mixed.cardio", [.workouts, .stepDays]),

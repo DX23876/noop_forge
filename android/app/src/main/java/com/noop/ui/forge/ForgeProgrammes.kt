@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FitnessCenter
@@ -326,7 +327,8 @@ private fun DrillPage(drill: JSONObject, onClose: () -> Unit) {
 @Composable
 internal fun MovementStep(number: Int, text: String) {
     Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(number.toString(), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary)
+        Text(number.toString(), style = Forge.type.body.copy(fontWeight = FontWeight.SemiBold), color = Forge.colors.textSecondary,
+             modifier = Modifier.widthIn(min = 20.dp))
         Text(text, style = Forge.type.body, color = Forge.colors.text, modifier = Modifier.weight(1f))
     }
 }

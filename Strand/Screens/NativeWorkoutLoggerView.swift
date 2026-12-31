@@ -62,6 +62,8 @@ struct NativeWorkoutLoggerView: View {
     /// (the dormant Lift Log's session view) was not reachable from anywhere (2026-11-20) and is removed.
     @State private var finishing = false
     @State private var sessionRpe: Double?
+    /// The rating the page filled in by itself; while it still stands, it follows the sets.
+    @State private var filledRpe: Double?
     @State private var confirmingDiscard = false
     @FocusState private var focusedSetField: TrainingSetField?
     /// What is typed into the focused decimal field, kept as typed until focus moves on.
@@ -318,7 +320,11 @@ struct NativeWorkoutLoggerView: View {
                 Button("OK", role: .cancel) {}
             } message: { Text(model.errorMessage ?? "") }
             .sheet(isPresented: $finishing) {
-                finishSheet.onAppear { if sessionRpe == nil { sessionRpe = SessionRatingSuggestion.rpe(for: model.draft) } }
+                finishSheet.onAppear {
+                    guard sessionRpe == nil || sessionRpe == filledRpe else { return }
+                    filledRpe = SessionRatingSuggestion.rpe(for: model.draft)
+                    sessionRpe = filledRpe
+                }
             }
             // Alerts, not confirmation dialogs: on a phone with iOS 26 a dialog on this long view became a
             // popover pointing at whatever row sat near the top, nowhere near the button that asked.

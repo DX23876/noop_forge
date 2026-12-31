@@ -192,7 +192,7 @@ private struct MovementCheckRun: View {
                         .accessibilityAddTraits(.isHeader)
                     ForEach(Array(test.steps.enumerated()), id: \.offset) { index, step in
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
-                            Text(verbatim: "\(index + 1)").font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.secondary)
+                            Text(verbatim: "\(index + 1)").font(ForgeFont.calloutStrong).foregroundStyle(ForgeColor.secondary).frame(minWidth: 20, alignment: .leading)
                             Text(verbatim: step).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
                         }
                         .accessibilityElement(children: .combine)

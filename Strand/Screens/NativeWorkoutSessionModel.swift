@@ -392,11 +392,10 @@ final class NativeWorkoutSessionModel: ObservableObject, Identifiable {
     func toggleSet(exerciseIndex: Int, setIndex: Int) {
         guard draft.exercises.indices.contains(exerciseIndex),
               draft.exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
-        draft.exercises[exerciseIndex].sets[setIndex].isCompleted.toggle()
-        if draft.exercises[exerciseIndex].sets[setIndex].isCompleted {
+        let done = !draft.exercises[exerciseIndex].sets[setIndex].isCompleted
+        NativeWorkoutEngine.setCompleted(done, set: setIndex, ofExercise: exerciseIndex, in: &draft)
+        if done {
             strapNotice = nil
-            draft.cursor = .init(exerciseId: draft.exercises[exerciseIndex].id,
-                setId: draft.exercises[exerciseIndex].sets.first(where: { !$0.isCompleted })?.id)
             startRestAfterCompletedSet(exerciseIndex: exerciseIndex, setIndex: setIndex)
             refreshLoadOffer(exerciseIndex: exerciseIndex, setIndex: setIndex)
             // The start has passed: an unanswered lighter-day card goes (the ledger keeps it as said).

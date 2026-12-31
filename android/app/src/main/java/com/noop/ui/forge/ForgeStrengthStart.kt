@@ -62,7 +62,10 @@ internal object StrengthStarts {
         val result = core(context) {
             CoreTraining.start(of.routineIds, TrainingStepPrefs.roundArgs(context), CoreTraining.Answer(choice, of.running.id))
         }
-        if (result is CoreTraining.Start.Started) workoutSettled(context, saved = choice == "save")
+        // The old one can be settled although the new one did not start.
+        val settled = result is CoreTraining.Start.Started ||
+            result is CoreTraining.Start.Failed && core(context) { CoreTraining.draft() }?.id != of.running.id
+        if (settled) workoutSettled(context, saved = choice == "save")
         return take(result, of.routineIds, of.open)
     }
 

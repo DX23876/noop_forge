@@ -498,12 +498,16 @@ public struct StudioPlan: Codable, Equatable, Sendable, Identifiable {
 
     /// The first session after `day` (yyyy-MM-dd), rest days left out, from the week `day` falls in or the next one; from
     /// the first week while the plan has not started. With `sessionId`, a later session on the same day comes first
-    /// (the evening session after the morning one). The one reader of "what comes next" for the plan card and the
+    /// (the evening session after the morning one), and it and the ones `done` this week are not named again when they
+    /// were trained ahead of their day. The one reader of "what comes next" for the plan card and the
     /// screen after a guided session (S30).
-    public func nextSession(after day: String, sessionId: String? = nil) -> (day: String, session: StudioSession)? {
+    public func nextSession(after day: String, sessionId: String? = nil, done: Set<String> = []) -> (day: String, session: StudioSession)? {
         let index = weekIndexOrNext(of: day)
         guard index < totalWeeks else { return nil }
-        let dated = (index..<min(index + 2, totalWeeks)).flatMap { datedWeek($0) }
+        let over = done.union(sessionId.map { [$0] } ?? [])
+        let dated = (index..<min(index + 2, totalWeeks)).flatMap { week in
+            datedWeek(week).filter { week != index || $0.day <= day || !over.contains($0.session.id) }
+        }
         if let sessionId, let at = dated.firstIndex(where: { $0.day == day && $0.session.id == sessionId }) {
             return dated[(at + 1)...].first { $0.session.intent != .rest }
         }
