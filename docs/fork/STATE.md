@@ -3,9 +3,18 @@
 Updated at every checkpoint (rules: [`AGENT_RULES.md`](AGENT_RULES.md), "Living state"). Newest facts only;
 history lives in git and in [`decisions.md`](decisions.md).
 
-Last updated: 2026-12-30 (**13.3.0 is on main, build 339, not released: the runners' older compiler stopped it**; **13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c, build 338, marked latest, with iPhone, Android and Mac files)
+Last updated: 2026-12-31 (**13.3.0 is on main, build 339, not released: the runners' older compiler stopped it**; **13.2.0 is released**: tag `v13.2.0-dx` on 04e06092c, build 338, marked latest, with iPhone, Android and Mac files)
 
 ## Next big release, first round (from 2026-12-26, working branch `feature/forge-next-big`, local)
+
+**2026-12-31, night, branch `feature/next-release` (local, not pushed). Everything ships as 13.3.0**, which was never released.
+`Tools/local-tests.sh` passed on dd1f9d9c2 (the state of the evening before, local Xcode). Merged on top of it since: the rest of the
+code review's findings, the figure's gestures and its switch, sleep stages set by hand (v150), a shake that opens the problem report,
+blood oxygen on a WHOOP 4.0 on by default, rated strength sessions in Effort by default, pull requests 185, 193 and 195 (merged with
+their authors' commits, not pushed), the route planner, the new first start, ready programmes with a movement check, record days, skill
+ladders and the quick counter (v149). `Tools/check_promises.py` stops a release whose notes promise something one phone lacks. In work
+on branches of their own: Android's last gaps, pictures, the figures in 3D, a larger route planner. **Not checked:** the merged state
+is being compiled for the first time; no new page was looked at; no real strap or phone.
 
 **2026-12-29, night, branch `feature/next-release` (local, not pushed), after 13.3.0.** It holds the figure's new pictures and
 messages, the lake theme, and from tonight: **planning in the day** (v145 `dayPlan`/`dayPlanTick`, `DayPlan` in the core, a sheet with

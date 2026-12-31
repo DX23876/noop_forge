@@ -56,8 +56,8 @@ NOOP builds on community interoperability and protocol work, with thanks to:
   tag is on and visible without a switch.
 - **Two designs on Apple.** Since 20 November 2026 the iPhone has one design, called Forge: five tabs (Today,
   Training, Nutrition, Sleep, Health), tiles you arrange, and the drawn Alps, Coast or Meadow scenery. There
-  is no switch to go back. The Mac keeps the classic design with a sidebar. Android uses Forge by default and
-  has a "Classic screens" row in About that turns it off.
+  is no switch to go back. The Mac keeps the classic design with a sidebar. Android has the
+  same new design and, since 9 December 2026, no switch to go back either.
 - Several screens appear on more than one platform under the same name. Where a feature is missing on a
   platform, the platform matrix and the section say so.
 
@@ -914,8 +914,8 @@ stores in the same database format. What differs:
 **Only on Android:** phone smart alarm with wake window; wrist alerts for other apps, calls and timers;
 Health Connect import and write-back; self-hosted push *(Experimental)*; keep-alive options and bond
 experiments; nap detection *(optional)*; daily report notifications (Morning recap, Post-workout summary,
-Optimal strain reached); backup time picker; a Name field and weight from Health Connect in Profile; the
-"Classic screens" row; Android Test Centre probes; past days on Today; a "NOOP Forge Demo" flavor.
+Optimal strain reached); backup time picker; a Name field and weight from Health Connect in Profile;
+Android Test Centre probes; past days on Today; a "NOOP Forge Demo" flavor.
 
 **Missing on Android compared with the iPhone:** Live Activities and Dynamic Island, Siri and Shortcuts,
 Apple Health, Apple Watch and Wear OS apps, Strong, FitNotes and OpenGym import and plan share files,
