@@ -198,6 +198,14 @@ internal object TodayFigure {
         asked++
         if (!CoreFigure.choose(context, person).ok) return false
         if (person != null) keepLeft(context, null)
+        // Nobody holds at once, whether or not the reading below comes back.
+        else {
+            this.person = null
+            spots = emptyMap()
+            shown = null
+            turn = null
+            place = Place.Away
+        }
         ask = null
         read(context, poseOnly = true)
         choices++

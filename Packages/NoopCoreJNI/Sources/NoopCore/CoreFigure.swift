@@ -33,8 +33,8 @@ enum CoreFigure {
     struct Person: Encodable { var person: String, name: String, still: String }
     /// The place in the list, or nil for an empty one.
     struct Next: Encodable { var at: Int? }
-    /// `chosen` is nil for nobody; `last` is who comes when it is turned on again.
-    struct Choice: Encodable { var people: [Person], chosen: String?, last: String, askNo: String }
+    /// `chosen` is nil for nobody, and `answered` tells whether that was somebody's answer; `last` is who comes when it is turned on again.
+    struct Choice: Encodable { var people: [Person], chosen: String?, answered: Bool, last: String, askNo: String }
 
     static func run(_ op: String, _ args: [String: Any], store: WhoopStore, reader: StoreReader) async -> String {
         let clock = CoreClock(args)
@@ -49,8 +49,9 @@ enum CoreFigure {
                 try await Figure.choose(Figure.Person(rawValue: raw), store: store)
                 return #"{"ok":true}"#
             case "figure.choice":
+                let given = try await Figure.answer(store)
                 return CoreRead.json(Choice(people: Figure.Person.allCases.map { Person(person: $0.rawValue, name: $0.name, still: $0.still(.calm)) },
-                                            chosen: try await Figure.person(store)?.rawValue, last: try await Figure.lastPerson(store).rawValue, askNo: CorePhrase.text(Figure.askNo)))
+                                            chosen: try await Figure.person(store)?.rawValue, answered: given == .yes || given == .no, last: try await Figure.lastPerson(store).rawValue, askNo: CorePhrase.text(Figure.askNo)))
             case "figure.next":
                 guard let names = args["gestures"] as? [String] else { return #"{"error":"args"}"# }
                 let last = args["last"] as? String
