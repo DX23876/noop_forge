@@ -242,10 +242,13 @@ enum TodayMessages {
         return item
     }
 
-    /// The strap's first history download; its percent moves while it stands there.
-    static func firstSync(_ text: String) -> Item {
+    /// The strap's first history download, or a longer backlog later on; its percent moves while it stands there.
+    /// `more` is up to when the history has arrived. `later` is the day of a download after the first week, which is a
+    /// message of its own: having read the first one must not silence it.
+    static func firstSync(_ text: String, more: String? = nil, later day: String? = nil) -> Item {
         let head = TodayStateLineText.parts(text)
-        return Item(id: "firstSync", kind: "hint.firstSync", title: head.title, body: head.body)
+        return Item(id: day.map { MessageStack.daily("catchUp", day: $0) } ?? "firstSync", kind: "hint.firstSync", title: head.title,
+                    body: [more, head.body].compactMap { $0 }.joined(separator: "\n"))
     }
 
     static func weighIn(day: String) -> Item {

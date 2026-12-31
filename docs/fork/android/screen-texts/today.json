@@ -1,5 +1,4 @@
 {"open_at_most": 0, "texts": [
-  {"text": "{} pages still on the strap", "file": "LiquidTodayView.swift", "why": "words: the same sentence, spoken on the strap page's sync line (StrapSyncSection.kt)"},
   {"text": "{}. Tap to pick a day, swipe to change day.", "file": "LiquidTodayView.swift", "why": "unshown: no iPhone page opens LiquidTodayView"},
   {"text": "Profile and settings", "file": "LiquidTodayView.swift", "why": "unshown: no iPhone page opens LiquidTodayView"},
   {"text": "Start a live session. Beta. Silent strap coaching against today's Charge.", "file": "LiquidTodayView.swift", "why": "unshown: no iPhone page opens LiquidTodayView"},
@@ -133,7 +132,6 @@
   {"text": "No heart rate in the last hour", "file": "ForgeTodayWidgets.swift", "why": "iphone: an Apple Watch as the only source"},
   {"text": "Stress is estimated from your heart rate over the hours. It describes load on your body, not a judgement.", "file": "ForgeTodayWidgets.swift", "why": "words: the tile says in sight what the word comes from (unslop_d_stress_from_heart_rate)"},
   {"text": "{} out of {}", "file": "LiquidTodayView.swift", "why": "unshown: the Forge Today draws its own rings; Liquid Today is not reachable"},
-  {"text": "Syncing strap history, {} parts, {}", "file": "LiquidTodayView.swift", "why": "words: Android says it on the Devices page card, in the sentence read aloud (StrapSyncSection.kt)"},
   {"text": "Syncing strap history, {} parts", "file": "LiquidTodayView.swift", "why": "words: Android says it on the Devices page card, in the sentence read aloud (StrapSyncSection.kt)"},
   {"text": "How Charge is calculated. The method behind the score.", "file": "LiquidTodayView.swift", "why": "words: the same row, spoken as its two lines (ForgeChargeBreakdown.kt)"},
   {"text": "Should you push today?", "file": "TodayView.swift", "why": "unshown: no iPhone page opens TodayView"},

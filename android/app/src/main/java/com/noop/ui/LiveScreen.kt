@@ -380,9 +380,8 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
         if (!forge && (live.backfilling || live.lastSyncError != null || live.lastSyncAt != null)) {
         item {
         if (live.backfilling) {
-            // INDETERMINATE on purpose: the strap never tells us how many records remain, so a percent
-            // would be a lie. A small spinner + the live acked-chunk count is the honest "it's working"
-            // signal. The chunk count only appears once the first chunk lands (0 reads as "starting"). (#93)
+            // A small spinner and the live acked-chunk count say that it works; a longer backlog says how far it is
+            // (core `HistoryCatchUp`). The chunk count only appears once the first chunk lands (0 reads as "starting"). (#93)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -394,7 +393,9 @@ fun LiveScreen(viewModel: AppViewModel, onManageDevices: (() -> Unit)? = null) {
                     color = Palette.accent,
                 )
                 Text(
-                    if (live.syncChunksThisSession > 0)
+                    if (live.historyCatchUp?.line != null)
+                        com.noop.core.StudioText.t("Syncing strap history…") + " " + live.historyCatchUp?.line
+                    else if (live.syncChunksThisSession > 0)
                         com.noop.core.StudioText.t("Syncing strap history…") + " " +
                             com.noop.core.StudioText.t("%lld parts loaded", live.syncChunksThisSession)
                     else stringResource(R.string.live_sync_history),
@@ -964,7 +965,7 @@ private fun ConsoleHeader(
             ) {
                 link?.let { StatePill(it.title, tone = it.tone, pulsing = live.bonded || live.scanning) }
                 if (live.backfilling) {
-                    SourceBadge("SYNCING ${live.syncChunksThisSession}", tint = Palette.metricCyan)
+                    SourceBadge(live.historyCatchUp?.takeIf { it.percent != null }?.status ?: "SYNCING ${live.syncChunksThisSession}", tint = Palette.metricCyan)
                 }
             }
             // Stats row — battery / worn / last-sync. Worn is only trustworthy on a live link.
@@ -1468,10 +1469,11 @@ private fun signalTiles(
     ),
     SignalTile(
         StudioText.t("History sync"),
-        if (live.backfilling) StudioText.t("%lld parts loaded", live.syncChunksThisSession) else lastSyncLabel(live),
+        if (live.backfilling) live.historyCatchUp?.takeIf { it.percent != null }?.status
+            ?: StudioText.t("%lld parts loaded", live.syncChunksThisSession) else lastSyncLabel(live),
         when {
             syncProblem != null -> syncProblem
-            live.backfilling -> uiString(R.string.live_history_syncing)
+            live.backfilling -> live.historyCatchUp?.detail ?: uiString(R.string.live_history_syncing)
             live.lastSyncAt == null -> StudioText.t("No completed offload yet")
             else -> StudioText.t("Last offload completed")
         },

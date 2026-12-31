@@ -838,6 +838,8 @@ class WhoopConnectionService : Service() {
         val key = listOf(
             state.connected,
             state.backfilling,
+            // How far a longer backlog is, by the percent alone when there is one: its other words move every few seconds.
+            state.historyCatchUp?.takeIf { state.backfilling }?.let { it.percent ?: it.detail },
             recoveryPct?.roundToInt(),
             state.batteryPct?.roundToInt(),
             // The rendered TEXT depends on the locale, and a Service is never re-posted when the user
@@ -865,7 +867,8 @@ class WhoopConnectionService : Service() {
             state.backfilling  -> getString(R.string.fgs_title_syncing)
             else               -> getString(R.string.fgs_title_connected)
         }
-        val detail = buildList {
+        val catchUp = state.historyCatchUp?.takeIf { state.connected && state.backfilling }
+        val detail = catchUp?.line ?: buildList {
             add(
                 if (state.connected) getString(R.string.fgs_detail_streaming)
                 else getString(R.string.fgs_detail_keeping_link),
@@ -891,6 +894,9 @@ class WhoopConnectionService : Service() {
             .setSmallIcon(R.drawable.ic_stat_heart)
             .setContentTitle(title)
             .setContentText(detail)
+            // The line of a longer backlog can be wider than the row; opened, it stands there whole.
+            .setStyle(catchUp?.let { NotificationCompat.BigTextStyle().bigText(detail) })
+            .apply { catchUp?.percent?.let { setProgress(100, it, false) } }
             .setContentIntent(openApp)
             .addAction(0, getString(R.string.fgs_action_disconnect), stopAction)
             .setOngoing(true)

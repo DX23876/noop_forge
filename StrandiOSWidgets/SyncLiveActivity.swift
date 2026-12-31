@@ -5,9 +5,8 @@ import StrandDesign
 
 /// Live Activity for a strap history sync — the Lock Screen banner and the Dynamic Island.
 ///
-/// Shows what the app's own Today sync control shows: that a sync is running, how many chunks it has
-/// pulled, how long it has been going, and the strap's connect-time backlog when it reported one. No
-/// progress bar, because there is no total to draw one against (see `SyncActivityAttributes`).
+/// Shows what the app's own pages show: that a sync is running, how long it has been going and how many chunks it has
+/// pulled, or for a longer backlog how far it is, with a bar, and up to when the history has arrived.
 struct SyncLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SyncActivityAttributes.self) { context in
@@ -21,6 +20,11 @@ struct SyncLiveActivity: Widget {
                     Text(context.state.status)
                         .font(WidgetTheme.font(.figure, size: 20, weight: .bold, design: .rounded))
                         .foregroundStyle(StrandPalette.textPrimary)
+                    if let percent = context.state.percent {
+                        ProgressView(value: Double(percent), total: 100)
+                            .tint(StrandPalette.statusPositive)
+                            .accessibilityHidden(true)
+                    }
                     if let detail = context.state.detail {
                         Text(detail).font(.caption2).foregroundStyle(StrandPalette.textSecondary)
                     }
@@ -58,16 +62,20 @@ struct SyncLiveActivity: Widget {
                 // stays as narrow as that one does.
                 syncGlyph(context.state.phase)
             } compactTrailing: {
-                // "…" while connecting and until the first chunk lands; then the chunk count, the only
-                // live number a sync has. Never "0", so the island never claims progress the strap has
-                // not made.
-                Text(context.state.chunks > 0 ? "\(context.state.chunks)" : "…")
+                // "…" while connecting and until the first chunk lands; then the chunk count, or the percent of a
+                // longer backlog. Never a count of "0", so the island never claims progress the strap has not made.
+                Text(verbatim: compactFigure(context.state))
                     .monospacedDigit()
             } minimal: {
                 syncGlyph(context.state.phase)
             }
         }
     }
+}
+
+private func compactFigure(_ state: SyncActivityAttributes.ContentState) -> String {
+    if let percent = state.percent { return percent.formatted(.percent) }
+    return state.chunks > 0 ? "\(state.chunks)" : "…"
 }
 
 private func isActive(_ phase: SyncActivityAttributes.Phase) -> Bool {

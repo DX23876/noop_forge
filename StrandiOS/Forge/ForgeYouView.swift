@@ -1,6 +1,7 @@
 #if os(iOS)
 import SwiftUI
 import UIKit
+import StrandCore
 import StrandDesign
 
 /// Pushes inside the "You" sheet that are neither a `MoreDestination` nor a Settings route.
@@ -127,7 +128,7 @@ private struct ForgeYouStrapLine: View {
     private var text: String? {
         let state = DashboardBatteryButton.state(live)
         if state == .notActiveDevice { return nil }
-        if live.backfilling { return String(localized: "Fetching data") }
+        if live.backfilling { return SyncProgressWords.line(String(localized: "Fetching data"), live.historyCatchUp) }
         let synced = live.lastSyncedAt.map { String(localized: "Synced \(StrapBatteryCopy.shortAgo($0)) ago") }
         let offline = state == .offline ? String(localized: "Strap not connected") : nil
         let said = [offline, synced].compactMap { $0 }

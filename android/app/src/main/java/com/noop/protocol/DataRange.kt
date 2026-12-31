@@ -127,6 +127,19 @@ object DataRange {
         return behind
     }
 
+    /** The acknowledged page on the strap's ring, the backlog in pages and the ring's size. */
+    data class Ring(val acked: Long, val behind: Long, val capacity: Long)
+
+    /**
+     * Where the strap's acknowledged page stands on its ring, beside [pagesBehind], for a progress display that follows
+     * the pages of the chunks. null for the replies [pagesBehind] refuses. Mirrors Swift `DataRange.ring`.
+     */
+    fun ring(frame: ByteArray, cmdOff: Int): Ring? {
+        val behind = pagesBehind(frame, cmdOff) ?: return null
+        fun u32(o: Int): Long = (0 until 4).fold(0L) { acc, k -> acc or ((frame[o + k].toLong() and 0xFFL) shl (8 * k)) }
+        return Ring(u32(cmdOff + 16), behind, u32(cmdOff + 24))
+    }
+
     /**
      * The BLE seam's decision on a GET_DATA_RANGE COMMAND_RESPONSE: is this a reply to [opcode], and may
      * it move state? A reply is accepted only on the verifier's FULL verdict.

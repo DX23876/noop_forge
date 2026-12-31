@@ -3906,8 +3906,8 @@ extension LiquidTodayView {
 /// The strap/ring sync indicator under the Today wordmark: a thin ember segment running across a
 /// hairline track while history is being read, nothing at all otherwise. It replaces the header's
 /// battery/sync button; the battery reading and the route to the battery screen moved to the device
-/// row of the quick-action sheet. The total chunk count is not known up front, so the line runs
-/// indeterminately; VoiceOver still hears the running count.
+/// row of the quick-action sheet. A short sync runs indeterminately; for a longer backlog the line fills up as far
+/// as it is (`HistoryCatchUp`). VoiceOver hears the count or how far it is.
 private struct LiquidSyncLine: View {
     @EnvironmentObject var live: LiveState
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -3947,7 +3947,11 @@ private struct LiquidSyncLine: View {
                     // right-hand edge and the wearer saw a grey, empty track while the sync ran on (#48).
                     // Read from the timeline there is no state to get stuck: off screen it does not tick,
                     // and on return it carries on from the time it is.
-                    if syncing, !reduceMotion {
+                    if let percent = live.historyCatchUp?.percent {
+                        Capsule()
+                            .fill(StrandPalette.forgeEmber)
+                            .frame(width: max(proxy.size.height, width * CGFloat(percent) / 100))
+                    } else if syncing, !reduceMotion {
                         TimelineView(.animation) { timeline in
                             let phase = CGFloat(timeline.date.timeIntervalSinceReferenceDate
                                 .truncatingRemainder(dividingBy: Self.runSeconds) / Self.runSeconds)
@@ -4019,19 +4023,9 @@ private struct LiquidSyncLine: View {
         // Through `syncChunks`, not `live.syncChunksThisSession` directly: in Release the two are
         // identical, but under `--demo-sync` reading LiveState here would announce a real count while
         // the harness drives a synthetic one, so the read-out could not be exercised.
+        if let catchUp = live.historyCatchUp { return SyncProgressWords(catchUp).spoken }
         let n = syncChunks
         guard n > 0 else { return String(localized: "Syncing strap history") }
-        // #689/#815: the connect-time ring backlog, when the strap reported one. Zero is dropped by
-        // `SyncChipState.resolve`, and dropped here for the same reason: "0 pages behind" beside a
-        // running sync contradicts itself. Both counts inflect — the phrase is built from its own
-        // entry and joined through a template, so "1 chunk" and "1 page" read correctly and the
-        // joining punctuation stays inside the translated template rather than being concatenated.
-        let behind = live.pagesBehindAtConnect
-            .flatMap { $0 > 0 ? $0 : nil }
-            .map { String(localized: "\($0) pages still on the strap") }
-        if let behind {
-            return String(localized: "Syncing strap history, \(n) parts, \(behind)")
-        }
         return String(localized: "Syncing strap history, \(n) parts")
     }
 }

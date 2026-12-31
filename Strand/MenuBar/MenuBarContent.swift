@@ -344,7 +344,16 @@ public struct MenuBarContent: View {
     private var syncLine: some View {
         ZStack(alignment: .leading) {
             if live.backfilling {
-                StatePill("Syncing strap history…", tone: .accent, pulsing: true)
+                HStack(spacing: 8) {
+                    StatePill("Syncing strap history…", tone: .accent, pulsing: true)
+                    if let progress = live.historyCatchUp.flatMap(HistoryCatchUpText.progress) {
+                        Text(verbatim: progress.words)
+                            .font(StrandFont.footnote)
+                            .foregroundStyle(StrandPalette.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                }
             } else if let error = live.lastSyncError {
                 Text(error)
                     .font(StrandFont.footnote)

@@ -1,4 +1,5 @@
 import XCTest
+import StrandCore
 @testable import Strand
 
 /// #245: `SyncChipState.resolve` is the one place the sync status is decided, so a mistake here changes
@@ -15,7 +16,7 @@ final class SyncChipStateTests: XCTestCase {
         let live = LiveState()
         live.backfilling = true
         live.syncChunksThisSession = 7
-        XCTAssertEqual(SyncChipState.resolve(live: live), .syncing(chunks: 7, pagesBehind: nil))
+        XCTAssertEqual(SyncChipState.resolve(live: live), .syncing(chunks: 7, catchUp: nil))
     }
 
     func testLastSyncedAt_isSyncedWithAgeText() {
@@ -50,7 +51,7 @@ final class SyncChipStateTests: XCTestCase {
         live.backfilling = true
         live.syncChunksThisSession = 2
         live.lastSyncedAt = Date().timeIntervalSince1970 - 5
-        XCTAssertEqual(SyncChipState.resolve(live: live), .syncing(chunks: 2, pagesBehind: nil))
+        XCTAssertEqual(SyncChipState.resolve(live: live), .syncing(chunks: 2, catchUp: nil))
     }
 
     func testLastSyncedAt_takesPriorityOverHistorySyncExperimental() {
@@ -64,45 +65,29 @@ final class SyncChipStateTests: XCTestCase {
         }
     }
 
-    // #689/#815: the connect-time backlog sample. Twin of the Android cases in `SyncChipStateTest`.
+    // MARK: How far a longer backlog is
 
-    @MainActor
-    func testBackfillingWithBacklogCarriesThePagesFigure() {
+    func testALongerBacklogCarriesHowFarItIs() {
         let live = LiveState()
         live.backfilling = true
         live.syncChunksThisSession = 3
-        live.pagesBehindAtConnect = 120
-        XCTAssertEqual(SyncChipState.resolve(live: live), .syncing(chunks: 3, pagesBehind: 120))
+        live.historyCatchUp = HistoryCatchUp.Readout(percent: 40)
+        XCTAssertEqual(SyncChipState.resolve(live: live), .syncing(chunks: 3, catchUp: HistoryCatchUp.Readout(percent: 40)))
     }
 
-    /// A zero backlog is dropped rather than rendered: "0 pages behind at connect" beside a running
-    /// sync contradicts itself, and a zero sample gives a reader nothing to act on. The rule lives in
-    /// `resolve` on both platforms so neither view layer decides it alone.
-    @MainActor
-    func testBackfillingWithZeroBacklogDropsTheDetail() {
+    func testAShortSyncHasOnlyItsCount() {
         let live = LiveState()
         live.backfilling = true
         live.syncChunksThisSession = 3
-        live.pagesBehindAtConnect = 0
-        XCTAssertEqual(SyncChipState.resolve(live: live), .syncing(chunks: 3, pagesBehind: nil))
+        XCTAssertEqual(SyncChipState.resolve(live: live), .syncing(chunks: 3, catchUp: nil))
     }
 
-    /// No reply yet this session, or a frame that did not decode.
-    @MainActor
-    func testBackfillingWithoutASampleIsUnchanged() {
-        let live = LiveState()
-        live.backfilling = true
-        live.syncChunksThisSession = 3
-        XCTAssertEqual(SyncChipState.resolve(live: live), .syncing(chunks: 3, pagesBehind: nil))
-    }
-
-    /// The backlog only qualifies an in-progress sync; a stale figure must not survive into `.synced`.
-    @MainActor
-    func testNotBackfillingIgnoresTheBacklog() {
+    /// It only belongs to a running sync; an old figure must not survive into "synced".
+    func testNotBackfillingIgnoresHowFarItWas() {
         let live = LiveState()
         live.backfilling = false
         live.lastSyncedAt = Date().timeIntervalSince1970 - 65
-        live.pagesBehindAtConnect = 120
+        live.historyCatchUp = HistoryCatchUp.Readout(percent: 40)
         XCTAssertEqual(SyncChipState.resolve(live: live), .synced(agoText: "1m"))
     }
 }

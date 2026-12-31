@@ -1,4 +1,5 @@
 import SwiftUI
+import StrandCore
 import StrandDesign
 
 /// Standard scrollable screen container: title + dark surface + content column.
@@ -478,19 +479,61 @@ struct ComingSoon: View {
 /// every screen explains the live-now path and the import path with timing.
 /// Pulsing "history sync in progress" line (#77). Shown above a screen's empty state while the
 /// strap's historical offload runs, so a half-loaded screen ("No nights here yet") reads as
-/// in-progress rather than final. Shows the honest live signal — chunks pulled so far — never a
-/// percent (total pending is unknowable from the protocol, so a determinate bar would lie).
+/// in-progress rather than final. A short sync shows the chunks pulled so far, a longer backlog how far it is
+/// and up to when the history has arrived (`HistoryCatchUp`).
 struct SyncingHistoryNote: View {
     let chunks: Int
+    var catchUp: HistoryCatchUp.Readout?
 
     var body: some View {
+        if let words = catchUp.map({ SyncProgressWords($0) }) {
+            VStack(alignment: .leading, spacing: NoopMetrics.space2) {
+                pill(words.percent == nil ? nil : words.status)
+                SyncProgressBar(percent: words.percent)
+                if let detail = words.detail {
+                    Text(verbatim: detail)
+                        .font(StrandFont.footnote)
+                        .foregroundStyle(StrandPalette.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: words.spoken))
+        } else {
+            pill(chunks > 0 ? String(localized: "\(chunks) parts loaded") : nil)
+        }
+    }
+
+    private func pill(_ note: String?) -> some View {
         HStack(spacing: 10) {
             StatePill("Syncing strap history…", tone: .accent, pulsing: true)
-            if chunks > 0 {
-                Text("\(chunks) parts loaded")
+            if let note {
+                Text(verbatim: note)
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textSecondary)
             }
+        }
+    }
+}
+
+/// How far a longer backlog is, as a thin bar under the words that say it. Nothing without a trustworthy figure.
+struct SyncProgressBar: View {
+    let percent: Int?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if let percent {
+            GeometryReader { geo in
+                Capsule().fill(StrandPalette.hairline)
+                    .overlay(alignment: .leading) {
+                        Capsule().fill(StrandPalette.accent)
+                            .frame(width: max(geo.size.height, geo.size.width * CGFloat(percent) / 100))
+                    }
+            }
+            .frame(height: NoopMetrics.space1)
+            .frame(maxWidth: .infinity)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.4), value: percent)
+            .accessibilityHidden(true)
         }
     }
 }

@@ -168,7 +168,7 @@ private fun DeviceRow(viewModel: AppViewModel, onClick: () -> Unit) {
                                          charging = null, batteryPct = live.batteryPct)) {
         StrapRow.None -> stringResource(R.string.forge_more_device_none)
         StrapRow.Disconnected -> stringResource(R.string.forge_strap_disconnected)
-        StrapRow.Syncing -> stringResource(R.string.forge_qa_syncing)
+        StrapRow.Syncing -> com.noop.core.CoreCatchUp.line(stringResource(R.string.forge_qa_syncing), live.historyCatchUp)
         StrapRow.Battery -> stringResource(R.string.forge_qa_connected_battery, live.batteryPct!!.roundToInt())
         else -> stringResource(R.string.forge_strap_connected)
     }

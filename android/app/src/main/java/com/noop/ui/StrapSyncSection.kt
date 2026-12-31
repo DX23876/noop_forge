@@ -60,7 +60,7 @@ internal fun SyncStatusSection(vm: AppViewModel, onStrapPage: Boolean = false) {
                 // Status line: an in-progress note while syncing (with the live chunk count), an honest
                 // "not connected" pill, a last-synced read-out, else a "ready to sync"/"pairing" pill.
                 when {
-                    live.backfilling -> SyncingHistoryNote(chunks = live.syncChunksThisSession)
+                    live.backfilling -> SyncingHistoryNote(chunks = live.syncChunksThisSession, catchUp = live.historyCatchUp)
                     !live.connected && onStrapPage -> Unit
                     !live.connected -> StatePill(
                         title = uiString(R.string.l10n_health_screen_no_strap_connected_fb37b99e),
@@ -94,7 +94,7 @@ internal fun SyncStatusSection(vm: AppViewModel, onStrapPage: Boolean = false) {
                 // sits centred at the standard control height like every other primary control, matching
                 // HealthView.swift's `NoopButton(..., kind: .secondary, fullWidth: true)`. Disabled unless
                 // connected+bonded and not already syncing; the gated BLE entry point is a safe no-op
-                // otherwise. (Total pending records are unknowable from the protocol, so no progress %.)
+                // otherwise.
                 // Read out here, not inside the semantics lambda: that lambda is not a composable and
                 // cannot reach the resources.
                 val syncDescription = stringResource(when {
@@ -139,10 +139,10 @@ internal fun DeviceSyncStatusCard(state: SyncChipState) {
     when (state) {
         is SyncChipState.Syncing -> StatusCard(
             Icons.Filled.Sync, Palette.accent,
-            if (state.chunks > 0) StudioText.t("Syncing… %lld parts", state.chunks) else StudioText.t("Syncing…"),
-            state.pagesBehind?.let {
-                StudioText.t("Syncing strap history, %lld parts, %@", state.chunks, StudioText.t("%lld pages still on the strap", it))
-            } ?: StudioText.t("Syncing strap history, %lld parts", state.chunks))
+            state.catchUp?.status
+                ?: if (state.chunks > 0) StudioText.t("Syncing… %lld parts", state.chunks) else StudioText.t("Syncing…"),
+            state.catchUp?.spoken ?: StudioText.t("Syncing strap history, %lld parts", state.chunks),
+            percent = state.catchUp?.percent, more = state.catchUp?.detail)
         is SyncChipState.Synced -> StatusCard(
             Icons.Filled.CheckCircle, Palette.statusPositive, StudioText.t("Synced %@ ago", state.agoText),
             StudioText.t("Strap history synced %@ ago", state.agoText))
@@ -155,7 +155,7 @@ internal fun DeviceSyncStatusCard(state: SyncChipState) {
 }
 
 @Composable
-private fun StatusCard(icon: ImageVector, tint: Color, detail: String, spoken: String) {
+private fun StatusCard(icon: ImageVector, tint: Color, detail: String, spoken: String, percent: Int? = null, more: String? = null) {
     NoopCard {
         Row(Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken },
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -163,6 +163,8 @@ private fun StatusCard(icon: ImageVector, tint: Color, detail: String, spoken: S
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.forge_hl_strap_history), style = NoopType.headline, color = Palette.textPrimary)
                 Text(detail, style = NoopType.subhead, color = Palette.textSecondary)
+                SyncProgressBar(percent)
+                if (more != null) Text(more, style = NoopType.footnote, color = Palette.textSecondary)
             }
         }
     }

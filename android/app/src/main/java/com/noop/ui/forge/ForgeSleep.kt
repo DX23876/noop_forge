@@ -1167,10 +1167,10 @@ internal fun SleepFreshnessCard(viewModel: com.noop.ui.AppViewModel, latestWakeT
     val live = rememberLive(viewModel) { it.steady() }
     val syncing = rememberDebouncedSyncing(live.backfilling)
     val note by produceState<com.noop.core.CoreSleepFreshness.Note?>(null, latestWakeTs, syncing, live.analyzingHistory,
-                                                                      live.lastSyncAt, live.lastSyncError, live.syncChunksThisSession) {
+                                                                      live.lastSyncAt, live.lastSyncError, live.syncChunksThisSession, live.historyCatchUp) {
         value = withContext(Dispatchers.IO) {
             com.noop.core.CoreSleepFreshness.note(latestWakeTs, syncing, live.analyzingHistory, live.lastSyncAt,
-                                                  live.lastSyncError != null, live.syncChunksThisSession)
+                                                  live.lastSyncError != null, live.syncChunksThisSession, live.historyCatchUp?.line)
         }
     }
     val shown = note ?: return

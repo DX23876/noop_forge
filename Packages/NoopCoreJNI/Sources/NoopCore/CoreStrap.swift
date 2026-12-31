@@ -52,6 +52,45 @@ enum CoreStrap {
         (value as? NSNumber).map { Date(timeIntervalSince1970: $0.doubleValue) }
     }
 
+    /// What Android gets back from one step of `HistoryCatchUp`.
+    struct CatchUpStep: Codable, Equatable {
+        /// The state after the step, to be kept and handed back with the next one. Not for reading.
+        let state: String
+        /// The words for a longer backlog that loads right now, nil for the short everyday syncs.
+        let progress: SyncProgressWords?
+    }
+
+    /// `strap.catchUp`: one step of `HistoryCatchUp` for Android, which keeps the state as text and reports what the
+    /// offload did. Pure, so `CoreCall` answers it without the settings snapshot. nil for an unknown event.
+    static func catchUpStep(_ args: [String: Any]) -> String? {
+        func int(_ key: String) -> Int? { (args[key] as? NSNumber)?.intValue }
+        let now = (args["now"] as? NSNumber)?.doubleValue ?? Date().timeIntervalSince1970
+        let date = Date(timeIntervalSince1970: now)
+        let event = args["event"] as? String
+        if event == "demo" {
+            return CoreRead.json(CatchUpStep(state: "", progress: SyncProgressWords(HistoryCatchUp.Readout.demo(now: date), now: date)))
+        }
+        var catchUp = (args["state"] as? String)
+            .flatMap { try? JSONDecoder().decode(HistoryCatchUp.self, from: Data($0.utf8)) } ?? HistoryCatchUp()
+        let strap = args["strap"] as? String ?? ""
+        let kind: HistoryCatchUp.Kind = args["whoop5"] as? Bool == true ? .whoop5 : .whoop4
+        switch event {
+        case "began": catchUp.began(strap: strap, kind: kind, now: now)
+        case "range":
+            guard let acked = int("acked"), let behind = int("behind"), let capacity = int("capacity") else { return nil }
+            catchUp.range(strap: strap, kind: kind, acked: acked, behind: behind, capacity: capacity, now: now)
+        case "chunk":
+            guard let token = (args["token"] as? NSNumber).flatMap({ UInt32(exactly: $0.int64Value) }) else { return nil }
+            catchUp.chunk(token: token, newest: int("newest"), now: now)
+        case "ended":
+            guard let end = (args["end"] as? String).flatMap(HistoryCatchUp.End.init(rawValue:)) else { return nil }
+            catchUp.ended(end, rows: int("rows") ?? 0, now: now)
+        case "linkLost": catchUp.linkLost()
+        default: return nil
+        }
+        return CoreRead.json(CatchUpStep(state: catchUp.stored, progress: catchUp.readout.map { SyncProgressWords($0, now: date) }))
+    }
+
     /// What Android gets back from one step of the clock exchange.
     struct ClockStep: Codable, Equatable {
         /// The exchange after the step, to be handed back with the next one. Not for reading.

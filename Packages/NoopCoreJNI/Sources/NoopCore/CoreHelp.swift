@@ -57,8 +57,8 @@ enum CoreHelp {
     /// The first-week line for Today (`today.firstWeek`): the same days the Momentum feed reads, through
     /// `FirstWeekLine`. `loading` is "1" when the line is the strap's history download (`FirstWeekLine.State
     /// .loadingHistory`), so Android shows it as its own first-sync line, as iOS's `ForgeFirstSyncLine` does, and
-    /// never mistakes the look back for it.
-    static func firstWeek(reader: StoreReader, now: Date = Date(), loading: Int?? = nil,
+    /// never mistakes the look back for it. After the first week a `long` backlog still gets the line, with "later".
+    static func firstWeek(reader: StoreReader, now: Date = Date(), loading: Int?? = nil, long: Bool = false,
                           defaults: UserDefaults = .standard) async -> [String: String] {
         let todayKey = LogicalDay.key(now)
         let from = StoreReader.localDayKey(now.addingTimeInterval(-30 * 86_400))
@@ -72,6 +72,9 @@ enum CoreHelp {
             days: days, todayKey: todayKey, recapSeen: defaults.bool(forKey: FirstWeekLine.recapSeenKey),
             startDay: defaults.string(forKey: FirstWeekLine.startDayKey), loading: loading) {
             isLoading = true
+        }
+        if long, !isLoading, let percent = loading {
+            return ["line": FirstWeekLine.text(.loadingHistory(percent: percent)), "dismissible": "", "loading": "1", "later": "1"]
         }
         return ["line": line?.text ?? "", "dismissible": line?.dismissible == true ? "1" : "",
                 "loading": isLoading ? "1" : ""]

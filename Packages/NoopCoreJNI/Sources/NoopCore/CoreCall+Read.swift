@@ -301,14 +301,11 @@ extension CoreCall {
                                      log: encoded))
         case "today.firstWeek":
             // The line at the top of Today in the first week (`FirstWeekLine`). `loading` while the strap's history
-            // downloads, with `oldest`, `newest` and `frontier` (Unix seconds) when the app knows them.
+            // downloads, with `percent` when `strap.catchUp` gave one; `long` when that is a longer backlog, which is said
+            // after the first week too.
             var loading: Int?? = nil
-            if args["loading"] as? Bool == true {
-                loading = .some(FirstWeekLine.historyPercent(oldestUnix: (args["oldest"] as? NSNumber)?.intValue,
-                                                             newestUnix: (args["newest"] as? NSNumber)?.intValue,
-                                                             frontierUnix: (args["frontier"] as? NSNumber)?.intValue))
-            }
-            return CoreRead.json(await CoreHelp.firstWeek(reader: reader, loading: loading))
+            if args["loading"] as? Bool == true { loading = .some((args["percent"] as? NSNumber)?.intValue) }
+            return CoreRead.json(await CoreHelp.firstWeek(reader: reader, loading: loading, long: args["long"] as? Bool ?? false))
         case "today.whatIsComing":
             // The list behind the first-week line (`WhatIsComing`): what still needs nights and how many.
             return CoreRead.json(await CoreWhatIsComing.read(reader: reader, sex: string("sex")))

@@ -46,17 +46,6 @@ final class FirstWeekLineStartTests: XCTestCase {
         XCTAssertTrue(FirstWeekLine.text(.loadingHistory(percent: 40)).contains("40 %"))
     }
 
-    func testHistoryPercentReadsTheWindowDrainedOldestFirst() {
-        XCTAssertNil(FirstWeekLine.historyPercent(oldestUnix: nil, newestUnix: 10_000, frontierUnix: 5_000))
-        XCTAssertNil(FirstWeekLine.historyPercent(oldestUnix: 0, newestUnix: 1_000, frontierUnix: 500), "under an hour")
-        XCTAssertEqual(FirstWeekLine.historyPercent(oldestUnix: 0, newestUnix: 100_000, frontierUnix: nil), 0)
-        XCTAssertEqual(FirstWeekLine.historyPercent(oldestUnix: 0, newestUnix: 100_000, frontierUnix: 40_000), 40)
-        XCTAssertEqual(FirstWeekLine.historyPercent(oldestUnix: 0, newestUnix: 100_000, frontierUnix: 100_000), 99,
-                       "never 100 while it runs")
-        XCTAssertEqual(FirstWeekLine.historyPercent(oldestUnix: 50_000, newestUnix: 100_000, frontierUnix: 10_000), 0,
-                       "an older banked record reads as the start")
-    }
-
     func testTheStartIsStampedOnce() {
         let d = UserDefaults(suiteName: "first-week-\(UUID().uuidString)")!
         FirstWeekLine.markStart(todayKey: "2026-12-17", defaults: d)

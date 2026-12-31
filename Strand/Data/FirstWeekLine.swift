@@ -42,17 +42,6 @@ enum FirstWeekLine {
         defaults.set(todayKey, forKey: startDayKey)
     }
 
-    /// How far the strap's history download is, in percent, from the window the strap reported when it connected
-    /// (`oldestUnix` to `newestUnix`, drained oldest first) and the newest record banked from that download so far.
-    /// Nil when any part is missing or the window is under an hour, since a percent of nothing says nothing. Never
-    /// 100 while the download runs: the last chunk lands before the strap says it is done.
-    static func historyPercent(oldestUnix: Int?, newestUnix: Int?, frontierUnix: Int?) -> Int? {
-        guard let oldest = oldestUnix, let newest = newestUnix, newest - oldest >= 3600 else { return nil }
-        guard let frontier = frontierUnix else { return 0 }
-        let done = Double(min(max(frontier, oldest), newest) - oldest) / Double(newest - oldest)
-        return min(99, max(0, Int((done * 100).rounded(.down))))
-    }
-
     /// The look back was put away.
     static let recapSeenKey = "help.firstWeek.recapSeen"
 

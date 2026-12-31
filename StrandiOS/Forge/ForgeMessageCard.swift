@@ -384,7 +384,7 @@ struct ForgeTodayMessages: View {
             let words = OlderStrapRecordsText.words(status)
             out.append(TodayMessages.olderRecords(id: String(status.pairingId), title: words.title, detail: words.detail))
         }
-        if live.backfilling { ForgeFirstSync.line(live, days: repo.days).map { out.append(TodayMessages.firstSync($0)) } }
+        if live.backfilling { ForgeFirstSync.message(live, days: repo.days, day: day).map { out.append($0) } }
         jetLag.map { out.append($0) }
         if let progress = FinishSetup.progress(setup.rows) {
             out.append(TodayMessages.finishSetup(progress: FinishSetupList.progress(done: progress.done, of: progress.of)))
@@ -421,13 +421,18 @@ struct ForgeTodayMessages: View {
 }
 
 /// The strap's first history download (package E, 2026-12-17): "Loading strap history: 40 %" while the first week runs and
-/// the strap hands over its history. The percent comes from the window the strap reported at connect and the newest record
-/// banked so far (`FirstWeekLine.historyPercent`); without that window it says it is loading without a number.
+/// the strap hands over its history, and after it whenever a longer backlog loads. How far it is comes from
+/// `HistoryCatchUp`; without a trustworthy figure it says it is loading without a number.
 @MainActor enum ForgeFirstSync {
-    static func line(_ live: LiveState, days: [DailyMetric]) -> String? {
-        let percent = FirstWeekLine.historyPercent(oldestUnix: live.strapRange?.oldestUnix,
-                                                   newestUnix: live.strapRange?.newestUnix,
-                                                   frontierUnix: live.historyFrontierUnix)
+    static func message(_ live: LiveState, days: [DailyMetric], day: String) -> TodayMessages.Item? {
+        let more = live.historyCatchUp.flatMap { SyncProgressWords($0).detail }
+        if let text = line(live, days: days) { return TodayMessages.firstSync(text, more: more) }
+        guard let catchUp = live.historyCatchUp else { return nil }
+        return TodayMessages.firstSync(FirstWeekLine.text(.loadingHistory(percent: catchUp.percent)), more: more, later: day)
+    }
+
+    private static func line(_ live: LiveState, days: [DailyMetric]) -> String? {
+        let percent = live.historyCatchUp?.percent
         let state = FirstWeekLine.state(days: days, todayKey: Repository.logicalDayKey(Date()),
                                         startDay: UserDefaults.standard.string(forKey: FirstWeekLine.startDayKey),
                                         loading: .some(percent))

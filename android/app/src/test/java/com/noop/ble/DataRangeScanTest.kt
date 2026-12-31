@@ -159,6 +159,11 @@ class DataRangeScanTest {
     @Test fun `pagesBehind wraparound`() =    // synthetic — no real capture has crossed the wrap yet
         assertEquals(300L, DataRange.pagesBehind(pagesFrame(6, 100, 800, 1000), 6))
 
+    @Test fun `ring names the acknowledged page and the size`() {
+        assertEquals(DataRange.Ring(800L, 300L, 1000L), DataRange.ring(pagesFrame(10, 100, 800, 1000), 10))
+        assertNull(DataRange.ring(pagesFrame(6, 1, 1, 0), 6))
+    }
+
     @Test fun `pagesBehind too short is null`() =
         assertNull(DataRange.pagesBehind(ByteArray(20), 6))
 

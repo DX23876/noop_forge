@@ -61,6 +61,11 @@ class LookTest(unittest.TestCase):
             looks.Look(state="sync").android_extras()
         self.assertEqual(looks.Look(state="sync").ios_page_args(["--demo-data"]), ["--demo-data", "--demo-sync"])
 
+    def test_a_sync_at_forty_percent_is_a_state_on_both_phones(self):
+        look = looks.Look(state="catchup")
+        self.assertEqual(look.ios_page_args(["--demo-data"]), ["--demo-data", "--demo-catchup"])
+        self.assertEqual(look.android_extras(), ["--ez", "demo_catchup", "true"])
+
     def test_the_widget_board_is_a_state_on_both_phones(self):
         look = looks.Look(state="widgets")
         self.assertEqual(look.ios_page_args(["--demo-data"]), ["--demo-data", "--demo-widgets"])

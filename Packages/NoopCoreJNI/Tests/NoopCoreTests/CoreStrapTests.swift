@@ -134,6 +134,46 @@ final class CoreStrapTests: XCTestCase {
         XCTAssertEqual([ready, unknown], ["null", "null"])
     }
 
+    // MARK: - A longer backlog (`HistoryCatchUp`)
+
+    /// One download as Android reports it: the state goes back and forth as text, a lost link in between.
+    func testAndroidDrivesTheCatchUpOverTheBridge() async throws {
+        var state: String?
+        func step(_ event: String, _ more: [String: Any] = [:], at now: Double) async throws -> SyncProgressWords? {
+            var args: [String: Any] = ["event": event, "now": now, "strap": "AA:BB", "whoop5": true]
+            state.map { args["state"] = $0 }
+            args.merge(more) { $1 }
+            let json = String(decoding: try JSONSerialization.data(withJSONObject: args), as: UTF8.self)
+            let answer = try JSONDecoder().decode(CoreStrap.CatchUpStep.self,
+                                                  from: Data(await CoreCall.run("strap.catchUp", json).utf8))
+            state = answer.state
+            return answer.progress
+        }
+        let t = 1_790_000_000.0
+        var words = try await step("began", at: t)
+        XCTAssertNil(words, "nothing is known yet")
+        words = try await step("range", ["acked": 100, "behind": 2_400, "capacity": 131_072], at: t + 1)
+        XCTAssertEqual(words?.percent, 0)
+        words = try await step("chunk", ["token": 1_060, "newest": 1_789_978_000], at: t + 9)
+        XCTAssertEqual(words?.percent, 40)
+        XCTAssertNotNil(words?.reached)
+        XCTAssertNil(words?.remaining)
+        XCTAssertEqual(words?.detail, words?.reached)
+        words = try await step("chunk", ["token": 0xFFFF_FFFF], at: t + 10)
+        XCTAssertEqual(words?.percent, 40)
+        words = try await step("linkLost", at: t + 11)
+        XCTAssertNil(words)
+        words = try await step("began", at: t + 60)
+        XCTAssertEqual(words?.percent, 40)
+        words = try await step("ended", ["end": "broken", "rows": 0], at: t + 70)
+        XCTAssertNil(words)
+        let unknown = await CoreCall.run("strap.catchUp", #"{"event":"other"}"#)
+        XCTAssertTrue(unknown.contains("error"))
+        let demo = try await step("demo", at: t)
+        XCTAssertEqual(demo?.percent, 40)
+        XCTAssertNotNil(demo?.remaining)
+    }
+
     // MARK: - The strap's clock (`StrapClockExchange`)
 
     /// One connect as Android drives it: the exchange goes back and forth as text, and only text.

@@ -85,7 +85,9 @@ internal fun TodayHeaderButtons(onProfile: () -> Unit, onQuickActions: () -> Uni
 /** The strap's charge as a header states it; [pct] is null once the link is gone, so an old level is never shown as today's. */
 internal class HeaderBattery(val row: StrapRow, val charging: Boolean, val pct: Double?, val label: String,
                              /** The strap's data is on its way right now; else when it last was fetched (Unix seconds). */
-                             val syncing: Boolean = false, val syncedAt: Long? = null)
+                             val syncing: Boolean = false, val syncedAt: Long? = null,
+                             /** How far a longer backlog is while it loads. */
+                             val catchUp: com.noop.core.CoreCatchUp.Progress? = null)
 
 /** What the header's words and the You page's ring both read, so they cannot disagree; null for a device without a known charge. */
 @Composable
@@ -107,7 +109,8 @@ internal fun rememberHeaderBattery(viewModel: AppViewModel): HeaderBattery? {
         charging -> stringResource(R.string.forge_qa_charging)
         else -> stringResource(R.string.forge_qa_connected)
     }
-    return HeaderBattery(row, charging, pct, label, syncing = live.backfilling, syncedAt = live.lastSyncAt?.takeIf { it > 0 })
+    return HeaderBattery(row, charging, pct, label, syncing = live.backfilling, syncedAt = live.lastSyncAt?.takeIf { it > 0 },
+                         catchUp = live.historyCatchUp)
 }
 
 /**
@@ -182,7 +185,7 @@ internal fun ForgeQuickActionSheet(viewModel: AppViewModel, onDismiss: () -> Uni
                                                   batteryPct = live.batteryPct)) {
         StrapRow.None -> null
         StrapRow.Disconnected -> stringResource(R.string.forge_qa_not_connected)
-        StrapRow.Syncing -> stringResource(R.string.forge_qa_syncing)
+        StrapRow.Syncing -> com.noop.core.CoreCatchUp.line(stringResource(R.string.forge_qa_syncing), live.historyCatchUp)
         StrapRow.Charging -> stringResource(R.string.forge_qa_charging)
         StrapRow.Battery -> stringResource(R.string.forge_qa_connected_battery, live.batteryPct!!.roundToInt())
         StrapRow.Connected -> stringResource(R.string.forge_qa_connected)

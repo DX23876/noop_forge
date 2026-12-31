@@ -617,6 +617,8 @@ public final class BLEManager: NSObject, ObservableObject {
 
     // MARK: Published state
     public let state: LiveState
+    /// How far a longer backlog is. It listens to the offload and never takes part in it.
+    private lazy var catchUp = HistoryCatchUpKeeper(live: state)
     private let router: FrameRouter
     private var collector: Collector?
     /// #716: stored on bootstrap so the scan callback can fix the seeded "WHOOP" model label.
@@ -3243,8 +3245,8 @@ public final class BLEManager: NSObject, ObservableObject {
         // the other state mutations (e.g. lastSyncedAt in exitBackfilling). NOT historicalAckLogCounter
         // — that's a puffin-write log throttle that never increments on WHOOP 4.
         state.syncChunksThisSession += 1
-        // The first sync's progress line reads how far the oldest-first drain has come. Display only.
-        state.historyFrontierUnix = backfiller?.historyFrontierUnix
+        // How far a longer backlog is. After the ack went out, and display only.
+        catchUp.chunk(token: trim, newest: backfiller?.lastChunkNewestUnix)
         // The one place a chunk is known to have landed, which is what `PostBackfillPacing` waits on.
         // Monotonic, because the wait compares three instants and a wall-clock step would make "quiet" a
         // rounding artefact. Deliberately NOT cleared when a session starts: the gap between a session
@@ -3303,6 +3305,7 @@ public final class BLEManager: NSObject, ObservableObject {
                          strapOffWrist: state.wristEventThisLink == false)
         backfilling = true
         state.backfilling = true
+        catchUp.began(strap: peripheral?.identifier.uuidString, family: selectedModel.deviceFamily)
         state.syncChunksThisSession = 0
         state.rejectedFramesThisSession = 0
         state.rejectedFramesUnarchived = 0
@@ -3429,6 +3432,14 @@ public final class BLEManager: NSObject, ObservableObject {
         guard backfilling else { return }
         backfilling = false
         state.backfilling = false
+        let allStored = backfiller?.persistStalled != true
+        let ending: HistoryCatchUp.End
+        switch reason {
+        case "HISTORY_COMPLETE" where allStored: ending = .complete
+        case "timeout" where allStored: ending = .quiet
+        default: ending = .broken
+        }
+        catchUp.ended(ending, rows: backfiller?.sessionRowsPersisted ?? 0)
         // #174: a backfill just ended. Start (or extend) the deep-packet cooldown from this instant so
         // any type-0x2F records the strap flushes in the seconds after the session aren't miscounted as
         // the live R22 stream — they're the offload's tail.
@@ -8017,9 +8028,7 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         whoop5EmptyOffload.reset()
         inheritedLink.ended()
         state.historySyncExperimental = false
-        // #689/#815: the backlog sample is "at connect" by definition, so it must not survive the link it
-        // was taken on — a stale figure under a fresh connection would be a plain lie.
-        state.pagesBehindAtConnect = nil
+        catchUp.linkLost()
         lastBatteryReadAt = nil   // #battery: next connect's first enableLiveNotifications re-seeds the 5/MG battery reading
         // #612: the display flag only, not the underlying emptySyncTracker streak (that counter
         // deliberately survives a reconnect — unchanged, existing behaviour). A fresh link re-derives
@@ -9020,9 +9029,10 @@ extension BLEManager: @preconcurrency CBPeripheralDelegate {
         if !DataRange.isPendingResponse(frame, cmdOff: cmdOff) {
             if let pages = DataRange.pagesBehind(from: frame, cmdOff: cmdOff) {
                 log("Strap backlog pages behind: \(pages) (#689 — GET_DATA_RANGE ring backlog, diagnostic only)")
-                // #815: confirmed on both WHOOP 4.0 and 5.0/MG, so bank it unconditionally. The Today sync
-                // chip reads this while backfilling is true. Twin of the Android FrameRouter branch.
-                state.pagesBehindAtConnect = Int(pages)
+                // #815: confirmed on both WHOOP 4.0 and 5.0/MG, so it measures how far a longer backlog is. Twin of the
+                // Android branch.
+                catchUp.range(frame, cmdOff: cmdOff, strap: peripheral?.identifier.uuidString,
+                              family: selectedModel.deviceFamily)
             } else {
                 log("Strap backlog pages behind: not decodable from this frame (#689 — offsets may have moved; "
                     + "the raw frame above is the input). Diagnostic only, sync is unaffected.")
