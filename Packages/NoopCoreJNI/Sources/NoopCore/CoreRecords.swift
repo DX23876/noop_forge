@@ -95,6 +95,8 @@ enum CoreRecords {
 
     private static func catalogue(_ studio: StudioController, _ store: WhoopStore) async -> [TrainingExercise] {
         if !studio.exercises.isEmpty { return studio.exercises }
+        // On a new install nobody has opened Training yet: without the library a step has no name.
+        await CoreTraining.prepare(store: store)
         return (try? await store.trainingExercises()) ?? []
     }
 

@@ -17,6 +17,8 @@ final class SkillLaddersModel: ObservableObject {
 
     func load(repo: Repository) async {
         guard let store = await repo.storeHandle() else { return }
+        // On a new install nobody has opened Training yet: without the library a step has no name.
+        await repo.prepareNativeTraining()
         let exercises = (try? await store.trainingExercises()) ?? []
         var read: [SkillLadders.Progress]?
         #if DEBUG
