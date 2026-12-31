@@ -66,33 +66,49 @@ struct ForgeProgrammesPage: View {
     @ViewBuilder private func content(_ page: MovementShown.Page) -> some View {
         let cards = page.cards.filter { (kind.isEmpty || $0.kind == kind) && $0.lengths.contains(length) }
         let showsStrength = (kind.isEmpty || kind == "strength") && page.strengthLengths.contains(length)
-        VStack(alignment: .leading, spacing: 4) {
-            chips(page.kinds, chosen: $kind)
-            chips(page.lengths, chosen: $length)
-        }
-        if kind.isEmpty, length == "any" {
-            if let fits = page.suggestion {
+        ForEach(ProgrammesPageBlock.allCases, id: \.self) { block($0, page, cards, showsStrength) }
+    }
+
+    /// The page's blocks stand in the core for both phones (`ProgrammesPageBlock`): no default here, so that none is left out.
+    @ViewBuilder private func block(_ block: ProgrammesPageBlock, _ page: MovementShown.Page, _ cards: [MovementShown.Card],
+                                    _ showsStrength: Bool) -> some View {
+        // What fits and the check stand only while nothing is narrowed down.
+        let whole = kind.isEmpty && length == "any"
+        switch block {
+        case .choices:
+            VStack(alignment: .leading, spacing: 4) {
+                chips(page.kinds, chosen: $kind)
+                chips(page.lengths, chosen: $length)
+            }
+        case .suggestion:
+            if whole, let fits = page.suggestion {
                 section(page.suggestionTitle) { tile(fits, height: 168) }
             }
-            ForgeGroup {
-                NavigationLink(value: ForgeRoute.movementCheck) {
-                    ForgeRow(systemImage: AppPages.ID.movementCheck.symbol, tint: ForgeColor.trainingData, title: page.checkTitle,
-                             subtitle: page.checkLine, plainMark: true)
+        case .check:
+            if whole {
+                ForgeGroup {
+                    NavigationLink(value: ForgeRoute.movementCheck) {
+                        ForgeRow(systemImage: AppPages.ID.movementCheck.symbol, tint: ForgeColor.trainingData, title: page.checkTitle,
+                                 subtitle: page.checkLine, plainMark: true)
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+        case .kinds:
+            ForEach(page.kinds.filter { k in cards.contains { $0.kind == k.id } }) { k in
+                section(k.title) {
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        ForEach(cards.filter { $0.kind == k.id }) { tile($0, height: 148) }
+                    }
                 }
             }
-            .buttonStyle(.plain)
-        }
-        ForEach(page.kinds.filter { k in cards.contains { $0.kind == k.id } }) { k in
-            section(k.title) {
-                LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(cards.filter { $0.kind == k.id }) { tile($0, height: 148) }
-                }
+        case .strength:
+            if showsStrength { strength(page) }
+        case .nothing:
+            if cards.isEmpty, !showsStrength {
+                Text(verbatim: page.nothing).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-        }
-        if showsStrength { strength(page) }
-        if cards.isEmpty, !showsStrength {
-            Text(verbatim: page.nothing).font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

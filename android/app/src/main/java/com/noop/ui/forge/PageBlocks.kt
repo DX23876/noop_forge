@@ -31,6 +31,75 @@ internal enum class RhythmAgePageBlock(val id: String) {
     companion object { fun of(id: String): RhythmAgePageBlock? = entries.firstOrNull { it.id == id } }
 }
 
+/** Record day under Training (iPhone `ForgeRecordDayPage`, Android `ForgeRecordDayPage`): today's card or why there is none, how it comes about, every attempt. */
+internal enum class RecordDayPageBlock(val id: String) {
+    Today("today"),
+    How("how"),
+    Attempts("attempts");
+
+    companion object { fun of(id: String): RecordDayPageBlock? = entries.firstOrNull { it.id == id } }
+}
+
+/** Skill ladders under Training (iPhone and Android `ForgeSkillLaddersPage`): what they are, the open one, the others, how fast. */
+internal enum class SkillLaddersPageBlock(val id: String) {
+    Intro("intro"),
+    Current("current"),
+    Others("others"),
+    Pace("pace");
+
+    companion object { fun of(id: String): SkillLaddersPageBlock? = entries.firstOrNull { it.id == id } }
+}
+
+/** Quick counter under Training (iPhone and Android `ForgeRepCounterPage`): the first movement large, undo, the others, the note. */
+internal enum class RepCounterPageBlock(val id: String) {
+    First("first"),
+    Undo("undo"),
+    Others("others"),
+    Note("note");
+
+    companion object { fun of(id: String): RepCounterPageBlock? = entries.firstOrNull { it.id == id } }
+}
+
+/** Ready programmes under Training (iPhone and Android `ForgeProgrammesPage`). */
+internal enum class ProgrammesPageBlock(val id: String) {
+    Choices("choices"),
+    Suggestion("suggestion"),
+    Check("check"),
+    Kinds("kinds"),
+    Strength("strength"),
+    Nothing("nothing");
+
+    companion object { fun of(id: String): ProgrammesPageBlock? = entries.firstOrNull { it.id == id } }
+}
+
+/** Movement check under Training (iPhone and Android `ForgeMovementCheckPage`): the start, what fits, the last check. */
+internal enum class MovementCheckPageBlock(val id: String) {
+    Start("start"),
+    Suggestion("suggestion"),
+    Last("last");
+
+    companion object { fun of(id: String): MovementCheckPageBlock? = entries.firstOrNull { it.id == id } }
+}
+
+/** Core Battery under Today once there is a reading (iPhone and Android `ForgeDayBatteryPage`). */
+internal enum class DayBatteryPageBlock(val id: String) {
+    Now("now"),
+    Uses("uses"),
+    Notes("notes");
+
+    companion object { fun of(id: String): DayBatteryPageBlock? = entries.firstOrNull { it.id == id } }
+}
+
+/** Correcting a night's stages (iPhone and Android `ForgeSleepStageEditor`): the night, the stretch, every stretch, what stays. */
+internal enum class SleepStageEditorPageBlock(val id: String) {
+    Night("night"),
+    Choice("choice"),
+    List("list"),
+    Note("note");
+
+    companion object { fun of(id: String): SleepStageEditorPageBlock? = entries.firstOrNull { it.id == id } }
+}
+
 /** Sleep under its head: the stages chart, the week strip, the night card with naps, the night in detail, tonight, the weeks. */
 internal enum class SleepPageBlock(val id: String) {
     Stages("stages"),

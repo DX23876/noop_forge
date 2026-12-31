@@ -124,10 +124,21 @@ internal fun ForgeDayBatteryPage(viewModel: AppViewModel, onBack: () -> Unit, on
                 FigureBesideEmpty { ForgeStateLine(ForgeShown.Empty(a.str("text").orEmpty())) }
             }
             else -> {
-                ForgecoreNow(a, reading)
-                ForgecoreUses(a)
-                val notes = listOfNotNull(a.str("chargeText"), a.str("maximumText"), a.str("stressText"))
-                if (notes.isNotEmpty()) ForgecoreCard { notes.forEach { Text(it, style = Forge.type.body, color = Forge.colors.text) } }
+                // The page's blocks stand in the core for both phones (`DayBatteryPageBlock`): no else here, so that none is left out.
+                DayBatteryPageBlock.entries.forEach { block ->
+                    when (block) {
+                        DayBatteryPageBlock.Now -> {
+                            ForgecoreNow(a, reading)
+                        }
+                        DayBatteryPageBlock.Uses -> {
+                            ForgecoreUses(a)
+                        }
+                        DayBatteryPageBlock.Notes -> {
+                            val notes = listOfNotNull(a.str("chargeText"), a.str("maximumText"), a.str("stressText"))
+                            if (notes.isNotEmpty()) ForgecoreCard { notes.forEach { Text(it, style = Forge.type.body, color = Forge.colors.text) } }
+                        }
+                    }
+                }
             }
         }
         Text(StudioText.t(ESTIMATE), style = Forge.type.footnote, color = Forge.colors.textSecondary)

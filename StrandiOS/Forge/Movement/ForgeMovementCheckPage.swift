@@ -56,42 +56,52 @@ struct ForgeMovementCheckPage: View {
         }
     }
 
-    @ViewBuilder private func content(_ p: MovementShown.CheckPage) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let first = p.tests.first { GoalHeroImage(name: first.photo).frame(height: 200) }
-            VStack(alignment: .leading, spacing: 12) {
-                Text(verbatim: p.due ?? p.intro).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
-                Text(verbatim: p.care).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                MovementBigButton(title: p.start) { testing = true }.padding(.top, 4)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(16)
-        }
-        .forgeCard(radius: ForgeRadius.card, padding: 0)
-        if let fits = p.suggestion {
-            VStack(alignment: .leading, spacing: 8) {
-                heading(p.suggestionTitle)
-                NavigationLink(value: ForgeRoute.programme(fits.id)) { MovementTile(card: fits, height: 148) }.buttonStyle(StudioPressStyle())
-            }
-        }
-        if let last = p.last {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .firstTextBaseline) {
-                    heading(last)
-                    Spacer(minLength: 8)
-                    Button { confirmsDelete = true } label: {
-                        Image(systemName: "trash").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
-                            .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain).accessibilityLabel(Text("Delete"))
+    private func content(_ p: MovementShown.CheckPage) -> some View {
+        ForEach(MovementCheckPageBlock.allCases, id: \.self) { block($0, p) }
+    }
+
+    /// The page's blocks stand in the core for both phones (`MovementCheckPageBlock`): no default here, so that none is left out.
+    @ViewBuilder private func block(_ block: MovementCheckPageBlock, _ p: MovementShown.CheckPage) -> some View {
+        switch block {
+        case .start:
+            VStack(alignment: .leading, spacing: 0) {
+                if let first = p.tests.first { GoalHeroImage(name: first.photo).frame(height: 200) }
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(verbatim: p.due ?? p.intro).font(ForgeFont.body).foregroundStyle(ForgeColor.text)
+                    Text(verbatim: p.care).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                    MovementBigButton(title: p.start) { testing = true }.padding(.top, 4)
                 }
-                ForgeGroup {
-                    ForEach(Array(p.rows.enumerated()), id: \.element.id) { index, row in
-                        if index > 0 { ForgeRowDivider(inset: 16) }
-                        result(row)
-                    }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(16)
+            }
+            .forgeCard(radius: ForgeRadius.card, padding: 0)
+        case .suggestion:
+            if let fits = p.suggestion {
+                VStack(alignment: .leading, spacing: 8) {
+                    heading(p.suggestionTitle)
+                    NavigationLink(value: ForgeRoute.programme(fits.id)) { MovementTile(card: fits, height: 148) }.buttonStyle(StudioPressStyle())
                 }
-                if notDeleted { Text("This could not be saved. Please try again.").font(ForgeFont.caption).foregroundStyle(ForgeColor.text) }
+            }
+        case .last:
+            if let last = p.last {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline) {
+                        heading(last)
+                        Spacer(minLength: 8)
+                        Button { confirmsDelete = true } label: {
+                            Image(systemName: "trash").font(ForgeFont.rowLabel).foregroundStyle(ForgeColor.secondary)
+                                .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain).accessibilityLabel(Text("Delete"))
+                    }
+                    ForgeGroup {
+                        ForEach(Array(p.rows.enumerated()), id: \.element.id) { index, row in
+                            if index > 0 { ForgeRowDivider(inset: 16) }
+                            result(row)
+                        }
+                    }
+                    if notDeleted { Text("This could not be saved. Please try again.").font(ForgeFont.caption).foregroundStyle(ForgeColor.text) }
+                }
             }
         }
     }

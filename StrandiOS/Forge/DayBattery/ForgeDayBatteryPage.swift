@@ -33,14 +33,21 @@ struct ForgeDayBatteryPage: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .forgeCard(radius: ForgeRadius.card, padding: 16)
             case .ready(let r):
-                now(r)
-                uses(r)
-                notes(r)
+                ForEach(DayBatteryPageBlock.allCases, id: \.self) { block($0, r) }
             }
             Text(verbatim: EnergyBatteryText.estimate.words).font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .readsForgecore()
+    }
+
+    /// The page's blocks stand in the core for both phones (`DayBatteryPageBlock`): no default here, so that none is left out.
+    @ViewBuilder private func block(_ block: DayBatteryPageBlock, _ r: EnergyBattery.Reading) -> some View {
+        switch block {
+        case .now: now(r)
+        case .uses: uses(r)
+        case .notes: notes(r)
+        }
     }
 
     /// The value, where the day began, and the way between.

@@ -42,12 +42,7 @@ struct ForgeSleepStageEditor: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: ForgeSpacing.cardGapDetail) {
                     if let picture {
-                        night(picture)
-                        choice(picture)
-                        list
-                        Text("Your stages stay when the strap syncs again, and your scores follow them. The measured ones are kept.")
-                            .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        ForEach(SleepStageEditorPageBlock.allCases, id: \.self) { block($0, picture) }
                     } else if read {
                         Text(verbatim: SleepNightEditor.failureMessage(.noStages))
                             .font(ForgeFont.body).foregroundStyle(ForgeColor.secondary)
@@ -76,6 +71,19 @@ struct ForgeSleepStageEditor: View {
         .task { await load() }
         .alert(Text(verbatim: problem ?? ""), isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
             Button("OK", role: .cancel) {}
+        }
+    }
+
+    /// The page's blocks stand in the core for both phones (`SleepStageEditorPageBlock`): no default here, so that none is left out.
+    @ViewBuilder private func block(_ block: SleepStageEditorPageBlock, _ picture: SleepStageEdit.Picture) -> some View {
+        switch block {
+        case .night: night(picture)
+        case .choice: choice(picture)
+        case .list: list
+        case .note:
+            Text("Your stages stay when the strap syncs again, and your scores follow them. The measured ones are kept.")
+                .font(ForgeFont.caption).foregroundStyle(ForgeColor.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

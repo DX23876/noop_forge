@@ -158,85 +158,98 @@ internal fun ForgeSleepStageEditor(night: CoreRead.Night, zone: ZoneId, viewMode
                     else ForgeCard(Modifier.fillMaxWidth()) { ForgeLinesLoading(3) }
                     return@Column
                 }
-                ForgeCard(Modifier.fillMaxWidth()) {
-                    Text(StudioText.t("Drag over the night to choose a stretch, or tap one."), style = Forge.type.body,
-                         color = colors.textSecondary)
-                    Spacer(Modifier.height(ForgeMetrics.space2))
-                    NightCanvas(shown, now, chosen) { chosen = it }
-                    Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space1).clearAndSetSemantics {},
-                        horizontalArrangement = Arrangement.SpaceBetween) {
-                        listOf(shown.start, (shown.start + shown.end) / 2, shown.end).forEach {
-                            Text(at(it), style = Forge.type.caption, color = colors.textSecondary)
-                        }
-                    }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        WordButton(StudioText.t("Undo"), enabled = steps.isNotEmpty() && !working, strong = false) {
-                            steps.lastOrNull()?.let { paint(it, undoable = false) }
-                        }
-                        WordButton(StudioText.t("Back to measured"), enabled = now.strokes.isNotEmpty() && !working, strong = false) {
-                            paint(emptyList(), undoable = true)
-                        }
-                    }
-                }
-                ForgeCard(Modifier.fillMaxWidth()) {
-                    val range = chosen
-                    if (range == null) {
-                        Text(StudioText.t("Minutes per stage"), style = Forge.type.headline, color = colors.text)
-                    } else {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(StudioText.t("%@ to %@", at(range.first), at(range.second)), style = Forge.type.headline,
-                                 color = colors.text, modifier = Modifier.weight(1f))
-                            Text(durationWords((range.second - range.first) / 60.0), style = Forge.type.body, color = colors.textSecondary)
-                        }
-                        TimeStep(StudioText.t("From"), at(range.first)) { by ->
-                            val next = min(max(range.first + by, shown.start), range.second - 60)
-                            if (next >= shown.start) chosen = next to range.second
-                        }
-                        TimeStep(StudioText.t("To"), at(range.second)) { by ->
-                            val next = max(min(range.second + by, shown.end), range.first + 60)
-                            if (next <= shown.end) chosen = range.first to next
-                        }
-                        Text(StudioText.t("Set this stretch to"), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                             color = colors.text)
-                    }
-                    Spacer(Modifier.height(ForgeMetrics.space2))
-                    editorStages.chunked(2).forEach { pair ->
-                        Row(Modifier.fillMaxWidth().padding(bottom = ForgeMetrics.space2),
-                            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
-                            pair.forEach { stage ->
-                                StageButton(stage, now.minutes[stage] ?: 0.0, enabled = range != null && !working,
-                                            Modifier.weight(1f)) {
-                                    if (range != null) paint(now.strokes + CoreRead.Night.Stage(stage, range.first, range.second),
-                                                             undoable = true)
+                // The page's blocks stand in the core for both phones (`SleepStageEditorPageBlock`): no else here, so that none is left out.
+                SleepStageEditorPageBlock.entries.forEach { block ->
+                    when (block) {
+                        SleepStageEditorPageBlock.Night -> {
+                            ForgeCard(Modifier.fillMaxWidth()) {
+                                Text(StudioText.t("Drag over the night to choose a stretch, or tap one."), style = Forge.type.body,
+                                     color = colors.textSecondary)
+                                Spacer(Modifier.height(ForgeMetrics.space2))
+                                NightCanvas(shown, now, chosen) { chosen = it }
+                                Row(Modifier.fillMaxWidth().padding(top = ForgeMetrics.space1).clearAndSetSemantics {},
+                                    horizontalArrangement = Arrangement.SpaceBetween) {
+                                    listOf(shown.start, (shown.start + shown.end) / 2, shown.end).forEach {
+                                        Text(at(it), style = Forge.type.caption, color = colors.textSecondary)
+                                    }
+                                }
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    WordButton(StudioText.t("Undo"), enabled = steps.isNotEmpty() && !working, strong = false) {
+                                        steps.lastOrNull()?.let { paint(it, undoable = false) }
+                                    }
+                                    WordButton(StudioText.t("Back to measured"), enabled = now.strokes.isNotEmpty() && !working, strong = false) {
+                                        paint(emptyList(), undoable = true)
+                                    }
                                 }
                             }
                         }
-                    }
-                }
-                ForgeCard(Modifier.fillMaxWidth()) {
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { listed = !listed },
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Text(StudioText.t("All stretches"), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
-                             color = colors.text, modifier = Modifier.weight(1f))
-                        Icon(if (listed) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null,
-                             tint = colors.textSecondary)
-                    }
-                    if (listed) now.stages.forEach { one ->
-                        val on = chosen == one.start to one.end
-                        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                .clickable(role = Role.Button) { chosen = one.start to one.end }.semantics { selected = on },
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
-                            Box(Modifier.size(12.dp).background(editorColor(one.stage, colors), CircleShape))
-                            Text(stageLabel(one.stage), style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
-                            Text(StudioText.t("%@ to %@", at(one.start), at(one.end)), style = Forge.type.body, color = colors.textSecondary)
-                            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(20.dp),
-                                 tint = if (on) colors.rest else Color.Transparent)
+                        SleepStageEditorPageBlock.Choice -> {
+                            ForgeCard(Modifier.fillMaxWidth()) {
+                                val range = chosen
+                                if (range == null) {
+                                    Text(StudioText.t("Minutes per stage"), style = Forge.type.headline, color = colors.text)
+                                } else {
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        Text(StudioText.t("%@ to %@", at(range.first), at(range.second)), style = Forge.type.headline,
+                                             color = colors.text, modifier = Modifier.weight(1f))
+                                        Text(durationWords((range.second - range.first) / 60.0), style = Forge.type.body, color = colors.textSecondary)
+                                    }
+                                    TimeStep(StudioText.t("From"), at(range.first)) { by ->
+                                        val next = min(max(range.first + by, shown.start), range.second - 60)
+                                        if (next >= shown.start) chosen = next to range.second
+                                    }
+                                    TimeStep(StudioText.t("To"), at(range.second)) { by ->
+                                        val next = max(min(range.second + by, shown.end), range.first + 60)
+                                        if (next <= shown.end) chosen = range.first to next
+                                    }
+                                    Text(StudioText.t("Set this stretch to"), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                                         color = colors.text)
+                                }
+                                Spacer(Modifier.height(ForgeMetrics.space2))
+                                editorStages.chunked(2).forEach { pair ->
+                                    Row(Modifier.fillMaxWidth().padding(bottom = ForgeMetrics.space2),
+                                        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
+                                        pair.forEach { stage ->
+                                            StageButton(stage, now.minutes[stage] ?: 0.0, enabled = range != null && !working,
+                                                        Modifier.weight(1f)) {
+                                                if (range != null) paint(now.strokes + CoreRead.Night.Stage(stage, range.first, range.second),
+                                                                         undoable = true)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        SleepStageEditorPageBlock.List -> {
+                            ForgeCard(Modifier.fillMaxWidth()) {
+                                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { listed = !listed },
+                                    verticalAlignment = Alignment.CenterVertically) {
+                                    Text(StudioText.t("All stretches"), style = Forge.type.subhead.copy(fontWeight = FontWeight.SemiBold),
+                                         color = colors.text, modifier = Modifier.weight(1f))
+                                    Icon(if (listed) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null,
+                                         tint = colors.textSecondary)
+                                }
+                                if (listed) now.stages.forEach { one ->
+                                    val on = chosen == one.start to one.end
+                                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                            .clickable(role = Role.Button) { chosen = one.start to one.end }.semantics { selected = on },
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space3)) {
+                                        Box(Modifier.size(12.dp).background(editorColor(one.stage, colors), CircleShape))
+                                        Text(stageLabel(one.stage), style = Forge.type.body, color = colors.text, modifier = Modifier.weight(1f))
+                                        Text(StudioText.t("%@ to %@", at(one.start), at(one.end)), style = Forge.type.body, color = colors.textSecondary)
+                                        Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(20.dp),
+                                             tint = if (on) colors.rest else Color.Transparent)
+                                    }
+                                }
+                            }
+                        }
+                        SleepStageEditorPageBlock.Note -> {
+                            Text(StudioText.t("Your stages stay when the strap syncs again, and your scores follow them. The measured ones are kept."),
+                                 style = Forge.type.caption, color = colors.textSecondary)
                         }
                     }
                 }
-                Text(StudioText.t("Your stages stay when the strap syncs again, and your scores follow them. The measured ones are kept."),
-                     style = Forge.type.caption, color = colors.textSecondary)
             }
         }
     }

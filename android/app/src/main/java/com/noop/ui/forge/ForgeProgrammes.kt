@@ -108,54 +108,73 @@ internal fun ForgeProgrammesPage(viewModel: AppViewModel, onBack: () -> Unit, on
         val kinds = page.optJSONArray("kinds").objects().map { it.optString("id") to it.optString("title") }
         val cards = page.optJSONArray("cards").objects().filter { (kind.isEmpty() || it.optString("kind") == kind) && it.optJSONArray("lengths").holds(length) }
         val showsStrength = (kind.isEmpty() || kind == "strength") && page.optJSONArray("strengthLengths").holds(length)
-        Column {
-            WaysChips(StudioText.t("Kind"), kinds, kind, training = true) { kind = it }
-            WaysChips(StudioText.t("Length"), page.optJSONArray("lengths").objects().map { it.optString("id") to it.optString("title") }, length, training = true) { length = it }
-        }
-        if (kind.isEmpty() && length == "any") {
-            page.optJSONObject("suggestion")?.let { fits ->
-                Section(page.optString("suggestionTitle")) { MovementTile(fits, 168.dp, Modifier.fillMaxWidth()) { opened = fits.optString("id") } }
-            }
-            ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-                TrainingGroupRow(MoreDest.MovementCheck.icon, Forge.colors.trainingAccent, page.optString("checkTitle"), page.optString("checkLine"), false) {
-                    onOpen(MoreDest.MovementCheck)
-                }
-            }
-        }
+        // What fits and the check stand only while nothing is narrowed down.
+        val whole = kind.isEmpty() && length == "any"
         val perRow = if (LocalDensity.current.fontScale > 1.5f) 1 else 2
-        kinds.forEach { (id, title) ->
-            val group = cards.filter { it.optString("kind") == id }
-            if (group.isNotEmpty()) Section(title) {
-                group.chunked(perRow).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        row.forEach { card -> MovementTile(card, 148.dp, Modifier.weight(1f)) { opened = card.optString("id") } }
-                        if (row.size < perRow) Box(Modifier.weight(1f))
+        // The page's blocks stand in the core for both phones (`ProgrammesPageBlock`): no else here, so that none is left out.
+        ProgrammesPageBlock.entries.forEach { block ->
+            when (block) {
+                ProgrammesPageBlock.Choices -> {
+                    Column {
+                        WaysChips(StudioText.t("Kind"), kinds, kind, training = true) { kind = it }
+                        WaysChips(StudioText.t("Length"), page.optJSONArray("lengths").objects().map { it.optString("id") to it.optString("title") }, length, training = true) { length = it }
                     }
                 }
-            }
-        }
-        if (showsStrength) Section(kinds.firstOrNull { it.first == "strength" }?.second.orEmpty()) {
-            ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-                page.optJSONArray("strength").objects().forEachIndexed { i, plan ->
-                    TrainingGroupRow(Icons.Rounded.FitnessCenter, Forge.colors.trainingAccent, plan.optString("title"),
-                                     plan.optString("line") + "\n" + plan.optString("summary"), i > 0) {
-                        if (saving == null) scope.launch {
-                            saving = plan.optString("id")
-                            notSaved = false
-                            // Written as a resting plan and opened, as the list of ready-made plans does.
-                            val made = core(context) { CorePlans.useTemplate(plan.optString("id"), TrainingStepPrefs.weightIncrementKg(context)) }
-                            saving = null
-                            if (made == null) notSaved = true
-                            else { onBack(); ForgeDesign.openTraining = "plan:$made"; select(ForgeTab.Training) }
+                ProgrammesPageBlock.Suggestion -> {
+                    if (whole) page.optJSONObject("suggestion")?.let { fits ->
+                        Section(page.optString("suggestionTitle")) { MovementTile(fits, 168.dp, Modifier.fillMaxWidth()) { opened = fits.optString("id") } }
+                    }
+                }
+                ProgrammesPageBlock.Check -> {
+                    if (whole) {
+                        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                            TrainingGroupRow(MoreDest.MovementCheck.icon, Forge.colors.trainingAccent, page.optString("checkTitle"), page.optString("checkLine"), false) {
+                                onOpen(MoreDest.MovementCheck)
+                            }
                         }
                     }
                 }
+                ProgrammesPageBlock.Kinds -> {
+                    kinds.forEach { (id, title) ->
+                        val group = cards.filter { it.optString("kind") == id }
+                        if (group.isNotEmpty()) Section(title) {
+                            group.chunked(perRow).forEach { row ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    row.forEach { card -> MovementTile(card, 148.dp, Modifier.weight(1f)) { opened = card.optString("id") } }
+                                    if (row.size < perRow) Box(Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                }
+                ProgrammesPageBlock.Strength -> {
+                    if (showsStrength) Section(kinds.firstOrNull { it.first == "strength" }?.second.orEmpty()) {
+                        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                            page.optJSONArray("strength").objects().forEachIndexed { i, plan ->
+                                TrainingGroupRow(Icons.Rounded.FitnessCenter, Forge.colors.trainingAccent, plan.optString("title"),
+                                                 plan.optString("line") + "\n" + plan.optString("summary"), i > 0) {
+                                    if (saving == null) scope.launch {
+                                        saving = plan.optString("id")
+                                        notSaved = false
+                                        // Written as a resting plan and opened, as the list of ready-made plans does.
+                                        val made = core(context) { CorePlans.useTemplate(plan.optString("id"), TrainingStepPrefs.weightIncrementKg(context)) }
+                                        saving = null
+                                        if (made == null) notSaved = true
+                                        else { onBack(); ForgeDesign.openTraining = "plan:$made"; select(ForgeTab.Training) }
+                                    }
+                                }
+                            }
+                        }
+                        if (notSaved) Text(StudioText.t("The plan could not be saved."), style = Forge.type.caption, color = Forge.colors.text)
+                        Text(StudioText.t("A plan you pick here rests until you follow it, and everything in it can be edited."),
+                             style = Forge.type.caption, color = Forge.colors.textSecondary)
+                    }
+                }
+                ProgrammesPageBlock.Nothing -> {
+                    if (cards.isEmpty() && !showsStrength) ForgeQuietText(page.optString("nothing"))
+                }
             }
-            if (notSaved) Text(StudioText.t("The plan could not be saved."), style = Forge.type.caption, color = Forge.colors.text)
-            Text(StudioText.t("A plan you pick here rests until you follow it, and everything in it can be edited."),
-                 style = Forge.type.caption, color = Forge.colors.textSecondary)
         }
-        if (cards.isEmpty() && !showsStrength) ForgeQuietText(page.optString("nothing"))
     }
 }
 

@@ -15,6 +15,41 @@ public enum RhythmAgePageBlock: String, CaseIterable, Sendable {
     case age, day, facts, lever, trend, about
 }
 
+/// Record day under Training (iPhone `ForgeRecordDayPage`, Android `ForgeRecordDayPage`): today's card or why there is none, how it comes about, every attempt.
+public enum RecordDayPageBlock: String, CaseIterable, Sendable {
+    case today, how, attempts
+}
+
+/// Skill ladders under Training (iPhone and Android `ForgeSkillLaddersPage`): what they are, the open one, the others, how fast.
+public enum SkillLaddersPageBlock: String, CaseIterable, Sendable {
+    case intro, current, others, pace
+}
+
+/// Quick counter under Training (iPhone and Android `ForgeRepCounterPage`): the first movement large, undo, the others, the note.
+public enum RepCounterPageBlock: String, CaseIterable, Sendable {
+    case first, undo, others, note
+}
+
+/// Ready programmes under Training (iPhone and Android `ForgeProgrammesPage`).
+public enum ProgrammesPageBlock: String, CaseIterable, Sendable {
+    case choices, suggestion, check, kinds, strength, nothing
+}
+
+/// Movement check under Training (iPhone and Android `ForgeMovementCheckPage`): the start, what fits, the last check.
+public enum MovementCheckPageBlock: String, CaseIterable, Sendable {
+    case start, suggestion, last
+}
+
+/// Core Battery under Today once there is a reading (iPhone and Android `ForgeDayBatteryPage`).
+public enum DayBatteryPageBlock: String, CaseIterable, Sendable {
+    case now, uses, notes
+}
+
+/// Correcting a night's stages (iPhone and Android `ForgeSleepStageEditor`): the night, the stretch, every stretch, what stays.
+public enum SleepStageEditorPageBlock: String, CaseIterable, Sendable {
+    case night, choice, list, note
+}
+
 // The three tabs the wearer arranges (`ArrangeablePage`): the cases stand in the default order and their names are what
 // both phones store, so a case is never renamed. The pages switch over the stored name read back as a case.
 

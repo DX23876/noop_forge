@@ -86,33 +86,44 @@ internal fun ForgeMovementCheckPage(viewModel: AppViewModel, onBack: () -> Unit,
             }
             return@ForgePlainPage
         }
-        ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-            StudioPhotoImage(page.optJSONArray("tests").objects().firstOrNull()?.str("photo"),
-                             Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(topStart = ForgeMetrics.cardRadius, topEnd = ForgeMetrics.cardRadius)))
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(page.str("due") ?: page.optString("intro"), style = Forge.type.body, color = Forge.colors.text)
-                Text(page.optString("care"), style = Forge.type.caption, color = Forge.colors.textSecondary)
-                PlanSolidButton(page.optString("start")) { testing = true }
-            }
-        }
-        page.optJSONObject("suggestion")?.let { fits ->
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                PlanHeading(page.optString("suggestionTitle"))
-                MovementTile(fits, 148.dp, Modifier.fillMaxWidth()) { ProgrammeAsked.id = fits.optString("id"); onOpen(MoreDest.Programmes) }
-            }
-        }
-        page.str("last")?.let { last ->
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(last, Modifier.weight(1f).semantics { heading() }, style = Forge.type.title2, color = Forge.colors.text)
-                    IconButton(onClick = { deleting = true }) {
-                        Icon(studioSymbol("trash"), StudioText.t("Delete"), tint = Forge.colors.textSecondary)
+        // The page's blocks stand in the core for both phones (`MovementCheckPageBlock`): no else here, so that none is left out.
+        MovementCheckPageBlock.entries.forEach { block ->
+            when (block) {
+                MovementCheckPageBlock.Start -> {
+                    ForgeCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) {
+                        StudioPhotoImage(page.optJSONArray("tests").objects().firstOrNull()?.str("photo"),
+                                         Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(topStart = ForgeMetrics.cardRadius, topEnd = ForgeMetrics.cardRadius)))
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Text(page.str("due") ?: page.optString("intro"), style = Forge.type.body, color = Forge.colors.text)
+                            Text(page.optString("care"), style = Forge.type.caption, color = Forge.colors.textSecondary)
+                            PlanSolidButton(page.optString("start")) { testing = true }
+                        }
                     }
                 }
-                ForgeCard(Modifier.fillMaxWidth()) {
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { page.optJSONArray("rows").objects().forEach { ResultRow(it) } }
+                MovementCheckPageBlock.Suggestion -> {
+                    page.optJSONObject("suggestion")?.let { fits ->
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            PlanHeading(page.optString("suggestionTitle"))
+                            MovementTile(fits, 148.dp, Modifier.fillMaxWidth()) { ProgrammeAsked.id = fits.optString("id"); onOpen(MoreDest.Programmes) }
+                        }
+                    }
                 }
-                if (notDeleted) Text(StudioText.t("This could not be saved. Please try again."), style = Forge.type.caption, color = Forge.colors.text)
+                MovementCheckPageBlock.Last -> {
+                    page.str("last")?.let { last ->
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(last, Modifier.weight(1f).semantics { heading() }, style = Forge.type.title2, color = Forge.colors.text)
+                                IconButton(onClick = { deleting = true }) {
+                                    Icon(studioSymbol("trash"), StudioText.t("Delete"), tint = Forge.colors.textSecondary)
+                                }
+                            }
+                            ForgeCard(Modifier.fillMaxWidth()) {
+                                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { page.optJSONArray("rows").objects().forEach { ResultRow(it) } }
+                            }
+                            if (notDeleted) Text(StudioText.t("This could not be saved. Please try again."), style = Forge.type.caption, color = Forge.colors.text)
+                        }
+                    }
+                }
             }
         }
     }
