@@ -44,9 +44,9 @@ object AppChangelog {
             date = "December 2026",
             items = listOf(
                 "**Your whole day on one page.** It runs along your pulse, with sleep, workouts, food and moments in their place. Tap an hour to log something there.",
-                "**Themes.** Forge, Lumen, Anvil and Colorful, each adjustable and resettable, plus your own themes, fonts and eight app icons.",
-                "**Log in one line.** Type what you ate, drank, weighed or did, or say your set in the gym. Nothing is saved without your yes.",
-                "**Routes and running.** All your ways on one map, best times inside a run, laps on a track, run and walk plans, a way to follow a route.",
+                "**Seven designs.** New are Alpine, Old Town and Tarn, whose pictures change with the time of day. You can adjust each one or make your own.",
+                "**Today's session first.** Training opens on what is due today and you can always pick another workout. New are ready programmes, record days and steps to your first pull-up.",
+                "**Routes.** Plan a route point by point and follow it in a workout. All your ways stand on one map.",
                 "**Medication, sober counter and lab reports.** Each has its own page, stays on this phone and can be locked.",
             ),
         ),

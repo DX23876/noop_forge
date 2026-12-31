@@ -1,7 +1,9 @@
 package com.noop.push
 
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.MediaType
@@ -60,7 +62,8 @@ internal class PushHttpTransport(
         header("Authorization", "Bearer $bearerToken")
     }
 
-    private suspend fun answer(maxBytes: Int, build: () -> Request): CorePushBridge.Answer = try {
+    /** Off the main thread whoever asks: the body is read here, and Android ends an app that reads the network there (#204). */
+    private suspend fun answer(maxBytes: Int, build: () -> Request): CorePushBridge.Answer = withContext(Dispatchers.IO) { try {
         client.newCall(build()).await().use { response ->
             val bytes = response.body?.byteStream()?.use { input ->
                 val bounded = ByteArray(maxBytes + 1)
@@ -85,7 +88,7 @@ internal class PushHttpTransport(
         CorePushBridge.Answer.Failed(PushFailure(PushFailureCode.LOCAL_DATA))
     } catch (_: IllegalStateException) {
         CorePushBridge.Answer.Failed(PushFailure(PushFailureCode.LOCAL_DATA))
-    }
+    } }
 
     /** Cancelling WorkManager cancels the active socket instead of waiting for the blocking timeout. */
     @OptIn(ExperimentalCoroutinesApi::class)

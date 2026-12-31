@@ -275,11 +275,11 @@
  "Plan a route": {
   "iphone": [
    "StrandiOS/Forge/ForgeChargeDetailView.swift: case .planRoute: PlanRoutePage()",
-   "StrandiOS/Forge/ForgeTrainingView.swift: String(localized: \"Plan a route or take one of yours\")"
+   "StrandiOS/Forge/Ways/ForgeWaysPage.swift: PlanRouteEntry(family:"
   ],
   "android": [
    "android/app/src/main/java/com/noop/ui/forge/ForgeNewPages.kt: MoreDest.PlanRoute -> ForgePlanRoutePage(",
-   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: StudioText.t(\"Plan a route or take one of yours\")"
+   "android/app/src/main/java/com/noop/ui/forge/ForgeWays.kt: PlanRouteEntry(mine?.routes"
   ]
  },
  "Your ways": {
@@ -788,6 +788,72 @@
   ],
   "android": [
    "android/app/src/main/res/values/strings_catalogue.xml: <plurals"
+  ]
+ },
+ "Training opens on today": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeTrainingView.swift: ForgeTrainingHero(model: daySession",
+   "StrandiOS/Forge/ForgeTrainingHero.swift: String(localized: \"Another workout\")"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingHero.kt: day?.optJSONObject(\"hero\")",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTrainingHero.kt: StudioText.t(\"Another workout\")"
+  ]
+ },
+ "Your week on one card": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeTrainingView.swift: { weekStrip }",
+   "StrandiOS/Forge/ForgeTrainingView.swift: ForgeTrainingDiscover()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: TrainingWeekStrip(s.week, viewModel)",
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: ForgeTrainingDiscover(onProgrammes"
+  ]
+ },
+ "Add past workouts on History": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeTrainingView.swift: chipLabel(\"Log past workout\", \"plus\")"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: private fun TrainingAddPast("
+  ]
+ },
+ "Took out the wrong exercise?": {
+  "iphone": [
+   "Strand/Screens/NativeWorkoutLoggerView.swift: WorkoutUndoBar(removed: removed)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: WorkoutUndoBar(gone, onUndo"
+  ]
+ },
+ "The workout moves on by itself": {
+  "iphone": [
+   "Strand/Screens/NativeWorkoutLoggerView.swift: { model.moveOn() }"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeTraining.kt: LoggerMovesOn(d, layout"
+  ]
+ },
+ "Zoom into the Deep Timeline": {
+  "iphone": [
+   "Strand/Screens/FullDayChartView.swift: LargeChartButton(title: metric.title"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/Charts.kt: fun zoomForChart("
+  ]
+ },
+ "An alarm refused by one strap": {
+  "iphone": [
+   "Strand/BLE/BLEManager.swift: if d.string(forKey: \"alarm.lastArmDeviceId\") != deviceId"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ble/AlarmRefusals.kt: if (prefs.getString(\"alarm.lastArmDeviceId\", null) != deviceId)"
+  ]
+ },
+ "Android: testing the connection to your own server": {
+  "only": "android",
+  "android": [
+   "android/app/src/main/java/com/noop/push/PushHttpTransport.kt: = withContext(Dispatchers.IO) { try {"
   ]
  }
 }

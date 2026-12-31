@@ -1163081,6 +1163081,180 @@
         }
       }
     },
+    "**Routes.** Plan a route point by point and follow it in a workout. All your ways stand on one map." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Strecken.** Plane eine Strecke Punkt für Punkt und folge ihr im Training. Alle deine Wege stehen auf einer Karte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Rutas.** Planea una ruta punto por punto y síguela en un entrenamiento. Todos tus caminos están en un mapa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Parcours.** Trace un parcours point par point et suis-le pendant une séance. Tous tes chemins sont sur une seule carte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Percorsi.** Pianifica un percorso punto per punto e seguilo in un allenamento. Tutte le tue strade stanno su una mappa."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Trasy.** Zaplanuj trasę punkt po punkcie i podążaj nią podczas treningu. Wszystkie twoje drogi są na jednej mapie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Percursos.** Planeia um percurso ponto por ponto e segue-o num treino. Todos os teus caminhos estão num mapa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Маршруты.** Проложи маршрут точка за точкой и следуй ему на тренировке. Все твои пути на одной карте."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**路线。** 逐点规划路线，并在训练中跟着走。你走过的路都在一张地图上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**路線。** 逐點規劃路線，並在訓練中跟著走。你走過的路都在一張地圖上。"
+          }
+        }
+      }
+    },
+    "**Seven designs.** New are Alpine, Old Town and Tarn, whose pictures change with the time of day. You can adjust each one or make your own." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Sieben Designs.** Neu sind Alpine, Old Town und Tarn, deren Bilder mit der Tageszeit wechseln. Jedes lässt sich anpassen, oder du machst dein eigenes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Siete temas.** Los nuevos son Alpine, Old Town y Tarn, con imágenes que cambian según la hora del día. Puedes ajustar cada uno o crear el tuyo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Sept thèmes.** Les nouveaux sont Alpine, Old Town et Tarn, dont les images changent selon l'heure. Tu peux ajuster chacun d'eux ou créer le tien."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Sette temi.** I nuovi sono Alpine, Old Town e Tarn, con immagini che cambiano con l'ora del giorno. Puoi modificarli tutti o crearne uno tuo."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Siedem motywów.** Nowe to Alpine, Old Town i Tarn, których obrazy zmieniają się wraz z porą dnia. Każdy możesz dostosować albo stworzyć własny."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Sete temas.** Os novos são Alpine, Old Town e Tarn, com imagens que mudam com a hora do dia. Podes ajustar cada um ou criar o teu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Семь тем.** Новые: Alpine, Old Town и Tarn, их картины меняются вместе со временем суток. Каждую можно изменить или сделать свою."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**七种主题。** 新增 Alpine、Old Town 和 Tarn，画面会随一天的时间变化。每种都能调整，也可以做自己的。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**七種主題。** 新增 Alpine、Old Town 和 Tarn，畫面會隨一天的時間變化。每種都能調整，也可以做自己的。"
+          }
+        }
+      }
+    },
+    "**Today's session first.** Training opens on what is due today and you can always pick another workout. New are ready programmes, record days and steps to your first pull-up." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Das Training von heute zuerst.** Der Trainings-Tab zeigt oben, was heute dran ist, und du kannst jederzeit etwas anderes wählen. Neu sind fertige Programme, Rekordtage und Schritte zu deinem ersten Klimmzug."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Primero, el entreno de hoy.** Entrenamiento se abre con lo que toca hoy y siempre puedes elegir otro. Son nuevos los programas listos, los días de récord y los pasos hacia tu primera dominada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**La séance du jour d'abord.** L'onglet Entraînement s'ouvre sur ce qui est prévu aujourd'hui et tu peux toujours choisir autre chose. Nouveautés : des programmes tout prêts, des jours de record et les étapes vers ta première traction."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Prima l'allenamento di oggi.** Allenamento si apre su ciò che è previsto oggi e puoi sempre sceglierne un altro. Nuovi sono i programmi pronti, i giorni da record e i passi verso la tua prima trazione."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Najpierw dzisiejszy trening.** Zakładka treningu pokazuje na górze, co wypada dziś, a ty zawsze możesz wybrać coś innego. Nowe są gotowe programy, dni rekordu i kroki do pierwszego podciągnięcia."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Primeiro, o treino de hoje.** Treino abre com o que está previsto para hoje e podes sempre escolher outro. São novos os programas prontos, os dias de recorde e os passos até à tua primeira elevação."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Сначала тренировка на сегодня.** Вкладка тренировок открывается на том, что запланировано на сегодня, и всегда можно выбрать другое. Новое: готовые программы, дни рекорда и шаги к первому подтягиванию."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**今天的训练放在最前面。** 训练页一打开就是今天该做的内容，你随时可以选别的。新增现成的练习计划、纪录日，以及一步步练到第一个引体向上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**今天的訓練放在最前面。** 訓練頁一打開就是今天該做的內容，你隨時可以選別的。新增現成的練習計畫、紀錄日，以及一步步練到第一個引體向上。"
+          }
+        }
+      }
+    },
     "20 push-ups in between, with one tap" : {
       "localizations" : {
         "de" : {
