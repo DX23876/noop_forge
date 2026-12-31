@@ -88,14 +88,14 @@ struct CoachGoalOnboardingFlow: View {
         } message: {
             Text("This is faster than usually recommended. It's your call — tell me why and I'll note it, so I coach you through it instead of arguing with you every week.")
         }
-        .confirmationDialog("Replace your existing goal?", isPresented: $showReplaceConfirm, titleVisibility: .visible) {
-            Button("Replace it") { proceedPastLimitCheck() }
+        .choiceSheet(Text("Replace your existing goal?"), isPresented: $showReplaceConfirm,
+                     message: Text("You already have an active \(draft.kind.label.localizedCatalogValue) goal. Replacing it closes that one out — its story stays in your history."),
+                     onCancel: { replaceCandidateId = nil }) {
+            var ways = [SheetChoice(Text("Replace it")) { proceedPastLimitCheck() }]
             if store.hasRoom() {
-                Button("Keep both") { replaceCandidateId = nil; proceedPastLimitCheck() }
+                ways.append(SheetChoice(Text("Keep both")) { replaceCandidateId = nil; proceedPastLimitCheck() })
             }
-            Button("Cancel", role: .cancel) { replaceCandidateId = nil }
-        } message: {
-            Text("You already have an active \(draft.kind.label.localizedCatalogValue) goal. Replacing it closes that one out — its story stays in your history.")
+            return ways
         }
         .alert("You're at the limit", isPresented: $showLimitReached) {
             Button("OK", role: .cancel) {}

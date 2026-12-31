@@ -93,19 +93,17 @@ struct CoachPlanView: View {
             }
             .sheet(item: $rescheduling) { p in
                 PlanRescheduleSheet(proposal: p)
+                    #if os(iOS)
+                    .noopSheetPresentation(largeFirst: false)
+                    #endif
             }
             .sheet(item: $feedbackProposal) { p in
                 PlanEffectFeedbackSheet(proposal: p)
             }
-            .confirmationDialog("Why didn't it happen?",
-                                isPresented: Binding(get: { skippingReason != nil },
-                                                     set: { if !$0 { skippingReason = nil } }),
-                                titleVisibility: .visible,
-                                presenting: skippingReason) { p in
-                ForEach(PlanProposal.SkipReason.allCases, id: \.self) { reason in
-                    Button(LocalizedStringKey(reason.label)) { store.skip(p.id, reason: reason) }
+            .choiceSheet(item: $skippingReason, title: { _ in Text("Why didn't it happen?") }) { p in
+                PlanProposal.SkipReason.allCases.map { reason in
+                    SheetChoice(Text(LocalizedStringKey(reason.label))) { store.skip(p.id, reason: reason) }
                 }
-                Button("Cancel", role: .cancel) {}
             }
         }
     }

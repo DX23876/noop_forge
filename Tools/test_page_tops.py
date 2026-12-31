@@ -70,6 +70,7 @@ PARTS = {
     "MovementDrillSheet": "short sheet with only Done above it; its first line is its head",
     "StudioDrillStage": "the steps of one drill inside the guided session, under its header",
     "YesterdayCheckSheet": "as tall as its one card",
+    "ChoiceSheetPage": "a question and its answers, as tall as its rows",
 }
 
 # Drawings kept to compare designs (debug builds only) and the read-outs of the Test Centre's probes: a box of text

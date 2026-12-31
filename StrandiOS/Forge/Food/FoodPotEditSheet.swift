@@ -54,12 +54,10 @@ struct FoodPotEditSheet: View {
                     Button("Save", action: saveTapped).disabled(edited == nil)
                 }
             }
-            .confirmationDialog("Change the portions already logged?", isPresented: $asking, titleVisibility: .visible) {
-                Button("Change them too") { save(restating: true) }
-                Button("Only portions from now on") { save(restating: false) }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("\(logged) portions of this pot are in your log.")
+            .choiceSheet(Text("Change the portions already logged?"), isPresented: $asking,
+                         message: Text("\(logged) portions of this pot are in your log.")) {
+                [SheetChoice(Text("Change them too")) { save(restating: true) },
+                 SheetChoice(Text("Only portions from now on")) { save(restating: false) }]
             }
             .task {
                 name = pot.name

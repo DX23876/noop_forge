@@ -80,15 +80,14 @@ struct CoachGoalSetupReviewView: View {
                     }
                 }
             }
-            .confirmationDialog("Replace your existing goal?", isPresented: $showReplaceConfirm,
-                                titleVisibility: .visible) {
-                Button("Replace it") { proceedPastLimits() }
+            .choiceSheet(Text("Replace your existing goal?"), isPresented: $showReplaceConfirm,
+                         message: Text("A goal of this type is already active. Replacing it closes the old goal but keeps its history."),
+                         onCancel: { replaceCandidateId = nil }) {
+                var ways = [SheetChoice(Text("Replace it")) { proceedPastLimits() }]
                 if goals.hasRoom(replacing: goalDraft?.editingId) {
-                    Button("Keep both") { replaceCandidateId = nil; proceedPastLimits() }
+                    ways.append(SheetChoice(Text("Keep both")) { replaceCandidateId = nil; proceedPastLimits() })
                 }
-                Button("Cancel", role: .cancel) { replaceCandidateId = nil }
-            } message: {
-                Text("A goal of this type is already active. Replacing it closes the old goal but keeps its history.")
+                return ways
             }
             .alert("Why this pace?", isPresented: $showRiskReason) {
                 TextField("e.g. medical supervision", text: $riskReason)

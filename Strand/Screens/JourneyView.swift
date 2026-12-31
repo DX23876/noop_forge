@@ -106,15 +106,16 @@ struct JourneyView: View {
                                      kind: goalStore.goal(id: edit.goalId)?.kind) {
                     Task { await trackingStore.refresh(repo: repo) }
                 }
+                #if os(iOS)
+                .noopSheetPresentation(largeFirst: false)
+                #endif
             }
-            .confirmationDialog("Set this goal aside?", isPresented: $showSetAsideDialog, titleVisibility: .visible) {
-                Button("Injury or health") { goalStore.setAside(goalId, reason: "injury or health") }
-                Button("Life got busy") { goalStore.setAside(goalId, reason: "life got busy") }
-                Button("Priorities changed") { goalStore.setAside(goalId, reason: "priorities changed") }
-                Button("No particular reason") { goalStore.setAside(goalId, reason: "") }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("It stays in your history — nothing is lost, and there's nothing to justify.")
+            .choiceSheet(Text("Set this goal aside?"), isPresented: $showSetAsideDialog,
+                         message: Text("It stays in your history — nothing is lost, and there's nothing to justify.")) {
+                [SheetChoice(Text("Injury or health")) { setAside("injury or health") },
+                 SheetChoice(Text("Life got busy")) { setAside("life got busy") },
+                 SheetChoice(Text("Priorities changed")) { setAside("priorities changed") },
+                 SheetChoice(Text("No particular reason")) { setAside("") }]
             }
         }
     }
@@ -127,6 +128,8 @@ struct JourneyView: View {
     /// Distinct from `milestonesCard` below, which records what has already been achieved in words.
     /// This one is the plan — forward-looking, dated, and editable.
     @ViewBuilder
+    private func setAside(_ reason: String) { goalStore.setAside(goalId, reason: reason) }
+
     private func routeCard(_ goal: CoachGoal) -> some View {
         if !goal.milestones.isEmpty {
             let snapshot = trackingStore.snapshot(for: goal.id)
