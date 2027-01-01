@@ -490,10 +490,10 @@ final class AppleHealthAggregatorTests: XCTestCase {
     }
 
     func testAPoolSwimInYards() {
-        XCTAssertEqual(AppleHealthImporter.distanceMeters(1_650, unit: "yd")!, 1_508.76, accuracy: 1e-6)
-        XCTAssertEqual(AppleHealthImporter.distanceMeters(1_000, unit: "ft")!, 304.8, accuracy: 1e-6)
-        XCTAssertEqual(AppleHealthImporter.distanceMeters(5, unit: nil)!, 5_000, accuracy: 1e-6)
-        XCTAssertNil(AppleHealthImporter.distanceMeters(5, unit: "furlong"))
+        XCTAssertEqual(HealthXMLDelegate.distanceMeters(1_650, unit: "yd")!, 1_508.76, accuracy: 1e-6)
+        XCTAssertEqual(HealthXMLDelegate.distanceMeters(1_000, unit: "ft")!, 304.8, accuracy: 1e-6)
+        XCTAssertEqual(HealthXMLDelegate.distanceMeters(5, unit: nil)!, 5_000, accuracy: 1e-6)
+        XCTAssertNil(HealthXMLDelegate.distanceMeters(5, unit: "furlong"))
     }
 
     /// The watch and a sleep app wrote the same night: 7 hours, and not 14. The phone's time in bed stands beside it.

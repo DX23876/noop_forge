@@ -6,7 +6,7 @@ import XCTest
 final class NoPulseReadingsTests: XCTestCase {
     private func row(_ start: Int, average: Int?, highest: Int?) -> WorkoutRow {
         WorkoutRow(startTs: start, endTs: start + 600, sport: "Running", source: "activity-file", durationS: 600, energyKcal: nil, avgHr: average, maxHr: highest, strain: nil, distanceM: nil,
-                   zonesJSON: nil, notes: nil)
+                   zonesJSON: nil, notes: nil, steps: nil)
     }
 
     func testTheReadingsGoAndTheWorkoutIsWorkedOutAgain() async throws {
