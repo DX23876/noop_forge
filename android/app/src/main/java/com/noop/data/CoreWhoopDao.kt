@@ -357,7 +357,7 @@ class CoreWhoopDao : WhoopDao {
         private val SQL_whoop5RrIntervals: String = WHOOP5_RR_INTERVALS_SQL
         private val SQL_whoop4RrIntervals: String = WHOOP4_RR_INTERVALS_SQL
         private val SQL_hasWhoop5RrSource: String = HAS_WHOOP5_RR_SOURCE_SQL
-        private val SQL_hasWhoop4HistoricalRrSource: String = "SELECT EXISTS(SELECT 1 FROM rrInterval WHERE deviceId = :deviceId AND srcChannel = 8)"
+        private val SQL_hasWhoop4HistoricalRrSource: String = HAS_WHOOP4_HISTORICAL_RR_SOURCE_SQL
         private val SQL_legacyWhoop5RrWithheld: String = LEGACY_WHOOP5_RR_WITHHELD_SQL
         private val SQL_firstScorableWhoop5RrTs: String = FIRST_SCORABLE_WHOOP5_RR_SQL
         private val SQL_firstRecordedRrTs: String = FIRST_RECORDED_RR_SQL

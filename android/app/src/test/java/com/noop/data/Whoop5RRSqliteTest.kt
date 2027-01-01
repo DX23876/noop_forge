@@ -31,7 +31,7 @@ class Whoop5RRSqliteTest {
         db = DriverManager.getConnection("jdbc:sqlite::memory:")
         sql("CREATE TABLE rrInterval(deviceId TEXT NOT NULL, ts INTEGER NOT NULL, rrMs INTEGER NOT NULL, " +
             "seq INTEGER NOT NULL, synced INTEGER NOT NULL, ord INTEGER, srcChannel INTEGER, tsSuspect INTEGER, " +
-            "PRIMARY KEY(deviceId, ts, rrMs, seq))")
+            "PRIMARY KEY(deviceId, ts, rrMs, seq)) WITHOUT ROWID")
         sql("CREATE INDEX IF NOT EXISTS rrInterval_source_suspect ON rrInterval(srcChannel, tsSuspect)")
         sql("CREATE TABLE pairedDevice(id TEXT PRIMARY KEY, brand TEXT, model TEXT, status TEXT)")
         sql("CREATE TABLE rawStreamCounter(tableName TEXT NOT NULL PRIMARY KEY, inserted INTEGER NOT NULL)")
@@ -141,9 +141,9 @@ class Whoop5RRSqliteTest {
                 "hasWhoop5RrSource" -> query(HAS_WHOOP5_RR_SOURCE_SQL, mapOf("deviceId" to args[0])) {
                     it.getBoolean(1)
                 }.single()
-                "hasWhoop4HistoricalRrSource" -> query(
-                    "SELECT EXISTS(SELECT 1 FROM rrInterval WHERE deviceId = ? AND srcChannel = 8)",
-                    mapOf("deviceId" to args[0])) { it.getBoolean(1) }.single()
+                "hasWhoop4HistoricalRrSource" -> query(HAS_WHOOP4_HISTORICAL_RR_SOURCE_SQL, mapOf("deviceId" to args[0])) {
+                    it.getBoolean(1)
+                }.single()
                 "legacyWhoop5RrWithheld" -> query(LEGACY_WHOOP5_RR_WITHHELD_SQL,
                     listOf("deviceId", "from", "to").zip(args.take(3)).toMap()) {
                     it.getBoolean(1)
@@ -273,6 +273,16 @@ class Whoop5RRSqliteTest {
         val plan = query("EXPLAIN QUERY PLAN $ANALYSIS_FINGERPRINT_SQL") { it.getString("detail") }
         assertEquals(4, plan.count { it.contains("USING COVERING INDEX rrInterval_source_suspect") })
         assertFalse(plan.any { it.contains("SCAN rrInterval") })
+    }
+
+    /** Answering "no such beat" must not walk the device's whole R-R history (Swift twin: `Whoop5RRStoreTests`). */
+    @Test fun sourceQuestionsSeekTheIndexDownToTheDevice() {
+        for (sql in listOf(HAS_WHOOP5_RR_SOURCE_SQL, HAS_WHOOP4_HISTORICAL_RR_SOURCE_SQL, FIRST_SCORABLE_WHOOP5_RR_SQL)) {
+            val plan = query("EXPLAIN QUERY PLAN $sql", mapOf("deviceId" to id)) { it.getString("detail") }
+                .filter { it.contains("rrInterval") }
+            assertTrue(plan.isNotEmpty())
+            assertTrue("$plan", plan.all { it.contains("rrInterval_source_suspect (srcChannel=? AND tsSuspect=?") })
+        }
     }
 
     @Test fun legacyWithheldStatusUsesExactScoringWindowAndSourcePolicy() = runBlocking {
