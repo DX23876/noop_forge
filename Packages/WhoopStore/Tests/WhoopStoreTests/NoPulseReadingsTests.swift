@@ -18,10 +18,19 @@ final class NoPulseReadingsTests: XCTestCase {
         _ = try await store.insert(Streams(hr: readings), deviceId: file)
         _ = try await store.insert(Streams(hr: [HRSample(ts: 1_010, bpm: 255)]), deviceId: strap)
 
+        _ = try await store.insert(Streams(hr: [HRSample(ts: 200_000, bpm: 120)]), deviceId: file)
+        let dayBefore = try await store.analysisInputRevision(deviceId: file, from: 0, to: 10_000)
+        let otherDayBefore = try await store.analysisInputRevision(deviceId: file, from: 200_000, to: 200_010)
+
         let changed = try await store.repairNoPulseReadings()
         XCTAssertEqual(changed, 2)
         let left = try await store.hrSamples(deviceId: file, from: 0, to: 10_000, limit: 100).map(\.bpm)
         XCTAssertEqual(left, [130, 150, 118])
+        // The day is scored again, one without such a reading is not.
+        let dayAfter = try await store.analysisInputRevision(deviceId: file, from: 0, to: 10_000)
+        XCTAssertNotEqual(dayAfter, dayBefore)
+        let otherDayAfter = try await store.analysisInputRevision(deviceId: file, from: 200_000, to: 200_010)
+        XCTAssertEqual(otherDayAfter, otherDayBefore)
         let rows = try await store.workouts(deviceId: file, from: 0, to: 20_000, limit: 10).sorted { $0.startTs < $1.startTs }
         XCTAssertEqual(rows.map(\.avgHr), [140, nil, 120])
         XCTAssertEqual(rows.map(\.maxHr), [150, nil, 140])

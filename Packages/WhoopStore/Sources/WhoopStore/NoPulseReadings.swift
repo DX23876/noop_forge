@@ -19,7 +19,10 @@ extension WhoopStore {
                 WHERE deviceId = ? AND (maxHr = 255 OR avgHr = 255 OR EXISTS (
                     SELECT 1 FROM hrSample h WHERE h.deviceId = workout.deviceId AND h.ts BETWEEN workout.startTs AND workout.endTs AND h.bpm = 255))
                 """, arguments: [deviceId])
+            // The days they lay in count as changed, or a day scored with a pulse of 255 would pass for up to date.
+            let removed = try Int.fetchAll(db, sql: "SELECT ts FROM hrSample WHERE deviceId = ? AND bpm = 255", arguments: [deviceId])
             try db.execute(sql: "DELETE FROM hrSample WHERE deviceId = ? AND bpm = 255", arguments: [deviceId])
+            try Self.markAnalysisInputsChanged(db, deviceId: deviceId, timestamps: removed)
             for w in touched {
                 let start: Int = w["startTs"], end: Int = w["endTs"], average: Int? = w["avgHr"], highest: Int? = w["maxHr"]
                 let left = try Row.fetchOne(db, sql: "SELECT CAST(ROUND(AVG(bpm)) AS INTEGER) AS average, MAX(bpm) AS highest FROM hrSample WHERE deviceId = ? AND ts BETWEEN ? AND ?",
