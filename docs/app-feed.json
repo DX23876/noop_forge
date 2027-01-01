@@ -37,13 +37,13 @@
       "title": "Live screen’s Manage devices action does not open device management"
     }
   ],
-  "generated": "2027-01-01T08:36:04Z",
+  "generated": "2027-01-01T08:41:08Z",
   "issues": [
     {
       "n": 207,
       "opened": "2027-01-01",
       "status": "reported",
-      "title": "Missing HRV and other health data, resulting in outdated recovery score"
+      "title": "Missing and inconsistent health data import via Health Connect"
     },
     {
       "n": 203,
