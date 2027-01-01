@@ -7376,6 +7376,11 @@ extension BLEManager: @preconcurrency CBCentralManagerDelegate {
         endRadioState(.ready)
         // Bootstrap the async store once on first poweredOn (idempotent if already set).
         Task { @MainActor in await bootstrapStore() }
+        // The wearer's own Disconnect outlives a Bluetooth toggle, as on Android. After a launch the mark is not set.
+        guard !intentionalDisconnect else {
+            log("Bluetooth is back; the strap was disconnected by hand, so it stays that way")
+            return
+        }
         if let p = restoredPeripheral {
             log("poweredOn with restored peripheral — reconnecting \(p.identifier)")
             if p.state != .connected {
