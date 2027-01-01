@@ -155,6 +155,10 @@ public enum LabMarkerCsvImport {
         var skipped = 0
         var truncated = false
         var customKeys: Set<String> = []
+        // A file is written by one hand: what one cell can only mean settles the cells that could mean two things.
+        let read = table.rows.prefix(maxRows)
+        let dayFirst = dateCol.map { c in isDayFirst(read.lazy.compactMap { $0.cell(c) }) } ?? false
+        let decimalComma = valueCol.map { c in usesDecimalComma(read.lazy.compactMap { $0.cell(c) }) } ?? false
 
         for (index, row) in table.rows.enumerated() {
             if index >= maxRows {
@@ -165,7 +169,7 @@ public enum LabMarkerCsvImport {
             }
             guard let dateCol, let markerCol, let valueCol,
                   let rawDay = row.cell(dateCol),
-                  let day = canonicalDay(rawDay),
+                  let day = canonicalDay(rawDay, dayFirst: dayFirst),
                   let rawName = row.cell(markerCol)
             else { skipped += 1; continue }
 
@@ -189,7 +193,7 @@ public enum LabMarkerCsvImport {
 
             // The combined-BP name with a non-pair value has no single marker to land on.
             guard let key = resolved.key else { skipped += 1; continue }
-            guard let value = parseValue(rawValue) else { skipped += 1; continue }
+            guard let value = parseValue(rawValue, decimalComma: decimalComma) else { skipped += 1; continue }
 
             let category: LabMarkerCategory
             let unit: String
@@ -387,10 +391,10 @@ public enum LabMarkerCsvImport {
     /// left in the cell ("5.2 mmol/L"). Anything else — text results, empty cells, a
     /// slash pair outside the BP path — is nil, so the row is SKIPPED and counted,
     /// never guessed.
-    static func parseValue(_ raw: String) -> Double? {
+    static func parseValue(_ raw: String, decimalComma: Bool = false) -> Double? {
         let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return nil }
-        if let d = numberToken(t) { return d }
+        if let d = numberToken(t, decimalComma: decimalComma) { return d }
 
         // "5.2 mmol/L" / "62 ms": a leading number token, then whitespace + unit text.
         // A "/" IMMEDIATELY after the number (a 120/80 pair, a date) is never a unit.
@@ -399,7 +403,7 @@ public enum LabMarkerCsvImport {
         while i < scalars.count, "0123456789+-.,".contains(scalars[i]) { i += 1 }
         guard i > 0, i < scalars.count, scalars[i] == " " else { return nil }
         let token = String(scalars[0..<i])
-        return numberToken(token)
+        return numberToken(token, decimalComma: decimalComma)
     }
 
     /// A finite-only Double parse: NaN / +Inf / -Inf (from "nan"/"inf"/"1e999" and friends) are
@@ -413,7 +417,8 @@ public enum LabMarkerCsvImport {
     /// Parse one bare numeric token with the comma rules — the token must be exactly
     /// a number, nothing more. `internal` so the WHOOP biomarker parser can split a packed
     /// "value unit" cell with the same grammar.
-    static func numberToken(_ t: String) -> Double? {
+    /// `decimalComma`: the file writes its decimals with a comma (`usesDecimalComma`), so "62,500" is 62.5 there.
+    static func numberToken(_ t: String, decimalComma: Bool = false) -> Double? {
         if let d = finiteDouble(t) { return d }
         // One decimal comma ("5,2" / "12,345" is ambiguous: 3 digits after a single
         // comma reads as a thousands group, anything else as a decimal comma).
@@ -424,7 +429,7 @@ public enum LabMarkerCsvImport {
             // never a 500 thousands group (a real thousands number never starts with a lone 0). So the
             // 3-digit thousands rule must NOT fire for those - it used to store "0,500" as 500 (1000x).
             let intIsZeroLed = intPart.hasPrefix("0") || intPart.hasPrefix("+0") || intPart.hasPrefix("-0")
-            if afterComma == 3 && !intIsZeroLed {
+            if afterComma == 3 && !intIsZeroLed && !decimalComma {
                 return finiteDouble(t.replacingOccurrences(of: ",", with: ""))
             }
             return finiteDouble(t.replacingOccurrences(of: ",", with: "."))
@@ -434,6 +439,28 @@ public enum LabMarkerCsvImport {
             return finiteDouble(t.replacingOccurrences(of: ",", with: ""))
         }
         return nil
+    }
+
+    /// Whether the numbers of a column have a decimal comma: one of them can mean nothing else ("62,5", "0,500", "1.234,5"),
+    /// and none groups its thousands with one ("1,234.5", "1,234,567").
+    static func usesDecimalComma<C: Sequence>(_ cells: C) -> Bool where C.Element == String {
+        var found = false
+        for cell in cells where cell.contains(",") {
+            let token = String(cell.trimmingCharacters(in: .whitespacesAndNewlines).prefix { "0123456789+-.,".contains($0) })
+            if matches(token, pattern: "^[+-]?[0-9]{1,3}(,[0-9]{3})+\\.[0-9]+$") || matches(token, pattern: "^[+-]?[0-9]{1,3}(,[0-9]{3}){2,}$") { return false }
+            if matches(token, pattern: "^[+-]?([0-9]+,([0-9]{1,2}|[0-9]{4,})|0[0-9]*,[0-9]+|[0-9]{1,3}(\\.[0-9]{3})+,[0-9]+)$") { found = true }
+        }
+        return found
+    }
+
+    /// Whether the dates of a column have the day first: one of them can mean nothing else, and none can only have the month first.
+    static func isDayFirst<C: Sequence>(_ cells: C) -> Bool where C.Element == String {
+        var found = false
+        for cell in cells {
+            guard let m = firstMatch(cell.trimmingCharacters(in: .whitespacesAndNewlines), pattern: "^([0-9]{1,2})[./-]([0-9]{1,2})[./-]([0-9]{4})(?![0-9])") else { continue }
+            if m[0] > 12 || cell.contains(".") { found = true } else if m[1] > 12 { return false }
+        }
+        return found
     }
 
     /// A combined blood-pressure pair "120/80" (decimal comma or dot tolerated in each
@@ -465,9 +492,10 @@ public enum LabMarkerCsvImport {
     ///     form German and most European lab reports write.
     ///   • Day/month-first with a 4-digit year: "15/01/2026" (day-first when the first
     ///     number can only be a day), otherwise month-first ("01/15/2026" — the US
-    ///     spreadsheet default, same rule as the Android nutrition importer).
+    ///     spreadsheet default, same rule as the Android nutrition importer) unless `dayFirst`, which another date of
+    ///     the same file settled (`isDayFirst`).
     /// Anything else is nil, so the row is skipped and counted.
-    static func canonicalDay(_ raw: String) -> String? {
+    static func canonicalDay(_ raw: String, dayFirst: Bool = false) -> String? {
         let t = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return nil }
 
@@ -480,7 +508,7 @@ public enum LabMarkerCsvImport {
         if let m = firstMatch(t, pattern: "^([0-9]{1,2})[./-]([0-9]{1,2})[./-]([0-9]{4})(?![0-9])") {
             let a = m[0], b = m[1], y = m[2]
             // a > 12 can only be a day; otherwise default to US month-first.
-            let (month, day) = a > 12 ? (b, a) : (a, b)
+            let (month, day) = a > 12 || (dayFirst && b <= 12) ? (b, a) : (a, b)
             return validDay(year: y, month: month, day: day)
         }
         return nil

@@ -100,6 +100,23 @@ final class XiaomiBandImporterTests: XCTestCase {
         XCTAssertEqual(Int(s.stages[0].end.timeIntervalSince1970), bed + 1860)
     }
 
+    /// A time near the largest number ended the app when the zone was added. Such a row is no day and no night.
+    func testAnAbsurdTimeIsSkipped() throws {
+        let bed = 1752718320
+        let url = try makeMiFitnessDB([
+            ("steps_day", Int.max - 100, 3_600, ["steps": 1], 0),
+            ("steps_day", -5, 3_600, ["steps": 2], 0),
+            ("steps_day", day0, 0, ["steps": 8421], 0),
+            ("sleep", day0, 0, ["bedtime": Int.max - 10, "wake_up_time": Int.max - 1], 0),
+            ("sleep", day0, 0, ["bedtime": bed, "wake_up_time": bed + 25_200,
+                                "items": [["start_time": bed, "end_time": Int.max, "state": 2]]], 0),
+        ])
+        let result = try XiaomiBandImporter().import(from: url)
+        XCTAssertEqual(result.days.map(\.steps), [8421])
+        XCTAssertEqual(result.sleeps.count, 1)
+        XCTAssertEqual(result.sleeps.first?.stages.count, 0)
+    }
+
     func testBareDBAndEmptyGuard() throws {
         // Empty (no health rows) → emptyExport.
         let empty = try makeMiFitnessDB([])

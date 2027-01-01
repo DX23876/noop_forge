@@ -374,6 +374,21 @@ final class WearableExportImporterTests: XCTestCase {
         XCTAssertEqual(d.totalSleepMin!, 400, accuracy: 1e-6)
     }
 
+    /// A nap that stands first in the file is not the night, and lends it nothing.
+    func testFitbitNapBeforeTheNight() {
+        let sleep = """
+        [ { "dateOfSleep": "2026-06-01", "startTime": "2026-06-01T14:00:00.000", "endTime": "2026-06-01T15:00:00.000",
+            "minutesAsleep": 50, "minutesAwake": 10, "efficiency": 70 },
+          { "dateOfSleep": "2026-06-01", "startTime": "2026-05-31T23:00:00.000", "endTime": "2026-06-01T06:00:00.000",
+            "minutesAsleep": 400, "levels": { "summary": { "deep": { "minutes": 80 } } } } ]
+        """
+        let r = WearableExportImporter.parse(brand: .fitbit, files: ["sleep-2026-06-01.json": bytes(sleep)])
+        XCTAssertEqual(r.sleeps.count, 2)
+        XCTAssertEqual(r.days.first?.totalSleepMin, 400)
+        XCTAssertEqual(r.days.first?.deepMin, 80)
+        XCTAssertNil(r.days.first?.efficiencyPct, "70 belongs to the nap")
+    }
+
     // MARK: - Garmin
 
     func testGarminWellnessSleepAndDaily() {

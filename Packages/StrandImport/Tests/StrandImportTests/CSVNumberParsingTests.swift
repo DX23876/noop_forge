@@ -22,6 +22,18 @@ final class CSVNumberParsingTests: XCTestCase {
         XCTAssertEqual(number("-3.5"), -3.5)
     }
 
+    /// One cell that can only be a decimal comma settles the others: "62,500" beside "62,5" is not sixty-two thousand.
+    func testOneClearCellSettlesTheColumn() {
+        XCTAssertTrue(LabMarkerCsvImport.usesDecimalComma(["62,500", "62,5"]))
+        XCTAssertTrue(LabMarkerCsvImport.usesDecimalComma(["1,234", "0,500 mg"]))
+        XCTAssertTrue(LabMarkerCsvImport.usesDecimalComma(["1.234,5"]))
+        XCTAssertFalse(LabMarkerCsvImport.usesDecimalComma(["1,234", "2,500"]), "nothing says which")
+        XCTAssertFalse(LabMarkerCsvImport.usesDecimalComma(["62,5", "1,234.5"]), "a file that groups thousands with it")
+        XCTAssertFalse(LabMarkerCsvImport.usesDecimalComma(["62.5", ""]))
+        XCTAssertEqual(["v": "62,500"].double("v", decimalComma: true), 62.5)
+        XCTAssertEqual(["v": "1,234,567"].double("v", decimalComma: true), 1_234_567)
+    }
+
     func testNonFiniteIsNotANumber() {
         XCTAssertNil(number("nan"))
         XCTAssertNil(number("NaN"))

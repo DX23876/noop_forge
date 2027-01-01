@@ -185,16 +185,16 @@ public struct XiaomiBandImporter {
 
         for r in try rawRows(db, table: "sleep") {
             let v = r.value
-            guard let bed = intVal(v, "bedtime") ?? intVal(v, "device_bedtime") ?? intVal(v, "bed_timestamp")
+            guard let bed = time(v, "bedtime") ?? time(v, "device_bedtime") ?? time(v, "bed_timestamp")
             else { continue }
-            let wake = intVal(v, "wake_up_time") ?? intVal(v, "device_wake_up_time")
-                ?? intVal(v, "out_bed_timestamp") ?? r.time
+            let wake = time(v, "wake_up_time") ?? time(v, "device_wake_up_time")
+                ?? time(v, "out_bed_timestamp") ?? r.time
             guard wake > bed, seenBedtimes.insert(bed).inserted else { continue }
 
             var stages: [XiaomiSleepStageInterval] = []
             if let items = v["items"] as? [[String: Any]] {
                 for item in items {
-                    guard let s = intVal(item, "start_time"), let e = intVal(item, "end_time"), e > s
+                    guard let s = time(item, "start_time"), let e = time(item, "end_time"), e > s
                     else { continue }
                     stages.append(XiaomiSleepStageInterval(
                         stage: .from(state: intVal(item, "state") ?? 0),
@@ -248,7 +248,7 @@ public struct XiaomiBandImporter {
         // and a foreign file can hold anything. A row that does not convert is skipped.
         return rows.compactMap { row in
             let rawTime: DatabaseValue = row["time"]
-            guard let time = Int.fromDatabaseValue(rawTime) else { return nil }
+            guard let time = Int.fromDatabaseValue(rawTime), isTime(time) else { return nil }
             let rawJson: DatabaseValue = row["value"]
             let json = String.fromDatabaseValue(rawJson) ?? ""
             guard let data = json.data(using: .utf8),
@@ -261,6 +261,12 @@ public struct XiaomiBandImporter {
             return RawRow(sid: String.fromDatabaseValue(rawSid) ?? "", time: time, zoneOffset: zone, value: obj)
         }
     }
+
+    /// Unix seconds between 1970 and 2100. Anything else in a file is no time, and near the largest number adding the zone
+    /// would end the app.
+    private static func isTime(_ seconds: Int) -> Bool { (0..<4_102_444_800).contains(seconds) }
+
+    private static func time(_ value: [String: Any], _ key: String) -> Int? { intVal(value, key).flatMap { isTime($0) ? $0 : nil } }
 
     static func tableExists(_ db: Database, _ name: String) throws -> Bool {
         try Bool.fetchOne(db, sql: "SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", arguments: [name]) ?? false

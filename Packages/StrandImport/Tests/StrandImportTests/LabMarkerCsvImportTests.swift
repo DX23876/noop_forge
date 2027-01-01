@@ -263,6 +263,25 @@ final class LabMarkerCsvImportTests: XCTestCase {
 
     // MARK: - Empty / garbage input
 
+    /// "15/04" can only be the fifteenth of April, so "03/04" in the same file is the third, and not the fourth of March.
+    func testOneClearDateAndNumberSettleTheFile() {
+        let r = LabMarkerCsvImport.parse(text: """
+        date;marker;value;unit
+        03/04/2026;ferritin;62,500;ug/L
+        15/04/2026;ferritin;62,5;ug/L
+        """)
+        XCTAssertEqual(r.rows.map(\.day).sorted(), ["2026-04-03", "2026-04-15"])
+        XCTAssertEqual(r.rows.map(\.value), [62.5, 62.5])
+        // Dates that contradict each other settle nothing: the one that could be both stays month first.
+        let mixed = LabMarkerCsvImport.parse(text: """
+        date,marker,value
+        03/04/2026,ferritin,1
+        15/04/2026,ferritin,2
+        04/15/2026,ldl,3
+        """)
+        XCTAssertTrue(mixed.rows.contains { $0.day == "2026-03-04" })
+    }
+
     func testEmptyAndHeaderlessInput() {
         XCTAssertEqual(LabMarkerCsvImport.parse(text: "").importedReadings, 0)
         let garbage = LabMarkerCsvImport.parse(text: "this is not\na csv at all")

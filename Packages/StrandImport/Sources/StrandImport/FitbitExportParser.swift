@@ -34,6 +34,10 @@ enum FitbitExportParser {
         -> (days: [WearableDailyRow], sleeps: [WearableSleepSession]) {
         var byDay: [String: WearableDailyRow] = [:]
         var sleeps: [WearableSleepSession] = []
+        // The night of a day is its longest sleep, as in the newer export (`FitbitExportFold`). A nap that was logged first
+        // must not stand for it, nor lend it single values.
+        var nights: [String: WearableSleepSession] = [:]
+        func length(_ s: WearableSleepSession) -> Double { s.totalSleepMin ?? s.end.timeIntervalSince(s.start) / 60 }
         func day(_ key: String) -> WearableDailyRow { byDay[key] ?? WearableDailyRow(day: key) }
 
         for (name, data) in files {
@@ -43,13 +47,15 @@ enum FitbitExportParser {
                     guard let session = sleepSession(log, timeZone) else { continue }
                     sleeps.append(session)
                     let key = WearableJSON.str(log, "dateOfSleep") ?? FitbitExportFold.LocalClock(timeZone).key(Int(session.end.timeIntervalSince1970))
+                    if let known = nights[key], length(known) >= length(session) { continue }
+                    nights[key] = session
                     var row = day(key)
-                    row.totalSleepMin = row.totalSleepMin ?? session.totalSleepMin
-                    row.deepMin = row.deepMin ?? session.deepMin
-                    row.lightMin = row.lightMin ?? session.lightMin
-                    row.remMin = row.remMin ?? session.remMin
-                    row.awakeMin = row.awakeMin ?? session.awakeMin
-                    row.efficiencyPct = row.efficiencyPct ?? session.efficiencyPct
+                    row.totalSleepMin = session.totalSleepMin
+                    row.deepMin = session.deepMin
+                    row.lightMin = session.lightMin
+                    row.remMin = session.remMin
+                    row.awakeMin = session.awakeMin
+                    row.efficiencyPct = session.efficiencyPct
                     byDay[key] = row
                 }
             } else if base.hasPrefix("resting_heart_rate") || base.contains("resting_heart_rate") {

@@ -152,6 +152,9 @@ public enum NutritionCsvImporter {
         var skipped = 0
         // One row that can only be day first settles the order for the whole file, so that a month does not fall apart.
         let dayFirst = dateCol.map { column in table.rows.contains { row in row.cell(column).map(isDayFirst) == true } } ?? false
+        // And one number the decimal comma: the writer's language has one.
+        let numbers = [energyCol, proteinCol, carbsCol, fatCol, weightCol].compactMap { $0 }
+        let comma = LabMarkerCsvImport.usesDecimalComma(table.rows.lazy.flatMap { row in numbers.compactMap { row.cell($0) } })
 
         for row in table.rows {
             guard let dateCol,
@@ -160,11 +163,11 @@ public enum NutritionCsvImporter {
             else { skipped += 1; continue }
 
             var parsed = NutritionDayRow(day: day)
-            if let c = energyCol { parsed.caloriesIn = eaten(row.double(c)) }
-            if let c = proteinCol { parsed.proteinG = eaten(row.double(c)) }
-            if let c = carbsCol { parsed.carbsG = eaten(row.double(c)) }
-            if let c = fatCol { parsed.fatG = eaten(row.double(c)) }
-            if let c = weightCol, let weight = row.double(c), weight > 0 { parsed.weight = weight * kilograms }
+            if let c = energyCol { parsed.caloriesIn = eaten(row.double(c, decimalComma: comma)) }
+            if let c = proteinCol { parsed.proteinG = eaten(row.double(c, decimalComma: comma)) }
+            if let c = carbsCol { parsed.carbsG = eaten(row.double(c, decimalComma: comma)) }
+            if let c = fatCol { parsed.fatG = eaten(row.double(c, decimalComma: comma)) }
+            if let c = weightCol, let weight = row.double(c, decimalComma: comma), weight > 0 { parsed.weight = weight * kilograms }
 
             guard parsed.hasAnyValue else { skipped += 1; continue }
 

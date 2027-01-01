@@ -460,7 +460,8 @@ extension Dictionary where Key == String, Value == String {
     /// Parse a cell as a `Double`, tolerating thousands separators, decimal commas and stray
     /// units accidentally left in the cell. Only a finite number counts: "nan", "inf" and an
     /// overflowing "1e999" are not readings.
-    func double(_ keys: String...) -> Double? {
+    /// `decimalComma`: the column writes its decimals with a comma (`LabMarkerCsvImport.usesDecimalComma`).
+    func double(_ keys: String..., decimalComma: Bool = false) -> Double? {
         for k in keys {
             if let v = self[k] {
                 let t = v.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -476,7 +477,7 @@ extension Dictionary where Key == String, Value == String {
                 if numeric.contains(",") {
                     // A comma is a decimal comma ("2,5", "0,500") unless it groups thousands
                     // ("1,234", "1,980.0"), the same grammar the lab import reads by.
-                    if let d = LabMarkerCsvImport.numberToken(numeric) { return d }
+                    if let d = LabMarkerCsvImport.numberToken(numeric, decimalComma: decimalComma) { return d }
                     // "1.234,5": dots group thousands, the comma is the decimal.
                     if let comma = numeric.lastIndex(of: ","),
                        !numeric[comma...].contains("."), numeric[..<comma].contains(".") {
