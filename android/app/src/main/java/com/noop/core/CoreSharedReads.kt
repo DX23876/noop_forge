@@ -52,8 +52,10 @@ internal class CoreSharedReads(private val revision: () -> Long) {
         private fun reads(op: String): Boolean = PURE_GROUPS.any(op::startsWith) || op in PURE
 
         /** Groups that read, or only compute from their arguments (`CoreCall` answers those before anything else). */
-        private val PURE_GROUPS = listOf("read.", "l10n.", "chart.", "water.", "wrist.")
+        private val PURE_GROUPS = listOf("read.", "l10n.", "chart.", "water.", "wrist.", "theme.")
         private val PURE = setOf("sql.query", "strap.clock", "strap.signal", "strap.link", "strap.radioText",
+                                    "strap.catchUp", "strap.helloRetryDue", "notices.place", "widgets.scoreAge",
+                                    "workout.sportName", "day.moment",
                                     "export.readable.progress", "food.photoPath", "coach.timeline",
                                     "quickAction.workout", "quickAction.fresh",
                                     "storage.problem", "storage.rebuildProgress", "storage.copy",

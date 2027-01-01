@@ -156,9 +156,10 @@ public enum Bridge {
         return box.value
     }
 
-    /// Runs one read against the shadow session's store and waits for it; for JNI callers on a background thread.
-    /// `CoreCall`: one operation by name with JSON arguments; blocks the calling (Kotlin IO) thread.
+    /// `CoreCall`: one operation by name with JSON arguments; blocks the calling (Kotlin IO) thread. The ones that need
+    /// neither store nor main actor (`CoreCall.immediate`) are worked out on the calling thread and wait for nothing.
     public static func call(_ op: String, _ args: String) -> String {
+        if let answer = CoreCall.immediate(op, args) { return answer }
         final class Box: @unchecked Sendable { var value = #"{"error":"timeout"}"# }
         let box = Box()
         let done = DispatchSemaphore(value: 0)
@@ -170,6 +171,7 @@ public enum Bridge {
         return box.value
     }
 
+    /// Runs one read against the shadow session's store and waits for it; for JNI callers on a background thread.
     private static func blocking(_ read: @escaping @Sendable (StoreReader) async -> String?) -> String? {
         guard let reader = ShadowSession.reader else { return nil }
         final class Box: @unchecked Sendable { var value: String? }
