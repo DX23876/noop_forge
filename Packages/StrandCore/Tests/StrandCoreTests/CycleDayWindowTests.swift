@@ -120,6 +120,26 @@ final class CycleDayWindowTests: XCTestCase {
         XCTAssertEqual(cycle?.onset, ts("2026-11-19 04:41"))
     }
 
+    /// A nap, or falling asleep again after waking, is not a new day: the steps walked before it stay (#214).
+    func testANapOrASecondSleepDoesNotOpenTheDayAnew() {
+        let now = ts("2026-11-19 16:30")
+        let main = night(onset: "2026-11-18 23:10", wake: "2026-11-19 06:40")
+        let expected = CycleDayWindow.Cycle(onset: ts("2026-11-18 23:10"), wakeDay: "2026-11-19")
+        let scored = [MetricPoint(day: "2026-11-19", key: DayCycleIntelligenceIntegration.onsetKey,
+                                  value: Double(ts("2026-11-18 23:10")))]
+        for later in [night(onset: "2026-11-19 08:20", wake: "2026-11-19 09:50"),     // asleep again in the morning
+                      night(onset: "2026-11-19 13:00", wake: "2026-11-19 13:40"),     // a nap
+                      night(onset: "2026-11-19 12:30", wake: "2026-11-19 16:10")] {   // a long one
+            XCTAssertEqual(CycleDayWindow.current(onsets: [], sleeps: [main, later], now: now, offsetSec: offset), expected)
+            XCTAssertEqual(CycleDayWindow.current(onsets: scored, sleeps: [main, later], now: now, offsetSec: offset), expected)
+        }
+        // Only a nap is known of today: the day before stays open, as it does for the pass.
+        let yesterday = [MetricPoint(day: "2026-11-18", key: DayCycleIntelligenceIntegration.onsetKey,
+                                     value: Double(ts("2026-11-18 00:20")))]
+        XCTAssertEqual(CycleDayWindow.current(onsets: yesterday, sleeps: [night(onset: "2026-11-19 13:00", wake: "2026-11-19 13:40")],
+                                              now: now, offsetSec: offset)?.wakeDay, "2026-11-18")
+    }
+
     func testAnOnsetOlderThanTheLookbackIsNotACycle() {
         let now = ts("2026-11-19 13:58")
         let sleeps = [night(onset: "2026-11-10 23:00", wake: "2026-11-11 07:00")]

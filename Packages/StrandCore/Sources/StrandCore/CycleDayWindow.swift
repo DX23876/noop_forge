@@ -39,7 +39,7 @@ public enum CycleDayWindow {
     /// Both, not one. The markers are what the pass scored and so the authority, but they appear only
     /// once a pass has run, and the morning after a night it has not seen yet is exactly when a live
     /// figure matters. A night the store already holds answers for that morning. Whichever opened later
-    /// is the cycle the wearer is in.
+    /// is the cycle the wearer is in; on a day both know, the pass's onset stands.
     ///
     /// A night still running is left out. The pass does roll the day at onset, but nobody reads a screen
     /// then, and rolling early would drop the evening out of the figure the wearer last looked at.
@@ -52,16 +52,27 @@ public enum CycleDayWindow {
             .filter { now - Int($0.value) <= lookbackSeconds }
             .max(by: { $0.value < $1.value })
             .map { Cycle(onset: Int($0.value), wakeDay: $0.day) }
-        let slept = sleeps
-            .filter { $0.endTs <= now && now - $0.effectiveStartTs <= lookbackSeconds }
-            .max(by: { $0.effectiveStartTs < $1.effectiveStartTs })
-            .map { Cycle(onset: $0.effectiveStartTs,
-                         wakeDay: AnalyticsEngine.dayString($0.endTs, offsetSec: offsetSec)) }
+        // The sleep that opens a day is the one the pass picks, by the same rule: the main night, never a nap. Taking the
+        // latest sleep let a nap or a second sleep after waking open the day anew, so the steps of the morning were gone
+        // until the next pass and back after it (DX23876/noop_forge#214).
+        let recent = sleeps.filter { $0.endTs <= now && now - $0.effectiveStartTs <= lookbackSeconds }
+        let slept = Dictionary(grouping: recent) { AnalyticsEngine.dayString($0.endTs, offsetSec: offsetSec) }
+            .compactMap { day, rows -> Cycle? in
+                let blocks = rows.map {
+                    PhysiologicalSteps.SleepBlock(onset: $0.startTs, end: $0.endTs, id: String($0.startTs),
+                                                  editedOnset: $0.effectiveStartTs)
+                }
+                return PhysiologicalSteps.classifyForCycle(blocks, offsetSec: offsetSec, habitualMidsleepSec: nil)
+                    .filter { $0.kind == .mainSleep }.map(\.effectiveOnset).min()
+                    .map { Cycle(onset: $0, wakeDay: day) }
+            }
+            .max(by: { $0.onset < $1.onset })
         switch (stored, slept) {
         case (nil, nil): return nil
         case (let onlyStored?, nil): return onlyStored
         case (nil, let onlySlept?): return onlySlept
-        case (let a?, let b?): return a.onset >= b.onset ? a : b
+        // For a day the pass has scored, its own onset stands.
+        case (let a?, let b?): return a.wakeDay == b.wakeDay || a.onset >= b.onset ? a : b
         }
     }
 
