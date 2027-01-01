@@ -167,6 +167,8 @@ makes to it follow as separate commits.
 | [@PelaGB17](https://github.com/PelaGB17) | The Test Centre no longer calls a 5.0/MG without a clock reading a strap stuck in 1970, on both platforms. Merged with its commit; the report and the wording came from [@Luke001IT](https://github.com/Luke001IT) in ryanbr/noop#2809 | DX23876/noop_forge#191 |
 | [@myUdav4iik](https://github.com/myUdav4iik) | On iPhone and Mac a view is rebuilt only when one of its own settings changed, not on every save, which ends the rebuild storm of the open pages. Merged with its commit; the fork added the settings a page reads through a helper and the check that finds them | DX23876/noop_forge#194 |
 | [@aa-phan](https://github.com/aa-phan) | iPhone and Mac know a WHOOP MG by its own model number, as Android does, so its ECG is no longer refused when serial and hardware revision say nothing. Merged with its commit | DX23876/noop_forge#199 |
+| [@magnetarQ](https://github.com/magnetarQ) | The clean-up after a strap with a wrong clock keeps imported heart rate from before November 2023; reading the beats of a strap no longer walks its whole history first; the weekly daily rhythm is worked out without copying a day for every second. Merged with their commits | DX23876/noop_forge#208, #209, #210 |
+| [@stradichenko](https://github.com/stradichenko) | The test that an answer of the own server is never read on the thread that asked | DX23876/noop_forge#205 |
 
 ### Testers
 
