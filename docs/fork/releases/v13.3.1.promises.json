@@ -99,7 +99,35 @@
    "StrandiOS/Forge/ForgeWorkoutImport.swift: await ActivityFileImport.importFiles(files, store: store)"
   ],
   "android": [
-   "android/app/src/main/java/com/noop/core/CoreImport.kt: JSONObject().put(\"kind\", \"activity\")"
+   "android/app/src/main/java/com/noop/core/CoreImport.kt: JSONObject().put(\"kind\", Kind.ACTIVITY.wire)"
+  ]
+ },
+ "A triathlon file is read whole": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeWorkoutImport.swift: await ActivityFileImport.importFiles(files, store: store)",
+   "Strand/Screens/DataSourcesView.swift: await ActivityFileImport.importFile("
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/core/CoreImport.kt: JSONObject().put(\"kind\", Kind.ACTIVITY.wire)",
+   "android/app/src/main/java/com/noop/ingest/ActivityFileImporter.kt: CoreImport.Kind.ACTIVITY"
+  ]
+ },
+ "The way over a pause is no distance": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeWorkoutImport.swift: await ActivityFileImport.importFiles(files, store: store)",
+   "Strand/Screens/DataSourcesView.swift: await ActivityFileImport.importFile("
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/core/CoreImport.kt: JSONObject().put(\"kind\", Kind.ACTIVITY.wire)",
+   "android/app/src/main/java/com/noop/ingest/ActivityFileImporter.kt: CoreImport.Kind.ACTIVITY"
+  ]
+ },
+ "The Apple Health export of iOS 16.0": {
+  "iphone": [
+   "Strand/App/AppModel.swift: summary = try await AppleHealthImport.importExport(url: local.url"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ingest/AppleHealthImporter.kt: com.noop.core.CoreImport.Kind.APPLE_HEALTH"
   ]
  },
  "Apple Health exports in stones and yards": {
