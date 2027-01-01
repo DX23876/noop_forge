@@ -104,10 +104,10 @@ final class Whoop4AuxSampleTests: XCTestCase {
         let now = 1_750_000_000, good = now - 3600
         for ts in [good, 1_250_000_000, now + 30 * 86_400] {
             _ = try await store.insert(Streams(whoop4Aux: [Whoop4AuxSample(ts: ts, beatConfidence: 200)]),
-                                       deviceId: "dev1")
+                                       deviceId: "my-whoop")
         }
         _ = try await store.healImplausibleTimestamps(now: now, todayLocalDayKey: "2025-06-15")
-        let left = try await store.whoop4AuxSamples(deviceId: "dev1", from: 0, to: .max)
+        let left = try await store.whoop4AuxSamples(deviceId: "my-whoop", from: 0, to: .max)
         XCTAssertEqual(left.map(\.ts), [good])
     }
 

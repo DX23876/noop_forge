@@ -498,20 +498,20 @@ class CoreWhoopDao : WhoopDao {
         private val SQL_countGravity: String = "SELECT COUNT(*) FROM gravitySample"
         private val SQL_latestHr: String = "SELECT * FROM hrSample WHERE deviceId = :deviceId ORDER BY ts DESC LIMIT 1"
         private val SQL_latestBattery: String = "SELECT * FROM battery WHERE deviceId = :deviceId ORDER BY ts DESC LIMIT 1"
-        private val SQL_pruneHrByTs: String = "DELETE FROM hrSample WHERE ts < :minTs OR ts > :maxTs"
-        private val SQL_prunePpgHrByTs: String = "DELETE FROM ppgHrSample WHERE ts < :minTs OR ts > :maxTs"
-        private val SQL_pruneRrByTs: String = "DELETE FROM rrInterval WHERE ts < :minTs OR ts > :maxTs"
-        private val SQL_pruneSkinTempByTs: String = "DELETE FROM skinTempSample WHERE ts < :minTs OR ts > :maxTs"
-        private val SQL_pruneStepByTs: String = "DELETE FROM stepSample WHERE ts < :minTs OR ts > :maxTs"
-        private val SQL_pruneRespByTs: String = "DELETE FROM respSample WHERE ts < :minTs OR ts > :maxTs"
-        private val SQL_pruneGravityByTs: String = "DELETE FROM gravitySample WHERE ts < :minTs OR ts > :maxTs"
-        private val SQL_pruneSpo2ByTs: String = "DELETE FROM spo2Sample WHERE ts < :minTs OR ts > :maxTs"
-        private val SQL_pruneSleepStateByTs: String = "DELETE FROM sleepStateSample WHERE ts < :minTs OR ts > :maxTs"
-        private val SQL_prunePpgWaveformByTs: String = "DELETE FROM ppgWaveformSample WHERE ts < :minTs OR ts > :maxTs"
-        private val SQL_pruneEcgWaveformByTs: String = "DELETE FROM ecgWaveformSample WHERE ts < :minTs OR ts > :maxTs"
-        private val SQL_pruneV18AuxByTs: String = "DELETE FROM v18AuxSample WHERE ts < :minTs OR ts > :maxTs"
-        private val SQL_pruneEventByTs: String = "DELETE FROM event WHERE ts < :minTs OR ts > :maxTs"
-        private val SQL_pruneBatteryByTs: String = "DELETE FROM battery WHERE ts < :minTs OR ts > :maxTs"
+        private val SQL_pruneHrByTs: String = "DELETE FROM hrSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL
+        private val SQL_prunePpgHrByTs: String = "DELETE FROM ppgHrSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL
+        private val SQL_pruneRrByTs: String = "DELETE FROM rrInterval WHERE " + IMPLAUSIBLE_RAW_ROW_SQL
+        private val SQL_pruneSkinTempByTs: String = "DELETE FROM skinTempSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL
+        private val SQL_pruneStepByTs: String = "DELETE FROM stepSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL
+        private val SQL_pruneRespByTs: String = "DELETE FROM respSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL
+        private val SQL_pruneGravityByTs: String = "DELETE FROM gravitySample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL
+        private val SQL_pruneSpo2ByTs: String = "DELETE FROM spo2Sample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL
+        private val SQL_pruneSleepStateByTs: String = "DELETE FROM sleepStateSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL
+        private val SQL_prunePpgWaveformByTs: String = "DELETE FROM ppgWaveformSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL
+        private val SQL_pruneEcgWaveformByTs: String = "DELETE FROM ecgWaveformSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL
+        private val SQL_pruneV18AuxByTs: String = "DELETE FROM v18AuxSample WHERE " + IMPLAUSIBLE_RAW_ROW_SQL
+        private val SQL_pruneEventByTs: String = "DELETE FROM event WHERE " + IMPLAUSIBLE_RAW_ROW_SQL
+        private val SQL_pruneBatteryByTs: String = "DELETE FROM battery WHERE " + IMPLAUSIBLE_RAW_ROW_SQL
         private val SQL_pruneDailyMetricByDay: String = "DELETE FROM dailyMetric WHERE day > :today OR (day < :minDay AND deviceId LIKE '%-noop')"
         private val SQL_pruneSleepSessionByTs: String = "DELETE FROM sleepSession WHERE startTs > :maxTs OR (startTs < :minTs AND deviceId LIKE '%-noop')"
         private val SQL_coachMessages: String = "SELECT * FROM coachMessage ORDER BY orderIndex ASC"
