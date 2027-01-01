@@ -15,6 +15,14 @@ import XCTest
 /// hardware half: a background relaunch followed within seconds by a connect line rather than a scan.
 final class PendingConnectReplayTests: XCTestCase {
 
+    /// A strap that dropped is asked for again, later when the radio is off, and never when it was let go on purpose.
+    func testAStrapThatDroppedIsAskedForAgain() {
+        XCTAssertEqual(PendingConnect.afterDrop(isWanted: true, isRadioOn: true), .connect)
+        XCTAssertEqual(PendingConnect.afterDrop(isWanted: true, isRadioOn: false), .park)
+        XCTAssertEqual(PendingConnect.afterDrop(isWanted: false, isRadioOn: true), .letGo)
+        XCTAssertEqual(PendingConnect.afterDrop(isWanted: false, isRadioOn: false), .letGo)
+    }
+
     /// The regression. `isHeld` false with `didRetrieve` true is exactly the state a bonded device is in
     /// on `.poweredOn`: never discovered this launch, but retrievable now the radio answers. This used to
     /// fall through to the scan branch, and it is the whole reason the retrieve is re-issued.

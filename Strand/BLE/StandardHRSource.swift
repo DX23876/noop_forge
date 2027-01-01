@@ -334,7 +334,13 @@ extension StandardHRSource: @preconcurrency CBCentralManagerDelegate {
                 break
             }
         default:
-            // Radio off / unauthorized / resetting → the link is not live.
+            // Radio off / unauthorized / resetting → the link is not live. The system does not always report the drop
+            // itself, and its handles do not outlive the radio, so the strap is asked for by its identifier afterwards.
+            if let p = peripheral {
+                seenPeripherals[p.identifier] = nil
+                linkEnded(p)
+                waitAgain(for: p)
+            }
             live.connected = false
         }
     }
@@ -386,15 +392,30 @@ extension StandardHRSource: @preconcurrency CBCentralManagerDelegate {
                                didFailToConnect peripheral: CBPeripheral, error: Error?) {
         log("HR-strap: WARNING failed to connect — \(error?.localizedDescription ?? "unknown error")")
         live.connected = false
+        // Not at once: a strap that refuses would be asked in a tight loop.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+            guard peripheral.state == .disconnected else { return }
+            self?.waitAgain(for: peripheral)
+        }
     }
 
-    public func centralManager(_ central: CBCentralManager,
-                               didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
-        if let error = error {
-            log("HR-strap: disconnected — \(error.localizedDescription)")
-        } else {
-            log("HR-strap: disconnected (clean)")
+    /// Ask again for a strap whose link ended without `stop()`. `stop()` and a change of strap let go of `peripheral` first.
+    private func waitAgain(for dropped: CBPeripheral) {
+        switch PendingConnect.afterDrop(isWanted: peripheral?.identifier == dropped.identifier, isRadioOn: central.state == .poweredOn) {
+        case .connect:
+            log("HR-strap: waiting for \(dropped.identifier) to come back")
+            central.connect(dropped, options: nil)
+        case .park:
+            pendingConnectID = dropped.identifier
+            peripheral = nil
+            log("HR-strap: \(dropped.identifier) is connected again when Bluetooth is back")
+        case .letGo:
+            break
         }
+    }
+
+    /// What belongs to one link and must not outlive it.
+    private func linkEnded(_ peripheral: CBPeripheral) {
         loggedFirstHR = false   // a reconnect should log its first sample again
         loggedPolarIdentity = false
         beatPlausibility = BeatPlausibility()
@@ -405,9 +426,17 @@ extension StandardHRSource: @preconcurrency CBCentralManagerDelegate {
         rateComputer.reset()
         SensorRecording.shared.disconnected(sensor: peripheral.identifier.uuidString, at: Date().timeIntervalSince1970)
         live.connected = false
-        if self.peripheral?.identifier == peripheral.identifier {
-            self.peripheral = nil
+    }
+
+    public func centralManager(_ central: CBCentralManager,
+                               didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
+        if let error = error {
+            log("HR-strap: disconnected — \(error.localizedDescription)")
+        } else {
+            log("HR-strap: disconnected (clean)")
         }
+        linkEnded(peripheral)
+        waitAgain(for: peripheral)
     }
 }
 

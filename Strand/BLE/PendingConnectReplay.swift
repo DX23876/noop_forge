@@ -20,6 +20,23 @@ import Foundation
 /// and whether a scan was wanted anyway.
 enum PendingConnect {
 
+    /// What to do with a device whose link ended.
+    enum AfterDrop: Equatable {
+        /// Ask for it again at once. CoreBluetooth holds such a request without a time limit and honours it off-screen.
+        case connect
+        /// The radio is off: park the id, so that `replay` finds it when the radio is back.
+        case park
+        /// Nobody waits for it: it was let go on purpose, or another device took its place.
+        case letGo
+    }
+
+    /// A strap that went out of range for a moment has to come back by itself: it keeps no history, so what it measures
+    /// while nobody listens is gone.
+    static func afterDrop(isWanted: Bool, isRadioOn: Bool) -> AfterDrop {
+        guard isWanted else { return .letGo }
+        return isRadioOn ? .connect : .park
+    }
+
     /// The action a `.poweredOn` transition should take for a parked connect.
     enum Replay: Equatable {
         /// A peripheral object is in hand: issue the targeted connect.

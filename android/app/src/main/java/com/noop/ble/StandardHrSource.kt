@@ -14,11 +14,15 @@ import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanFilter
 import android.bluetooth.le.ScanResult
 import android.bluetooth.le.ScanSettings
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelUuid
+import androidx.core.content.ContextCompat
 import com.noop.data.HrRow
 import com.noop.data.InsertCounts
 import com.noop.data.RrRow
@@ -151,6 +155,29 @@ class StandardHrSource(
 
     /** The device of the in-flight connection, remembered so a status-133 disconnect can retry it. */
     private var lastDevice: BluetoothDevice? = null
+    /** The strap that is to be connected: from the connect until [stop]. A drop in between is waited out. */
+    @Volatile private var wanted: BluetoothDevice? = null
+    /** Attempts since the last link that came up, for [reconnectDelayMs]. */
+    private var failedAttempts = 0
+    private var radioReceiverRegistered = false
+    /** The radio takes the link along, often without a word to the GATT callback. */
+    private val radioReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != BluetoothAdapter.ACTION_STATE_CHANGED) return
+            when (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.ERROR)) {
+                BluetoothAdapter.STATE_OFF -> gatt?.let { g ->
+                    log("HR-strap: Bluetooth is off; the strap is connected again when it is back")
+                    runCatching { g.close() }
+                    gatt = null
+                    linkEnded()
+                }
+                BluetoothAdapter.STATE_ON -> {
+                    failedAttempts = 0
+                    wanted?.let { if (gatt == null) connectToDevice(it, whenInRange = true) }
+                }
+            }
+        }
+    }
     /** Guards the single status-133 (Android GATT_ERROR) auto-retry; reset on a successful connect. */
     private var retried133 = false
     /** Logs the FIRST HR sample of a connection only (not every notification); reset on stop/disconnect. */
@@ -243,9 +270,13 @@ class StandardHrSource(
         connectToDevice(device)
     }
 
-    private fun connectToDevice(device: BluetoothDevice) {
+    /** [whenInRange]: the system connects as soon as the strap is there, without a time limit, instead of giving up after
+     *  some seconds. Right for a strap that dropped, too slow for one the wearer has just chosen. */
+    private fun connectToDevice(device: BluetoothDevice, whenInRange: Boolean = false) {
         lastDevice = device   // remembered so a status-133 disconnect can auto-retry the same strap
-        log("HR-strap: connecting to ${device.address}")
+        wanted = device
+        registerRadioReceiver()
+        log(if (whenInRange) "HR-strap: waiting for ${device.address} to come back" else "HR-strap: connecting to ${device.address}")
         // Tear down any prior link first so we never run two GATTs for this source.
         gatt?.let { runCatching { it.disconnect(); it.close() } }
         // connectGatt can throw (SecurityException if BLUETOOTH_CONNECT was revoked mid-session,
@@ -253,10 +284,10 @@ class StandardHrSource(
         // the SourceCoordinator reconcile guard) treat a failed start as "stay on the previous source".
         gatt = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                device.connectGatt(appContext, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+                device.connectGatt(appContext, whenInRange, gattCallback, BluetoothDevice.TRANSPORT_LE)
             } else {
                 @Suppress("DEPRECATION")
-                device.connectGatt(appContext, false, gattCallback)
+                device.connectGatt(appContext, whenInRange, gattCallback)
             }
         }.getOrElse {
             log("HR-strap: connectGatt failed (${it.javaClass.simpleName}: ${it.message})")
@@ -268,6 +299,13 @@ class StandardHrSource(
     override fun stop() {
         stopScan()
         pendingConnectAddress = null
+        wanted = null
+        failedAttempts = 0
+        handler.removeCallbacks(reconnect)
+        if (radioReceiverRegistered) {
+            radioReceiverRegistered = false
+            runCatching { appContext.unregisterReceiver(radioReceiver) }
+        }
         gatt?.let { runCatching { it.disconnect(); it.close() } }
         gatt = null
         loggedFirstHr = false   // a later reconnect should log its first sample again
@@ -277,6 +315,32 @@ class StandardHrSource(
         // The stream is ending: write the window so far, or the last minute of it leaves with the link.
         synchronized(bufferLock) { hostReceived.close() }.forEach { log(it) }
         clearSensorState()       // a stale speed/cadence/power panel must not outlive the link
+    }
+
+    private fun registerRadioReceiver() {
+        if (radioReceiverRegistered) return
+        runCatching {
+            ContextCompat.registerReceiver(
+                appContext, radioReceiver, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+        }.onSuccess { radioReceiverRegistered = true }
+    }
+
+    /** Ask again for the strap that dropped. Not after [stop], and not beside a link that is already being made. */
+    private val reconnect = Runnable {
+        val device = wanted
+        if (device != null && gatt == null && adapter?.isEnabled == true) connectToDevice(device, whenInRange = true)
+    }
+
+    /** What belongs to one link and must not outlive it. */
+    private fun linkEnded() {
+        loggedFirstHr = false   // a reconnect should log its first sample again
+        loggedPolarIdentity = false
+        beatPlausibility = BeatPlausibility()
+        loggedFirstSensor = false
+        _batteryPct.value = null // a stale charge must not outlive the link
+        flush(StandardHrFlushReason.DISCONNECT)
+        clearSensorState()
     }
 
     /** Reset the additive fitness-sensor state (rate-computer baselines + last metrics) so a reconnect /
@@ -441,32 +505,36 @@ class StandardHrSource(
                         log("HR-strap: WARNING connected with non-success status=$status")
                     }
                     retried133 = false   // a real connection clears the one-shot 133 retry guard
+                    failedAttempts = 0
                     log("HR-strap: connected (status=$status) — discovering services")
                     logPolarIdentityOnce(g.device)
                     g.discoverServices()
                 }
                 BluetoothProfile.STATE_DISCONNECTED -> {
                     log("HR-strap: disconnected (status=$status)")
-                    loggedFirstHr = false   // a reconnect should log its first sample again
-                    loggedPolarIdentity = false
-                    beatPlausibility = BeatPlausibility()
-                    loggedFirstSensor = false
-                    _batteryPct.value = null // a stale charge must not outlive the link
-                    flush(StandardHrFlushReason.DISCONNECT)
-                    clearSensorState()
-                    if (gatt === g) { runCatching { g.close() }; gatt = null }
+                    linkEnded()
+                    val wasCurrent = gatt === g
+                    if (wasCurrent) { runCatching { g.close() }; gatt = null }
                     // Hardening: status 133 is Android's infamous generic GATT_ERROR on connect — almost
                     // always transient. Auto-retry ONCE before telling the user to forget+re-pair.
+                    var retrying = false
                     if (status == GATT_ERROR_133) {
                         val device = lastDevice
                         if (!retried133 && device != null) {
                             retried133 = true
                             log("HR-strap: connect error 133 — retrying once in 1s")
-                            handler.postDelayed({ connectToDevice(device) }, 1000)
+                            retrying = true
+                            handler.postDelayed({ if (wanted === device && gatt == null) connectToDevice(device) }, 1000)
                         } else {
                             log("HR-strap: still failing (133) — try forgetting the strap in " +
                                 "Android Settings → Bluetooth, then re-pair.")
                         }
+                    }
+                    // A strap out of range for a moment has to come back by itself: it keeps no history, so what it
+                    // measures while nobody listens is gone. The 133 retry above has its own attempt first.
+                    if (wasCurrent && wanted != null && !retrying) {
+                        handler.removeCallbacks(reconnect)
+                        handler.postDelayed(reconnect, reconnectDelayMs(failedAttempts++))
                     }
                 }
             }
@@ -678,6 +746,9 @@ class StandardHrSource(
             if (idx >= 0) out[idx] = strap else out.add(strap)
             return out.sortedByDescending { it.rssi }
         }
+
+        /** How long to wait before asking again after [failed] attempts without a link: 1 s, doubling, at most a minute. */
+        internal fun reconnectDelayMs(failed: Int): Long = (1_000L shl failed.coerceIn(0, 6)).coerceAtMost(60_000L)
 
         /** Standard BLE Heart Rate service + measurement characteristic + the CCCD. */
         val HEART_RATE_SERVICE: UUID = UUID.fromString("0000180d-0000-1000-8000-00805f9b34fb")

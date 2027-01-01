@@ -25,4 +25,11 @@ class StandardHrProximityTest {
         assertEquals(listOf("A", "B"), list.map { it.address })            // A jumps ahead of B
         assertEquals(-40, list.first { it.address == "A" }.rssi)           // newest RSSI kept
     }
+
+    /** A strap that dropped is asked for again after a second, later ones further apart, never more than a minute. */
+    @Test
+    fun aDroppedStrapIsAskedForAgainFurtherAndFurtherApart() {
+        assertEquals(listOf(1_000L, 2_000L, 4_000L, 8_000L, 16_000L, 32_000L, 60_000L, 60_000L), (0..7).map(StandardHrSource::reconnectDelayMs))
+        assertEquals(60_000L, StandardHrSource.reconnectDelayMs(500))
+    }
 }
