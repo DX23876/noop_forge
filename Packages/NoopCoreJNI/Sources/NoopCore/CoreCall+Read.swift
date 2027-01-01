@@ -34,9 +34,6 @@ extension CoreCall {
             // One day along its line (`CoreDayPage`).
             guard let page = await CoreDayPage.run(args, reader: reader) else { return nil }
             return CoreRead.json(page)
-        case "day.moment":
-            // The time a place in an empty stretch stands for.
-            return CoreRead.json(["ts": DayTrail.moment(from: int("from", 0), to: int("to", 0), at: double("at", 0))])
         case "day.week":
             guard let week = await CoreDayPage.week(args, reader: reader) else { return nil }
             return CoreRead.json(week)

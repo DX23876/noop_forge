@@ -5,8 +5,8 @@ import WhoopStore
 /// The plain Swift side of every Android entry point: no JNI types, so it runs and is tested on any platform.
 /// The JNI functions in JNIExports.swift only convert arguments and call these.
 public enum Bridge {
-    /// How many main-actor jobs `scheduleMainActorProbe` has seen run: the proof that @MainActor work runs on the
-    /// platform's main thread (on Android only after the main-queue drain is installed).
+    /// How many main-actor jobs `scheduleMainActorProbe` has seen run: the proof that @MainActor work runs at
+    /// all (on Android only after the main-queue drain is installed).
     public static var mainActorProbeRuns: Int32 {
         probeLock.lock(); defer { probeLock.unlock() }
         return probeRuns
@@ -15,18 +15,18 @@ public enum Bridge {
     /// Queues one job on the main actor; when it runs it counts itself in `mainActorProbeRuns`.
     public static func scheduleMainActorProbe() {
         Task { @MainActor in
-            let onMain = Thread.isMainThread
-            probeLock.lock(); probeRuns += 1; probeOnMainThread = onMain; probeLock.unlock()
+            let onOwnThread = MainActorThread.isCurrent
+            probeLock.lock(); probeRuns += 1; probeOnOwnThread = onOwnThread; probeLock.unlock()
         }
     }
 
-    /// Whether the last probe job ran on the platform's main thread.
-    public static var mainActorProbeOnMainThread: Bool {
+    /// Whether the last probe job ran on the main actor's thread (`MainActorThread`), not on a pool thread.
+    public static var mainActorProbeOnOwnThread: Bool {
         probeLock.lock(); defer { probeLock.unlock() }
-        return probeOnMainThread
+        return probeOnOwnThread
     }
 
-    nonisolated(unsafe) private static var probeOnMainThread = false
+    nonisolated(unsafe) private static var probeOnOwnThread = false
     private static let probeLock = NSLock()
     nonisolated(unsafe) private static var probeRuns: Int32 = 0
 
@@ -156,9 +156,10 @@ public enum Bridge {
         return box.value
     }
 
-    /// Runs one read against the shadow session's store and waits for it; for JNI callers on a background thread.
-    /// `CoreCall`: one operation by name with JSON arguments; blocks the calling (Kotlin IO) thread.
+    /// `CoreCall`: one operation by name with JSON arguments; blocks the calling (Kotlin IO) thread. The ones that need
+    /// neither store nor main actor (`CoreCall.immediate`) are worked out on the calling thread and wait for nothing.
     public static func call(_ op: String, _ args: String) -> String {
+        if let answer = CoreCall.immediate(op, args) { return answer }
         final class Box: @unchecked Sendable { var value = #"{"error":"timeout"}"# }
         let box = Box()
         let done = DispatchSemaphore(value: 0)
@@ -170,6 +171,7 @@ public enum Bridge {
         return box.value
     }
 
+    /// Runs one read against the shadow session's store and waits for it; for JNI callers on a background thread.
     private static func blocking(_ read: @escaping @Sendable (StoreReader) async -> String?) -> String? {
         guard let reader = ShadowSession.reader else { return nil }
         final class Box: @unchecked Sendable { var value: String? }

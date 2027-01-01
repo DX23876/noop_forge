@@ -85,8 +85,8 @@ class NoopApplication : Application(), androidx.work.Configuration.Provider {
         // The store gives its free pages back with a VACUUM at night while charging (the core decides when it is
         // worth it). KEEP, so this is a no-op once scheduled.
         LaunchWork.later { com.noop.core.StoreCompactionWorker.ensureScheduled(this) }
-        // Fork (DX23876), Android plan D-5: load the shared Swift core on the main thread (its main actor binds
-        // there) and log its recipe; nothing reads it yet.
+        // Fork (DX23876), Android plan D-5: load the shared Swift core, whose main actor gets a thread of its own
+        // (`CoreMainThread`), and log its recipe.
         com.noop.core.SwiftCore.start(this)
         // The core's daily pass paces and spaces itself while no NOOP screen is in front, as on iOS.
         com.noop.core.CoreForeground.install(this)
@@ -96,12 +96,12 @@ class NoopApplication : Application(), androidx.work.Configuration.Provider {
         // Android without Room (docs/fork/android/CORE-ONLY-PLAN.md): the data access runs in the core's store,
         // and the core scores every day. There is no Kotlin scoring: a build without the core shows no scores.
         com.noop.core.CoreDb.init(this)
-        // Quiet Hours can open the sleep store on its worker. Swift must load on the main thread first.
+        // Quiet Hours can open the sleep store on its worker. Swift must be loaded first.
         com.noop.notif.QuietHoursDnd.restore(this)
         com.noop.core.CoreMath.enabled = { com.noop.core.SwiftCore.available }
         // The Body page's and the journal's reminders re-arm at their clock time, as iOS refreshes them on launch.
         // Off the main thread and after the core started: the weigh-in reminder asks the core (`weight.nextReminder`),
-        // which opens the store and runs on the core's main actor, and from here that hung the app on its splash
+        // which opens the store and waits for the core's main actor, and from here that hung the app on its splash
         // screen at every launch (#101).
         LaunchWork.later {
             runCatching { com.noop.notif.BodyMeasurementReminder.refresh(this) }
@@ -220,8 +220,7 @@ class NoopApplication : Application(), androidx.work.Configuration.Provider {
      * client's [whoopStartupDeviceId]. Both are blocking core queries, and on the first launch after an update the
      * core is still opening (and migrating) its store, so on Main they parked the UI thread in `runBlocking` until
      * Android killed the app (field ANR traces 2026-12-12: AppViewModel.<init> → `ble` → activeDeviceId →
-     * runBlocking, with SwiftCore.openStore still running). The core's main actor drains on that same thread, which
-     * can turn the wait into a deadlock, as in #101. MainActivity runs this before it composes the app.
+     * runBlocking, with SwiftCore.openStore still running). MainActivity runs this before it composes the app.
      */
     fun warmStartupIds() {
         check(android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) { "warmStartupIds blocks: call it off Main" }

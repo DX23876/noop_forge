@@ -10,57 +10,75 @@ import WhoopStore
 /// function. Runs against the store the shadow session opened; `{"error": …}` when there is none.
 public enum CoreCall {
 
-    public static func run(_ op: String, _ argsJSON: String) async -> String {
-        // The catalogue's words are read while a Compose screen draws, one call per text: pure, so they skip the
-        // defaults snapshot below, which would otherwise copy and compare every stored setting on the UI thread.
-        if op == "l10n.format" {
-            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
-            return CoreCatalogText.run(args)
+    /// The operations that need neither the store nor the main actor: most only turn their arguments into words or
+    /// figures. Nil for every other operation.
+    ///
+    /// Kotlin asks most of them while a Compose screen draws, so they are answered on the calling thread, at once
+    /// (`Bridge.call`). Through the thread pool, as every other operation, a page's words waited for a free thread, and
+    /// during the history rebuild every one of them can be busy (issue #215). They also skip the defaults snapshot of
+    /// `run`, which would otherwise copy and compare every stored setting once per text.
+    static func immediate(_ op: String, _ argsJSON: String) -> String? {
+        func args() -> [String: Any] {
+            (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
         }
-        // What a chart says to TalkBack: pure as well, and asked once per chart of an opened page.
-        if op == "read.chartSpeech" {
-            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
-            return CoreChartSpeech.run(args)
-        }
-        // The charts' gaps, spans and words (`CoreCharts`): asked while a page draws, and pure.
-        if op.hasPrefix("chart.") {
-            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
-            return CoreCharts.run(op, args) ?? #"{"error":"unknownOp"}"#
-        }
-        // Amounts of water in the wearer's unit (`CoreWater`): asked while a page draws, and pure.
-        if op.hasPrefix("water.") {
-            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
-            return CoreWater.run(op, args) ?? #"{"error":"unknownOp"}"#
-        }
-        // The wrist alerts ask while a notification arrives or a repeat ticks, often on the main thread: pure, so they
-        // skip the defaults snapshot as well (`CoreWrist`).
-        if op.hasPrefix("wrist.") {
-            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
-            return CoreWrist.run(op, args) ?? #"{"error":"unknownOp"}"#
-        }
-        // When one of the app's own suggestions comes (`NoticePlan`): pure as well.
-        if op == "notices.place" {
-            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
-            return CoreNotices.place(args)
-        }
-        // The strap's clock exchange steps on every reply while a link comes up: pure as well.
-        if op == "strap.clock" {
-            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
-            return CoreStrap.clockStep(args) ?? #"{"error":"unknownEvent"}"#
-        }
-        // How far a longer strap backlog is: asked beside the offload, and pure (`CoreStrap.catchUpStep`).
-        if op == "strap.catchUp" {
-            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
-            return CoreStrap.catchUpStep(args) ?? #"{"error":"unknownEvent"}"#
-        }
+        // The catalogue's words: one call per text.
+        if op == "l10n.format" { return CoreCatalogText.run(args()) }
+        // What a chart says to TalkBack: asked once per chart of an opened page.
+        if op == "read.chartSpeech" { return CoreChartSpeech.run(args()) }
+        // The charts' gaps, spans and words (`CoreCharts`).
+        if op.hasPrefix("chart.") { return CoreCharts.run(op, args()) ?? #"{"error":"unknownOp"}"# }
+        // Amounts of water in the wearer's unit (`CoreWater`).
+        if op.hasPrefix("water.") { return CoreWater.run(op, args()) ?? #"{"error":"unknownOp"}"# }
+        // The wrist alerts ask while a notification arrives or a repeat ticks, often on the main thread (`CoreWrist`).
+        if op.hasPrefix("wrist.") { return CoreWrist.run(op, args()) ?? #"{"error":"unknownOp"}"# }
+        // When one of the app's own suggestions comes (`NoticePlan`).
+        if op == "notices.place" { return CoreNotices.place(args()) }
+        // The strap's clock exchange steps on every reply while a link comes up.
+        if op == "strap.clock" { return CoreStrap.clockStep(args()) ?? #"{"error":"unknownEvent"}"# }
+        // How far a longer strap backlog is: asked beside the offload (`CoreStrap.catchUpStep`).
+        if op == "strap.catchUp" { return CoreStrap.catchUpStep(args()) ?? #"{"error":"unknownEvent"}"# }
         // How the link and the reading are, and what the phone's Bluetooth says: asked while Live draws, on every change
-        // of the live state, and pure.
-        if op == "strap.signal" || op == "strap.link" || op == "strap.radioText" {
-            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
-            return CoreStrap.words(op, args)
-        }
-        // How far "Export everything" is: asked every moment while it runs, and pure.
+        // of the live state.
+        if op == "strap.signal" || op == "strap.link" || op == "strap.radioText" { return CoreStrap.words(op, args()) }
+        // Whether the switched-off handshake is tried again: asked in the middle of connecting, in a Bluetooth callback.
+        if op == "strap.helloRetryDue" { return CoreStrap.helloRetryDue(args()) }
+        // How far "Export everything" is: asked every moment while it runs.
         if op == "export.readable.progress" { return CoreRead.json(CoreReadableExport.currentProgress()) }
+        // A sport in the wearer's language: one call per name.
+        if op == "workout.sportName" { return CoreRead.json(["name": CoreSportName.name(args()["sport"] as? String ?? "")]) }
+        // How old a widget's scores are, by the watch's and the iPhone widgets' rule (`ScoreFreshness`): asked with
+        // every push to a placed widget, about once a second while the strap sends the pulse.
+        if op == "widgets.scoreAge" { return CoreWidgetAge.run(args()) }
+        // The time a place in an empty stretch of the day line stands for: asked in the tap itself.
+        if op == "day.moment" {
+            let given = args()
+            let from = (given["from"] as? NSNumber)?.intValue ?? 0
+            let to = (given["to"] as? NSNumber)?.intValue ?? 0
+            let share = (given["at"] as? NSNumber)?.doubleValue ?? 0
+            return CoreRead.json(["ts": DayTrail.moment(from: from, to: to, at: share)])
+        }
+        // The words for a backup that failed, for the message shown where it failed.
+        if op == "backup.problemText" { return CoreBackupChecks.run(op, args()) }
+        // A theme file's checks and edits: the editor asks with every change, and the launch once per adjusted theme.
+        if isThemeDocument(op) { return CoreThemeDocument.run(op, args()) ?? #"{"error":"unknownOp"}"# }
+        if op == "shadow.devices" {
+            // The active strap and every registered WHOOP (archived ones too), from Android's device registry;
+            // without "registered" only the active strap moves. A connecting strap names itself in its callback.
+            let given = args()
+            ShadowSession.setDevices(activeDeviceId: given["active"] as? String ?? "",
+                                     registeredWhoopIds: given["registered"] as? [String])
+            return #"{"ok":true}"#
+        }
+        return nil
+    }
+
+    private static func isThemeDocument(_ op: String) -> Bool {
+        if op.hasPrefix("theme.adjust.") { return true }
+        return ["theme.validate", "theme.rings.own", "theme.draft.apply", "theme.card.preset"].contains(op)
+    }
+
+    public static func run(_ op: String, _ argsJSON: String) async -> String {
+        if let answer = immediate(op, argsJSON) { return answer }
         // Whatever the shared code wrote to UserDefaults during the call reaches the disk (`CoreDefaults`).
         defer { CoreDefaults.save() }
         guard sharesReads(op) else { return await perform(op, argsJSON) }
@@ -212,14 +230,6 @@ public enum CoreCall {
                 return #"{"error":"protocolSchemaUnavailable"}"#
             }
         }
-        if op == "shadow.devices" {
-            // The active strap and every registered WHOOP (archived ones too), from Android's device registry;
-            // without "registered" only the active strap moves.
-            let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
-            ShadowSession.setDevices(activeDeviceId: args["active"] as? String ?? "",
-                                     registeredWhoopIds: args["registered"] as? [String])
-            return #"{"ok":true}"#
-        }
         if op == "core.setLanguage" {
             // A language picked in Settings, applied without a restart.
             let args = (try? JSONSerialization.jsonObject(with: Data(argsJSON.utf8)) as? [String: Any]) ?? [:]
@@ -276,7 +286,6 @@ public enum CoreCall {
         if op.hasPrefix("about."), let answer = CoreAcknowledgements.run(op, args) { return answer }
         if op.hasPrefix("tarn."), let answer = CoreTarn.run(op, args) { return answer }
         if op.hasPrefix("theme.font."), let answer = CoreFontInspect.run(op, args) { return answer }
-        if op == "theme.validate" || op.hasPrefix("theme.adjust.") || op == "theme.rings.own" || op == "theme.draft.apply" || op == "theme.card.preset", let answer = CoreThemeDocument.run(op, args) { return answer }
         if op.hasPrefix("accuracy."), let answer = CoreAccuracy.run(op, args) { return answer }
         if op.hasPrefix("trends.window."), let answer = CoreTrendWindow.run(op, args) { return answer }
         if op.hasPrefix("page.layout."), let answer = CorePageLayout.run(op, args) { return answer }
@@ -579,9 +588,6 @@ public enum CoreCall {
         if op == "sleep.freshness" { return CoreSleepFreshness.run(args) }
         // Today's one Effort target from the advice and Charge (`TodaySnapshot.effortTarget`), pure.
         if op == "today.effortTarget" { return CoreRead.json(CoreTodaySnapshot.target(args)) }
-        if op == "workout.sportName" { return CoreRead.json(["name": CoreSportName.name(args["sport"] as? String ?? "")]) }
-        // How old a widget's scores are, by the watch's and the iPhone widgets' rule (`ScoreFreshness`), pure.
-        if op == "widgets.scoreAge" { return CoreWidgetAge.run(args) }
         // Starting and finishing a workout with a double tap on the strap (`StrapWorkoutTap`), pure.
         if op.hasPrefix("strapWorkout.") { return CoreStrapWorkout.run(op, args) }
         // "Start workout" from the quick settings tile and the app icon (`QuickWorkoutStart`), pure.

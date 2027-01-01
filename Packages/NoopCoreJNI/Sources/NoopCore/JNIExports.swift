@@ -30,9 +30,9 @@ public func jniScheduleMainActorProbe(_ env: UnsafeMutablePointer<JNIEnv?>?, _ c
 public func jniMainActorProbeRuns(_ env: UnsafeMutablePointer<JNIEnv?>?, _ cls: jclass?) -> jint {
     Bridge.mainActorProbeRuns
 }
-@_cdecl("Java_com_noop_core_SwiftCore_mainActorProbeOnMainThread")
-public func jniMainActorProbeOnMainThread(_ env: UnsafeMutablePointer<JNIEnv?>?, _ cls: jclass?) -> jboolean {
-    jboolean(Bridge.mainActorProbeOnMainThread ? JNI_TRUE : JNI_FALSE)
+@_cdecl("Java_com_noop_core_SwiftCore_mainActorProbeOnOwnThread")
+public func jniMainActorProbeOnOwnThread(_ env: UnsafeMutablePointer<JNIEnv?>?, _ cls: jclass?) -> jboolean {
+    jboolean(Bridge.mainActorProbeOnOwnThread ? JNI_TRUE : JNI_FALSE)
 }
 /// `ChatGPTAccount.revision`, read without the `CoreCall` queue: Kotlin asks after every coach call.
 @_cdecl("Java_com_noop_core_SwiftCore_chatGptRevision")

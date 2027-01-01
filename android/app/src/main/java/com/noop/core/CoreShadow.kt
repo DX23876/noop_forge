@@ -50,6 +50,22 @@ object CoreShadow {
         followDevices(context, deviceId.takeIf { followActive })
     }
 
+    /**
+     * A strap's link came up: the session files what follows under [deviceId] with a new tally, in order with the frames,
+     * as soon as this returns. The registry read goes to [background]: a connect is told on the UI thread, and the
+     * history rebuild can hold both of the store's readers for seconds (issue #215). It names no active strap, so a
+     * late one never undoes a switch made meanwhile.
+     *
+     * A session whose store did not open at launch is tried again here and waited for, as before: the strap's family
+     * and clock come next and would be lost without one.
+     */
+    fun linkUp(context: Context, deviceId: String, background: (() -> Unit) -> Unit) {
+        if (!openStore(context, deviceId)) return
+        followActive(deviceId)
+        resetTally()
+        background { followDevices(context, null) }
+    }
+
     /** The core's store, open or not. */
     fun storeFile(context: Context): File = File(context.filesDir, "core/noop-core.sqlite")
 
@@ -102,7 +118,8 @@ object CoreShadow {
 
     /**
      * Re-points the running session at [activeId] without reading the registry, so frames the client sends after
-     * a strap switch reach the core under the new id. Cheap; safe on the Bluetooth thread.
+     * a strap switch reach the core under the new id. Answered on the calling thread without waiting for the core's
+     * pool or store (`CoreCall.immediate`), so safe in a Bluetooth callback.
      */
     fun followActive(activeId: String) {
         if (started) { SwiftCore.call("shadow.devices", devicesArgs(activeId, null)); noteActive(activeId) }

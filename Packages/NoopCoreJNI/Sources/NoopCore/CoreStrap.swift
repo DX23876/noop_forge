@@ -181,13 +181,17 @@ enum CoreStrap {
         return CoreRead.json(words)
     }
 
+    /// Whether the switched-off handshake may be tried on this connect (`HelloRetrySchedule`).
+    static func helloRetryDue(_ args: [String: Any]) -> String {
+        let due = HelloRetrySchedule.isDue(latchedAt: date(args["latchedAtSec"]),
+                                           retries: (args["retries"] as? NSNumber)?.intValue ?? 0,
+                                           now: date(args["nowSec"]) ?? Date())
+        return due ? "true" : "false"
+    }
+
     static func run(_ op: String, _ args: [String: Any]) async -> String? {
         let now = date(args["nowSec"]) ?? Date()
         switch op {
-        case "strap.helloRetryDue":
-            let due = HelloRetrySchedule.isDue(latchedAt: date(args["latchedAtSec"]),
-                                               retries: (args["retries"] as? NSNumber)?.intValue ?? 0, now: now)
-            return due ? "true" : "false"
         case "strap.syncHealth":
             let facts = linkFacts(args)
             guard let (store, _) = ShadowSession.storeAndPath else { return "null" }

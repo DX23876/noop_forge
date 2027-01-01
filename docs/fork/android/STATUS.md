@@ -248,7 +248,9 @@ Compares the build before a restructuring with the build after it on a copy of t
   scheduling. Swift's main actor runs on the main dispatch queue. Solved for the APK on 2026-10-25 (D-5): a C
   bridge hooks the queue's wake-up eventfd into the main ALooper, and the core is loaded on the main thread,
   because libdispatch takes the loading thread as its main thread. Loading the libraries there costs about
-  0.35 s of cold start on the emulator (2.2 s against 1.9 s); moving that later is open.
+  0.35 s of cold start on the emulator (2.2 s against 1.9 s); moving that later is open. Since issue #215
+  (2027-01-01) the core is loaded on a looper thread of its own instead (`CoreMainThread`), so the main actor and the
+  UI thread are two threads; see `docs/fork/decisions.md`.
 
 - Goals now have shared journal, hydration, VO2max and sleep-timing readers. Store-backed tests cover
   native/imported journal precedence, alias order, hydration totals, manual VO2max expiry and computed

@@ -56,7 +56,7 @@ object CoreStudio {
 /**
  * The catalogue's words on Android (core `l10n.format`): the iPhone's `String(localized:)` keys, filled with values the
  * way Apple fills them, in the language the core loaded. Kotlin never writes a second translation of a Studio text.
- * Cached per key and values; the cache empties when the language changes ([reset]).
+ * Cached per key and values ([StudioTextCache]); the cache empties when the language changes ([reset]).
  */
 object StudioText {
     /** A value for a format key: Int for `%lld`/`%d`, Double for `%f`, String for `%@`. */
@@ -66,25 +66,25 @@ object StudioText {
         data class S(val v: String) : Arg()
     }
 
-    private val cache = HashMap<String, String>()
+    private val cache = StudioTextCache()
 
-    @Synchronized fun reset() = cache.clear()
+    fun reset() = cache.clear()
 
     /** One text: [key] as iOS writes it, [args] as Kotlin values (Int, Long, Double, String). */
-    @Synchronized fun t(key: String, vararg args: Any): String {
+    fun t(key: String, vararg args: Any): String {
         val wire = args.map(::arg)
-        val id = key + "\u0000" + wire.joinToString("\u0000")
-        cache[id]?.let { return it }
-        val item = JSONObject().put("key", key).put("args", JSONArray(wire.map(::json)))
-        val text = if (SwiftCore.available) runCatching {
-            SwiftCore.call("l10n.format", JSONObject().put("items", JSONArray().put(item)).toString())
-                ?.let { JSONObject(it).optJSONArray("texts")?.optString(0) }
-        }.getOrNull() else null
         // Without the core the key is the English text; its places are still filled, never shown as "%lld". Not kept, so
         // the translation appears as soon as the core answers.
-        val out = text ?: return filled(key, args)
-        cache[id] = out
-        return out
+        return cache.get(key + "\u0000" + wire.joinToString("\u0000")) { asked(key, wire) } ?: filled(key, args)
+    }
+
+    private fun asked(key: String, wire: List<Arg>): String? {
+        if (!SwiftCore.available) return null
+        val item = JSONObject().put("key", key).put("args", JSONArray(wire.map(::json)))
+        return runCatching {
+            SwiftCore.call("l10n.format", JSONObject().put("items", JSONArray().put(item)).toString())
+                ?.let { JSONObject(it).optJSONArray("texts")?.optString(0) }
+        }.getOrNull()
     }
 
     private val PLACE = Regex("%(?:(\\d+)\\$)?(?:@|lld|ld|d|[+]?\\.?\\d*f)|%%")
@@ -114,4 +114,32 @@ object StudioText {
         is Arg.D -> JSONObject().put("d", arg.v)
         is Arg.S -> JSONObject().put("s", arg.v)
     }
+}
+
+/**
+ * The texts [StudioText] already asked for, at most [LIMIT], the ones not read for longest leaving first: a text with a
+ * time or a figure in it is a new entry for every value, so a day with the app open would grow a plain map without end.
+ *
+ * Nobody waits for another's text here: the lock covers the map alone, never the question to the core, so a page that
+ * draws is not held up by a background thread that asks (issue #215). Two may then ask for the same text, which costs
+ * the second question and nothing else.
+ */
+internal class StudioTextCache(private val limit: Int = LIMIT) {
+    private val texts = object : LinkedHashMap<String, String>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?): Boolean = size > limit
+    }
+    /** Moves with [clear], so a text asked for before a language change is shown once but not kept. */
+    private var generation = 0
+
+    fun clear() = synchronized(texts) { generation++; texts.clear() }
+
+    /** The text kept under [id], or what [ask] answers; an answer is kept, a null is not. */
+    fun get(id: String, ask: () -> String?): String? {
+        val asOf = synchronized(texts) { texts[id]?.let { return it }; generation }
+        val text = ask() ?: return null
+        synchronized(texts) { if (generation == asOf) texts[id] = text }
+        return text
+    }
+
+    private companion object { const val LIMIT = 4_000 }
 }

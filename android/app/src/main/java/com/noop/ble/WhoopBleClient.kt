@@ -8332,9 +8332,9 @@ class WhoopBleClient(
                     // every link ended in one; a link that begins without a preceding clean teardown would
                     // otherwise open holding the previous link's rows and report them as banked on this one.
                     liveHr.set(0); liveRr.set(0); offloadHr.set(0); offloadRr.set(0)
-                    // Fork (DX23876), Android plan D-5: the shared core banks this link's frames beside us.
-                    com.noop.core.CoreShadow.ensureStarted(context, deviceId)
-                    com.noop.core.CoreShadow.resetTally()
+                    // Fork (DX23876), Android plan D-5: the shared core banks this link's frames beside us. Its registry
+                    // read waits off this callback, which runs on the UI thread.
+                    com.noop.core.CoreShadow.linkUp(context, deviceId) { work -> ioScope.launch { work() } }
                     offloadGravity.set(0); offloadResp.set(0); offloadSkinTemp.set(0)
                     offloadSpo2.set(0); offloadSteps.set(0); offloadChunks.set(0)
                     realtimeArmedThisLink = false

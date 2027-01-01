@@ -7,11 +7,12 @@ import android.view.Choreographer
 /**
  * How long the main thread was held during one analysis pass, for the strap log (audit 2026-12-19, Q5).
  *
- * The core's main actor runs on the Android main thread, so a pass can hold the UI. While a pass runs with the app
- * on screen, this counts the frame callbacks that came late: a gap over [LONG_GAP_MS] between two callbacks is time
- * the thread spent on something else. It only observes; nothing waits on it. It counts only while the app is in the
- * foreground: a pass in the background would wake the main thread at the display rate for nothing, so it is not
- * counted and the line says the app was not on screen.
+ * Until issue #215 the core's main actor ran on the Android main thread, so a pass held the UI. It has a thread of its
+ * own now ([CoreMainThread]), and this line is how a tester's log shows that the pass no longer does. While a pass runs
+ * with the app on screen, this counts the frame callbacks that came late: a gap over [LONG_GAP_MS] between two
+ * callbacks is time the thread spent on something else. It only observes; nothing waits on it. It counts only while the
+ * app is in the foreground: a pass in the background would wake the main thread at the display rate for nothing, so it
+ * is not counted and the line says the app was not on screen.
  */
 internal object MainThreadBusyMeter {
     private const val LONG_GAP_MS = 50L
