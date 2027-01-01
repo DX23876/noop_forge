@@ -100,12 +100,15 @@ final class UserThemeStore: ObservableObject {
 
     /// Chooses a theme as the colour profile tiles do: the stored id, the day sky it brings, the store and the widgets.
     /// An id no theme is known by (a deleted theme) is never chosen.
-    /// `adoptsRings` puts the ring setting back to "from the theme" where the theme brings its own.
-    func select(_ id: String, adoptsRings: Bool = true) {
+    /// `adoptsRings` puts the ring setting back to "from the theme" where the theme brings its own. `isSaved`: it comes from
+    /// the editor, which changes no sky. Then the wearer's own switch stands, unless the theme before had another sky.
+    func select(_ id: String, adoptsRings: Bool = true, isSaved: Bool = false) {
         guard ThemeStore.theme(id: id) != nil else { return }
         let defaults = UserDefaults.standard
+        let daySky = ThemeStore.resolve(id).daySky
+        let keepsSky = isSaved && ThemeStore.resolve(selectedId).daySky == daySky
         defaults.set(id, forKey: NoopVisualStyle.ForgeColorProfile.storageKey)
-        defaults.set(ThemeStore.resolve(id).daySky, forKey: SceneBackgroundPrefs.enabledKey)
+        if !keepsSky { defaults.set(daySky, forKey: SceneBackgroundPrefs.enabledKey) }
         ThemeStore.select(id)
         if adoptsRings { ScoreRingStyle.adopt(from: ThemeStore.resolve(id), defaults: defaults) }
         ForgeDesignPrefs.mirrorToAppGroup()
@@ -299,7 +302,7 @@ final class UserThemeStore: ObservableObject {
         }
         guard let file = ThemeAdjustment.file(base: Self.fileData(Self.encodedObject(shipped)), edited: edited,
                                               knownFontFamilies: Self.knownFontFamilies) else {
-            resetAdjustment(id)
+            resetAdjustment(id, isSaved: true)
             return nil
         }
         guard let theme = UserThemeFiles.decode(file), (try? file.write(to: url, options: .atomic)) != nil else {
@@ -313,14 +316,14 @@ final class UserThemeStore: ObservableObject {
     }
 
     /// Puts the bundled theme `id` back to the one that ships. It stays chosen, with the day sky it brings.
-    func resetAdjustment(_ id: String) {
+    func resetAdjustment(_ id: String, isSaved: Bool = false) {
         guard ThemeStore.isBundled(id), let url = UserThemeFiles.fileURL(id: id) else { return }
         try? FileManager.default.removeItem(at: url)
         ThemeStore.reset(id)
         UserThemeFiles.invalidate()
         reload()
         if selectedId == id {
-            select(id)
+            select(id, adoptsRings: !isSaved, isSaved: isSaved)
             reloadWidgets()
         }
     }

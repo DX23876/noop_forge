@@ -118,12 +118,14 @@ internal object UserThemeStore {
 
     /**
      * Chooses a theme, wherever the wearer does (the tiles, the theme list, a saved draft): the stored id, the day sky
-     * it brings and, when it brings its own rings, the ring setting back to "from the theme".
+     * it brings and, when it brings its own rings, the ring setting back to "from the theme". [isSaved]: it comes from the
+     * editor, which changes no sky. Then the wearer's own switch stands, unless the theme before had another sky.
      */
-    fun select(context: Context, id: String, adoptsRings: Boolean = true) {
+    fun select(context: Context, id: String, adoptsRings: Boolean = true, isSaved: Boolean = false) {
         val profile = ForgeColorProfile.resolve(id)
+        val keepsSky = isSaved && ForgeColorProfile.resolve(ForgeColorProfile.selectedId).theme.daySky == profile.theme.daySky
         ForgeColorProfile.set(context, profile)
-        ForgeBackground.setDayCycle(context, profile.theme.daySky)
+        if (!keepsSky) ForgeBackground.setDayCycle(context, profile.theme.daySky)
         if (adoptsRings) ScoreRingStyle.adopt(context, profile.theme)
     }
 
@@ -263,7 +265,7 @@ internal object UserThemeStore {
         if (!com.noop.core.SwiftCore.available) return context.getString(R.string.tl_not_saved)
         val file = adjustCall("theme.adjust.file", "base" to shippedText(shipped), "edited" to edited)
         if (file == null) {
-            resetAdjustment(context, shipped.id)
+            resetAdjustment(context, shipped.id, isSaved = true)
             return null
         }
         if (ThemeFileCodec.decode(file) == null || !write(shipped.id, file)) return context.getString(R.string.tl_not_saved)
@@ -272,11 +274,11 @@ internal object UserThemeStore {
     }
 
     /** Puts the bundled theme [id] back to the one that ships. It stays chosen, with the day sky it brings. */
-    fun resetAdjustment(context: Context, id: String) {
+    fun resetAdjustment(context: Context, id: String, isSaved: Boolean = false) {
         if (!ThemeRegistry.isBundled(id)) return
         fileOf(id)?.delete()
         reload()
-        if (ForgeColorProfile.selectedId == id) select(context, id)
+        if (ForgeColorProfile.selectedId == id) select(context, id, adoptsRings = !isSaved, isSaved = isSaved)
     }
 
     /** Renames an own theme; its id stays. Null when it was renamed (or the name was empty), else what went wrong. */

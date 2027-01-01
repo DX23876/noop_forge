@@ -505,7 +505,7 @@ struct SettingsThemeEditor: View {
         let keepsRings = store.selectedId == id && draft.ringStyle == original.ringStyle
         pendingCheck = nil
         dismiss()
-        store.select(id, adoptsRings: !keepsRings)
+        store.select(id, adoptsRings: !keepsRings, isSaved: true)
         onSaved()
         return nil
     }

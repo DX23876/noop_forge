@@ -157,7 +157,7 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
         val keepsRings = ForgeColorProfile.selectedId == id && draft.ringStyle == original.ringStyle
         pendingCheck = null
         onClose()
-        UserThemeStore.select(context, id, adoptsRings = !keepsRings)
+        UserThemeStore.select(context, id, adoptsRings = !keepsRings, isSaved = true)
         onSaved()
         return null
     }
