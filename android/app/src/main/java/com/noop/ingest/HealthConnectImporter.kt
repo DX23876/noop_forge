@@ -21,6 +21,8 @@ import androidx.health.connect.client.records.StepsRecord
 import androidx.health.connect.client.records.TotalCaloriesBurnedRecord
 import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.WeightRecord
+import androidx.health.connect.client.records.metadata.DataOrigin
+import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import com.noop.analytics.FitnessAgeEngine
@@ -39,6 +41,7 @@ import com.noop.ui.HealthConnectWeightSync
 import com.noop.ui.NoopPrefs
 import java.time.Instant
 import java.time.LocalDate
+import java.time.Period
 import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlin.math.round
@@ -1121,6 +1124,10 @@ object HealthConnectImporter {
         // in WhoopRepository.sourceCandidates.
         val metricSeriesRows = ArrayList<MetricSeriesRow>(acc.size)
 
+        // Health Connect's own total for each day, from the apps whose records were just read.
+        val stepTotals = stepTotals(client, window.firstOwnedDay, window.lastOwnedDay,
+                                    acc.values.flatMapTo(HashSet()) { it.stepsBySource.keys })
+
         for ((day, a) in acc) {
             // A block writes only its own days. The read reaches a night further back so a session that
             // began before the block still lands in the day it belongs to; that day is the previous
@@ -1128,8 +1135,8 @@ object HealthConnectImporter {
             if (!window.owns(day)) continue
             // #589: de-overlap the per-source maps by MAX (sum within a source, max across sources) so a
             // phone+watch pair doesn't double-count the day's steps / calories. Mirrors the iOS/macOS and
-            // Android-XML de-overlap (stepsBySource.values.max()).
-            val daySteps = maxSourceLong(a.stepsBySource)
+            // Android-XML de-overlap (stepsBySource.values.max()). Steps ask Health Connect first ([daySteps]).
+            val daySteps = daySteps(stepTotals[day], a.stepsBySource)
             val dayTotalKcal = maxSourceDouble(a.totalKcalBySource)
             val dayActiveKcal = maxSourceDouble(a.activeKcalBySource)
 
@@ -1324,7 +1331,7 @@ object HealthConnectImporter {
         val today = LocalDate.now(zone)
         val dayKey = today.toString()
         // #589: per-SOURCE sums so the live top-up de-overlaps a phone+watch pair exactly like [import]
-        // (sum within a source, MAX across sources), instead of summing them into a ~2x inflated count.
+        // ([daySteps]), instead of summing them into a ~2x inflated count.
         val stepsBySource = HashMap<String, Long>()
         // Today's steps per hour and per source, for the core's gap rule (see the spread below).
         val stepsByHourBySource = HashMap<Long, HashMap<String, Long>>()
@@ -1365,7 +1372,8 @@ object HealthConnectImporter {
                 }
             }
         }
-        val sum = maxSourceLong(stepsBySource) // #589 de-overlap: max source, not cross-source sum
+        // The same total as [import], so a refresh and an import cannot disagree about today.
+        val sum = daySteps(stepTotals(client, today, today, stepsBySource.keys)[dayKey], stepsBySource)
 
         val existing = try {
             repo.appleDaily(HC_DEVICE, dayKey, dayKey).firstOrNull()
@@ -1452,6 +1460,37 @@ object HealthConnectImporter {
             return false
         }
         return true
+    }
+
+    /**
+     * Health Connect's own step total for each day from [first] to [last], by "YYYY-MM-DD" (#217). It counts a walk
+     * that two apps both wrote once, by the order of apps the wearer set there, and adds the walks only one of them
+     * saw: a phone left at home and a watch on the charger each miss a part of the day.
+     *
+     * [sources] are the apps whose records were read, so NOOP's own share (#528) stays out. Days Health Connect has
+     * no total for are missing, and a refused request gives an empty map: [daySteps] then uses the records.
+     */
+    private suspend fun stepTotals(client: HealthConnectClient, first: LocalDate, last: LocalDate,
+                                   sources: Set<String>): Map<String, Long> {
+        // No filter would mean every app, NOOP included.
+        if (sources.isEmpty()) return emptyMap()
+        return try {
+            client.aggregateGroupByPeriod(
+                AggregateGroupByPeriodRequest(
+                    metrics = setOf(StepsRecord.COUNT_TOTAL),
+                    // Local times, so a day is the day where the steps were walked (#1002).
+                    timeRangeFilter = TimeRangeFilter.between(first.atStartOfDay(), last.plusDays(1).atStartOfDay()),
+                    timeRangeSlicer = Period.ofDays(1),
+                    dataOriginFilter = sources.mapTo(HashSet()) { DataOrigin(it) },
+                )
+            ).mapNotNull { day ->
+                day.result[StepsRecord.COUNT_TOTAL]?.let { day.startTime.toLocalDate().toString() to it }
+            }.toMap()
+        } catch (e: Exception) {
+            e.passOnCancel()
+            android.util.Log.w("HealthConnect", "step totals failed; using the records: ${e.message}")
+            emptyMap()
+        }
     }
 
     // MARK: - strap-coverage helpers
@@ -1659,6 +1698,13 @@ object HealthConnectImporter {
      * mirroring the iOS/macOS `stepsBySource.values.max()` and the Android XML importer's `maxOrNull()`.
      */
     internal fun maxSourceLong(bySource: Map<String, Long>): Long = bySource.values.maxOrNull() ?: 0L
+
+    /**
+     * A day's steps: Health Connect's own [total] (#217), and without one the largest source. Health Connect gives no
+     * total for an app the wearer left out of its list there, and that app may be the only one that counts.
+     */
+    internal fun daySteps(total: Long?, bySource: Map<String, Long>): Long =
+        total?.takeIf { it > 0L } ?: maxSourceLong(bySource)
 
     /** One Health Connect energy record's window + value, tagged with the writing app so the
      *  per-workout credit can de-overlap across sources the way the day totals do (#589, #835). */

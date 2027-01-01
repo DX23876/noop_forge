@@ -20,6 +20,22 @@ class HealthConnectStepsDeOverlapTest {
         assertEquals(9_500L, HealthConnectImporter.maxSourceLong(bySource))
     }
 
+    /** #217: the phone counted 2,471 and a second app the walks without it; Health Connect says 4,775 for the day. */
+    @Test fun healthConnectsOwnTotalWinsOverTheLargestSource() {
+        val bySource = mapOf("phone" to 2_471L, "watch" to 2_304L)
+        assertEquals(4_775L, HealthConnectImporter.daySteps(4_775L, bySource))
+        // Also when it is lower: the wearer put the app that counts less first.
+        assertEquals(2_304L, HealthConnectImporter.daySteps(2_304L, bySource))
+    }
+
+    /** A refused request, or an app that is not in Health Connect's list: the records still give the day its steps. */
+    @Test fun withoutATotalTheLargestSourceStands() {
+        val bySource = mapOf("phone" to 2_471L, "watch" to 2_304L)
+        assertEquals(2_471L, HealthConnectImporter.daySteps(null, bySource))
+        assertEquals(2_471L, HealthConnectImporter.daySteps(0L, bySource))
+        assertEquals(0L, HealthConnectImporter.daySteps(null, emptyMap()))
+    }
+
     @Test fun twoCalorieSourcesTakeMaxNotSum() {
         // Active calories: phone 420, watch 510 -> de-overlap to MAX 510, not the 930 cross-source sum.
         val bySource = mapOf("com.google.android.apps.fitness" to 420.0, "com.whoop.android" to 510.0)
