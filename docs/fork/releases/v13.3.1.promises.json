@@ -127,5 +127,42 @@
   "android": [
    "android/app/src/main/java/com/noop/ingest/WearableExportImporter.kt: com.noop.core.CoreImport.Kind.WEARABLE"
   ]
+ },
+ "Steps from Health Connect add up (Android)": {
+  "only": "android",
+  "android": [
+   "android/app/src/main/java/com/noop/ingest/HealthConnectImporter.kt: metrics = setOf(StepsRecord.COUNT_TOTAL)"
+  ]
+ },
+ "Your ring colours stay": {
+  "iphone": [
+   "Strand/Forge/ThemeDraft.swift: let own = keptRings ?? scores",
+   "Strand/Screens/SettingsThemeEditor.swift: keptAccent[side.dark] = side.accent"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ThemeDraft.kt: val own = keptRings ?: scores"
+  ]
+ },
+ "Type a colour as a code on Android": {
+  "only": "android",
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeSettingsColorWell.kt: internal fun colourCodeDigits"
+  ]
+ },
+ "Rows fade out under the preview": {
+  "iphone": [
+   "Strand/Screens/SettingsThemeEditor.swift: LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeThemeEditor.kt: fadesUnderPreview()"
+  ]
+ },
+ "A sky you switched off stays off": {
+  "iphone": [
+   "Strand/Forge/UserThemeStore.swift: if !keepsSky"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/UserThemeStore.kt: if (!keepsSky)"
+  ]
  }
 }
