@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 5,
+    "reported": 6,
     "working": 0
   },
   "decided": [
@@ -44,8 +44,14 @@
       "title": "iOS: Strap charging state is not shown anywhere (Today, Strap battery, You) while a WHOOP 4.0 is charging"
     }
   ],
-  "generated": "2027-01-01T18:09:03Z",
+  "generated": "2027-01-01T18:21:35Z",
   "issues": [
+    {
+      "n": 216,
+      "opened": "2027-01-01",
+      "status": "reported",
+      "title": "Android: AI Coach bottom sheet has excessive empty space above the \"Coach\" header"
+    },
     {
       "n": 215,
       "opened": "2027-01-01",
