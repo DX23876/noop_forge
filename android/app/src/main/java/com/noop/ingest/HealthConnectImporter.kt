@@ -1126,7 +1126,7 @@ object HealthConnectImporter {
 
         // Health Connect's own total for each day, from the apps whose records were just read.
         val stepTotals = stepTotals(client, window.firstOwnedDay, window.lastOwnedDay,
-                                    acc.values.flatMapTo(HashSet()) { it.stepsBySource.keys })
+                                    acc.values.flatMapTo(HashSet()) { it.stepsBySource.keys }).orEmpty()
 
         for ((day, a) in acc) {
             // A block writes only its own days. The read reaches a night further back so a session that
@@ -1373,7 +1373,8 @@ object HealthConnectImporter {
             }
         }
         // The same total as [import], so a refresh and an import cannot disagree about today.
-        val sum = daySteps(stepTotals(client, today, today, stepsBySource.keys)[dayKey], stepsBySource)
+        val totals = stepTotals(client, today, today, stepsBySource.keys)
+        val sum = daySteps(totals?.get(dayKey), stepsBySource)
 
         val existing = try {
             repo.appleDaily(HC_DEVICE, dayKey, dayKey).firstOrNull()
@@ -1386,6 +1387,9 @@ object HealthConnectImporter {
         // of the day: neither overwrites a stored count. An unchanged count writes nothing, so a resume without new
         // steps does not make every screen read again.
         if (sum <= 0L || !stepsReadOk || existing?.steps == sum.toInt()) return existing?.steps
+        // Without an answer from Health Connect [sum] is the largest app alone, which may be less than its total stored
+        // before: a refused request lowers nothing.
+        if (totals == null && sum < (existing?.steps ?: 0)) return existing?.steps
 
         val updated = existing?.copy(steps = sum.toInt())
             ?: AppleDaily(deviceId = HC_DEVICE, day = dayKey, steps = sum.toInt())
@@ -1468,10 +1472,10 @@ object HealthConnectImporter {
      * saw: a phone left at home and a watch on the charger each miss a part of the day.
      *
      * [sources] are the apps whose records were read, so NOOP's own share (#528) stays out. Days Health Connect has
-     * no total for are missing, and a refused request gives an empty map: [daySteps] then uses the records.
+     * no total for are missing, and a refused request gives null: [daySteps] then uses the records.
      */
     private suspend fun stepTotals(client: HealthConnectClient, first: LocalDate, last: LocalDate,
-                                   sources: Set<String>): Map<String, Long> {
+                                   sources: Set<String>): Map<String, Long>? {
         // No filter would mean every app, NOOP included.
         if (sources.isEmpty()) return emptyMap()
         return try {
@@ -1489,7 +1493,7 @@ object HealthConnectImporter {
         } catch (e: Exception) {
             e.passOnCancel()
             android.util.Log.w("HealthConnect", "step totals failed; using the records: ${e.message}")
-            emptyMap()
+            null
         }
     }
 
