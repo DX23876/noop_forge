@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 8,
+    "reported": 10,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,20 @@
       "title": "Live screen’s Manage devices action does not open device management"
     }
   ],
-  "generated": "2027-01-01T08:41:08Z",
+  "generated": "2027-01-01T15:25:21Z",
   "issues": [
+    {
+      "n": 214,
+      "opened": "2027-01-01",
+      "status": "reported",
+      "title": "Steps total jumps between about 2,046 and 506 after a nap / second sleep is recorded (13.3, iPhone, WHOOP 5.0)"
+    },
+    {
+      "n": 213,
+      "opened": "2027-01-01",
+      "status": "reported",
+      "title": "Steps page from the Steps card on Today is empty (\"Nothing you connected measures this\") while the tile shows steps (13…"
+    },
     {
       "n": 207,
       "opened": "2027-01-01",
