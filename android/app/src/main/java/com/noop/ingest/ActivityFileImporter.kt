@@ -510,7 +510,7 @@ object ActivityFileImporter {
     }
 
     internal fun validHr(v: Double?): Int? {
-        if (v == null || !v.isFinite() || v < 1 || v > 300) return null
+        if (v == null || !v.isFinite() || v < 1 || v >= 255) return null // 255 is how a FIT file says "no pulse"
         return v.roundToInt()
     }
 

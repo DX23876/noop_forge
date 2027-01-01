@@ -423,9 +423,10 @@ public enum ActivityFileImporter {
         return RoutePoint(lat: lat, lon: lon)
     }
 
-    /// Clamp a heart-rate value to a plausible bpm range, dropping garbage. Returns nil for nonsense.
+    /// Clamp a heart-rate value to a plausible bpm range, dropping garbage. Returns nil for nonsense. 255 is how a FIT
+    /// file says "no pulse" (every gap in contact does it), and converters carry it into TCX and GPX (issue 211).
     static func validHr(_ v: Double?) -> Int? {
-        guard let v, v.isFinite, v >= 1, v <= 300 else { return nil }
+        guard let v, v.isFinite, v >= 1, v < 255 else { return nil }
         return Int(v.rounded())
     }
 

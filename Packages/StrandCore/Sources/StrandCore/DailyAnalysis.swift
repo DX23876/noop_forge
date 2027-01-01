@@ -823,6 +823,9 @@ public final class DailyAnalysis {
             // Stored-value migration for recipe v8. Its own cursor is committed only after the row keys
             // and projections succeed in one transaction, so an interrupted launch retries safely.
             _ = try await store.migrateLegacyPercentLabMarkerKeys()
+            // Repair of a stored input with its own cursor: "no pulse" that was imported as 255 bpm. What these workouts
+            // weigh is priced again from what is left.
+            if try await store.repairNoPulseReadings() > 0 { await repo.recomputeCardioLoadHistory() }
             let stored = try await AnalysisRecipe.storedVersion(store)
             var fromUpstream = false
             if stored == nil { fromUpstream = (try? await store.openedFromUpstreamMigrations()) ?? false }
