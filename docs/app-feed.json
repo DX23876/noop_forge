@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 10,
+    "reported": 11,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,14 @@
       "title": "Live screen’s Manage devices action does not open device management"
     }
   ],
-  "generated": "2027-01-01T15:25:21Z",
+  "generated": "2027-01-01T15:38:33Z",
   "issues": [
+    {
+      "n": 215,
+      "opened": "2027-01-01",
+      "status": "reported",
+      "title": "Android: ANR \"com.noop.IconDefault is not responding\" (Waited 5001ms for FocusEvent) after update to 13.3.0, possibly d…"
+    },
     {
       "n": 214,
       "opened": "2027-01-01",
