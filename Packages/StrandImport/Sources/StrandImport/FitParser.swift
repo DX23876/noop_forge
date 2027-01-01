@@ -59,6 +59,8 @@ enum FitParser {
     // still bound work against a crafted file claiming millions of records or absurd field counts.
     static let maxRecords = 2_000_000
     static let maxLengths = 20_000      // 500 km in a 25 m pool
+    /// Sessions of one file. A long-distance race with every transition has nine.
+    static let maxLegs = 200
     static let maxFieldsPerDef = 255    // a u8 count can't exceed this anyway; keep explicit.
 
     static func parse(data: Data) -> ActivityFileImportResult {
@@ -170,16 +172,7 @@ private struct FitDecoder {
     private var hrSampleCount = 0
     private var gpsPointCount = 0
 
-    private var sessionSport: String?
-    private var sessionSubSport: UInt64?
-    private var sessionStart: Date?
-    private var sessionElapsed: Double?
-    private var sessionDistance: Double?
-    private var sessionCalories: Double?
-    private var sessionSteps: Int?
-    private var sessionAscent: Double?
-    private var sessionAvgHr: Int?
-    private var sessionMaxHr: Int?
+    private var legs: [FitLeg] = []
 
     private var lapDistanceSum = 0.0
     private var lapCalorieSum = 0.0
@@ -423,54 +416,33 @@ private struct FitDecoder {
         lengths.append((began, seconds, strokes, style))
     }
 
-    /// session (18): the authoritative whole-activity summary; takes precedence over lap sums.
+    /// session (18): the authoritative summary of one leg; takes precedence over lap sums. A file has one, or one for
+    /// every leg and every transition of a triathlon.
     private mutating func consumeSession(_ def: Definition, at start: Int) {
+        guard legs.count < FitParser.maxLegs else { return }
         var offset = start
+        var leg = FitLeg()
         for f in def.fields {
-            switch f.num {
-            case 2:  // start_time (u32 FIT seconds)
-                if let v = uintField(at: offset, size: f.size, bigEndian: def.bigEndian) { sessionStart = fitDate(v) }
-            case 5:  // sport (enum)
-                if let v = uintField(at: offset, size: f.size, bigEndian: def.bigEndian) { sessionSport = Self.sportName(v) }
-            case 6:  // sub_sport (enum): names the training kinds that share sport 10
-                if let v = uintField(at: offset, size: f.size, bigEndian: def.bigEndian) { sessionSubSport = v }
-            case 7:  // total_elapsed_time (u32, scale 1000 → seconds)
-                if let v = uintField(at: offset, size: f.size, bigEndian: def.bigEndian), v != 0xFFFFFFFF {
-                    sessionElapsed = Double(v) / 1000.0
+            if let v = uintField(at: offset, size: f.size, bigEndian: def.bigEndian) {
+                switch f.num {
+                case 2: leg.start = fitDate(v)                                           // start_time (FIT seconds)
+                case 5: leg.sport = v                                                    // sport (enum)
+                case 6: leg.subSport = v                                                 // sub_sport (enum)
+                case 7: if v != 0xFFFF_FFFF { leg.elapsed = Double(v) / 1_000 }          // total_elapsed_time (ms)
+                case 9: if v != 0xFFFF_FFFF { leg.distance = Double(v) / 100 }           // total_distance (cm)
+                case 11: if v != 0xFFFF { leg.calories = Double(v) }                     // total_calories (kcal)
+                case 10: leg.strides = Self.validSteps(v, size: f.size)                  // total_cycles
+                case 22: if v != 0xFFFF { leg.ascent = Double(v) }                       // total_ascent (m)
+                case 16: leg.avgHr = ActivityFileImporter.validHr(Double(v))             // avg_heart_rate (bpm)
+                case 17: leg.maxHr = ActivityFileImporter.validHr(Double(v))             // max_heart_rate (bpm)
+                // pool_length (cm, whatever unit the watch shows)
+                case 44: if v != 0xFFFF, v > 0 { sessionPoolLength = Double(v) / 100 }
+                default: break
                 }
-            case 9:  // total_distance (u32, scale 100 → metres)
-                if let v = uintField(at: offset, size: f.size, bigEndian: def.bigEndian), v != 0xFFFFFFFF {
-                    sessionDistance = Double(v) / 100.0
-                }
-            case 11: // total_calories (u16 kcal)
-                if let v = uintField(at: offset, size: f.size, bigEndian: def.bigEndian), v != 0xFFFF {
-                    sessionCalories = Double(v)
-                }
-            case 10: // total_cycles; converted to steps only for foot activities in buildResult().
-                if let v = uintField(at: offset, size: f.size, bigEndian: def.bigEndian) {
-                    sessionSteps = Self.validSteps(v, size: f.size)
-                }
-            case 22: // total_ascent (u16 metres)
-                if let v = uintField(at: offset, size: f.size, bigEndian: def.bigEndian), v != 0xFFFF {
-                    sessionAscent = Double(v)
-                }
-            case 16: // avg_heart_rate (u8 bpm)
-                if let v = uintField(at: offset, size: f.size, bigEndian: def.bigEndian) {
-                    sessionAvgHr = ActivityFileImporter.validHr(Double(v))
-                }
-            case 17: // max_heart_rate (u8 bpm)
-                if let v = uintField(at: offset, size: f.size, bigEndian: def.bigEndian) {
-                    sessionMaxHr = ActivityFileImporter.validHr(Double(v))
-                }
-            case 44: // pool_length (u16, scale 100 → metres, whatever unit the watch shows)
-                if let v = uintField(at: offset, size: f.size, bigEndian: def.bigEndian), v != 0xFFFF, v > 0 {
-                    sessionPoolLength = Double(v) / 100
-                }
-            default:
-                break
             }
             offset += f.size
         }
+        legs.append(leg)
     }
 
     // MARK: - Field readers (bounds-checked)
@@ -520,54 +492,16 @@ private struct FitDecoder {
         return Date(timeIntervalSince1970: unix)
     }
 
-    /// Map the FIT `sport` enum to a readable label (the common subset), by the FIT profile numbers.
-    /// Unknown → nil (neutral). Strength and cardio are not sports in FIT: they are sub-sports of
-    /// training (10), named by ``trainingName(_:)``.
-    static func sportName(_ v: UInt64) -> String? {
-        switch v {
-        case 0: return "Generic"
-        case 1: return "Running"
-        case 2: return "Cycling"
-        case 5: return "Swimming"
-        case 11: return "Walking"
-        case 13: return "Alpine Skiing"
-        case 14: return "Snowboarding"
-        case 15: return "Rowing"
-        case 17: return "Hiking"
-        case 4: return "Fitness Equipment"
-        case 10: return "Training"
-        default: return nil
-        }
-    }
-
-    /// The training kinds FIT files as sport 10 with a `sub_sport`. nil leaves the plain "Training".
-    static func trainingName(_ subSport: UInt64) -> String? {
-        switch subSport {
-        case 19: return "Stretching"
-        case 20: return "Strength Training"
-        case 26: return "Cardio"
-        case 43: return "Yoga"
-        case 44: return "Pilates"
-        default: return nil
-        }
-    }
-
     static func validSteps(_ v: UInt64, size: Int) -> Int? {
         let invalid = size >= 8 ? UInt64.max : ((UInt64(1) << UInt64(size * 8)) - 1)
         guard v != invalid, v > 0, v <= 1_000_000 else { return nil }
         return Int(v)
     }
 
-    static func isFootSport(_ sport: String?) -> Bool {
-        switch sport?.lowercased() {
-        case "running", "walking", "hiking": return true
-        default: return false
-        }
-    }
-
     // MARK: - Build
 
     func buildResult() -> ActivityFileImportResult {
+        let sessionStart = legs.compactMap(\.start).min()
         guard !samples.isEmpty || sessionStart != nil else {
             return ActivityFileImportResult(activity: nil, kind: .fit, skipped: skipped)
         }
@@ -575,39 +509,35 @@ private struct FitDecoder {
         let route = samples.compactMap { $0.point }
         let times = samples.compactMap { $0.time }
 
-        // Prefer the session summary; fall back to lap sums, then the sampled track.
-        let distance = sessionDistance
+        // Prefer the session summaries, added up over the legs; fall back to lap sums, then the sampled track.
+        let sport = FitLeg.sport(of: legs)
+        let distance = FitLeg.sum(legs.map(\.distance))
             ?? (lapDistanceSum > 0 ? lapDistanceSum : (route.count >= 2 ? ActivityFileImporter.routeDistanceM(route) : nil))
-        let calories = sessionCalories ?? (lapCalorieSum > 0 ? lapCalorieSum : nil)
+        let calories = FitLeg.sum(legs.map(\.calories)) ?? (lapCalorieSum > 0 ? lapCalorieSum : nil)
         // FIT field 10 is total_cycles — for foot sports that's STRIDES (one stride = two steps), so
         // double it to the real step count. The "converted to steps" note above was never applied, so a
         // walk logged as 1150 strides read as 1150 steps instead of 2300 (#568).
-        let steps = Self.isFootSport(sessionSport)
-            ? (sessionSteps ?? (lapStepSum > 0 ? lapStepSum : nil)).map { $0 * 2 }
-            : nil
-        let ascent = sessionAscent
+        // Only the legs on foot have any: strokes and pedalling are no steps.
+        let strides = FitLeg.sum(legs.filter { FitLeg.isFootSport($0.name) }.map { $0.strides.map(Double.init) }).map { Int($0) }
+            ?? (FitLeg.isFootSport(sport) && lapStepSum > 0 ? lapStepSum : nil)
+        let steps = strides.map { $0 * 2 }
+        let ascent = FitLeg.sum(legs.map(\.ascent))
             ?? (lapAscentSum > 0 ? lapAscentSum : ActivityFileImporter.ascentM(from: samples))
 
         let sampledHrs = samples.compactMap { $0.hr }
-        let avgHr = sessionAvgHr
+        let avgHr = FitLeg.averageHr(of: legs)
             ?? (sampledHrs.isEmpty ? nil : Int((Double(sampledHrs.reduce(0, +)) / Double(sampledHrs.count)).rounded()))
-        let maxHr = sessionMaxHr ?? lapMaxHr ?? sampledHrs.max()
+        let maxHr = legs.compactMap(\.maxHr).max() ?? lapMaxHr ?? sampledHrs.max()
 
-        // Time window: the session start + elapsed when present, else the sampled span.
+        // Time window: from the first leg's start to the last one's end when present, else the sampled span.
         let start = times.min() ?? sessionStart ?? Date(timeIntervalSince1970: 0)
-        let computedEnd = times.max() ?? start
-        let end: Date
-        if let s = sessionStart, let el = sessionElapsed, el > 0 {
-            end = max(s.addingTimeInterval(el), computedEnd)
-        } else {
-            end = computedEnd
-        }
+        let end = max(legs.compactMap(\.end).max() ?? start, times.max() ?? start)
 
         let activity = ActivityFile(
             kind: .fit,
             start: min(start, sessionStart ?? start),
             end: max(end, start),
-            sport: sessionSport == "Training" ? (sessionSubSport.flatMap(Self.trainingName) ?? sessionSport) : sessionSport,
+            sport: sport,
             distanceM: distance,
             energyKcal: calories,
             steps: steps,
@@ -620,12 +550,15 @@ private struct FitDecoder {
             // #137: the real per-record HR series, via the SHARED extractor so FIT persists a
             // byte-identical HR stream to the GPX/TCX paths (and the Kotlin twin).
             hrSamples: ActivityFileImporter.hrSamples(from: samples),
-            series: measured.series(sport: sessionSport),
+            series: measured.series(legs: legs),
             poolLengths: sessionPoolLength.map { pool in
                 lengths.map { PoolLength(startTs: $0.start.timeIntervalSince1970, seconds: $0.seconds, meters: pool,
                                          strokes: $0.strokes, style: $0.style) }
                     .filter(\.isValid).sorted { $0.startTs < $1.startTs }
-            } ?? []
+            } ?? [],
+            onlyLastLeg: legs.count < 2 ? nil : legs.last.map { last in
+                .init(start: [times.min(), last.start].compactMap { $0 }.min() ?? start, sport: last.name)
+            }
         )
         return ActivityFileImportResult(activity: activity, kind: .fit, skipped: skipped)
     }

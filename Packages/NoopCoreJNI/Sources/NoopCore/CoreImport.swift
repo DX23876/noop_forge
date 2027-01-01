@@ -129,18 +129,19 @@ enum CoreImport {
     /// One workout file (GPX, TCX or FIT) through the shared `ActivityFileImport`, the path the iPhone takes.
     /// The staged copy carries the picked file's own name, which decides the format.
     private static func activity(url: URL, store: WhoopStore) async -> String {
-        struct Answer: Encodable { let outcome: String; let sport: String?; let startTs: Int? }
-        guard let data = try? Data(contentsOf: url, options: [.mappedIfSafe]) else {
-            return CoreRead.json(Answer(outcome: "unreadable", sport: nil, startTs: nil))
-        }
-        let outcome = await ActivityFileImport.importFile(.init(name: url.lastPathComponent, data: data), store: store)
-        try? await store.checkpointWAL()
-        switch outcome {
-        case .imported(let sport, let startTs): return CoreRead.json(Answer(outcome: "imported", sport: sport, startTs: startTs))
-        case .tooLarge: return CoreRead.json(Answer(outcome: "tooLarge", sport: nil, startTs: nil))
-        case .noActivity: return CoreRead.json(Answer(outcome: "noActivity", sport: nil, startTs: nil))
-        case .failed: return CoreRead.json(Answer(outcome: "failed", sport: nil, startTs: nil))
-        }
+        do {
+            let data = try Data(contentsOf: url, options: [.mappedIfSafe])
+            switch await ActivityFileImport.importFile(.init(name: url.lastPathComponent, data: data), store: store) {
+            case .imported(_, let startTs):
+                try? await store.checkpointWAL()
+                let began = day(Date(timeIntervalSince1970: TimeInterval(startTs)))
+                return CoreRead.json(Wire(source: ActivityFileImporter.sourceId, recordCount: 1, earliest: began, latest: began,
+                                          counts: ["workout": 1], skippedSpans: 0, message: ""))
+            case .tooLarge: throw ImportFailure(problem: .tooLarge, technical: "file too large")
+            case .noActivity: throw ImportFailure(problem: .nothingUsable, technical: "no usable activity")
+            case .failed(let failure): throw failure
+            }
+        } catch { return failed(error, url: url, source: .activity) }
     }
 
     private static func day(_ date: Date) -> String { StoreReader.localDayKey(date) }

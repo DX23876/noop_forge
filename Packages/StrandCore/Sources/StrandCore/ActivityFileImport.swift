@@ -22,7 +22,7 @@ public enum ActivityFileImport {
         /// Parsed, but no workout with a duration in it.
         case noActivity
         /// The store refused the write.
-        case failed(String)
+        case failed(ImportFailure)
 
         public var succeeded: Bool { if case .imported = self { return true } else { return false } }
     }
@@ -80,8 +80,13 @@ public enum ActivityFileImport {
         )
         do {
             try await store.upsertDevice(id: source, mac: nil, name: "Workout files")
-            try await upsertKeepingDaySteps(row, start: activity.start, heartRate: activity.hrSamples, store: store,
-                                            calendar: calendar)
+            // A triathlon from before 13.3.1 stands there as its last leg (issue 211); the whole of it takes that place.
+            let lastLeg = activity.onlyLastLeg.map {
+                WorkoutKey(deviceId: source, startTs: Int($0.start.timeIntervalSince1970),
+                           sport: ActivityFileImporter.workoutSport(from: $0.sport))
+            }
+            try await upsertKeepingDaySteps(row, start: activity.start, heartRate: activity.hrSamples, replacing: lastLeg,
+                                            store: store, calendar: calendar)
             let key = WorkoutKey(deviceId: source, startTs: row.startTs, sport: row.sport)
             if let ascent = activity.ascentM {
                 try await store.upsertWorkoutElevations([WorkoutElevationRow(
@@ -97,7 +102,7 @@ public enum ActivityFileImport {
             try await store.replaceSessionMeasures(activity.series, poolLengths: activity.poolLengths, source: .file, for: key)
             return .imported(sport: sport, startTs: row.startTs)
         } catch {
-            return .failed(String(describing: error))
+            return .failed(ImportFailure(error))
         }
     }
 
@@ -112,12 +117,13 @@ public enum ActivityFileImport {
     /// The transaction ends here. Elevation, route and the measured series are written after it, each on its own: when
     /// one of those fails, the session is already stored, and importing the file again adds the rest.
     public static func upsertKeepingDaySteps(_ row: WorkoutRow, start: Date, heartRate: [ActivityHRSample] = [],
-                                             store: WhoopStore, calendar: Calendar = .current) async throws {
+                                             replacing: WorkoutKey? = nil, store: WhoopStore, calendar: Calendar = .current) async throws {
         let span = daySpan(containing: start, calendar: calendar)
         try await store.upsertWorkoutKeepingDaySteps(row, deviceId: ActivityFileImporter.sourceId, day: span.key,
                                                      dayFrom: Int(span.start.timeIntervalSince1970),
                                                      dayTo: Int(span.end.timeIntervalSince1970),
-                                                     heartRate: heartRate.map { HRSample(ts: $0.ts, bpm: $0.bpm) })
+                                                     heartRate: heartRate.map { HRSample(ts: $0.ts, bpm: $0.bpm) },
+                                                     replacing: replacing)
     }
 
     /// The local day holding `date` in `calendar`'s time zone: its `yyyy-MM-dd` key and its [start, end) span, both

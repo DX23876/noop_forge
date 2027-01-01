@@ -77,6 +77,9 @@ object CoreImport {
         /** A file of lab values (`LabMarkerFile`). */
         MARKERS(ImportFailures.Source.MARKERS),
 
+        /** One workout file, GPX, TCX or FIT (`ActivityFileImport`). */
+        ACTIVITY(ImportFailures.Source.ACTIVITY),
+
         /** A fork's backup: the core adds what this store lacks and changes nothing that is here (`ForkBackupFile`). */
         FORK_BACKUP(ImportFailures.Source.FORK_BACKUP);
 
@@ -138,9 +141,9 @@ object CoreImport {
                 val input = context.contentResolver.openInputStream(uri)
                 if (input == null) { failed += name; continue }
                 input.use { src -> staged.outputStream().use { src.copyTo(it) } }
-                val args = JSONObject().put("kind", "activity").put("path", staged.path).put("deviceId", "")
+                val args = JSONObject().put("kind", Kind.ACTIVITY.wire).put("path", staged.path).put("deviceId", "")
                 val answer = SwiftCore.call("import.file", args.toString())?.let(::JSONObject)
-                if (answer?.optString("outcome") == "imported") imported++ else failed += name
+                if (answer != null && !answer.has("error")) imported++ else failed += name
             } catch (e: Exception) {
                 failed += name
             } finally {

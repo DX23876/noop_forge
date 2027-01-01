@@ -50,25 +50,35 @@ struct FitSeries {
         put(.stepLength, v.stepLength)
     }
 
-    /// The series of the file. On foot power is running power and cadence is doubled to steps. In the water and in a boat
-    /// both count strokes, which no series here means, so they are left out; so are running values off the feet.
-    func series(sport: String?) -> [SessionSeries] {
-        let foot = ["running", "walking", "hiking"].contains(sport?.lowercased() ?? "")
-        let strokes = ["swimming", "rowing"].contains(sport?.lowercased() ?? "")
-        return samples.compactMap { kind, values -> SessionSeries? in
-            switch kind {
-            case .power:
-                return strokes ? nil : SessionSeries(kind: foot ? .runningPower : .power, source: .file, samples: values)
-            case .cadence:
-                if strokes { return nil }
-                let factor = foot ? 2.0 : 1
-                return SessionSeries(kind: .cadence, source: .file,
-                                     samples: values.map { MeasuredSample(ts: $0.ts, value: $0.value * factor) })
-            case .groundContact, .verticalOscillation, .stepLength:
-                return foot ? SessionSeries(kind: kind, source: .file, samples: values) : nil
-            case .speed, .altitude, .runningPower:
-                return SessionSeries(kind: kind, source: .file, samples: values)
+    /// The series of the file, each leg read for its own sport: a stretch of the file belongs to the leg that began last.
+    func series(legs: [FitLeg]) -> [SessionSeries] {
+        let begun = legs.filter { $0.start != nil }.sorted { $0.start! < $1.start! }
+        let parts: [(from: Double, sport: String?)] = begun.count < 2 ? [(-.infinity, FitLeg.sport(of: legs))]
+            : begun.enumerated().map { ($0.offset == 0 ? -.infinity : $0.element.start!.timeIntervalSince1970, $0.element.name) }
+        var read: [MeasuredKind: [MeasuredSample]] = [:]
+        for (i, part) in parts.enumerated() {
+            let to = i + 1 < parts.count ? parts[i + 1].from : .infinity
+            for (kind, values) in samples {
+                guard let (meant, factor) = Self.meaning(kind, sport: part.sport) else { continue }
+                read[meant, default: []] += values.lazy.filter { $0.ts >= part.from && $0.ts < to }
+                    .map { MeasuredSample(ts: $0.ts, value: $0.value * factor) }
             }
-        }.sorted { $0.kind.rawValue < $1.kind.rawValue }
+        }
+        return read.compactMap { SessionSeries(kind: $0.key, source: .file, samples: $0.value) }
+            .sorted { $0.kind.rawValue < $1.kind.rawValue }
+    }
+
+    /// What a field means in a sport, and its factor. On foot power is running power and cadence is doubled to steps. In the
+    /// water and in a boat both count strokes, which no series here means, so they are left out; so are running values off
+    /// the feet.
+    private static func meaning(_ kind: MeasuredKind, sport: String?) -> (MeasuredKind, Double)? {
+        let foot = FitLeg.isFootSport(sport)
+        let strokes = ["swimming", "rowing"].contains(sport?.lowercased() ?? "")
+        switch kind {
+        case .power: return strokes ? nil : (foot ? .runningPower : .power, 1)
+        case .cadence: return strokes ? nil : (.cadence, foot ? 2 : 1)
+        case .groundContact, .verticalOscillation, .stepLength: return foot ? (kind, 1) : nil
+        case .speed, .altitude, .runningPower: return (kind, 1)
+        }
     }
 }

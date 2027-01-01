@@ -75,6 +75,8 @@ private final class GpxDelegate: NSObject, XMLParserDelegate {
     private var routeSamples: [ActivityFileImporter.TrackSample] = []
     private var waypointSamples: [ActivityFileImporter.TrackSample] = []
     private var pointKind = "trkpt"
+    /// A `<trkseg>` began and no point of it has been kept yet. Recorders write a new one after every pause.
+    private var beginsSegment = false
 
     var samples: [ActivityFileImporter.TrackSample] {
         if !trackSamples.isEmpty { return trackSamples }
@@ -120,6 +122,8 @@ private final class GpxDelegate: NSObject, XMLParserDelegate {
         elementStack.append(local)
 
         switch local {
+        case "trkseg":
+            beginsSegment = true
         case "trkpt", "rtept", "wpt":
             inTrkpt = true
             pointKind = local
@@ -188,7 +192,10 @@ private final class GpxDelegate: NSObject, XMLParserDelegate {
         switch pointKind {
         case "rtept": routeSamples.append(s)
         case "wpt": waypointSamples.append(s)
-        default: trackSamples.append(s)
+        default:
+            trackSamples.append(s)
+            if beginsSegment { trackSamples[trackSamples.count - 1].startsSegment = true }
+            beginsSegment = false
         }
     }
 

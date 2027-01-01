@@ -270,7 +270,7 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
         if (uri != null) runImport {
-            ActivityFileImporter.importExport(context, uri, vm.repo).also { summary ->
+            ActivityFileImporter.importExport(context, uri).also { summary ->
                 vm.loadWorkouts()
                 // #137 (B1): on a SUCCESSFUL import, register `activity-file` as an `activityFile` device
                 // so the per-day owner resolver can pick it as the day owner on a strap-less day (it

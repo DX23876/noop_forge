@@ -87,6 +87,15 @@ public struct ActivityFile: Sendable, Equatable {
     public var series: [SessionSeries]
     /// The swum lengths of a pool swim (FIT only), in order.
     public var poolLengths: [PoolLength]
+    /// For a file with several legs: the session it was stored as until 13.3.1, which kept only the last leg (issue 211).
+    /// The app puts this activity in its place. nil for every other file.
+    public var onlyLastLeg: LastLeg?
+
+    /// What names a stored session: when it began and its sport.
+    public struct LastLeg: Sendable, Equatable {
+        public var start: Date
+        public var sport: String?
+    }
 
     public init(
         kind: Kind,
@@ -104,7 +113,8 @@ public struct ActivityFile: Sendable, Equatable {
         route: [RoutePoint] = [],
         hrSamples: [ActivityHRSample] = [],
         series: [SessionSeries] = [],
-        poolLengths: [PoolLength] = []
+        poolLengths: [PoolLength] = [],
+        onlyLastLeg: LastLeg? = nil
     ) {
         self.kind = kind
         self.start = start
@@ -122,6 +132,7 @@ public struct ActivityFile: Sendable, Equatable {
         self.hrSamples = hrSamples
         self.series = series
         self.poolLengths = poolLengths
+        self.onlyLastLeg = onlyLastLeg
     }
 
     /// Duration in seconds, or nil when start == end (no real interval to claim).
@@ -298,7 +309,7 @@ public enum ActivityFileImporter {
             guard !route.isEmpty else {
                 return ActivityFileImportResult(activity: nil, kind: kind, skipped: skipped)
             }
-            let dist = summaryDistanceM ?? (route.count >= 2 ? routeDistanceM(route) : nil)
+            let dist = summaryDistanceM ?? distanceM(from: samples)
             let now = Date(timeIntervalSince1970: 0)
             let a = ActivityFile(
                 kind: kind, start: now, end: now, sport: sportHint,
@@ -313,7 +324,7 @@ public enum ActivityFileImporter {
         let route = samples.compactMap { $0.point }
         let hrs = samples.compactMap { $0.hr }
 
-        let distance = summaryDistanceM ?? (route.count >= 2 ? routeDistanceM(route) : nil)
+        let distance = summaryDistanceM ?? distanceM(from: samples)
         let ascent = summaryAscentM ?? ascentM(from: samples)
         let avg = summaryAvgHr ?? (hrs.isEmpty ? nil : Int((Double(hrs.reduce(0, +)) / Double(hrs.count)).rounded()))
         let mx = summaryMaxHr ?? hrs.max()
@@ -346,6 +357,8 @@ public enum ActivityFileImporter {
         var point: RoutePoint?
         var elevationM: Double?
         var hr: Int?
+        /// The recording went on here after a pause: what lies before it is not connected to this point.
+        var startsSegment = false
     }
 
     /// #137: fold the parsed track samples into the persisted HR series. SHARED by every format path
@@ -384,6 +397,18 @@ public enum ActivityFileImporter {
         return sum
     }
 
+    /// The way through the points of the samples, without the jumps over the pauses between them. nil below two points.
+    static func distanceM(from samples: [TrackSample]) -> Double? {
+        guard samples.lazy.filter({ $0.point != nil }).prefix(2).count == 2 else { return nil }
+        return segments(samples).reduce(0) { $0 + routeDistanceM($1.compactMap(\.point)) }
+    }
+
+    /// The samples, cut at every pause.
+    private static func segments(_ samples: [TrackSample]) -> [ArraySlice<TrackSample>] {
+        let cuts = [0] + samples.indices.dropFirst().filter { samples[$0].startsSegment } + [samples.count]
+        return zip(cuts, cuts.dropFirst()).map { samples[$0..<$1] }
+    }
+
     static func haversineMeters(_ a: RoutePoint, _ b: RoutePoint) -> Double {
         let earthR = 6_371_000.0
         let dLat = (b.lat - a.lat) * .pi / 180
@@ -394,16 +419,13 @@ public enum ActivityFileImporter {
     }
 
     /// Total positive elevation gain (metres) from consecutive elevation deltas. A small 1 m hysteresis
-    /// floor drops GPS jitter so a flat run doesn't accrue phantom ascent.
+    /// floor drops GPS jitter so a flat run doesn't accrue phantom ascent. What was climbed in a pause does not count.
     static func ascentM(from samples: [TrackSample]) -> Double? {
-        let elevs = samples.compactMap { $0.elevationM }
-        guard elevs.count >= 2 else { return nil }
-        var gain = 0.0
-        for i in 1..<elevs.count {
-            let d = elevs[i] - elevs[i - 1]
-            if d > 1.0 { gain += d }
+        guard samples.lazy.filter({ $0.elevationM != nil }).prefix(2).count == 2 else { return nil }
+        return segments(samples).reduce(0) { total, part in
+            let elevs = part.compactMap(\.elevationM)
+            return zip(elevs, elevs.dropFirst()).reduce(total) { $1.1 - $1.0 > 1 ? $0 + $1.1 - $1.0 : $0 }
         }
-        return gain
     }
 
     /// Cap the retained route length (memory guard). A real route is well under the cap; this only

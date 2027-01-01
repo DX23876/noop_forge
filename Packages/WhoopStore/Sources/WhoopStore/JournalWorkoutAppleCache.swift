@@ -174,9 +174,13 @@ extension WhoopStore {
     /// reading it has, because nothing says which file it came from. Empty means the file says nothing about heart
     /// rate, and the stored trace stays, up to the session's new end: past it no session holds the readings, and
     /// nothing could remove them later. A session the wearer removed is turned away with its trace.
+    ///
+    /// `replacing`: the same file stood under this name before, and goes with what belongs to it. Its trace stays: the file
+    /// is the same.
     @discardableResult
     public func upsertWorkoutKeepingDaySteps(_ row: WorkoutRow, deviceId: String, day: String,
-                                             dayFrom: Int, dayTo: Int, heartRate: [HRSample] = []) async throws -> Int? {
+                                             dayFrom: Int, dayTo: Int, heartRate: [HRSample] = [],
+                                             replacing old: WorkoutKey? = nil) async throws -> Int? {
         try syncWrite { db in
             func stored() throws -> Row? {
                 try Row.fetchOne(db, sql: "SELECT endTs, steps FROM workout WHERE deviceId = ? AND startTs = ? AND sport = ?",
@@ -187,6 +191,13 @@ extension WhoopStore {
             let countedAlready = previous.map { $0["steps"] as Int? == nil } ?? false
             let total = try Self.changingDaySteps(deviceId: deviceId, day: day, from: dayFrom, to: dayTo,
                                                   countedAlready: countedAlready, in: db) {
+                if let old, old != WorkoutKey(deviceId: deviceId, startTs: row.startTs, sport: row.sport) {
+                    for table in ["workout", "workoutHeartRateFill", "workoutElevation", "sessionSeries", "sessionPoolLength"] {
+                        try db.execute(sql: "DELETE FROM \(table) WHERE deviceId = ? AND startTs = ? AND sport = ?",
+                                       arguments: [old.deviceId, old.startTs, old.sport])
+                    }
+                    try db.execute(sql: "DELETE FROM trainingSessionLoad WHERE startTs = ?", arguments: [old.startTs])
+                }
                 try Self.writeWorkout(row, deviceId: deviceId, in: db)
             }
             if heartRate.isEmpty {

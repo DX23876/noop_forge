@@ -692,10 +692,8 @@ struct DataSourcesView: View {
         }
     }
 
-    /// Parse a single GPX / TCX / FIT activity file and upsert it as one workout (source
-    /// "activity-file"). The route polyline isn't persisted on macOS (the shared WorkoutRow has no route
-    /// column), but distance / HR / energy and an honest "N GPS points · M HR samples" note are, and the
-    /// file's ascent is kept beside the row (v78).
+    /// Import a single GPX / TCX / FIT activity file as one workout (source "activity-file") through the
+    /// shared `ActivityFileImport`.
     ///
     /// #137: the imported ride's REAL per-sample HR is now ALSO persisted as an HR stream under the
     /// `activity-file` deviceId, and `activity-file` is registered as an `.activityFile` device. Together
@@ -715,59 +713,19 @@ struct DataSourcesView: View {
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do {
-                // Cap the read so a hostile huge file can't OOM us before the parser's own guards.
                 let data = try Data(contentsOf: url, options: [.mappedIfSafe])
-                if data.count > ActivityFileImporter.maxBytes {
-                    activityFileSummary = ImportProblemText.message(.tooLarge, .activity)
-                    activityFileFailed = true
-                    logImport("Workout file failed: file too large")
-                    activityFileImporting = false
-                    return
-                }
-                let result = ActivityFileImporter.parse(data: data, filename: url.lastPathComponent)
-                guard let activity = result.activity, let s = activity.durationS, s > 0 else {
-                    activityFileSummary = ImportProblemText.message(.nothingUsable, .activity)
-                    activityFileFailed = true
-                    logImport("Workout file: no usable activity found")
-                    activityFileImporting = false
-                    return
-                }
                 guard let store = await repo.storeHandle() else {
-                    activityFileSummary = said(ImportFailure(problem: .storeUnavailable, technical: "store not open"), .activity)
-                    activityFileFailed = true
-                    activityFileImporting = false
-                    return
+                    throw ImportFailure(problem: .storeUnavailable, technical: "store not open")
                 }
-                let sport = ActivityFileImporter.workoutSport(from: activity.sport)
-                let row = WorkoutRow(
-                    startTs: Int(activity.start.timeIntervalSince1970),
-                    endTs: Int(activity.end.timeIntervalSince1970),
-                    sport: sport,
-                    source: ActivityFileImporter.sourceId,
-                    durationS: activity.durationS,
-                    energyKcal: activity.energyKcal,
-                    avgHr: activity.avgHr,
-                    maxHr: activity.maxHr,
-                    strain: nil,                         // never a fabricated cardiovascular strain
-                    distanceM: activity.distanceM,
-                    zonesJSON: nil,
-                    notes: activity.importNote(),
-                    steps: activity.steps                 // #1058: per-session steps, summed into the day
-                )
-                // #1058: the row and the day's activity-file step total (the sum over all that day's sessions)
-                // land in one transaction (`ActivityFileImport.upsertKeepingDaySteps`, shared with Android): a
-                // corrected file without steps takes its old steps out of the day instead of leaving them there.
-                // #137 (A): the ride's real per-sample HR goes in with them, under the activity-file source, in
-                // place of what an earlier import of the same session left. A file without timestamped HR (a pure
-                // GPS track) stores none, so day Effort stays honestly dark.
-                try await ActivityFileImport.upsertKeepingDaySteps(row, start: activity.start,
-                                                                   heartRate: activity.hrSamples, store: store)
-                // v78: the file's climb sits beside the row, where every reader of elevation looks for it.
-                if let ascent = activity.ascentM {
-                    try await store.upsertWorkoutElevations([WorkoutElevationRow(
-                        key: WorkoutKey(deviceId: ActivityFileImporter.sourceId, startTs: row.startTs, sport: row.sport),
-                        ascentM: ascent, descentM: nil, source: WorkoutElevationSource.file,
-                        updatedAtTs: Int(Date().timeIntervalSince1970))])
+                // The whole import is the core's, the same one the Training tab and Android use: the row, its heart rate,
+                // the day's steps, the climb, the route and what the file's sensors measured.
+                let sport: String
+                switch await ActivityFileImport.importFile(.init(name: url.lastPathComponent, data: data), store: store) {
+                case .imported(let stored, _):
+                    sport = stored
+                case .tooLarge: throw ImportFailure(problem: .tooLarge, technical: "file too large")
+                case .noActivity: throw ImportFailure(problem: .nothingUsable, technical: "no usable activity")
+                case .failed(let failure): throw failure
                 }
 
                 // #137 (B1): register `activity-file` as an `.activityFile` device so the per-day owner
