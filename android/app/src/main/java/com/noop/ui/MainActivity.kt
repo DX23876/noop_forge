@@ -1611,17 +1611,6 @@ object NoopPrefs {
         of(context).edit().putInt(KEY_CAFFEINE_BEDTIME_MIN, minutes.coerceIn(0, 24 * 60 - 1)).apply()
     }
 
-    /** Whether the one-shot #313 full-history Effort rescore has run. Set true once it completes so the
-     *  on-upgrade pass that regenerates deep-history strain on the 0–100 axis never re-runs. */
-    const val KEY_EFFORT_RESCORE_DONE = "noop.effortRescore.v313.done"
-
-    fun effortRescoreDone(context: Context): Boolean =
-        of(context).getBoolean(KEY_EFFORT_RESCORE_DONE, false)
-
-    fun setEffortRescoreDone(context: Context) {
-        of(context).edit().putBoolean(KEY_EFFORT_RESCORE_DONE, true).apply()
-    }
-
     /** Full-history sleep wear repair is marked only after the source rescore returns successfully. */
     const val KEY_SLEEP_WEAR_RESCORE_DONE = "intelligence.sleepWearRescore.v1.done"
 

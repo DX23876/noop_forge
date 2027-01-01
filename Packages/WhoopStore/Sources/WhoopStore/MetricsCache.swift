@@ -963,7 +963,7 @@ extension WhoopStore {
         }
     }
 
-    /// Narrow write used by the resumable legacy-Effort migration. Updating only `strain` prevents a
+    /// Narrow write of Effort alone. Updating only `strain` prevents a
     /// maintenance batch from overwriting sleep/recovery fields that a concurrent current-day analysis
     /// has just refreshed. Derived output never advances the raw analysis-input revision.
     @discardableResult

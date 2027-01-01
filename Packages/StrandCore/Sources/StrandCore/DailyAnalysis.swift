@@ -808,10 +808,6 @@ public final class DailyAnalysis {
         return !rows.isEmpty
     }
 
-    /// Completion flag for the shared full-history Effort and sleep-wear repair pass.
-    public static let effortRescoreFlagKey = "intelligence.effortRescore.v313.done"
-    public static let effortRescoreCursorKey = "intelligence.effortRescore.v313.cursor"
-
     /// Anchor or migrate the persisted analytics recipe. A database with no cursor predates this
     /// coordinator; its existing scores are accepted as the baseline so shipping the coordinator itself
     /// does not create the very launch-time 21-day pass it is designed to remove.
@@ -1339,104 +1335,6 @@ public final class DailyAnalysis {
             return activity.strain != nil || activity.steps != nil
         } catch {
             host.diagnostic("activity refresh failed day=\(day): \(error.localizedDescription)", domain: nil)
-            return false
-        }
-    }
-
-    /// Resumable, on-upgrade Effort-only rescore (#313 PART B). The Effort hero gauge + numbers
-    /// moved from the old 0–21 axis to NOOP's own 0–100 axis. On-device computed rows since v2.6.1
-    /// already store 0–100, but rows the engine computed on an OLDER build (capped at `maxDays` per run,
-    /// so deep history was never revisited) may still hold 0–21 strain.
-    ///
-    /// The SAFE fix is to recompute strain FROM SOURCE for every day with raw HR — those regenerate at
-    /// 0–100 with NO double-rescale risk , rather than a blind `strain*21→100` multiply that would
-    /// double-rescale the large population already on 0–100 (→ ~0–476). We do that by running the normal
-    /// the complete sleep/recovery pipeline. Each call handles a small newest-first batch, records the
-    /// oldest completed day, and can resume after termination. IMPORTED rows are never rewritten.
-    /// Returns true once no computed rows remain.
-    @discardableResult
-    public func runEffortRescoreIfNeeded(batchSize: Int = 7) async -> Bool {
-        if host.storedBool(Self.effortRescoreFlagKey) { return true }
-        guard let store = await repo.storeHandle() else { return false }
-
-        let computedId = deviceId + "-noop"
-        let cursor = host.storedString(Self.effortRescoreCursorKey) ?? "9999-12-31"
-        let batch = (try? await store.dailyMetrics(deviceId: computedId,
-                                                    before: cursor,
-                                                    limit: max(1, batchSize))) ?? []
-        guard !batch.isEmpty else {
-            host.store(true, forKey: Self.effortRescoreFlagKey)
-            host.store(nil, forKey: Self.effortRescoreCursorKey)
-            return true
-        }
-
-        let offset = TimeZone.current.secondsFromGMT()
-        let maxHR = maxHeartRateToday.bpm
-        let fallbackId = deviceId
-        let registry = DeviceRegistryStore(dbQueue: store.registryWriter)
-        let devices = (try? registry.all()) ?? []
-        let activeId = (try? registry.activeDeviceId()) ?? fallbackId
-
-        let analyticsProfile = profile.analyticsProfile()
-        let dismissedBouts = repo.dismissedDetectedWorkoutWindows()
-        // The batch's workout time, read once over every day in it (the one resolver, `effortWorkoutSpans`).
-        let batchStarts = batch.compactMap { Self.midnightForDayKey($0.day, offsetSec: offset) }
-        let spans = await Self.effortWorkoutSpans(services: repo, from: (batchStarts.min() ?? 0) - 86_400,
-                                                  to: (batchStarts.max() ?? 0) + 2 * 86_400)
-        // Each day's Effort resting heart rate as the pass stored it (`EffortRestingHR`), read once.
-        let effortRestingHRByDay = await EffortRestingHR.stored(days: batch.map(\.day), store: store,
-                                                                ids: [computedId])
-        let updates: [(day: String, strain: Double?)] = await runUnescalated(priority: .background) {
-            var result: [(day: String, strain: Double?)] = []
-            result.reserveCapacity(batch.count)
-            for row in batch {
-                await Task.yield()
-                guard let dayStart = Self.midnightForDayKey(row.day, offsetSec: offset) else {
-                    result.append((row.day, nil)); continue
-                }
-                let owner = await Self.resolveDayOwner(
-                    day: row.day, from: dayStart - 30 * 3_600, to: dayStart + 86_400,
-                    store: store, devices: devices, activeId: activeId, registry: registry,
-                    fallbackDeviceId: fallbackId)
-                let hr = (try? await store.hrSamples(deviceId: owner, from: dayStart,
-                                                     to: dayStart + 86_400 - 1,
-                                                     limit: Int.max)) ?? []
-                let gravity = (try? await store.gravitySamples(deviceId: owner, from: dayStart,
-                                                               to: dayStart + 86_400 - 1,
-                                                               limit: Int.max)) ?? []
-                // #84: gated as the full pass gates the day.
-                let ownerRow = devices.first { $0.id == owner }
-                let ownerFamily = DeviceFamily.forRegistryDevice(model: ownerRow?.model, brand: ownerRow?.brand)
-                let dayRr = HRBeatSupport.applies(to: ownerFamily)
-                    ? await StoreReader.beatWindowRR(store: store, deviceId: owner, from: dayStart,
-                                                     to: dayStart + 86_400 - 1, hrLimit: Int.max) : []
-                let dayBeatsRecorded: Bool? = dayRr.isEmpty && HRBeatSupport.applies(to: ownerFamily)
-                    ? await StoreReader.recordsBeats(store: store, deviceId: owner, from: dayStart,
-                                                     to: dayStart + 86_400 - 1) : nil
-                let effortActivity = await WatchEffortActivity.read(store: store, owner: owner, from: dayStart,
-                                                                     to: dayStart + 86_400)
-                let strain = Self.dayEffort(hr: hr, gravity: gravity, restingHR: row.restingHr,
-                                            effortRestingHR: effortRestingHRByDay[row.day]
-                                                ?? StrainScorer.defaultRestingHR, maxHR: maxHR,
-                                            profile: analyticsProfile, workoutSpans: spans,
-                                            dismissedBouts: dismissedBouts, strengthLoad: 0,
-                                            rr: dayRr, hrFamily: ownerFamily, beatsRecorded: dayBeatsRecorded,
-                                            effortActivity: effortActivity)
-                result.append((row.day, strain))
-            }
-            return result
-        }
-
-        do {
-            _ = try await store.updateDailyStrains(updates, deviceId: computedId)
-            host.store(batch.last!.day, forKey: Self.effortRescoreCursorKey)
-            if batch.count < max(1, batchSize) {
-                host.store(true, forKey: Self.effortRescoreFlagKey)
-                host.store(nil, forKey: Self.effortRescoreCursorKey)
-                return true
-            }
-            return false
-        } catch {
             return false
         }
     }

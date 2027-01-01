@@ -837,9 +837,6 @@ final class AppModel: ObservableObject {
             // BEFORE the Effort rescore + analyzeRecent loop so both operate on a cleaned DB. Persisted
             // flag → no-op on every subsequent launch; idempotent on a clean DB.
             await self.intelligence.runTimestampHealIfNeeded(historyDays: 21)
-            // The legacy Effort migration is deliberately not a launch task. Its old implementation ran
-            // the complete sleep pipeline for 4000 days; the resumable maintenance path owns it instead.
-            var effortMaintenanceStarted = false
             while !Task.isCancelled {
                 // A store that opened since, also with no page in front, gets what the launch owed it.
                 await self.runStoreSteps()
@@ -857,18 +854,6 @@ final class AppModel: ObservableObject {
                 // pass below the sync never runs and no night is found or day closed. Run it here
                 // instead when that is the case (`AnalysisWithoutSync`).
                 await self.runAnalysisWithoutSyncIfDue()
-                if !effortMaintenanceStarted {
-                    effortMaintenanceStarted = true
-                    // Exact-day HR + strain only, newest first. Seven days per resumable generation and
-                    // a yield between generations keeps old scores visible without ever launching the
-                    // 4000-day sleep/recovery pipeline that caused the freeze.
-                    Task(priority: .utility) { [weak self] in
-                        while let self, !Task.isCancelled {
-                            if await self.intelligence.runEffortRescoreIfNeeded(batchSize: 7) { break }
-                            try? await Task.sleep(nanoseconds: 1_000_000_000)
-                        }
-                    }
-                }
                 // v5: recompute the skin-temp suite snapshots (cycle phase + body clock) from the
                 // freshly-scored history so the Health hub cards read a ready result.
                 await self.refreshV5Signals()
