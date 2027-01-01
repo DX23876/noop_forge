@@ -63,6 +63,7 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Check
@@ -124,7 +125,8 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
                 trailing: (@Composable () -> Unit)? = null, onOpenPlan: (() -> Unit)? = null,
                 onOpenHistory: (() -> Unit)? = null, onOpenBreathe: (() -> Unit)? = null,
                 onOpenLive: (() -> Unit)? = null, onOpenGoals: (() -> Unit)? = null,
-                onGoalOnboarding: (() -> Unit)? = null, onReviewDraft: ((String, String?) -> Unit)? = null) {
+                onGoalOnboarding: (() -> Unit)? = null, onReviewDraft: ((String, String?) -> Unit)? = null,
+                onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     val keyVersion by vm.keyVersion.collectAsStateWithLifecycle()
     val provider by vm.provider.collectAsStateWithLifecycle()
@@ -170,6 +172,8 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
         // down (Today / Trends / Sleep / metric-detail parity - same two prefs, same two behaviours).
         fullBleedBackground = screenBackdropFullBleed(showDayCycleBackground, skyBehindCards),
         scrollable = !configured,
+        // The chat's row carries the arrow itself: one above it took a fifth of a wide screen (#216).
+        hostedHeader = !configured || onBack == null,
     ) {
         if (!configured) {
             CoachBeforeConnecting()
@@ -180,7 +184,7 @@ fun CoachScreen(vm: CoachViewModel = viewModel(), onOpenSettings: () -> Unit = {
             NewModelNotice(vm)
             CoachChat(vm = vm, onOpenSettings = onOpenSettings, onOpenPlan = onOpenPlan, onOpenHistory = onOpenHistory,
                       onOpenBreathe = onOpenBreathe, onOpenLive = onOpenLive, onOpenGoals = onOpenGoals,
-                      onGoalOnboarding = onGoalOnboarding, onReviewDraft = onReviewDraft)
+                      onGoalOnboarding = onGoalOnboarding, onReviewDraft = onReviewDraft, onBack = onBack)
         }
     }
 }
@@ -379,7 +383,8 @@ internal fun CoachSetup(vm: CoachViewModel) {
 private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan: (() -> Unit)? = null,
                       onOpenHistory: (() -> Unit)? = null, onOpenBreathe: (() -> Unit)? = null,
                       onOpenLive: (() -> Unit)? = null, onOpenGoals: (() -> Unit)? = null,
-                      onGoalOnboarding: (() -> Unit)? = null, onReviewDraft: ((String, String?) -> Unit)? = null) {
+                      onGoalOnboarding: (() -> Unit)? = null, onReviewDraft: ((String, String?) -> Unit)? = null,
+                      onBack: (() -> Unit)? = null) {
     val context = LocalContext.current
     val messages by vm.messages.collectAsStateWithLifecycle()
     val sending by vm.sending.collectAsStateWithLifecycle()
@@ -541,6 +546,7 @@ private fun CoachChat(vm: CoachViewModel, onOpenSettings: () -> Unit, onOpenPlan
         // overflow menu. The plan book and history come in through the host's `trailing` slot.
         CoachHeaderRow(
             sending = sending,
+            onBack = onBack,
             title = coachName.ifEmpty { uiString(R.string.l10n_coach_screen_coach_b32c9ad3) },
             providerLine = stringResource(R.string.coach_your_coach),
             canStartNew = messages.isNotEmpty() && !sending,
@@ -821,6 +827,7 @@ internal fun CoachAvatar(size: androidx.compose.ui.unit.Dp, breathing: Boolean =
 @Composable
 private fun CoachHeaderRow(
     sending: Boolean,
+    onBack: (() -> Unit)? = null,
     title: String,
     providerLine: String,
     canStartNew: Boolean,
@@ -851,6 +858,10 @@ private fun CoachHeaderRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        if (onBack != null) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.forge_settings_back),
+                 tint = Palette.textPrimary, modifier = Modifier.clip(CircleShape).clickable(onClick = onBack).padding(6.dp).size(22.dp))
+        }
         // A1: the portrait moves into the header once the large one at the top of the chat scrolled away.
         val portraitAlpha by androidx.compose.animation.core.animateFloatAsState(if (showPortrait) 1f else 0f, label = "portrait")
         Box(Modifier.graphicsLayer { alpha = portraitAlpha }.clip(CircleShape).clickable(onClick = onSettings)

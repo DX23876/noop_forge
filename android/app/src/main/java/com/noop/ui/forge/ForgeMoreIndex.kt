@@ -875,7 +875,8 @@ internal fun ForgeCoachDestination(title: String, onBack: () -> Unit, onOpen: (M
         // As the iOS chat: only a way back up here; the plan book sits in the chat's own header row and the
         // history in its overflow menu.
         else -> Hosted("", onBack) {
-            CoachScreen(vm, onGoalOnboarding = { sub = "onboarding" },
+            // As the tab it has nothing to go back to; above a page its arrow stands in the chat's own row.
+            CoachScreen(vm, onBack = onBack.takeUnless { it === LocalForgeTabRootBack.current }, onGoalOnboarding = { sub = "onboarding" },
                         onReviewDraft = { kind, id -> if (kind == "goal") { draftId = id; sub = "reviewGoal" } else sub = "review" + kind.replaceFirstChar { it.uppercase() } }, onOpenSettings = { sub = "settings" }, onOpenPlan = { sub = "plan" },
                         onOpenHistory = { sub = "history" }, onOpenBreathe = { onOpen(MoreDest.Breathe) },
                         onOpenLive = { onOpen(MoreDest.Live) }, onOpenGoals = { sub = "goals" })

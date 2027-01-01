@@ -1367,6 +1367,8 @@ fun ScreenScaffold(
     // False hands the screen the full height without a scroll of its own, for a screen that scrolls part of
     // itself and keeps the rest still (the coach chat keeps its composer at the bottom, as on iOS).
     scrollable: Boolean = true,
+    // False when the screen carries the host's Back in a header row of its own.
+    hostedHeader: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = if (scrollable) Modifier.verticalScroll(rememberScrollState()) else Modifier.fillMaxHeight()
@@ -1378,7 +1380,7 @@ fun ScreenScaffold(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(hosted.rowSpacing),
         ) {
-            hosted.header(title, subtitle, trailing)
+            if (hostedHeader) hosted.header(title, subtitle, trailing)
             content()
         }
         return
