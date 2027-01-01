@@ -117,6 +117,10 @@ final class LiveActivityController {
     /// `staleAfter`).
     private func update(bpm: Int?, recovery: Int?, connected: Bool, standsAside: Bool, appActive: Bool,
                         effort: Int?) {
+        #if DEBUG
+        let bpm = DemoIsland.bpm ?? bpm, connected = connected || DemoIsland.bpm != nil
+        defer { DemoIsland.showSecond() }
+        #endif
         // Whatever this tick decides, the strap's realtime toggle follows whether the banner now shows.
         defer { holdStreamWhileShowing() }
         guard authInfo.areActivitiesEnabled else { return }
@@ -507,4 +511,25 @@ final class LiveActivityController {
         holdStreamWhileShowing()
     }
 }
+
+#if DEBUG
+/// `--demo-island 85`: the live heart rate in the Dynamic Island without a strap. With `--demo-island-two` a fast stands beside
+/// it, and then iOS draws both in their smallest form.
+@MainActor private enum DemoIsland {
+    static let bpm: Int? = {
+        let a = CommandLine.arguments
+        guard let i = a.firstIndex(of: "--demo-island"), i + 1 < a.count else { return nil }
+        return Int(a[i + 1])
+    }()
+    private static var isSecondShown = !CommandLine.arguments.contains("--demo-island-two")
+
+    static func showSecond() {
+        guard !isSecondShown, bpm != nil else { return }
+        isSecondShown = true
+        _ = try? Activity.request(attributes: FastingActivityAttributes(title: "Fasting"),
+                                  content: ActivityContent(state: .init(startedAt: Date().addingTimeInterval(-3_600), targetEnd: nil, leftLabel: "Left",
+                                                                        reachedLabel: nil), staleDate: nil), pushType: nil)
+    }
+}
+#endif
 #endif

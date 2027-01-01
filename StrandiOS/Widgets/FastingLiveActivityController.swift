@@ -22,6 +22,9 @@ final class FastingLiveActivityController {
     /// Brings the activity in line with `running`: started for a fast, updated when its length moved or was
     /// reached, ended when no fast runs.
     func follow(_ running: FastingWindow?, now: Date = Date()) {
+        #if DEBUG
+        if CommandLine.arguments.contains("--demo-island-two") { return }
+        #endif
         // iOS ends an activity on its own after about eight hours; an ended one takes no update, so a long fast
         // follows it with a fresh one instead of holding on to it.
         if let held = activity, !Self.isLive(held) { activity = nil }

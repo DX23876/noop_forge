@@ -92,10 +92,22 @@ struct NOOPLiveActivity: Widget {
         } compactLeading: {
             Image(systemName: "heart.fill").foregroundStyle(StrandPalette.statusCritical)
         } compactTrailing: {
-            Text("\(NOOPLiveActivity.shownBpm(context).map(String.init) ?? "–")")
+            Text(verbatim: NOOPLiveActivity.shownBpm(context).map(String.init) ?? "–").islandFigure()
         } minimal: {
-            Image(systemName: "heart.fill").foregroundStyle(StrandPalette.statusCritical)
+            // The smallest form is all an iPhone shows beside another activity. It holds one thing, and that is the number.
+            if let bpm = NOOPLiveActivity.shownBpm(context) {
+                Text(verbatim: "\(bpm)").islandFigure().foregroundStyle(StrandPalette.statusCritical)
+            } else {
+                Image(systemName: "heart.fill").foregroundStyle(StrandPalette.statusCritical)
+            }
         }
+    }
+}
+
+private extension Text {
+    /// Three figures have to fit a circle of 28 points, the room a narrow island leaves (iPhone Duo, or an iPhone held sideways).
+    func islandFigure() -> some View {
+        font(.system(size: 14, weight: .semibold, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
     }
 }
 
