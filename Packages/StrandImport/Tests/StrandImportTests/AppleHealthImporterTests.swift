@@ -282,6 +282,62 @@ final class AppleHealthImporterTests: XCTestCase {
         XCTAssertEqual(result.samples.first?.sourceName, "caf\u{00E9}meter")
     }
 
+    // MARK: - The document type of iOS 16.0 (issue 211)
+
+    /// An export as a phone writes it, its document type broken like that of iOS 16.0: a declaration that is never closed.
+    private func exportWithBrokenDocumentType(_ rest: String = "") -> Data {
+        Data("""
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE HealthData [
+        <!-- HealthKit Export Version: 12 [draft] -->
+        <!ELEMENT HealthData (ExportDate,Me,(Record|Workout)*)>
+        <!ATTLIST HealthData
+          locale CDATA #REQUIRED
+        >
+        <!ELEMENT WorkoutStatistics EMPTY>
+        <!ATTLIST WorkoutStatistics
+          type                 CDATA #REQUIRED
+          startDate            CDATA #REQUIRED
+        <!ATTLIST VisionPrescription
+          type CDATA #REQUIRED "
+        >
+        ] >
+        <HealthData locale="en_GB">
+         <Record type="HKQuantityTypeIdentifierHeartRate" sourceName="Watch [2]" unit="count/min" startDate="2024-01-02 08:00:00 +0000" endDate="2024-01-02 08:00:00 +0000" value="61"/>\(rest)
+        </HealthData>
+        """.utf8)
+    }
+
+    func testTheExportOfIOS16IsReadDespiteItsDocumentType() throws {
+        let data = exportWithBrokenDocumentType()
+        XCTAssertFalse(XMLParser(data: data).parse(), "without the cut the parser gives up")
+        let result = try AppleHealthImporter().importXML(data: data)
+        XCTAssertEqual(result.samples.first?.value, 61)
+        XCTAssertEqual(result.samples.first?.sourceName, "Watch [2]")
+        XCTAssertEqual(result.summary.skippedSpans, 0)
+    }
+
+    /// Wherever a read ends, the same comes out.
+    func testTheDocumentTypeIsCutAcrossChunks() throws {
+        let data = exportWithBrokenDocumentType()
+        for size in [8, 9, 13, 64, 500] {
+            let stream = SanitizingInputStream(source: InputStream(data: data), chunkSize: size)
+            let parser = XMLParser(stream: stream), delegate = HealthXMLDelegate()
+            parser.delegate = delegate
+            XCTAssertTrue(parser.parse(), "chunks of \(size)")
+            XCTAssertEqual(delegate.makeResult().samples.count, 1)
+        }
+    }
+
+    func testWhatHasNoDocumentTypeStaysAsItIs() {
+        func cut(_ s: String) -> String? { SanitizingInputStream.withoutDocumentType(Array(s.utf8)).map { String(decoding: $0, as: UTF8.self) } }
+        XCTAssertEqual(cut("<?xml version=\"1.0\"?><!-- <!DOCTYPE x> --><HealthData>]></HealthData>"),
+                       "<?xml version=\"1.0\"?><!-- <!DOCTYPE x> --><HealthData>]></HealthData>")
+        XCTAssertEqual(cut("<!DOCTYPE HealthData><HealthData/>"), "<HealthData/>")
+        XCTAssertNil(cut("<?xml version=\"1.0\"?><!DOCTYPE HealthData [ <!ELEMENT a EMPTY>"), "not all there yet")
+        XCTAssertNil(cut("<?xml version=\"1.0\"?>\n"))
+    }
+
     // MARK: - Bounded-memory path (issue #355)
 
     /// With `retainRawSamples:false` the importer must NOT hold the raw

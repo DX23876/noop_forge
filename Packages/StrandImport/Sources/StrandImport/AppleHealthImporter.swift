@@ -743,6 +743,9 @@ final class HealthDateParser {
 ///  - Valid multi-byte UTF-8 sequences are passed through byte-for-byte, including ones split across
 ///    a chunk boundary (the incomplete tail is carried into the next read).
 ///
+/// It also leaves out the file's own document type (`<!DOCTYPE HealthData [ … ]>`). Nothing here reads it, and the one iOS
+/// 16.0 wrote is not valid, so the parser gave up before the first record (issue 211).
+///
 /// `scrubbedRunCount` tracks how many *contiguous runs* of dropped/replaced bytes were scrubbed, so
 /// the import summary can report "N spans skipped" honestly rather than hiding the damage.
 final class SanitizingInputStream: InputStream {
@@ -766,6 +769,12 @@ final class SanitizingInputStream: InputStream {
 
     private let chunkSize: Int
 
+    /// What stands before the first element, held back until the document type is found and cut out of it.
+    private var prolog: [UInt8] = []
+    private var prologIsDone = false
+    /// A real prolog has some ten kilobytes. Beyond this it is not one, and is passed on as it is.
+    private static let maxProlog = 1 << 20
+
     init(source: InputStream, chunkSize: Int = 1 << 16) {
         self.source = source
         self.chunkSize = max(chunkSize, 8)
@@ -781,12 +790,12 @@ final class SanitizingInputStream: InputStream {
     override var streamError: Error? { sourceError }
     override var streamStatus: Stream.Status {
         if sourceError != nil { return .error }
-        if sourceEOF && outOffset >= outBuffer.count { return .atEnd }
+        if sourceEOF && prolog.isEmpty && outOffset >= outBuffer.count { return .atEnd }
         return source.streamStatus
     }
 
     override var hasBytesAvailable: Bool {
-        outOffset < outBuffer.count || !sourceEOF
+        outOffset < outBuffer.count || !prolog.isEmpty || !sourceEOF
     }
 
     /// Fill `buffer` with up to `len` sanitized bytes. Returns the count, 0 at EOF, or -1 on a
@@ -799,10 +808,9 @@ final class SanitizingInputStream: InputStream {
             if sourceEOF {
                 // Drain any remaining carry: at true EOF a leftover partial UTF-8 sequence is itself
                 // invalid and becomes a single U+FFFD.
-                if !carry.isEmpty {
-                    flushCarryAtEOF()
-                    if outOffset < outBuffer.count { break }
-                }
+                if !carry.isEmpty { flushCarryAtEOF() }
+                passProlog(atEnd: true)
+                if outOffset < outBuffer.count { break }
                 return 0
             }
             if let err = sourceError { _ = err; return -1 }
@@ -851,6 +859,51 @@ final class SanitizingInputStream: InputStream {
         // Scrub everything except a possible incomplete trailing UTF-8 sequence, which we hold back
         // so a sequence split across chunk reads isn't misclassified as invalid.
         scrub(holdIncompleteTail: true)
+        passProlog(atEnd: false)
+    }
+
+    /// Holds the sanitized bytes back until the prolog is complete, then hands them on without the document type.
+    private func passProlog(atEnd: Bool) {
+        guard !prologIsDone else { return }
+        prolog += outBuffer
+        outBuffer.removeAll(keepingCapacity: true)
+        let cut = Self.withoutDocumentType(prolog)
+        guard cut != nil || atEnd || prolog.count > Self.maxProlog else { return }
+        outBuffer = cut ?? prolog
+        prolog = []
+        prologIsDone = true
+    }
+
+    /// `head` without its document type; nil when it ends before the first element or inside the document type. Quotes in
+    /// it are not followed: in a broken one they need not pair up.
+    static func withoutDocumentType(_ head: [UInt8]) -> [UInt8]? {
+        func end(of mark: String, from: Int) -> Int? {
+            let bytes = Array(mark.utf8)
+            return head.indices.dropFirst(from).first { head[$0...].starts(with: bytes) }.map { $0 + bytes.count }
+        }
+        var i = 0
+        while let open = head[i...].firstIndex(of: UInt8(ascii: "<")) {
+            let rest = head[open...]
+            if rest.starts(with: Array("<?".utf8)) {
+                guard let next = end(of: "?>", from: open) else { return nil }
+                i = next
+            } else if rest.starts(with: Array("<!--".utf8)) {
+                guard let next = end(of: "-->", from: open) else { return nil }
+                i = next
+            } else if rest.starts(with: Array("<!DOCTYPE".utf8)) {
+                guard var close = rest.firstIndex(where: { $0 == UInt8(ascii: "[") || $0 == UInt8(ascii: ">") }) else { return nil }
+                while head[close] != UInt8(ascii: ">") {
+                    guard let bracket = head[close...].firstIndex(of: UInt8(ascii: "]")) else { return nil }
+                    close = bracket + 1
+                    while close < head.count, [0x20, 0x09, 0x0A, 0x0D].contains(head[close]) { close += 1 }
+                    guard close < head.count else { return nil }
+                }
+                return Array(head[..<open] + head[(close + 1)...])
+            } else {
+                return rest.count < 9 ? nil : head      // the first element, or too little to tell
+            }
+        }
+        return nil
     }
 
     /// At EOF, anything left in `carry` is final: a dangling partial sequence is genuinely invalid.
