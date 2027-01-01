@@ -90,3 +90,25 @@ object CoreCallTrail {
         synchronized(entries) { entries.clear() }
     }
 }
+
+/**
+ * The core calls that held Android's UI thread, for the strap log. No page, tap or callback there may wait for the core,
+ * and a system report of "isn't responding" often comes without a stack (issue #215), so the one call that did wait has
+ * to name itself. It says what was measured, not that this call was the reason for a report.
+ */
+internal object CoreUiThreadCalls {
+    /** A call as long as this is felt as a stutter; the text and chart calls made while a page draws take far less. */
+    const val LONG_MS = 200L
+
+    private val longest = HashMap<String, Long>()
+
+    /** The line for a call of [op] that took [ms] there, or null when it was short or no longer than one already told. */
+    fun line(op: String, ms: Long): String? = synchronized(longest) {
+        if (ms < LONG_MS || ms <= (longest[op] ?: 0L)) return null
+        longest[op] = ms
+        "core call on the UI thread: $op took $ms ms"
+    }
+
+    /** Only for tests: nothing told yet. */
+    internal fun clearForTest() = synchronized(longest) { longest.clear() }
+}

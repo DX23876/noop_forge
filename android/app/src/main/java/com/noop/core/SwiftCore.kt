@@ -95,8 +95,11 @@ object SwiftCore {
             CoreRevisions.after(op)
             return answer
         } finally {
-            CoreCallTrail.done(ticket, op, args.length, answer?.length ?: -1,
-                               (System.nanoTime() - started) / 1_000_000)
+            val ms = (System.nanoTime() - started) / 1_000_000
+            CoreCallTrail.done(ticket, op, args.length, answer?.length ?: -1, ms)
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                CoreUiThreadCalls.line(op, ms)?.let { CoreShadow.passLogSink?.invoke(it) }
+            }
         }
     }
     /** Waits up to [timeoutMs] for the core to have banked the history chunk ending in [endData]. */
