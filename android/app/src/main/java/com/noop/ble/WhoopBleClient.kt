@@ -4472,10 +4472,20 @@ class WhoopBleClient(
         // onConnectionStateChange(DISCONNECTED), so tear down directly instead of crashing.
         try {
             gatt?.disconnect()   // onConnectionStateChange(DISCONNECTED) does the teardown + close.
+            closeAttemptWithoutLink()
         } catch (t: Throwable) {
             log("gatt.disconnect() threw ${t.javaClass.simpleName}; tearing down directly")
             teardownAfterGattFailure()
         }
+    }
+
+    /**
+     * A connect that never came up gets no DISCONNECTED callback, so [gatt] stayed set after a disconnect and everything
+     * that asks for `gatt == null` before it connects did nothing from then on ([stopWhoopScan], [reconnectToAddress]).
+     */
+    private fun closeAttemptWithoutLink() {
+        if (gatt == null || linkUpSinceMs != null || _state.value.connected) return
+        handleDisconnect(BluetoothGatt.GATT_SUCCESS)
     }
 
     /** Whether the radio is off now, and whether a link was up or being looked for when it went. Main looper only. */
@@ -4720,6 +4730,7 @@ class WhoopBleClient(
             // dead binder; tear down directly if so (the #314 path).
             try {
                 gatt?.disconnect()           // onConnectionStateChange(DISCONNECTED) does the teardown + close
+                closeAttemptWithoutLink()
             } catch (t: Throwable) {
                 log("releaseStrap: gatt.disconnect() threw ${t.javaClass.simpleName}; tearing down directly")
                 teardownAfterGattFailure()
