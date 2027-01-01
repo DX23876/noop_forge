@@ -57,11 +57,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
@@ -223,15 +228,16 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
         }
         // The page drawn in the draft at about a third of the screen, so it stays whole above the form, and the page
         // choice under it (iOS `previewArea`).
-        Column(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4, vertical = ForgeMetrics.space2),
+        Column(Modifier.fillMaxWidth().padding(horizontal = ForgeMetrics.space4).padding(top = ForgeMetrics.space2),
                horizontalAlignment = Alignment.CenterHorizontally,
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
             ThemeDraftPreview(preview, draft.dark, previewKind, themePreviewHeight(LocalConfiguration.current.screenHeightDp.dp))
             Segmented(ThemePreviewKind.entries, previewKind, label = { stringResource(it.titleRes) },
                       onSelect = { previewKind = it })
         }
-        Column(Modifier.weight(1f).verticalScroll(scroll).padding(horizontal = ForgeMetrics.gutterDetail)
-                   .widthIn(max = ForgeMetrics.maxContentWidth).padding(bottom = ForgeMetrics.space4),
+        // At rest the first row stands below the fade, whole.
+        Column(Modifier.weight(1f).fadesUnderPreview().verticalScroll(scroll).padding(horizontal = ForgeMetrics.gutterDetail)
+                   .widthIn(max = ForgeMetrics.maxContentWidth).padding(vertical = ForgeMetrics.space4),
                verticalArrangement = Arrangement.spacedBy(ForgeMetrics.cardGapDetail(ForgeMetrics.gap))) {
             val note = if (!followsPhone) null
                        else if (draft.dark) StudioText.t("You are editing the colours of the dark version. The light one keeps its own.")
@@ -433,6 +439,15 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
         )
     }
 }
+
+/** The rows fade out under the preview: a hard edge cut them through the middle of their words (iOS the same). */
+private fun Modifier.fadesUnderPreview(): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        val fade = ForgeMetrics.space4.toPx()
+        drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f to Color.Black, endY = fade),  // theme-ok: alpha mask, not a drawn colour
+                 size = Size(size.width, fade), blendMode = BlendMode.DstIn)
+    }
 
 /** A card preset's name. */
 private fun cardStyleLabel(preset: String?): Int = when (preset) {

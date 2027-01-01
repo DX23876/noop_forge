@@ -129,7 +129,7 @@ struct SettingsThemeEditor: View {
                 VStack(spacing: 0) {
                     previewArea(height: Self.previewHeight(proxy.size.height))
                         .padding(.horizontal, NoopMetrics.space4)
-                        .padding(.vertical, NoopMetrics.space2)
+                        .padding(.top, NoopMetrics.space2)
                     ScrollView {
                         VStack(alignment: .leading, spacing: NoopMetrics.sectionSpacing) {
                             nameGroup
@@ -141,9 +141,18 @@ struct SettingsThemeEditor: View {
                             shapeGroup
                         }
                         .padding(.horizontal, NoopMetrics.space4)
-                        .padding(.bottom, NoopMetrics.space4)
+                        .padding(.vertical, NoopMetrics.space4)
                     }
                     .scrollDismissesKeyboard(.interactively)
+                    // The rows fade out under the preview: a hard edge cut them through the middle of their words.
+                    // At rest the first one stands below the fade, whole.
+                    .mask {
+                        VStack(spacing: 0) {
+                            LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)  // theme-ok: alpha mask, not a drawn colour
+                                .frame(height: NoopMetrics.space4)
+                            Rectangle().ignoresSafeArea(edges: .bottom)
+                        }
+                    }
                 }
             }
             // The rows stay where they are while the keyboard comes and goes: the name field sits at the top, and a
