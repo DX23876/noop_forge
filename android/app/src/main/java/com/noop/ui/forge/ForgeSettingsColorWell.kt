@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -158,7 +159,9 @@ internal fun ForgeColorWell(hex: String, onHexChange: (String) -> Unit) {
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrect = false,
                                                   keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
-                modifier = Modifier.widthIn(max = 160.dp).semantics { contentDescription = label })
+                // A code left half typed goes back to the colour that is set.
+                modifier = Modifier.widthIn(max = 160.dp).onFocusChanged { if (!it.isFocused) code = colourCodeDigits(shown) }
+                    .semantics { contentDescription = label })
         }
     }
 }
