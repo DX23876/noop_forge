@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 import StrandDesign
 import StrandImport
 import StrandAnalytics
+import StrandCore
 import WhoopStore
 
 // MARK: - Lab Book (Health Records pillar — v5)
@@ -410,10 +411,8 @@ struct LabBookView: View {
         return ImportProblemText.message(failure.problem, .markers)
     }
 
-    /// Parse a markers CSV (LabMarkerCsvImport) and upsert the readings into the Lab Book
-    /// under this device id with the `lab-csv` provenance tag; the daily `lab-book`
-    /// projection rides the store's upsert, then a refresh lets Compare/Explore/Coach see
-    /// the new markers.
+    /// Reads a file of lab values into the Lab Book (`LabMarkerFile`, which Android uses too). The daily `lab-book` projection rides the
+    /// store's upsert, then a refresh lets Compare, Explore and the Coach see the new markers.
     private func importMarkersCsv(url: URL) {
         csvImporting = true
         lastNotice = nil
@@ -423,13 +422,13 @@ struct LabBookView: View {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do {
                 let data = try Data(contentsOf: url)
-                // A WHOOP biomarker export (its own header signature) routes to the vendor parser —
-                // packed units, US 2-digit dates, a Status column carried into note; any other file
-                // takes the generic (date,marker,value,unit) path.
-                let isWhoop = WhoopBiomarkerExportParser.matches(data: data)
-                let result = isWhoop ? WhoopBiomarkerExportParser.parse(data: data)
-                                     : LabMarkerCsvImport.parse(data: data)
-                let sourceId = isWhoop ? WhoopBiomarkerExportParser.sourceId : LabMarkerCsvImport.sourceId
+                guard let store = await repo.storeHandle() else {
+                    lastNotice = said(ImportFailure(problem: .storeUnavailable, technical: "store not open"))
+                    lastNoticeFailed = true
+                    csvImporting = false
+                    return
+                }
+                let result = try await LabMarkerFile.add(data, deviceId: repo.deviceId, to: store)
                 guard !result.fileTooLarge else {
                     lastNotice = ImportProblemText.message(.tooLarge, .markers)
                     lastNoticeFailed = true
@@ -443,51 +442,9 @@ struct LabBookView: View {
                     csvImporting = false
                     return
                 }
-                guard let store = await repo.storeHandle() else {
-                    lastNotice = said(ImportFailure(problem: .storeUnavailable, technical: "store not open"))
-                    lastNoticeFailed = true
-                    csvImporting = false
-                    return
-                }
-                let rows = result.rows.map { r -> LabMarkerRow in
-                    // Local noon of the row's literal day: deterministic, so re-importing
-                    // the same file updates in place (natural key
-                    // deviceId+markerKey+takenAt+source) instead of duplicating.
-                    let epoch = LabBookFormat.noonEpoch(r.day)
-                    return LabMarkerRow(
-                        id: "\(r.markerKey)-\(epoch)-\(UUID().uuidString.prefix(8))",
-                        deviceId: repo.deviceId,
-                        markerKey: r.markerKey,
-                        category: r.category.rawValue,
-                        day: r.day,
-                        takenAt: epoch,
-                        value: r.value,
-                        valueText: nil,
-                        unit: r.unit,
-                        source: sourceId,
-                        note: r.note,
-                        referenceText: nil
-                    )
-                }
-                try await store.upsertLabMarkers(rows)
                 await repo.refresh()   // re-resolves the lab-book projection into Compare/Explore/Coach
                 await load()
-                var msg = String(localized: "Imported \(result.importedReadings) readings (\(result.distinctMarkers) markers)")
-                if let a = result.earliestDay, let b = result.latestDay, a != b { msg += " · \(a)-\(b)" }
-                if result.skippedRows > 0 {
-                    // Whole-phrase variants per count; the separator stays outside the localized key.
-                    msg += " · " + (result.skippedRows == 1
-                                    ? String(localized: "1 row skipped")
-                                    : String(localized: "\(result.skippedRows) rows skipped"))
-                }
-                // A vendor export's not-measured markers ("--" / "No Data Available") are absent by
-                // design, not malformed — reported apart so a clean import doesn't look broken.
-                if result.notMeasured > 0 {
-                    msg += " · " + (result.notMeasured == 1
-                                    ? String(localized: "1 not measured")
-                                    : String(localized: "\(result.notMeasured) not measured"))
-                }
-                lastNotice = msg
+                lastNotice = ImportReportText.markers(result)
                 lastNoticeFailed = false
                 logImport("Lab Book CSV: \(result.importedReadings) readings, \(result.distinctMarkers) markers, \(result.skippedRows) rejected")
             } catch {

@@ -74,13 +74,16 @@ object CoreImport {
         /** A nutrition tracker's daily totals (`NutritionCsvImporter`). */
         NUTRITION(ImportFailures.Source.NUTRITION),
 
+        /** A file of lab values (`LabMarkerFile`). */
+        MARKERS(ImportFailures.Source.MARKERS),
+
         /** A fork's backup: the core adds what this store lacks and changes nothing that is here (`ForkBackupFile`). */
         FORK_BACKUP(ImportFailures.Source.FORK_BACKUP);
 
         val wire: String get() = source.wire
 
         /** The core answers with a whole report, which stands on its own card (`ImportReportText`). */
-        val reports: Boolean get() = this == WEARABLE || this == FORK_BACKUP || this == NUTRITION
+        val reports: Boolean get() = this == WEARABLE || this == FORK_BACKUP || this == NUTRITION || this == MARKERS
     }
 
     /**

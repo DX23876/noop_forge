@@ -1,0 +1,131 @@
+{
+ "The Steps page shows your strap's steps again": {
+  "iphone": [
+   "Strand/Data/RollingStepsAverage.swift: await MetricResolver.resolvedSteps(store: await storeHandle()"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/data/WhoopRepository.kt: .getOrDefault(day).takeIf { it > day } ?: day"
+  ]
+ },
+ "A nap no longer starts the day anew": {
+  "iphone": [
+   "Strand/Data/LiveEffort.swift: cycle = await CycleDayWindow.current(reader: reader"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/core/CoreLiveEffort.kt: SwiftCore.call(\"read.liveEffort\""
+  ]
+ },
+ "Your heart rate in the small circle": {
+  "only": "iphone",
+  "iphone": [
+   "StrandiOSWidgets/NOOPLiveActivity.swift: IslandHeart(bpm: NOOPLiveActivity.shownBpm(context), part: .alone)"
+  ]
+ },
+ "Page titles keep off the edge": {
+  "only": "iphone",
+  "iphone": [
+   "StrandiOS/Forge/ForgeHeader.swift: .padding(.top, bareTop)"
+  ]
+ },
+ "The app no longer stands still while it works through your history": {
+  "only": "android",
+  "android": [
+   "android/app/src/main/java/com/noop/core/CoreMainThread.kt: const val NAME = \"core-main\""
+  ]
+ },
+ "More room for the Coach": {
+  "only": "android",
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeBottomSheet.kt: consumeWindowInsets(WindowInsets.statusBars)",
+   "android/app/src/main/java/com/noop/ui/CoachScreen.kt: hostedHeader = !configured || onBack == null"
+  ]
+ },
+ "A chest strap comes back by itself": {
+  "iphone": [
+   "Strand/BLE/StandardHRSource.swift: log(\"HR-strap: waiting for"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ble/StandardHrSource.kt: \"HR-strap: waiting for"
+  ]
+ },
+ "One lost piece no longer takes its neighbours along": {
+  "iphone": [
+   "Strand/BLE/BLEManager.swift: reassembler = Reassembler(family: model.deviceFamily)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/protocol/Framing.kt: val whole = indexOfWholeFrame(head)"
+  ]
+ },
+ "Disconnected stays disconnected": {
+  "only": "iphone",
+  "iphone": [
+   "Strand/BLE/BLEManager.swift: the strap was disconnected by hand, so it stays that way"
+  ]
+ },
+ "Closing \"Add a device\" on Android brings your strap back": {
+  "only": "android",
+  "android": [
+   "android/app/src/main/java/com/noop/ble/WhoopBleClient.kt: private fun closeAttemptWithoutLink()"
+  ]
+ },
+ "Undo brings a deleted night back for certain": {
+  "iphone": [
+   "Strand/Screens/SleepNightEditing.swift: withAnimation(.easeOut(duration: 0.2)) { undo?.hasFailed = true }"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ui/forge/ForgeSleep.kt: if (changes.undo == null) changes.undo = held"
+  ]
+ },
+ "The phone alarm on Android rings once": {
+  "only": "android",
+  "android": [
+   "android/app/src/main/java/com/noop/alarm/SmartAlarmScheduler.kt: if (candidate.timeInMillis > rungUntil) return candidate"
+  ]
+ },
+ "Health Connect is read to the end (Android)": {
+  "only": "android",
+  "android": [
+   "android/app/src/main/java/com/noop/ui/AppViewModel.kt: viewModelScope.async { fetchConnectedSources(strapReady) }.await()"
+  ]
+ },
+ "One night, two apps (Android)": {
+  "only": "android",
+  "android": [
+   "android/app/src/main/java/com/noop/ingest/HealthConnectImporter.kt: maxSourceDouble(a.sleepBySource)"
+  ]
+ },
+ "A gap in contact is no longer a pulse of 255": {
+  "iphone": [
+   "StrandiOS/Forge/ForgeWorkoutImport.swift: await ActivityFileImport.importFiles(files, store: store)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/core/CoreImport.kt: JSONObject().put(\"kind\", \"activity\")"
+  ]
+ },
+ "Apple Health exports in stones and yards": {
+  "iphone": [
+   "Strand/App/AppModel.swift: summary = try await AppleHealthImport.importExport(url: local.url"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ingest/AppleHealthImporter.kt: com.noop.core.CoreImport.Kind.APPLE_HEALTH"
+  ]
+ },
+ "Lab and nutrition files": {
+  "iphone": [
+   "Strand/Screens/LabBookView.swift: try await LabMarkerFile.add(data, deviceId: repo.deviceId, to: store)",
+   "Strand/Screens/DataSourcesView.swift: let result = NutritionCsvImporter.parse(data: data)"
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ingest/LabMarkerCsvImport.kt: CoreImport.Kind.MARKERS",
+   "android/app/src/main/java/com/noop/ingest/NutritionCsvImporter.kt: CoreImport.Kind.NUTRITION"
+  ]
+ },
+ "Older Fitbit exports": {
+  "iphone": [
+   "Strand/Screens/DataSourcesView.swift: let result = try await WearableImporter.importExport("
+  ],
+  "android": [
+   "android/app/src/main/java/com/noop/ingest/WearableExportImporter.kt: com.noop.core.CoreImport.Kind.WEARABLE"
+  ]
+ }
+}

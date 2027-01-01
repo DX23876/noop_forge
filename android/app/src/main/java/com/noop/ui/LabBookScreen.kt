@@ -152,7 +152,7 @@ fun LabBookScreen(vm: AppViewModel) {
         csvFailed = false
         scope.launch {
             val summary = withContext(Dispatchers.IO) {
-                runCatching { LabMarkerCsvImport.importCsv(context, uri, vm.repo) }
+                runCatching { LabMarkerCsvImport.importCsv(context, uri) }
                     .getOrElse { com.noop.core.ImportFailures.of("Lab Book CSV", com.noop.core.ImportFailures.Source.MARKERS, it) }
             }
             // Mirror into the exported strap log (issue #421 parity): counts only on

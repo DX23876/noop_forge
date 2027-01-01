@@ -36,6 +36,23 @@ enum ImportReportText {
         return parts.joined(separator: " · ")
     }
 
+    // MARK: a file of lab values
+
+    static func markers(_ result: LabMarkerCsvResult) -> String {
+        var parts = [String(localized: "Imported \(result.importedReadings) readings (\(result.distinctMarkers) markers)")]
+        if let first = result.earliestDay, let last = result.latestDay, first != last { parts.append("\(first)-\(last)") }
+        if result.skippedRows > 0 {
+            parts.append(result.skippedRows == 1 ? String(localized: "1 row skipped")
+                                                 : String(localized: "\(result.skippedRows) rows skipped"))
+        }
+        // What a lab export lists without a value ("--") is absent by design, so it does not count as a broken row.
+        if result.notMeasured > 0 {
+            parts.append(result.notMeasured == 1 ? String(localized: "1 not measured")
+                                                 : String(localized: "\(result.notMeasured) not measured"))
+        }
+        return parts.joined(separator: " · ")
+    }
+
     // MARK: a fork's backup
 
     static func forkBackup(_ report: ForkBackupReport) -> String {

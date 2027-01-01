@@ -36,6 +36,7 @@ enum CoreImport {
         let url = URL(fileURLWithPath: path)
         if kind == "activity" { return await activity(url: url, store: store) }
         if kind == ImportProblemText.Source.nutrition.rawValue { return await nutrition(url: url, store: store) }
+        if kind == ImportProblemText.Source.markers.rawValue { return await markers(url: url, deviceId: deviceId, store: store) }
         if kind == ImportProblemText.Source.forkBackup.rawValue { return await forkBackup(url: url, store: store) }
         do {
             let summary: ImportSummary
@@ -75,6 +76,23 @@ enum CoreImport {
                                       counts: ["metricSeries": points.count], skippedSpans: 0,
                                       message: ImportReportText.nutrition(result)))
         } catch { return failed(error, url: url, source: .nutrition) }
+    }
+
+    /// A file of lab values (`LabMarkerFile`), stored as the iPhone's Lab Book stores it.
+    private static func markers(url: URL, deviceId: String, store: WhoopStore) async -> String {
+        do {
+            let result = try await LabMarkerFile.add(try Data(contentsOf: url, options: [.mappedIfSafe]), deviceId: deviceId, to: store)
+            guard !result.fileTooLarge, result.importedReadings > 0 else {
+                let problem: ImportProblem = result.fileTooLarge ? .tooLarge : .nothingUsable
+                return CoreRead.json(Failure(error: problem.rawValue, message: ImportProblemText.message(problem, .markers),
+                                             detail: "no usable rows (\(result.skippedRows) skipped)"))
+            }
+            try? await store.checkpointWAL()
+            return CoreRead.json(Wire(source: LabMarkerCsvImport.sourceId, recordCount: result.importedReadings,
+                                      earliest: result.earliestDay, latest: result.latestDay,
+                                      counts: ["labMarker": result.importedReadings], skippedSpans: 0,
+                                      message: ImportReportText.markers(result)))
+        } catch { return failed(error, url: url, source: .markers) }
     }
 
     private static func failed(_ error: Error, url: URL, source: ImportProblemText.Source) -> String {
