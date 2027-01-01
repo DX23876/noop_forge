@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 3,
+    "reported": 8,
     "working": 0
   },
   "decided": [],
@@ -37,8 +37,38 @@
       "title": "Live screen’s Manage devices action does not open device management"
     }
   ],
-  "generated": "2026-12-27T15:14:17Z",
+  "generated": "2027-01-01T08:36:04Z",
   "issues": [
+    {
+      "n": 207,
+      "opened": "2027-01-01",
+      "status": "reported",
+      "title": "Missing HRV and other health data, resulting in outdated recovery score"
+    },
+    {
+      "n": 203,
+      "opened": "2026-12-31",
+      "status": "reported",
+      "title": "Android 13.2.0: Backup \"Import...\" of an Aura backup file fails with \"Unable to restore the backup. Close NOOP, reopen…"
+    },
+    {
+      "n": 202,
+      "opened": "2026-12-31",
+      "status": "reported",
+      "title": "Alarm: WHOOP 5.0 does not buzz at alarm time, only a phone notification arrives (13.1, iPhone)"
+    },
+    {
+      "n": 201,
+      "opened": "2026-12-31",
+      "status": "reported",
+      "title": "Steps: only 13 steps counted for a run vs about 5.9k on a Garmin (WHOOP 5.0, 13.1); possibly related to #200"
+    },
+    {
+      "n": 200,
+      "opened": "2026-12-31",
+      "status": "reported",
+      "title": "WHOOP 5.0: sync stops after a Bluetooth drop, no data since 3 a.m.; re-pairing leaves \"Syncing\" stuck (13.1, iPhone)"
+    },
     {
       "n": 196,
       "opened": "2026-12-27",
