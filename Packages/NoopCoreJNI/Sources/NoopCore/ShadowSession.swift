@@ -115,9 +115,10 @@ public enum ShadowSession {
     }
 
     /// Waits for events already queued, including analysis and its stored results. Call only from a
-    /// background thread: the worker needs the main actor. False when no worker accepts the barrier.
+    /// background thread: the worker needs the main actor, and the wait is as long as the analysis, so the UI thread
+    /// gets false at once as well. False when no worker accepts the barrier.
     public static func awaitQueuedEvents() -> Bool {
-        guard !Thread.isMainThread else { return false }
+        guard !Thread.isMainThread, !MainActorThread.isCurrent else { return false }
         let completed = DispatchSemaphore(value: 0)
         state.lock.lock()
         guard let continuation = state.continuation else { state.lock.unlock(); return false }

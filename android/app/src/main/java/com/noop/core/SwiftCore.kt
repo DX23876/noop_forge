@@ -18,16 +18,19 @@ import java.io.File
 object SwiftCore {
     private const val TAG = "SwiftCore"
 
-    /** Whether libNoopCore.so (and the Swift runtime it needs) loaded in this process. */
-    val available: Boolean by lazy {
-        try {
-            System.loadLibrary("NoopCore")
-            true
-        } catch (e: UnsatisfiedLinkError) {
-            // A JVM unit test has no android.util.Log; the answer (no core) must not depend on logging it.
-            runCatching { Log.i(TAG, "not in this build: ${e.message}") }
-            false
-        }
+    /**
+     * Whether libNoopCore.so (and the Swift runtime it needs) loaded in this process. Whoever asks first loads it, on
+     * the thread Swift's main actor then runs on ([CoreMainThread]), and waits for that.
+     */
+    val available: Boolean by lazy { CoreMainThread.start(load = ::loadLibrary, install = ::installMainActor) }
+
+    private fun loadLibrary(): Boolean = try {
+        System.loadLibrary("NoopCore")
+        true
+    } catch (e: UnsatisfiedLinkError) {
+        // A JVM unit test has no android.util.Log; the answer (no core) must not depend on logging it.
+        runCatching { Log.i(TAG, "not in this build: ${e.message}") }
+        false
     }
 
     /** The analysis recipe the core scores with (`AnalysisRecipe.currentVersion`). */
@@ -38,9 +41,10 @@ object SwiftCore {
 
     /**
      * Hooks Swift's main queue, and with it every `@MainActor` job in the core, into the calling thread's looper.
-     * Must run on Android's main thread; 0 on success, negative when it could not be installed.
+     * Only [CoreMainThread] calls it, on the thread that loaded the library; 0 on success, negative when it could not
+     * be installed.
      */
-    external fun installMainActor(): Int
+    private external fun installMainActor(): Int
 
     /** Queues one job on Swift's main actor; [mainActorProbeRuns] counts the ones that ran. */
     external fun scheduleMainActorProbe()
@@ -115,23 +119,21 @@ object SwiftCore {
     /** `ChatGPTAccount.revision`: how often this process changed the ChatGPT sign-in. A counter, read at once. */
     external fun chatGptRevision(): Int
 
-    /** Whether the last probe job ran on Android's main thread. */
-    external fun mainActorProbeOnMainThread(): Boolean
+    /** Whether the last probe job ran on the main actor's own thread ([CoreMainThread]), not on a pool thread. */
+    external fun mainActorProbeOnOwnThread(): Boolean
 
     /**
-     * Loads the core and hooks Swift's main actor into Android's main thread, then, off the main thread, logs the
-     * core's recipe and the state of its store, and a second later whether a main-actor job ran on the main
-     * thread. Must be called on the main thread: libdispatch takes the thread that loads it as its main thread,
-     * so loading the library anywhere else would bind @MainActor work to that other thread.
+     * Loads the core with its main actor on a thread of its own ([CoreMainThread]), then, off the calling thread, logs
+     * the core's recipe and the state of its store, and a second later whether a main-actor job ran on that thread.
      */
     fun start(context: Context) {
-        check(Looper.myLooper() == Looper.getMainLooper()) { "SwiftCore.start must run on the main thread" }
         if (!available) return
         // `installMainActor` answers in C return codes, where 0 is SUCCESS (`noop_install_main_queue_drain`).
         // Printed raw it read "main actor installed=0", which is the opposite of what happened, so the line
         // says the verdict in words and keeps the code only where it has one we do not know.
-        val drain = when (val code = installMainActor()) {
+        val drain = when (val code = CoreMainThread.installCode) {
             0 -> "yes"
+            null -> "no: never asked"
             -1 -> "no: this thread has no looper"
             -2 -> "no: libdispatch gave no main-queue handle"
             -3 -> "no: the looper refused the handle"
@@ -141,7 +143,7 @@ object SwiftCore {
         val main = Handler(Looper.getMainLooper())
         main.postDelayed({
             Log.i(TAG, "main actor drain installed: $drain, probe jobs run=${mainActorProbeRuns()}, " +
-                "on main thread=${mainActorProbeOnMainThread()}")
+                "on ${CoreMainThread.NAME}=${mainActorProbeOnOwnThread()}")
         }, 1_000)
         Thread({
             val store = File(context.filesDir, "core/noop-core.sqlite").apply { parentFile?.mkdirs() }

@@ -4282,3 +4282,26 @@ A `confirmationDialog` shows as a bubble at the view it is attached to, so it is
 `Tools/test_page_dialogs.py` holds the list. What a sheet's row opens next opens once the sheet has closed.
 
 Analysis migration required: no.
+
+## Android: the core's main actor has a thread of its own (2027-01-01)
+
+13.3.0 was reported as "isn't responding" several times within an hour while the history was being updated (issue
+#215). Swift's main actor was bound to Android's UI thread since D-5, and about eighty services of the core and every
+pass of the analysis are `@MainActor`. So each stretch of such work held the screen, also when Kotlin had asked from a
+background thread.
+
+- **`CoreMainThread`** loads the core and keeps its main actor for the life of the process. libdispatch takes the
+  thread that loads it as its main thread, so the library is loaded there and nowhere else. The UI thread runs no work
+  of the core.
+- **`CoreCall.immediate`** holds the operations that need neither the store nor the main actor: words, charts,
+  amounts, a widget's age, a theme's checks, naming the active strap. They are answered on the calling thread, without
+  the pool. Only these may be asked while a page draws, in a tap or in a Bluetooth callback. Everything else is asked
+  off the UI thread.
+- **A connect reads no registry on the UI thread** (`CoreShadow.linkUp`). This was left open on 2026-12-22 because it
+  needs a real strap to check, and that check is still due.
+- A call that holds the UI thread for 200 ms or longer writes its name into the strap log (`CoreUiThreadCalls`).
+  `Tools/test_android_ui_thread_core.py` holds the structure; it cannot tell which thread a Kotlin function runs on.
+
+The Kotlin side and `libNoopCore.so` have to come from the same build.
+
+Analysis migration required: no.
