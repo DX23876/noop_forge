@@ -1472,4 +1472,5 @@
         <item quantity="many">%1$d rallentamenti</item>
         <item quantity="other">%1$d rallentamenti</item>
     </plurals>
+    <string name="tl_colour_code">Codice colore</string>
 </resources>

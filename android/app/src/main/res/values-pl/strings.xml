@@ -1520,4 +1520,5 @@
         <item quantity="many">%1$d zwolnień</item>
         <item quantity="other">%1$d zwolnienia</item>
     </plurals>
+    <string name="tl_colour_code">Kod koloru</string>
 </resources>

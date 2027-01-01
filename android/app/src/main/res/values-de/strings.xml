@@ -1481,4 +1481,5 @@
         <item quantity="one">%1$d Hinweis zum Bremsen</item>
         <item quantity="other">%1$d Hinweise zum Bremsen</item>
     </plurals>
+    <string name="tl_colour_code">Farbcode</string>
 </resources>

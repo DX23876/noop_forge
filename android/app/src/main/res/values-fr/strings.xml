@@ -1503,4 +1503,5 @@
         <item quantity="many">%1$d ralentissements</item>
         <item quantity="other">%1$d ralentissements</item>
     </plurals>
+    <string name="tl_colour_code">Code couleur</string>
 </resources>

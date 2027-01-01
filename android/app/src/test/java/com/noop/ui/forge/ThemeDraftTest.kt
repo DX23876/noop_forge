@@ -5,7 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** The editor's draft: the switch for the rings' own colours. */
+/** The editor's draft: the switch for the rings' own colours, and the colour code field. */
 class ThemeDraftTest {
     private val draft = ThemeDraft.of(ThemeCatalog.all.first { it.id == "forge-heat" }, prefersDark = true)
 
@@ -37,5 +37,11 @@ class ThemeDraftTest {
         }
         assertEquals(listOf("#222222", "#444444", "#666666"), ThemeDraft.of(theme, prefersDark = true).keptRings)
         assertEquals(listOf("#111111", "#333333", "#555555"), ThemeDraft.of(theme, prefersDark = false).keptRings)
+    }
+
+    @Test fun aColourCodeIsReadHoweverItIsTyped() {
+        assertEquals("FF8800", colourCodeDigits("#ff8800"))
+        assertEquals("FF8800", colourCodeDigits(" FF 88 00 12"))
+        assertEquals("F80", colourCodeDigits("f8g0"))
     }
 }

@@ -1521,4 +1521,5 @@
         <item quantity="many">%1$d замедлений</item>
         <item quantity="other">%1$d замедления</item>
     </plurals>
+    <string name="tl_colour_code">Код цвета</string>
 </resources>

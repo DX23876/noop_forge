@@ -1496,4 +1496,5 @@
         <item quantity="many">%1$d abrandamentos</item>
         <item quantity="other">%1$d abrandamentos</item>
     </plurals>
+    <string name="tl_colour_code">Código da cor</string>
 </resources>

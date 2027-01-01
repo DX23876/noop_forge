@@ -1541,4 +1541,5 @@
         <item quantity="other">%1$d ease-offs</item>
     </plurals>
     <string name="forge_strap_health" translatable="false">Strap Health</string>
+    <string name="tl_colour_code">Colour code</string>
 </resources>

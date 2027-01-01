@@ -1504,4 +1504,5 @@
         <item quantity="many">%1$d avisos de bajada</item>
         <item quantity="other">%1$d avisos de bajada</item>
     </plurals>
+    <string name="tl_colour_code">Código de color</string>
 </resources>

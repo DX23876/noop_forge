@@ -251,5 +251,6 @@
   {"name": "e_restore_confirm_text", "why": "open"},
   {"name": "e_safety_without_note", "why": "open"},
   {"name": "icu_open", "why": "open"},
-  {"name": "w2_hc_import_done_days", "why": "open"}
+  {"name": "w2_hc_import_done_days", "why": "open"},
+  {"name": "tl_colour_code", "why": "android: the code under the colour well; on the iPhone it is in Apple's own colour picker"}
 ]}

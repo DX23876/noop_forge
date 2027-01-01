@@ -80,12 +80,16 @@ internal object UserThemeStore {
         ThemeFileCodec.encode(theme, ThemeCatalog.all.indexOfFirst { it.id == theme.id } + 1).toString()
 
     /** One of the core's `theme.adjust.*` ops: the file it answers, null for none or while the core cannot be reached. */
-    private fun adjustCall(op: String, vararg files: Pair<String, String>): String? {
+    private fun adjustCall(op: String, vararg files: Pair<String, String>): String? =
+        adjustAnswer(op, *files)?.opt("json") as? String
+
+    /** The same call's whole answer: `json` null for none; no `json` for a call the core refused. */
+    private fun adjustAnswer(op: String, vararg files: Pair<String, String>): JSONObject? {
         if (!com.noop.core.SwiftCore.available) return null
         val args = JSONObject().put("knownFonts", JSONArray(knownFontFamilies.toList()))
         files.forEach { (key, text) -> args.put(key, text) }
         return com.noop.core.SwiftCore.call(op, args.toString())
-            ?.let { runCatching { JSONObject(it) }.getOrNull() }?.opt("json") as? String
+            ?.let { runCatching { JSONObject(it) }.getOrNull() }
     }
 
     private fun write(id: String, json: String): Boolean {
@@ -263,7 +267,10 @@ internal object UserThemeStore {
      */
     private fun adjust(context: Context, shipped: Theme, edited: String): String? {
         if (!com.noop.core.SwiftCore.available) return context.getString(R.string.tl_not_saved)
-        val file = adjustCall("theme.adjust.file", "base" to shippedText(shipped), "edited" to edited)
+        val answer = adjustAnswer("theme.adjust.file", "base" to shippedText(shipped), "edited" to edited)
+        // Only the core's own "nothing differs" puts the theme back; a call that failed leaves the wearer's file alone.
+        if (answer == null || !answer.has("json")) return context.getString(R.string.tl_not_saved)
+        val file = answer.opt("json") as? String
         if (file == null) {
             resetAdjustment(context, shipped.id, isSaved = true)
             return null

@@ -1415,4 +1415,5 @@
     <plurals name="live_session_ease_offs">
         <item quantity="other">%1$d 次放缓提示</item>
     </plurals>
+    <string name="tl_colour_code">颜色代码</string>
 </resources>
