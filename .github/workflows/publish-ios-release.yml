@@ -34,8 +34,8 @@ jobs:
     # xcode-27, not macos-26: what the app does on an iPhone Duo (the narrow island, the fold) is iOS 27 API and sits
     # behind `#if compiler`, so a build with Xcode 26 compiles and silently leaves it out.
     runs-on: xcode-27
-    # The Training Studio Release build took 64 minutes in the 13.1 testing workflow.
-    timeout-minutes: 110
+    # 13.3.0 took 107 minutes (2026-12-31), three short of the limit it had then.
+    timeout-minutes: 200
     # Exposed so the jobs below attach to the SAME release without re-deriving the
     # tag from the input (one place to be wrong is better than three).
     outputs:
@@ -293,7 +293,8 @@ jobs:
     needs: packages
     runs-on: macos-26
     # One slice hit 40 minutes in the 13.2.0 run and passed on a restart.
-    timeout-minutes: 60
+    # The two took 48 and 53 minutes for 13.3.0.
+    timeout-minutes: 120
     strategy:
       matrix:
         arch: [arm64, x86_64]

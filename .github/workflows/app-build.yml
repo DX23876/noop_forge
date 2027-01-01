@@ -70,6 +70,7 @@ concurrency:
 jobs:
   build:
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -88,7 +89,9 @@ jobs:
           # iOS with the Xcode the release uses (publish-ios-release.yml), so that this check compiles what ships.
           - scheme: NOOPiOS
             destination: 'generic/platform=iOS Simulator'
-            extra_args: ''
+            # One architecture, the one an iPhone has. Both at once, each as a whole module, was too much for the runner: two
+            # runs of 2027-01-01 stood in this step until GitHub ended them after six hours.
+            extra_args: 'ARCHS=arm64 ONLY_ACTIVE_ARCH=NO'
             runner: xcode-27
     steps:
       - name: Checkout
