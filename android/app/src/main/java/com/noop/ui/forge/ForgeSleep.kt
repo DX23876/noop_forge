@@ -953,9 +953,10 @@ private fun NewDesignSleep(viewModel: com.noop.ui.AppViewModel, night: CoreRead.
         SleepUndoStrip(held, onUndo = {
             changes.undo = null
             scope.launch {
-                // A failed undo is not a quiet one: the rows the core was holding can be gone (it keeps
-                // one retirement, and only until the process does), and the night then stays deleted.
+                // A failed undo is not a quiet one. The core goes on holding the rows under the same token, so the
+                // strip comes back and can be tapped again.
                 if (!viewModel.undoSleepRetirement(held.token, held.retired)) {
+                    if (changes.undo == null) changes.undo = held
                     changes.problem = context.getString(R.string.forge_sl_undo_failed)
                 }
             }

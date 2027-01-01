@@ -2302,16 +2302,28 @@ final class Repository: ObservableObject {
     /// owning namespace (computed vs imported), preserving `userEdited` so the next `analyzeRecent` does
     /// NOT treat a hand-corrected night as a fresh detected twin. Single-level and transient: the Sleep
     /// screen's undo banner calls this within a few seconds. Idempotent: a snapshot with no tombstone
-    /// (a `userEdited` delete) still restores the row.
-    func undoDeleteSleepSession(_ snapshot: SleepDeletionSnapshot) async {
+    /// (a `userEdited` delete) still restores the row. False when the row could not be written: then nothing
+    /// changed and the snapshot is still the only copy.
+    func undoDeleteSleepSession(_ snapshot: SleepDeletionSnapshot) async -> Bool {
         await undoDeleteSleepSessions([snapshot])
     }
 
     /// Restore all fragments retired by one grouped edit, then publish once. Grouping by owner preserves
     /// their original namespaces while avoiding one full refresh per fragment.
-    func undoDeleteSleepSessions(_ snapshots: [SleepDeletionSnapshot]) async {
-        guard !snapshots.isEmpty else { return }
-        guard let store = await ensureStore() else { return }
+    func undoDeleteSleepSessions(_ snapshots: [SleepDeletionSnapshot]) async -> Bool {
+        guard !snapshots.isEmpty else { return true }
+        guard let store = await ensureStore() else { return false }
+        // Rows and sidecars go back through the shared `SleepNightEdit.restore`, and the markers below, which are this
+        // platform's own, come off only once they are back. Lifted first, a failed write left a night that was
+        // gone and that nothing kept out either.
+        let isBack = await SleepNightEdit.restore(store: store, rows: snapshots.map {
+            SleepNightEdit.Retired(session: $0.session, ownerDeviceId: $0.ownerDeviceId, endTs: $0.endTs,
+                                   motion: $0.motion, sleepState: $0.sleepState,
+                                   writesTombstone: DismissedSleepSpans.writesTombstoneOnDelete(
+                                       userEdited: $0.session.userEdited))
+        })
+        logSleepChange("Sleep undo", blocks: snapshots.count, window: nil, outcome: isBack ? "saved" : "refused: notStored")
+        guard isBack else { return false }
         var tombstones = dismissedSleepSpans
         for snapshot in snapshots {
             tombstones = DismissedSleepSpans.removing(startTs: snapshot.session.startTs,
@@ -2329,17 +2341,9 @@ final class Repository: ObservableObject {
             if let day = snapshot.suppressedWakeDay { suppressedDays.remove(day) }
         }
         suppressedSleepWakeDays = suppressedDays
-        // Rows and sidecars go back through the shared `SleepNightEdit.restore`; the markers above are
-        // this platform's own.
-        await SleepNightEdit.restore(store: store, rows: snapshots.map {
-            SleepNightEdit.Retired(session: $0.session, ownerDeviceId: $0.ownerDeviceId, endTs: $0.endTs,
-                                   motion: $0.motion, sleepState: $0.sleepState,
-                                   writesTombstone: DismissedSleepSpans.writesTombstoneOnDelete(
-                                       userEdited: $0.session.userEdited))
-        })
-        logSleepChange("Sleep undo", blocks: snapshots.count, window: nil, outcome: "saved")
         sleepPresentationRevision &+= 1
         await refresh()
+        return true
     }
 
     /// Durable "user deleted this night" tombstones as "startTs:endTs" strings, persisted in UserDefaults

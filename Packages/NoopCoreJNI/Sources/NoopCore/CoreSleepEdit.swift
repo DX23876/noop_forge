@@ -48,6 +48,12 @@ enum CoreSleepEdit {
             self.slot = nil
             return slot.rows
         }
+
+        /// They could not be written back and exist only here, so the same token finds them again, unless
+        /// another night was deleted meanwhile.
+        func putBack(_ rows: [SleepNightEdit.Retired], _ token: String) {
+            if slot == nil { slot = (token, rows) }
+        }
     }
 
     static func run(_ op: String, _ args: [String: Any], store: WhoopStore,
@@ -261,7 +267,10 @@ enum CoreSleepEdit {
         guard let rows = await Held.shared.take(token) else {
             return CoreRead.json(Answer(ok: false, outcome: "notFound"))
         }
-        await SleepNightEdit.restore(store: store, rows: rows)
+        guard await SleepNightEdit.restore(store: store, rows: rows) else {
+            await Held.shared.putBack(rows, token)
+            return CoreRead.json(Answer(ok: false, outcome: SleepNightEdit.Failure.writeFailed.rawValue))
+        }
         return CoreRead.json(Answer(ok: true, outcome: "saved", edited: rows.count,
                                     retired: wire(rows),
                                     wakeDays: Set(rows.map { StoreReader.sleepEndDayKey($0.endTs) }).sorted(),

@@ -465,20 +465,25 @@ public enum SleepNightEdit {
         return snapshot
     }
 
-    /// Put retired rows back into the namespaces they came from, sidecars included. The caller lifts its
-    /// own deletion markers; this only restores what the store lost.
-    public static func restore(store: WhoopStore, rows: [Retired]) async {
-        guard !rows.isEmpty else { return }
+    /// Put retired rows back into the namespaces they came from, sidecars included. True when every row stands in
+    /// the store again. Only then may the caller lift its own deletion markers and let go of the rows: a night the
+    /// wearer corrected or imported exists nowhere else (issue 211). A second attempt with the same rows is safe.
+    public static func restore(store: WhoopStore, rows: [Retired]) async -> Bool {
+        guard !rows.isEmpty else { return true }
         // After a restore without relaunch the rows would go into the old, unlinked file and be lost.
         let replaced = await store.databaseFileWasReplaced()
-        guard !replaced else { return }
+        guard !replaced else { return false }
+        var isBack = true
         for (owner, owned) in Dictionary(grouping: rows, by: \.ownerDeviceId) {
             // A corrected night leaves no deletion marker, so a pass between the deletion and the undo has put the
             // detected night in its place. The upsert would keep that row as "not edited" and lose the correction, so
             // it goes in the same transaction: a failed write leaves whatever stood there.
-            _ = try? await store.upsertSleepSessions(owned.map(\.session), deviceId: owner,
-                                                     replacing: Set(owned.filter(\.session.userEdited).map(\.session.startTs)))
+            do {
+                _ = try await store.upsertSleepSessions(owned.map(\.session), deviceId: owner,
+                                                        replacing: Set(owned.filter(\.session.userEdited).map(\.session.startTs)))
+            } catch { isBack = false }
         }
+        guard isBack else { return false }
         for row in rows {
             // Sidecars are not carried by the session, so they go back after the row.
             _ = try? await store.persistSessionMotion(deviceId: row.ownerDeviceId,
@@ -488,5 +493,6 @@ public enum SleepNightEdit {
                                                           sessionStart: row.session.startTs,
                                                           states: row.sleepState ?? [])
         }
+        return true
     }
 }

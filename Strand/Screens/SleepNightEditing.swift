@@ -17,6 +17,8 @@ struct SleepUndoBanner {
     let displayStart: Int
     let windowEnd: Int
     let fromEdit: Bool
+    /// Undo was tapped and the night could not be written back.
+    var hasFailed = false
 }
 
 struct WakeEdit: Identifiable {
@@ -147,9 +149,14 @@ final class SleepNightEditor: ObservableObject {
             undo = SleepUndoBanner(snapshots: snapshots, identityStart: first.session.startTs,
                                    displayStart: displayStart, windowEnd: windowEnd, fromEdit: fromEdit)
         }
-        let armed = first.session.startTs
+        expire(after: 7)
+    }
+
+    /// Takes the banner away after some seconds.
+    private func expire(after seconds: UInt64) {
+        let armed = undo?.identityStart
         undoTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 7_000_000_000)
+            try? await Task.sleep(nanoseconds: seconds * 1_000_000_000)
             guard !Task.isCancelled else { return }
             await MainActor.run {
                 // Only clear if this is still the banner we armed (a newer delete would have replaced it).
@@ -164,7 +171,14 @@ final class SleepNightEditor: ObservableObject {
     /// derived score in the same targeted background path as save and delete.
     func undoDelete(_ banner: SleepUndoBanner, repo: Repository, appModel: AppModel?) async {
         undoTask?.cancel()
-        await repo.undoDeleteSleepSessions(banner.snapshots)
+        guard await repo.undoDeleteSleepSessions(banner.snapshots) else {
+            // The banner holds the only copy of the night, so it stays and can be tapped again.
+            if undo?.identityStart == banner.identityStart {
+                withAnimation(.easeOut(duration: 0.2)) { undo?.hasFailed = true }
+                expire(after: 60)
+            }
+            return
+        }
         let localSnapshots = banner.snapshots.filter { $0.ownerDeviceId.hasSuffix("-noop") }
         Self.scheduleRescore(wakeDays: Set(localSnapshots.map { Repository.sleepEndDayKey($0.endTs) }),
                              required: !localSnapshots.isEmpty, repo: repo, appModel: appModel)
@@ -404,7 +418,7 @@ struct SleepUndoStrip: View {
         // re-detected), so the suppression promise would be false for it. Only a DETECTED delete writes a
         // tombstone, so only it gets the "won't detect ... again" wording. (#65 banner honesty.)
         let first = banner.snapshots[0]
-        let message = banner.fromEdit
+        let message = banner.hasFailed ? String(localized: "Not saved. Try again.") : banner.fromEdit
             ? String(localized: "Sleep outside the new times was removed.")
             : (first.session.userEdited
                 ? String(localized: "Sleep deleted.")

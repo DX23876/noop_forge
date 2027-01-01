@@ -123,6 +123,23 @@ final class CoreSleepEditTests: XCTestCase {
         XCTAssertEqual(rows.first?.endTs, wake)
     }
 
+    /// A failed undo keeps the rows under the same token: they exist nowhere else.
+    func testAFailedUndoCanBeTriedAgain() async throws {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".sqlite").path
+        defer { for end in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path + end) } }
+        let file = try await WhoopStore(path: path), (_, reader) = try await store()
+        _ = try await file.upsertSleepSessions([CachedSleepSession(startTs: bed, endTs: wake, efficiency: 0.9, restingHr: 52, avgHrv: 60, stagesJSON: nil)],
+                                               deviceId: computed)
+        let answer = await CoreSleepEdit.run("sleep.deleteNight", ["blocks": [["deviceId": computed as Any, "startTs": bed]]], store: file, reader: reader)
+        let token = try XCTUnwrap(answer?.split(separator: "\"undoToken\":\"").last?.split(separator: "\"").first.map(String.init))
+        let refused = await CoreSleepEdit.run("sleep.undoRetired", ["token": token], store: try WhoopStore.readOnly(path: path), reader: reader)
+        XCTAssertEqual(refused?.contains("\"ok\":false"), true, refused ?? "")
+        let undone = await CoreSleepEdit.run("sleep.undoRetired", ["token": token], store: file, reader: reader)
+        XCTAssertEqual(undone?.contains("\"outcome\":\"saved\""), true, undone ?? "")
+        let rows = try await file.sleepSessions(deviceId: computed, from: bed - 10, to: bed + 10, limit: 4)
+        XCTAssertEqual(rows.first?.endTs, wake)
+    }
+
     /// A night the bridge was told to delete must leave the other lane's row with the same onset alone.
     func testDeletingTakesTheLaneTheBlockNames() async throws {
         let (store, reader) = try await store()

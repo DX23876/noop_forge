@@ -159,9 +159,28 @@ final class SleepNightEditTests: XCTestCase {
         var gone = try await storedRow(store, computed, bed)
         XCTAssertNil(gone)
 
-        await SleepNightEdit.restore(store: store, rows: [retired])
+        _ = await SleepNightEdit.restore(store: store, rows: [retired])
         gone = try await storedRow(store, computed, bed)
         XCTAssertEqual(gone?.endTs, wake)
+    }
+
+    /// A store that refuses the write says so, and the same rows can be put back later (issue 211).
+    func testAnUndoThatCouldNotBeWrittenSaysSo() async throws {
+        let path = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".sqlite").path
+        defer { for end in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path + end) } }
+        let store = try await WhoopStore(path: path)
+        _ = try await store.upsertSleepSessions([session(start: bed, end: wake)], deviceId: computed)
+        let deleted = await SleepNightEdit.deleteNight(store: store, ownerIds: ownerIds, detectedStartTs: bed)
+        let retired = try XCTUnwrap(deleted)
+
+        let refused = await SleepNightEdit.restore(store: try WhoopStore.readOnly(path: path), rows: [retired])
+        XCTAssertFalse(refused)
+        var row = try await storedRow(store, computed, bed)
+        XCTAssertNil(row)
+        let isBack = await SleepNightEdit.restore(store: store, rows: [retired])
+        XCTAssertTrue(isBack)
+        row = try await storedRow(store, computed, bed)
+        XCTAssertEqual(row?.endTs, wake)
     }
 
     /// A pass that ran between the deletion and the undo must not cost the wearer their correction.
@@ -175,7 +194,7 @@ final class SleepNightEditTests: XCTestCase {
                                            restage: { _, _ in nil })
         let retired = await SleepNightEdit.deleteNight(store: store, ownerIds: ownerIds, detectedStartTs: bed)
         _ = try await store.upsertSleepSessions([session(start: bed, end: wake)], deviceId: computed)
-        await SleepNightEdit.restore(store: store, rows: [try XCTUnwrap(retired)])
+        _ = await SleepNightEdit.restore(store: store, rows: [try XCTUnwrap(retired)])
         let back = try await storedRow(store, computed, bed)
         XCTAssertEqual(back?.endTs, wake - 3_600)
         XCTAssertEqual(back?.userEdited, true)

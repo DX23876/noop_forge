@@ -167,7 +167,7 @@ final class SleepStageEditTests: XCTestCase {
         try await save(store, computed, [Stretch(start: at(3), end: at(4), stage: "rem")])
         let row = try await rows(store, computed)[0]
         let gone = await SleepNightEdit.deleteNight(store: store, ownerIds: owners, detectedStartTs: bed)
-        await SleepNightEdit.restore(store: store, rows: [try XCTUnwrap(gone)])
+        _ = await SleepNightEdit.restore(store: store, rows: [try XCTUnwrap(gone)])
         let back = try await rows(store, computed)
         XCTAssertEqual(back, [row])
     }
