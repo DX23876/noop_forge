@@ -357,6 +357,10 @@ public final class Reassembler {
     /// read cursor. Monotonic for the lifetime of the reassembler.
     public private(set) var headerChecksumDrops = 0
 
+    /// How many frames were given up unfinished because a whole, correct frame stood behind their start: a notification of
+    /// them was lost on the way. Monotonic for the lifetime of the reassembler.
+    public private(set) var unfinishedDrops = 0
+
     /// `family` selects the frame-length convention:
     /// - WHOOP 4.0 reads a u16 length at `buf[1..3]`, total = `length + 4`.
     /// - WHOOP 5.0 ("puffin") reads a u16 declared length at `buf[2..4]` (after the `0xAA` SOF and
@@ -439,13 +443,40 @@ public final class Reassembler {
                 continue
             }
             if avail < total {
-                break
+                // With one notification lost, this frame would fill its gap with the frames that follow and take them
+                // along. A whole, correct frame behind its start is the proof: what there is of this one goes out as it
+                // is (the archive and the reject count want to see it), and reading goes on at the whole one.
+                guard let whole = indexOfWholeFrame(after: head) else { break }
+                unfinishedDrops += 1
+                if whole - head >= FrameLimits.minimumFrameBytes(for: family) { out.append(Array(buf[head..<whole])) }
+                head = whole
+                continue
             }
-            out.append(Array(buf[head..<(head + total)]))
-            head += total
+            let frame = Array(buf[head..<(head + total)])
+            out.append(frame)
+            // A damaged frame may have swallowed the start of the next ones. It is handed out as it is, and only its first
+            // byte counts as read, so that the frames inside are found.
+            head += verifyFrame(frame, family: family).ok ? total : 1
         }
         compact()
         return out
+    }
+
+    /// Where a frame starts behind `start` that is all there and passes both of its checksums.
+    private func indexOfWholeFrame(after start: Int) -> Int? {
+        let least = FrameLimits.minimumFrameBytes(for: family)
+        var i = start + 1
+        while i + least <= buf.count {
+            if buf[i] == 0xAA {
+                let total = family == .whoop4
+                    ? (Int(buf[i + 1]) | (Int(buf[i + 2]) << 8)) + 4
+                    : (Int(buf[i + 2]) | (Int(buf[i + 3]) << 8)) + 8
+                if total >= least, total <= Reassembler.maxFrameBytes, i + total <= buf.count,
+                   verifyFrame(Array(buf[i..<(i + total)]), family: family).ok { return i }
+            }
+            i += 1
+        }
+        return nil
     }
 
     /// Index of the first 0xAA at or after `head` in the live window, or nil if none remain.

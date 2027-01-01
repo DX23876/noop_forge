@@ -111,6 +111,13 @@ class Reassembler(private val family: DeviceFamily = DeviceFamily.WHOOP4) {
         private set
 
     /**
+     * How many frames were given up unfinished because a whole, correct frame stood behind their start: a
+     * notification of them was lost on the way. Twin of the Swift `unfinishedDrops`.
+     */
+    var unfinishedDrops = 0
+        private set
+
+    /**
      * Drop any partial-frame remnant. Called on (re)connect so a stalled or garbage frame from one
      * session can't wedge the live stream in the next. The macOS BLEManager achieves the same by
      * reassigning a fresh `Reassembler` on every connect (BLEManager.swift:183).
@@ -191,12 +198,45 @@ class Reassembler(private val family: DeviceFamily = DeviceFamily.WHOOP4) {
                 head += 1
                 continue
             }
-            if (avail < total) break
-            out.add(data.copyOfRange(head, head + total))
-            head += total
+            if (avail < total) {
+                // With one notification lost, this frame would fill its gap with the frames that follow and
+                // take them along. A whole, correct frame behind its start is the proof: what there is of this
+                // one goes out as it is, and reading goes on at the whole one. Twin of the Swift Reassembler.
+                val whole = indexOfWholeFrame(head)
+                if (whole < 0) break
+                unfinishedDrops += 1
+                if (whole - head >= FrameLimits.minimumFrameBytes(family)) out.add(data.copyOfRange(head, whole))
+                head = whole
+                continue
+            }
+            val frame = data.copyOfRange(head, head + total)
+            out.add(frame)
+            // A damaged frame may have swallowed the start of the next ones. It is handed out as it is, and only
+            // its first byte counts as read, so that the frames inside are found.
+            head += if (Framing.frameCrcOk(frame, family)) total else 1
         }
         compact()
         return out
+    }
+
+    /** Where a frame starts behind [start] that is all there and passes both of its checksums, or -1. */
+    private fun indexOfWholeFrame(start: Int): Int {
+        val least = FrameLimits.minimumFrameBytes(family)
+        var i = start + 1
+        while (i + least <= tail) {
+            if (data[i] == 0xAA.toByte()) {
+                val total = if (family == DeviceFamily.WHOOP5) {
+                    ((data[i + 2].toInt() and 0xFF) or ((data[i + 3].toInt() and 0xFF) shl 8)) + 8
+                } else {
+                    ((data[i + 1].toInt() and 0xFF) or ((data[i + 2].toInt() and 0xFF) shl 8)) + 4
+                }
+                if (total in least..MAX_FRAME_BYTES && i + total <= tail &&
+                    Framing.frameCrcOk(data.copyOfRange(i, i + total), family)
+                ) return i
+            }
+            i++
+        }
+        return -1
     }
 
     /** Index of the first 0xAA at or after [head] in the live window, or -1 if none remain. */

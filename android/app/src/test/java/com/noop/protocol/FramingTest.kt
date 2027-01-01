@@ -462,6 +462,47 @@ class FramingTest {
         assertArrayEquals(second, out[1])
     }
 
+    private fun wire(payload: ByteArray, seq: Int) = Framing.buildCommand(CommandNumber.GET_BATTERY_LEVEL, payload, seq = seq)
+
+    private fun pieces(frame: ByteArray) = (frame.indices step 244).map { frame.copyOfRange(it, minOf(it + 244, frame.size)) }
+
+    /** One lost notification costs its own frame and none of those behind it. Twin of the Swift ReassemblerTests. */
+    @Test
+    fun reassembler_aLostNotificationTakesOnlyItsOwnFrame() {
+        val big = wire(ByteArray(1900) { (it and 0x7F).toByte() }, 1)
+        val records = (0 until 9).map { n -> wire(ByteArray(300) { ((it * 7 + n) and 0x7F).toByte() }, n) }
+        for (lost in 1 until pieces(big).size) {
+            val r = Reassembler()
+            val out = ArrayList<ByteArray>()
+            pieces(big).forEachIndexed { i, part -> if (i != lost) out += r.feed(part) }
+            records.forEach { record -> pieces(record).forEach { out += r.feed(it) } }
+            val good = out.filter { Framing.frameCrcOk(it, DeviceFamily.WHOOP4) }
+            assertEquals("notification $lost lost", records.map { it.toList() }, good.map { it.toList() })
+            assertEquals(1, out.size - good.size)
+            assertEquals(1, r.unfinishedDrops)
+        }
+    }
+
+    /** The short frame that ends a chunk must not wait for bytes that never come. */
+    @Test
+    fun reassembler_hearsAShortFrameBehindAnUnfinishedOne() {
+        val end = wire(byteArrayOf(3, 1, 2), 9)
+        val r = Reassembler()
+        pieces(wire(ByteArray(1900), 1)).dropLast(1).forEach { assertTrue(r.feed(it).isEmpty()) }
+        assertArrayEquals(end, r.feed(end).last())
+    }
+
+    @Test
+    fun reassembler_handsOutADamagedFrameOnce() {
+        val bad = wire(ByteArray(1900) { (it and 0x7F).toByte() }, 1).also { it[900] = (it[900].toInt() xor 1).toByte() }
+        val next = wire(byteArrayOf(1), 2)
+        val r = Reassembler()
+        val out = (pieces(bad) + listOf(next)).flatMap { r.feed(it) }
+        assertEquals(2, out.size)
+        assertArrayEquals(bad, out.first())
+        assertArrayEquals(next, out.last())
+    }
+
     @Test
     fun reassembler_resetDropsPartialFrame() {
         // reset() (called on every reconnect) must discard a buffered half-frame, so the stale bytes

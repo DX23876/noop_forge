@@ -56,6 +56,46 @@ final class ReassemblerTests: XCTestCase {
         XCTAssertEqual(out, [a, b])
     }
 
+    private func pieces(_ frame: [UInt8], _ size: Int = 244) -> [[UInt8]] {
+        stride(from: 0, to: frame.count, by: size).map { Array(frame[$0..<min($0 + size, frame.count)]) }
+    }
+
+    /// One lost notification cost the record it belonged to and every one that filled its gap. It costs only its own now.
+    func testALostNotificationTakesOnlyItsOwnFrame() {
+        let big = bigFrame()
+        let records = (0..<9).map { n in frameFromPayload((0..<300).map { UInt8(($0 * 7 + n) & 0x7F) }, type: 47, seq: UInt8(n), cmd: 0) }
+        for lost in 1..<pieces(big).count {
+            let r = Reassembler()
+            var out: [[UInt8]] = []
+            for (i, part) in pieces(big).enumerated() where i != lost { out += r.feed(part) }
+            for record in records { for part in pieces(record) { out += r.feed(part) } }
+            XCTAssertEqual(out.filter { verifyFrame($0).ok }, records, "notification \(lost) lost")
+            XCTAssertEqual(out.filter { !verifyFrame($0).ok }.count, 1, "the damaged one is still shown")
+            XCTAssertEqual(r.unfinishedDrops, 1)
+        }
+    }
+
+    /// The short frame that ends a chunk must not wait for bytes that never come.
+    func testTheEndOfAChunkIsHeardBehindAnUnfinishedFrame() {
+        let end = frameFromPayload([3, 0, 0, 0, 1, 2, 3, 4], type: 49, seq: 9, cmd: 3)
+        let r = Reassembler()
+        for part in pieces(bigFrame()).dropLast() { XCTAssertTrue(r.feed(part).isEmpty) }
+        XCTAssertEqual(r.feed(end).last, end)
+    }
+
+    /// A frame with a wrong byte has its full length: it goes out once, and what follows is untouched.
+    func testADamagedFrameIsHandedOutOnce() {
+        var bad = bigFrame()
+        bad[900] ^= 0x01
+        let next = frameFromPayload([1, 2], type: 40)
+        let r = Reassembler()
+        var out: [[UInt8]] = []
+        for part in pieces(bad) + [next] { out += r.feed(part) }
+        XCTAssertEqual(out.first, bad)
+        XCTAssertEqual(out.last, next)
+        XCTAssertEqual(out.filter { verifyFrame($0).ok }, [next])
+    }
+
     func testLeadingGarbageIsSkipped() {
         let a = frameFromPayload([0x09], type: 40)
         let r = Reassembler()
