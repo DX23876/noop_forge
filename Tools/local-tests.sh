@@ -61,6 +61,9 @@ if [ "$APP" = 1 ] && ! xcrun simctl list devices available 2>/dev/null |
   exit 1
 fi
 
+# By its id: a name alone means the newest iOS that is installed, and there this phone may not exist.
+IOS_SIMULATOR_ID=$(xcrun simctl list devices available 2>/dev/null | sed -nE 's/^[[:space:]]+(.*) \(([0-9A-Fa-f-]{36})\).*$/\2 \1/p' | awk -v n="$IOS_SIMULATOR" 'substr($0, 38) == n { print $1; exit }')
+
 if [ "${#PACKAGES[@]}" -gt 0 ]; then
   echo "local-tests: swift test in ${#PACKAGES[@]} packages, side by side"
   python3 Tools/run_package_tests.py "${PACKAGES[@]}"
@@ -79,7 +82,7 @@ if [ "$APP" = 1 ]; then
   IOS_LOG="$DERIVED/ios-test.log"
   mkdir -p "$DERIVED"
   xcodebuild -project Strand.xcodeproj -scheme NOOPiOS \
-    -destination "platform=iOS Simulator,name=$IOS_SIMULATOR" \
+    -destination "platform=iOS Simulator,id=$IOS_SIMULATOR_ID" \
     -derivedDataPath "$DERIVED/ios" CODE_SIGNING_ALLOWED=NO test -quiet 2>&1 | tee "$IOS_LOG"
   # The app ships to iOS 17, but Swift only warns about a newer-OS conformance (EnumeratedSequence as a
   # collection, TupleContent as a View): that compiles and then crashes on iOS 17/18 (Settings, 12.0.1).

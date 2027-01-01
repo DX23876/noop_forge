@@ -420,6 +420,7 @@ struct RootTabView: View {
             .noopTint(forgeDesign ? ForgeColor.tabTint(forgeOpenTab) : StrandPalette.chargeColor)
             // Shared cards rest on their fill alone under the redesign, as its own cards do.
             .environment(\.noopQuietCardRims, forgeDesign)
+            .modifier(ForgeMeasuresTop())
             // #1841: the same "Hide bar when scrolling" preference the macOS settings screen exposes.
             // Here the system owns the behaviour — iOS 26's tab bar MINIMISES to a pill on scroll down
             // rather than sliding away entirely, so this is the platform's read of the same intent.

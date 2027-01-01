@@ -29,6 +29,7 @@ struct ForgeHeaderContent {
 /// marks the person's button only when it needs the wearer (`ForgeStrapMark`), and its page has the battery in words.
 struct ForgeLargeHeader: View {
     let content: ForgeHeaderContent
+    @Environment(\.forgeBareTop) private var bareTop
 
     var body: some View {
         HStack(alignment: .center, spacing: 0) {
@@ -52,6 +53,7 @@ struct ForgeLargeHeader: View {
         }
         .padding(.leading, ForgeSpacing.gutter)
         .padding(.trailing, ForgeSpacing.headerTrailing)
+        .padding(.top, bareTop)
         .padding(.bottom, 8)
     }
 
@@ -214,3 +216,24 @@ private struct ForgeHeaderGlass: ViewModifier {
     }
 }
 #endif
+
+/// The room a page keeps at the top where no clock stands above it. On an opened iPhone Duo the clock is at the side, and the titles touched the screen's edge.
+private struct ForgeBareTopKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
+
+extension EnvironmentValues {
+    var forgeBareTop: CGFloat {
+        get { self[ForgeBareTopKey.self] }
+        set { self[ForgeBareTopKey.self] = newValue }
+    }
+}
+
+/// Measured once around all tabs, so opening and closing the phone moves every page alike.
+struct ForgeMeasuresTop: ViewModifier {
+    @State private var isBare = false
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.forgeBareTop, isBare ? 16 : 0)
+            .onGeometryChange(for: Bool.self) { $0.safeAreaInsets.top < 8 } action: { isBare = $0 }
+    }
+}

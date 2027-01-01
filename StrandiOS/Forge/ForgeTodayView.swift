@@ -2244,10 +2244,11 @@ enum ForgeRecentSleep {
 private struct ForgeTodayPinned<Bar: View>: View {
     let passed: ForgeTodayRingsPassed
     let bar: Bar
+    @Environment(\.forgeBareTop) private var bareTop
 
     var body: some View {
         if passed.gone {
-            bar.transition(.move(edge: .top).combined(with: .opacity))
+            bar.padding(.top, bareTop).transition(.move(edge: .top).combined(with: .opacity))
         }
     }
 }
@@ -2260,6 +2261,7 @@ private struct ForgeTodayEdges: View {
     static let pinnedBarFoot: CGFloat = 52
     /// How far under the bar the cards fade back in.
     static let topFade: CGFloat = 44
+    @Environment(\.forgeBareTop) private var bareTop
 
     var body: some View {
         let heroHidden = passed.gone || passed.underClock
@@ -2267,7 +2269,7 @@ private struct ForgeTodayEdges: View {
             // Opaque down to the bar's foot, measured from the top of the screen, so the bar sits on the page's own
             // picture and never over the top edge of a tile row (unslop round 2026-12-18). A fixed 90 pt stopped
             // above the bar's foot on a phone with a Dynamic Island.
-            let solid = proxy.safeAreaInsets.top + Self.pinnedBarFoot
+            let solid = proxy.safeAreaInsets.top + bareTop + Self.pinnedBarFoot
             let depth = solid + Self.topFade
             Color.clear
                 // Over a place the edges fade into the canvas: the picture drawn again would be a second live painter.

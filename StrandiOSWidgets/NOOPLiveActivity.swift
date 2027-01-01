@@ -90,24 +90,55 @@ struct NOOPLiveActivity: Widget {
                 Text(context.attributes.title).font(.caption).foregroundStyle(.secondary)
             }
         } compactLeading: {
-            Image(systemName: "heart.fill").foregroundStyle(StrandPalette.statusCritical)
+            IslandHeart(bpm: NOOPLiveActivity.shownBpm(context), part: .leading)
         } compactTrailing: {
-            Text(verbatim: NOOPLiveActivity.shownBpm(context).map(String.init) ?? "–").islandFigure()
+            IslandHeart(bpm: NOOPLiveActivity.shownBpm(context), part: .trailing)
         } minimal: {
-            // The smallest form is all an iPhone shows beside another activity. It holds one thing, and that is the number.
-            if let bpm = NOOPLiveActivity.shownBpm(context) {
-                Text(verbatim: "\(bpm)").islandFigure().foregroundStyle(StrandPalette.statusCritical)
-            } else {
-                Image(systemName: "heart.fill").foregroundStyle(StrandPalette.statusCritical)
-            }
+            IslandHeart(bpm: NOOPLiveActivity.shownBpm(context), part: .alone)
         }
     }
 }
 
-private extension Text {
-    /// Three figures have to fit a circle of 28 points, the room a narrow island leaves (iPhone Duo, or an iPhone held sideways).
-    func islandFigure() -> some View {
-        font(.system(size: 14, weight: .semibold, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+/// The live heart rate in the small forms of the Dynamic Island. A heart on one side and the number on the other where there is room; where there is only one
+/// small circle, both stand in it. A heart alone says nothing (a tester with an iPhone Duo saw just that).
+private struct IslandHeart: View {
+    enum Part { case leading, trailing, alone }
+    let bpm: Int?
+    let part: Part
+    #if compiler(>=6.4)
+    @Environment(\.self) private var environment
+    /// A narrow island: iPhone Duo, an iPhone held sideways, or several activities at once.
+    private var isNarrow: Bool { if #available(iOS 27.0, *) { environment.isDynamicIslandLimitedInWidth } else { false } }
+    #else
+    private var isNarrow: Bool { false }
+    #endif
+
+    var body: some View {
+        switch part {
+        case .alone: together
+        case .leading: if isNarrow { together } else { heart }
+        case .trailing: if !isNarrow { Text(verbatim: bpm.map(String.init) ?? "–").modifier(Figure(size: 15)) }
+        }
+    }
+
+    private var heart: some View { Image(systemName: "heart.fill").foregroundStyle(StrandPalette.statusCritical) }
+
+    /// Three figures have to fit a circle of 28 points.
+    @ViewBuilder private var together: some View {
+        if let bpm {
+            VStack(spacing: 0) {
+                heart.font(.system(size: 8))
+                Text(verbatim: "\(bpm)").modifier(Figure(size: 13))
+            }
+            .accessibilityElement(children: .ignore).accessibilityLabel(Text(verbatim: "\(bpm)"))
+        } else { heart }
+    }
+
+    private struct Figure: ViewModifier {
+        let size: CGFloat
+        func body(content: Content) -> some View {
+            content.font(.system(size: size, weight: .semibold, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+        }
     }
 }
 
