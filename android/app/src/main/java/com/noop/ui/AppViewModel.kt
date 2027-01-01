@@ -2363,7 +2363,13 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
      * [strapReady] comes from the screen, which reads the live connection state; the strap is asked but
      * never decides the line, because an offload runs for minutes behind its own progress.
      */
-    suspend fun refreshConnectedSources(strapReady: Boolean): CoreSourceRefresh.Verdict? {
+    suspend fun refreshConnectedSources(strapReady: Boolean): CoreSourceRefresh.Verdict? =
+        // Not on the page's own scope: the gesture is made on one page and the import can take minutes. Leaving the
+        // page cancelled it half way, so what Health Connect had for the last days never arrived (issue #207). The
+        // page that is left only stops waiting for the line.
+        viewModelScope.async { fetchConnectedSources(strapReady) }.await()
+
+    private suspend fun fetchConnectedSources(strapReady: Boolean): CoreSourceRefresh.Verdict? {
         // #91: a pull to refresh is where the cache was seen to grow, so it is checked here as well as at launch.
         withContext(Dispatchers.IO) { runCatching { com.noop.storage.CacheJanitor.run(getApplication()) } }
         val connected = buildSet {
@@ -2509,19 +2515,28 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
                     .fold({ HcImportOutcome.Done(it.message, succeeded = !it.failed,
                                                  brought = it.counts.values.sum()) },
-                          { HcImportOutcome.Done(it.message ?: "Health Connect import failed", succeeded = false) })
+                          {
+                              if (it is kotlinx.coroutines.CancellationException) throw it
+                              HcImportOutcome.Done(it.message ?: "Health Connect import failed", succeeded = false)
+                          })
             }
-            if (outcome is HcImportOutcome.Done && outcome.succeeded) {
-                val t = System.currentTimeMillis()
-                NoopPrefs.setHcLastSync(appContext, t)
-                _hcLastSync.value = t
-            }
+            if (outcome is HcImportOutcome.Done && outcome.succeeded) noteHealthConnectRead()
             return outcome
         } finally {
             // The importer begins its progress and leaves ending it to the caller, who holds the slot.
             com.noop.ingest.ImportProgress.end(appContext)
             _hcSyncing.value = false
         }
+    }
+
+    /**
+     * Everything up to now has been read, whoever asked for it. The import started on Health Connect's page did not
+     * count, so the page went on saying "not synced yet" and the next launch read the same months once more.
+     */
+    fun noteHealthConnectRead() {
+        val t = System.currentTimeMillis()
+        NoopPrefs.setHcLastSync(appContext, t)
+        _hcLastSync.value = t
     }
 
     /** How many screens currently want the live HR stream (Live, Health Monitor, …). The stream stays

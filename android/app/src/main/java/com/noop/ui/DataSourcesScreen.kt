@@ -323,6 +323,7 @@ fun DataSourcesScreen(vm: AppViewModel, onOpenIntervalsICU: (() -> Unit)? = null
                 runImport(onFinished = { summary ->
                     // A failed import keeps its own note and problems below; the end line says only what was kept.
                     if (!summary.failed) {
+                        vm.noteHealthConnectRead()
                         val today = java.time.LocalDate.now()
                         val from = today.minusMonths(NoopPrefs.importMonths(context)).toString()
                         hcDoneDays = runCatching { vm.repo.appleDailyCount("health-connect", from, today.toString()) }.getOrNull()

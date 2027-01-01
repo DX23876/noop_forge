@@ -103,6 +103,15 @@ object HealthConnectImporter {
     private fun failedText() = ImportFailures.text(ImportFailures.Problem.UNKNOWN, ImportFailures.Source.APPLE_HEALTH)
 
     /**
+     * Lets a cancelled import end instead of counting it as a read that failed. Every `catch` in this file says it
+     * first: without it a run that lost its scope went on through every record type, wrote nothing and told the wearer
+     * "The coroutine scope left the composition" a dozen times (issue #207).
+     */
+    private fun Exception.passOnCancel() {
+        if (this is kotlin.coroutines.cancellation.CancellationException) throw this
+    }
+
+    /**
      * Opt-in profile weight sync, in one place because two callers need it: the whole-window [import] at
      * its end, and [importAll] after its last block. Best-effort — a profile write must not sink an
      * otherwise good import — but a cancelled import still stops here rather than carrying on.
@@ -111,7 +120,7 @@ object HealthConnectImporter {
         try {
             HealthConnectWeightSync.syncFromRepository(context, repo)
         } catch (e: Exception) {
-            if (e is kotlin.coroutines.cancellation.CancellationException) throw e
+            e.passOnCancel()
         }
     }
 
@@ -582,6 +591,7 @@ object HealthConnectImporter {
         // Refile any legacy Health Connect data that landed in the shared "apple-health" bucket before
         // #34 BEFORE importing, so a re-import refiles cleanly instead of duplicating across both sources.
         if (isFirstBlock) try { repo.refileLegacyHealthConnect() } catch (e: Exception) {
+            e.passOnCancel()
             ImportProgress.quietFailure(context, "refiling legacy rows", e.message ?: e::class.java.simpleName)
         }
         // #112 follow-up heal: purge the shadow rows earlier imports wrote while the covered-days
@@ -590,10 +600,12 @@ object HealthConnectImporter {
         // own gate is read so the healed coverage is what gets consulted. Idempotent, best-effort
         // like the refile above.
         try { repo.purgeHcShadowedStrapDays() } catch (e: Exception) {
+            e.passOnCancel()
             ImportProgress.quietFailure(context, "purging shadowed strap days", e.message ?: e::class.java.simpleName)
         }
         // Other apps' meals for the energy plan, with every import, not only when the Food page opens.
         try { FoodHealthConnect.importDays(context) } catch (e: Exception) {
+            e.passOnCancel()
             ImportProgress.quietFailure(context, "reading meals", e.message ?: e::class.java.simpleName)
         }
 
@@ -603,6 +615,7 @@ object HealthConnectImporter {
         val granted = try {
             client.permissionController.getGrantedPermissions()
         } catch (e: Exception) {
+            e.passOnCancel()
             return ImportSummary.failure(SOURCE, failedText(), "could not read permissions: ${e.message}")
         }
         // #645 follow-up: a user who predates the category selector has nothing stored — recover their
@@ -788,7 +801,8 @@ object HealthConnectImporter {
                 val asleepMin = asleepMinutes(r)
                 val totalMin = if (asleepMin > 0.0) asleepMin
                 else (r.endTime.epochSecond - r.startTime.epochSecond) / 60.0
-                b.sleepMin += totalMin
+                // Per writer, as the steps and calories above: a watch and a sleep app that both tell of one night slept once.
+                b.sleepBySource.merge(r.metadata.dataOrigin.packageName, totalMin, Double::plus)
                 b.hasSleep = true
                 // #983: also keep the session itself so the Sleep screen has a night to show. startTs/endTs
                 // are epoch SECONDS (what repo.sleepSessions queries). Per-stage minutes -> stagesJSON in the
@@ -1032,6 +1046,7 @@ object HealthConnectImporter {
                 hydrationMl[day] = (hydrationMl[day] ?: 0.0) + r.volume.inMilliliters
             }
         } catch (e: Exception) {
+            e.passOnCancel()
             return ImportSummary.failure(SOURCE, failedText(), "read failed: ${e.message}")
         }
 
@@ -1057,6 +1072,7 @@ object HealthConnectImporter {
             try {
                 HydrationStore.setImported(repo, HydrationStore.importWindow(windowDays, hydrationMl))
             } catch (e: Exception) {
+                e.passOnCancel()
                 // Best-effort: a hydration write failure must not sink an otherwise good import. It is
                 // data the wearer chose, though, so it is said rather than swallowed.
                 ImportProgress.problem(context, ImportType.HYDRATION.storageKey,
@@ -1168,7 +1184,7 @@ object HealthConnectImporter {
             if (day !in coveredDays) {
                 val rhr = if (a.rhrCount > 0) round(a.rhrSum.toDouble() / a.rhrCount).toInt() else null
                 val hrv = if (a.hrvCount > 0) round1(a.hrvSum / a.hrvCount) else null
-                val sleep = if (a.hasSleep) round1(a.sleepMin) else null
+                val sleep = if (a.hasSleep) round1(maxSourceDouble(a.sleepBySource)) else null
                 val spo2 = if (a.spo2Count > 0) round1(a.spo2Sum / a.spo2Count) else null
                 val resp = if (a.respCount > 0) round1(a.respSum / a.respCount) else null
                 val exCount = if (a.exerciseCount > 0) a.exerciseCount else null
@@ -1239,6 +1255,7 @@ object HealthConnectImporter {
                                      longest.map { workoutWriters[it] })
             }
         } catch (e: Exception) {
+            e.passOnCancel()
             ImportProgress.problem(context, kindKey = null, reason = e.message ?: e::class.java.simpleName)
             return ImportFailures.of(SOURCE, ImportFailures.Source.APPLE_HEALTH, ImportFailures.problem(e), "saving failed: ${e.message}")
         }
@@ -1298,6 +1315,7 @@ object HealthConnectImporter {
         val granted = try {
             client.permissionController.getGrantedPermissions()
         } catch (e: Exception) {
+            e.passOnCancel()
             return null
         }
         if (HealthPermission.getReadPermission(StepsRecord::class) !in granted) return null
@@ -1352,6 +1370,7 @@ object HealthConnectImporter {
         val existing = try {
             repo.appleDaily(HC_DEVICE, dayKey, dayKey).firstOrNull()
         } catch (e: Exception) {
+            e.passOnCancel()
             // The row could not be read, so what an upsert would wipe is unknown: leave it alone.
             return null
         }
@@ -1371,6 +1390,7 @@ object HealthConnectImporter {
             }
             if (hourRows.isNotEmpty()) repo.upsertAppleStepHours(hourRows)
         } catch (e: Exception) {
+            e.passOnCancel()
             return existing?.steps
         }
         return sum.toInt()
@@ -1419,6 +1439,7 @@ object HealthConnectImporter {
                 pageToken = response.pageToken
             } while (pageToken != null)
         } catch (e: Exception) {
+            e.passOnCancel()
             // One record type failing (e.g. a device/SDK validation quirk like "count must not be less
             // than 1" seen on some Health Connect builds) must NOT abort the whole import — log it and
             // keep whatever was read, so every other data type still comes in (issue #34). The reads
@@ -1444,6 +1465,7 @@ object HealthConnectImporter {
         try {
             coveredDaySet(repo.days(deviceId))
         } catch (e: Exception) {
+            e.passOnCancel()
             emptySet()
         }
 
@@ -1459,6 +1481,7 @@ object HealthConnectImporter {
                 isStrapNativeSourceId(it)
             }
         } catch (e: Exception) {
+            e.passOnCancel()
             setOf(WHOOP, WHOOP_COMPUTED)
         }
 
@@ -2039,7 +2062,7 @@ object HealthConnectImporter {
         var hrvSum: Double = 0.0
         var hrvCount: Int = 0
 
-        var sleepMin: Double = 0.0
+        val sleepBySource = HashMap<String, Double>()
         var hasSleep: Boolean = false
 
         var spo2Sum: Double = 0.0
