@@ -1137371,6 +1137371,180 @@
         }
       }
     },
+    "**Android.** The app keeps answering while it works through your history." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Android.** Die App reagiert weiter, während sie deinen Verlauf durchrechnet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Android.** La app sigue respondiendo mientras procesa tu historial."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Android.** L'app continue de répondre pendant qu'elle calcule ton historique."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Android.** L'app continua a rispondere mentre elabora la tua cronologia."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Android.** Aplikacja nadal reaguje, gdy przelicza twoją historię."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Android.** A app continua a responder enquanto processa o teu histórico."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Android.** Приложение продолжает отвечать, пока пересчитывает вашу историю."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Android。**应用在计算你的历史记录时仍会正常响应。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Android。**App 在計算你的歷史記錄時仍會正常回應。"
+          }
+        }
+      }
+    },
+    "**Imports.** A gap in a workout file is no longer a pulse of 255, and stones, yards and nights from two apps are read right." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Importe.** Eine Lücke in einer Trainingsdatei ist kein Puls von 255 mehr. Stones, Yards und Nächte aus zwei Apps werden richtig gelesen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Importaciones.** Un hueco en un archivo de entrenamiento ya no es un pulso de 255, y las stones, las yardas y las noches de dos apps se leen bien."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Importations.** Un trou dans un fichier d'entraînement n'est plus un pouls de 255. Les stones, les yards et les nuits venant de deux apps sont bien lus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Importazioni.** Un vuoto in un file di allenamento non è più un battito di 255. Stone, iarde e notti da due app vengono letti correttamente."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Importy.** Przerwa w pliku treningu to już nie tętno 255, a kamienie, jardy i noce z dwóch aplikacji są odczytywane poprawnie."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Importações.** Uma falha num ficheiro de treino já não é um pulso de 255, e stones, jardas e noites de duas apps são lidas corretamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Импорт.** Пропуск в файле тренировки больше не считается пульсом 255, а стоуны, ярды и ночи из двух приложений читаются правильно."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**导入。**训练文件中的空缺不再显示为 255 的心率，英石、码以及来自两个应用的夜间睡眠也能正确读取。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**匯入。**訓練檔案中的空缺不再顯示為 255 的心率，英石、碼以及來自兩個 App 的夜間睡眠也能正確讀取。"
+          }
+        }
+      }
+    },
+    "**iPhone Duo.** The small circle at the top shows your heart rate, not only a heart." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**iPhone Duo.** Der kleine Kreis oben zeigt deine Herzfrequenz und nicht nur ein Herz."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**iPhone Duo.** El círculo pequeño de arriba muestra tu frecuencia cardíaca y no solo un corazón."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**iPhone Duo.** Le petit cercle en haut affiche ta fréquence cardiaque, et pas seulement un cœur."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**iPhone Duo.** Il piccolo cerchio in alto mostra la tua frequenza cardiaca, non solo un cuore."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**iPhone Duo.** Małe kółko u góry pokazuje twoje tętno, a nie tylko serce."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**iPhone Duo.** O pequeno círculo no topo mostra a tua frequência cardíaca e não apenas um coração."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**iPhone Duo.** Маленький круг вверху показывает ваш пульс, а не только сердце."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**iPhone Duo。**顶部的小圆圈会显示你的心率，而不只是一颗心。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**iPhone Duo。**頂部的小圓圈會顯示你的心率，而不只是一顆心。"
+          }
+        }
+      }
+    },
     "Choose at least two days to start." : {
       "localizations" : {
         "de" : {
@@ -1163011,6 +1163185,64 @@
         }
       }
     },
+    "**Steps.** The page shows what your strap counted again, and a nap no longer starts your day anew." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Schritte.** Die Seite zeigt wieder, was dein Strap gezählt hat. Ein Nickerchen lässt den Tag nicht mehr von vorn beginnen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Pasos.** La página vuelve a mostrar lo que contó tu pulsera, y una siesta ya no reinicia el día."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Pas.** La page affiche de nouveau ce que ton bracelet a compté, et une sieste ne relance plus ta journée à zéro."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Passi.** La pagina mostra di nuovo quelli contati dalla fascia, e un pisolino non fa più ripartire la giornata da zero."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Kroki.** Strona znów pokazuje to, co policzyła opaska, a drzemka nie zaczyna już dnia od nowa."
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Passos.** A página volta a mostrar o que a tua pulseira contou, e uma sesta já não recomeça o dia do zero."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**Шаги.** Страница снова показывает то, что насчитал браслет, а дневной сон больше не начинает день заново."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**步数。**页面重新显示手环记录的步数，小睡也不会再让一天从头计算。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "**步數。**頁面重新顯示手環記錄的步數，小睡也不會再讓一天從頭計算。"
+          }
+        }
+      }
+    },
     "**Today's session first.** Training opens on what is due today and you can always pick another workout. New are ready programmes, record days and steps to your first pull-up." : {
       "localizations" : {
         "de" : {
@@ -1184653,6 +1184885,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一步一步學會你還做不到的動作。你記錄的組數會帶你前進。"
+          }
+        }
+      }
+    },
+    "Steps, pulse and sleep put right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte, Puls und Schlaf stimmen wieder"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pasos, pulso y sueño corregidos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas, pouls et sommeil corrigés"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passi, battito e sonno corretti"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kroki, tętno i sen poprawione"
+          }
+        },
+        "pt-PT" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passos, pulso e sono corrigidos"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шаги, пульс и сон исправлены"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步数、心率和睡眠已修正"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "步數、心率和睡眠已修正"
           }
         }
       }

@@ -27,7 +27,7 @@ object AppChangelog {
      * Bump this when you add a release below. The "What's New" sheet shows automatically when the
      * stored last-seen version is behind this. (Decoupled from the bundle version on purpose.)
      */
-    const val CURRENT_VERSION = "13.3.0"
+    const val CURRENT_VERSION = "13.3.1"
 
     data class Release(
         val version: String,
@@ -38,6 +38,17 @@ object AppChangelog {
 
     /** Newest first. */
     val releases: List<Release> = listOf(
+        Release(
+            version = "13.3.1",
+            title = uiString(R.string.l10n_app_changelog_steps_pulse_and_sleep_put_right_e3dfaa48),
+            date = "January 2027",
+            items = listOf(
+                "**Steps.** The page shows what your strap counted again, and a nap no longer starts your day anew.",
+                "**iPhone Duo.** The small circle at the top shows your heart rate, not only a heart.",
+                "**Android.** The app keeps answering while it works through your history.",
+                "**Imports.** A gap in a workout file is no longer a pulse of 255, and stones, yards and nights from two apps are read right.",
+            ),
+        ),
         Release(
             version = "13.3.0",
             title = uiString(R.string.l10n_app_changelog_your_day_your_look_586f413f),
