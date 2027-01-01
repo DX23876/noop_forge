@@ -31,7 +31,9 @@ jobs:
   ios-build:
     name: Build unsigned IPA
     if: github.ref == 'refs/heads/main'
-    runs-on: macos-26
+    # xcode-27, not macos-26: what the app does on an iPhone Duo (the narrow island, the fold) is iOS 27 API and sits
+    # behind `#if compiler`, so a build with Xcode 26 compiles and silently leaves it out.
+    runs-on: xcode-27
     # The Training Studio Release build took 64 minutes in the 13.1 testing workflow.
     timeout-minutes: 110
     # Exposed so the jobs below attach to the SAME release without re-deriving the
@@ -93,17 +95,10 @@ jobs:
       - name: Select Xcode
         run: |
           set -euo pipefail
-          for xcode_path in \
-            "/Applications/Xcode_26.5.app/Contents/Developer" \
-            "/Applications/Xcode_26.4.1.app/Contents/Developer" \
-            "/Applications/Xcode_26.4.app/Contents/Developer" \
-            "/Applications/Xcode.app/Contents/Developer"
-          do
-            if [[ -d "$xcode_path" ]]; then
-              sudo xcode-select -s "$xcode_path"
-              break
-            fi
-          done
+          # 27.3 exactly, the version the app is built and looked at with. No fallback: an older one builds a lesser app.
+          xcode_path="/Applications/Xcode_27.3.app/Contents/Developer"
+          [[ -d "$xcode_path" ]] || { echo "::error::Xcode 27.3 is not on this runner: $(ls -d /Applications/Xcode*.app | tr '\n' ' ')"; exit 1; }
+          sudo xcode-select -s "$xcode_path"
           xcodebuild -version
 
       # NOOPiOS links the llama XCFramework. The bootstrap also verifies the pinned model in the checkout.
