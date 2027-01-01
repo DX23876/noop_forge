@@ -206,6 +206,11 @@ object SmartAlarmScheduler {
      * morning. Skipping the day is a cleaner statement of that than adjusting a date afterwards, and it
      * cannot land on a disabled day because the loop only ever considers enabled ones.
      *
+     * With a window that crosses midnight the deadline it has just rung for lies on the NEXT day: rung at
+     * 23:55 for 00:20, the day after is the one to leave out (issue 211). So after a fire everything up to
+     * one window from now is left out too, and the walk goes one day further, because with a single enabled
+     * weekday the next deadline is then eight days ahead.
+     *
      * Pure but for the clock passed in, so every one of those cases is unit-testable without an
      * AlarmManager. Returns null only if no day is reachable, which [SmartAlarmStore.weekdays]'s 1..7
      * filter already prevents.
@@ -217,7 +222,8 @@ object SmartAlarmScheduler {
         afterFire: Boolean = false,
         targetForDay: (Int) -> Int,
     ): Calendar? {
-        for (offset in 0..7) {
+        val rungUntil = if (afterFire) now.timeInMillis + windowMinutes * 60_000L else now.timeInMillis
+        for (offset in 0..8) {
             if (afterFire && offset == 0) continue
             val candidate = (now.clone() as Calendar).apply {
                 add(Calendar.DAY_OF_YEAR, offset)
@@ -230,7 +236,7 @@ object SmartAlarmScheduler {
             candidate.set(Calendar.MINUTE, deadlineMin % 60)
             candidate.set(Calendar.SECOND, 0)
             candidate.set(Calendar.MILLISECOND, 0)
-            if (candidate.timeInMillis > now.timeInMillis) return candidate
+            if (candidate.timeInMillis > rungUntil) return candidate
         }
         return null
     }

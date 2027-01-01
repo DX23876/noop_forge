@@ -150,6 +150,23 @@ class PhoneAlarmWeekdayTest {
         assertEquals(Calendar.THURSDAY, d.get(Calendar.DAY_OF_WEEK))
     }
 
+    /** Rung at 23:55 for a deadline of 00:20: that one is over although it lies on the next day. */
+    @Test fun afterFiringBeforeMidnightTheSameWindowDoesNotRingAgain() {
+        val rung = mondayAt(hour = 23).apply { set(Calendar.MINUTE, 55) }
+        val d = deadline(rung, target = 23 * 60 + 50, window = 30, afterFire = true)!!
+        assertEquals(26, d.get(Calendar.DAY_OF_MONTH))
+        assertEquals(20, d.get(Calendar.MINUTE))
+    }
+
+    /** The same with one day a week: the next one is eight days ahead, and not never. */
+    @Test fun afterFiringBeforeMidnightTheOnlyWeekdayComesAgain() {
+        val rung = mondayAt(hour = 23).apply { set(Calendar.MINUTE, 55) }
+        val d = deadline(rung, weekdays = setOf(Calendar.TUESDAY), target = 23 * 60 + 50, window = 30, afterFire = true)!!
+        assertEquals(Calendar.TUESDAY, d.get(Calendar.DAY_OF_WEEK))
+        assertEquals(1, d.get(Calendar.DAY_OF_MONTH))
+        assertEquals(Calendar.SEPTEMBER, d.get(Calendar.MONTH))
+    }
+
     /**
      * `target + window` can roll past midnight. The deadline stays on the ENABLED day and the window
      * opens the previous evening — the same relationship the single-time version produced.
