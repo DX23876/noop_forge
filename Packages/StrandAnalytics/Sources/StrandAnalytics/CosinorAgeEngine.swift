@@ -238,17 +238,25 @@ public enum CosinorAgeEngine {
                                                    tzOffsetSeconds: Int) -> [MinuteBuckets] {
         guard !samples.isEmpty else { return [] }
         struct Acc { var sum = [Double](repeating: 0, count: 1440); var cnt = [Int](repeating: 0, count: 1440) }
+        func localDay(_ ts: Int) -> Int { Int((Double(ts + tzOffsetSeconds) / 86400.0).rounded(.down)) }
+        // The day being filled is held outside the dictionary: a value read out, changed and put back is copied, both
+        // 1,440-minute arrays of it, for every one of a week's 600,000 seconds.
         var byDay: [Int: Acc] = [:]
+        var current = localDay(samples[0].ts), acc = Acc()
         for s in samples {
             let local = s.ts + tzOffsetSeconds
-            let dayNum = Int((Double(local) / 86400.0).rounded(.down))
+            let dayNum = localDay(s.ts)
             let secOfDay = local - dayNum * 86400
             let minute = min(minutesPerDay - 1, max(0, secOfDay / 60))
-            var acc = byDay[dayNum] ?? Acc()
+            if dayNum != current {
+                byDay[current] = acc
+                acc = byDay.removeValue(forKey: dayNum) ?? Acc()
+                current = dayNum
+            }
             acc.sum[minute] += s.g * 1000.0     // g → mg
             acc.cnt[minute] += 1
-            byDay[dayNum] = acc
         }
+        byDay[current] = acc
         return byDay.keys.sorted().map { dayNum in
             let acc = byDay[dayNum]!
             let means: [Double?] = (0..<minutesPerDay).map { acc.cnt[$0] > 0 ? acc.sum[$0] / Double(acc.cnt[$0]) : nil }
@@ -305,8 +313,24 @@ public enum CosinorAgeEngine {
     /// we recover amplitude = √(β²+γ²) and the phase φ = atan2(−γ, β), then shift φ into (−2π, 0] to match
     /// the reference `phi1` convention (this is the cosine phase OFFSET, not a peak clock time).
     public static func cosinorMinuteLevel(_ days: [DaySeries]) -> CosinorFit? {
-        guard !days.isEmpty else { return nil }
+        cosinorMinuteLevel(days, waves: waves(days: days.count))
+    }
+
+    /// The daily cosine and sine at each running minute 1…N of `days` days. They depend on the minute alone, so the
+    /// fits of one week share them: `jackknifeSD` fits the week again for every day it leaves out.
+    private static func waves(days: Int) -> [(c: Double, s: Double)] {
         let w = 2.0 * Double.pi / Double(minutesPerDay)
+        var out: [(c: Double, s: Double)] = []
+        out.reserveCapacity(days * minutesPerDay)
+        for t in 0..<(days * minutesPerDay) {
+            let angle = w * Double(t + 1)
+            out.append((c: cos(angle), s: sin(angle)))
+        }
+        return out
+    }
+
+    private static func cosinorMinuteLevel(_ days: [DaySeries], waves: [(c: Double, s: Double)]) -> CosinorFit? {
+        guard !days.isEmpty else { return nil }
         var sumY = 0.0, sumC = 0.0, sumS = 0.0
         var sumCC = 0.0, sumSS = 0.0, sumCS = 0.0
         var sumYC = 0.0, sumYS = 0.0
@@ -316,8 +340,7 @@ public enum CosinorAgeEngine {
             for slot in 0..<minutesPerDay {
                 t += 1
                 guard let y = day.minutes[slot] else { continue }
-                let c = cos(w * Double(t))
-                let s = sin(w * Double(t))
+                let (c, s) = waves[t - 1]
                 sumY += y; sumC += c; sumS += s
                 sumCC += c * c; sumSS += s * s; sumCS += c * s
                 sumYC += y * c; sumYS += y * s
@@ -459,11 +482,12 @@ public enum CosinorAgeEngine {
     /// the phase — untouched.
     public static func jackknifeSD(days: [DaySeries], age: Double, sex: Sex) -> Double? {
         guard days.count >= 3 else { return nil }
+        let waves = waves(days: days.count - 1)
         var ages: [Double] = []
         for skip in days.indices {
             var subset = days
             subset.remove(at: skip)
-            guard let fit = cosinorMinuteLevel(subset), fit.mesor > 0,
+            guard let fit = cosinorMinuteLevel(subset, waves: waves), fit.mesor > 0,
                   fit.amplitude / abs(fit.mesor) >= minRelativeAmplitude else { continue }
             let ba = biologicalAge(mesor: fit.mesor, amplitude: fit.amplitude,
                                    acrophaseRadians: fit.acrophaseRadians, age: age, sex: sex)
