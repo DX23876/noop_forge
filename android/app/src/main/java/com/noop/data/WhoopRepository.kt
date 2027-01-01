@@ -2633,7 +2633,8 @@ class WhoopRepository(
      *  no buffer is needed). The +1-day read buffer in [resolvedRows] so a wake-day-keyed night that sorts
      *  just past the requested upper bound still resolves the selected day (#614). */
     private fun bufferDayAfter(day: String): String =
-        runCatching { java.time.LocalDate.parse(day).plusDays(1).toString() }.getOrDefault(day)
+        // The day after "9999-12-31" is "+10000-01-01", which sorts before every real day and emptied the read.
+        runCatching { java.time.LocalDate.parse(day).plusDays(1).toString() }.getOrDefault(day).takeIf { it > day } ?: day
 
     /**
      * A compact snapshot of how much history each source holds, for the Data Sources "Freshness

@@ -32,6 +32,24 @@ final class DeviceFallbackResolverTests: XCTestCase {
         } else { XCTFail("the watch's rows are labelled Apple Watch") }
     }
 
+    /// A strap that counts steps itself keeps them in the daily rows only. The Steps page asks for the whole history and
+    /// found none of them, since the day after the last possible day sorts before every real one (#213).
+    func testTheWholeHistoryHoldsTheStrapsOwnSteps() async throws {
+        XCTAssertEqual(MetricResolver.dayAfter("2026-12-31"), "2027-01-01")
+        XCTAssertEqual(MetricResolver.dayAfter("9999-12-31"), "9999-12-31")
+        let store = try await WhoopStore.inMemory()
+        try await store.upsertDailyMetrics(["2026-12-31": 3_235, "2027-01-01": 379].map { day, steps in
+            DailyMetric(day: day, totalSleepMin: nil, efficiency: nil, deepMin: nil, remMin: nil, lightMin: nil,
+                        disturbances: nil, restingHr: nil, avgHrv: nil, recovery: nil, strain: nil,
+                        exerciseCount: nil, steps: steps)
+        }, deviceId: "my-whoop-noop")
+        for (from, to) in [("2026-12-31", "2027-01-01"), ("0000-01-01", "9999-12-31")] {
+            let steps = await MetricResolver.resolvedSteps(store: store, actualWhoopSource: "my-whoop", from: from, to: to,
+                                                           source: .automatic)
+            XCTAssertEqual(steps.points.map(\.value), [3_235, 379], "\(from) to \(to)")
+        }
+    }
+
     func testNoWatchRowsLeavesTheResolutionAsBefore() async throws {
         let store = try await WhoopStore.inMemory()
         try await store.upsertDailyMetrics([row("2026-12-01", recovery: 70)], deviceId: "my-whoop-noop")

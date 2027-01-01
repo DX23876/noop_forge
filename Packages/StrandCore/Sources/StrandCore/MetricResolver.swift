@@ -430,6 +430,9 @@ public enum MetricResolver {
         guard let d = dayFormatter.date(from: day),
               let next = Calendar(identifier: .gregorian).date(byAdding: .day, value: 1, to: d)
         else { return day }
-        return dayFormatter.string(from: next)
+        // Days are compared as text. The day after "9999-12-31", the end of every whole-history read, is
+        // "10000-01-01" and sorts before all real days: the read came back empty (DX23876/noop_forge#213).
+        let after = dayFormatter.string(from: next)
+        return after > day ? after : day
     }
 }
