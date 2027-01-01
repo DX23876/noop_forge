@@ -378,8 +378,10 @@ LANGUAGE_SCRIPTS = {
     "latin-ext": ("pl", "cs", "sk", "sl", "hr", "bs", "hu", "ro", "tr", "lv", "lt", "et", "mt", "eo", "cy", "az"),
 }
 CARD_KEYS = {"borderWidth", "borderOpacity", "shadow", "topHighlight", "glass"}
-RING_KEYS = {"trackOpacity", "cap", "thickness", "style"}
-RING_OPTIONAL = frozenset({"style"})
+RING_KEYS = {"trackOpacity", "cap", "thickness", "style", "own", "kept"}
+RING_OPTIONAL = frozenset({"style", "own", "kept"})
+# The rings' own colours the editor keeps while they are switched off (`ring.kept`), in the editor's order.
+KEPT_RINGS = ("charge", "effort", "rest")
 
 
 class ThemeError(ValueError):
@@ -640,6 +642,13 @@ def normalise(raw: dict, *, strict: bool = True) -> dict:
         if ring_raw["style"] not in RING_STYLES:
             raise ThemeError(f"{tid}.ring.style: one of {RING_STYLES}")
         ring["style"] = ring_raw["style"]
+    if ring_raw.get("own") is not None:
+        if not isinstance(ring_raw["own"], bool):
+            raise ThemeError(f"{tid}.ring.own: true or false")
+        ring["own"] = ring_raw["own"]
+    if ring_raw.get("kept") is not None:
+        _keys(ring_raw["kept"], set(KEPT_RINGS), f"{tid}.ring.kept")
+        ring["kept"] = {k: _pair(ring_raw["kept"][k], f"{tid}.ring.kept.{k}") for k in KEPT_RINGS}
 
     washes = raw.get("washes")
     if washes is not None:
@@ -1596,6 +1605,7 @@ def emit_core_rules(families: list[dict] | None = None, themes: list[dict] | Non
              f"    static let ringCaps: [String] = {_swift_list(RING_CAPS)}",
              f"    static let ringStyles: [String] = {_swift_list(RING_STYLES)}",
              f"    static let ringOptional: Set<String> = {_swift_list(sorted(RING_OPTIONAL))}",
+             f"    static let keptRings: [String] = {_swift_list(KEPT_RINGS)}",
              f"    static let washes: [String] = {_swift_list(WASHES)}",
              f"    static let skyKeys: [String] = {_swift_list(SKY_KEYS)}",
              f"    static let sceneColors: [String] = {_swift_list(SCENE_COLORS)}",
@@ -1683,7 +1693,8 @@ def resolved(theme: dict) -> dict[str, str]:
     t.pop("order")
     if t["washes"] is None:
         raise ThemeError(f"{t['id']}: the parity list needs a theme's own washes")
-    t["ring"].setdefault("style", None)
+    for key in ("style", "own", "kept"):
+        t["ring"].setdefault(key, None)
     t["scene"] = {**default_scene(), **SCENE_FLAGS, **(t["scene"] or {})}
     thumb = {"light": "#FFFFFF", "dark": t["colors"]["surfaceTop"]["dark"]}
     t["chrome"] = {**default_chrome(), "segmentThumb": thumb, **(t["chrome"] or {})}
@@ -1726,7 +1737,8 @@ def complete_theme() -> dict:
         "fonts": {r: {"family": "system-serif", "weight": WEIGHTS[i % len(WEIGHTS)]} for i, r in enumerate(FONT_ROLES)},
         "radii": {k: i + 1 for i, k in enumerate(ALL_RADII)}, "spacing": {k: i + 0.5 for i, k in enumerate(ALL_SPACING)},
         "card": {"borderWidth": 1.5, "borderOpacity": 0.3, "shadow": True, "topHighlight": True, "glass": {"top": 0.2, "bottom": 0.1}},
-        "ring": {"trackOpacity": 0.2, "cap": "butt", "thickness": 1.2, "style": "gauge"}, "washes": tones(WASHES),
+        "ring": {"trackOpacity": 0.2, "cap": "butt", "thickness": 1.2, "style": "gauge", "own": False, "kept": tones(KEPT_RINGS)},
+        "washes": tones(WASHES),
         "scene": {"sky": [{"hour": h, **tones(SKY_KEYS)} for h in (0, 12.5, 24)], **tones(SCENE_COLORS, "80"),
                   **{k: not v for k, v in SCENE_FLAGS.items()}},
         "chrome": tones(CHROME_KEYS),

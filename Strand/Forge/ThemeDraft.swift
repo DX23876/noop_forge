@@ -32,6 +32,9 @@ struct ThemeDraft: Equatable {
     var ringCharge: String?
     var ringEffort: String?
     var ringRest: String?
+    /// The rings' own colours (Recovery, Strain, Sleep) while they are switched off; nil while they are on or were never
+    /// other than the scores'.
+    var keptRings: [String]?
     /// The title role's family (with the section titles).
     var titleFamily: String
     /// The figure role's family.
@@ -69,7 +72,7 @@ struct ThemeDraft: Equatable {
         case .light: dark = false
         case .system: dark = prefersDark
         }
-        func pick(_ pair: ThemeColorPair) -> String { (dark ? pair.dark : pair.light).uppercased() }
+        func pick(_ pair: ThemeColorPair) -> String { Self.hex(pair, dark: dark) }
         let c = theme.colors
         name = theme.name
         self.dark = dark
@@ -82,13 +85,12 @@ struct ThemeDraft: Equatable {
         charge = pick(theme.palette?.chargeLine ?? c.charge)
         effort = pick(theme.palette?.effortLine ?? c.effort)
         rest = pick(theme.palette?.restLine ?? c.rest)
-        let ring = (charge: theme.palette?.chargePrimed.map(pick), effort: theme.palette?.ringEffort.map(pick),
-                    rest: theme.palette?.ringRest.map(pick))
-        if ThemeDraftRules.ringsAreOwn([(ring.charge ?? charge, charge), (ring.effort ?? effort, effort),
-                                        (ring.rest ?? rest, rest)]) {
-            ringCharge = ring.charge ?? charge
-            ringEffort = ring.effort ?? effort
-            ringRest = ring.rest ?? rest
+        if Self.ringsAreOwn(in: theme, dark: dark) {
+            ringCharge = theme.palette?.chargePrimed.map(pick) ?? charge
+            ringEffort = theme.palette?.ringEffort.map(pick) ?? effort
+            ringRest = theme.palette?.ringRest.map(pick) ?? rest
+        } else if let kept = theme.ring.kept.map({ [pick($0.charge), pick($0.effort), pick($0.rest)] }), kept != [charge, effort, rest] {
+            keptRings = kept
         }
         titleFamily = theme.fonts.title.family
         figureFamily = theme.fonts.figure.family
@@ -115,11 +117,40 @@ struct ThemeDraft: Equatable {
 
     var ringsAreOwn: Bool { ringCharge != nil }
 
-    /// Gives the rings colours of their own, starting from the scores', or takes them back.
+    private static func hex(_ pair: ThemeColorPair, dark: Bool) -> String { (dark ? pair.dark : pair.light).uppercased() }
+
+    /// Whether the rings have colours of their own, in every appearance the theme has or in none (the core's
+    /// `ThemeDraftRules.ringsAreOwn`).
+    private static func ringsAreOwn(in theme: Theme, dark: Bool) -> Bool {
+        let p = theme.palette, c = theme.colors
+        let sides = (theme.scheme == .system ? [true, false] : [dark]).map { dark in
+            func pick(_ pair: ThemeColorPair?) -> String? { pair.map { hex($0, dark: dark) } }
+            return ThemeRingSide(charge: hex(p?.chargeLine ?? c.charge, dark: dark), effort: hex(p?.effortLine ?? c.effort, dark: dark),
+                                 rest: hex(p?.restLine ?? c.rest, dark: dark), chargeModerate: pick(p?.chargeModerate),
+                                 chargePrimed: pick(p?.chargePrimed), chargePeak: pick(p?.chargePeak),
+                                 ringEffort: pick(p?.ringEffort), ringRest: pick(p?.ringRest))
+        }
+        return ThemeDraftRules.ringsAreOwn(sides, written: theme.ring.own)
+    }
+
+    /// Gives the rings colours of their own, the ones they had before or else the scores', or takes them back and keeps
+    /// them for the next time.
     mutating func setOwnRings(_ on: Bool) {
-        ringCharge = on ? charge : nil
-        ringEffort = on ? effort : nil
-        ringRest = on ? rest : nil
+        guard on != ringsAreOwn else { return }
+        let scores = [charge, effort, rest]
+        if on {
+            let own = keptRings ?? scores
+            ringCharge = own[0]
+            ringEffort = own[1]
+            ringRest = own[2]
+            keptRings = nil
+        } else {
+            let own = [ringCharge ?? charge, ringEffort ?? effort, ringRest ?? rest]
+            keptRings = own == scores ? nil : own
+            ringCharge = nil
+            ringEffort = nil
+            ringRest = nil
+        }
     }
 
     /// Takes from `other`, the theme's other appearance, everything that belongs to neither: name, fonts, shapes, the
@@ -163,6 +194,7 @@ struct ThemeDraft: Equatable {
         ringCharge = v.ringCharge
         ringEffort = v.ringEffort
         ringRest = v.ringRest
+        keptRings = v.keptRings
     }
 
     /// These values as the core's write-back rules read them.
@@ -176,7 +208,7 @@ struct ThemeDraft: Equatable {
                          ringStyle: ringStyle?.rawValue, ringThickness: ringThickness,
                          chartLine: chartLine.rawValue, chartLineWidth: chartLineWidth, chartDot: chartDot,
                          chartGrid: chartGrid, stageMark: stageMark.rawValue, ringCharge: ringCharge,
-                         ringEffort: ringEffort, ringRest: ringRest)
+                         ringEffort: ringEffort, ringRest: ringRest, keptRings: keptRings)
     }
 
     /// Writes every value that differs from `original` into `json`, a theme file's object, and leaves every other key

@@ -27,6 +27,8 @@ struct SettingsThemeEditor: View {
     private let otherOriginal: ThemeDraft?
     /// Whether a theme that followed the phone still does. Off, it stays in the appearance shown.
     @State private var followsPhone: Bool
+    /// The accent of each appearance (true: dark) as it was when the switch took it away, so the switch brings it back.
+    @State private var keptAccent: [Bool: String] = [:]
     @State private var confirmsReset = false
     @State private var pendingCheck: ThemeCheck?
     @State private var confirmsDiscard = false
@@ -49,12 +51,8 @@ struct SettingsThemeEditor: View {
         self.session = session
         self.onSaved = onSaved
         let prefersDark = UITraitCollection.current.userInterfaceStyle == .dark
-        var start = ThemeDraft(theme: session.theme, prefersDark: prefersDark)
-        var twin = session.theme.scheme == .system ? ThemeDraft(theme: session.theme, prefersDark: !prefersDark) : nil
-        // The rings have their own colours in both appearances or in none.
-        if let pair = twin, pair.ringsAreOwn != start.ringsAreOwn {
-            if pair.ringsAreOwn { start.setOwnRings(true) } else { twin?.setOwnRings(true) }
-        }
+        let start = ThemeDraft(theme: session.theme, prefersDark: prefersDark)
+        let twin = session.theme.scheme == .system ? ThemeDraft(theme: session.theme, prefersDark: !prefersDark) : nil
         _draft = State(initialValue: start)
         _original = State(initialValue: start)
         _other = State(initialValue: twin)
@@ -77,7 +75,26 @@ struct SettingsThemeEditor: View {
     }
 
     /// The shown appearance as the editor opened with it.
-    private var shownOriginal: ThemeDraft { draft.dark == original.dark ? original : otherOriginal ?? original }
+    private var shownOriginal: ThemeDraft { opened(draft) }
+
+    /// `side`'s appearance as the editor opened with it.
+    private func opened(_ side: ThemeDraft) -> ThemeDraft { side.dark == original.dark ? original : otherOriginal ?? original }
+
+    /// Whether the theme has its own accent belongs to both appearances; each keeps its own colour.
+    private func withOwnAccent(_ on: Bool, _ side: ThemeDraft) -> ThemeDraft {
+        guard on != (side.accent != nil) else { return side }
+        var out = side
+        if !on { keptAccent[side.dark] = side.accent }
+        out.accent = on ? (keptAccent[side.dark] ?? opened(side).accent ?? "#17A2E6") : nil
+        return out
+    }
+
+    /// Every colour of the shown appearance as the editor opened with it. The switches both appearances share go along.
+    private func resetColours() {
+        draft.resetColours(to: shownOriginal)
+        other?.setOwnRings(draft.ringsAreOwn)
+        other = other.map { withOwnAccent(draft.accent != nil, $0) }
+    }
 
     private var isEdited: Bool {
         if let otherOriginal {
@@ -286,7 +303,10 @@ struct SettingsThemeEditor: View {
             SettingsToggleRow(title: "Own accent colour",
                               info: Text("Off, the theme uses the accent you chose under Appearance."),
                               isOn: Binding(get: { draft.accent != nil },
-                                            set: { draft.accent = $0 ? (shownOriginal.accent ?? "#17A2E6") : nil }))
+                                            set: { on in
+                                                draft = withOwnAccent(on, draft)
+                                                other = other.map { withOwnAccent(on, $0) }
+                                            }))
             if draft.accent != nil {
                 colourRow("Accent", hex: Binding(get: { draft.accent ?? "#17A2E6" }, set: { draft.accent = $0 }))
             }
@@ -297,7 +317,7 @@ struct SettingsThemeEditor: View {
             textColourRow("Quiet text", hex: $draft.tertiaryText)
             // Every colour back to the theme's the editor opened with (the scores and the glow's too); nothing else.
             Button {
-                draft.resetColours(to: shownOriginal)
+                resetColours()
             } label: {
                 Label("Reset colours", systemImage: "arrow.uturn.backward")
                     .font(StrandFont.text(.body))

@@ -96,10 +96,18 @@ final class CoreThemeDocumentTests: XCTestCase {
     }
 
     func testRingsAreToldApartFromTheirScores() async throws {
-        let near = try await answer(["pairs": [["#66788D", "#5F7084"]]], op: "theme.rings.own")
+        func side(_ ringRest: String) -> [String: Any] {
+            ["charge": "#FFC878", "effort": "#FF4D00", "rest": "#5F7084", "chargeModerate": NSNull(), "chargePrimed": NSNull(),
+             "chargePeak": NSNull(), "ringEffort": NSNull(), "ringRest": ringRest]
+        }
+        let near = try await answer(["sides": [side("#66788D")]], op: "theme.rings.own")
         XCTAssertEqual(near["own"] as? Bool, false)
-        let own = try await answer(["pairs": [["#3366FF", "#FF4D00"]]], op: "theme.rings.own")
+        let own = try await answer(["sides": [side("#66788D"), side("#3366FF")]], op: "theme.rings.own")
         XCTAssertEqual(own["own"] as? Bool, true)
+        let said = try await answer(["sides": [side("#66788D")], "written": true], op: "theme.rings.own")
+        XCTAssertEqual(said["own"] as? Bool, true, "the file's own word decides")
+        let bad = try await answer(["pairs": [["#3366FF", "#FF4D00"]]], op: "theme.rings.own")
+        XCTAssertEqual(bad["error"] as? String, "badArgs")
     }
 
     func testACardAnswersItsPreset() async throws {

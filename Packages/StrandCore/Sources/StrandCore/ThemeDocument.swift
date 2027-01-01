@@ -781,6 +781,11 @@ private struct Checker {
         if let v = o["cap"], let cap = choice(v, "ring.cap", R.ringCaps) { out.append(("cap", cap)) }
         if let v = o["thickness"], let n = number(v, "ring.thickness", limit: "ringThickness") { out.append(("thickness", n)) }
         if let v = Self.present(o, "style"), let style = choice(v, "ring.style", R.ringStyles) { out.append(("style", style)) }
+        if let v = Self.present(o, "own"), let own = bool(v, "ring.own") { out.append(("own", own)) }
+        if let v = Self.present(o, "kept"),
+           let kept = object(v, "ring.kept", known: R.keptRings, required: Set(R.keptRings)) {
+            out.append(("kept", .object(each(kept, "ring.kept", R.keptRings) { $0.colour($1, $2) })))
+        }
         return out
     }
 

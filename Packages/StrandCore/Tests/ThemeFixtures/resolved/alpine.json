@@ -159,6 +159,8 @@
   "rating.veryHigh": "#1D4ED8 #7FA8FF",
   "rating.veryLow": "#C2410C #FF8A5C",
   "ring.cap": "round",
+  "ring.kept": "null",
+  "ring.own": "null",
   "ring.style": "null",
   "ring.thickness": "1.05",
   "ring.trackOpacity": "null",

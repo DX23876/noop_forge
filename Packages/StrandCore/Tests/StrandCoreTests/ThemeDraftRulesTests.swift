@@ -177,6 +177,20 @@ final class ThemeDraftRulesTests: XCTestCase {
         XCTAssertEqual(colors["restInk"] as? String, ThemeColours.mix(v.rest, toward: "#000000", amount: 0.3))
     }
 
+    /// A theme that stands on a photograph, its copy made light: no colour tuned for the dark stays, and no dark picture.
+    func testALightCopyOfAPlaceLeavesItsPictureAndDarkColours() throws {
+        let url = Self.lumenURL.deletingLastPathComponent().appendingPathComponent("alpine.json")
+        let file = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let old = values(file)
+        var new = old
+        new.dark = false
+        let out = try apply(new, old, to: file)
+        for key in ["background", "pulse", "burn", "age", "intake"] { XCTAssertNil(out[key], key) }
+        let trail = try XCTUnwrap(out["trail"] as? [String: Any])
+        XCTAssertNil(trail["asleep"])
+        XCTAssertEqual(trail["style"] as? String, "line")
+    }
+
     func testFontsSetTheirRolesAndKeepTheirWeights() throws {
         let file = try lumen()
         let v = values(file)

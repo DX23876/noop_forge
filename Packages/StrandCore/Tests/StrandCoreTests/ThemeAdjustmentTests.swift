@@ -173,21 +173,124 @@ final class ThemeAdjustmentTests: XCTestCase {
         XCTAssertEqual(try pair(both, "colors", "canvas"), ["#FFFFFF", "#000000"])
     }
 
+    func testAGlowSwitchedOnTakesEachAppearancesColour() throws {
+        var o = try object(theme("forge-heat"))
+        o["pageGlow"] = nil
+        let base = try JSONSerialization.data(withJSONObject: o)
+        var light = try draft(base, dark: false), dark = try draft(base, dark: true)
+        light.glowColor = "#AA0000"
+        dark.glowColor = "#00AA00"
+        var l = light, d = dark
+        l.glowOn = true
+        d.glowOn = true
+        let out = try XCTUnwrap(ThemeDraftRules.applySides([(d, dark), (l, light)], to: base))
+        XCTAssertEqual(try pair(out, "pageGlow", "color"), ["#AA0000", "#00AA00"])
+    }
+
+    func testAnAccentSwitchedOnTakesEachAppearancesColour() throws {
+        let base = try theme("colorful")
+        let light = try draftWithoutAccent(base, dark: false), dark = try draftWithoutAccent(base, dark: true)
+        var l = light, d = dark
+        l.accent = "#0044AA"
+        d.accent = "#66AAFF"
+        let on = try XCTUnwrap(ThemeDraftRules.applySides([(d, dark), (l, light)], to: base))
+        XCTAssertEqual(try pair(on, "colors", "accent"), ["#0044AA", "#66AAFF"])
+        let off = try XCTUnwrap(ThemeDraftRules.applySides([(dark, d), (light, l)], to: on))
+        XCTAssertEqual(try pair(off, "colors", "accent"), ["-", "-"])
+    }
+
     // MARK: Rings of their own
 
     func testNoThemeThatShipsCountsAsHavingItsOwnRingColours() throws {
-        for id in ["colorful", "lumen", "forge-heat", "anvil"] {
+        for id in ["colorful", "lumen", "forge-heat", "anvil", "tarn", "alpine", "oldtown"] {
             let file = try theme(id)
-            for side in 0...1 {
-                let pairs = try [("chargePrimed", "chargeLine", "charge"), ("ringEffort", "effortLine", "effort"),
-                                 ("ringRest", "restLine", "rest")].compactMap { ring, line, score -> (ring: String, score: String)? in
-                    let r = try pair(file, "palette", ring)[side], l = try pair(file, "palette", line)[side]
-                    return r == "-" ? nil : (r, l == "-" ? try pair(file, "colors", score)[side] : l)
+            XCTAssertFalse(ThemeDraftRules.ringsAreOwn(try rings(file), written: try ownKey(file)), id)
+        }
+    }
+
+    /// Both sides' ring colours of a file, as each app reads them from the theme.
+    private func rings(_ file: Data) throws -> [ThemeRingSide] {
+        try [0, 1].map { side in
+            func colour(_ key: String) throws -> String? {
+                let value = try pair(file, "palette", key)[side]
+                return value == "-" ? nil : value
+            }
+            return ThemeRingSide(
+                charge: try colour("chargeLine") ?? pair(file, "colors", "charge")[side],
+                effort: try colour("effortLine") ?? pair(file, "colors", "effort")[side],
+                rest: try colour("restLine") ?? pair(file, "colors", "rest")[side],
+                chargeModerate: try colour("chargeModerate"), chargePrimed: try colour("chargePrimed"),
+                chargePeak: try colour("chargePeak"), ringEffort: try colour("ringEffort"), ringRest: try colour("ringRest"))
+        }
+    }
+
+    private func ownKey(_ file: Data) throws -> Bool? { (try object(file)["ring"] as? [String: Any])?["own"] as? Bool }
+
+    private func issues(_ file: Data) -> [ThemeIssue] {
+        ThemeDocument.validate(file, knownFontFamilies: Self.fonts, reservedIds: []).issues.filter { $0.severity == .error }
+    }
+
+    /// A file from 13.3.0 has the picked colours only.
+    func testRingsPickedBeforeTheKeyStillCount() throws {
+        for id in ["forge-heat", "alpine", "colorful"] {
+            for (key, value) in [("charge", "#00AA55"), ("effort", "#3366FF"), ("rest", "#AA33CC")] {
+                let base = try theme(id)
+                var old = try draft(base, dark: true)
+                if old.accent == "-" { old.accent = nil }
+                var new = old
+                new.ringCharge = key == "charge" ? value : old.charge
+                new.ringEffort = key == "effort" ? value : old.effort
+                new.ringRest = key == "rest" ? value : old.rest
+                let out = try edited(XCTUnwrap(ThemeDraftRules.applySides([(new, old)], to: base))) { o in
+                    var ring = o["ring"] as? [String: Any]
+                    ring?["own"] = nil
+                    o["ring"] = ring
                 }
-                XCTAssertFalse(ThemeDraftRules.ringsAreOwn(pairs), "\(id) \(side)")
+                XCTAssertTrue(ThemeDraftRules.ringsAreOwn(try rings(out), written: nil), "\(id) \(key)")
             }
         }
-        XCTAssertTrue(ThemeDraftRules.ringsAreOwn([("#3366FF", "#FF4D00")]))
+    }
+
+    /// Ring colours close to the scores', or the same, are still the wearer's once the switch is on.
+    func testRingsCloseToTheirScoresStayTheWearers() throws {
+        let base = try theme("forge-heat"), old = try draft(base, dark: true)
+        var new = old
+        new.ringCharge = old.charge
+        new.ringEffort = "#FF5A10"
+        new.ringRest = old.rest
+        let own = try XCTUnwrap(ThemeDraftRules.applySides([(new, old)], to: base))
+        XCTAssertEqual(issues(own), [])
+        XCTAssertTrue(ThemeDraftRules.ringsAreOwn(try rings(own), written: try ownKey(own)))
+    }
+
+    func testRingColoursSwitchedOffAreKeptInTheFileForBothAppearances() throws {
+        let base = try theme("forge-heat")
+        let light = try draft(base, dark: false), dark = try draft(base, dark: true)
+        var l = light, d = dark
+        (l.ringCharge, l.ringEffort, l.ringRest) = (light.charge, light.effort, light.rest)
+        (d.ringCharge, d.ringEffort, d.ringRest) = ("#00AA55", "#3366FF", "#AA33CC")
+        let on = try XCTUnwrap(ThemeDraftRules.applySides([(d, dark), (l, light)], to: base))
+        XCTAssertEqual(try ownKey(on), true)
+        XCTAssertEqual(try pair(on, "palette", "ringEffort"), [light.effort, "#3366FF"])
+
+        var offDark = d, offLight = l
+        (offDark.ringCharge, offDark.ringEffort, offDark.ringRest) = (nil, nil, nil)
+        (offLight.ringCharge, offLight.ringEffort, offLight.ringRest) = (nil, nil, nil)
+        offDark.keptRings = ["#00AA55", "#3366FF", "#AA33CC"]
+        for sides in [[(offDark, d), (offLight, l)], [(offLight, l), (offDark, d)]] {
+            let off = try XCTUnwrap(ThemeDraftRules.applySides(sides, to: on))
+            XCTAssertEqual(issues(off), [])
+            XCTAssertEqual(try ownKey(off), false)
+            XCTAssertEqual(try pair(off, "palette", "ringEffort"), [light.effort, dark.effort], "the rings draw the scores' colours")
+            let kept = try JSONSerialization.data(withJSONObject: ["ring": XCTUnwrap((object(off)["ring"] as? [String: Any])?["kept"])])
+            XCTAssertEqual(try pair(kept, "ring", "charge"), [light.charge, "#00AA55"])
+            XCTAssertEqual(try pair(kept, "ring", "effort"), [light.effort, "#3366FF"])
+            XCTAssertEqual(try pair(kept, "ring", "rest"), [light.rest, "#AA33CC"])
+
+            // Back on, the colours leave the keeping place and draw again.
+            let again = try XCTUnwrap(ThemeDraftRules.applySides([(d, offDark), (l, offLight)], to: off))
+            XCTAssertEqual(try canonical(again), try canonical(on))
+        }
     }
 
     func testRingsHaveColoursApartFromTheirScores() throws {

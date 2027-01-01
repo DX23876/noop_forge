@@ -105,19 +105,25 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
     val opened = remember(session) {
         val shown = ThemeDraft.of(session.theme, prefersDark)
         val twin = if (session.theme.scheme == ThemeScheme.SYSTEM) ThemeDraft.of(session.theme, !prefersDark) else null
-        // The rings have their own colours in both appearances or in none.
-        if (twin == null || twin.ringsAreOwn == shown.ringsAreOwn) shown to twin
-        else if (twin.ringsAreOwn) shown.withOwnRings(true) to twin else shown to twin.withOwnRings(true)
+        shown to twin
     }
     var draft by remember(session) { mutableStateOf(opened.first) }
     /** The appearance not shown, as it is now; null for a theme that is always light or dark. */
     var other by remember(session) { mutableStateOf(opened.second) }
     var followsPhone by remember(session) { mutableStateOf(opened.second != null) }
+    /** The accent of each appearance (true: dark) as it was when the switch took it away, so the switch brings it back. */
+    val keptAccent = remember(session) { mutableMapOf<Boolean, String>() }
     var confirmsReset by remember { mutableStateOf(false) }
     val isBuiltIn = ThemeRegistry.isBundled(session.theme.id)
     fun openedOf(dark: Boolean) = opened.second?.takeIf { it.dark == dark } ?: opened.first
     /** The shown appearance as the editor opened with it. */
     val original = openedOf(draft.dark)
+    /** [side] with its own accent, or without one. Both appearances have one or neither, each in its own colour. */
+    fun withOwnAccent(side: ThemeDraft, on: Boolean): ThemeDraft {
+        if (on == (side.accent != null)) return side
+        if (!on) side.accent?.let { keptAccent[side.dark] = it }
+        return side.copy(accent = if (on) keptAccent[side.dark] ?: openedOf(side.dark).accent ?: "#17A2E6" else null)
+    }
     var pendingCheck by remember { mutableStateOf<ThemeCheck?>(null) }
     var confirmsDiscard by remember { mutableStateOf(false) }
     var saveError by remember { mutableStateOf<String?>(null) }
@@ -263,7 +269,8 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
             fun toggleWell(id: String) { focus.clearFocus(); openWell = if (openWell == id) null else id }
             SettingsCard(title = stringResource(R.string.tl_colours), blurb = stringResource(R.string.tl_colours_info)) {
                 ToggleRow(stringResource(R.string.tl_own_accent), stringResource(R.string.tl_own_accent_info), draft.accent != null) { on ->
-                    draft = draft.copy(accent = if (on) (original.accent ?: "#17A2E6") else null)
+                    draft = withOwnAccent(draft, on)
+                    other = other?.let { withOwnAccent(it, on) }
                 }
                 draft.accent?.let { a ->
                     RowDivider()
@@ -283,7 +290,12 @@ internal fun ThemeEditorPage(session: ThemeEditorSession, onClose: () -> Unit, o
                 // Every colour back to the theme's the editor opened with (the scores and the glow's too); nothing else.
                 val canReset = draft.coloursDiffer(original)
                 Row(Modifier.fillMaxWidth().heightIn(min = ForgeMetrics.minHitTarget)
-                        .clickable(enabled = canReset, role = Role.Button) { openWell = null; draft = draft.withColours(original) },
+                        .clickable(enabled = canReset, role = Role.Button) {
+                            openWell = null
+                            draft = draft.withColours(original)
+                            // The switches both appearances share go along; the other one's colours stay.
+                            other = other?.let { withOwnAccent(it.withOwnRings(draft.ringsAreOwn), draft.accent != null) }
+                        },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(ForgeMetrics.space2)) {
                     val tint = if (canReset) colors.accent else colors.textTertiary

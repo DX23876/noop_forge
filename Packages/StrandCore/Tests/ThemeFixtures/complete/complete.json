@@ -1,39 +1,39 @@
 {
   "age": {
     "old": {
-      "dark": "#C98B92",
-      "light": "#498B91"
+      "dark": "#CB6637",
+      "light": "#4B6636"
     },
     "young": {
-      "dark": "#C84F24",
-      "light": "#484F23"
+      "dark": "#CA29C9",
+      "light": "#4A29C8"
     },
     "youngDeep": {
-      "dark": "#C8ED5B",
-      "light": "#48ED5A"
+      "dark": "#CAC800",
+      "light": "#4AC7FF"
     }
   },
   "background": "scene:test",
   "burn": {
     "active": {
-      "dark": "#C6747F",
-      "light": "#46747E"
+      "dark": "#C84F24",
+      "light": "#484F23"
     },
     "everyday": {
-      "dark": "#C5D648",
-      "light": "#45D647"
+      "dark": "#C7B0ED",
+      "light": "#47B0EC"
     },
     "movement": {
+      "dark": "#C8ED5B",
+      "light": "#48ED5A"
+    },
+    "resting": {
       "dark": "#C712B6",
       "light": "#4712B5"
     },
-    "resting": {
-      "dark": "#C53811",
-      "light": "#453810"
-    },
     "training": {
-      "dark": "#C7B0ED",
-      "light": "#47B0EC"
+      "dark": "#C98B92",
+      "light": "#498B91"
     }
   },
   "card": {
@@ -58,56 +58,56 @@
   },
   "chrome": {
     "cardHighlight": {
-      "dark": "#981A62",
-      "light": "#181A61"
-    },
-    "onAccentFixed": {
-      "dark": "#9C6DE3",
-      "light": "#1C6DE2"
-    },
-    "ringHighlight": {
-      "dark": "#9BCFAC",
-      "light": "#1BCFAB"
-    },
-    "segmentThumb": {
-      "dark": "#9956D0",
-      "light": "#1956CF"
-    },
-    "shadowTint": {
-      "dark": "#977C2B",
-      "light": "#177C2A"
-    },
-    "switchThumb": {
-      "dark": "#98B899",
-      "light": "#18B898"
-    },
-    "tabBarBorder": {
       "dark": "#99F507",
       "light": "#19F506"
     },
-    "tabHealth": {
+    "onAccentFixed": {
       "dark": "#9E4888",
       "light": "#1E4887"
     },
-    "tabOther": {
-      "dark": "#9EE6BF",
-      "light": "#1EE6BE"
-    },
-    "tabSleep": {
+    "ringHighlight": {
       "dark": "#9DAA51",
       "light": "#1DAA50"
     },
-    "tabToday": {
-      "dark": "#9D0C1A",
-      "light": "#1D0C19"
-    },
-    "tileEdge": {
+    "segmentThumb": {
       "dark": "#9B3175",
       "light": "#1B3174"
     },
-    "tileGloss": {
+    "shadowTint": {
+      "dark": "#9956D0",
+      "light": "#1956CF"
+    },
+    "switchThumb": {
       "dark": "#9A933E",
       "light": "#1A933D"
+    },
+    "tabBarBorder": {
+      "dark": "#9BCFAC",
+      "light": "#1BCFAB"
+    },
+    "tabHealth": {
+      "dark": "#A0232D",
+      "light": "#20232C"
+    },
+    "tabOther": {
+      "dark": "#A0C164",
+      "light": "#20C163"
+    },
+    "tabSleep": {
+      "dark": "#9F84F6",
+      "light": "#1F84F5"
+    },
+    "tabToday": {
+      "dark": "#9EE6BF",
+      "light": "#1EE6BE"
+    },
+    "tileEdge": {
+      "dark": "#9D0C1A",
+      "light": "#1D0C19"
+    },
+    "tileGloss": {
+      "dark": "#9C6DE3",
+      "light": "#1C6DE2"
     }
   },
   "colors": {
@@ -237,20 +237,20 @@
   "id": "complete",
   "intake": {
     "carbs": {
-      "dark": "#CB6637",
-      "light": "#4B6636"
+      "dark": "#CD40DC",
+      "light": "#4D40DB"
     },
     "fat": {
+      "dark": "#CDDF13",
+      "light": "#4DDF12"
+    },
+    "food": {
       "dark": "#CC046E",
       "light": "#4C046D"
     },
-    "food": {
-      "dark": "#CA29C9",
-      "light": "#4A29C8"
-    },
     "protein": {
-      "dark": "#CAC800",
-      "light": "#4AC7FF"
+      "dark": "#CCA2A5",
+      "light": "#4CA2A4"
     }
   },
   "name": "Complete",
@@ -260,69 +260,41 @@
   "order": 100,
   "pageGlow": {
     "color": {
-      "dark": "#BA1833",
-      "light": "#3A1832"
+      "dark": "#BBF2D8",
+      "light": "#3BF2D7"
     },
     "height": 0.6,
     "opacity": 0.35,
     "tabs": {
       "health": {
+        "dark": "#BE6BB4",
+        "light": "#3E6BB3"
+      },
+      "nutrition": {
+        "dark": "#BF09EB",
+        "light": "#3F09EA"
+      },
+      "sleep": {
+        "dark": "#BDCD7D",
+        "light": "#3DCD7C"
+      },
+      "today": {
         "dark": "#BC910F",
         "light": "#3C910E"
       },
-      "nutrition": {
+      "training": {
         "dark": "#BD2F46",
         "light": "#3D2F45"
-      },
-      "sleep": {
-        "dark": "#BBF2D8",
-        "light": "#3BF2D7"
-      },
-      "today": {
-        "dark": "#BAB66A",
-        "light": "#3AB669"
-      },
-      "training": {
-        "dark": "#BB54A1",
-        "light": "#3B54A0"
       }
     }
   },
   "palette": {
     "accentFill": {
-      "dark": "#B979FC",
-      "light": "#3979FB"
+      "dark": "#BB54A1",
+      "light": "#3B54A0"
     },
     "areas": {
       "cycle": {
-        "accent": {
-          "dark": "#B34BD6",
-          "light": "#334BD5"
-        },
-        "ink": {
-          "dark": "#B3EA0D",
-          "light": "#33EA0C"
-        },
-        "on": {
-          "dark": "#B48844",
-          "light": "#348843"
-        }
-      },
-      "energy": {
-        "accent": {
-          "dark": "#AF968C",
-          "light": "#2F968B"
-        },
-        "ink": {
-          "dark": "#B034C3",
-          "light": "#3034C2"
-        },
-        "on": {
-          "dark": "#B0D2FA",
-          "light": "#30D2F9"
-        }
-      },
-      "health": {
         "accent": {
           "dark": "#B5267B",
           "light": "#35267A"
@@ -336,7 +308,7 @@
           "light": "#3662E8"
         }
       },
-      "insights": {
+      "energy": {
         "accent": {
           "dark": "#B17131",
           "light": "#317130"
@@ -350,21 +322,35 @@
           "light": "#32AD9E"
         }
       },
-      "nutrition": {
+      "health": {
         "accent": {
-          "dark": "#ABE142",
-          "light": "#2BE141"
+          "dark": "#B70120",
+          "light": "#37011F"
         },
         "ink": {
-          "dark": "#AC7F79",
-          "light": "#2C7F78"
+          "dark": "#B79F57",
+          "light": "#379F56"
         },
         "on": {
-          "dark": "#AD1DB0",
-          "light": "#2D1DAF"
+          "dark": "#B83D8E",
+          "light": "#383D8D"
         }
       },
-      "stress": {
+      "insights": {
+        "accent": {
+          "dark": "#B34BD6",
+          "light": "#334BD5"
+        },
+        "ink": {
+          "dark": "#B3EA0D",
+          "light": "#33EA0C"
+        },
+        "on": {
+          "dark": "#B48844",
+          "light": "#348843"
+        }
+      },
+      "nutrition": {
         "accent": {
           "dark": "#ADBBE7",
           "light": "#2DBBE6"
@@ -378,7 +364,35 @@
           "light": "#2EF854"
         }
       },
+      "stress": {
+        "accent": {
+          "dark": "#AF968C",
+          "light": "#2F968B"
+        },
+        "ink": {
+          "dark": "#B034C3",
+          "light": "#3034C2"
+        },
+        "on": {
+          "dark": "#B0D2FA",
+          "light": "#30D2F9"
+        }
+      },
       "training": {
+        "accent": {
+          "dark": "#ABE142",
+          "light": "#2BE141"
+        },
+        "ink": {
+          "dark": "#AC7F79",
+          "light": "#2C7F78"
+        },
+        "on": {
+          "dark": "#AD1DB0",
+          "light": "#2D1DAF"
+        }
+      },
+      "weight": {
         "accent": {
           "dark": "#AA069D",
           "light": "#2A069C"
@@ -391,109 +405,95 @@
           "dark": "#AB430B",
           "light": "#2B430A"
         }
-      },
-      "weight": {
-        "accent": {
-          "dark": "#A82BF8",
-          "light": "#282BF7"
-        },
-        "ink": {
-          "dark": "#A8CA2F",
-          "light": "#28CA2E"
-        },
-        "on": {
-          "dark": "#A96866",
-          "light": "#296865"
-        }
       }
     },
     "chargeDepleted": {
-      "dark": "#A29C09",
-      "light": "#229C08"
-    },
-    "chargeLine": {
-      "dark": "#9F84F6",
-      "light": "#1F84F5"
-    },
-    "chargeLow": {
-      "dark": "#A33A40",
-      "light": "#233A3F"
-    },
-    "chargeModerate": {
-      "dark": "#A3D877",
-      "light": "#23D876"
-    },
-    "chargePeak": {
-      "dark": "#A514E5",
-      "light": "#2514E4"
-    },
-    "chargePrimed": {
       "dark": "#A476AE",
       "light": "#2476AD"
     },
-    "chartRange": {
-      "dark": "#B8DBC5",
-      "light": "#38DBC4"
-    },
-    "effortLine": {
-      "dark": "#A0232D",
-      "light": "#20232C"
-    },
-    "metricAmber": {
-      "dark": "#A6EF8A",
-      "light": "#26EF89"
-    },
-    "metricCyan": {
-      "dark": "#A5B31C",
-      "light": "#25B31B"
-    },
-    "metricPurple": {
-      "dark": "#A65153",
-      "light": "#265152"
-    },
-    "metricRose": {
-      "dark": "#A78DC1",
-      "light": "#278DC0"
-    },
-    "restLine": {
-      "dark": "#A0C164",
-      "light": "#20C163"
-    },
-    "ringEffort": {
+    "chargeLine": {
       "dark": "#A15F9B",
       "light": "#215F9A"
     },
-    "ringRest": {
+    "chargeLow": {
+      "dark": "#A514E5",
+      "light": "#2514E4"
+    },
+    "chargeModerate": {
+      "dark": "#A5B31C",
+      "light": "#25B31B"
+    },
+    "chargePeak": {
+      "dark": "#A6EF8A",
+      "light": "#26EF89"
+    },
+    "chargePrimed": {
+      "dark": "#A65153",
+      "light": "#265152"
+    },
+    "chartRange": {
+      "dark": "#BAB66A",
+      "light": "#3AB669"
+    },
+    "effortLine": {
       "dark": "#A1FDD2",
       "light": "#21FDD1"
     },
+    "metricAmber": {
+      "dark": "#A8CA2F",
+      "light": "#28CA2E"
+    },
+    "metricCyan": {
+      "dark": "#A78DC1",
+      "light": "#278DC0"
+    },
+    "metricPurple": {
+      "dark": "#A82BF8",
+      "light": "#282BF7"
+    },
+    "metricRose": {
+      "dark": "#A96866",
+      "light": "#296865"
+    },
+    "restLine": {
+      "dark": "#A29C09",
+      "light": "#229C08"
+    },
+    "ringEffort": {
+      "dark": "#A33A40",
+      "light": "#233A3F"
+    },
+    "ringRest": {
+      "dark": "#A3D877",
+      "light": "#23D876"
+    },
     "status": {
       "alert": {
-        "dark": "#B79F57",
-        "light": "#379F56"
+        "dark": "#B979FC",
+        "light": "#3979FB"
       },
       "good": {
-        "dark": "#B83D8E",
-        "light": "#383D8D"
+        "dark": "#BA1833",
+        "light": "#3A1832"
       },
       "warning": {
-        "dark": "#B70120",
-        "light": "#37011F"
+        "dark": "#B8DBC5",
+        "light": "#38DBC4"
       }
     }
   },
   "pulse": {
     "calm": {
-      "dark": "#C35D6C",
-      "light": "#435D6B"
+      "dark": "#C53811",
+      "light": "#453810"
     },
     "hot": {
-      "dark": "#C3FBA3",
-      "light": "#43FBA2"
+      "dark": "#C5D648",
+      "light": "#45D647"
     },
     "peak": {
-      "dark": "#C499DA",
-      "light": "#4499D9"
+      "dark": "#C6747F",
+      "light": "#46747E"
     }
   },
   "radii": {
@@ -514,28 +514,43 @@
   },
   "rating": {
     "high": {
-      "dark": "#C220FE",
-      "light": "#4220FD"
+      "dark": "#C3FBA3",
+      "light": "#43FBA2"
     },
     "low": {
-      "dark": "#C0E490",
-      "light": "#40E48F"
-    },
-    "middle": {
-      "dark": "#C182C7",
-      "light": "#4182C6"
-    },
-    "veryHigh": {
       "dark": "#C2BF35",
       "light": "#42BF34"
     },
+    "middle": {
+      "dark": "#C35D6C",
+      "light": "#435D6B"
+    },
+    "veryHigh": {
+      "dark": "#C499DA",
+      "light": "#4499D9"
+    },
     "veryLow": {
-      "dark": "#C04659",
-      "light": "#404658"
+      "dark": "#C220FE",
+      "light": "#4220FD"
     }
   },
   "ring": {
     "cap": "butt",
+    "kept": {
+      "charge": {
+        "dark": "#8C5C4D",
+        "light": "#0C5C4C"
+      },
+      "effort": {
+        "dark": "#8CFA84",
+        "light": "#0CFA83"
+      },
+      "rest": {
+        "dark": "#8D98BB",
+        "light": "#0D98BA"
+      }
+    },
+    "own": false,
     "style": "gauge",
     "thickness": 1.2,
     "trackOpacity": 0.2
@@ -543,40 +558,25 @@
   "scene": {
     "atmosphere": true,
     "atmosphereFoot": {
-      "dark": "#96DDF480",
-      "light": "#16DDF380"
+      "dark": "#98B89980",
+      "light": "#18B89880"
     },
     "atmosphereGlow": {
-      "dark": "#963FBD80",
-      "light": "#163FBC80"
+      "dark": "#981A6280",
+      "light": "#181A6180"
     },
     "daySky": true,
     "settle": {
-      "dark": "#95A18680",
-      "light": "#15A18580"
+      "dark": "#977C2B80",
+      "light": "#177C2A80"
     },
     "sky": [
-      {
-        "horizon": {
-          "dark": "#914E05",
-          "light": "#114E04"
-        },
-        "hour": 0,
-        "middle": {
-          "dark": "#90AFCE",
-          "light": "#10AFCD"
-        },
-        "top": {
-          "dark": "#901197",
-          "light": "#101196"
-        }
-      },
       {
         "horizon": {
           "dark": "#9328AA",
           "light": "#1328A9"
         },
-        "hour": 12.5,
+        "hour": 0,
         "middle": {
           "dark": "#928A73",
           "light": "#128A72"
@@ -591,7 +591,7 @@
           "dark": "#95034F",
           "light": "#15034E"
         },
-        "hour": 24,
+        "hour": 12.5,
         "middle": {
           "dark": "#946518",
           "light": "#146517"
@@ -599,6 +599,21 @@
         "top": {
           "dark": "#93C6E1",
           "light": "#13C6E0"
+        }
+      },
+      {
+        "horizon": {
+          "dark": "#96DDF4",
+          "light": "#16DDF3"
+        },
+        "hour": 24,
+        "middle": {
+          "dark": "#963FBD",
+          "light": "#163FBC"
+        },
+        "top": {
+          "dark": "#95A186",
+          "light": "#15A185"
         }
       }
     ]
@@ -618,20 +633,20 @@
   "sleepStages": {
     "colors": {
       "awake": {
-        "dark": "#BDCD7D",
-        "light": "#3DCD7C"
-      },
-      "deep": {
         "dark": "#BFA822",
         "light": "#3FA821"
       },
+      "deep": {
+        "dark": "#C182C7",
+        "light": "#4182C6"
+      },
       "light": {
-        "dark": "#BF09EB",
-        "light": "#3F09EA"
+        "dark": "#C0E490",
+        "light": "#40E48F"
       },
       "rem": {
-        "dark": "#BE6BB4",
-        "light": "#3E6BB3"
+        "dark": "#C04659",
+        "light": "#404658"
       }
     },
     "mark": "pattern"
@@ -653,8 +668,8 @@
   },
   "trail": {
     "asleep": {
-      "dark": "#CCA2A5",
-      "light": "#4CA2A4"
+      "dark": "#CE7D4A",
+      "light": "#4E7D49"
     },
     "glow": 0.45,
     "style": "strokes",
@@ -670,28 +685,28 @@
   },
   "washes": {
     "energy": {
+      "dark": "#914E05",
+      "light": "#114E04"
+    },
+    "health": {
+      "dark": "#901197",
+      "light": "#101196"
+    },
+    "nutrition": {
+      "dark": "#90AFCE",
+      "light": "#10AFCD"
+    },
+    "sleep": {
       "dark": "#8F7360",
       "light": "#0F735F"
     },
-    "health": {
+    "today": {
       "dark": "#8E36F2",
       "light": "#0E36F1"
     },
-    "nutrition": {
+    "training": {
       "dark": "#8ED529",
       "light": "#0ED528"
-    },
-    "sleep": {
-      "dark": "#8D98BB",
-      "light": "#0D98BA"
-    },
-    "today": {
-      "dark": "#8C5C4D",
-      "light": "#0C5C4C"
-    },
-    "training": {
-      "dark": "#8CFA84",
-      "light": "#0CFA83"
     }
   },
   "widgetSet": "lumen"

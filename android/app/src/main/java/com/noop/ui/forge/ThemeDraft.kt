@@ -39,12 +39,28 @@ internal data class ThemeDraft(
     val stageMark: ThemeStageMark = ThemeSleepStages.STANDARD.mark,
     /** The rings' own colours, null while they take the scores' ([ringsAreOwn]): all three or none. */
     val ringCharge: String? = null, val ringEffort: String? = null, val ringRest: String? = null,
+    /**
+     * The rings' own colours (Recovery, Strain, Sleep) while they are switched off; null while they are on or were
+     * never other than the scores'.
+     */
+    val keptRings: List<String>? = null,
 ) {
     val ringsAreOwn: Boolean get() = ringCharge != null
 
-    /** These values with rings of their own colours, starting from the scores', or with the scores' again. */
-    fun withOwnRings(on: Boolean): ThemeDraft = copy(
-        ringCharge = charge.takeIf { on }, ringEffort = effort.takeIf { on }, ringRest = rest.takeIf { on })
+    /**
+     * These values with rings of their own colours, the ones they had before or else the scores', or with the scores'
+     * again and the rings' own kept for the next time (iOS `setOwnRings`).
+     */
+    fun withOwnRings(on: Boolean): ThemeDraft {
+        if (on == ringsAreOwn) return this
+        val scores = listOf(charge, effort, rest)
+        if (!on) {
+            val own = listOf(ringCharge ?: charge, ringEffort ?: effort, ringRest ?: rest)
+            return copy(ringCharge = null, ringEffort = null, ringRest = null, keptRings = own.takeIf { it != scores })
+        }
+        val own = keptRings ?: scores
+        return copy(ringCharge = own[0], ringEffort = own[1], ringRest = own[2], keptRings = null)
+    }
 
     /**
      * These colours with everything that belongs to no appearance taken from [other], the theme's other one: name,
@@ -68,12 +84,14 @@ internal data class ThemeDraft(
             val rest = pick(theme.palette?.restLine ?: c.rest)
             val rings = Triple(theme.palette?.chargePrimed?.let(::pick) ?: charge, theme.palette?.ringEffort?.let(::pick) ?: effort,
                                theme.palette?.ringRest?.let(::pick) ?: rest)
-            val own = ownRings(listOf(rings.first to charge, rings.second to effort, rings.third to rest))
+            val own = ownRings(theme, dark)
+            val kept = theme.ring.kept?.let { listOf(pick(it.charge), pick(it.effort), pick(it.rest)) }
             return ThemeDraft(
                 name = theme.name, dark = dark, accent = accent, canvas = pick(c.canvas), surface = pick(c.surface),
                 primaryText = pick(c.primaryText), secondaryText = pick(c.secondaryText), tertiaryText = pick(c.tertiaryText),
                 charge = charge, effort = effort, rest = rest,
                 ringCharge = rings.first.takeIf { own }, ringEffort = rings.second.takeIf { own }, ringRest = rings.third.takeIf { own },
+                keptRings = kept.takeIf { !own && it != listOf(charge, effort, rest) },
                 titleFamily = theme.fonts.title.family, figureFamily = theme.fonts.figure.family, textFamily = theme.fonts.body.family,
                 cornerRadius = theme.radii.card, pageMargin = theme.spacing.gutter,
                 uppercaseLabels = (theme.sectionLabel ?: ThemeSectionLabel.STANDARD).uppercase,
@@ -85,11 +103,23 @@ internal data class ThemeDraft(
             )
         }
 
-        /** Whether the rings have colours of their own, by the core's `ThemeDraftRules.ringsAreOwn`. */
-        private fun ownRings(pairs: List<Pair<String, String>>): Boolean {
-            if (!SwiftCore.available || pairs.all { it.first == it.second }) return false
-            val list = org.json.JSONArray(pairs.map { org.json.JSONArray(listOf(it.first, it.second)) })
-            return SwiftCore.call("theme.rings.own", JSONObject().put("pairs", list).toString())
+        /**
+         * Whether the rings have colours of their own, in every appearance the theme has or in none, by the core's
+         * `ThemeDraftRules.ringsAreOwn`.
+         */
+        private fun ownRings(theme: Theme, dark: Boolean): Boolean {
+            theme.ring.own?.let { return it }
+            if (!SwiftCore.available) return false
+            val p = theme.palette
+            val c = theme.colors
+            val sides = (if (theme.scheme == ThemeScheme.SYSTEM) listOf(true, false) else listOf(dark)).map { side ->
+                fun hex(color: ForgeColor?): Any = color?.let { ThemeFileCodec.hex(if (side) it.dark else it.light) } ?: JSONObject.NULL
+                JSONObject().put("charge", hex(p?.chargeLine ?: c.charge)).put("effort", hex(p?.effortLine ?: c.effort))
+                    .put("rest", hex(p?.restLine ?: c.rest)).put("chargeModerate", hex(p?.chargeModerate))
+                    .put("chargePrimed", hex(p?.chargePrimed)).put("chargePeak", hex(p?.chargePeak))
+                    .put("ringEffort", hex(p?.ringEffort)).put("ringRest", hex(p?.ringRest))
+            }
+            return SwiftCore.call("theme.rings.own", JSONObject().put("sides", org.json.JSONArray(sides)).toString())
                 ?.let { runCatching { JSONObject(it) }.getOrNull() }?.optBoolean("own") == true
         }
 
@@ -135,6 +165,7 @@ internal data class ThemeDraft(
         secondaryText = original.secondaryText, tertiaryText = original.tertiaryText, charge = original.charge,
         effort = original.effort, rest = original.rest, glowColor = original.glowColor,
         ringCharge = original.ringCharge, ringEffort = original.ringEffort, ringRest = original.ringRest,
+        keptRings = original.keptRings,
     )
 
     /** Whether any colour differs from [original]'s, so the reset has something to do. */
@@ -166,7 +197,8 @@ internal data class ThemeDraft(
         .put("chartLine", chartLine.raw).put("chartLineWidth", chartLineWidth.toString().toDouble())
         .put("chartDot", chartDot).put("chartGrid", chartGrid).put("stageMark", stageMark.raw)
         .put("ringCharge", ringCharge ?: JSONObject.NULL).put("ringEffort", ringEffort ?: JSONObject.NULL)
-        .put("ringRest", ringRest ?: JSONObject.NULL).put("fixesAppearance", fixesAppearance)
+        .put("ringRest", ringRest ?: JSONObject.NULL)
+        .put("keptRings", keptRings?.let { org.json.JSONArray(it) } ?: JSONObject.NULL).put("fixesAppearance", fixesAppearance)
 }
 
 /**

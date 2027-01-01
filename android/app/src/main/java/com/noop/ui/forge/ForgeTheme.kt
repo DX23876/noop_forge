@@ -187,11 +187,19 @@ data class ThemeCardStyle(val borderWidth: Float, val borderOpacity: Float, val 
 
 enum class ThemeRingCap { ROUND, BUTT }
 
+/** The three rings' own colours, kept while a theme's rings take their scores' (iOS `ThemeKeptRings`). */
+@Immutable
+data class ThemeKeptRings(val charge: ForgeColor, val effort: ForgeColor, val rest: ForgeColor)
+
 @Immutable
 data class ThemeRingStyle(
     val trackOpacity: Float?, val cap: ThemeRingCap, val thickness: Float,
     /** The kind of score ring the theme brings; null leaves it to the wearer's setting ([ScoreRingStyle.resolve]). */
     val style: ScoreRingStyle? = null,
+    /** Whether the wearer gave the rings colours of their own; only the editor reads it. Null from before the key. */
+    val own: Boolean? = null,
+    /** The rings' own colours while they are switched off, so the editor brings them back. */
+    val kept: ThemeKeptRings? = null,
 ) {
     /**
      * True for the rings as each call site drew them before themes (iOS `ThemeRingStyle.isStandard`). The kind of ring

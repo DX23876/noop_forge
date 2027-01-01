@@ -347,6 +347,17 @@ public enum ThemeRingCap: String, Codable, Sendable, CaseIterable {
     public var lineCap: CGLineCap { self == .round ? .round : .butt }
 }
 
+/// The three rings' own colours, kept while a theme's rings take their scores' (`ThemeRingStyle.kept`).
+public struct ThemeKeptRings: Hashable, Codable, Sendable {
+    public let charge, effort, rest: ThemeColorPair
+
+    public init(charge: ThemeColorPair, effort: ThemeColorPair, rest: ThemeColorPair) {
+        self.charge = charge
+        self.effort = effort
+        self.rest = rest
+    }
+}
+
 /// How the score rings are drawn.
 public struct ThemeRingStyle: Hashable, Codable, Sendable {
     /// A white track at this opacity; nil keeps the design's own track colour.
@@ -356,8 +367,16 @@ public struct ThemeRingStyle: Hashable, Codable, Sendable {
     public let thickness: Double
     /// The kind of score ring the theme brings; nil leaves it to the wearer's setting (`ScoreRingStyle.resolve`).
     public let style: ScoreRingStyle?
+    /// Whether the wearer gave the rings colours apart from their scores'. Only the theme editor reads it (the rings draw
+    /// from the palette either way); nil in a file from before the key.
+    public let own: Bool?
+    /// The rings' own colours while they are switched off, so the editor brings them back.
+    public let kept: ThemeKeptRings?
 
-    public init(trackOpacity: Double?, cap: ThemeRingCap, thickness: Double, style: ScoreRingStyle? = nil) {
+    public init(trackOpacity: Double?, cap: ThemeRingCap, thickness: Double, style: ScoreRingStyle? = nil,
+                own: Bool? = nil, kept: ThemeKeptRings? = nil) {
+        self.own = own
+        self.kept = kept
         self.trackOpacity = trackOpacity
         self.cap = cap
         self.thickness = thickness
@@ -1031,7 +1050,8 @@ public struct Theme: Hashable, Codable, Sendable, Identifiable {
                                  topHighlight: card.topHighlight,
                                  glass: card.glass.map { ThemeGlass(top: c($0.top, op), bottom: c($0.bottom, op)) }),
             ring: ThemeRingStyle(trackOpacity: ring.trackOpacity.map { c($0, op) }, cap: ring.cap,
-                                 thickness: c(ring.thickness, ThemeLimits.ringThickness), style: ring.style),
+                                 thickness: c(ring.thickness, ThemeLimits.ringThickness), style: ring.style,
+                                 own: ring.own, kept: ring.kept),
             washes: washes, scene: scene, chrome: chrome, palette: palette, controls: controls,
             sectionLabel: sectionLabel.map {
                 ThemeSectionLabel(uppercase: $0.uppercase, tracking: c($0.tracking, ThemeLimits.tracking), style: $0.style,

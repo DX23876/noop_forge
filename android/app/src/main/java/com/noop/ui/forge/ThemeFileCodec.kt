@@ -74,7 +74,9 @@ internal object ThemeFileCodec {
         val ring = ThemeRingStyle(rg.optNum("trackOpacity")?.coerceIn(ThemeLimits.opacity),
                                   if (rg.getString("cap") == "butt") ThemeRingCap.BUTT else ThemeRingCap.ROUND,
                                   rg.num("thickness", 1f).coerceIn(ThemeLimits.ringThickness),
-                                  ScoreRingStyle.ofRaw(rg.optText("style")))
+                                  ScoreRingStyle.ofRaw(rg.optText("style")),
+                                  own = rg.opt("own") as? Boolean,
+                                  kept = rg.optJSONObject("kept")?.let { ThemeKeptRings(it.pair("charge"), it.pair("effort"), it.pair("rest")) })
         val washes = o.optJSONObject("washes")?.let { w ->
             ThemeWashes(w.pair("today"), w.pair("training"), w.pair("sleep"), w.pair("health"), w.pair("nutrition"), w.pair("energy"))
         }
@@ -305,6 +307,8 @@ internal object ThemeFileCodec {
             .put("cap", if (theme.ring.cap == ThemeRingCap.BUTT) "butt" else "round").put("thickness", n(theme.ring.thickness))
         // Only a theme that brings its own kind of ring names one.
         theme.ring.style?.let { ring.put("style", it.raw) }
+        theme.ring.own?.let { ring.put("own", it) }
+        theme.ring.kept?.let { ring.put("kept", JSONObject().put("charge", pair(it.charge)).put("effort", pair(it.effort)).put("rest", pair(it.rest))) }
         val out = JSONObject().put("schema", 1).put("id", theme.id).put("name", theme.name).put("order", order)
             .put("scheme", when (theme.scheme) { ThemeScheme.LIGHT -> "light"; ThemeScheme.DARK -> "dark"; ThemeScheme.SYSTEM -> "system" })
             .put("colors", colors).put("fonts", fonts).put("radii", radii).put("spacing", spacing).put("card", card).put("ring", ring)

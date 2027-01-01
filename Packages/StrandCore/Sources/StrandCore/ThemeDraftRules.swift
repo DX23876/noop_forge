@@ -56,6 +56,9 @@ public struct ThemeDraftValues: Codable, Equatable, Sendable {
     public var ringCharge: String?
     public var ringEffort: String?
     public var ringRest: String?
+    /// The rings' own colours (Recovery, Strain, Sleep) while they are switched off, so switching them on again brings
+    /// them back (`ring.kept`); nil while they are on, or were never other than the scores'.
+    public var keptRings: [String]?
     /// Holds a theme that follows the phone in the draft's appearance, also when no colour changed.
     public var fixesAppearance: Bool?
 
@@ -66,7 +69,7 @@ public struct ThemeDraftValues: Codable, Equatable, Sendable {
                 cardStyle: String? = nil, ringStyle: String? = nil, ringThickness: Double? = nil,
                 chartLine: String? = nil, chartLineWidth: Double? = nil, chartDot: Bool? = nil, chartGrid: Bool? = nil,
                 stageMark: String? = nil, ringCharge: String? = nil, ringEffort: String? = nil,
-                ringRest: String? = nil, fixesAppearance: Bool? = nil) {
+                ringRest: String? = nil, keptRings: [String]? = nil, fixesAppearance: Bool? = nil) {
         self.name = name
         self.dark = dark
         self.accent = accent
@@ -98,6 +101,7 @@ public struct ThemeDraftValues: Codable, Equatable, Sendable {
         self.ringCharge = ringCharge
         self.ringEffort = ringEffort
         self.ringRest = ringRest
+        self.keptRings = keptRings
         self.fixesAppearance = fixesAppearance
     }
 
@@ -118,12 +122,47 @@ public struct ThemeDraftValues: Codable, Equatable, Sendable {
         out.ringCharge = original.ringCharge
         out.ringEffort = original.ringEffort
         out.ringRest = original.ringRest
+        out.keptRings = original.keptRings
         return out
     }
 
     /// Whether any colour differs from `original`'s (the reset has something to do).
     public func coloursDiffer(from original: ThemeDraftValues) -> Bool {
         withColours(of: original) != self
+    }
+
+    /// Whether the rings have colours of their own.
+    public var ringsAreOwn: Bool { ringCharge != nil || ringEffort != nil || ringRest != nil }
+
+    /// Whether the rings' own colours, or those kept while they are off, differ from `original`'s.
+    func ringsDiffer(from original: ThemeDraftValues) -> Bool {
+        ringCharge != original.ringCharge || ringEffort != original.ringEffort || ringRest != original.ringRest
+            || keptRings != original.keptRings
+    }
+}
+
+/// One appearance's ring colours as a theme file holds them, each beside its score's, for `ThemeDraftRules.ringsAreOwn`.
+/// A key the file leaves out is nil.
+public struct ThemeRingSide: Codable, Equatable, Sendable {
+    public var charge: String
+    public var effort: String
+    public var rest: String
+    public var chargeModerate: String?
+    public var chargePrimed: String?
+    public var chargePeak: String?
+    public var ringEffort: String?
+    public var ringRest: String?
+
+    public init(charge: String, effort: String, rest: String, chargeModerate: String?, chargePrimed: String?,
+                chargePeak: String?, ringEffort: String?, ringRest: String?) {
+        self.charge = charge
+        self.effort = effort
+        self.rest = rest
+        self.chargeModerate = chargeModerate
+        self.chargePrimed = chargePrimed
+        self.chargePeak = chargePeak
+        self.ringEffort = ringEffort
+        self.ringRest = ringRest
     }
 }
 
@@ -155,6 +194,9 @@ public enum ThemeDraftRules {
         guard file.count <= ThemeDocument.maxBytes, sides.allSatisfy({ $0.draft.dark == $0.original.dark }),
               var root = try? ThemeJSON.parse(file, maxDepth: ThemeDocumentRules.maxDepth),
               EditableObject(root) != nil else { return nil }
+        // The switch for the rings' own colours belongs to both appearances, so both write what it changed.
+        let ringsChanged = sides.contains { $0.draft.ringsDiffer(from: $0.original) }
+        let keepsRings = sides.contains { !$0.draft.ringsAreOwn && $0.draft.keptRings != nil }
         for (index, pair) in sides.enumerated() {
             var (draft, original) = pair
             if index > 0 {
@@ -169,7 +211,8 @@ public enum ThemeDraftRules {
             draft.sourceScheme = draft.dark ? "dark" : "light"
             original.sourceScheme = draft.sourceScheme
             draft.fixesAppearance = nil
-            write(draft, from: original, into: &json)
+            if keepsRings, !draft.ringsAreOwn, draft.keptRings == nil { draft.keptRings = [draft.charge, draft.effort, draft.rest] }
+            write(draft, from: original, into: &json, writesRings: ringsChanged)
             root = side.merged(json.value, projectedFrom: before, into: root, other: otherSide(of: root, dark: !draft.dark))
         }
         return Data(root.canonicalText.utf8)
@@ -186,20 +229,32 @@ public enum ThemeDraftRules {
         return out
     }
 
-    /// Whether a theme's rings have colours of their own. `pairs` are the rings' colours in the file, each with its
-    /// score's. The themes that ship tune a ring a little against its score (deeper or brighter on the page), so a near
-    /// shade still counts as the score's colour.
-    public static func ringsAreOwn(_ pairs: [(ring: String, score: String)]) -> Bool {
-        pairs.contains { ring, score in
+    /// Whether a theme's rings have colours of their own. `written` is the file's own word for it (`ring.own`) and
+    /// decides. A file without it, from before the key, is read from its colours, one side per appearance the theme
+    /// has: a ring clearly off its score's colour counts, and the Recovery ring only where its bands are the shades the
+    /// editor writes for a picked colour. The themes that ship tune a ring a little against its score, and some give
+    /// the Recovery bands a ramp of their own; neither is a colour the wearer picked.
+    public static func ringsAreOwn(_ sides: [ThemeRingSide], written: Bool?) -> Bool {
+        if let written { return written }
+        func apart(_ ring: String?, _ score: String) -> Bool {
+            guard let ring else { return false }
             let a = Contrast.rgba(ring), b = Contrast.rgba(score)
             return max(abs(a.0 - b.0), abs(a.1 - b.1), abs(a.2 - b.2)) > ringShade
+        }
+        return sides.contains { side in
+            if apart(side.ringEffort, side.effort) || apart(side.ringRest, side.rest) { return true }
+            guard let primed = side.chargePrimed, apart(primed, side.charge) else { return false }
+            let bands = [side.chargeModerate, primed, side.chargePeak].map { $0?.uppercased() }
+            return bands == freshChargeBands(for: primed).map { $0.1.uppercased() }
         }
     }
 
     /// The widest step of one colour channel (0 to 1) at which a ring still counts as its score's colour.
     static let ringShade = 0.16
 
-    static func write(_ d: ThemeDraftValues, from o: ThemeDraftValues, into json: inout EditableObject) {
+    /// `writesRings`: the other appearance changed the switch for the rings' own colours or a colour of theirs, so this
+    /// one writes its own too.
+    static func write(_ d: ThemeDraftValues, from o: ThemeDraftValues, into json: inout EditableObject, writesRings: Bool = false) {
         if d.name != o.name { json["name"] = .string(d.name.trimmingCharacters(in: .whitespacesAndNewlines)) }
 
         let coloursChanged = d.accent != o.accent || d.canvas != o.canvas || d.surface != o.surface
@@ -209,7 +264,7 @@ public enum ThemeDraftRules {
         // appearance writes every colour, so the theme draws what the editor showed.
         let schemeWritten = d.dark != o.dark || (d.sourceScheme == "system" && (coloursChanged || d.fixesAppearance == true))
         if schemeWritten { json["scheme"] = .string(d.dark ? "dark" : "light") }
-        if d.dark != o.dark { dropAppearanceGroups(from: &json) }
+        if d.dark != o.dark { dropAppearanceGroups(from: &json, dark: d.dark) }
         func changed(_ new: String, _ old: String) -> Bool { schemeWritten || new != old }
 
         var colors = EditableObject(json["colors"]) ?? EditableObject()
@@ -244,7 +299,7 @@ public enum ThemeDraftRules {
 
         var palette = EditableObject(json["palette"])
         // Rings with colours of their own stay as they are while the scores' colours change.
-        let ringsAreOwn = d.ringCharge != nil || d.ringEffort != nil || d.ringRest != nil
+        let ringsAreOwn = d.ringsAreOwn
         /// `ring` names the palette key the score's ring draws in; `picked` is a colour the wearer chose, which the
         /// ring takes even where the theme left it to the chart style.
         func writeData(_ value: String, colour: String, ink: String, paletteKey: String, ring: String?, picked: Bool) {
@@ -336,13 +391,21 @@ public enum ThemeDraftRules {
             json["card"] = .object(preset.card)
         }
 
-        if d.ringStyle != o.ringStyle || d.ringThickness != o.ringThickness {
+        // Rings of their own are named as such, whatever their colours: one close to its score's is still the wearer's.
+        let writesOwnRings = writesRings || d.ringsDiffer(from: o)
+            || (ringsAreOwn && (d.charge != o.charge || d.effort != o.effort || d.rest != o.rest))
+        if d.ringStyle != o.ringStyle || d.ringThickness != o.ringThickness || writesOwnRings {
             var ring = EditableObject(json["ring"])
                 ?? EditableObject([("trackOpacity", .null), ("cap", .string("round")), ("thickness", .number(1))])
             if d.ringStyle != o.ringStyle { ring["style"] = d.ringStyle.map { .string($0) } }
             if let thickness = d.ringThickness, thickness != o.ringThickness {
                 let limit = ThemeDocumentRules.limits["ringThickness"] ?? 0.5...2
                 ring["thickness"] = .number(rounded(min(max(thickness, limit.lowerBound), limit.upperBound)))
+            }
+            if writesOwnRings {
+                let kept = ringsAreOwn ? nil : d.keptRings.flatMap { $0.count == ThemeDocumentRules.keptRings.count ? $0 : nil }
+                ring["own"] = ringsAreOwn ? .bool(true) : kept.map { _ in .bool(false) }
+                ring["kept"] = kept.map { .object(Array(zip(ThemeDocumentRules.keptRings, $0.map(ThemeJSON.string)))) }
             }
             json["ring"] = ring.value
         }
@@ -371,7 +434,8 @@ public enum ThemeDraftRules {
         if d.glowOn != o.glowOn || d.glowColor != o.glowColor {
             if d.glowOn {
                 var glow = EditableObject(json["pageGlow"]) ?? EditableObject([("height", .number(0.5)), ("opacity", .number(0.35))])
-                if d.glowColor != o.glowColor || glow["color"] == nil {
+                // Switched on, a glow has this appearance's colour also where the other one wrote its own first.
+                if d.glowColor != o.glowColor || !o.glowOn || glow["color"] == nil {
                     glow["color"] = .string(d.glowColor)
                     // One colour for every page: a tab's own glow colour would hide the one just chosen.
                     glow["tabs"] = nil
@@ -452,10 +516,17 @@ public enum ThemeDraftRules {
     }
 
     /// Lets go of the groups tuned for the appearance the theme had before the editor switched it: the tab bar, the
-    /// chrome, the washes, the sky and the area colours are dropped (the app draws its standard ones), the card takes
-    /// the fallback theme's edge and the rings their own track. What the editor sets itself is written afresh anyway.
-    static func dropAppearanceGroups(from json: inout EditableObject) {
-        for key in ["tabBar", "chrome", "washes", "scene", "sleepStages", "rating"] { json[key] = nil }
+    /// chrome, the washes, the sky, the area colours and the colours of pulse, energy, age and food are dropped (the app
+    /// draws its standard ones), the card takes the fallback theme's edge and the rings their own track. A theme made
+    /// light also leaves the place it stood on: its picture is dark at night and under the cards, where a light theme's
+    /// words are dark too. What the editor sets itself is written afresh anyway.
+    static func dropAppearanceGroups(from json: inout EditableObject, dark: Bool) {
+        for key in ["tabBar", "chrome", "washes", "scene", "sleepStages", "rating", "pulse", "burn", "age", "intake"] { json[key] = nil }
+        if var trail = EditableObject(json["trail"]) {
+            trail["asleep"] = nil
+            json["trail"] = trail.value
+        }
+        if !dark, case let .string(name)? = json["background"], name.hasPrefix("scene:") { json["background"] = nil }
         if var palette = EditableObject(json["palette"]) {
             palette["areas"] = nil
             json["palette"] = palette.value

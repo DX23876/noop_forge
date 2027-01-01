@@ -12,8 +12,8 @@ import StrandCore
 /// - `theme.adjust.file` (`base`, `edited`, `knownFonts`): the file of a bundled theme changed in place, `json` null when
 ///   nothing differs; `theme.adjust.rebase` (`file`, `base`, `knownFonts`): that file on today's bundled theme;
 ///   `theme.adjust.plain` (`file`): it as an ordinary theme file. All `ThemeAdjustment`, all answer `{json}`.
-/// - `theme.rings.own` (`pairs`, a list of `[ring, score]` colours): whether the rings have colours of their own
-///   (`ThemeDraftRules.ringsAreOwn`); answers `{own}`.
+/// - `theme.rings.own` (`sides`, one `ThemeRingSide` per appearance, and `written`, the file's `ring.own` or null):
+///   whether the rings have colours of their own (`ThemeDraftRules.ringsAreOwn`); answers `{own}`.
 /// - `theme.card.preset`: which of the editor's card presets a card is (`borderWidth`, `borderOpacity`, `shadow`,
 ///   `topHighlight`, `glass` null or `{top, bottom}`), by `ThemeCardPreset.matching`; answers `{preset}`, null for none.
 enum CoreThemeDocument {
@@ -78,8 +78,11 @@ enum CoreThemeDocument {
     struct Rings: Encodable, Equatable { let own: Bool }
 
     static func ownRings(_ args: [String: Any]) -> String {
-        let pairs = (args["pairs"] as? [[String]] ?? []).filter { $0.count == 2 }.map { (ring: $0[0], score: $0[1]) }
-        return CoreRead.json(Rings(own: ThemeDraftRules.ringsAreOwn(pairs)))
+        guard let list = args["sides"] as? [[String: Any]], let data = try? JSONSerialization.data(withJSONObject: list),
+              let sides = try? JSONDecoder().decode([ThemeRingSide].self, from: data) else {
+            return CoreRead.json(Failure(error: "badArgs"))
+        }
+        return CoreRead.json(Rings(own: ThemeDraftRules.ringsAreOwn(sides, written: args["written"] as? Bool)))
     }
 
     /// An adjusted theme's file, nil when there is none.
