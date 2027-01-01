@@ -472,7 +472,7 @@ final class AppleHealthAggregatorTests: XCTestCase {
         // 200 lb -> 90.7184 kg.
         let lbWeight = sample("BodyMass", 200.0, at: day, unit: "lb")
         let a = try! XCTUnwrap(agg(AppleHealthAggregator.daily(samples: [lbWeight]), "2024-04-05"))
-        XCTAssertEqual(a.weightKg!, 200.0 * 0.453592, accuracy: 1e-6)
+        XCTAssertEqual(a.weightKg!, 200.0 * 0.45359237, accuracy: 1e-6)
 
         // Explicit kg unit -> unchanged.
         let kgWeight = sample("BodyMass", 90.0, at: day, unit: "kg")
@@ -480,11 +480,45 @@ final class AppleHealthAggregatorTests: XCTestCase {
         XCTAssertEqual(b.weightKg!, 90.0, accuracy: 1e-9)
     }
 
+    /// 12 st are 76.2 kg and not 12 (issue 211). A unit nobody knows is left out.
+    func testStonesAreKilogramsToo() throws {
+        let day = Fixtures.utc(2024, 4, 7, 9, 0, 0)
+        let a = try XCTUnwrap(agg(AppleHealthAggregator.daily(samples: [sample("BodyMass", 12, at: day, unit: "st"), sample("LeanBodyMass", 9, at: day, unit: "st")]), "2024-04-07"))
+        XCTAssertEqual(a.weightKg!, 76.20351816, accuracy: 1e-6)
+        XCTAssertEqual(a.leanMassKg!, 57.15263862, accuracy: 1e-6)
+        XCTAssertNil(AppleHealthAggregator.massKg(12, unit: "slug"))
+    }
+
+    func testAPoolSwimInYards() {
+        XCTAssertEqual(AppleHealthImporter.distanceMeters(1_650, unit: "yd")!, 1_508.76, accuracy: 1e-6)
+        XCTAssertEqual(AppleHealthImporter.distanceMeters(1_000, unit: "ft")!, 304.8, accuracy: 1e-6)
+        XCTAssertEqual(AppleHealthImporter.distanceMeters(5, unit: nil)!, 5_000, accuracy: 1e-6)
+        XCTAssertNil(AppleHealthImporter.distanceMeters(5, unit: "furlong"))
+    }
+
+    /// The watch and a sleep app wrote the same night: 7 hours, and not 14. The phone's time in bed stands beside it.
+    func testTwoWritersOfOneNightAreNotAddedUp() throws {
+        let bed = Fixtures.utc(2024, 3, 19, 22, 0, 0), h = 3_600.0
+        func write(_ stage: SleepStage, _ from: Double, _ to: Double, _ source: String) -> SleepStageInterval {
+            .init(stage: stage, start: bed.addingTimeInterval(from * h), end: bed.addingTimeInterval(to * h), tzOffsetMin: 0, sourceName: source)
+        }
+        let m = AppleHealthAggregator.sleepDaily([
+            write(.asleepCore, 0, 1.5, "Anna's Apple Watch"), write(.awake, 1.5, 2, "Anna's Apple Watch"), write(.asleepDeep, 2, 4, "Anna's Apple Watch"), write(.asleepREM, 4, 7.5, "Anna's Apple Watch"),
+            write(.asleepUnspecified, 0, 8, "AutoSleep"), write(.awake, 1, 1.25, "AutoSleep"), write(.inBed, -0.5, 8, "iPhone")
+        ])
+        XCTAssertEqual(Array(m.keys), ["2024-03-20"], "what ended before midnight belongs to the same night")
+        let n = try XCTUnwrap(m["2024-03-20"])
+        XCTAssertEqual(n.asleep, 420, accuracy: 1e-9)
+        XCTAssertEqual([n.core, n.deep, n.rem], [90, 120, 210])
+        XCTAssertEqual(n.awake, 30, accuracy: 1e-9)
+        XCTAssertEqual(n.inBed, 510, accuracy: 1e-9)
+    }
+
     func testLeanMassPoundsConvertedToKg() {
         let day = Fixtures.utc(2024, 4, 6, 9, 0, 0)
         let lbLean = sample("LeanBodyMass", 150.0, at: day, unit: "lbs")
         let a = try! XCTUnwrap(agg(AppleHealthAggregator.daily(samples: [lbLean]), "2024-04-06"))
-        XCTAssertEqual(a.leanMassKg!, 150.0 * 0.453592, accuracy: 1e-6)
+        XCTAssertEqual(a.leanMassKg!, 150.0 * 0.45359237, accuracy: 1e-6)
     }
 
     func testBodyCompositionFullHKIdentifiersMap() {

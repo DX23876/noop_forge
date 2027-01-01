@@ -540,7 +540,7 @@ final class HealthXMLDelegate: NSObject, XMLParserDelegate {
         // Seed the pending workout from the legacy attributes; the children FILL any still absent — a
         // modern export carries no legacy attributes, so nothing a legacy value set is clobbered.
         let distanceM = attrs["totalDistance"].flatMap { Double($0) }
-            .map { Self.distanceMeters($0, unit: attrs["totalDistanceUnit"]) }
+            .flatMap { Self.distanceMeters($0, unit: attrs["totalDistanceUnit"]) }
         // Apple exports energy in kcal by default (totalEnergyBurnedUnit "kcal"), in kJ when the
         // phone is set to kilojoules.
         let energyKcal = attrs["totalEnergyBurned"].flatMap { Double($0) }
@@ -579,7 +579,7 @@ final class HealthXMLDelegate: NSObject, XMLParserDelegate {
         default:
             if type.hasPrefix("Distance"), workout.distanceM == nil {
                 workout.distanceM = attrs["sum"].flatMap { Double($0) }
-                    .map { Self.distanceMeters($0, unit: attrs["unit"]) }
+                    .flatMap { Self.distanceMeters($0, unit: attrs["unit"]) }
             }
         }
         pendingWorkout = workout
@@ -600,13 +600,18 @@ final class HealthXMLDelegate: NSObject, XMLParserDelegate {
         if latestDate == nil || workout.start > latestDate! { latestDate = workout.start }
     }
 
-    /// Convert a distance value in `km` / `mi` / `m` to metres (defaulting to km, Apple's usual unit).
-    static func distanceMeters(_ value: Double, unit: String?) -> Double {
-        switch (unit ?? "km").lowercased() {
+    /// Convert a distance value to metres. Apple writes it in the unit the phone is set to: a pool swim comes in yards
+    /// (issue 211). Without a unit it is km, Apple's usual one; one that is not known is left out instead of guessed.
+    static func distanceMeters(_ value: Double, unit: String?) -> Double? {
+        switch (unit ?? "km").trimmingCharacters(in: .whitespaces).lowercased() {
         case "km": return value * 1000.0
         case "mi": return value * 1609.344
         case "m":  return value
-        default:   return value * 1000.0
+        case "cm": return value / 100
+        case "yd": return value * 0.9144
+        case "ft": return value * 0.3048
+        case "":   return value * 1000.0
+        default:   return nil
         }
     }
 

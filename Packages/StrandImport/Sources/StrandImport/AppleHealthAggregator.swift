@@ -134,12 +134,18 @@ public enum AppleHealthAggregator {
         return raw
     }
 
-    /// Whether a HealthKit mass unit string denotes pounds (`lb`, `lbs`).
-    /// HealthKit normally exports BodyMass/LeanBodyMass in kg, but guard against
-    /// pound-denominated exports.
-    static func unitLooksLikePounds(_ unit: String?) -> Bool {
-        guard let u = unit?.lowercased() else { return false }
-        return u == "lb" || u == "lbs" || u.contains("pound")
+    /// A mass in kg. Apple writes BodyMass and LeanBodyMass in the unit the phone is set to: kg, pounds or, in the
+    /// UK, stones, which taken as kg read 12 st as 12 kg (issue 211). Without a unit it is kg; one that is not known is
+    /// left out instead of guessed.
+    static func massKg(_ value: Double, unit: String?) -> Double? {
+        switch (unit ?? "kg").trimmingCharacters(in: .whitespaces).lowercased() {
+        case "kg", "": return value
+        case "g": return value / 1_000
+        case "lb", "lbs", "pound", "pounds": return value * 0.45359237
+        case "st": return value * 6.35029318
+        case "oz": return value * 0.028349523125
+        default: return nil
+        }
     }
 
     /// An energy value in kcal. Apple exports energy in the unit the phone is set to: `kcal` and
@@ -192,41 +198,76 @@ public enum AppleHealthAggregator {
 
     // MARK: - Sleep daily aggregation
 
-    /// Collapse sleep-stage intervals into per-night totals keyed by the **wake
-    /// day** — the local civil day of each interval's `end`. Minutes are summed
-    /// per stage; `asleep = core + deep + rem` (+ any legacy "asleep
-    /// unspecified" intervals, which Apple emitted before staged sleep).
+    /// Collapse sleep-stage intervals into per-night totals keyed by the **wake day**, the local civil day the night
+    /// ends on. `asleep = core + deep + rem` (+ any legacy "asleep unspecified" intervals, which Apple emitted before
+    /// staged sleep).
+    ///
+    /// A watch and a sleep app that both wrote the night describe the same sleep, so one writer's night counts
+    /// (`HealthSleepResolver`, the rule the live Apple Health path uses) and never their sum (issue 211). Minutes
+    /// awake come from the same writer. Time in bed is often written by the phone beside the watch's stages, so the
+    /// longest of any writer stands.
     public static func sleepDaily(
         _ intervals: [SleepStageInterval]
     ) -> [String: (asleep: Double, deep: Double, rem: Double, core: Double, awake: Double, inBed: Double)] {
         struct Night {
-            var deep = 0.0, rem = 0.0, core = 0.0, unspecified = 0.0, awake = 0.0, inBed = 0.0
+            var deep = 0.0, rem = 0.0, core = 0.0, unspecified = 0.0
+            var writers = Set<String>()
+            var awake: [String: [(Date, Date)]] = [:], inBed: [String: [(Date, Date)]] = [:]
         }
-        var byDay: [String: Night] = [:]
-
-        for iv in intervals {
-            let minutes = max(0, iv.end.timeIntervalSince(iv.start)) / 60.0
-            // Wake day = local day of the interval end.
-            let day = localDay(iv.end, tzOffsetMin: iv.tzOffsetMin)
-            var n = byDay[day] ?? Night()
-            switch iv.stage {
-            case .asleepDeep:        n.deep += minutes
-            case .asleepREM:         n.rem += minutes
-            case .asleepCore:        n.core += minutes
-            case .asleepUnspecified: n.unspecified += minutes
-            case .awake:             n.awake += minutes
-            case .inBed:             n.inBed += minutes
-            case .unknown:           break
+        /// Minutes covered at least once.
+        func minutes(_ spans: [(Date, Date)]) -> Double {
+            var total = 0.0, frontier = Date.distantPast
+            for (start, end) in spans.sorted(by: { $0.0 < $1.0 }) where end > frontier {
+                total += end.timeIntervalSince(max(start, frontier))
+                frontier = end
             }
-            byDay[day] = n
+            return total / 60
         }
-
-        var out: [String: (asleep: Double, deep: Double, rem: Double, core: Double, awake: Double, inBed: Double)] = [:]
-        for (day, n) in byDay {
-            let asleep = n.core + n.deep + n.rem + n.unspecified
-            out[day] = (asleep: asleep, deep: n.deep, rem: n.rem, core: n.core, awake: n.awake, inBed: n.inBed)
+        let nights = HealthSleepResolver.resolve(intervals.compactMap { iv in
+            HealthSleepResolver.Stage(iv.stage).map {
+                let source = iv.sourceName ?? ""
+                return .init(start: iv.start, end: iv.end, source: source, isWatch: source.lowercased().contains("watch"), stage: $0)
+            }
+        })
+        var offsets: [String: [Date: Int]] = [:]
+        for iv in intervals { offsets[iv.sourceName ?? "", default: [:]][iv.end] = iv.tzOffsetMin }
+        var byDay: [String: Night] = [:], days: [String] = []
+        for n in nights {
+            let day = localDay(n.wake, tzOffsetMin: offsets[n.source]?[n.wake] ?? intervals.last { $0.sourceName ?? "" == n.source }?.tzOffsetMin ?? 0)
+            days.append(day)
+            byDay[day, default: Night()].writers.insert(n.source)
+            for span in n.spans {
+                let length = span.end.timeIntervalSince(span.start) / 60
+                switch span.stage {
+                case .deep: byDay[day]!.deep += length
+                case .rem: byDay[day]!.rem += length
+                case .core: byDay[day]!.core += length
+                case .unspecified: byDay[day]!.unspecified += length
+                case .awake, .inBed: break
+                }
+            }
         }
-        return out
+        for iv in intervals {
+            // What touches a night belongs to its day, also before midnight. The nights lie apart and in order.
+            var low = 0, high = nights.count
+            while low < high {
+                let middle = (low + high) / 2
+                if nights[middle].start <= iv.end { low = middle + 1 } else { high = middle }
+            }
+            let isInNight = low > 0 && nights[low - 1].end >= iv.start
+            let day = isInNight ? days[low - 1] : localDay(iv.end, tzOffsetMin: iv.tzOffsetMin), source = iv.sourceName ?? ""
+            switch iv.stage {
+            case .awake: byDay[day, default: Night()].awake[source, default: []].append((iv.start, iv.end))
+            case .inBed: byDay[day, default: Night()].inBed[source, default: []].append((iv.start, iv.end))
+            case .unknown: if byDay[day] == nil { byDay[day] = Night() }
+            case .asleepDeep, .asleepREM, .asleepCore, .asleepUnspecified: break
+            }
+        }
+        return byDay.mapValues { n in
+            let awake = n.writers.isEmpty ? n.awake.values.map(minutes).max() ?? 0 : n.writers.reduce(0) { $0 + minutes(n.awake[$1] ?? []) }
+            return (asleep: n.core + n.deep + n.rem + n.unspecified, deep: n.deep, rem: n.rem, core: n.core, awake: awake,
+                    inBed: n.inBed.values.map(minutes).max() ?? 0)
+        }
     }
 
     // MARK: - Full merge
@@ -432,10 +473,7 @@ public struct AppleDailySampleAccumulator {
                 }
             }
         case AppleHealthAggregator.bodyMass:
-            if let v = s.value {
-                // HealthKit stores BodyMass in kg by default. If the unit looks
-                // like pounds, convert to kg; otherwise assume kg.
-                let kg = AppleHealthAggregator.unitLooksLikePounds(s.unit) ? v * 0.453592 : v
+            if let kg = s.value.flatMap({ AppleHealthAggregator.massKg($0, unit: s.unit) }) {
                 let acc = byDay[day]!
                 if acc.weight == nil || (acc.weightAt ?? .distantPast) <= s.end {
                     byDay[day]!.weight = kg
@@ -454,8 +492,7 @@ public struct AppleDailySampleAccumulator {
                 }
             }
         case AppleHealthAggregator.leanMass:
-            if let v = s.value {
-                let kg = AppleHealthAggregator.unitLooksLikePounds(s.unit) ? v * 0.453592 : v
+            if let kg = s.value.flatMap({ AppleHealthAggregator.massKg($0, unit: s.unit) }) {
                 let acc = byDay[day]!
                 if acc.lean == nil || (acc.leanAt ?? .distantPast) <= s.end {
                     byDay[day]!.lean = kg

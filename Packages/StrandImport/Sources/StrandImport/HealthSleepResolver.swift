@@ -3,7 +3,22 @@ import Foundation
 /// Resolves one writer per contiguous night, retaining detailed stages without overlapping minutes.
 /// Framework-free so source priority, midnight, gaps and duplicate exports can be regression-tested.
 public enum HealthSleepResolver {
-    public enum Stage: Int, Sendable { case unspecified, core, deep, rem, awake, inBed }
+    public enum Stage: Int, Sendable {
+        case unspecified, core, deep, rem, awake, inBed
+
+        /// The same out of an Apple Health export. Nil for a value nobody knows.
+        init?(_ stage: SleepStage) {
+            switch stage {
+            case .asleepUnspecified: self = .unspecified
+            case .asleepCore: self = .core
+            case .asleepDeep: self = .deep
+            case .asleepREM: self = .rem
+            case .awake: self = .awake
+            case .inBed: self = .inBed
+            case .unknown: return nil
+            }
+        }
+    }
     public struct Sample: Sendable {
         public let start: Date
         public let end: Date
@@ -28,6 +43,8 @@ public enum HealthSleepResolver {
         /// minute totals (awake wins a conflict, a specific stage beats an unspecified block). Gaps between
         /// the writer's samples inside the night are reported as awake.
         public let spans: [Span]
+        /// Whose night it is.
+        public let source: String
     }
 
     /// One resolved stretch of a night.
@@ -124,7 +141,7 @@ public enum HealthSleepResolver {
             while let last = spans.last, last.stage == .awake { spans.removeLast() }
             while let first = spans.first, first.stage == .awake { spans.removeFirst() }
             return Night(wake: wake, asleep: deep + rem + core, deep: deep, rem: rem, core: core,
-                         start: spans.first?.start ?? candidate.start, end: wake, spans: spans)
+                         start: spans.first?.start ?? candidate.start, end: wake, spans: spans, source: candidate.source)
         }
     }
 }
