@@ -1,6 +1,6 @@
 import StrandDesign
 import XCTest
-@testable import Strand
+@testable import NOOP_Staging
 
 /// A tester: every time an own theme was saved, the day sky was back on.
 @MainActor final class ThemeSkyTests: XCTestCase {
