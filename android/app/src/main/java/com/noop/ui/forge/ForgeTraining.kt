@@ -879,7 +879,7 @@ private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
     val colors = Forge.colors
     val names = listOf(R.string.forge_more_workouts, R.string.forge_more_analysis, R.string.forge_goals_history)
     val tinted = forgeSelection
-    Row(Modifier.fillMaxWidth().background(colors.inset, CircleShape).padding(3.dp).selectableGroup()) {
+    ForgeControlTextSize { Row(Modifier.fillMaxWidth().background(colors.inset, CircleShape).padding(3.dp).selectableGroup()) {
         names.forEachIndexed { i, res ->
             val sel = i == selected
             // At least as tall as drawn, so a large text size is not cut; Compose widens the touch to 48 dp.
@@ -892,11 +892,12 @@ private fun TrainingPagePicker(selected: Int, onPick: (Int) -> Unit) {
                     })
                     .selectable(sel, role = androidx.compose.ui.semantics.Role.Tab) { onPick(i) },
                 contentAlignment = Alignment.Center) {
-                Text(stringResource(res), style = Forge.type.subhead,
-                     color = when { sel && tinted != null -> tinted.ink; sel -> colors.text; else -> colors.textSecondary }, maxLines = 1)
+                ShrinkText(stringResource(res), Forge.type.subhead,
+                           when { sel && tinted != null -> tinted.ink; sel -> colors.text; else -> colors.textSecondary }, 0.6f,
+                           Modifier.padding(horizontal = 6.dp))
             }
         }
-    }
+    } }
 }
 
 /** Importing workout files and logging a session that already happened, on the History page (iOS `addPast`). */

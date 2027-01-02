@@ -663,7 +663,8 @@ private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean,
             }
             .statusBarsPadding().padding(top = 6.dp, bottom = fade),
         contentAlignment = Alignment.TopCenter) {
-    Row(Modifier
+    // One line at every text size: at the largest the last name broke inside the word.
+    ForgeControlTextSize(1.4f) { Row(Modifier
             .background(colors.surface.copy(alpha = 0.98f), CircleShape)
             .clickable(onClickLabel = com.noop.core.StudioText.t("Back to the rings"), role = androidx.compose.ui.semantics.Role.Button, onClick = onTop)
             .padding(horizontal = 18.dp, vertical = 8.dp),
@@ -672,10 +673,10 @@ private fun BoxScope.ForgePinnedScores(scores: List<Double?>?, visible: Boolean,
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Box(Modifier.size(8.dp).background(tints[i], CircleShape))
                 Text(v?.let { it.roundToInt().toString() } ?: "–", style = Forge.type.bodyNumber, color = colors.text)
-                Text(stringResource(names[i]), style = Forge.type.footnote, color = colors.textSecondary)
+                ShrinkText(stringResource(names[i]), Forge.type.footnote, colors.textSecondary, 0.7f)
             }
         }
-    }
+    } }
     }
 }
 
@@ -865,8 +866,8 @@ internal fun ScoreSlot(labelRes: Int, score: Double?, tint: Color, diameter: and
         Spacer(Modifier.height(ForgeMetrics.space2))
         // Sentence case, no tracking (calm-chrome round, 2026-12-14, as iOS's ring labels).
         // Over the page's photo: the picture-safe grey, as iOS's `secondaryOnPicture` (Forge round 2026-12-17).
-        Text(label + CHEVRON, style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium), color = Forge.secondaryOnPicture, maxLines = 1,
-             overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        ShrinkText(label + CHEVRON, Forge.type.subhead.copy(fontWeight = FontWeight.Medium, textAlign = TextAlign.Center),
+                   Forge.secondaryOnPicture, 0.65f, Modifier.fillMaxWidth())
         if (score != null && band != null) {
             Text(band, style = Forge.type.caption, color = Forge.secondaryOnPicture,
                  textAlign = TextAlign.Center,

@@ -41,7 +41,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.noop.R
@@ -252,8 +251,8 @@ private fun HeroFigure(s: HeroScore, modifier: Modifier, loading: Boolean, onHol
 
 @Composable
 private fun HeroName(s: HeroScore, modifier: Modifier, align: TextAlign) =
-    Text(stringResource(s.labelRes) + " ›", style = Forge.type.subhead.copy(fontWeight = FontWeight.Medium),
-         color = Forge.secondaryOnPicture, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = align, modifier = modifier)
+    ShrinkText(stringResource(s.labelRes) + " ›", Forge.type.subhead.copy(fontWeight = FontWeight.Medium, textAlign = align),
+               Forge.secondaryOnPicture, 0.65f, modifier)
 
 /** Tap opens the score's page, holding arranges Today; read aloud as one button with the figure and its word. */
 @OptIn(ExperimentalFoundationApi::class)

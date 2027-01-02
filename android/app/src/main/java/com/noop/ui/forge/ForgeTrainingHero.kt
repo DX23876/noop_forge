@@ -203,6 +203,7 @@ private fun PhotoTile(title: String, photo: String, onClick: () -> Unit) {
         contentAlignment = Alignment.BottomStart) {
         StudioPhotoImage(photo, Modifier.matchParentSize())
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.3f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f))))  // theme-ok: on a photo
-        Text(title, Modifier.padding(14.dp), style = Forge.type.headline, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)  // theme-ok: on a photo
+        // Hyphenated as on iOS: "Übungsbibliothek" is wider than the tile and broke between two letters.
+        ShrinkText(title, Forge.type.headline.copy(hyphens = androidx.compose.ui.text.style.Hyphens.Auto), Color.White, 0.65f, Modifier.padding(14.dp), maxLines = 2)  // theme-ok: on a photo
     }
 }
