@@ -1,7 +1,7 @@
 {
   "counts": {
     "fixed": 5,
-    "reported": 7,
+    "reported": 4,
     "working": 0
   },
   "decided": [
@@ -14,6 +14,24 @@
   ],
   "fixed": [
     {
+      "closed": "2027-01-02",
+      "n": 216,
+      "status": "fixed",
+      "title": "Android: AI Coach bottom sheet has excessive empty space above the \"Coach\" header"
+    },
+    {
+      "closed": "2027-01-02",
+      "n": 214,
+      "status": "fixed",
+      "title": "Steps total jumps between about 2,046 and 506 after a nap / second sleep is recorded (13.3, iPhone, WHOOP 5.0)"
+    },
+    {
+      "closed": "2027-01-02",
+      "n": 213,
+      "status": "fixed",
+      "title": "Steps page from the Steps card on Today is empty (\"Nothing you connected measures this\") while the tile shows steps (13…"
+    },
+    {
       "closed": "2027-01-01",
       "n": 203,
       "status": "fixed",
@@ -24,27 +42,9 @@
       "n": 202,
       "status": "fixed",
       "title": "Alarm: WHOOP 5.0 does not buzz at alarm time, only a phone notification arrives (13.1, iPhone)"
-    },
-    {
-      "closed": "2027-01-01",
-      "n": 200,
-      "status": "fixed",
-      "title": "WHOOP 5.0: sync stops after a Bluetooth drop, no data since 3 a.m.; re-pairing leaves \"Syncing\" stuck (13.1, iPhone)"
-    },
-    {
-      "closed": "2027-01-01",
-      "n": 196,
-      "status": "fixed",
-      "title": "Tapping buttons does nothing"
-    },
-    {
-      "closed": "2027-01-01",
-      "n": 189,
-      "status": "fixed",
-      "title": "iOS: Strap charging state is not shown anywhere (Today, Strap battery, You) while a WHOOP 4.0 is charging"
     }
   ],
-  "generated": "2027-01-01T21:48:24Z",
+  "generated": "2027-01-02T14:25:57Z",
   "issues": [
     {
       "n": 217,
@@ -53,28 +53,10 @@
       "title": "# Android Health Connect step total is undercounted"
     },
     {
-      "n": 216,
-      "opened": "2027-01-01",
-      "status": "reported",
-      "title": "Android: AI Coach bottom sheet has excessive empty space above the \"Coach\" header"
-    },
-    {
       "n": 215,
       "opened": "2027-01-01",
       "status": "reported",
       "title": "Android: ANR \"com.noop.IconDefault is not responding\" (Waited 5001ms for FocusEvent) after update to 13.3.0, possibly d…"
-    },
-    {
-      "n": 214,
-      "opened": "2027-01-01",
-      "status": "reported",
-      "title": "Steps total jumps between about 2,046 and 506 after a nap / second sleep is recorded (13.3, iPhone, WHOOP 5.0)"
-    },
-    {
-      "n": 213,
-      "opened": "2027-01-01",
-      "status": "reported",
-      "title": "Steps page from the Steps card on Today is empty (\"Nothing you connected measures this\") while the tile shows steps (13…"
     },
     {
       "n": 207,
