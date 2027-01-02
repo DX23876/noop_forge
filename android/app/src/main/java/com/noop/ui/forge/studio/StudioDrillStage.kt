@@ -148,8 +148,7 @@ private fun DrillClock(share: Double, big: String, tint: Color, white: Color) {
             drawArc(tint, -90f, 360f * shown, false, topLeft = Offset(w / 2, w / 2), size = Size(size.width - w, size.height - w),
                     style = Stroke(w, cap = StrokeCap.Round))
         }
-        val scale = if (big.length <= 4) 1f else 0.7f
-        Text(big, style = Forge.type.heroNumber.copy(fontSize = (36 * scale * com.noop.ui.forge.forgeFigureScale).sp, fontWeight = FontWeight.Bold),
-             color = white, maxLines = 1, textAlign = TextAlign.Center)
+        com.noop.ui.forge.FittedFigure(big, Forge.type.heroNumber.copy(fontSize = (36 * com.noop.ui.forge.forgeFigureScale).sp, fontWeight = FontWeight.Bold),
+                                       white, 92.dp)
     }
 }

@@ -211,6 +211,25 @@ internal fun ShrinkText(text: String, style: TextStyle, color: Color, minScale: 
          modifier = modifier, onTextLayout = { if (it.hasVisualOverflow && scale > minScale) scale = maxOf(minScale, scale * 0.92f) })
 }
 
+/**
+ * A clock or count inside a ring, as large as [style] says and smaller only where [width] has no room for it. Measured with every digit
+ * as the widest one, so the size stays still while the clock runs and no digit is ever cut.
+ */
+@Composable
+internal fun FittedFigure(text: String, style: TextStyle, color: Color, width: androidx.compose.ui.unit.Dp) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val widest = text.map { if (it.isDigit()) '8' else it }.joinToString("")
+    val scale = remember(widest, style, width, density) {
+        val needed = measurer.measure(widest, style, softWrap = false, maxLines = 1).size.width
+        with(density) { fittedScale(needed.toFloat(), width.toPx()) }
+    }
+    Text(text, style = style.copy(fontSize = style.fontSize * scale), color = color, maxLines = 1, softWrap = false)
+}
+
+/** How much a line of [needed] width has to shrink for [room]; a little less than that, for what rounding adds. */
+internal fun fittedScale(needed: Float, room: Float): Float = if (needed <= room) 1f else room / needed * 0.98f
+
 /** The shared catalog key a Today measure goes by (`MeasureTileReading`). */
 internal fun KeyMetric.catalogKey(): String = when (this) {
     KeyMetric.CHARGE -> "recovery"

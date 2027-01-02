@@ -373,10 +373,9 @@ private fun GuidedCurrent(p: JSONObject, tint: Color, bpm: Int?, white: Color) {
                             style = Stroke(w, cap = StrokeCap.Round))
                 }
             }
-            // 88 points as on the iPhone, scaled down to half for a long figure (iOS `minimumScaleFactor(0.5)`).
-            val scale = when { big.length <= 5 -> 1f; big.length <= 7 -> 0.75f; else -> 0.5f }
-            Text(big, style = Forge.type.heroNumber.copy(fontSize = (88 * scale * com.noop.ui.forge.forgeFigureScale).sp, fontWeight = FontWeight.Bold),
-                 color = white, maxLines = 1, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 24.dp))
+            // 88 points as on the iPhone, smaller where the ring has no room (iOS `minimumScaleFactor(0.5)`).
+            com.noop.ui.forge.FittedFigure(big, Forge.type.heroNumber.copy(fontSize = (88 * com.noop.ui.forge.forgeFigureScale).sp, fontWeight = FontWeight.Bold),
+                                           white, 200.dp)
         }
         p.str("aim")?.let {
             Text(it, style = Forge.type.headline.copy(fontWeight = FontWeight.SemiBold), color = white)
