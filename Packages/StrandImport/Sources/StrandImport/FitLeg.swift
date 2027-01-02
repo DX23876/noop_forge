@@ -32,7 +32,11 @@ struct FitLeg {
     /// What the legs are together. Transitions name no sport, and the same one twice stays what it is.
     static func sport(of legs: [FitLeg]) -> String? {
         guard legs.count > 1 else { return legs.first?.name }
-        let named = legs.filter { leg in leg.sport.map { $0 != transition && $0 != generic && $0 != unknown } ?? false }
+        let nameless: Set<UInt64> = [transition, generic, unknown]
+        let named = legs.filter { leg in
+            guard let sport = leg.sport else { return false }
+            return !nameless.contains(sport)
+        }
         let sports = Set(named.compactMap(\.sport))
         if sports.isSuperset(of: triathlon) { return "Triathlon" }
         if sports.count > 1 { return "Multisport" }
@@ -50,9 +54,14 @@ struct FitLeg {
     static func averageHr(of legs: [FitLeg]) -> Int? {
         let rated = legs.compactMap { leg in leg.avgHr.map { (bpm: Double($0), seconds: leg.elapsed ?? 0) } }
         guard !rated.isEmpty else { return nil }
-        let seconds = rated.reduce(0) { $0 + $1.seconds }
-        let mean = seconds > 0 ? rated.reduce(0) { $0 + $1.bpm * $1.seconds } / seconds
-            : rated.reduce(0) { $0 + $1.bpm } / Double(rated.count)
+        // Plain loops: the older compiler of the release runners gives up on sums like these in one expression.
+        var seconds = 0.0, beats = 0.0, plain = 0.0
+        for leg in rated {
+            seconds += leg.seconds
+            beats += leg.bpm * leg.seconds
+            plain += leg.bpm
+        }
+        let mean: Double = seconds > 0 ? beats / seconds : plain / Double(rated.count)
         return Int(mean.rounded())
     }
 

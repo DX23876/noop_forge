@@ -27,7 +27,9 @@ extension WhoopStore {
                 let start: Int = w["startTs"], end: Int = w["endTs"], average: Int? = w["avgHr"], highest: Int? = w["maxHr"]
                 let left = try Row.fetchOne(db, sql: "SELECT CAST(ROUND(AVG(bpm)) AS INTEGER) AS average, MAX(bpm) AS highest FROM hrSample WHERE deviceId = ? AND ts BETWEEN ? AND ?",
                                             arguments: [deviceId, start, end])
-                let newAverage: Int? = left?["average"] ?? (average == 255 ? nil : average), newHighest: Int? = left?["highest"] ?? (highest == 255 ? nil : highest)
+                let leftAverage: Int? = left?["average"], leftHighest: Int? = left?["highest"]
+                let newAverage: Int? = leftAverage ?? (average == 255 ? nil : average)
+                let newHighest: Int? = leftHighest ?? (highest == 255 ? nil : highest)
                 try db.execute(sql: "UPDATE workout SET avgHr = ?, maxHr = ? WHERE rowid = ?", arguments: [newAverage, newHighest, w["id"] as Int64])
             }
             try db.execute(sql: "INSERT INTO cursors (name, value) VALUES (?, 1) ON CONFLICT(name) DO UPDATE SET value = 1", arguments: [Self.noPulseRepairCursor])

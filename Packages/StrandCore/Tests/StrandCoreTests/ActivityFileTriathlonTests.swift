@@ -38,11 +38,19 @@ final class ActivityFileTriathlonTests: XCTestCase {
     private func race() -> Data {
         func bytes(_ v: UInt32) -> [UInt8] { (0..<4).map { UInt8(truncatingIfNeeded: v >> ($0 * 8)) } }
         let from = UInt32(start - 631_065_600)
-        var body: [UInt8] = [0x40, 0, 0, 20, 0, 2, 253, 4, 0x86, 3, 1, 0x02, 0] + bytes(from) + [120]
+        var body: [UInt8] = [0x40, 0, 0, 20, 0, 2, 253, 4, 0x86, 3, 1, 0x02, 0]
+        body += bytes(from)
+        body.append(120)
         body += [0x41, 0, 0, 18, 0, 4, 2, 4, 0x86, 7, 4, 0x86, 10, 4, 0x86, 5, 1, 0]
         for (leg, sport) in [UInt8(5), 2, 1].enumerated() {
-            body += [1] + bytes(from + UInt32(leg * 600)) + bytes(600_000) + bytes(1_000) + [sport]
+            body.append(1)
+            for value in [from + UInt32(leg * 600), 600_000, 1_000] { body += bytes(value) }
+            body.append(sport)
         }
-        return Data([12, 0x10, 0, 0] + bytes(UInt32(body.count)) + Array(".FIT".utf8) + body + [0, 0])
+        var file: [UInt8] = [12, 0x10, 0, 0]
+        file += bytes(UInt32(body.count))
+        file += Array(".FIT".utf8)
+        file += body
+        return Data(file + [0, 0])
     }
 }

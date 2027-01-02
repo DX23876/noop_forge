@@ -400,12 +400,16 @@ public enum ActivityFileImporter {
     /// The way through the points of the samples, without the jumps over the pauses between them. nil below two points.
     static func distanceM(from samples: [TrackSample]) -> Double? {
         guard samples.lazy.filter({ $0.point != nil }).prefix(2).count == 2 else { return nil }
-        return segments(samples).reduce(0) { $0 + routeDistanceM($1.compactMap(\.point)) }
+        var total = 0.0
+        for part in segments(samples) { total += routeDistanceM(part.compactMap(\.point)) }
+        return total
     }
 
     /// The samples, cut at every pause.
     private static func segments(_ samples: [TrackSample]) -> [ArraySlice<TrackSample>] {
-        let cuts = [0] + samples.indices.dropFirst().filter { samples[$0].startsSegment } + [samples.count]
+        var cuts: [Int] = [0]
+        cuts += samples.indices.dropFirst().filter { samples[$0].startsSegment }
+        cuts.append(samples.count)
         return zip(cuts, cuts.dropFirst()).map { samples[$0..<$1] }
     }
 
@@ -422,10 +426,12 @@ public enum ActivityFileImporter {
     /// floor drops GPS jitter so a flat run doesn't accrue phantom ascent. What was climbed in a pause does not count.
     static func ascentM(from samples: [TrackSample]) -> Double? {
         guard samples.lazy.filter({ $0.elevationM != nil }).prefix(2).count == 2 else { return nil }
-        return segments(samples).reduce(0) { total, part in
-            let elevs = part.compactMap(\.elevationM)
-            return zip(elevs, elevs.dropFirst()).reduce(total) { $1.1 - $1.0 > 1 ? $0 + $1.1 - $1.0 : $0 }
+        var total = 0.0
+        for part in segments(samples) {
+            let elevs: [Double] = part.compactMap(\.elevationM)
+            for (below, above) in zip(elevs, elevs.dropFirst()) where above - below > 1 { total += above - below }
         }
+        return total
     }
 
     /// Cap the retained route length (memory guard). A real route is well under the cap; this only

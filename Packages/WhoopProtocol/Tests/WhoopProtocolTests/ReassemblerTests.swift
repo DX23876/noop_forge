@@ -63,7 +63,10 @@ final class ReassemblerTests: XCTestCase {
     /// One lost notification cost the record it belonged to and every one that filled its gap. It costs only its own now.
     func testALostNotificationTakesOnlyItsOwnFrame() {
         let big = bigFrame()
-        let records = (0..<9).map { n in frameFromPayload((0..<300).map { UInt8(($0 * 7 + n) & 0x7F) }, type: 47, seq: UInt8(n), cmd: 0) }
+        let records: [[UInt8]] = (0..<9).map { n -> [UInt8] in
+            let payload: [UInt8] = (0..<300).map { i -> UInt8 in UInt8((i * 7 + n) & 0x7F) }
+            return frameFromPayload(payload, type: 47, seq: UInt8(n), cmd: 0)
+        }
         for lost in 1..<pieces(big).count {
             let r = Reassembler()
             var out: [[UInt8]] = []

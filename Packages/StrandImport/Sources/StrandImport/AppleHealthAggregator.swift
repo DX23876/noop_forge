@@ -264,7 +264,12 @@ public enum AppleHealthAggregator {
             }
         }
         return byDay.mapValues { n in
-            let awake = n.writers.isEmpty ? n.awake.values.map(minutes).max() ?? 0 : n.writers.reduce(0) { $0 + minutes(n.awake[$1] ?? []) }
+            var awake = 0.0
+            if n.writers.isEmpty {
+                awake = n.awake.values.map(minutes).max() ?? 0
+            } else {
+                for writer in n.writers { awake += minutes(n.awake[writer] ?? []) }
+            }
             return (asleep: n.core + n.deep + n.rem + n.unspecified, deep: n.deep, rem: n.rem, core: n.core, awake: awake,
                     inBed: n.inBed.values.map(minutes).max() ?? 0)
         }

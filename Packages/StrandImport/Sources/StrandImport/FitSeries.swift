@@ -53,8 +53,15 @@ struct FitSeries {
     /// The series of the file, each leg read for its own sport: a stretch of the file belongs to the leg that began last.
     func series(legs: [FitLeg]) -> [SessionSeries] {
         let begun = legs.filter { $0.start != nil }.sorted { $0.start! < $1.start! }
-        let parts: [(from: Double, sport: String?)] = begun.count < 2 ? [(-.infinity, FitLeg.sport(of: legs))]
-            : begun.enumerated().map { ($0.offset == 0 ? -.infinity : $0.element.start!.timeIntervalSince1970, $0.element.name) }
+        var parts: [(from: Double, sport: String?)] = []
+        if begun.count < 2 {
+            parts = [(-Double.infinity, FitLeg.sport(of: legs))]
+        } else {
+            for leg in begun {
+                let from: Double = parts.isEmpty ? -Double.infinity : leg.start!.timeIntervalSince1970
+                parts.append((from, leg.name))
+            }
+        }
         var read: [MeasuredKind: [MeasuredSample]] = [:]
         for (i, part) in parts.enumerated() {
             let to = i + 1 < parts.count ? parts[i + 1].from : .infinity
